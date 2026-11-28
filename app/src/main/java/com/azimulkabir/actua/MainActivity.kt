@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 data class AppLaunchRequest(val action: String, val target: String?, val nonce: Long = System.nanoTime())
 const val SHARED_IMPORT_ACTION = "com.azimulkabir.actua.IMPORT_SHARED_TEXT"
 const val SHARED_IMPORT_FILE_ACTION = "com.azimulkabir.actua.IMPORT_SHARED_FILE"
+const val SHARED_RECEIPT_IMAGE_ACTION = "com.azimulkabir.actua.SCAN_SHARED_IMAGE"
 
 class MainActivity : AppCompatActivity() {
     private var foregroundGeneration by mutableIntStateOf(0)
@@ -161,6 +162,9 @@ class MainActivity : AppCompatActivity() {
         ?: takeIf { action == Intent.ACTION_SEND && type?.startsWith("text/") == true }
             ?.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank)
             ?.let { AppLaunchRequest(SHARED_IMPORT_ACTION, it) }
+        // A shared image is a receipt or payment screenshot to scan, never a statement file.
+        ?: takeIf { allowSharedFile && SharedStatementIntent.isImage(this) }?.let(SharedStatementIntent::fileUri)
+            ?.let { AppLaunchRequest(SHARED_RECEIPT_IMAGE_ACTION, it.toString()) }
         ?: takeIf { allowSharedFile }?.let(SharedStatementIntent::fileUri)
             ?.let { AppLaunchRequest(SHARED_IMPORT_FILE_ACTION, it.toString()) }
 

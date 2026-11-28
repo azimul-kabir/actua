@@ -42,7 +42,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - Envelope and tracking budgets with targets, `#template` automations, one-tap cover for overspent categories and Actual's budget actions
 - Optional category and account emoji icons, plus a Lucide icon pack for supporters, stored on this device for each budget
 - Transactions with splits, transfers, merging and reconciliation, plus rules and automatic categorization as in Actual
-- Receipt scanning on your phone with Google ML Kit, in every build
+- Receipt scanning on your phone with Google ML Kit, in every build, including screenshots shared from payment apps (with Chinese payment screens and account suggestions)
 - Bank sync through your Actual server, and imports from CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notifications, including a Tasker plugin
 - Scheduled transactions, a Bills calendar with reminders, credit cards, and loans with a payoff planner
 - Dashboards and custom reports with a report builder and tap-through charts

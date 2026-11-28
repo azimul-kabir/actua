@@ -100,6 +100,7 @@ import com.azimulkabir.actua.ui.components.currencyInputPrefix
 import com.azimulkabir.actua.ui.components.withCurrencySymbol
 import com.azimulkabir.actua.ui.components.CalculatorAmountSheet
 import com.azimulkabir.actua.data.receipts.ParsedReceipt
+import com.azimulkabir.actua.data.receipts.ReceiptAccountMapping
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.data.receipts.ReceiptScanner
 import com.azimulkabir.actua.data.receipts.ReceiptSplits
@@ -174,6 +175,11 @@ fun AddTransactionScreen(
     categoryChoices: PickerChoices = PickerChoices.EMPTY,
     /** New-transaction prefill, e.g. paying a credit card statement: the receiving account's picker label and the amount in cents. */
     prefill: TransactionPrefill? = null,
+    /** An image another app shared with Actua, read as a receipt once the form opens; [onSharedReceiptImageRead] clears it. */
+    sharedReceiptImage: android.net.Uri? = null,
+    onSharedReceiptImageRead: () -> Unit = {},
+    /** The user's payment screenshot mappings for this budget, checked before account names. */
+    receiptAccountMappings: List<ReceiptAccountMapping> = emptyList(),
 ) {
     // The form works in picker labels, which stay unique when Actual names repeat.
     val accountEmojis = LocalAccountEmojis.current
@@ -348,6 +354,8 @@ fun AddTransactionScreen(
     var scannedPhoto by remember { mutableStateOf<File?>(null) }
     var keepScannedPhoto by remember { mutableStateOf(false) }
     var showReceiptPhoto by remember { mutableStateOf(false) }
+    // What a scanned payment screenshot said about the paying account, until the form closes.
+    var receiptAccountNotice by remember(editing) { mutableStateOf<ReceiptAccountNoticeText?>(null) }
     LaunchedEffect(scannedPhoto, keepScannedPhoto) {
         onKeptReceiptPhotoChange(scannedPhoto.takeIf { keepScannedPhoto })
     }
@@ -373,6 +381,14 @@ fun AddTransactionScreen(
         autoStep = null
         parsed.payee?.let(onPayeeChange)
         parsed.date?.let { date = it }
+        receiptAccountNotice = suggestReceiptAccount(
+            parsed = parsed,
+            accountChoices = accountChoices,
+            accountOptions = accountOptions,
+            mappings = receiptAccountMappings,
+            excluded = transferTargetOf(payee),
+            onAccount = { account = it },
+        )
         val total = parsed.totalCents
         if (total != null) {
             amountCents = total
@@ -417,6 +433,7 @@ fun AddTransactionScreen(
                     icon = Icons.Outlined.CameraAlt,
                 )
             }
+            receiptAccountNotice?.let { notice -> ReceiptAccountNotice(notice) { receiptAccountNotice = null } }
             AmountHero(
                 amountText = when {
                     showCalculator && amountExpression != null -> amountExpression.orEmpty()
@@ -793,7 +810,15 @@ fun AddTransactionScreen(
             onScanned = { rows, photo ->
                 if (editing != null) pendingEditScan = rows to photo else applyReceipt(rows, photo)
             },
+            sharedImage = sharedReceiptImage.takeIf { editing == null },
+            onSharedImageRead = onSharedReceiptImageRead,
         )
+    } else if (sharedReceiptImage != null) {
+        // This build cannot read images: open the empty form and say so.
+        LaunchedEffect(sharedReceiptImage) {
+            Toast.makeText(scanContext, R.string.scan_shared_image_unavailable, Toast.LENGTH_LONG).show()
+            onSharedReceiptImageRead()
+        }
     }
     pendingEditScan?.let { (rows, photo) ->
         ReceiptEditChoiceDialog(

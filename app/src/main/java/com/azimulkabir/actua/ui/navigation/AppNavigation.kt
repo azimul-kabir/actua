@@ -250,6 +250,10 @@ import com.azimulkabir.actua.ui.components.LocalCategoryIconEditor
 import com.azimulkabir.actua.AppLaunchRequest
 import com.azimulkabir.actua.SHARED_IMPORT_ACTION
 import com.azimulkabir.actua.SHARED_IMPORT_FILE_ACTION
+import com.azimulkabir.actua.SHARED_RECEIPT_IMAGE_ACTION
+import com.azimulkabir.actua.data.receipts.MatchableAccount
+import com.azimulkabir.actua.data.receipts.ReceiptAccountMappings
+import com.azimulkabir.actua.ui.settings.ReceiptAccountMappingsScreen
 import com.azimulkabir.actua.widget.WidgetActions
 import com.azimulkabir.actua.widget.WidgetUpdater
 import androidx.compose.foundation.clickable
@@ -327,10 +331,10 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
     DetailDestination.EditSchedule, DetailDestination.FindSchedules, DetailDestination.ReorderGroups,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
-    DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar,
+    DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
 
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -863,6 +867,12 @@ fun AppNavigation(
     }
     var conventionalAmountEntry by settingsPreferenceState.conventionalAmountEntry
     val receiptScanner = remember { createReceiptScanner(context) }
+    // A receipt or payment screenshot shared from another app, read when the new transaction form opens (#1861).
+    var sharedReceiptImage by remember { mutableStateOf<Uri?>(null) }
+    val receiptAccountMappingStore = remember(context) { ReceiptAccountMappings(context) }
+    var receiptAccountMappings by remember(activeBudgetId) {
+        mutableStateOf(activeBudgetId?.let(receiptAccountMappingStore::list).orEmpty())
+    }
     // The scanned receipt photo the user chose to keep with the transaction being added. It stays a cache
     // file until the transaction is saved, then moves into this device's receipt photo folder.
     var keptReceiptPhoto by transactionNavigationState.keptReceiptPhoto
@@ -1303,7 +1313,9 @@ fun AppNavigation(
             destination = MainDestination.Manage
             detail = DetailDestination.Connection
             // The Quick Settings tile, widget and shortcut land here with no budget open: say why (#1362).
-            if (request.action in AddTransactionActions) errorMessage = openBudgetToAddMessage
+            if (request.action in AddTransactionActions || request.action == SHARED_RECEIPT_IMAGE_ACTION) {
+                errorMessage = openBudgetToAddMessage
+            }
             onLaunchRequestConsumed()
             return@LaunchedEffect
         }
@@ -1386,6 +1398,17 @@ fun AppNavigation(
             WidgetActions.REPORTS -> {
                 destination = MainDestination.Reports
                 detail = DetailDestination.Main
+            }
+            SHARED_RECEIPT_IMAGE_ACTION -> {
+                destination = MainDestination.Transactions
+                addOrigin = MainDestination.Transactions
+                editingTransaction = null
+                transactionPrefill = null
+                editorReturnsToTransactions = false
+                editorReturnsToCategory = false
+                newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
+                sharedReceiptImage = request.target?.let(Uri::parse)
+                detail = DetailDestination.EditTransaction
             }
             WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER -> {
                 destination = MainDestination.Transactions
@@ -2256,6 +2279,9 @@ fun AppNavigation(
             AddTransactionScreen(
                 editing = editingTransaction,
                 prefill = transactionPrefill,
+                sharedReceiptImage = sharedReceiptImage,
+                onSharedReceiptImageRead = { sharedReceiptImage = null },
+                receiptAccountMappings = receiptAccountMappings,
                 defaultType = newTransactionType,
                 onBack = leaveEditor,
                 onSave = { savedTransaction ->
@@ -2781,6 +2807,18 @@ fun AppNavigation(
                     homePreferences.save(updated)
                     homeLayout = updated
                 },
+                modifier = contentModifier,
+            )
+            DetailDestination.ReceiptAccountMappings -> ReceiptAccountMappingsScreen(
+                mappings = receiptAccountMappings,
+                accounts = remember(accounts) {
+                    accounts.filterNot { it.closed }.map { MatchableAccount(it.id, it.name) }
+                },
+                onChange = { updated ->
+                    activeBudgetId?.let { receiptAccountMappingStore.save(it, updated) }
+                    receiptAccountMappings = updated
+                },
+                onBack = { detail = DetailDestination.Main },
                 modifier = contentModifier,
             )
             DetailDestination.CustomizeTabBar -> CustomizeTabBarScreen(
@@ -3491,6 +3529,7 @@ fun AppNavigation(
                     onSchedulesClick = { detail = DetailDestination.Schedules },
                     onImportTransactionsClick = { detail = DetailDestination.ImportTransactions },
                     onPayeeLocationsClick = { detail = DetailDestination.PayeeLocations },
+                    onReceiptAccountMappingsClick = { detail = DetailDestination.ReceiptAccountMappings },
                     onManagePayeesClick = { detail = DetailDestination.ManagePayees },
                     onReportsClick = { detail = DetailDestination.Reports },
                     showReportsShortcut = TabItem.REPORTS !in tabBarLayout.visibleTabs,

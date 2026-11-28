@@ -146,6 +146,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- A payment screenshot or receipt photo shared from another app (#1861): read on the
+                 device into a new transaction for review. One image only. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
             <!-- Statement files shared from a banking app or mail client (#1333). octet-stream is
                  accepted for SEND only because many apps label .ofx/.qfx/.qif that way; an
                  unrecognised file is rejected with a message rather than imported. -->

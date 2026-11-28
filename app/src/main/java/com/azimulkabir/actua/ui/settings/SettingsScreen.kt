@@ -207,6 +207,7 @@ fun SettingsScreen(
     onSchedulesClick: () -> Unit = {},
     onImportTransactionsClick: () -> Unit = {},
     onPayeeLocationsClick: () -> Unit = {},
+    onReceiptAccountMappingsClick: () -> Unit = {},
     onManagePayeesClick: () -> Unit = {},
     onReportsClick: () -> Unit = {},
     /** Reports and Home appear under Insights only while they aren't tabs in the bottom bar. */
@@ -686,6 +687,13 @@ fun SettingsScreen(
                     if (receiptPhotoFolder != null) {
                         SettingsGroup(stringResource(R.string.receipt_folder_group)) {
                             ReceiptPhotoFolderSection(receiptPhotoFolder, onReceiptPhotoFolderChanged)
+                            SettingsDivider()
+                            SettingsRow(
+                                stringResource(R.string.receipt_mappings_title),
+                                stringResource(R.string.receipt_mappings_settings_description),
+                                true,
+                                Icons.Outlined.AccountBalanceWallet,
+                            ) { onReceiptAccountMappingsClick() }
                         }
                     }
                     SettingsGroup {

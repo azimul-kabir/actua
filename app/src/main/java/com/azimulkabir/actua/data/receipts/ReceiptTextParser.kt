@@ -10,7 +10,8 @@ data class ReceiptItem(val name: String, val cents: Long)
 /**
  * What could be read from a receipt. Each field is null (or empty) when it was not found or was unclear.
  * [taxCents] is the sales tax or VAT amount; [items] are the priced lines above the subtotal, the least
- * reliable part of a scan.
+ * reliable part of a scan. [payer] and [paymentMethods] come from a payment screen's payer and payment
+ * method rows (one entry per funding source) and only help pick the account; they are never the payee.
  */
 data class ParsedReceipt(
     val payee: String?,
@@ -18,6 +19,8 @@ data class ParsedReceipt(
     val totalCents: Long?,
     val taxCents: Long? = null,
     val items: List<ReceiptItem> = emptyList(),
+    val payer: String? = null,
+    val paymentMethods: List<String> = emptyList(),
 ) {
     val isEmpty: Boolean get() = payee == null && date == null && totalCents == null && taxCents == null && items.isEmpty()
 }
@@ -37,13 +40,18 @@ object ReceiptTextParser {
         dayFirst: Boolean? = null,
     ): ParsedReceipt {
         val clean = rows.map { normalizeDigits(it).trim() }.filter { it.isNotEmpty() }
-        val total = findTotal(clean, decimalPlaces)
+        // A Chinese payment screen's labelled values come first; the general rules fill in the rest.
+        val chinese = ChinesePaymentText.takeIf { it.hasChinese(clean) }
+        val total = chinese?.paidCents(clean, decimalPlaces) ?: findTotal(clean, decimalPlaces)
+        val merchant = chinese?.merchant(clean)
         return ParsedReceipt(
-            payee = findPayee(clean, knownPayees),
-            date = findDate(clean, today, dayFirst),
+            payee = merchant?.let { knownPayee(listOf(it), knownPayees) ?: it } ?: findPayee(clean, knownPayees),
+            date = chinese?.date(clean, today) ?: findDate(clean, today, dayFirst),
             totalCents = total,
             taxCents = findTax(clean, decimalPlaces, total),
             items = findItems(clean, decimalPlaces),
+            payer = chinese?.payer(clean),
+            paymentMethods = chinese?.paymentMethods(clean).orEmpty(),
         )
     }
 
@@ -103,18 +111,22 @@ object ReceiptTextParser {
         var any = false
         for (row in rows) {
             val lower = row.lowercase(Locale.ROOT)
-            if (!taxWord.containsMatchIn(lower) || notTaxRow.containsMatchIn(lower)) continue
+            val chineseTax = ChinesePaymentText.taxLabels.any { it in row } && "税号" !in row && "识别号" !in row
+            if (!chineseTax && (!taxWord.containsMatchIn(lower) || notTaxRow.containsMatchIn(lower))) continue
             val isTotalTax = totalTaxRow.containsMatchIn(lower)
             // "Subtotal incl. tax" and "total due" rows are not tax rows.
             if (!isTotalTax && "total" in lower) continue
-            val amount = amountsIn(percent.replace(row, " "), decimalPlaces).lastOrNull() ?: continue
+            val withoutRates = percent.replace(row, " ")
+            val amount = amountsIn(withoutRates, decimalPlaces).lastOrNull()
+                ?: ChinesePaymentText.amountIn(withoutRates, decimalPlaces).takeIf { chineseTax }
+                ?: continue
             if (isTotalTax) overall = amount else { sum += amount; any = true }
         }
         val tax = overall ?: if (any) sum else null
         return tax?.takeIf { it > 0 && (totalCents == null || it < totalCents) }
     }
 
-    private val itemRow = Regex("""^(.+?)\s+\p{Sc}?\s*(\d[\d.,']*[.,]\d{1,3})\s*[A-Za-z]{0,2}$""")
+    private val itemRow = Regex("""^(.+?)\s+\p{Sc}?\s*(\d[\d.,']*[.,]\d{1,3})\s*(?:[A-Za-z]{0,2}|元)$""")
     private val notAnItem = Regex(
         """total|tax|vat|gst|cash|change|card|visa|master|tender|balance|discount|tip|rounding|due|paid|amex|debit|credit|payment|saving|tel|phone|www|http|@""",
     )
@@ -127,13 +139,16 @@ object ReceiptTextParser {
     private fun findItems(rows: List<String>, decimalPlaces: Int): List<ReceiptItem> {
         val end = rows.indexOfFirst { row ->
             val lower = row.lowercase(Locale.ROOT)
-            totalWords.any { it in lower } || "subtotal" in lower || Regex("""sub[\s-]?total""").containsMatchIn(lower)
+            totalWords.any { it in lower } || "subtotal" in lower || Regex("""sub[\s-]?total""").containsMatchIn(lower) ||
+                ChinesePaymentText.totalWords.any { it in row }
         }
         if (end <= 0) return emptyList()
         return rows.take(end).mapNotNull { row ->
             val match = itemRow.find(row) ?: return@mapNotNull null
             val name = match.groupValues[1].trim()
-            if (name.count(Char::isLetter) < 2 || notAnItem.containsMatchIn(name.lowercase(Locale.ROOT))) return@mapNotNull null
+            if (name.count(Char::isLetter) < 2 || notAnItem.containsMatchIn(name.lowercase(Locale.ROOT)) ||
+                ChinesePaymentText.notItemWords.any { it in name }
+            ) return@mapNotNull null
             val cents = PastedAmount.parseCents(match.groupValues[2], decimalPlaces) ?: return@mapNotNull null
             if (cents <= 0) null else ReceiptItem(name.replace(Regex("""\s+"""), " ").take(60), cents)
         }
@@ -181,20 +196,28 @@ object ReceiptTextParser {
     private val notAPayee = listOf("receipt", "invoice", "tel", "phone", "www.", "http", "@", "date", "order", "table", "cashier", "thank")
 
     private fun findPayee(rows: List<String>, knownPayees: Collection<String>): String? {
-        val head = rows.take(10)
-        // An existing payee named on the receipt comes first; the longest name wins ("Joe's Cafe" over "Joe").
-        val known = knownPayees.asSequence()
-            .map { it to compact(it) }
-            .filter { (_, compactName) -> compactName.length >= 3 }
-            .filter { (_, compactName) -> head.any { compactName in compact(it) } }
-            .maxByOrNull { (_, compactName) -> compactName.length }
-        if (known != null) return known.first
+        knownPayee(rows.take(10), knownPayees)?.let { return it }
         return rows.take(6).firstOrNull { row ->
             val lower = row.lowercase(Locale.ROOT)
             val letters = row.count(Char::isLetter)
-            letters >= 3 && letters >= row.count(Char::isDigit) && notAPayee.none { it in lower }
+            letters >= 3 && letters >= row.count(Char::isDigit) && notAPayee.none { it in lower } &&
+                !ChinesePaymentText.isNotAPayee(row)
         }?.replace(Regex("""\s+"""), " ")?.take(60)
     }
+
+    /**
+     * An existing payee named in [rows]; the longest name wins ("Joe's Cafe" over "Joe"). Short names count when
+     * they are Chinese, where two characters are a whole name.
+     */
+    private fun knownPayee(rows: List<String>, knownPayees: Collection<String>): String? =
+        knownPayees.asSequence()
+            .map { it to compact(it) }
+            .filter { (_, compactName) -> compactName.length >= if (compactName.any(::isIdeograph)) 2 else 3 }
+            .filter { (_, compactName) -> rows.any { compactName in compact(it) } }
+            .maxByOrNull { (_, compactName) -> compactName.length }
+            ?.first
+
+    private fun isIdeograph(ch: Char): Boolean = Character.isIdeographic(ch.code)
 
     /** Letters and digits only, lower case, so "Joe's  CAFE" and "joes cafe" compare equal. */
     private fun compact(text: String): String =
