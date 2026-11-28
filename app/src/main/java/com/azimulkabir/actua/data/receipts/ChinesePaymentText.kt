@@ -39,14 +39,16 @@ internal object ChinesePaymentText {
         "全部账单", "当前状态", "查看账单", "联系商家", "申请退款",
     )
 
-    private val cjk = Regex("""[\p{IsHan}]""")
     private val labelSeparators = charArrayOf(' ', ':', '：', '\t', '　')
     private val number = Regex("""\d[\d,]*(?:\.\d+)?""")
     private val chineseDate = Regex("""(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})""")
     private val loneAmount = Regex("""^[-−–—+]?\s*[¥￥]?\s*(\d[\d,]*\.\d{1,2}|\d[\d,]*)\s*元?$""")
     private val cardLast4 = Regex("""[(（]\s*(\d{4})\s*[)）]|尾号\s*(\d{4})""")
 
-    fun hasChinese(rows: List<String>): Boolean = rows.any { cjk.containsMatchIn(it) }
+    // Checks the script directly: Android 9's ICU regex rejects \p{IsHan}.
+    fun hasChinese(rows: List<String>): Boolean = rows.any { row ->
+        row.codePoints().anyMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HAN }
+    }
 
     /**
      * Traditional forms of the characters in the labels, mapped one to one onto the simplified ones. The Chinese
