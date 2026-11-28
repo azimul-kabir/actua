@@ -603,6 +603,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   just like favorites, and do not enter the budget database or CRDT messages. Lucide icons (a Supporter
   extra) use the same field as `lucide:<name>` keys and are drawn from a curated subset bundled in the app.
 
+- **Payment account mappings** for shared payment screenshots ([#1861](https://github.com/azimul-kabir/actua/issues/1861))
+  are device-local preferences scoped to the local budget ID: words from a screenshot's payer and payment
+  method rows and the account they suggest. They never enter the budget database, CRDT messages,
+  backups or exports, and are excluded from Android backup and device transfer. A suggested account is
+  only a form value; nothing is saved until the user taps Save, and no account is created.
+
 - **Receipt photos** (scanning in every build: Google Play and the GitHub APK): kept photos live outside
   `db.sqlite` under `files/ReceiptPhotos/<budget id>/<transaction id>.jpg`, or in the optional
   user-selected `Actua receipts/<budget id>/<transaction id>.jpg` folder. Actual has no attachment

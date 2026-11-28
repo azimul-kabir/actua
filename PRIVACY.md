@@ -188,6 +188,12 @@ total:
 - A photo you take is written to the app's temporary cache only while it is read, and is
   deleted straight after unless you choose to keep it (see below). A photo you pick from
   your gallery is read in place and not copied. Actua does not keep the recognized text.
+- You can also share a screenshot or photo to Actua from another app, such as a payment app's
+  bill details. It is read the same way, through the temporary access Android grants for that
+  image, and is not copied unless you choose to keep it.
+- A payment screen's payer and payment method rows are used only to suggest the account on
+  this transaction. Payment account mappings you add (Settings → Transactions → Receipt photos →
+  Payment accounts) are kept only on this device, are not in backups and are never sent.
 - Nothing is saved from a scan until you check the transaction and tap Save.
 - The camera app (not Actua) takes the photo, so Actua does not ask for camera permission.
 - Latin, Chinese, Japanese, Korean and Devanagari scripts are read. Receipts in Cyrillic,

@@ -19,4 +19,7 @@ object SharedStatementIntent {
         }
         return uri?.takeIf { it.scheme == "content" }
     }
+
+    /** Whether [intent] shares an image (a receipt photo or payment screenshot) rather than a statement file. */
+    fun isImage(intent: Intent): Boolean = intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true
 }

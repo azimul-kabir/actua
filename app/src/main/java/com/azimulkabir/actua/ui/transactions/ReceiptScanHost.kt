@@ -31,9 +31,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -65,7 +67,8 @@ import kotlinx.coroutines.withContext
  * rows of text to [onScanned] together with a compressed copy of the image in the cache (null if it could
  * not be made). Nothing is uploaded, and nothing is kept unless the caller keeps that copy: a photo taken
  * here is deleted as soon as it has been read. Always composed when a [scanner] exists; the chooser shows
- * while [show] is true.
+ * while [show] is true. [sharedImage], an image another app shared with Actua, is read once as it arrives
+ * ([onSharedImageRead] is called as reading starts) without the chooser.
  */
 @Composable
 fun ReceiptScanHost(
@@ -73,11 +76,16 @@ fun ReceiptScanHost(
     show: Boolean,
     onDismiss: () -> Unit,
     onScanned: (rows: List<String>, photo: File?) -> Unit,
+    sharedImage: Uri? = null,
+    onSharedImageRead: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var pendingCapture by rememberSaveable { mutableStateOf<Uri?>(null) }
+    // A read outlives the composition it started in (a shared image is read while the form's lists are still
+    // loading), so it reports to the latest callback, which sees the current accounts and payees.
+    val currentOnScanned by rememberUpdatedState(onScanned)
 
     // Resolved here so it follows the configuration; the error type is substituted when a scan fails.
     val failedMessage = stringResource(R.string.scan_receipt_failed_reason, REASON_TOKEN)
@@ -119,8 +127,15 @@ fun ReceiptScanHost(
                     Toast.LENGTH_LONG,
                 ).show()
                 lines.isEmpty() -> toast(R.string.scan_receipt_no_text)
-                else -> onScanned(ReceiptLayout.rows(lines), photo)
+                else -> currentOnScanned(ReceiptLayout.rows(lines), photo)
             }
+        }
+    }
+
+    LaunchedEffect(sharedImage) {
+        if (sharedImage != null) {
+            onSharedImageRead()
+            read(sharedImage, discardAfter = false)
         }
     }
 

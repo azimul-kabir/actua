@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.receipts
 
 import android.content.Context
+import android.content.res.Resources
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.common.InputImage
@@ -12,6 +13,7 @@ import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
+import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +47,9 @@ private class MlKitReceiptScanner(context: Context) : ReceiptScanner {
     /**
      * Latin is read first. A receipt in another script reads as little or nothing with it, so the other
      * models are tried too and the one that found the most text wins, but Latin keeps the result when it is
-     * nearly as good (the other models also read Latin letters, a little differently).
+     * nearly as good (the other models also read Latin letters, a little differently). For a Chinese, Japanese
+     * or Korean speaker, or when Latin saw a yuan or yen sign, the other models always run and a result in those
+     * scripts wins, so a payment screenshot's Chinese labels are read (see [RecognitionChoice]).
      */
     override suspend fun recognize(image: Uri): List<RecognizedLine> {
         // The photo is decoded upright and bounded in size here, rather than by ML Kit from the file at full camera
@@ -56,19 +60,20 @@ private class MlKitReceiptScanner(context: Context) : ReceiptScanner {
         try {
             val input = InputImage.fromBitmap(bitmap, 0)
             val first = read(latin, input)
-            if (size(first) >= ENOUGH_CHARACTERS) return first
-            var best = first
-            for (recognizer in others) {
-                val candidate = read(recognizer, input)
-                if (size(candidate) > size(best)) best = candidate
-            }
-            return if (size(first) * 5 >= size(best) * 4) first else best
+            val prefersCjk = RecognitionChoice.prefersCjk(locales(), first)
+            if (RecognitionChoice.latinIsEnough(first, prefersCjk)) return first
+            return RecognitionChoice.choose(first, others.map { read(it, input) }, prefersCjk)
         } finally {
             bitmap.recycle()
         }
     }
 
-    private fun size(lines: List<RecognizedLine>): Int = lines.sumOf { line -> line.text.count(Char::isLetterOrDigit) }
+    /** The app's language (which can differ from the device's) followed by the device's languages. */
+    private fun locales(): List<Locale> {
+        val app = context.resources.configuration.locales
+        val system = Resources.getSystem().configuration.locales
+        return (0 until app.size()).map(app::get) + (0 until system.size()).map(system::get)
+    }
 
     private suspend fun read(recognizer: TextRecognizer, input: InputImage): List<RecognizedLine> =
         suspendCancellableCoroutine { continuation ->
@@ -89,8 +94,5 @@ private class MlKitReceiptScanner(context: Context) : ReceiptScanner {
         }
     }
 }
-
-/** Characters of text from Latin recognition that count as a receipt read well enough to skip the other models. */
-private const val ENOUGH_CHARACTERS = 60
 
 fun createReceiptScanner(context: Context): ReceiptScanner? = MlKitReceiptScanner(context)

@@ -4,11 +4,26 @@ import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SharedStatementIntentTest {
     private val statement = Uri.parse("content://com.example.mail.files/statement.ofx")
+
+    @Test
+    fun aSharedImageIsAReceiptToScanNotAStatement() {
+        val screenshot = Uri.parse("content://com.example.gallery/screenshot.png")
+        val image = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, screenshot)
+        val pdf = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, statement)
+        val viewImage = Intent(Intent.ACTION_VIEW).setDataAndType(screenshot, "image/png")
+
+        assertTrue(SharedStatementIntent.isImage(image))
+        assertEquals(screenshot, SharedStatementIntent.fileUri(image))
+        assertFalse(SharedStatementIntent.isImage(pdf))
+        assertFalse(SharedStatementIntent.isImage(viewImage))
+    }
 
     @Test
     fun sendWithStreamReturnsTheSharedFile() {
