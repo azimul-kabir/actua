@@ -10,6 +10,8 @@ internal val lucideIcons: List<LucideIcon> = listOf(
     LucideIcon("wallet-minimal", R.drawable.lucide_wallet_minimal, "money finance pocket budget"),
     LucideIcon("credit-card", R.drawable.lucide_credit_card, "bank purchase payment cc cashier merchant banking wallet"),
     LucideIcon("banknote", R.drawable.lucide_banknote, "currency money payment bill cash funds transaction finance"),
+    LucideIcon("banknote-arrow-down", R.drawable.lucide_banknote_arrow_down, "currency money payment bill cash funds transaction finance"),
+    LucideIcon("banknote-arrow-up", R.drawable.lucide_banknote_arrow_up, "currency money payment bill cash funds transaction finance"),
     LucideIcon("coins", R.drawable.lucide_coins, "digit number numeral numeric numerical money cash finance"),
     LucideIcon("piggy-bank", R.drawable.lucide_piggy_bank, "money savings budget"),
     LucideIcon("landmark", R.drawable.lucide_landmark, "bank building capitol finance money museum art gallery hall"),

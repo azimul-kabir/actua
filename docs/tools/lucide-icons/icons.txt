@@ -8,6 +8,8 @@ wallet-cards
 wallet-minimal
 credit-card
 banknote
+banknote-arrow-down
+banknote-arrow-up
 coins
 piggy-bank
 landmark
