@@ -57,6 +57,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -1241,6 +1243,13 @@ fun SettingsScreen(
                             stringResource(R.string.settings_catppuccin),
                             stringResource(R.string.settings_catppuccin_about_description),
                         ) { uriHandler.openUri("https://github.com/catppuccin/catppuccin") }
+                        SettingsDivider()
+                        var showLucideLicense by rememberSaveable { mutableStateOf(false) }
+                        AboutRow(
+                            stringResource(R.string.settings_lucide),
+                            stringResource(R.string.settings_lucide_about_description),
+                        ) { showLucideLicense = true }
+                        if (showLucideLicense) LucideLicenseDialog { showLucideLicense = false }
                     }
                     SettingsGroup(stringResource(R.string.settings_section_compatibility)) {
                         AboutRow(
@@ -1744,6 +1753,27 @@ private fun SettingsRow(
         },
         enabled = enabled,
         onClick = onClick,
+    )
+}
+
+/** Lucide's ISC license (with the MIT notice for its Feather-derived icons), shipped with the icon pack. */
+@Composable
+private fun LucideLicenseDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val license = remember(context) {
+        context.resources.openRawResource(R.raw.lucide_license).bufferedReader().use { it.readText() }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_lucide)) },
+        text = {
+            Text(
+                license,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
     )
 }
 

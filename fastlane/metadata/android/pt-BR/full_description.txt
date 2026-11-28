@@ -38,7 +38,7 @@ Crie e restaure backups locais ou salve backups criptografados no seu próprio G
 
 GRATUITO E DE CÓDIGO ABERTO
 
-Orçar é grátis. Compras e assinaturas opcionais no Google Play apoiam o desenvolvimento e liberam extras visuais, como ícones do app, cores de destaque, temas Catppuccin e estilos de widgets.
+Orçar é grátis. Compras e assinaturas opcionais no Google Play apoiam o desenvolvimento e liberam extras visuais, como ícones do app, cores de destaque, temas Catppuccin, estilos de widgets e um pacote de ícones Lucide para categorias e contas.
 
 Veja o código-fonte, relate problemas ou contribua no GitHub.
 https://github.com/azimul-kabir/actua

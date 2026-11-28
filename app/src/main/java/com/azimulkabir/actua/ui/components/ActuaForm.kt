@@ -59,8 +59,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.azimulkabir.actua.ui.accounts.AccountIcon
 import com.azimulkabir.actua.ui.accounts.AccountIconGlyph
+import com.azimulkabir.actua.ui.accounts.customAccountIcon
 import com.azimulkabir.actua.ui.accounts.accountIconSize
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.Sizes
@@ -129,7 +129,7 @@ fun ActuaFormRow(
             Icon(icon, contentDescription = null, tint = if (enabled) muted else muted.copy(alpha = 0.6f))
         } else {
             val nameStyle = MaterialTheme.typography.bodyLarge
-            AccountIconGlyph(AccountIcon.Emoji(leadingEmoji), nameStyle, accountIconSize(nameStyle))
+            AccountIconGlyph(customAccountIcon(leadingEmoji), nameStyle, accountIconSize(nameStyle))
         }
         Spacer(Modifier.width(Spacing.lg))
         Column(Modifier.weight(1f)) {

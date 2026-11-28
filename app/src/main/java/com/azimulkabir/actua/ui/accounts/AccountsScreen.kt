@@ -768,7 +768,7 @@ private fun AccountRow(
             if (icon != null) {
                 AccountIconGlyph(
                     icon, nameStyle, iconSize, tint = muted,
-                    modifier = Modifier.testTag(if (icon is AccountIcon.Emoji) ACCOUNT_EMOJI_ICON_TAG else ACCOUNT_TYPE_ICON_TAG),
+                    modifier = Modifier.testTag(if (icon !is AccountIcon.Type) ACCOUNT_EMOJI_ICON_TAG else ACCOUNT_TYPE_ICON_TAG),
                 )
                 Spacer(Modifier.width(Spacing.lg))
             }

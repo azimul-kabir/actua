@@ -38,7 +38,7 @@ Create and restore local backups, or save encrypted backups to your own Google D
 
 FREE AND OPEN SOURCE
 
-Budgeting is free. Optional Google Play purchases and subscriptions support development and unlock cosmetic extras such as app icons, accent colors, Catppuccin themes, and widget styles.
+Budgeting is free. Optional Google Play purchases and subscriptions support development and unlock cosmetic extras such as app icons, accent colors, Catppuccin themes, widget styles, and a Lucide icon pack for categories and accounts.
 
 View the source, report issues, or contribute on GitHub.
 https://github.com/azimul-kabir/actua

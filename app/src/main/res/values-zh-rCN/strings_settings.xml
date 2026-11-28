@@ -429,4 +429,5 @@
     <string name="settings_catppuccin_accent">强调色</string>
     <string name="settings_catppuccin_credit">基于 Catppuccin 调色板</string>
     <string name="settings_catppuccin_about_description">基于 Catppuccin 调色板，采用 MIT 许可。Actua 不是官方的 Catppuccin 移植版，也未获 Catppuccin 认可。</string>
+    <string name="settings_lucide_about_description">图标来自 Lucide，采用 ISC 许可（部分来自 Feather，采用 MIT 许可）。Actua 与 Lucide 无关联。</string>
 </resources>

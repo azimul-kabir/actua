@@ -21,6 +21,12 @@ class AccountTypeIconTest {
         assertNull(resolveAccountIcon(false, null, "checking", false))
     }
 
+    @Test fun shownLucideTokenDrawsTheBundledIcon() {
+        val icon = resolveAccountIcon(true, "lucide:piggy-bank", "savings", false)
+        assertEquals("piggy-bank", (icon as AccountIcon.Lucide).icon.name)
+        assertEquals(AccountIcon.Emoji("💳"), customAccountIcon("💳"))
+    }
+
     @Test fun creditCardStatusWinsOverTheAccountType() {
         assertSame(Icons.Outlined.CreditCard, accountTypeIcon("checking", isCreditCard = true))
     }

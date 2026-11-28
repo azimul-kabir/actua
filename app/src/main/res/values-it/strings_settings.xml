@@ -429,4 +429,5 @@
     <string name="settings_catppuccin_accent">Colore d’accento</string>
     <string name="settings_catppuccin_credit">Basato sulla palette Catppuccin</string>
     <string name="settings_catppuccin_about_description">Basato sulla palette Catppuccin, con licenza MIT. Actua non è un porting ufficiale di Catppuccin e non è approvata da Catppuccin.</string>
+    <string name="settings_lucide_about_description">Icone di Lucide, con licenza ISC (alcune MIT, da Feather). Actua non è affiliata a Lucide.</string>
 </resources>

@@ -183,6 +183,8 @@ Tests: `ActualBudgetReadModelTest.transactionsInAMergedCategoryReportTheTargetCa
 
 ## Category icons
 
-Actua can show optional emoji before category names. Actual has no category icon field.
+Actua can show optional emoji, or for supporters a bundled Lucide icon, before category names.
+Actual has no category icon field. Keys are stored as `emoji:<emoji>` or `lucide:<name>`; a Lucide key
+shows only while the device's cached supporter status is on, and is never deleted when it lapses.
 The choices live in device preferences per budget and category ID, outside budget backups,
 exports and sync. Deleted categories are omitted when reading icons for a live category list.

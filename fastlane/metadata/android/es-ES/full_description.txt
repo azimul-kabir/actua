@@ -38,7 +38,7 @@ Crea y restaura copias de seguridad locales, o guarda copias cifradas en tu prop
 
 GRATUITA Y DE CÓDIGO ABIERTO
 
-Presupuestar es gratis. Las compras y suscripciones opcionales de Google Play apoyan el desarrollo y desbloquean extras estéticos como iconos de aplicación, colores de acento, temas Catppuccin y estilos de widgets.
+Presupuestar es gratis. Las compras y suscripciones opcionales de Google Play apoyan el desarrollo y desbloquean extras estéticos como iconos de aplicación, colores de acento, temas Catppuccin, estilos de widgets y un paquete de iconos Lucide para categorías y cuentas.
 
 Consulta el código fuente, informa de problemas o colabora en GitHub.
 https://github.com/azimul-kabir/actua

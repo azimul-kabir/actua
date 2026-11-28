@@ -52,6 +52,12 @@ Use this checklist for release candidates before promoting a beta or stable buil
   the Budget layouts, Manage Categories and category pickers. Try a keyboard emoji and reject
   plain text and two emoji. Verify **None** clears the icon, turning the option off removes the slot,
   and another budget has its own icons.
+- [ ] Lucide icon pack: in **Category icon** and **Account icon**, open the **Lucide** tab and search
+  (for example "fork" finds the utensils icon). As a non-supporter the tab is marked "Supporter" and a
+  tap opens Support Actua without changing the icon. As a supporter the chosen icon shows tinted in
+  light and dark, the same size and slot as an emoji, and at 1.3x font size. After supporter status
+  lapses the category shows no icon and the account its type icon; when it returns the choices come back.
+  Settings → About → Credits lists Lucide.
 
 - [ ] Budget opens in the configured default Plan/Table view and month navigation works.
 - [ ] In the Budget table, tap a category name or blank row space for Details, Budgeted to edit, Spent to open that category's transactions for the selected month, and Balance to move money or cover overspending. Verify Details uses the same Back animation as the other screens, including opening Goals and returning to the same category. Long-press the name or any amount for category actions. Repeat with a stacked row at a large font scale and check the tap and long-press labels with TalkBack.

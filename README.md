@@ -40,7 +40,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - Native Material You interface in English, French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese and Spanish
 - Connect to your Actual server (password or OpenID) with offline budgets and encrypted sync, or use standalone on-device budgets with no server
 - Envelope and tracking budgets with targets, `#template` automations, one-tap cover for overspent categories and Actual's budget actions
-- Optional category and account emoji icons, stored on this device for each budget
+- Optional category and account emoji icons, plus a Lucide icon pack for supporters, stored on this device for each budget
 - Transactions with splits, transfers, merging and reconciliation, plus rules and automatic categorization as in Actual
 - Receipt scanning on your phone with Google ML Kit, in every build
 - Bank sync through your Actual server, and imports from CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notifications, including a Tasker plugin
@@ -48,7 +48,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - Dashboards and custom reports with a report builder and tap-through charts
 - A customizable Home, tab bar and favorites, with home-screen widgets, launcher shortcuts and a Quick Settings tile
 - App lock, hiding Actua from recents, and encrypted backups to your device, Google Drive or WebDAV
-- Optional cosmetic Supporter extras (app icons, accent colors, Catppuccin themes, widget styles); budgeting always stays free
+- Optional cosmetic Supporter extras (app icons, accent colors, Catppuccin themes, widget styles, a Lucide icon pack); budgeting always stays free
 - A What's new card after each update, a built-in demo budget and a privacy-safe Diagnostics report
 
 See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_PARITY.md) for detailed compatibility and implementation status. Actua is reviewed against Actual Budget 26.11, as of 2.4.0 ([details](docs/ACTUAL_26_11_COMPATIBILITY.md)).
@@ -208,7 +208,7 @@ Screenshots use a demo budget and follow your GitHub light or dark theme.
 
 ### Supporter extras
 
-Optional and cosmetic, bought in the Google Play version. Under Settings → Supporter extras, everyone can preview every app icon, accent color, Catppuccin theme and widget style, with the locked ones marked "Supporter". Budgeting always stays free, and Violet and Material You accents are free for everyone. The Custom accent lets a supporter pick any color, with a full light and dark palette derived from it and kept readable. The widget style pack adds Gradient accent, Outline and Midnight looks, corner radius and background opacity, for all widgets or one at a time.
+Optional and cosmetic, bought in the Google Play version. Under Settings → Supporter extras, everyone can preview every app icon, accent color, Catppuccin theme and widget style, with the locked ones marked "Supporter". Budgeting always stays free, and Violet and Material You accents are free for everyone. The Custom accent lets a supporter pick any color, with a full light and dark palette derived from it and kept readable. The widget style pack adds Gradient accent, Outline and Midnight looks, corner radius and background opacity, for all widgets or one at a time. The Lucide icon pack adds about 240 themed line icons for categories and accounts, next to the free emoji: everyone can browse them in the icon picker, and a lapsed supporter's choices are kept and come back when support returns.
 
 <table>
   <tr>

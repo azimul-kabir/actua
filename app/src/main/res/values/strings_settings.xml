@@ -433,4 +433,6 @@
     <string name="settings_catppuccin_accent">Accent</string>
     <string name="settings_catppuccin_credit">Based on the Catppuccin palette</string>
     <string name="settings_catppuccin_about_description">Based on the Catppuccin palette, MIT licensed. Actua is not an official Catppuccin port and is not endorsed by Catppuccin.</string>
+    <string name="settings_lucide" translatable="false">Lucide</string>
+    <string name="settings_lucide_about_description">Icons from Lucide, licensed under ISC (some MIT, from Feather). Actua is not affiliated with Lucide.</string>
 </resources>

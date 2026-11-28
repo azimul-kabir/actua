@@ -600,7 +600,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 - **Category and account emoji icons** are device-local preferences scoped to the local budget,
   entity kind, and entity ID. Actual has no icon field for either entity. Icons are excluded from budget backups and exports,
-  just like favorites, and do not enter the budget database or CRDT messages.
+  just like favorites, and do not enter the budget database or CRDT messages. Lucide icons (a Supporter
+  extra) use the same field as `lucide:<name>` keys and are drawn from a curated subset bundled in the app.
 
 - **Receipt photos** (scanning in every build: Google Play and the GitHub APK): kept photos live outside
   `db.sqlite` under `files/ReceiptPhotos/<budget id>/<transaction id>.jpg`, or in the optional

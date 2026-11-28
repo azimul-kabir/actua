@@ -38,7 +38,7 @@ Crea e ripristina backup locali, oppure salva backup cifrati sul tuo Google Driv
 
 GRATUITA E OPEN SOURCE
 
-Fare il budget è gratis. Acquisti e abbonamenti facoltativi su Google Play sostengono lo sviluppo e sbloccano extra estetici come icone dell’app, colori d’accento, temi Catppuccin e stili dei widget.
+Fare il budget è gratis. Acquisti e abbonamenti facoltativi su Google Play sostengono lo sviluppo e sbloccano extra estetici come icone dell’app, colori d’accento, temi Catppuccin, stili dei widget e un pacchetto di icone Lucide per categorie e conti.
 
 Consulta il codice sorgente, segnala problemi o contribuisci su GitHub.
 https://github.com/azimul-kabir/actua
