@@ -38,7 +38,7 @@ Erstelle und stelle lokale Backups wieder her oder speichere verschlüsselte Bac
 
 KOSTENLOS UND OPEN SOURCE
 
-Budgetieren ist kostenlos. Optionale Käufe und Abos über Google Play unterstützen die Entwicklung und schalten kosmetische Extras wie App-Symbole, Akzentfarben, Catppuccin-Themes und Widget-Stile frei.
+Budgetieren ist kostenlos. Optionale Käufe und Abos über Google Play unterstützen die Entwicklung und schalten kosmetische Extras wie App-Symbole, Akzentfarben, Catppuccin-Themes, Widget-Stile und ein Lucide-Symbolpaket für Kategorien und Konten frei.
 
 Sieh dir den Quellcode an, melde Probleme oder trage auf GitHub bei.
 https://github.com/azimul-kabir/actua

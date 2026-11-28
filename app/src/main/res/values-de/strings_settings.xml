@@ -429,4 +429,5 @@
     <string name="settings_catppuccin_accent">Akzent</string>
     <string name="settings_catppuccin_credit">Basierend auf der Catppuccin-Palette</string>
     <string name="settings_catppuccin_about_description">Basierend auf der Catppuccin-Palette, MIT-lizenziert. Actua ist kein offizieller Catppuccin-Port und wird nicht von Catppuccin unterstützt.</string>
+    <string name="settings_lucide_about_description">Symbole von Lucide, ISC-lizenziert (einige MIT, aus Feather). Actua ist nicht mit Lucide verbunden.</string>
 </resources>

@@ -28,6 +28,10 @@
     <string name="category_icon_enter_emoji">Enter an emoji</string>
     <string name="category_icon_invalid_emoji">Enter one emoji</string>
     <string name="category_icon_use_emoji">Use emoji</string>
+    <string name="category_icon_lucide">Lucide</string>
+    <string name="category_icon_search">Search icons</string>
+    <string name="category_icon_lucide_locked">A Supporter extra. Browse them all; supporters can choose one.</string>
+    <string name="category_icon_no_results">No icons match</string>
     <string name="budget_flat_table">Edge-to-edge groups</string>
     <string name="budget_flat_table_description">Draw each group flat from edge to edge, with rounded corners only at its ends. Table view only.</string>
     <string name="budget_display_options_menu">Display options</string>

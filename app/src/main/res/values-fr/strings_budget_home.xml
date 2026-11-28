@@ -26,6 +26,10 @@
     <string name="category_icon_enter_emoji">Saisir un emoji</string>
     <string name="category_icon_invalid_emoji">Saisir un seul emoji</string>
     <string name="category_icon_use_emoji">Utiliser cet emoji</string>
+    <string name="category_icon_lucide">Lucide</string>
+    <string name="category_icon_search">Rechercher des icônes</string>
+    <string name="category_icon_lucide_locked">Un bonus Supporter. Tout le monde peut les parcourir, les supporters peuvent en choisir une.</string>
+    <string name="category_icon_no_results">Aucune icône ne correspond</string>
     <string name="budget_flat_table">Groupes bord à bord</string>
     <string name="budget_flat_table_description">Affiche chaque groupe à plat, de bord à bord, avec des coins arrondis seulement à ses extrémités. Vue tableau uniquement.</string>
     <string name="budget_display_options_menu">Options d’affichage</string>

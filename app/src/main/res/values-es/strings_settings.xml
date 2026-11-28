@@ -417,4 +417,5 @@
 <string name="settings_catppuccin_accent">Acento</string>
 <string name="settings_catppuccin_credit">Basado en la paleta Catppuccin</string>
 <string name="settings_catppuccin_about_description">Basado en la paleta Catppuccin, con licencia MIT. Actua no es un port oficial de Catppuccin ni cuenta con su respaldo.</string>
+<string name="settings_lucide_about_description">Iconos de Lucide, con licencia ISC (algunos MIT, de Feather). Actua no está afiliada a Lucide.</string>
 </resources>

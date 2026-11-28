@@ -429,4 +429,5 @@
     <string name="settings_catppuccin_accent">Акцент</string>
     <string name="settings_catppuccin_credit">На основе палитры Catppuccin</string>
     <string name="settings_catppuccin_about_description">На основе палитры Catppuccin, лицензия MIT. Actua не является официальным портом Catppuccin и не одобрена Catppuccin.</string>
+    <string name="settings_lucide_about_description">Значки Lucide по лицензии ISC (часть — MIT, из Feather). Actua не связана с Lucide.</string>
 </resources>

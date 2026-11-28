@@ -12,6 +12,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -19,7 +20,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import com.azimulkabir.actua.data.preferences.displayedIconToken
 
+/** Category icons shown on this device by category ID: an emoji, or `lucide:<name>` (see [displayedIconToken]). */
 internal val LocalCategoryEmojis = compositionLocalOf<Map<String, String>> { emptyMap() }
 
 @Composable
@@ -43,7 +46,10 @@ internal fun CategoryIconLabel(
     val (width, gap) = with(LocalDensity.current) { (fontSize * 1.3f).toDp() to (nameSize * 0.3f).toDp() }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(width).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-            if (emoji != null) Text(
+            val lucide = lucideIconFor(emoji)
+            if (lucide != null) {
+                LucideIconGlyph(lucide, with(LocalDensity.current) { fontSize.toDp() }, tint = color.takeOrElse { style.color })
+            } else if (emoji != null) Text(
                 emoji,
                 fontSize = fontSize,
                 style = style.copy(lineHeight = TextUnit.Unspecified, letterSpacing = 0.sp),

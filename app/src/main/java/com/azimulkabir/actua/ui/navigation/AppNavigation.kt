@@ -223,8 +223,11 @@ import com.azimulkabir.actua.data.budget.BudgetMetadata
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.preferences.LocationPreferences
-import com.azimulkabir.actua.data.preferences.CategoryIcon
 import com.azimulkabir.actua.data.preferences.IconPreferences
+import com.azimulkabir.actua.billing.supporterPerksAvailable
+import com.azimulkabir.actua.data.preferences.SupporterPerks
+import com.azimulkabir.actua.data.preferences.displayedIconToken
+import com.azimulkabir.actua.ui.components.lucideIconNames
 import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
 import com.azimulkabir.actua.data.notifications.CreditCardDueLaunch
 import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationScheduler
@@ -779,19 +782,30 @@ fun AppNavigation(
     var budgetView by settingsPreferenceState.budgetView
     var budgetDisplay by settingsPreferenceState.budgetDisplay
     val iconPreferences = remember(context) { IconPreferences(context) }
+    // Lucide icons are a Supporter extra. Re-read on navigation so a purchase or lapse shows without a restart;
+    // a lapsed supporter's stored choices stay and show again when the status returns.
+    val iconSupporter = remember(dataVersion, destination, detail) {
+        supporterPerksAvailable() && SupporterPerks(context).isSupporter
+    }
+    val openSupportFromIcons: () -> Unit = {
+        tabSwitchJob?.cancel()
+        openSupportPage = true
+        selectedTab = MainDestination.Manage
+        destination = MainDestination.Manage
+        detail = DetailDestination.Main
+    }
     var categoryIconKeys by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(iconPreferences::categories).orEmpty())
     }
-    val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys) {
+    val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys, iconSupporter) {
         if (rootLists.budgetId != activeBudgetId || categoryIconKeys.isEmpty()) emptyMap()
         else categoryChoices.choices.mapNotNull { category ->
             // The live category snapshot filters out deleted entries without discarding
             // preferences during a temporary read failure or a budget switch.
-            val icon = categoryIconKeys[category.id]?.let(CategoryIcon::parse)
-            icon?.takeIf { it.source == "emoji" }?.let { category.id to it.value }
+            displayedIconToken(categoryIconKeys[category.id], iconSupporter, lucideIconNames)?.let { category.id to it }
         }.toMap()
     }
-    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, iconPreferences, budgetDisplay.showCategoryIcons) {
+    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, iconPreferences, budgetDisplay.showCategoryIcons, iconSupporter) {
         activeBudgetId?.let { budgetId ->
             CategoryIconEditor(
                 emojis = categoryEmojis,
@@ -800,6 +814,8 @@ fun AppNavigation(
                     categoryIconKeys = iconPreferences.categories(budgetId)
                 },
                 showIcons = budgetDisplay.showCategoryIcons,
+                isSupporter = iconSupporter,
+                openSupport = openSupportFromIcons,
             )
         }
     }
@@ -825,14 +841,13 @@ fun AppNavigation(
     var accountIconKeys by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(iconPreferences::accounts).orEmpty())
     }
-    val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys) {
+    val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys, iconSupporter) {
         if (rootLists.budgetId != activeBudgetId || accountIconKeys.isEmpty()) emptyMap()
         else accounts.filterNot { it.closed }.mapNotNull { account ->
-            val icon = accountIconKeys[account.id]?.let(CategoryIcon::parse)
-            icon?.takeIf { it.source == "emoji" }?.let { account.id to it.value }
+            displayedIconToken(accountIconKeys[account.id], iconSupporter, lucideIconNames)?.let { account.id to it }
         }.toMap()
     }
-    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, iconPreferences) {
+    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, iconPreferences, iconSupporter) {
         activeBudgetId?.takeIf { it == rootLists.budgetId }?.let { budgetId ->
             AccountIconEditor(
                 budgetId = budgetId,
@@ -841,6 +856,8 @@ fun AppNavigation(
                     iconPreferences.setAccount(budgetId, id, key)
                     accountIconKeys = iconPreferences.accounts(budgetId)
                 },
+                isSupporter = iconSupporter,
+                openSupport = openSupportFromIcons,
             )
         }
     }

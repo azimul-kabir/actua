@@ -22,8 +22,9 @@ Feature-by-feature audit of Actual Budget account behavior that Actua implements
 ## Account icons
 
 Account emoji are an Actua-only display preference ([#1887](https://github.com/azimul-kabir/actua/issues/1887)).
-Long-press an open account and choose **Account icon** to pick an emoji or restore the type icon with
-**Default**. **Show account icons** controls both styles. The choice lives in device-local
+Long-press an open account and choose **Account icon** to pick an emoji, a Lucide icon (Supporter
+extra, [#1888](https://github.com/azimul-kabir/actua/issues/1888)) or restore the type icon with
+**Default**. A lapsed supporter's Lucide choice shows the type icon until support returns. **Show account icons** controls both styles. The choice lives in device-local
 preferences scoped to the local budget and account ID. Closed and deleted accounts do not contribute
 custom icons to the active UI. Actual's account rows, budget backups, and CRDT messages carry no icon data.
 

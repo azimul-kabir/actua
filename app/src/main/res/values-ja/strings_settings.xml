@@ -429,4 +429,5 @@
     <string name="settings_catppuccin_accent">アクセント</string>
     <string name="settings_catppuccin_credit">Catppuccinパレットに基づいています</string>
     <string name="settings_catppuccin_about_description">MITライセンスのCatppuccinパレットに基づいています。ActuaはCatppuccinの公式ポートではなく、Catppuccinの承認も受けていません。</string>
+    <string name="settings_lucide_about_description">Lucide のアイコン（ISC ライセンス、一部は Feather 由来の MIT）。Actua は Lucide と提携していません。</string>
 </resources>

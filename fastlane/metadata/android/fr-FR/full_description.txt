@@ -38,7 +38,7 @@ Créez et restaurez des sauvegardes locales, ou enregistrez des sauvegardes chif
 
 GRATUIT ET OPEN SOURCE
 
-Le budget est gratuit. Des achats et abonnements facultatifs sur Google Play soutiennent le développement et débloquent des extras esthétiques comme des icônes d’application, des couleurs d’accentuation, des thèmes Catppuccin et des styles de widgets.
+Le budget est gratuit. Des achats et abonnements facultatifs sur Google Play soutiennent le développement et débloquent des extras esthétiques comme des icônes d’application, des couleurs d’accentuation, des thèmes Catppuccin, des styles de widgets et un pack d’icônes Lucide pour les catégories et les comptes.
 
 Consultez le code source, signalez des problèmes ou contribuez sur GitHub.
 https://github.com/azimul-kabir/actua
