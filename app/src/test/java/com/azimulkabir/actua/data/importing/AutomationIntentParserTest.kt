@@ -80,6 +80,13 @@ class AutomationIntentParserTest {
     }
 
     @Test
+    fun `account extra applies to text candidates`() {
+        val text = "Your card 9876 was debited BDT 450.25 at Coffee House"
+        assertEquals("3078", parse("text" to text, "account" to " 3078 ").candidates.single().accountHint)
+        assertTrue(parse("text" to text).candidates.single().accountHint != "3078")
+    }
+
+    @Test
     fun `token must match while enabled`() {
         assertTrue(isAuthorizedAutomation(true, "abc123", "abc123"))
         assertTrue(isAuthorizedAutomation(true, "abc123", " abc123 "))
