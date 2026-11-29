@@ -30,6 +30,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Keep Budget group headers above scrolling category rows ([#1910](https://github.com/azimul-kabir/actua/pull/1910))
 - Fixed the `account` automation extra being ignored when `text` is sent ([#1902](https://github.com/azimul-kabir/actua/pull/1902))
 - Tap a successful import notification to open the All accounts register ([#1896](https://github.com/azimul-kabir/actua/pull/1896))
 - Fixed supporter widget bars and accented content ignoring the app accent ([#1882](https://github.com/azimul-kabir/actua/pull/1882))
