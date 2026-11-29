@@ -110,7 +110,7 @@ data class BudgetCategory(
     fun progressBarState(schedules: List<BudgetScheduleFunding> = emptyList()): BudgetProgressState {
         if (!usesGoalProgress) return progressState
         if (balanceCents < 0L) return BudgetProgressState.OVERSPENT
-        val explicitGoal = effectiveGoalCents(schedules)?.takeIf { it > 0L }
+        val explicitGoal = effectiveGoalCents(schedules)
         // Only a real goal can be overshot; the assigned-amount fallback below just reads as reached.
         if (explicitGoal != null && balanceCents > explicitGoal) return BudgetProgressState.GOAL_OVERFUNDED
         val goal = explicitGoal ?: assignedCents.takeIf { it > 0L }
@@ -144,6 +144,28 @@ data class BudgetCategory(
         }
     }
 
+    /** The balance pill's goal color and unfinished funding fraction. */
+    fun balanceGoalProgress(schedules: List<BudgetScheduleFunding> = emptyList()): BalanceGoalProgress? {
+        // Income rows display received amounts and do not use the expense balance pill.
+        if (isIncome || balanceCents < 0L) return null
+        val balanceBased = usesGoalProgress
+        val explicitGoal = if (balanceBased) effectiveGoalCents(schedules) else goalCents?.takeIf { it > 0L }
+        val goal = if (balanceBased) {
+            explicitGoal ?: assignedCents.takeIf { it > 0L }
+        } else {
+            explicitGoal
+        } ?: return null
+        val funded = if (balanceBased) balanceCents else assignedCents
+        return when {
+            funded > goal && explicitGoal != null -> BalanceGoalProgress(BudgetProgressState.GOAL_OVERFUNDED)
+            funded >= goal -> BalanceGoalProgress(BudgetProgressState.GOAL_REACHED)
+            else -> BalanceGoalProgress(
+                BudgetProgressState.GOAL_IN_PROGRESS,
+                (funded.coerceAtLeast(0L).toDouble() / goal).toFloat(),
+            )
+        }
+    }
+
     fun progressFraction(schedules: List<BudgetScheduleFunding> = emptyList()): Float {
         // Preserve Actua's long-term targets, including unresolved schedule fallback.
         if (usesGoalProgress) {
@@ -158,6 +180,8 @@ data class BudgetCategory(
         return if (capacity > 0.0) (spentAmount / capacity).toFloat().coerceIn(0f, 1f) else 0f
     }
 }
+
+data class BalanceGoalProgress(val status: BudgetProgressState, val unfinishedFraction: Float? = null)
 
 /** How far a category's target is funded, shown by the balance pill's icon; see [BudgetCategory.targetFunding]. */
 enum class TargetFunding { PLAIN, NOT_STARTED, PARTIAL, REACHED, OVERFUNDED }

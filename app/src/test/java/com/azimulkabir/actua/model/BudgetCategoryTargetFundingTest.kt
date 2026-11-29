@@ -5,6 +5,24 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BudgetCategoryTargetFundingTest {
+    @Test fun balanceRingUsesAssignmentForMonthlyGoalsAndBalanceForLongGoals() {
+        val category = BudgetCategory(
+            name = "Savings", assigned = 10, spent = 0, availableCents = 2_500, goalCents = 10_000,
+        )
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_IN_PROGRESS, 0.1f), category.balanceGoalProgress())
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_IN_PROGRESS, 0.25f),
+            category.copy(longGoal = true).balanceGoalProgress())
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_IN_PROGRESS, 0f),
+            category.copy(assigned = -1).balanceGoalProgress())
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_REACHED),
+            category.copy(assigned = 100).balanceGoalProgress())
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_OVERFUNDED),
+            category.copy(assigned = 101).balanceGoalProgress())
+        assertEquals(null, category.copy(availableCents = -1).balanceGoalProgress())
+        assertEquals(null, category.copy(isIncome = true).balanceGoalProgress())
+        assertEquals(null, category.copy(goalCents = null).balanceGoalProgress())
+    }
+
     private fun category(balanceCents: Long, target: BudgetTarget?, goalCents: Long? = null) = BudgetCategory(
         name = "Holiday", assigned = 0, spent = 0,
         actualAssignedCents = 0, spentCents = 0, availableCents = balanceCents,

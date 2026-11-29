@@ -20,6 +20,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -152,6 +153,9 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
@@ -1734,6 +1738,7 @@ private fun PlanBudgetCategoryRow(
     onLongClick: () -> Unit,
     scheduleFunding: List<BudgetScheduleFunding> = emptyList(),
 ) {
+    val balanceGoal = category.balanceGoalProgress(scheduleFunding)
     ActuaGroupedItem(position = position, dividerInset = Spacing.lg) {
         Column(
             modifier = Modifier.fillMaxWidth()
@@ -1764,7 +1769,8 @@ private fun PlanBudgetCategoryRow(
             BalancePill(
                 category.balanceCents,
                 hideDecimalPlaces,
-                status = category.statusState(scheduleFunding),
+                status = balanceGoal?.status ?: category.statusState(scheduleFunding),
+                goalFraction = balanceGoal?.unfinishedFraction,
                 colorByStatus = LocalCategoryStatusColors.current?.colorBudgetedAmounts == true,
                 textStyle = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
@@ -2528,6 +2534,7 @@ private fun CategoryRow(
     hideDecimalPlaces: Boolean,
     scheduleFunding: List<BudgetScheduleFunding> = emptyList(),
 ) {
+    val balanceGoal = category.balanceGoalProgress(scheduleFunding)
     val actionsLabel = stringResource(R.string.budget_category_options)
     val detailsLabel = stringResource(R.string.budget_budget_details)
     val editLabel = stringResource(R.string.budget_edit_budgeted)
@@ -2579,7 +2586,8 @@ private fun CategoryRow(
                             BalancePill(
                                 category.balanceCents,
                                 hideDecimalPlaces,
-                                status = category.statusState(scheduleFunding),
+                                status = balanceGoal?.status ?: category.statusState(scheduleFunding),
+                                goalFraction = balanceGoal?.unfinishedFraction,
                                 colorByStatus = LocalCategoryStatusColors.current?.colorBudgetedAmounts == true,
                                 textStyle = MaterialTheme.typography.bodyMedium.asTableAmount(),
                                 fontWeight = FontWeight.Bold,
@@ -3106,11 +3114,14 @@ internal fun BalancePill(
     targetFunding: TargetFunding? = null,
     /** The table view's goal marker: a small badge on the pill's top-left corner, taking no layout width. */
     targetBadge: TargetFunding? = null,
+    goalFraction: Float? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val statusColor = categoryStatusColor(balancePillStatus(amount, status, colorByStatus))
     val tone = balancePillTone(amount, status, colorByStatus)
     val filled = LocalShowBalancePills.current
+    val ring = goalFraction.takeIf { LocalShowGoalIcons.current }
+    val ringColor = categoryStatusColor(BudgetProgressState.GOAL_IN_PROGRESS)
     val pill = @Composable { pillModifier: Modifier -> Surface(
         modifier = pillModifier,
         shape = shape,
@@ -3130,14 +3141,18 @@ internal fun BalancePill(
         }
         val padding = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding)
         val funding = targetFunding.takeIf { LocalShowGoalIcons.current }
-        if (funding != null) {
+        if (funding != null || (ring != null && !tableAmount)) {
             Row(padding, verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    targetFundingIcon(funding),
-                    contentDescription = stringResource(targetFundingDescription(funding)),
-                    modifier = Modifier.padding(end = if (tableAmount) TableTargetIconGap else TargetIconGap).size(TargetIconSize),
-                    tint = color,
-                )
+                if (ring != null && !tableAmount) {
+                    GoalProgressRing(ring, ringColor, TargetIconSize, Modifier.padding(end = TargetIconGap))
+                } else if (funding != null) {
+                    Icon(
+                        targetFundingIcon(funding),
+                        contentDescription = stringResource(targetFundingDescription(funding)),
+                        modifier = Modifier.padding(end = TargetIconGap).size(TargetIconSize),
+                        tint = color,
+                    )
+                }
                 if (tableAmount) TableAmountText(text, fontWeight = weight, color = color, style = textStyle)
                 else ShrinkToFitText(text = text, style = textStyle, fontWeight = weight, color = color)
             }
@@ -3148,7 +3163,8 @@ internal fun BalancePill(
         }
     } }
     val badge = targetBadge.takeIf { LocalShowGoalIcons.current }
-    if (badge == null) {
+    val badgeRing = ring.takeIf { tableAmount }
+    if (badge == null && badgeRing == null) {
         pill(modifier)
     } else {
         Box(modifier) {
@@ -3160,21 +3176,42 @@ internal fun BalancePill(
                     .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    targetFundingIcon(badge),
-                    contentDescription = stringResource(targetFundingDescription(badge)),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(TargetBadgeSize - 3.dp).testTag("goalIcon"),
-                )
+                if (badgeRing != null) {
+                    GoalProgressRing(badgeRing, ringColor, TargetBadgeSize - 2.dp)
+                } else if (badge != null) {
+                    Icon(
+                        targetFundingIcon(badge),
+                        contentDescription = stringResource(targetFundingDescription(badge)),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(TargetBadgeSize - 3.dp).testTag("goalIcon"),
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun GoalProgressRing(
+    fraction: Float,
+    color: Color,
+    diameter: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    val percent = (fraction * 100).toInt().coerceAtMost(99)
+    val description = stringResource(R.string.budget_goal_percent_funded, percent)
+    Canvas(modifier.size(diameter).semantics { contentDescription = description }.testTag("goalIcon")) {
+        val stroke = 1.5.dp.toPx()
+        val inset = Offset(stroke / 2, stroke / 2)
+        val bounds = Size(size.width - stroke, size.height - stroke)
+        drawArc(color, startAngle = -90f, sweepAngle = fraction * 360f, useCenter = true, topLeft = inset, size = bounds)
+        drawCircle(color, radius = bounds.width / 2, style = Stroke(stroke))
     }
 }
 
 private val TargetIconSize = 14.dp
 private val TargetBadgeSize = 12.dp
 private val TargetIconGap = 4.dp
-private val TableTargetIconGap = 2.dp
 
 private fun targetFundingIcon(funding: TargetFunding) = when (funding) {
     TargetFunding.PLAIN -> Icons.Outlined.TrackChanges

@@ -167,6 +167,7 @@
     <string name="budget_managed_actual">Actual Budgetで管理</string>
     <string name="budget_view_target_info">目標の情報を表示</string>
     <string name="budget_balance_has_target">目標あり</string>
+    <string name="budget_goal_percent_funded">%1$d%% 達成</string>
     <string name="budget_balance_goal_not_started">目標未開始</string>
     <string name="budget_edit_automation_list">自動化リストを編集 · 予算全体のプレビュー後に適用</string>
     <string name="budget_set_target">目標を設定</string>

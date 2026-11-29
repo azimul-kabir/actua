@@ -167,6 +167,7 @@
     <string name="budget_managed_actual">Géré dans Actual Budget</string>
     <string name="budget_view_target_info">Afficher les informations de l’objectif</string>
     <string name="budget_balance_has_target">A un objectif</string>
+    <string name="budget_goal_percent_funded">Financé à %1$d%%</string>
     <string name="budget_balance_goal_not_started">Objectif non commencé</string>
     <string name="budget_edit_automation_list">Modifier les automatisations · Appliquer après l’aperçu du budget</string>
     <string name="budget_set_target">Définir un objectif</string>

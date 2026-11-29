@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
@@ -17,7 +17,6 @@ import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.model.BudgetTarget
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -41,6 +40,7 @@ class BudgetGoalIconsTest {
         CurrencyDisplay.code = previousCurrency
     }
 
+    private val fundedBalance = mutableStateOf(5_000L)
     private val groups = listOf(
         BudgetGroup(
             name = "Savings",
@@ -59,7 +59,9 @@ class BudgetGoalIconsTest {
             MaterialTheme {
                 Box(Modifier.width(600.dp)) {
                     BudgetScreen(
-                        groups = groups,
+                        groups = groups.map { group ->
+                            group.copy(categories = group.categories.map { it.copy(availableCents = fundedBalance.value) })
+                        },
                         overview = BudgetOverview(0L, 0L, 0L, 5_000L),
                         budgetView = view,
                         displayOptions = BudgetDisplayOptions(
@@ -75,37 +77,33 @@ class BudgetGoalIconsTest {
         compose.waitForIdle()
     }
 
-    /** "Goal in progress" also labels the status dot and progress bar, so compare counts rather than expect one node. */
-    private fun iconCount() =
-        compose.onAllNodesWithContentDescription("Goal in progress", useUnmergedTree = true).fetchSemanticsNodes().size
-
-    private fun assertIconFollowsTheOption() {
-        val withIcon = iconCount()
-        assertTrue("the icon should be drawn by default", withIcon > 0)
+    private fun assertRingFollowsTheOption() {
+        compose.onNodeWithContentDescription("25% funded").assertExists()
         compose.runOnIdle { showIcons.value = false }
-        compose.waitForIdle()
-        assertEquals("one icon fewer once hidden", withIcon - 1, iconCount())
+        compose.onNodeWithContentDescription("25% funded").assertDoesNotExist()
         compose.runOnIdle { showIcons.value = true }
-        compose.waitForIdle()
-        assertEquals("shown again", withIcon, iconCount())
+        compose.onNodeWithContentDescription("25% funded").assertExists()
     }
 
-    @Test fun planViewHidesTheIconAndShowsItAgain() {
+    @Test fun planViewHidesTheRingAndShowsItAgain() {
         setBudget("Plan")
-        assertIconFollowsTheOption()
+        assertRingFollowsTheOption()
     }
 
-    /** The table view marks a goal with a badge on the balance pill (the dot keeps the same label, so count the tag). */
-    private fun tableIconCount() = compose.onAllNodesWithTag("goalIcon", useUnmergedTree = true).fetchSemanticsNodes().size
-
-    @Test fun tableViewHidesTheIconAndShowsItAgain() {
+    @Test fun tableViewHidesTheRingAndShowsItAgain() {
         setBudget("Table")
-        assertEquals("the icon should be drawn by default", 1, tableIconCount())
-        compose.runOnIdle { showIcons.value = false }
-        compose.waitForIdle()
-        assertEquals("no icon once hidden", 0, tableIconCount())
-        compose.runOnIdle { showIcons.value = true }
-        compose.waitForIdle()
-        assertEquals("shown again", 1, tableIconCount())
+        assertRingFollowsTheOption()
+    }
+
+    @Test fun ringUpdatesAndDisappearsWhenFunded() {
+        fundedBalance.value = 0
+        setBudget("Table")
+        compose.onNodeWithContentDescription("0% funded").assertExists()
+        compose.runOnIdle { fundedBalance.value = 10_000 }
+        compose.onNodeWithContentDescription("50% funded").assertExists()
+        compose.runOnIdle { fundedBalance.value = 20_000 }
+        compose.onNodeWithContentDescription("50% funded").assertDoesNotExist()
+        assertTrue(compose.onAllNodesWithContentDescription("Goal reached", useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty())
     }
 }
