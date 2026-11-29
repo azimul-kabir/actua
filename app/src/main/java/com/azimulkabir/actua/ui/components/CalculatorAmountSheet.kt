@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.ZeroCornerSize
@@ -20,9 +21,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.CurrencyExchange
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,6 +73,15 @@ fun CalculatorAmountSheet(
     /** When set, the ± key calls this (e.g. expense ↔ income) instead of negating the amount. */
     onToggleSign: (() -> Unit)? = null,
     toggleSignLabel: String? = null,
+    /**
+     * Foreign entry (#1377): when set, a chip with this label above the keys turns it on and off; while
+     * [foreignActive] the caller reads typed amounts as that currency and converts them.
+     */
+    foreignLabel: String? = null,
+    foreignActive: Boolean = false,
+    onForeignToggle: () -> Unit = {},
+    /** Changes the currency or rate; shown as an edit button beside the chip when set. */
+    onForeignEdit: (() -> Unit)? = null,
 ) {
     val calculator = remember(conventionalAmountEntry, signedEntry) {
         CalculatorAmountState(
@@ -108,6 +122,7 @@ fun CalculatorAmountSheet(
                         onExpressionChange(calculator.expressionDisplay)
                     },
                 )
+                foreignLabel?.let { ForeignEntryRow(it, foreignActive, onForeignToggle, onForeignEdit) }
                 CompactCalculatorPad(
                     calculator = calculator,
                     conventionalAmountEntry = conventionalAmountEntry,
@@ -124,6 +139,32 @@ fun CalculatorAmountSheet(
                         onApply(calculator.cents)
                         onExpressionChange(calculator.expressionDisplay)
                     },
+                )
+            }
+        }
+    }
+}
+
+/** The slim row above the number keys that turns foreign-currency entry on and off. */
+@Composable
+private fun ForeignEntryRow(label: String, active: Boolean, onToggle: () -> Unit, onEdit: (() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilterChip(
+            selected = active,
+            onClick = onToggle,
+            label = { Text(label) },
+            leadingIcon = { Icon(Icons.Outlined.CurrencyExchange, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            modifier = Modifier.testTag("foreignAmountChip"),
+        )
+        onEdit?.let {
+            IconButton(onClick = it, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.amount_foreign_change),
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }

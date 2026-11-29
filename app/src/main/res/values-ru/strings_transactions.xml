@@ -332,4 +332,12 @@
     <string name="receipt_folder_choose">Выбрать папку</string>
     <string name="amount_clear_description">Очистить сумму</string>
     <string name="amount_undo_description">Отменить очистку</string>
+    <string name="amount_foreign_currency">Иностранная валюта</string>
+    <string name="amount_foreign_currency_code">Код валюты</string>
+    <string name="amount_foreign_currency_hint">Например, EUR</string>
+    <string name="amount_foreign_rate">Курс: 1 %1$s в %2$s</string>
+    <string name="amount_foreign_result">Получится %1$s</string>
+    <string name="amount_foreign_apply">Применить</string>
+    <string name="amount_foreign_change">Изменить валюту или курс</string>
+    <string name="amount_foreign_invalid">Введите код валюты и курс</string>
 </resources>
