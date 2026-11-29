@@ -57,6 +57,7 @@
     <string name="navigation_deleting_category">Deleting category</string>
     <string name="navigation_reordering_category">Reordering category</string>
     <string name="navigation_reordering_category_group">Reordering category group</string>
+    <string name="navigation_sorting_categories">Sorting categories</string>
     <string name="navigation_saving_automations">Saving automations</string>
     <string name="navigation_posting_schedule_today">Posting schedule today</string>
     <string name="navigation_posting_schedule">Posting schedule</string>

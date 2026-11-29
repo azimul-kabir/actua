@@ -7,6 +7,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Added
 
 - Show funding progress rings on category balances ([#1906](https://github.com/azimul-kabir/actua/pull/1906))
+- Sort a category group's categories A to Z or Z to A from its menu in Manage Categories ([#1903](https://github.com/azimul-kabir/actua/pull/1903))
 - Share a payment screenshot to Actua to fill in a new transaction, with Chinese payment screens and the paying account suggested ([#1900](https://github.com/azimul-kabir/actua/pull/1900))
 - Added a Lucide icon pack for categories and accounts as a Supporter extra ([#1899](https://github.com/azimul-kabir/actua/pull/1899))
 - Choose a custom emoji for each account ([#1894](https://github.com/azimul-kabir/actua/pull/1894))
@@ -28,6 +29,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the `account` automation extra being ignored when `text` is sent ([#1902](https://github.com/azimul-kabir/actua/pull/1902))
 - Tap a successful import notification to open the All accounts register ([#1896](https://github.com/azimul-kabir/actua/pull/1896))
 - Fixed supporter widget bars and accented content ignoring the app accent ([#1882](https://github.com/azimul-kabir/actua/pull/1882))
 - Fixed the Spending trend and Income and spending widgets ignoring the custom month start day ([#1876](https://github.com/azimul-kabir/actua/pull/1876))
