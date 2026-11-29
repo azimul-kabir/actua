@@ -164,7 +164,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -2605,7 +2604,7 @@ private fun CategoryRow(
                                 verticalPadding = 3.dp,
                                 shape = TablePillShape,
                                 tableAmount = true,
-                                targetBadge = category.targetFunding(scheduleFunding, balanceGoal),
+                                targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
                                 targetType = category.target?.type,
                             )
                         }
@@ -3121,10 +3120,8 @@ internal fun BalancePill(
     shape: androidx.compose.ui.graphics.Shape = CircleShape,
     /** In the table view: shrink like the other [TableAmountText]s rather than [ShrinkToFitText]. */
     tableAmount: Boolean = false,
-    /** The category's target state: a small icon leads the amount. */
+    /** The category's target state: a small icon leads the amount, in the Plan and table views. */
     targetFunding: TargetFunding? = null,
-    /** The table view's goal marker: a small badge on the pill's top-left corner, taking no layout width. */
-    targetBadge: TargetFunding? = null,
     goalFraction: Float? = null,
     targetType: BudgetTarget.Type? = null,
 ) {
@@ -3145,8 +3142,8 @@ internal fun BalancePill(
         BalancePillTone.NEUTRAL -> colors.onSurfaceVariant
         BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
     }
-    val pill = @Composable { pillModifier: Modifier -> Surface(
-        modifier = pillModifier,
+    Surface(
+        modifier = modifier,
         shape = shape,
         color = pillFill,
     ) {
@@ -3154,15 +3151,17 @@ internal fun BalancePill(
         val weight = if (tone == BalancePillTone.EMPTY) FontWeight.Normal else fontWeight
         val padding = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding)
         val funding = targetFunding.takeIf { LocalShowGoalIcons.current }
-        if (funding != null || (ring != null && !tableAmount)) {
+        // The table view packs the icon close to the amount to save width.
+        val iconGap = if (tableAmount) 1.dp else TargetIconGap
+        if (funding != null || ring != null) {
             Row(padding, verticalAlignment = Alignment.CenterVertically) {
-                if (ring != null && !tableAmount) {
-                    GoalProgressRing(ring, ringColor, TargetIconSize, Modifier.padding(end = TargetIconGap))
+                if (ring != null) {
+                    GoalProgressRing(ring, ringColor, TargetIconSize, Modifier.padding(end = iconGap))
                 } else if (funding != null) {
                     Icon(
                         targetFundingIcon(funding, targetType),
                         contentDescription = stringResource(targetFundingDescription(funding, targetType)),
-                        modifier = Modifier.padding(end = TargetIconGap).size(TargetIconSize),
+                        modifier = Modifier.padding(end = iconGap).size(TargetIconSize),
                         tint = color,
                     )
                 }
@@ -3173,33 +3172,6 @@ internal fun BalancePill(
             TableAmountText(text, fontWeight = weight, color = color, style = textStyle, modifier = padding)
         } else {
             ShrinkToFitText(text = text, style = textStyle, fontWeight = weight, color = color, modifier = padding)
-        }
-    } }
-    val badge = targetBadge.takeIf { LocalShowGoalIcons.current }
-    val badgeRing = ring.takeIf { tableAmount }
-    if (badge == null && badgeRing == null) {
-        pill(modifier)
-    } else {
-        Box(modifier) {
-            pill(Modifier)
-            // Use an opaque version of the pill fill so the overlapping corner is tinted only once.
-            val rowColor = if (LocalTableStyle.current == TableStyle.Flat) colors.background else colors.surfaceContainer
-            Box(
-                Modifier.align(Alignment.TopStart).offset(x = -TargetBadgeSize / 2, y = -TargetBadgeSize / 2).size(TargetBadgeSize)
-                    .clip(CircleShape).background(pillFill.compositeOver(rowColor)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (badgeRing != null) {
-                    GoalProgressRing(badgeRing, ringColor, TargetBadgeSize - 2.dp)
-                } else if (badge != null) {
-                    Icon(
-                        targetFundingIcon(badge, targetType),
-                        contentDescription = stringResource(targetFundingDescription(badge, targetType)),
-                        tint = color,
-                        modifier = Modifier.size(TargetBadgeSize - 3.dp).testTag("goalIcon"),
-                    )
-                }
-            }
         }
     }
 }
@@ -3223,7 +3195,6 @@ private fun GoalProgressRing(
 }
 
 private val TargetIconSize = 14.dp
-private val TargetBadgeSize = 12.dp
 private val TargetIconGap = 4.dp
 
 private fun targetFundingIcon(funding: TargetFunding, type: BudgetTarget.Type?) = when (funding) {

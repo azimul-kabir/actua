@@ -34,7 +34,7 @@ class BalancePillTargetIconTest {
                 BalancePill(10_000, false, BudgetProgressState.FUNDED,
                     targetFunding = TargetFunding.PLAIN, targetType = BudgetTarget.Type.FIXED)
                 BalancePill(10_000, false, BudgetProgressState.FUNDED,
-                    tableAmount = true, targetBadge = TargetFunding.PLAIN, targetType = BudgetTarget.Type.HISTORICAL)
+                    tableAmount = true, targetFunding = TargetFunding.PLAIN, targetType = BudgetTarget.Type.HISTORICAL)
             }
         }
         compose.onNodeWithContentDescription("Fixed amount").assertExists()
@@ -48,7 +48,7 @@ class BalancePillTargetIconTest {
                 BalancePill(10_000, false, BudgetProgressState.GOAL_IN_PROGRESS,
                     targetFunding = TargetFunding.PLAIN, targetType = BudgetTarget.Type.FIXED, goalFraction = 0.25f)
                 BalancePill(10_000, false, BudgetProgressState.GOAL_REACHED,
-                    tableAmount = true, targetBadge = TargetFunding.REACHED, targetType = BudgetTarget.Type.HISTORICAL)
+                    tableAmount = true, targetFunding = TargetFunding.REACHED, targetType = BudgetTarget.Type.HISTORICAL)
             }
         }
         compose.onNodeWithContentDescription("25% funded").assertExists()
@@ -81,6 +81,17 @@ class BalancePillTargetIconTest {
             MaterialTheme { BalancePill(10_000, false, BudgetProgressState.FUNDED, targetFunding = TargetFunding.PLAIN, tableAmount = true) }
         }
         icons().assertCountEquals(1)
+    }
+
+    @Test fun theTableViewShowsTheGoalRingInsideThePill() {
+        compose.setContent {
+            MaterialTheme {
+                BalancePill(10_000, false, BudgetProgressState.GOAL_IN_PROGRESS,
+                    targetFunding = TargetFunding.PARTIAL, goalFraction = 0.4f, tableAmount = true)
+            }
+        }
+        compose.onNodeWithContentDescription("40% funded").assertExists()
+        compose.onNodeWithContentDescription("Goal in progress").assertDoesNotExist()
     }
 
     @Test fun aTableCategoryWithoutATargetShowsNoIcon() {
