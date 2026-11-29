@@ -56,6 +56,7 @@
     <string name="navigation_deleting_category">Удаление категории</string>
     <string name="navigation_reordering_category">Изменение порядка категории</string>
     <string name="navigation_reordering_category_group">Изменение порядка группы категорий</string>
+    <string name="navigation_sorting_categories">Сортировка категорий</string>
     <string name="navigation_saving_automations">Сохранение автоматизаций</string>
     <string name="navigation_posting_schedule_today">Проведение расписания сегодня</string>
     <string name="navigation_posting_schedule">Проведение расписания</string>

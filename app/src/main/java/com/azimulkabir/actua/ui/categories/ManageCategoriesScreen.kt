@@ -95,6 +95,7 @@ fun ManageCategoriesScreen(
     /** What deleting a category needs ([CategoryDeletePlan]); null when it can't be determined. */
     loadCategoryDeletePlan: suspend (group: String, category: String) -> CategoryDeletePlan?,
     onDeleteGroup: (group: ActualCategoryGroup, targetGroupId: String) -> Unit = { _, _ -> },
+    onSortCategories: (groupId: String, descending: Boolean) -> Unit = { _, _ -> },
     onMoveCategory: (CategoryReorderPlanner.CategoryMove) -> Boolean,
     /** Optional handler for a Move to group selection without a local preview; falls back to [onMoveCategory]. */
     onMoveCategoryToGroup: ((CategoryReorderPlanner.CategoryMove) -> Unit)? = null,
@@ -202,6 +203,7 @@ fun ManageCategoriesScreen(
                         onRename = { renamingGroup = row.group },
                         onAddCategory = { addingCategoryTo = row.group },
                         onToggleHidden = { onSetGroupHidden(row.group.name, !row.group.hidden) },
+                        onSort = { descending -> onSortCategories(row.group.id, descending) },
                         onDelete = { deletingGroup = row.group },
                     )
                     is ManageRow.CategoryItem -> {
@@ -319,6 +321,7 @@ private fun GroupManageRow(
     onRename: () -> Unit,
     onAddCategory: () -> Unit,
     onToggleHidden: () -> Unit,
+    onSort: (descending: Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -349,6 +352,10 @@ private fun GroupManageRow(
             DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                 DropdownMenuItem(text = { Text("Rename") }, onClick = { menuExpanded = false; onRename() })
                 DropdownMenuItem(text = { Text("Add category") }, onClick = { menuExpanded = false; onAddCategory() })
+                if (group.categories.size > 1) {
+                    DropdownMenuItem(text = { Text("Sort A to Z") }, onClick = { menuExpanded = false; onSort(false) })
+                    DropdownMenuItem(text = { Text("Sort Z to A") }, onClick = { menuExpanded = false; onSort(true) })
+                }
                 if (!group.isIncome) {
                     DropdownMenuItem(
                         text = { Text(if (group.hidden) "Unhide group" else "Hide group") },

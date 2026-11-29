@@ -56,6 +56,7 @@
     <string name="navigation_deleting_category">Eliminazione della categoria</string>
     <string name="navigation_reordering_category">Riordino della categoria</string>
     <string name="navigation_reordering_category_group">Riordino del gruppo di categorie</string>
+    <string name="navigation_sorting_categories">Ordinamento delle categorie</string>
     <string name="navigation_saving_automations">Salvataggio delle automazioni</string>
     <string name="navigation_posting_schedule_today">Registrazione della pianificazione di oggi</string>
     <string name="navigation_posting_schedule">Registrazione della pianificazione</string>

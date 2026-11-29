@@ -60,6 +60,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
   Settings → About → Credits lists Lucide.
 
 - [ ] Budget opens in the configured default Plan/Table view and month navigation works.
+- [ ] In **Manage Categories**, open a group's menu and choose **Sort A to Z**, then **Sort Z to A**. Check the categories reorder in the group only, other groups are unchanged, and the order matches on a second synced device.
 - [ ] In the Budget table, tap a category name or blank row space for Details, Budgeted to edit, Spent to open that category's transactions for the selected month, and Balance to move money or cover overspending. Verify Details uses the same Back animation as the other screens, including opening Goals and returning to the same category. Long-press the name or any amount for category actions. Repeat with a stacked row at a large font scale and check the tap and long-press labels with TalkBack.
 - [ ] Ready to Budget/To Budget, Budgeted and Balance values agree with Actual for the test month.
 - [ ] Verify ordinary category progress bars show spending (including carryover) and match Actual/Actuali for a category with carryover, and that goal-only/save-by-date targets still show balance-funded progress.

@@ -476,6 +476,20 @@ class ActualEntityWriter(
         persist(messages)
     }
 
+    /**
+     * Sort a group's categories alphabetically, like Actual's `categories-sort`. All new `sort_order`
+     * values are written as one local batch ([CategorySort]).
+     */
+    @Synchronized
+    fun sortCategories(groupId: String, descending: Boolean = false) {
+        val group = database.fetchCategoryGroups().firstOrNull { it.id == groupId } ?: error("Category group no longer exists")
+        val ordered = group.categories.sortedWith(compareBy({ it.sortOrder }, { it.id }))
+        val messages = CategorySort.plan(ordered, descending).flatMap { (id, order) ->
+            fields("categories", id, mapOf("sort_order" to order))
+        }
+        persist(messages)
+    }
+
     /** Move a category group before another group, or to the end when beforeId is null. */
     @Synchronized
     fun moveCategoryGroup(id: String, beforeId: String?) {
