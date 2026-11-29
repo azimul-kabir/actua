@@ -58,6 +58,12 @@
     <string name="transaction_add_note_or_tag">Adicionar uma nota ou #tag</string>
     <string name="transaction_remove_this_split">Remover esta divisão</string>
     <string name="transaction_add_another_split">Adicionar outra divisão</string>
+    <string name="transaction_split_divide_evenly">Dividir igualmente</string>
+    <string name="transaction_split_divide_percent">Por porcentagem</string>
+    <string name="transaction_split_percent_title">Dividir por porcentagem</string>
+    <string name="transaction_split_percent_total">Total: %1$s%%</string>
+    <string name="transaction_split_percent_must_total">Total: %1$s%%. As porcentagens devem somar 100%%.</string>
+    <string name="transaction_split_percent_apply">Aplicar</string>
     <string name="transaction_split_total_matches">O total da divisão corresponde ao valor da transação</string>
     <string name="transaction_remaining">Restante: %1$s</string>
     <string name="transaction_date">Data</string>

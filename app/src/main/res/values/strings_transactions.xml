@@ -58,6 +58,12 @@
     <string name="transaction_add_note_or_tag">Add a note or #tag</string>
     <string name="transaction_remove_this_split">Remove this split</string>
     <string name="transaction_add_another_split">Add another split</string>
+    <string name="transaction_split_divide_evenly">Divide evenly</string>
+    <string name="transaction_split_divide_percent">By percentage</string>
+    <string name="transaction_split_percent_title">Divide by percentage</string>
+    <string name="transaction_split_percent_total">Total: %1$s%%</string>
+    <string name="transaction_split_percent_must_total">Total: %1$s%%. Percentages must add up to 100%%.</string>
+    <string name="transaction_split_percent_apply">Apply</string>
     <string name="transaction_split_total_matches">Split total matches the transaction amount</string>
     <string name="transaction_remaining">Remaining: %1$s</string>
     <string name="transaction_date">Date</string>
