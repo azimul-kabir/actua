@@ -56,6 +56,7 @@
     <string name="navigation_deleting_category">カテゴリを削除中</string>
     <string name="navigation_reordering_category">カテゴリを並べ替え中</string>
     <string name="navigation_reordering_category_group">カテゴリグループを並べ替え中</string>
+    <string name="navigation_sorting_categories">カテゴリを並べ替え中</string>
     <string name="navigation_saving_automations">自動化を保存中</string>
     <string name="navigation_posting_schedule_today">スケジュールを今日付けで記帳中</string>
     <string name="navigation_posting_schedule">スケジュールを記帳中</string>

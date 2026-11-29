@@ -56,6 +56,7 @@
     <string name="navigation_deleting_category">正在删除类别</string>
     <string name="navigation_reordering_category">正在调整类别顺序</string>
     <string name="navigation_reordering_category_group">正在调整类别分组顺序</string>
+    <string name="navigation_sorting_categories">正在排序类别</string>
     <string name="navigation_saving_automations">正在保存自动化</string>
     <string name="navigation_posting_schedule_today">正在今天入账计划</string>
     <string name="navigation_posting_schedule">正在入账计划</string>

@@ -46,6 +46,24 @@ class ActualEntityWriterReorderTest {
     }
 
     @Test
+    fun sortCategoriesOrdersTheGroupByNameAndLeavesOtherGroupsAlone() = withDatabase { database, _ ->
+        val writer = ActualEntityWriter(database, nodeId = "cdcdcdcdcdcdcdcd")
+        val before = database.fetchCategoryGroups()
+        val otherOrders = before.filter { it.id != "bills" }.flatMap { it.categories }.associate { it.id to it.sortOrder }
+
+        writer.sortCategories("bills", descending = true)
+        val after = database.fetchCategoryGroups()
+        val bills = after.single { it.id == "bills" }
+        val expected = before.single { it.id == "bills" }.categories.sortedWith(CategorySort.comparator(descending = true)).map { it.id }
+        assertEquals(expected, bills.categories.sortedBy { it.sortOrder }.map { it.id })
+        assertEquals(otherOrders, after.filter { it.id != "bills" }.flatMap { it.categories }.associate { it.id to it.sortOrder })
+
+        writer.sortCategories("bills")
+        val ascending = database.fetchCategoryGroups().single { it.id == "bills" }
+        assertEquals(expected.reversed(), ascending.categories.sortedBy { it.sortOrder }.map { it.id })
+    }
+
+    @Test
     fun movingACategoryKeepsItsOwnHiddenFlag() = withDatabase { database, _ ->
         val writer = ActualEntityWriter(database, nodeId = "abababababababab")
         // A hidden category moved to a visible group stays hidden.

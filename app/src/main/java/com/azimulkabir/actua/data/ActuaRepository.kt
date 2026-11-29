@@ -2437,6 +2437,11 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    fun sortCategories(groupId: String, descending: Boolean): Boolean {
+        actualEntities?.sortCategories(groupId, descending) ?: return false
+        return true
+    }
+
     fun moveCategoryGroup(move: CategoryReorderPlanner.GroupMove): Boolean {
         actualEntities?.moveCategoryGroup(move.groupId, move.beforeGroupId) ?: return false
         return true

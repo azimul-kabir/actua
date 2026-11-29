@@ -56,6 +56,7 @@
     <string name="navigation_deleting_category">Kategorie wird gelöscht</string>
     <string name="navigation_reordering_category">Kategorie wird umsortiert</string>
     <string name="navigation_reordering_category_group">Kategoriegruppe wird umsortiert</string>
+    <string name="navigation_sorting_categories">Kategorien werden sortiert</string>
     <string name="navigation_saving_automations">Automatisierungen werden gespeichert</string>
     <string name="navigation_posting_schedule_today">Zeitplan wird heute gebucht</string>
     <string name="navigation_posting_schedule">Zeitplan wird gebucht</string>

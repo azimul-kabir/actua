@@ -56,6 +56,7 @@
     <string name="navigation_deleting_category">Excluindo categoria</string>
     <string name="navigation_reordering_category">Reordenando categoria</string>
     <string name="navigation_reordering_category_group">Reordenando grupo de categorias</string>
+    <string name="navigation_sorting_categories">Ordenando categorias</string>
     <string name="navigation_saving_automations">Salvando automações</string>
     <string name="navigation_posting_schedule_today">Registrando agendamento hoje</string>
     <string name="navigation_posting_schedule">Registrando agendamento</string>

@@ -60,6 +60,9 @@ internal fun NavigationManageCategoriesScreen(
         onDeleteGroup = { group, targetGroupId ->
             onMutate(R.string.navigation_deleting_group) { repository.deleteCategoryGroup(group.id, targetGroupId) }
         },
+        onSortCategories = { groupId, descending ->
+            onMutate(R.string.navigation_sorting_categories) { repository.sortCategories(groupId, descending) }
+        },
         onMoveCategory = reorders::category,
         onMoveCategoryToGroup = { reorders.category(it) },
         modifier = contentModifier,
