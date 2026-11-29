@@ -332,4 +332,12 @@
     <string name="receipt_folder_choose">Escolher pasta</string>
     <string name="amount_clear_description">Limpar valor</string>
     <string name="amount_undo_description">Desfazer limpeza</string>
+    <string name="amount_foreign_currency">Moeda estrangeira</string>
+    <string name="amount_foreign_currency_code">Código da moeda</string>
+    <string name="amount_foreign_currency_hint">Por exemplo EUR</string>
+    <string name="amount_foreign_rate">Taxa: 1 %1$s em %2$s</string>
+    <string name="amount_foreign_result">Equivale a %1$s</string>
+    <string name="amount_foreign_apply">Aplicar</string>
+    <string name="amount_foreign_change">Alterar moeda ou taxa</string>
+    <string name="amount_foreign_invalid">Informe um código de moeda e uma taxa</string>
 </resources>

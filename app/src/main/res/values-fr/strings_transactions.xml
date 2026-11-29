@@ -332,4 +332,12 @@
     <string name="receipt_folder_choose">Choisir un dossier</string>
     <string name="amount_clear_description">Effacer le montant</string>
     <string name="amount_undo_description">Annuler l’effacement</string>
+    <string name="amount_foreign_currency">Devise étrangère</string>
+    <string name="amount_foreign_currency_code">Code de devise</string>
+    <string name="amount_foreign_currency_hint">Par exemple EUR</string>
+    <string name="amount_foreign_rate">Taux : 1 %1$s en %2$s</string>
+    <string name="amount_foreign_result">Converti en %1$s</string>
+    <string name="amount_foreign_apply">Appliquer</string>
+    <string name="amount_foreign_change">Changer la devise ou le taux</string>
+    <string name="amount_foreign_invalid">Saisissez un code de devise et un taux</string>
 </resources>

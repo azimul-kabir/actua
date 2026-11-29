@@ -326,4 +326,12 @@
     <string name="receipt_folder_choose">Ordner wählen</string>
     <string name="amount_clear_description">Betrag löschen</string>
     <string name="amount_undo_description">Löschen rückgängig machen</string>
+    <string name="amount_foreign_currency">Fremdwährung</string>
+    <string name="amount_foreign_currency_code">Währungscode</string>
+    <string name="amount_foreign_currency_hint">Zum Beispiel EUR</string>
+    <string name="amount_foreign_rate">Kurs: 1 %1$s in %2$s</string>
+    <string name="amount_foreign_result">Ergibt %1$s</string>
+    <string name="amount_foreign_apply">Übernehmen</string>
+    <string name="amount_foreign_change">Währung oder Kurs ändern</string>
+    <string name="amount_foreign_invalid">Gib einen Währungscode und einen Kurs ein</string>
 </resources>

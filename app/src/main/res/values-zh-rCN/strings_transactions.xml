@@ -320,4 +320,12 @@
     <string name="receipt_folder_choose">选择文件夹</string>
     <string name="amount_clear_description">清除金额</string>
     <string name="amount_undo_description">撤销清除</string>
+    <string name="amount_foreign_currency">外币</string>
+    <string name="amount_foreign_currency_code">货币代码</string>
+    <string name="amount_foreign_currency_hint">例如 EUR</string>
+    <string name="amount_foreign_rate">汇率：1 %1$s 兑 %2$s</string>
+    <string name="amount_foreign_result">折合 %1$s</string>
+    <string name="amount_foreign_apply">应用</string>
+    <string name="amount_foreign_change">更改货币或汇率</string>
+    <string name="amount_foreign_invalid">请输入货币代码和汇率</string>
 </resources>

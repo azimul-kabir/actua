@@ -320,4 +320,12 @@
     <string name="receipt_folder_choose">フォルダを選択</string>
     <string name="amount_clear_description">金額をクリア</string>
     <string name="amount_undo_description">クリアを元に戻す</string>
+    <string name="amount_foreign_currency">外貨</string>
+    <string name="amount_foreign_currency_code">通貨コード</string>
+    <string name="amount_foreign_currency_hint">例: EUR</string>
+    <string name="amount_foreign_rate">レート: 1 %1$s あたりの %2$s</string>
+    <string name="amount_foreign_result">換算後: %1$s</string>
+    <string name="amount_foreign_apply">適用</string>
+    <string name="amount_foreign_change">通貨またはレートを変更</string>
+    <string name="amount_foreign_invalid">通貨コードとレートを入力してください</string>
 </resources>

@@ -326,4 +326,12 @@
     <string name="receipt_folder_choose">Choose folder</string>
     <string name="amount_clear_description">Clear amount</string>
     <string name="amount_undo_description">Undo clear</string>
+    <string name="amount_foreign_currency">Foreign currency</string>
+    <string name="amount_foreign_currency_code">Currency code</string>
+    <string name="amount_foreign_currency_hint">For example EUR</string>
+    <string name="amount_foreign_rate">Rate: 1 %1$s in %2$s</string>
+    <string name="amount_foreign_result">Converts to %1$s</string>
+    <string name="amount_foreign_apply">Apply</string>
+    <string name="amount_foreign_change">Change currency or rate</string>
+    <string name="amount_foreign_invalid">Enter a currency code and rate</string>
 </resources>
