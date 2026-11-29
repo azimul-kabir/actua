@@ -21,6 +21,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -737,7 +738,8 @@ fun BudgetScreen(
                     val headerKey = headerKeys[groupIndex]
                     stickyHeader(key = headerKey, contentType = headerType) {
                         if (pinColumnLabels) {
-                            Box(Modifier.offset {
+                            // The visual offset can move a header over rows before LazyColumn pins it.
+                            Box(Modifier.zIndex(1f).offset {
                                 if (!columnLabelsPinned) return@offset IntOffset.Zero
                                 val headers = listState.layoutInfo.visibleItemsInfo.filter {
                                     it.contentType == "income-header" || it.contentType == "table-header"
