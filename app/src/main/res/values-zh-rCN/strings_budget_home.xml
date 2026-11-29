@@ -167,6 +167,7 @@
     <string name="budget_managed_actual">在 Actual Budget 中管理</string>
     <string name="budget_view_target_info">查看目标信息</string>
     <string name="budget_balance_has_target">已设目标</string>
+    <string name="budget_goal_percent_funded">已筹措 %1$d%%</string>
     <string name="budget_balance_goal_not_started">目标尚未开始</string>
     <string name="budget_edit_automation_list">编辑自动化列表 · 在整个预算预览后应用</string>
     <string name="budget_set_target">设置目标</string>

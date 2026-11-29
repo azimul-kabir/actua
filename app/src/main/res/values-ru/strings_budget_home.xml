@@ -167,6 +167,7 @@
     <string name="budget_managed_actual">Управляется в Actual Budget</string>
     <string name="budget_view_target_info">Показать сведения о цели</string>
     <string name="budget_balance_has_target">Есть цель</string>
+    <string name="budget_goal_percent_funded">Профинансировано на %1$d%%</string>
     <string name="budget_balance_goal_not_started">Цель не начата</string>
     <string name="budget_edit_automation_list">Изменить список автоматизаций · Применить после предпросмотра всего бюджета</string>
     <string name="budget_set_target">Задать цель</string>
