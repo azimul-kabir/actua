@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
@@ -21,6 +24,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Percent
+import androidx.compose.material.icons.outlined.Balance
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
@@ -65,6 +70,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,6 +101,7 @@ import com.azimulkabir.actua.data.location.ForegroundLocationPermission
 import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.SplitLine
+import com.azimulkabir.actua.model.SplitDivision
 import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.resolveChoices
 import com.azimulkabir.actua.model.withChoiceLabels
@@ -235,6 +242,7 @@ fun AddTransactionScreen(
     var cleared by remember(editing) { mutableStateOf(editing?.cleared ?: false) }
     var splitLines by remember(editing) { mutableStateOf(editingLabels?.splits.orEmpty()) }
     var splitCalculatorIndex by remember { mutableStateOf<Int?>(null) }
+    var showSplitPercent by remember { mutableStateOf(false) }
     var splitAmountExpression by remember(editing) { mutableStateOf<String?>(null) }
     var rulesApplied by remember(editing) { mutableStateOf(false) }
     // A picker choice is explicit and must survive a rule preview triggered by a later payee
@@ -593,17 +601,29 @@ fun AddTransactionScreen(
                         icon = Icons.AutoMirrored.Outlined.CallSplit,
                     )
                 } else {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                        ActuaGroupLabel(
-                            if (isOffBudget) stringResource(R.string.transaction_split)
-                            else stringResource(R.string.transaction_split_categories),
-                            Modifier.weight(1f),
-                        )
-                        TextButton(onClick = {
+                    SplitHeader(
+                        title = if (isOffBudget) stringResource(R.string.transaction_split)
+                        else stringResource(R.string.transaction_split_categories),
+                        onRemove = {
                             category = if (isOffBudget) "" else splitLines.firstOrNull()?.category.orEmpty()
                             splitLines = emptyList()
-                        }) { Text(stringResource(R.string.transaction_remove_split)) }
+                        },
+                    )
+                    // Divide the total across the lines (#1376): only the form changes until Save. Every
+                    // line takes the parent's direction so the shares add up to the total.
+                    fun divideSplit(amounts: List<Long>) {
+                        splitLines = splitLines.zip(amounts) { line, cents -> line.copy(amountCents = cents, isOpposite = false) }
                     }
+                    if (showSplitPercent) SplitPercentDialog(
+                        lineCount = splitLines.size,
+                        totalCents = amountCents,
+                        currencySymbol = currencySymbol,
+                        onDismiss = { showSplitPercent = false },
+                        onApply = { amounts ->
+                            divideSplit(amounts)
+                            showSplitPercent = false
+                        },
+                    )
                     splitLines.forEachIndexed { index, line ->
                         fun update(changed: SplitLine) {
                             splitLines = splitLines.toMutableList().also { it[index] = changed }
@@ -725,6 +745,22 @@ fun AddTransactionScreen(
                         onClick = { splitLines = splitLines + SplitLine() },
                         icon = Icons.Outlined.Add,
                     )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        SplitDivideButton(
+                            text = stringResource(R.string.transaction_split_divide_evenly),
+                            icon = Icons.Outlined.Balance,
+                            enabled = amountCents >= splitLines.size,
+                            onClick = { divideSplit(SplitDivision.evenly(amountCents, splitLines.size)) },
+                            modifier = Modifier.weight(1f).testTag("splitDivideEvenly"),
+                        )
+                        SplitDivideButton(
+                            text = stringResource(R.string.transaction_split_divide_percent),
+                            icon = Icons.Outlined.Percent,
+                            enabled = amountCents > 0,
+                            onClick = { showSplitPercent = true },
+                            modifier = Modifier.weight(1f).testTag("splitDividePercent"),
+                        )
+                    }
                     Text(
                         if (splitTotal == amountCents) stringResource(R.string.transaction_split_total_matches)
                         else stringResource(
@@ -1984,3 +2020,73 @@ data class OneTimeScheduleInfo(
     val problem: com.azimulkabir.actua.data.schedules.OneTimeScheduleProblem?,
     val window: com.azimulkabir.actua.data.schedules.OneTimeScheduleWindow?,
 )
+
+/** One of the two half-width Divide buttons under a split's lines, styled like Add another split (#1376). */
+@Composable
+private fun SplitDivideButton(
+    text: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    androidx.compose.material3.FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.height(com.azimulkabir.actua.ui.theme.Sizes.secondaryButtonHeight),
+        shape = MaterialTheme.shapes.large,
+        contentPadding = PaddingValues(horizontal = Spacing.md),
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(
+            text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = Spacing.sm),
+        )
+    }
+}
+
+/** The heading over a split's lines: its title with the split icon, and a pill to undo the split. */
+@Composable
+private fun SplitHeader(title: String, onRemove: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(top = Spacing.md, start = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(shape = CircleShape, color = colors.primaryContainer, modifier = Modifier.size(32.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.CallSplit,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = Spacing.sm),
+        )
+        androidx.compose.material3.OutlinedButton(
+            onClick = onRemove,
+            modifier = Modifier.height(36.dp).testTag("removeSplit"),
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = Spacing.md),
+            border = androidx.compose.foundation.BorderStroke(1.dp, colors.error.copy(alpha = 0.5f)),
+            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = colors.error),
+        ) {
+            Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(
+                stringResource(R.string.transaction_remove_split),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(start = Spacing.xs),
+            )
+        }
+    }
+}

@@ -58,6 +58,12 @@
     <string name="transaction_add_note_or_tag">メモまたは#タグを追加</string>
     <string name="transaction_remove_this_split">この分割を削除</string>
     <string name="transaction_add_another_split">分割を追加</string>
+    <string name="transaction_split_divide_evenly">均等に分割</string>
+    <string name="transaction_split_divide_percent">割合で分割</string>
+    <string name="transaction_split_percent_title">割合で分割</string>
+    <string name="transaction_split_percent_total">合計: %1$s%%</string>
+    <string name="transaction_split_percent_must_total">合計: %1$s%%。割合の合計は 100%% にしてください。</string>
+    <string name="transaction_split_percent_apply">適用</string>
     <string name="transaction_split_total_matches">分割の合計が取引金額と一致しています</string>
     <string name="transaction_remaining">残り: %1$s</string>
     <string name="transaction_date">日付</string>

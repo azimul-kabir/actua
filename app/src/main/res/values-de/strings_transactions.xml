@@ -58,6 +58,12 @@
     <string name="transaction_add_note_or_tag">Notiz oder #Tag hinzufügen</string>
     <string name="transaction_remove_this_split">Diesen Teilbetrag entfernen</string>
     <string name="transaction_add_another_split">Weiteren Teilbetrag hinzufügen</string>
+    <string name="transaction_split_divide_evenly">Gleich aufteilen</string>
+    <string name="transaction_split_divide_percent">Nach Prozent</string>
+    <string name="transaction_split_percent_title">Nach Prozent aufteilen</string>
+    <string name="transaction_split_percent_total">Summe: %1$s %%</string>
+    <string name="transaction_split_percent_must_total">Summe: %1$s %%. Die Prozente müssen zusammen 100 %% ergeben.</string>
+    <string name="transaction_split_percent_apply">Übernehmen</string>
     <string name="transaction_split_total_matches">Die Summe der Teilbeträge entspricht dem Transaktionsbetrag</string>
     <string name="transaction_remaining">Verbleibend: %1$s</string>
     <string name="transaction_date">Datum</string>

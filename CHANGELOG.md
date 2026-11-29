@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Divide a split transaction evenly or by percentage across its lines ([#1914](https://github.com/azimul-kabir/actua/pull/1914))
 - Enter a foreign-currency amount with your own exchange rate from the amount keypad ([#1913](https://github.com/azimul-kabir/actua/pull/1913))
 - Show the automation type on budget target badges ([#1908](https://github.com/azimul-kabir/actua/pull/1908))
 - Show funding progress rings on category balances ([#1906](https://github.com/azimul-kabir/actua/pull/1906))
