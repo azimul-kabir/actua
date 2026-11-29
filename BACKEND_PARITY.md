@@ -388,6 +388,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   from existing target and balance data, nothing written.
   The device-local "Show goal icons" option in the Budget menu hides the icon in both views, and the
   table stops reserving its width, so the columns match the layout from before the icons.
+  In the Table and Plan views, underfunded expense balances show a ring with an accessible funded
+  percentage. It uses the assigned amount for synced monthly goals and the balance for Actua's
+  balance-based targets. The ring disappears once funded, while existing reached-target icons
+  still indicate completion. Envelope income balances use their usual sign-based colors.
+  See [Actual #9297](https://github.com/actualbudget/actual/pull/9297).
 - Device-local month start day (Settings → Budget, per budget, never synced; Actua-specific, Actual
   has no such setting): Home and Accounts monthly summaries, a custom report's month presets
   (This month, Last month, Last N months) and the Summary, Cash Flow and Sankey cards' default
