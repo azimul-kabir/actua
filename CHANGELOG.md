@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Sort a category group's categories A to Z or Z to A from its menu in Manage Categories ([#1903](https://github.com/azimul-kabir/actua/pull/1903))
 - Share a payment screenshot to Actua to fill in a new transaction, with Chinese payment screens and the paying account suggested ([#1900](https://github.com/azimul-kabir/actua/pull/1900))
 - Added a Lucide icon pack for categories and accounts as a Supporter extra ([#1899](https://github.com/azimul-kabir/actua/pull/1899))
 - Choose a custom emoji for each account ([#1894](https://github.com/azimul-kabir/actua/pull/1894))
