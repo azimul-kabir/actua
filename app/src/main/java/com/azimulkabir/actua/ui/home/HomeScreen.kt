@@ -280,6 +280,7 @@ private fun FavoriteCategoriesSection(categories: List<BudgetCategory>, hideDeci
 private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean, display: BudgetDisplayOptions,
     scheduleFunding: List<BudgetScheduleFunding>, rowHeight: Dp, onClick: () -> Unit) {
     val status = category.statusState(scheduleFunding)
+    val balanceGoal = category.balanceGoalProgress(scheduleFunding)
     Column(Modifier.fillMaxWidth().height(rowHeight).clickable(onClick = onClick)
         .padding(horizontal = Spacing.lg, vertical = Spacing.md).testTag("favoriteCategoryRow"),
         verticalArrangement = Arrangement.Center) {
@@ -291,11 +292,13 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
             }
             Spacer(Modifier.width(Spacing.sm))
             BalancePill(
-                category.balanceCents, hideDecimals, status = status,
+                category.balanceCents, hideDecimals, status = balanceGoal?.status ?: status,
+                goalFraction = balanceGoal?.unfinishedFraction,
                 colorByStatus = LocalCategoryStatusColors.current?.colorBudgetedAmounts == true,
                 textStyle = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold,
                 horizontalPadding = 8.dp, verticalPadding = 3.dp,
-                targetFunding = category.targetFunding(scheduleFunding),
+                targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
+                targetType = category.target?.type,
             )
         }
         if (display.showProgressBars && category.showsProgressBar) {

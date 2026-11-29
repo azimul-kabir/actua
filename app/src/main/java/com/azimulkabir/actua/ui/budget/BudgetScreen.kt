@@ -68,6 +68,12 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Percent
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -1776,7 +1782,8 @@ private fun PlanBudgetCategoryRow(
                 fontWeight = FontWeight.Bold,
                 horizontalPadding = 10.dp,
                 verticalPadding = 3.dp,
-                targetFunding = category.targetFunding(scheduleFunding),
+                targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
+                targetType = category.target?.type,
             )
         }
         if (showProgressBar && category.showsProgressBar) {
@@ -2595,7 +2602,8 @@ private fun CategoryRow(
                                 verticalPadding = 3.dp,
                                 shape = TablePillShape,
                                 tableAmount = true,
-                                targetBadge = category.targetFunding(scheduleFunding),
+                                targetBadge = category.targetFunding(scheduleFunding, balanceGoal),
+                                targetType = category.target?.type,
                             )
                         }
                     }
@@ -3115,6 +3123,7 @@ internal fun BalancePill(
     /** The table view's goal marker: a small badge on the pill's top-left corner, taking no layout width. */
     targetBadge: TargetFunding? = null,
     goalFraction: Float? = null,
+    targetType: BudgetTarget.Type? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val statusColor = categoryStatusColor(balancePillStatus(amount, status, colorByStatus))
@@ -3147,8 +3156,8 @@ internal fun BalancePill(
                     GoalProgressRing(ring, ringColor, TargetIconSize, Modifier.padding(end = TargetIconGap))
                 } else if (funding != null) {
                     Icon(
-                        targetFundingIcon(funding),
-                        contentDescription = stringResource(targetFundingDescription(funding)),
+                        targetFundingIcon(funding, targetType),
+                        contentDescription = stringResource(targetFundingDescription(funding, targetType)),
                         modifier = Modifier.padding(end = TargetIconGap).size(TargetIconSize),
                         tint = color,
                     )
@@ -3180,8 +3189,8 @@ internal fun BalancePill(
                     GoalProgressRing(badgeRing, ringColor, TargetBadgeSize - 2.dp)
                 } else if (badge != null) {
                     Icon(
-                        targetFundingIcon(badge),
-                        contentDescription = stringResource(targetFundingDescription(badge)),
+                        targetFundingIcon(badge, targetType),
+                        contentDescription = stringResource(targetFundingDescription(badge, targetType)),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(TargetBadgeSize - 3.dp).testTag("goalIcon"),
                     )
@@ -3213,16 +3222,26 @@ private val TargetIconSize = 14.dp
 private val TargetBadgeSize = 12.dp
 private val TargetIconGap = 4.dp
 
-private fun targetFundingIcon(funding: TargetFunding) = when (funding) {
-    TargetFunding.PLAIN -> Icons.Outlined.TrackChanges
+private fun targetFundingIcon(funding: TargetFunding, type: BudgetTarget.Type?) = when (funding) {
+    TargetFunding.PLAIN -> when (type) {
+        BudgetTarget.Type.FIXED -> Icons.Outlined.Repeat
+        BudgetTarget.Type.SCHEDULE -> Icons.Outlined.CalendarMonth
+        BudgetTarget.Type.BY_DATE -> Icons.Outlined.Event
+        BudgetTarget.Type.PERCENTAGE -> Icons.Outlined.Percent
+        BudgetTarget.Type.HISTORICAL -> Icons.Outlined.History
+        BudgetTarget.Type.REFILL -> Icons.Outlined.Replay
+        BudgetTarget.Type.REMAINDER -> Icons.Outlined.Savings
+        BudgetTarget.Type.LIMIT -> Icons.Outlined.VerticalAlignTop
+        BudgetTarget.Type.GOAL, null -> Icons.Outlined.TrackChanges
+    }
     TargetFunding.NOT_STARTED -> Icons.Outlined.RadioButtonUnchecked
     TargetFunding.PARTIAL -> Icons.Outlined.Timelapse
     TargetFunding.REACHED, TargetFunding.OVERFUNDED -> Icons.Outlined.CheckCircle
 }
 
 @StringRes
-private fun targetFundingDescription(funding: TargetFunding) = when (funding) {
-    TargetFunding.PLAIN -> R.string.budget_balance_has_target
+private fun targetFundingDescription(funding: TargetFunding, type: BudgetTarget.Type?) = when (funding) {
+    TargetFunding.PLAIN -> type?.labelRes ?: R.string.budget_balance_has_target
     TargetFunding.NOT_STARTED -> R.string.budget_balance_goal_not_started
     TargetFunding.PARTIAL -> R.string.budget_progress_goal_in_progress
     TargetFunding.REACHED -> R.string.budget_progress_goal_reached

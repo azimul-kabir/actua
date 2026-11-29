@@ -59,6 +59,15 @@ class BudgetCategoryTargetFundingTest {
         assertEquals(TargetFunding.PLAIN, category(5_000, fixed).targetFunding())
     }
 
+    @Test fun `a synced monthly goal shows completion before the automation type`() {
+        val fixed = BudgetTarget(BudgetTarget.Type.FIXED, amountCents = 5_000)
+        val monthly = BudgetCategory("Rent", assigned = 50, spent = 25, target = fixed, goalCents = 5_000)
+        assertEquals(TargetFunding.REACHED, monthly.targetFunding())
+        assertEquals(TargetFunding.OVERFUNDED, monthly.copy(assigned = 60).targetFunding())
+        assertEquals(TargetFunding.PLAIN, monthly.copy(assigned = 40).targetFunding())
+        assertNull(monthly.copy(isIncome = true).targetFunding())
+    }
+
     @Test fun `the icon state agrees with the progress bar state`() {
         listOf(0L, 5_000L, 20_000L, 25_000L).forEach { balance ->
             val c = category(balance, goal)
