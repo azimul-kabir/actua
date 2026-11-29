@@ -49,8 +49,8 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
     val context = LocalContext.current
     val appIcons = remember { AppIcons(context) }
     var chosen by remember { mutableStateOf(appIcons.current()) }
-    // A non-supporter's launcher shows the default icon, so that is what is marked for them.
-    val selected = if (isSupporter) chosen else AppIcon.Default
+    // A non-supporter's launcher shows the default icon, so that is what is marked for them (Classic is free).
+    val selected = if (chosen.lockedFor(isSupporter)) AppIcon.Default else chosen
     Column(
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -87,7 +87,7 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
 
 @Composable
 private fun AppIconTile(icon: AppIcon, selected: Boolean, locked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val label = stringResource(icon.labelRes)
+    val label = icon.displayLabel()
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(24.dp),
@@ -127,3 +127,12 @@ private fun AppIconPreview(icon: AppIcon, modifier: Modifier = Modifier) {
         )
     }
 }
+
+/** The icon's name; Classic colour variants read "Classic · Dark" so they sort apart from the Cutout set. */
+@Composable
+internal fun AppIcon.displayLabel(): String =
+    if (this.classic && this != AppIcon.Classic) {
+        stringResource(R.string.settings_app_icon_classic_variant, stringResource(R.string.settings_app_icon_classic), stringResource(labelRes))
+    } else {
+        stringResource(labelRes)
+    }

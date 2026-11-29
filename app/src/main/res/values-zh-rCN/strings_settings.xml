@@ -301,6 +301,7 @@
     <string name="settings_app_icon_midnight">午夜</string>
     <string name="settings_app_icon_paper">纸张</string>
     <string name="settings_app_icon_classic">经典</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">选择显示在主屏幕和应用抽屉中的图标。它会在您离开 Actua 时更改，部分启动器需要一点时间才会更新。</string>
     <string name="settings_accent_color">强调色</string>
     <string name="settings_accent_violet">紫罗兰（默认）</string>

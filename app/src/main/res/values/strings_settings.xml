@@ -301,6 +301,7 @@
     <string name="settings_app_icon_midnight">Midnight</string>
     <string name="settings_app_icon_paper">Paper</string>
     <string name="settings_app_icon_classic">Classic</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Choose the icon shown on your home screen and app drawer. It changes when you leave Actua, and some launchers take a moment to update it.</string>
     <string name="settings_accent_color">Accent color</string>
     <string name="settings_accent_violet">Violet (default)</string>

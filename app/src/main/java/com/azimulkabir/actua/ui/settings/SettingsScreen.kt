@@ -90,6 +90,7 @@ import com.azimulkabir.actua.billing.createSupportBillingManager
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
+import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
@@ -1500,7 +1501,7 @@ internal fun SupporterExtras(
         SupporterExtraRow(
             icon = Icons.Outlined.FavoriteBorder,
             label = stringResource(R.string.settings_app_icon),
-            current = if (isSupporter) stringResource(remember { AppIcons(context).current() }.labelRes) else null,
+            current = remember { AppIcons(context).current() }.let { icon -> if (isSupporter || icon == AppIcon.Classic) icon.displayLabel() else null },
             onOpen = onOpenAppIcon,
         )
         SettingsDivider()
