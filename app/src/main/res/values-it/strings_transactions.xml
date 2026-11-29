@@ -326,4 +326,12 @@
     <string name="receipt_folder_choose">Scegli cartella</string>
     <string name="amount_clear_description">Cancella importo</string>
     <string name="amount_undo_description">Annulla la cancellazione</string>
+    <string name="amount_foreign_currency">Valuta estera</string>
+    <string name="amount_foreign_currency_code">Codice valuta</string>
+    <string name="amount_foreign_currency_hint">Ad esempio EUR</string>
+    <string name="amount_foreign_rate">Cambio: 1 %1$s in %2$s</string>
+    <string name="amount_foreign_result">Corrisponde a %1$s</string>
+    <string name="amount_foreign_apply">Applica</string>
+    <string name="amount_foreign_change">Cambia valuta o cambio</string>
+    <string name="amount_foreign_invalid">Inserisci un codice valuta e un cambio</string>
 </resources>

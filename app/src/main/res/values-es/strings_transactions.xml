@@ -326,4 +326,12 @@
         <item quantity="many">Una línea por cada uno de los %1$d artículos encontrados (menos fiable)</item>
         <item quantity="other">Una línea por cada uno de los %1$d artículos encontrados (menos fiable)</item>
     </plurals>
+    <string name="amount_foreign_currency">Moneda extranjera</string>
+    <string name="amount_foreign_currency_code">Código de moneda</string>
+    <string name="amount_foreign_currency_hint">Por ejemplo EUR</string>
+    <string name="amount_foreign_rate">Tipo: 1 %1$s en %2$s</string>
+    <string name="amount_foreign_result">Equivale a %1$s</string>
+    <string name="amount_foreign_apply">Aplicar</string>
+    <string name="amount_foreign_change">Cambiar la moneda o el tipo de cambio</string>
+    <string name="amount_foreign_invalid">Introduce un código de moneda y un tipo de cambio</string>
 </resources>

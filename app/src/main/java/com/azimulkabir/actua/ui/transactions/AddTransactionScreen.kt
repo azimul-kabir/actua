@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.data.preferences.ForeignRatePreferences
+import com.azimulkabir.actua.model.ForeignAmount
+import com.azimulkabir.actua.ui.components.formatMoneyCents
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -238,6 +241,40 @@ fun AddTransactionScreen(
     // edit; a category filled in by an earlier rule preview is not.
     var categoryIsExplicit by remember(editing) { mutableStateOf(editing != null && category.isNotBlank()) }
     val context = LocalContext.current
+    // Foreign entry (#1377): while it is on, the keypad's numbers are in [foreignCurrency] and
+    // [amountCents] is their conversion at [foreignRate]. It stays on for new transactions until turned off.
+    val foreignRates = remember(context) { ForeignRatePreferences(context) }
+    var foreignCurrency by remember { mutableStateOf(foreignRates.lastCurrency) }
+    var foreignRate by remember {
+        mutableStateOf(foreignRates.lastCurrency?.let(foreignRates::rate)?.let(ForeignAmount::parseDecimal))
+    }
+    var foreignActive by remember(editing, prefill) {
+        mutableStateOf(editing == null && prefill == null && foreignRates.active && foreignRate != null)
+    }
+    var showForeignRate by remember { mutableStateOf(false) }
+    // What the keypad holds: the amount itself, or the foreign amount while foreign entry is on.
+    var keypadCents by remember(editing, prefill) { mutableStateOf(amountCents) }
+    // The note record foreign entry last added, replaced rather than repeated when the amount changes.
+    var foreignNoteSuffix by remember(editing) { mutableStateOf<String?>(null) }
+    fun foreignEntry(): ForeignAmount? {
+        if (!foreignActive) return null
+        val code = foreignCurrency ?: return null
+        val rate = foreignRate ?: return null
+        return ForeignAmount.fromKeypad(code, keypadCents, rate)
+    }
+    fun applyKeypad() {
+        amountCents = foreignEntry()?.let { it.budgetCents() ?: 0L } ?: keypadCents
+    }
+    fun recordForeignNote() {
+        val entry = foreignEntry()?.takeIf { it.budgetCents() != null }
+        if (entry != null) {
+            notes = ForeignAmount.appendToNotes(notes, entry.noteSuffix(), foreignNoteSuffix)
+            foreignNoteSuffix = entry.noteSuffix()
+        } else {
+            notes = ForeignAmount.removeFromNotes(notes, foreignNoteSuffix)
+            foreignNoteSuffix = null
+        }
+    }
     val tagRepository = remember { ActiveTagRepository(context) }
     var tagVersion by remember { mutableStateOf(0L) }
     val availableTags = remember(tagVersion) { tagRepository.tags(tagVersion) }
@@ -434,13 +471,16 @@ fun AddTransactionScreen(
                 )
             }
             receiptAccountNotice?.let { notice -> ReceiptAccountNotice(notice) { receiptAccountNotice = null } }
+            // While the keypad takes a foreign amount, the hero shows it in that currency with the conversion below.
+            val showForeignInHero = showCalculator && foreignActive && foreignCurrency != null
+            val heroCents = if (showForeignInHero) keypadCents else amountCents
             AmountHero(
                 amountText = when {
                     showCalculator && amountExpression != null -> amountExpression.orEmpty()
-                    amountCents == 0L -> "0"
-                    else -> centsToInput(amountCents)
+                    heroCents == 0L -> "0"
+                    else -> centsToInput(heroCents)
                 },
-                currencySymbol = currencySymbol,
+                currencySymbol = if (showForeignInHero) "${foreignCurrency.orEmpty()} " else currencySymbol,
                 kind = when {
                     isTransfer -> AmountKind.Transfer
                     incoming -> AmountKind.Income
@@ -454,9 +494,17 @@ fun AddTransactionScreen(
                 editing = showCalculator,
                 cursorAlpha = cursorAlpha,
                 toggleLabel = signToggleLabel,
-                hint = if (hideDecimalPlaces) stringResource(R.string.transaction_decimal_hidden) else null,
+                hint = when {
+                    showForeignInHero -> stringResource(
+                        R.string.amount_foreign_result,
+                        formatMoneyCents(amountCents, hideDecimalPlaces = false),
+                    )
+                    hideDecimalPlaces -> stringResource(R.string.transaction_decimal_hidden)
+                    else -> null
+                },
                 onAmountClick = {
                     amountExpression = null
+                    if (!foreignActive) keypadCents = amountCents
                     showCalculator = true
                 },
                 onToggleSign = { incoming = !incoming },
@@ -845,18 +893,20 @@ fun AddTransactionScreen(
     if (showCalculator) CalculatorAmountSheet(
         title = if (editing == null) stringResource(R.string.transaction_amount)
         else stringResource(R.string.transaction_edit_amount),
-        initialCents = amountCents,
+        initialCents = if (foreignActive) keypadCents else amountCents,
         conventionalAmountEntry = conventionalAmountEntry,
         onDismiss = {
             showCalculator = false
             amountExpression = null
+            recordForeignNote()
         },
         // The keypad does signed arithmetic: the amount is the size of the result and a negative
         // result is the opposite of the keypad's own type (see [incomingAfterEntry]). ± flips that
         // type, as the chip does.
         signedEntry = true,
         onApply = { signed ->
-            amountCents = abs(signed)
+            keypadCents = abs(signed)
+            applyKeypad()
             incoming = incomingAfterEntry(keypadIncoming, signed)
         },
         onExpressionChange = { amountExpression = it },
@@ -866,6 +916,43 @@ fun AddTransactionScreen(
             incoming = !incoming
         },
         toggleSignLabel = signToggleLabel,
+        foreignLabel = foreignCurrency?.let { code -> foreignRate?.let { "$code @ ${it.toPlainString()}" } }
+            ?: stringResource(R.string.amount_foreign_currency),
+        foreignActive = foreignActive,
+        onForeignToggle = {
+            if (foreignCurrency == null || foreignRate == null) {
+                showCalculator = false
+                amountExpression = null
+                showForeignRate = true
+            } else {
+                foreignActive = !foreignActive
+                if (editing == null) foreignRates.active = foreignActive
+                applyKeypad()
+            }
+        },
+        onForeignEdit = if (foreignCurrency != null && foreignRate != null) {
+            {
+                showCalculator = false
+                amountExpression = null
+                showForeignRate = true
+            }
+        } else null,
+    )
+    if (showForeignRate) ForeignRateDialog(
+        rates = foreignRates,
+        onDismiss = {
+            showForeignRate = false
+            showCalculator = true
+        },
+        onApply = { code, rate ->
+            foreignCurrency = code
+            foreignRate = rate
+            foreignActive = true
+            if (editing == null) foreignRates.active = true
+            showForeignRate = false
+            applyKeypad()
+            showCalculator = true
+        },
     )
     splitCalculatorIndex?.let { index ->
         val line = splitLines.getOrNull(index)

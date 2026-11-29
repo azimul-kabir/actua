@@ -75,6 +75,11 @@ for each card or source and an optional default account, per budget. Deleting
 notification data on the import screen removes the queue, those choices, the
 parser settings and the token.
 
+When you enter a foreign-currency amount, Actua remembers on your device the
+last exchange rate you typed for each currency, the last currency used and
+whether foreign entry is on, so it can fill them in next time. Rates are typed by you; Actua never fetches them
+from the network, and they are not synced.
+
 ## App lock and screen privacy
 
 Actua can optionally ask you to unlock it with a fingerprint, face or your
