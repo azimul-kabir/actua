@@ -163,6 +163,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -3131,23 +3132,24 @@ internal fun BalancePill(
     val filled = LocalShowBalancePills.current
     val ring = goalFraction.takeIf { LocalShowGoalIcons.current }
     val ringColor = categoryStatusColor(BudgetProgressState.GOAL_IN_PROGRESS)
+    val pillFill = when {
+        !filled -> Color.Transparent
+        tone == BalancePillTone.ALERT -> statusColor.copy(alpha = 0.16f)
+        tone == BalancePillTone.NEUTRAL -> colors.surfaceContainerHighest
+        else -> Color.Transparent
+    }
+    val color = when (tone) {
+        BalancePillTone.ALERT -> statusTextColor(statusColor, tinted = filled)
+        BalancePillTone.NEUTRAL -> colors.onSurfaceVariant
+        BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
+    }
     val pill = @Composable { pillModifier: Modifier -> Surface(
         modifier = pillModifier,
         shape = shape,
-        color = when {
-            !LocalShowBalancePills.current -> Color.Transparent
-            tone == BalancePillTone.ALERT -> statusColor.copy(alpha = 0.16f)
-            tone == BalancePillTone.NEUTRAL -> colors.surfaceContainerHighest
-            else -> Color.Transparent
-        },
+        color = pillFill,
     ) {
         val text = formatMoneyCents(amount, hideDecimalPlaces)
         val weight = if (tone == BalancePillTone.EMPTY) FontWeight.Normal else fontWeight
-        val color = when (tone) {
-            BalancePillTone.ALERT -> statusTextColor(statusColor, tinted = filled)
-            BalancePillTone.NEUTRAL -> colors.onSurfaceVariant
-            BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
-        }
         val padding = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding)
         val funding = targetFunding.takeIf { LocalShowGoalIcons.current }
         if (funding != null || (ring != null && !tableAmount)) {
@@ -3178,11 +3180,11 @@ internal fun BalancePill(
     } else {
         Box(modifier) {
             pill(Modifier)
-            // A notch in the row's own colour keeps the badge legible against both the pill and the row. Centred
-            // on the pill's corner it covers only the corner, above the digits, however little the side padding.
+            // Use an opaque version of the pill fill so the overlapping corner is tinted only once.
+            val rowColor = if (LocalTableStyle.current == TableStyle.Flat) colors.background else colors.surfaceContainer
             Box(
                 Modifier.align(Alignment.TopStart).offset(x = -TargetBadgeSize / 2, y = -TargetBadgeSize / 2).size(TargetBadgeSize)
-                    .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer),
+                    .clip(CircleShape).background(pillFill.compositeOver(rowColor)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (badgeRing != null) {
@@ -3191,7 +3193,7 @@ internal fun BalancePill(
                     Icon(
                         targetFundingIcon(badge, targetType),
                         contentDescription = stringResource(targetFundingDescription(badge, targetType)),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = color,
                         modifier = Modifier.size(TargetBadgeSize - 3.dp).testTag("goalIcon"),
                     )
                 }
