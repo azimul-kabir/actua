@@ -126,22 +126,21 @@ data class BudgetCategory(
     fun statusState(schedules: List<BudgetScheduleFunding> = emptyList()): BudgetProgressState =
         if (usesGoalProgress) progressBarState(schedules) else progressState
 
-    /**
-     * What the balance pill's target icon shows (issue #1279), or null for a category without a
-     * target. It reuses the progress bar's own rules, so the icon and the bar always agree: only a
-     * category whose bar measures the balance against a target ([usesGoalProgress]: a goal, or
-     * save-by-date / cover-schedule alone) gets a funding state; any other target, and an
-     * overspent category, keeps the plain icon.
-     */
-    fun targetFunding(schedules: List<BudgetScheduleFunding> = emptyList()): TargetFunding? {
-        if (target == null) return null
-        if (!usesGoalProgress) return TargetFunding.PLAIN
-        return when (progressBarState(schedules)) {
-            BudgetProgressState.GOAL_REACHED -> TargetFunding.REACHED
-            BudgetProgressState.GOAL_OVERFUNDED -> TargetFunding.OVERFUNDED
-            BudgetProgressState.OVERSPENT -> TargetFunding.PLAIN
-            else -> if (progressFraction(schedules) > 0f) TargetFunding.PARTIAL else TargetFunding.NOT_STARTED
+    /** Funding states take precedence over the regular automation badge. */
+    fun targetFunding(
+        schedules: List<BudgetScheduleFunding> = emptyList(),
+        balanceGoal: BalanceGoalProgress? = balanceGoalProgress(schedules),
+    ): TargetFunding? {
+        if (isIncome) return null
+        when (balanceGoal?.status) {
+            BudgetProgressState.GOAL_REACHED -> return TargetFunding.REACHED
+            BudgetProgressState.GOAL_OVERFUNDED -> return TargetFunding.OVERFUNDED
+            else -> Unit
         }
+        if (target == null) return null
+        val fraction = balanceGoal?.unfinishedFraction ?: return TargetFunding.PLAIN
+        if (!usesGoalProgress) return TargetFunding.PLAIN
+        return if (fraction > 0f) TargetFunding.PARTIAL else TargetFunding.NOT_STARTED
     }
 
     /** The balance pill's goal color and unfinished funding fraction. */

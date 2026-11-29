@@ -68,6 +68,12 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Percent
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -157,6 +163,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -1776,7 +1783,8 @@ private fun PlanBudgetCategoryRow(
                 fontWeight = FontWeight.Bold,
                 horizontalPadding = 10.dp,
                 verticalPadding = 3.dp,
-                targetFunding = category.targetFunding(scheduleFunding),
+                targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
+                targetType = category.target?.type,
             )
         }
         if (showProgressBar && category.showsProgressBar) {
@@ -2595,7 +2603,8 @@ private fun CategoryRow(
                                 verticalPadding = 3.dp,
                                 shape = TablePillShape,
                                 tableAmount = true,
-                                targetBadge = category.targetFunding(scheduleFunding),
+                                targetBadge = category.targetFunding(scheduleFunding, balanceGoal),
+                                targetType = category.target?.type,
                             )
                         }
                     }
@@ -3115,6 +3124,7 @@ internal fun BalancePill(
     /** The table view's goal marker: a small badge on the pill's top-left corner, taking no layout width. */
     targetBadge: TargetFunding? = null,
     goalFraction: Float? = null,
+    targetType: BudgetTarget.Type? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val statusColor = categoryStatusColor(balancePillStatus(amount, status, colorByStatus))
@@ -3122,23 +3132,24 @@ internal fun BalancePill(
     val filled = LocalShowBalancePills.current
     val ring = goalFraction.takeIf { LocalShowGoalIcons.current }
     val ringColor = categoryStatusColor(BudgetProgressState.GOAL_IN_PROGRESS)
+    val pillFill = when {
+        !filled -> Color.Transparent
+        tone == BalancePillTone.ALERT -> statusColor.copy(alpha = 0.16f)
+        tone == BalancePillTone.NEUTRAL -> colors.surfaceContainerHighest
+        else -> Color.Transparent
+    }
+    val color = when (tone) {
+        BalancePillTone.ALERT -> statusTextColor(statusColor, tinted = filled)
+        BalancePillTone.NEUTRAL -> colors.onSurfaceVariant
+        BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
+    }
     val pill = @Composable { pillModifier: Modifier -> Surface(
         modifier = pillModifier,
         shape = shape,
-        color = when {
-            !LocalShowBalancePills.current -> Color.Transparent
-            tone == BalancePillTone.ALERT -> statusColor.copy(alpha = 0.16f)
-            tone == BalancePillTone.NEUTRAL -> colors.surfaceContainerHighest
-            else -> Color.Transparent
-        },
+        color = pillFill,
     ) {
         val text = formatMoneyCents(amount, hideDecimalPlaces)
         val weight = if (tone == BalancePillTone.EMPTY) FontWeight.Normal else fontWeight
-        val color = when (tone) {
-            BalancePillTone.ALERT -> statusTextColor(statusColor, tinted = filled)
-            BalancePillTone.NEUTRAL -> colors.onSurfaceVariant
-            BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
-        }
         val padding = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding)
         val funding = targetFunding.takeIf { LocalShowGoalIcons.current }
         if (funding != null || (ring != null && !tableAmount)) {
@@ -3147,8 +3158,8 @@ internal fun BalancePill(
                     GoalProgressRing(ring, ringColor, TargetIconSize, Modifier.padding(end = TargetIconGap))
                 } else if (funding != null) {
                     Icon(
-                        targetFundingIcon(funding),
-                        contentDescription = stringResource(targetFundingDescription(funding)),
+                        targetFundingIcon(funding, targetType),
+                        contentDescription = stringResource(targetFundingDescription(funding, targetType)),
                         modifier = Modifier.padding(end = TargetIconGap).size(TargetIconSize),
                         tint = color,
                     )
@@ -3169,20 +3180,20 @@ internal fun BalancePill(
     } else {
         Box(modifier) {
             pill(Modifier)
-            // A notch in the row's own colour keeps the badge legible against both the pill and the row. Centred
-            // on the pill's corner it covers only the corner, above the digits, however little the side padding.
+            // Use an opaque version of the pill fill so the overlapping corner is tinted only once.
+            val rowColor = if (LocalTableStyle.current == TableStyle.Flat) colors.background else colors.surfaceContainer
             Box(
                 Modifier.align(Alignment.TopStart).offset(x = -TargetBadgeSize / 2, y = -TargetBadgeSize / 2).size(TargetBadgeSize)
-                    .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer),
+                    .clip(CircleShape).background(pillFill.compositeOver(rowColor)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (badgeRing != null) {
                     GoalProgressRing(badgeRing, ringColor, TargetBadgeSize - 2.dp)
                 } else if (badge != null) {
                     Icon(
-                        targetFundingIcon(badge),
-                        contentDescription = stringResource(targetFundingDescription(badge)),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        targetFundingIcon(badge, targetType),
+                        contentDescription = stringResource(targetFundingDescription(badge, targetType)),
+                        tint = color,
                         modifier = Modifier.size(TargetBadgeSize - 3.dp).testTag("goalIcon"),
                     )
                 }
@@ -3213,16 +3224,26 @@ private val TargetIconSize = 14.dp
 private val TargetBadgeSize = 12.dp
 private val TargetIconGap = 4.dp
 
-private fun targetFundingIcon(funding: TargetFunding) = when (funding) {
-    TargetFunding.PLAIN -> Icons.Outlined.TrackChanges
+private fun targetFundingIcon(funding: TargetFunding, type: BudgetTarget.Type?) = when (funding) {
+    TargetFunding.PLAIN -> when (type) {
+        BudgetTarget.Type.FIXED -> Icons.Outlined.Repeat
+        BudgetTarget.Type.SCHEDULE -> Icons.Outlined.CalendarMonth
+        BudgetTarget.Type.BY_DATE -> Icons.Outlined.Event
+        BudgetTarget.Type.PERCENTAGE -> Icons.Outlined.Percent
+        BudgetTarget.Type.HISTORICAL -> Icons.Outlined.History
+        BudgetTarget.Type.REFILL -> Icons.Outlined.Replay
+        BudgetTarget.Type.REMAINDER -> Icons.Outlined.Savings
+        BudgetTarget.Type.LIMIT -> Icons.Outlined.VerticalAlignTop
+        BudgetTarget.Type.GOAL, null -> Icons.Outlined.TrackChanges
+    }
     TargetFunding.NOT_STARTED -> Icons.Outlined.RadioButtonUnchecked
     TargetFunding.PARTIAL -> Icons.Outlined.Timelapse
     TargetFunding.REACHED, TargetFunding.OVERFUNDED -> Icons.Outlined.CheckCircle
 }
 
 @StringRes
-private fun targetFundingDescription(funding: TargetFunding) = when (funding) {
-    TargetFunding.PLAIN -> R.string.budget_balance_has_target
+private fun targetFundingDescription(funding: TargetFunding, type: BudgetTarget.Type?) = when (funding) {
+    TargetFunding.PLAIN -> type?.labelRes ?: R.string.budget_balance_has_target
     TargetFunding.NOT_STARTED -> R.string.budget_balance_goal_not_started
     TargetFunding.PARTIAL -> R.string.budget_progress_goal_in_progress
     TargetFunding.REACHED -> R.string.budget_progress_goal_reached

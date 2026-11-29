@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Show the automation type on budget target badges ([#1908](https://github.com/azimul-kabir/actua/pull/1908))
 - Show funding progress rings on category balances ([#1906](https://github.com/azimul-kabir/actua/pull/1906))
 - Sort a category group's categories A to Z or Z to A from its menu in Manage Categories ([#1903](https://github.com/azimul-kabir/actua/pull/1903))
 - Share a payment screenshot to Actua to fill in a new transaction, with Chinese payment screens and the paying account suggested ([#1900](https://github.com/azimul-kabir/actua/pull/1900))

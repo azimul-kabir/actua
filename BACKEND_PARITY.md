@@ -381,18 +381,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   (`currencySymbolPosition`, `currencySpaceBetweenAmountAndSymbol`) and balance masking follow the
   budget's synced Actual preferences by default ("Same as budget"), with a device-local override for
   each; amount entry fields place the symbol the same way as displayed amounts
-- Budget balance pills are fully rounded and, in the plan view, a category with a target shows an
-  icon. For goal, save-by-date and cover-schedule targets (those whose progress bar measures the
-  balance against a target) the icon shows not started, in progress, reached or funded past it, using
-  the same rules as the bar; any other target keeps a plain target icon. Presentation only, derived
-  from existing target and balance data, nothing written.
-  The device-local "Show goal icons" option in the Budget menu hides the icon in both views, and the
-  table stops reserving its width, so the columns match the layout from before the icons.
-  In the Table and Plan views, underfunded expense balances show a ring with an accessible funded
-  percentage. It uses the assigned amount for synced monthly goals and the balance for Actua's
-  balance-based targets. The ring disappears once funded, while existing reached-target icons
-  still indicate completion. Envelope income balances use their usual sign-based colors.
-  See [Actual #9297](https://github.com/actualbudget/actual/pull/9297).
+- Budget Table, Plan and Home favorites show an icon for a category's single supported automation
+  type, with its name available to accessibility services. The device-local "Show goal icons"
+  option hides these badges and the funding indicators.
+  Underfunded expense balances show a ring with an accessible funded percentage. It uses the
+  assigned amount for synced monthly goals and the balance for Actua's balance-based targets.
+  A checkmark takes its place once funded. Envelope income balances use their usual sign-based
+  colors. See [Actual #9297](https://github.com/actualbudget/actual/pull/9297).
 - Device-local month start day (Settings → Budget, per budget, never synced; Actua-specific, Actual
   has no such setting): Home and Accounts monthly summaries, a custom report's month presets
   (This month, Last month, Last N months) and the Summary, Cash Flow and Sankey cards' default
