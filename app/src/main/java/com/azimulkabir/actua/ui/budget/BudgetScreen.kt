@@ -3204,8 +3204,8 @@ private fun GoalProgressRing(
         val stroke = 1.5.dp.toPx()
         val inset = Offset(stroke / 2, stroke / 2)
         val bounds = Size(size.width - stroke, size.height - stroke)
-        drawCircle(color.copy(alpha = 0.45f), radius = bounds.width / 2, style = Stroke(stroke))
-        drawArc(color, -90f, fraction * 360f, false, inset, bounds, style = Stroke(stroke))
+        drawArc(color, startAngle = -90f, sweepAngle = fraction * 360f, useCenter = true, topLeft = inset, size = bounds)
+        drawCircle(color, radius = bounds.width / 2, style = Stroke(stroke))
     }
 }
 
