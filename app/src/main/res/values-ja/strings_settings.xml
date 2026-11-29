@@ -300,6 +300,7 @@
     <string name="settings_app_icon_gradient">グラデーション</string>
     <string name="settings_app_icon_midnight">ミッドナイト</string>
     <string name="settings_app_icon_paper">ペーパー</string>
+    <string name="settings_app_icon_classic">クラシック</string>
     <string name="settings_app_icon_note">ホーム画面とアプリ一覧に表示するアイコンを選びます。Actuaを離れたときに変わり、ランチャーによっては更新に少し時間がかかります。</string>
     <string name="settings_accent_color">アクセントカラー</string>
     <string name="settings_accent_violet">バイオレット（デフォルト）</string>

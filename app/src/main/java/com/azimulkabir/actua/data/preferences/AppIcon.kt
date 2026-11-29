@@ -27,6 +27,7 @@ enum class AppIcon(val aliasName: String, @StringRes val labelRes: Int, @Drawabl
     Gradient("LauncherGradient", R.string.settings_app_icon_gradient, R.mipmap.actua_launcher_gradient),
     Midnight("LauncherMidnight", R.string.settings_app_icon_midnight, R.mipmap.actua_launcher_midnight),
     Paper("LauncherPaper", R.string.settings_app_icon_paper, R.mipmap.actua_launcher_paper),
+    Classic("LauncherClassic", R.string.settings_app_icon_classic, R.mipmap.actua_launcher_classic),
 }
 
 /** Only the default icon is free; the others are Supporter extras. */
