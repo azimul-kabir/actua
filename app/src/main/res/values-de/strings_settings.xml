@@ -300,6 +300,8 @@
     <string name="settings_app_icon_gradient">Verlauf</string>
     <string name="settings_app_icon_midnight">Mitternacht</string>
     <string name="settings_app_icon_paper">Papier</string>
+    <string name="settings_app_icon_classic">Klassisch</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Wähle das Symbol, das auf deinem Startbildschirm und in der App-Übersicht angezeigt wird. Es ändert sich, wenn du Actua verlässt, und manche Launcher brauchen einen Moment zur Aktualisierung.</string>
     <string name="settings_accent_color">Akzentfarbe</string>
     <string name="settings_accent_violet">Violett (Standard)</string>

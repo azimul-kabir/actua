@@ -12,7 +12,13 @@ import com.azimulkabir.actua.R
  * The launcher icons a supporter can choose from (playstore build). Each one is an
  * `activity-alias` in the playstore manifest; exactly one is enabled at a time.
  */
-enum class AppIcon(val aliasName: String, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
+enum class AppIcon(
+    val aliasName: String,
+    @StringRes val labelRes: Int,
+    @DrawableRes val iconRes: Int,
+    /** Whether this uses the previous Fold A artwork; its label is then shown as "Classic · <colour>". */
+    val classic: Boolean = false,
+) {
     Default("LauncherDefault", R.string.settings_app_icon_default, R.mipmap.actua_launcher),
     Dark("LauncherDark", R.string.settings_app_icon_dark, R.mipmap.actua_launcher_dark),
     Mono("LauncherMono", R.string.settings_app_icon_mono, R.mipmap.actua_launcher_mono),
@@ -27,10 +33,24 @@ enum class AppIcon(val aliasName: String, @StringRes val labelRes: Int, @Drawabl
     Gradient("LauncherGradient", R.string.settings_app_icon_gradient, R.mipmap.actua_launcher_gradient),
     Midnight("LauncherMidnight", R.string.settings_app_icon_midnight, R.mipmap.actua_launcher_midnight),
     Paper("LauncherPaper", R.string.settings_app_icon_paper, R.mipmap.actua_launcher_paper),
+    Classic("LauncherClassic", R.string.settings_app_icon_classic, R.mipmap.actua_launcher_classic, classic = true),
+    ClassicDark("LauncherClassicDark", R.string.settings_app_icon_dark, R.mipmap.actua_launcher_classic_dark, classic = true),
+    ClassicMono("LauncherClassicMono", R.string.settings_app_icon_mono, R.mipmap.actua_launcher_classic_mono, classic = true),
+    ClassicLight("LauncherClassicLight", R.string.settings_app_icon_light, R.mipmap.actua_launcher_classic_light, classic = true),
+    ClassicTeal("LauncherClassicTeal", R.string.settings_accent_teal, R.mipmap.actua_launcher_classic_teal, classic = true),
+    ClassicAmber("LauncherClassicAmber", R.string.settings_accent_amber, R.mipmap.actua_launcher_classic_amber, classic = true),
+    ClassicRose("LauncherClassicRose", R.string.settings_accent_rose, R.mipmap.actua_launcher_classic_rose, classic = true),
+    ClassicForest("LauncherClassicForest", R.string.settings_accent_forest, R.mipmap.actua_launcher_classic_forest, classic = true),
+    ClassicOcean("LauncherClassicOcean", R.string.settings_accent_ocean, R.mipmap.actua_launcher_classic_ocean, classic = true),
+    ClassicLatte("LauncherClassicLatte", R.string.settings_app_icon_latte, R.mipmap.actua_launcher_classic_latte, classic = true),
+    ClassicMocha("LauncherClassicMocha", R.string.settings_app_icon_mocha, R.mipmap.actua_launcher_classic_mocha, classic = true),
+    ClassicGradient("LauncherClassicGradient", R.string.settings_app_icon_gradient, R.mipmap.actua_launcher_classic_gradient, classic = true),
+    ClassicMidnight("LauncherClassicMidnight", R.string.settings_app_icon_midnight, R.mipmap.actua_launcher_classic_midnight, classic = true),
+    ClassicPaper("LauncherClassicPaper", R.string.settings_app_icon_paper, R.mipmap.actua_launcher_classic_paper, classic = true),
 }
 
-/** Only the default icon is free; the others are Supporter extras. */
-fun AppIcon.lockedFor(isSupporter: Boolean): Boolean = !isSupporter && this != AppIcon.Default
+/** Only the default and Classic icons are free; the others are Supporter extras. */
+fun AppIcon.lockedFor(isSupporter: Boolean): Boolean = !isSupporter && this != AppIcon.Default && this != AppIcon.Classic
 
 private const val NAMESPACE = "com.azimulkabir.actua"
 private const val PENDING = "pending"
@@ -70,7 +90,7 @@ private class PackageManagerAppIconComponents(private val context: Context) : Ap
 }
 
 /**
- * Chooses the launcher icon. Supporter extra: reset to [AppIcon.Default] when support lapses.
+ * Chooses the launcher icon. Every icon but Default and Classic is a Supporter extra, reset to [AppIcon.Default] when support lapses.
  *
  * Disabling the alias the running app was launched through closes the app, so a choice is only
  * remembered by [choose] and applied by [applyPending] once the app has gone to the background.
@@ -91,7 +111,10 @@ class AppIcons(private val components: AppIconComponents) {
         components.pending = if (icon == enabledIcon()) null else icon
     }
 
-    fun resetToDefault() = choose(AppIcon.Default)
+    /** Called when support lapses: falls back to Default unless the chosen icon is free for everyone. */
+    fun resetToDefault() {
+        if (current().lockedFor(isSupporter = false)) choose(AppIcon.Default)
+    }
 
     /**
      * Makes the chosen icon the launcher icon. The new alias is enabled before the old ones are

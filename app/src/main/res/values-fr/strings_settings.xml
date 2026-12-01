@@ -300,6 +300,8 @@
     <string name="settings_app_icon_gradient">Dégradé</string>
     <string name="settings_app_icon_midnight">Minuit</string>
     <string name="settings_app_icon_paper">Papier</string>
+    <string name="settings_app_icon_classic">Classique</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Choisissez l’icône affichée sur votre écran d’accueil et dans le tiroir d’applications. Elle change quand vous quittez Actua, et certains lanceurs mettent un instant à la mettre à jour.</string>
     <string name="settings_accent_color">Couleur d’accent</string>
     <string name="settings_accent_violet">Violet (par défaut)</string>

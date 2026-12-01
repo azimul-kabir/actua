@@ -300,6 +300,8 @@
     <string name="settings_app_icon_gradient">Sfumata</string>
     <string name="settings_app_icon_midnight">Mezzanotte</string>
     <string name="settings_app_icon_paper">Carta</string>
+    <string name="settings_app_icon_classic">Classica</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Scegli l’icona mostrata nella schermata Home e nel drawer delle app. Cambia quando esci da Actua e alcuni launcher impiegano un attimo ad aggiornarla.</string>
     <string name="settings_accent_color">Colore d’accento</string>
     <string name="settings_accent_violet">Viola (predefinito)</string>

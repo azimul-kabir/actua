@@ -300,6 +300,8 @@
     <string name="settings_app_icon_gradient">Градиент</string>
     <string name="settings_app_icon_midnight">Полночь</string>
     <string name="settings_app_icon_paper">Бумага</string>
+    <string name="settings_app_icon_classic">Классический</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Выберите значок, который отображается на главном экране и в списке приложений. Он меняется, когда вы выходите из Actua, а некоторым лаунчерам нужно время, чтобы обновить его.</string>
     <string name="settings_accent_color">Акцентный цвет</string>
     <string name="settings_accent_violet">Фиолетовый (по умолчанию)</string>
