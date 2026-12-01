@@ -25,7 +25,8 @@ They were last captured on 25 Nov 2026 on a 1080 × 2400 display with Android's 
 bar (9:41, full battery and Wi-Fi), then framed at 720 × 1280. For 3.0 on 1 Dec 2026,
 `budget-table`, `budget-accent`, `accounts` and `app-icon` were recaptured and
 `category-icons`, `split-percent` and `foreign-currency` added, the same way, with demo emoji
-icons on the categories and accounts; every framed image now carries the Cutout badge.
+icons on the categories and accounts; every framed image now carries the Cutout badge with a lowercase "actua" wordmark in Inter
+Black, as do the heroes and the feature graphic. Write the name as "Actua" in text.
 `widgets.png` (a home-screen widget showcase) and `supporter-extras.png` (a drawn infographic)
 are not device captures.
 
