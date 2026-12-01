@@ -507,4 +507,7 @@
     <string name="could_not_rename_budget">No se pudo cambiar el nombre del presupuesto. No se modificó nada.</string>
     <string name="only_owner_can_rename">Solo el propietario del presupuesto o un administrador del servidor puede cambiarle el nombre. No se modificó nada.</string>
     <string name="rename_budget_not_on_server">Este presupuesto ya no está en el servidor, por lo que no se cambió su nombre.</string>
+    <string name="openid_sign_in_channel_name">Inicio de sesión</string>
+    <string name="openid_sign_in_channel_description">Se muestra mientras Actua espera a que termines de iniciar sesión en tu servidor desde el navegador.</string>
+    <string name="openid_sign_in_notification_title">Esperando el inicio de sesión</string>
 </resources>

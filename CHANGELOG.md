@@ -33,6 +33,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed OpenID sign-in loading forever in the browser after the provider redirects back ([#1918](https://github.com/azimul-kabir/actua/pull/1918))
 - Keep Budget group headers above scrolling category rows ([#1910](https://github.com/azimul-kabir/actua/pull/1910))
 - Fixed the `account` automation extra being ignored when `text` is sent ([#1902](https://github.com/azimul-kabir/actua/pull/1902))
 - Tap a successful import notification to open the All accounts register ([#1896](https://github.com/azimul-kabir/actua/pull/1896))

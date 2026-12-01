@@ -87,6 +87,7 @@ import com.azimulkabir.actua.data.network.ActualServerException
 import com.azimulkabir.actua.data.network.LocalNetworkAccess
 import com.azimulkabir.actua.data.network.OidcCallbackPageText
 import com.azimulkabir.actua.data.network.OidcCallbackServer
+import com.azimulkabir.actua.data.network.OidcSignInService
 import com.azimulkabir.actua.data.network.RemoteBudgetFile
 import com.azimulkabir.actua.data.network.ServerCertificateExpiredException
 import com.azimulkabir.actua.data.network.ServerCertificateHostMismatchException
@@ -565,11 +566,18 @@ fun ConnectionScreen(
                     }
                 }
 
+                // Keep the process from being frozen while the browser is in front, so the loopback
+                // callback can still be answered (#1917).
+                OidcSignInService.start(context)
                 val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(pending.authorizationUrl))
                 context.startActivity(browserIntent)
                 message = resources.getString(R.string.complete_sign_in_browser)
 
-                val token = withContext(Dispatchers.IO) { pending.callbackServer.awaitToken() }
+                val token = try {
+                    withContext(Dispatchers.IO) { pending.callbackServer.awaitToken() }
+                } finally {
+                    OidcSignInService.stop(context)
+                }
                 val budgets = withContext(Dispatchers.IO) { client.listFiles(pending.activeUrl, token) }
                 CompletedOpenIdLogin(
                     pending.primaryUrl,

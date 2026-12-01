@@ -483,4 +483,7 @@
     <string name="could_not_rename_budget">予算名を変更できませんでした。何も変更されていません。</string>
     <string name="only_owner_can_rename">予算名を変更できるのは、予算の所有者またはサーバー管理者のみです。何も変更されていません。</string>
     <string name="rename_budget_not_on_server">この予算はすでにサーバー上にないため、名前は変更されませんでした。</string>
+    <string name="openid_sign_in_channel_name">サインイン</string>
+    <string name="openid_sign_in_channel_description">ブラウザでサーバーへのサインインが完了するまで、Actuaが待機している間に表示されます。</string>
+    <string name="openid_sign_in_notification_title">サインインを待っています</string>
 </resources>

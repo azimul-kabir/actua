@@ -483,4 +483,7 @@
     <string name="could_not_rename_budget">无法重命名预算。未更改任何内容。</string>
     <string name="only_owner_can_rename">只有预算的所有者或服务器管理员才能重命名它。未更改任何内容。</string>
     <string name="rename_budget_not_on_server">此预算已不在服务器上，因此未重命名。</string>
+    <string name="openid_sign_in_channel_name">登录</string>
+    <string name="openid_sign_in_channel_description">在 Actua 等待您在浏览器中完成服务器登录时显示。</string>
+    <string name="openid_sign_in_notification_title">正在等待登录</string>
 </resources>

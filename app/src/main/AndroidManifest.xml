@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Short foreground service that keeps the OpenID callback listener answering while the
+         browser is in front (#1917). shortService needs no type-specific permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
@@ -196,6 +199,12 @@
                 <data android:mimeType="text/xml" />
             </intent-filter>
         </activity>
+
+        <!-- Runs only while OpenID sign-in waits for the browser callback (#1917). -->
+        <service
+            android:name=".data.network.OidcSignInService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <!-- Quick Settings "Add transaction" tile (#1362). Only System UI can bind it. -->
         <service
