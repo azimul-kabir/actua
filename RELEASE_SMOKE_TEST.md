@@ -32,6 +32,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Make one harmless edit in Actual, sync Actua, and confirm it appears correctly in Actua.
 - [ ] Verify a transfer remains a paired transfer and balances stay symmetric after sync.
 - [ ] Start an OpenID browser authorization, return without completing it, and verify Connection & Data leaves its loading state and remains usable for another attempt.
+- [ ] On Android 14 or later, start OpenID sign-in, leave Chrome on the provider page for at least a minute, then finish signing in and verify the browser returns to Actua and connects instead of loading forever. Verify the "Waiting for sign-in" notification appears while the browser is open and disappears once sign-in succeeds, fails or is abandoned.
 - [ ] Verify split transaction create/edit and sync on a disposable/test transaction.
 - [ ] Confirm demo budget never attempts server sync and can be reset.
 - [ ] Create a local backup, export it, restore it, and verify the pre-restore revert path.

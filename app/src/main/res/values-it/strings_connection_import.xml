@@ -507,4 +507,7 @@
     <string name="could_not_rename_budget">Impossibile rinominare il budget. Non è stato modificato nulla.</string>
     <string name="only_owner_can_rename">Solo il proprietario del budget o un amministratore del server può rinominarlo. Non è stato modificato nulla.</string>
     <string name="rename_budget_not_on_server">Questo budget non è più sul server, quindi non è stato rinominato.</string>
+    <string name="openid_sign_in_channel_name">Accesso</string>
+    <string name="openid_sign_in_channel_description">Mostrata mentre Actua attende che tu completi l’accesso al server nel browser.</string>
+    <string name="openid_sign_in_notification_title">In attesa dell’accesso</string>
 </resources>
