@@ -12,6 +12,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import com.azimulkabir.actua.data.preferences.withAppLanguage
 
 /**
@@ -38,7 +39,8 @@ class OidcSignInService : Service() {
                     0
                 },
             )
-        }.isSuccess
+        }.onFailure { DiagnosticsLog.signInFailed(it) }.isSuccess
+        DiagnosticsLog.signIn(if (started) "keep-alive service started" else "keep-alive service not started")
         if (!started) stopSelf()
         return START_NOT_STICKY
     }
@@ -46,10 +48,12 @@ class OidcSignInService : Service() {
     // A short service gets about three minutes. Sign-in can keep waiting after that; it simply loses
     // the protection against freezing, as it did before this service existed.
     override fun onTimeout(startId: Int) {
+        DiagnosticsLog.signIn("keep-alive service timed out")
         stopForegroundAndSelf()
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
+        DiagnosticsLog.signIn("keep-alive service timed out")
         stopForegroundAndSelf()
     }
 
