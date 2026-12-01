@@ -82,6 +82,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import com.azimulkabir.actua.data.network.ActualServerClient
 import com.azimulkabir.actua.data.network.ActualServerException
 import com.azimulkabir.actua.data.network.LocalNetworkAccess
@@ -545,8 +546,9 @@ fun ConnectionScreen(
                     val selectedUrl = activeUrl ?: throw (lastError
                         ?: IllegalStateException(resources.getString(R.string.could_not_find_openid_server)))
                     attemptedUrl = selectedUrl
+                    DiagnosticsLog.signIn("sign-in started")
                     val callback = OidcCallbackServer(
-                        OidcCallbackPageText(
+                        pageText = OidcCallbackPageText(
                             languageTag = java.util.Locale.getDefault().toLanguageTag(),
                             completionTitle = resources.getString(R.string.openid_completion_title),
                             completionMessage = resources.getString(R.string.openid_completion_message),
@@ -554,10 +556,12 @@ fun ConnectionScreen(
                             callbackErrorTitle = resources.getString(R.string.openid_callback_error_title),
                             callbackErrorMessage = resources.getString(R.string.openid_callback_error_message),
                         ),
+                        onEvent = DiagnosticsLog::signIn,
                     )
                     activeOidcServer = callback
                     try {
                         val authorizationUrl = client.startOpenIdLogin(selectedUrl, callback.returnUrl, password)
+                        DiagnosticsLog.signIn("authorization link received")
                         PendingOpenIdLogin(primary, fallback, selectedUrl, authorizationUrl, callback)
                     } catch (error: Throwable) {
                         callback.close()
@@ -571,6 +575,7 @@ fun ConnectionScreen(
                 OidcSignInService.start(context)
                 val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(pending.authorizationUrl))
                 context.startActivity(browserIntent)
+                DiagnosticsLog.signIn("browser opened")
                 message = resources.getString(R.string.complete_sign_in_browser)
 
                 val token = try {
@@ -587,6 +592,7 @@ fun ConnectionScreen(
                     budgets,
                 )
             }.onSuccess { result ->
+                DiagnosticsLog.signIn("sign-in finished")
                 credentials.saveConnection(result.primaryUrl, result.token, result.fallbackUrl)
                 onSignedIn()
                 credentials.customHeaders = headerEntries.toMap()
@@ -600,6 +606,7 @@ fun ConnectionScreen(
                     if (result.budgets.isEmpty()) R.string.connected_openid_no_budgets else R.string.connected_openid
                 )
             }.onFailure { error ->
+                DiagnosticsLog.signInFailed(error)
                 message = when ((error as? ActualServerException.LoginRejected)?.reason) {
                     "invalid-password" -> resources.getString(R.string.openid_current_password_required)
                     else -> {

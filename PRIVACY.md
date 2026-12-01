@@ -130,7 +130,9 @@ collects no usage data and sends no analytics of its own.
 
 Actua keeps a short log of recent app activity on your device (Settings →
 About → Diagnostics) to help troubleshoot problems: crashes, failed actions,
-screens opened, syncs and server requests. It records error types, code
+screens opened, syncs, server requests and the steps of an OpenID sign-in
+(for example that the browser returned to Actua and how long it took). It
+records error types, code
 locations, request paths, status codes, timings and counts only. It never
 records error text, your server address, passwords, tokens, encryption keys or
 budget data.
