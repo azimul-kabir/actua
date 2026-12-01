@@ -4,45 +4,40 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+## [3.0.0] - 2026-12-01
+
 ### Added
 
-- Diagnostics now records the steps of an OpenID sign-in, so a report shows how far a failed sign-in got ([#1920](https://github.com/azimul-kabir/actua/pull/1920))
-- Divide a split transaction evenly or by percentage across its lines ([#1914](https://github.com/azimul-kabir/actua/pull/1914))
-- Enter a foreign-currency amount with your own exchange rate from the amount keypad ([#1913](https://github.com/azimul-kabir/actua/pull/1913))
-- Show the automation type on budget target badges ([#1908](https://github.com/azimul-kabir/actua/pull/1908))
-- Show funding progress rings on category balances ([#1906](https://github.com/azimul-kabir/actua/pull/1906))
-- Sort a category group's categories A to Z or Z to A from its menu in Manage Categories ([#1903](https://github.com/azimul-kabir/actua/pull/1903))
-- Share a payment screenshot to Actua to fill in a new transaction, with Chinese payment screens and the paying account suggested ([#1900](https://github.com/azimul-kabir/actua/pull/1900))
+- Added the new Actua 3.0 app icon, with the previous icon kept as a free Classic icon and its colours as Supporter extras ([#1905](https://github.com/azimul-kabir/actua/pull/1905))
+- Added optional emoji icons for categories and accounts ([#1892](https://github.com/azimul-kabir/actua/pull/1892), [#1894](https://github.com/azimul-kabir/actua/pull/1894))
 - Added a Lucide icon pack for categories and accounts as a Supporter extra ([#1899](https://github.com/azimul-kabir/actua/pull/1899))
-- Choose a custom emoji for each account ([#1894](https://github.com/azimul-kabir/actua/pull/1894))
-- Set a transaction back to Uncategorized while editing ([#1893](https://github.com/azimul-kabir/actua/pull/1893))
-- Added optional emoji icons for categories ([#1892](https://github.com/azimul-kabir/actua/pull/1892))
-
-- Added custom capture patterns for international bank alerts ([#1890](https://github.com/azimul-kabir/actua/pull/1890))
+- Added sharing a payment screenshot to Actua to fill in a new transaction, with Chinese payment screens and the paying account suggested ([#1900](https://github.com/azimul-kabir/actua/pull/1900))
+- Added dividing a split transaction evenly or by percentage across its lines ([#1914](https://github.com/azimul-kabir/actua/pull/1914))
+- Added entering a foreign-currency amount with your own exchange rate from the amount keypad ([#1913](https://github.com/azimul-kabir/actua/pull/1913))
+- Added funding progress rings on category balances and the automation type on budget target badges ([#1906](https://github.com/azimul-kabir/actua/pull/1906), [#1908](https://github.com/azimul-kabir/actua/pull/1908))
 - Added a regular bottom navigation bar option under Settings → Display ([#1874](https://github.com/azimul-kabir/actua/pull/1874))
-- Show the active budget month on Home ([#1872](https://github.com/azimul-kabir/actua/pull/1872))
+- Added custom capture patterns for international bank alerts ([#1890](https://github.com/azimul-kabir/actua/pull/1890))
+- Added sorting a category group's categories A to Z or Z to A from its menu in Manage Categories ([#1903](https://github.com/azimul-kabir/actua/pull/1903))
+- Added setting a transaction back to Uncategorized while editing ([#1893](https://github.com/azimul-kabir/actua/pull/1893))
+- Added the active budget month on Home ([#1872](https://github.com/azimul-kabir/actua/pull/1872))
+- Added the steps of an OpenID sign-in to Diagnostics ([#1920](https://github.com/azimul-kabir/actua/pull/1920))
 
 ### Changed
 
-- Show larger goal icons inside the balance pill in the Budget table view ([#1912](https://github.com/azimul-kabir/actua/pull/1912))
-- New Actua 3.0 app icon, with the previous icon kept as a free Classic icon and its colours as Supporter extras ([#1905](https://github.com/azimul-kabir/actua/pull/1905))
-- Tap Budgeted to edit, Spent for monthly transactions, Balance to move money, or a category name for Details ([#1889](https://github.com/azimul-kabir/actua/pull/1889))
-- Added a collapse/expand chevron after group names in the edge-to-edge Budget table ([#1885](https://github.com/azimul-kabir/actua/pull/1885))
-- Polished the edge-to-edge Budget table and made it, the US dollar symbol, and the regular bottom navigation bar the defaults ([#1880](https://github.com/azimul-kabir/actua/pull/1880))
-
-- Added a little space between category group titles and their totals in the Budget table ([#1878](https://github.com/azimul-kabir/actua/pull/1878))
-- Simplified the Budget table with a compact overview, square edge-to-edge headers and plain category rows ([#1869](https://github.com/azimul-kabir/actua/pull/1869))
+- Changed the Budget table to tap Budgeted to edit, Spent for that month's transactions, Balance to move money, or a category name for Details ([#1889](https://github.com/azimul-kabir/actua/pull/1889))
+- Changed the Budget table to a compact overview with square edge-to-edge headers, plain category rows and a collapse chevron after group names ([#1869](https://github.com/azimul-kabir/actua/pull/1869), [#1878](https://github.com/azimul-kabir/actua/pull/1878), [#1885](https://github.com/azimul-kabir/actua/pull/1885))
+- Changed the defaults for new installs to the edge-to-edge Budget table, the US dollar symbol and the regular bottom navigation bar ([#1880](https://github.com/azimul-kabir/actua/pull/1880))
+- Changed goal icons in the Budget table to sit larger inside the balance pill ([#1912](https://github.com/azimul-kabir/actua/pull/1912))
 
 ### Fixed
 
 - Fixed OpenID sign-in loading forever in the browser after the provider redirects back ([#1918](https://github.com/azimul-kabir/actua/pull/1918))
-- Keep Budget group headers above scrolling category rows ([#1910](https://github.com/azimul-kabir/actua/pull/1910))
-- Fixed the `account` automation extra being ignored when `text` is sent ([#1902](https://github.com/azimul-kabir/actua/pull/1902))
-- Tap a successful import notification to open the All accounts register ([#1896](https://github.com/azimul-kabir/actua/pull/1896))
-- Fixed supporter widget bars and accented content ignoring the app accent ([#1882](https://github.com/azimul-kabir/actua/pull/1882))
-- Fixed the Spending trend and Income and spending widgets ignoring the custom month start day ([#1876](https://github.com/azimul-kabir/actua/pull/1876))
 - Fixed a crash while scrolling the Budget tab when two groups or categories share a name ([#1858](https://github.com/azimul-kabir/actua/pull/1858))
-- Fixed monthly custom reports and Income vs expenses splitting bars by calendar month when a custom month start day is set ([#1868](https://github.com/azimul-kabir/actua/pull/1868))
+- Fixed monthly custom reports, Income vs expenses and the Spending trend and Income and spending widgets ignoring a custom month start day ([#1868](https://github.com/azimul-kabir/actua/pull/1868), [#1876](https://github.com/azimul-kabir/actua/pull/1876))
+- Fixed Budget group headers scrolling under category rows ([#1910](https://github.com/azimul-kabir/actua/pull/1910))
+- Fixed the `account` automation extra being ignored when `text` is sent ([#1902](https://github.com/azimul-kabir/actua/pull/1902))
+- Fixed tapping a successful import notification not opening the All accounts register ([#1896](https://github.com/azimul-kabir/actua/pull/1896))
+- Fixed supporter widget bars and accented content ignoring the app accent ([#1882](https://github.com/azimul-kabir/actua/pull/1882))
 
 ## [2.9.0] - 2026-11-26
 

@@ -21,14 +21,19 @@ built-in demo budget (Manage → Connection & Data → Try demo budget), so they
 no real financial data. The receipt screens use a synthetic receipt image. Recapture them when
 the UI changes noticeably.
 
-They were last recaptured on 25 Nov 2026 on a 1080 × 2400 display with Android's demo status
-bar (9:41, full battery and Wi-Fi), then framed at 720 × 1280. `widgets.png` (a home-screen
-widget showcase) and `supporter-extras.png` (a drawn infographic) were not part of that
-refresh.
+They were last captured on 25 Nov 2026 on a 1080 × 2400 display with Android's demo status
+bar (9:41, full battery and Wi-Fi), then framed at 720 × 1280. For 3.0 on 1 Dec 2026,
+`budget-table`, `budget-accent`, `accounts` and `app-icon` were recaptured and
+`category-icons`, `split-percent` and `foreign-currency` added, the same way, with demo emoji
+icons on the categories and accounts; every framed image now carries the Cutout badge.
+`widgets.png` (a home-screen widget showcase) and `supporter-extras.png` (a drawn infographic)
+are not device captures.
 
-`actua-promo-poster.png` is the poster frame of the README and website promo video.
+`actua-promo-poster.png` is the poster frame of the README promo video, `actua-promo.mp4`.
+The heroes, poster, feature graphic and video carry the Cutout icon since 3.0.
 
-The Google Play listing uses eight of the light screenshots, copied to
+The Google Play listing uses eight of the light screenshots (budget-table, accounts, category-icons,
+add-transaction, split-percent, reports, bills-calendar and supporter-extras), copied to
 `fastlane/metadata/android/en-US/images/phoneScreenshots/`, and `featureGraphic.png` there, a
 1024 × 500 version of the light hero without its Google Play buttons (store graphics must not
 carry calls to action). Run the **Google Play Listing Images** workflow after changing them.
@@ -36,5 +41,5 @@ carry calls to action). Run the **Google Play Listing Images** workflow after ch
 # Promo images
 
 `promo/` holds social and announcement images, each in a 16:9 and a square version at two sizes:
-`supporter-extras-*` for the Supporter extras, and `release-<version>-*` for each release (2.8.0, 2.9.0). They are not used by the
+`supporter-extras-*` for the Supporter extras, and `release-<version>-*` for each release (2.8.0, 2.9.0, 3.0.0). They are not used by the
 app or the Play listing. The release images use the demo budget's icons and drawn illustrations, never real data.

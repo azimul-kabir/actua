@@ -2,13 +2,13 @@ Manage your Actual Budget on Android. See what’s left to budget, track spendin
 
 MAKE YOUR BUDGET YOUR OWN
 
-Customize Home to see Ready to Budget, favorite categories, upcoming bills, and recent activity at a glance. Track category progress, set targets, use budget templates, and organize your accounts.
+Customize Home to see Ready to Budget, favorite categories, upcoming bills, and recent activity at a glance. Track category progress, set targets, use budget templates, and organize your accounts and categories with emoji icons.
 
 KEEP TRANSACTIONS ORGANIZED
 
 ▶ Add, edit, search, and filter transactions.
-▶ Scan receipts to fill in transaction details and keep the photos on your phone.
-▶ Split transactions, make transfers, and reconcile accounts.
+▶ Scan receipts or share a payment screenshot to fill in transaction details, and keep the photos on your phone.
+▶ Split transactions evenly or by percentage, enter foreign-currency amounts, make transfers, and reconcile accounts.
 ▶ Categorize transactions automatically with Actual Budget rules, or queue transactions from Tasker and other automation apps.
 
 PLAN FOR BILLS AND LOANS
