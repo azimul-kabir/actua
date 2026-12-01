@@ -2,13 +2,13 @@ Gérez votre Actual Budget sur Android. Voyez ce qu’il reste à budgéter, sui
 
 FAITES DE VOTRE BUDGET LE VÔTRE
 
-Personnalisez l’accueil pour voir d’un coup d’œil le montant à budgéter, vos catégories favorites, les factures à venir et l’activité récente. Suivez la progression de vos catégories, fixez des objectifs, utilisez des modèles de budget et organisez vos comptes.
+Personnalisez l’accueil pour voir d’un coup d’œil le montant à budgéter, vos catégories favorites, les factures à venir et l’activité récente. Suivez la progression de vos catégories, fixez des objectifs, utilisez des modèles de budget et organisez vos comptes avec des emojis.
 
 GARDEZ VOS OPÉRATIONS EN ORDRE
 
 ▶ Ajoutez, modifiez, recherchez et filtrez vos opérations.
-▶ Scannez vos reçus pour remplir les détails d’une opération et conservez les photos sur votre téléphone.
-▶ Fractionnez des opérations, faites des virements et rapprochez vos comptes.
+▶ Scannez un reçu ou partagez une capture de paiement pour remplir une opération ; les photos restent sur le téléphone.
+▶ Fractionnez des opérations à parts égales ou en %, saisissez des devises, faites des virements et rapprochez vos comptes.
 ▶ Catégorisez automatiquement les opérations avec les règles d’Actual Budget, ou mettez-en en file d’attente depuis Tasker et d’autres applications d’automatisation.
 
 PLANIFIEZ FACTURES ET PRÊTS
@@ -22,13 +22,13 @@ Explorez des tableaux de bord et des rapports de dépenses. Touchez un graphique
 IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
 ▶ Partagez des relevés CSV, OFX, QFX, QIF, CAMT.053, XLSX et PDF directement dans Actua.
-▶ Capturez des opérations depuis les SMS et les notifications bancaires prises en charge, puis vérifiez-les avant de les enregistrer.
+▶ Capturez des opérations depuis les SMS et les notifications bancaires, puis vérifiez-les avant de les enregistrer.
 ▶ Exportez un compte, une liste d’opérations filtrée ou des résultats de recherche en CSV.
 ▶ Utilisez les connexions bancaires prises en charge via votre serveur Actual Budget, dont SimpleFIN, GoCardless, Pluggy.ai, Akahu et Enable Banking.
 
 CONÇUE POUR ANDROID
 
-Actua est une application Android native avec une interface Material 3, une navigation personnalisable et des réglages d’apparence flexibles. Ajoutez des widgets d’écran d’accueil pour votre budget, vos catégories favorites, vos soldes, vos factures, vos tendances de dépenses et vos rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais, français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
+Actua est une application Android native avec une interface Material 3, une navigation personnalisable et des réglages d’apparence flexibles. Ajoutez des widgets d’écran d’accueil pour votre budget, vos catégories favorites, vos soldes, factures, tendances de dépenses et rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais, français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
 
 VOS DONNÉES, VOTRE SERVEUR
 

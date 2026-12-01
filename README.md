@@ -39,9 +39,9 @@ Actua is an independent community project and is not affiliated with or endorsed
 
 - Native Material You interface in English, French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese and Spanish
 - Connect to your Actual server (password or OpenID) with offline budgets and encrypted sync, or use standalone on-device budgets with no server
-- Envelope and tracking budgets with targets, `#template` automations, one-tap cover for overspent categories and Actual's budget actions
+- Envelope and tracking budgets in plan and table views, with targets, `#template` automations, one-tap cover for overspent categories and Actual's budget actions
 - Optional category and account emoji icons, plus a Lucide icon pack for supporters, stored on this device for each budget
-- Transactions with splits, transfers, merging and reconciliation, plus rules and automatic categorization as in Actual
+- Transactions with splits (evenly or by percentage), foreign-currency amounts at your own rate, transfers, merging and reconciliation, plus rules and automatic categorization as in Actual
 - Receipt scanning on your phone with Google ML Kit, in every build, including screenshots shared from payment apps (with Chinese payment screens and account suggestions)
 - Bank sync through your Actual server, and imports from CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notifications, including a Tasker plugin
 - Scheduled transactions, a Bills calendar with reminders, credit cards, and loans with a payoff planner
@@ -95,7 +95,7 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       <a href="artwork/screenshots/light/accounts.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/accounts.png">
-          <img src="artwork/screenshots/light/accounts.png" width="200" alt="Actua accounts overview with favorites and group totals">
+          <img src="artwork/screenshots/light/accounts.png" width="200" alt="Actua accounts overview with emoji account icons and group totals">
         </picture>
       </a>
     </td>
@@ -202,6 +202,32 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       </a>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/category-icons.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/category-icons.png">
+          <img src="artwork/screenshots/light/category-icons.png" width="200" alt="Actua Manage Categories with emoji category icons and the Lucide icon picker">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/split-percent.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/split-percent.png">
+          <img src="artwork/screenshots/light/split-percent.png" width="200" alt="Actua split transaction divided 70 and 30 percent between two lines">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/foreign-currency.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/foreign-currency.png">
+          <img src="artwork/screenshots/light/foreign-currency.png" width="200" alt="Actua amount keypad entering 42.50 euros at a manual rate of 1.08, converted to dollars">
+        </picture>
+      </a>
+    </td>
+  </tr>
 </table>
 
 Screenshots use a demo budget and follow your GitHub light or dark theme.
@@ -232,7 +258,7 @@ Optional and cosmetic, bought in the Google Play version. Under Settings → Sup
       <a href="artwork/screenshots/light/app-icon.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/app-icon.png">
-          <img src="artwork/screenshots/light/app-icon.png" width="200" alt="Actua app icon picker with all 14 icons, from Default and Dark to Gradient, Midnight and Paper">
+          <img src="artwork/screenshots/light/app-icon.png" width="200" alt="Actua app icon picker with the Actua 3.0 icon in Default, Dark, Mono, Light and more colors">
         </picture>
       </a>
     </td>

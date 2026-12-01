@@ -2,13 +2,13 @@ Gestisci il tuo Actual Budget su Android. Guarda cosa resta da assegnare, tieni 
 
 FAI DEL BUDGET IL TUO
 
-Personalizza la Home per vedere a colpo d’occhio quanto resta da assegnare, le categorie preferite, le scadenze in arrivo e l’attività recente. Segui l’avanzamento delle categorie, imposta obiettivi, usa i modelli di budget e organizza i tuoi conti.
+Personalizza la Home per vedere a colpo d’occhio quanto resta da assegnare, le categorie preferite, le scadenze in arrivo e l’attività recente. Segui l’avanzamento delle categorie, imposta obiettivi, usa i modelli di budget e organizza conti e categorie con icone emoji.
 
 TIENI IN ORDINE LE TRANSAZIONI
 
 ▶ Aggiungi, modifica, cerca e filtra le transazioni.
-▶ Scansiona le ricevute per compilare i dettagli della transazione e conserva le foto sul tuo telefono.
-▶ Suddividi le transazioni, fai trasferimenti e riconcilia i conti.
+▶ Scansiona le ricevute o condividi uno screenshot di un pagamento per compilare la transazione, e conserva le foto sul tuo telefono.
+▶ Suddividi le transazioni in parti uguali o in percentuale, inserisci importi in valuta estera, fai trasferimenti e riconcilia i conti.
 ▶ Categorizza le transazioni automaticamente con le regole di Actual Budget, oppure mettile in coda da Tasker e da altre app di automazione.
 
 PIANIFICA SCADENZE E PRESTITI
