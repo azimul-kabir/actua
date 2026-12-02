@@ -11,6 +11,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed paid recurring schedules with no account not moving to their next date ([#1926](https://github.com/azimul-kabir/actua/pull/1926))
 - Fixed a schedule posted before its due date coming back as unpaid, and completed schedules linking to new matching transactions ([#1926](https://github.com/azimul-kabir/actua/pull/1926))
 - Fixed one failing schedule stopping the others from posting or moving on ([#1926](https://github.com/azimul-kabir/actua/pull/1926))
+- Fixed a shared Chinese order screenshot using the pre-discount total when the discount and amount paid share a row ([#1925](https://github.com/azimul-kabir/actua/pull/1925))
 
 ## [3.0.0] - 2026-12-01
 
