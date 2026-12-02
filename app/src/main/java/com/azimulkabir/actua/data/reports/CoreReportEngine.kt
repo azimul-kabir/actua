@@ -58,8 +58,15 @@ object CoreReportEngine {
         /** With [range], only widgets passing this filter are computed, over the viewer's range. */
         widgetFilter: (DashboardWidgetRow) -> Boolean = { true },
         range: com.azimulkabir.actua.model.ReportRange? = null,
+        /**
+         * Viewer-side period navigation: live, date-based widgets are computed as if this were today
+         * (so "This month" shows that month and "Year to date" runs through it). Static ranges, All
+         * time and forward-looking cards keep the real [today]. Nothing is written back.
+         */
+        periodEnd: LocalDate? = null,
+        pageFilter: (DashboardPageRow) -> Boolean = { true },
     ): List<ReportDashboardPage> {
-        val resolvedPages = resolvedPages(pages)
+        val resolvedPages = resolvedPages(pages).filter(pageFilter)
         val context = RuleContext(
             offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
             accountNames = accounts.associate { it.id to it.name },
@@ -73,6 +80,12 @@ object CoreReportEngine {
         val savedReportsById = savedReports.associateBy { it.id }
         val earliestMonth = transactions.asSequence().filterNot { it.tombstone }.minOfOrNull { it.date }
             ?.let { YearMonth.of(it / 10000, it / 100 % 100) }
+        // A shifted period looks back, so later transactions must not leak in (e.g. an All time-style "full" range).
+        val asOfCache = mutableMapOf<LocalDate, List<ActualTransaction>>()
+        fun transactionsAsOf(day: LocalDate): List<ActualTransaction> = asOfCache.getOrPut(day) {
+            val limit = day.year * 10000 + day.monthValue * 100 + day.dayOfMonth
+            transactions.filter { it.date <= limit }
+        }
         val savedShared = if (savedReports.isEmpty()) null else
             SavedReportEngine.Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags)
         return resolvedPages.map { page ->
@@ -87,15 +100,17 @@ object CoreReportEngine {
                         row.metaJson?.let { runCatching { JSONObject(it) }.getOrNull() }
                             ?.optString("id")?.takeIf(String::isNotBlank)?.let(savedReportsById::get)
                     } else null
+                    val rowToday = if (periodEnd != null && isPeriodLive(row, savedReport)) periodEnd else today
                     if (savedReport != null && savedShared != null) {
-                        SavedReportEngine.compute(savedReport, transactions, accounts, groups, today,
+                        SavedReportEngine.compute(savedReport, transactions, accounts, groups, rowToday,
                             view = range?.let { com.azimulkabir.actua.model.ReportViewFilter(datePreset = it.preset) }
                                 ?: com.azimulkabir.actua.model.ReportViewFilter(),
                             shared = savedShared, budgetMonth = budgetMonth)
                             .copy(id = row.id, customReportId = savedReport.id)
                     } else {
                         compute(
-                            row, transactions, context, incomeCategories, budgetedByCategory, today,
+                            row, if (rowToday == today) transactions else transactionsAsOf(rowToday),
+                            context, incomeCategories, budgetedByCategory, rowToday,
                             accounts.associate { it.id to it.balanceCents }, schedules, budgetMonth,
                             transferAccountByPayee, firstDayOfWeek, monthStart,
                         )
@@ -103,6 +118,25 @@ object CoreReportEngine {
                 },
             )
         }
+    }
+
+    /** Widget types that look forward from today, so period navigation leaves them alone. */
+    private val forwardLookingTypes = setOf("balance-forecast-card", "monte-carlo-card", "crossover-card")
+
+    /** Time frame modes that move with today; `static` and `full` (All time) never do. */
+    private val liveTimeFrameModes = setOf(
+        "sliding-window", "lastMonth", "lastYear", "yearToDate", "priorYearToDate", "currentQuarter", "previousQuarter",
+    )
+
+    /** Whether period navigation shifts [row]: a live, date-based widget or saved report. */
+    internal fun isPeriodLive(row: DashboardWidgetRow, savedReport: SavedReportRow?): Boolean {
+        if (row.type in forwardLookingTypes) return false
+        if (row.type == "custom-report") {
+            return savedReport != null && !savedReport.dateStatic && savedReport.dateRange != "All time"
+        }
+        val mode = row.metaJson?.let { runCatching { JSONObject(it) }.getOrNull() }
+            ?.optJSONObject("timeFrame")?.optString("mode")?.takeIf(String::isNotBlank)
+        return mode == null || mode in liveTimeFrameModes
     }
 
     /** The pages widgets are read for: a budget from before dashboard pages has one unnamed page. */
