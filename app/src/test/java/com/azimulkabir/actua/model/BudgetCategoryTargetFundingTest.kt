@@ -47,10 +47,15 @@ class BudgetCategoryTargetFundingTest {
         assertEquals(TargetFunding.PLAIN, category(-100, goal).targetFunding())
     }
 
-    @Test fun `save by date uses the same balance rules as its progress bar`() {
+    @Test fun `save by date icon follows this month's request while the bar follows the balance`() {
         val byDate = BudgetTarget(BudgetTarget.Type.BY_DATE, amountCents = 40_000, targetMonth = "2026-12")
-        assertEquals(TargetFunding.PARTIAL, category(10_000, byDate).targetFunding())
-        assertEquals(TargetFunding.REACHED, category(40_000, byDate).targetFunding())
+        val category = BudgetCategory(
+            name = "Holiday", assigned = 0, spent = 0, actualAssignedCents = 5_000, spentCents = 0,
+            availableCents = 10_000, target = byDate, goalCents = 10_000,
+        )
+        assertEquals(TargetFunding.PARTIAL, category.targetFunding())
+        assertEquals(TargetFunding.REACHED, category.copy(goalCents = 5_000).targetFunding())
+        assertEquals(0.25f, category.progressFraction())
     }
 
     @Test fun `monthly contribution targets keep the plain icon`() {
