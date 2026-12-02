@@ -491,6 +491,7 @@
     <string name="fs_status_needs_attention">需要处理</string>
     <string name="fs_status_rate_limited">已被限流 — 请稍后重试</string>
     <string name="fs_status_timed_out">银行连接超时</string>
+    <string name="fs_status_server_down">无法连接银行或银行正在维护</string>
     <string name="fs_status_account_missing">银行不再返回此账户</string>
     <string name="fs_status_sync_problem">同步问题</string>
     <string name="fs_simplefin_token_hint">粘贴您的 SimpleFIN Bridge 账户中的设置令牌。</string>

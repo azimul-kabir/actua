@@ -483,6 +483,7 @@
     <string name="fs_status_needs_attention">Nécessite votre attention</string>
     <string name="fs_status_rate_limited">Limite de requêtes atteinte — réessayez plus tard</string>
     <string name="fs_status_timed_out">La connexion à la banque a expiré</string>
+    <string name="fs_status_server_down">Banque injoignable ou en maintenance</string>
     <string name="fs_status_account_missing">La banque ne renvoie plus ce compte</string>
     <string name="fs_status_sync_problem">Problème de synchronisation</string>
     <string name="fs_simplefin_token_hint">Collez le jeton de configuration de votre compte SimpleFIN Bridge.</string>
