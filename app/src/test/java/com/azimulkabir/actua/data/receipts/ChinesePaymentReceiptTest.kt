@@ -49,6 +49,24 @@ class ChinesePaymentReceiptTest {
         assertEquals(LocalDate.of(2026, 11, 21), receipt.date)
     }
 
+    @Test fun paidAmountWinsWhenDiscountSharesItsRow() {
+        val rows = ReceiptLayout.rows(listOf(
+            RecognizedLine("共优惠¥4.33", 0, 0, 200, 40),
+            RecognizedLine("实付：¥24.57（免运费）", 700, 0, 1160, 40),
+            RecognizedLine("合计拼单价", 0, 300, 250, 340),
+            RecognizedLine("¥28.9", 1050, 300, 1160, 340),
+            RecognizedLine("平台优惠", 0, 360, 200, 400),
+            RecognizedLine("-¥4.33", 1030, 360, 1160, 400),
+        ))
+
+        assertEquals(2457L, ReceiptTextParser.parse(rows, decimalPlaces = 2, today = today).totalCents)
+    }
+
+    @Test fun paidAmountIsReadAfterAnythingToItsLeftOnTheRow() {
+        assertEquals(8722L, parse("共减¥1.78 | 优惠解析 > 实付款¥87.22").totalCents)
+        assertEquals(8722L, parse("示例商品 实付款 ¥87.22", "合计 ¥89.00").totalCents)
+    }
+
     @Test fun anOrderTotalIsUsedWhenNothingSaysWhatWasPaid() {
         assertEquals(4250L, parse("合计 ￥42.50", "原价 ￥50.00").totalCents)
         assertEquals(9900L, parse("订单金额", "99.00元").totalCents)
