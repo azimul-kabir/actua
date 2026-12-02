@@ -82,6 +82,8 @@
     <string name="transaction_to_account">Vers %1$s</string>
     <string name="transaction_details">Détails de l’opération</string>
     <string name="transaction_transfer_account">Compte de virement</string>
+    <string name="transaction_go_to_other_side">Aller à l’autre côté</string>
+    <string name="transaction_other_side_of_transfer">Autre côté du virement</string>
     <string name="transaction_status">État</string>
     <string name="transaction_reverse_transfer">Inverser le transfert</string>
     <string name="transaction_switch_to_expense">Passer en dépense</string>

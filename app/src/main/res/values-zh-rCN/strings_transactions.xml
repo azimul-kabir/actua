@@ -82,6 +82,8 @@
     <string name="transaction_to_account">至 %1$s</string>
     <string name="transaction_details">交易详情</string>
     <string name="transaction_transfer_account">转账账户</string>
+    <string name="transaction_go_to_other_side">前往转账另一端</string>
+    <string name="transaction_other_side_of_transfer">转账的另一端</string>
     <string name="transaction_status">状态</string>
     <string name="transaction_reverse_transfer">反向转账</string>
     <string name="transaction_switch_to_expense">切换为支出</string>
