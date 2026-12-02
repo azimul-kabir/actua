@@ -4246,6 +4246,10 @@ private fun BudgetTemplatePreviewSheet(
                 stringResource(R.string.budget_unsupported_automations, preview.unsupportedCategories.joinToString()),
                 MaterialTheme.colorScheme.error,
             )
+            if (preview.passedTargetCategories.isNotEmpty()) PreviewNote(
+                stringResource(R.string.budget_passed_targets, preview.passedTargetCategories.joinToString()),
+                MaterialTheme.colorScheme.tertiary,
+            )
             if (preview.limitedCategories.isNotEmpty()) PreviewNote(
                 stringResource(R.string.budget_available_funds_limited, preview.limitedCategories.joinToString()),
                 MaterialTheme.colorScheme.tertiary,

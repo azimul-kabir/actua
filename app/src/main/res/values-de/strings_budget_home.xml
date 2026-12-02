@@ -258,6 +258,7 @@
     <string name="budget_net_change">Nettoänderung</string>
     <string name="budget_group_goal">%1$s · Ziel</string>
     <string name="budget_unsupported_automations">Nicht angewendet, weil diese Kategorien Automatisierungstypen verwenden, die Actua noch nicht sicher auswerten kann: %1$s.</string>
+    <string name="budget_passed_targets">Übersprungen, weil diese Kategorien nur ein Zieldatum haben, das schon vorbei ist. Entferne oder aktualisiere das Ziel: %1$s.</string>
     <string name="budget_available_funds_limited">Verfügbare Mittel begrenzt: %1$s. Automatisierungen mit höherer Priorität wurden zuerst finanziert.</string>
     <string name="budget_remainder_caps">Restgrenzen gelten für: %1$s. Die Vorschau berücksichtigt das Verhalten von Tages-, Wochen- und Monatsgrenzen sowie Überträgen.</string>
     <string name="budget_apply_changes">Änderungen anwenden</string>

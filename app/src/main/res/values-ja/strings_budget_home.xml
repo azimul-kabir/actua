@@ -258,6 +258,7 @@
     <string name="budget_net_change">差し引きの変動</string>
     <string name="budget_group_goal">%1$s · 目標</string>
     <string name="budget_unsupported_automations">これらのカテゴリはActuaがまだ安全に評価できない自動化タイプを使っているため、適用されませんでした: %1$s。</string>
+    <string name="budget_passed_targets">これらのカテゴリには過ぎた目標日しかないため、スキップしました。目標を削除または更新してください: %1$s。</string>
     <string name="budget_available_funds_limited">利用可能な資金が限られています: %1$s。優先度の高い自動化から先に資金が割り当てられました。</string>
     <string name="budget_remainder_caps">残り全額の上限は次に適用されます: %1$s。プレビューには日次・週次・月次の上限と繰り越しの動作が含まれます。</string>
     <string name="budget_apply_changes">変更を適用</string>

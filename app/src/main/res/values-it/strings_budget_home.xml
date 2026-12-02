@@ -258,6 +258,7 @@
     <string name="budget_net_change">Variazione netta</string>
     <string name="budget_group_goal">%1$s · Obiettivo</string>
     <string name="budget_unsupported_automations">Non applicato perché queste categorie usano tipi di automazione che Actua non può ancora valutare in sicurezza: %1$s.</string>
+    <string name="budget_passed_targets">Saltato perché queste categorie hanno solo una data obiettivo già trascorsa. Rimuovi o aggiorna l’obiettivo: %1$s.</string>
     <string name="budget_available_funds_limited">Fondi disponibili limitati: %1$s. Le automazioni a priorità più alta sono state finanziate per prime.</string>
     <string name="budget_remainder_caps">I limiti sul resto si applicano a: %1$s. L’anteprima include il comportamento dei limiti giornalieri, settimanali o mensili e dei riporti.</string>
     <string name="budget_apply_changes">Applica modifiche</string>

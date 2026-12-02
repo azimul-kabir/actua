@@ -258,6 +258,7 @@
     <string name="budget_net_change">Alteração líquida</string>
     <string name="budget_group_goal">%1$s · Meta</string>
     <string name="budget_unsupported_automations">Não aplicadas porque estas categorias usam tipos de automação que o Actua ainda não pode avaliar com segurança: %1$s.</string>
+    <string name="budget_passed_targets">Ignorado porque estas categorias só têm uma data-alvo que já passou. Remova ou atualize a meta: %1$s.</string>
     <string name="budget_available_funds_limited">Fundos disponíveis limitados: %1$s. Automações de prioridade mais alta foram financiadas primeiro.</string>
     <string name="budget_remainder_caps">Limites do valor restante se aplicam a: %1$s. A pré-visualização inclui limites diários, semanais ou mensais e o comportamento de transferência de saldo.</string>
     <string name="budget_apply_changes">Aplicar alterações</string>
