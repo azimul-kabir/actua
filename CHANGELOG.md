@@ -6,8 +6,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added "Go to other side" to a transfer's details, which opens the other account's register at the paired transaction ([#PR](https://github.com/azimul-kabir/actua/pull/1942))
-- Added haptic feedback to the calculator keypad and pull to refresh, with a switch in Settings → Display ([#PR](https://github.com/azimul-kabir/actua/pull/1941))
+- Added "Go to other side" to a transfer's details, which opens the other account's register at the paired transaction ([#1942](https://github.com/azimul-kabir/actua/pull/1942))
+- Added haptic feedback to the calculator keypad and pull to refresh, with a switch in Settings → Display ([#1941](https://github.com/azimul-kabir/actua/pull/1941))
 - Added one-off withdrawals, such as a house deposit at an age, to the Monte Carlo report ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Added Balance Forecast cards that start today and compare several named lines, as set up in Actual ([#1934](https://github.com/azimul-kabir/actua/pull/1934))
 - Added an "is between" option for date conditions in rules and custom reports, including both end dates ([#1933](https://github.com/azimul-kabir/actua/pull/1933))
@@ -22,9 +22,9 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
-- Fixed SimpleFIN opening balances being wrong for amounts that don't have two decimal places, and a SimpleFIN outage showing as a failed bank link ([#PR](https://github.com/azimul-kabir/actua/pull/1938))
-- Fixed "Show empty rows" in custom reports listing hidden or filtered-out categories, weekly reports with a set date range leaving out part of the last week, and averages ignoring date filters ([#PR](https://github.com/azimul-kabir/actua/pull/1937))
-- Fixed Budget Analysis counting categories in hidden groups and ignoring the overspending carried in from the month before its range ([#PR](https://github.com/azimul-kabir/actua/pull/1936))
+- Fixed SimpleFIN opening balances being wrong for amounts that don't have two decimal places, and a SimpleFIN outage showing as a failed bank link ([#1938](https://github.com/azimul-kabir/actua/pull/1938))
+- Fixed "Show empty rows" in custom reports listing hidden or filtered-out categories, weekly reports with a set date range leaving out part of the last week, and averages ignoring date filters ([#1937](https://github.com/azimul-kabir/actua/pull/1937))
+- Fixed Budget Analysis counting categories in hidden groups and ignoring the overspending carried in from the month before its range ([#1936](https://github.com/azimul-kabir/actua/pull/1936))
 - Fixed the Monte Carlo minimum spending raising a cheaper spending phase above its planned amount ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Fixed accented characters in exported CSV files appearing corrupted when opened in Excel ([#1931](https://github.com/azimul-kabir/actua/pull/1931))
 - Fixed budget automations skipping a whole category when one of its save-by-date targets has passed, and a save-by-date target taking money back out of a funded category ([#1927](https://github.com/azimul-kabir/actua/pull/1927))
