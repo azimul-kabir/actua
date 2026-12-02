@@ -6,7 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added Balance Forecast cards that start today and compare several named lines, as set up in Actual ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+- Added Balance Forecast cards that start today and compare several named lines, as set up in Actual ([#1934](https://github.com/azimul-kabir/actua/pull/1934))
 - Added an "is between" option for date conditions in rules and custom reports, including both end dates ([#1933](https://github.com/azimul-kabir/actua/pull/1933))
 - Added a Quarterly interval to custom reports ([#1932](https://github.com/azimul-kabir/actua/pull/1932))
 - Added budget months up to five years ahead, extending automatically past 12 months when a later month has a budgeted amount ([#1930](https://github.com/azimul-kabir/actua/pull/1930))
