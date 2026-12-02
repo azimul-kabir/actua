@@ -1015,6 +1015,17 @@ class ActualBudgetDatabase private constructor(
     }
 
     @Synchronized
+    fun completedScheduleRuleIds(): Set<String> {
+        if (!hasTable("schedules")) return emptySet()
+        val result = mutableSetOf<String>()
+        database.rawQuery(
+            """SELECT rule FROM schedules WHERE rule IS NOT NULL AND completed = 1
+                AND (tombstone = 0 OR tombstone IS NULL)""", null,
+        ).use { cursor -> while (cursor.moveToNext()) cursor.stringOrNull(0)?.let(result::add) }
+        return result
+    }
+
+    @Synchronized
     fun ruleContext(): RuleContext {
         val accounts = fetchAccounts()
         val groups = fetchCategoryGroups()
@@ -1025,6 +1036,7 @@ class ActualBudgetDatabase private constructor(
             categoryGroupIds = groups.flatMap { group -> group.categories.map { it.id to group.id } }.toMap(),
             categoryGroupNames = groups.associate { it.id to it.name },
             payeeNames = fetchPayees().associate { it.id to it.name },
+            completedScheduleRuleIds = completedScheduleRuleIds(),
             runningBalanceCents = { transaction -> runningBalanceBefore(transaction, transaction.accountId) },
             balanceOfCents = { transaction, literal ->
                 accounts.firstOrNull { it.id == literal || it.name == literal }

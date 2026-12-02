@@ -19,6 +19,8 @@ data class RuleContext(
     val categoryGroupNames: Map<String, String> = emptyMap(),
     val payeeNames: Map<String, String> = emptyMap(),
     val hiddenCategoryIds: Set<String> = emptySet(),
+    /** Rule ids of completed schedules: kept for reference, they must not link new transactions. */
+    val completedScheduleRuleIds: Set<String> = emptySet(),
     val runningBalanceCents: (ActualTransaction) -> Long = { 0L },
     val balanceOfCents: (ActualTransaction, String) -> Long = { _, _ -> 0L },
 )
@@ -63,6 +65,9 @@ object RulesEngine {
                 // checks, while every other schedule-owned rule is excluded entirely -- matching
                 // upstream's runRules schedule bypass/exclusion (transaction-rules.ts).
                 scheduleId != null && linkedSchedule != null -> linkedSchedule == scheduleId
+                // Completed schedules keep their rule, but it must not link new matching transactions
+                // (upstream runRules, #9490). A transaction already linked to one is handled above.
+                linkedSchedule != null && rule.id in context.completedScheduleRuleIds -> false
                 else -> conditionsMatch(rule, bag)
             }
             if (fires) applyActions(rule.actions, bag, idFactory)

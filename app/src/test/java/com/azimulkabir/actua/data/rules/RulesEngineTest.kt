@@ -192,6 +192,25 @@ class RulesEngineTest {
         assertEquals(null, result.transaction.notes)
     }
 
+    /** #1798 (upstream #9490): a completed schedule's rule no longer links new matching transactions. */
+    @Test fun completedScheduleRulesDoNotLinkNewTransactions() {
+        val rule = Rule("sched-rule", Rule.Stage.DEFAULT, Rule.ConditionsOp.AND,
+            listOf(Rule.Condition("is", "account", RuleValue.Text("a"))),
+            listOf(Rule.Action("set", "notes", RuleValue.Text("tagged")), Rule.Action("link-schedule", null, RuleValue.Text("sched1"))))
+        val active = RulesEngine.apply(transaction(), listOf(rule))
+        assertEquals("sched1", active.transaction.scheduleId)
+        assertEquals("tagged", active.transaction.notes)
+
+        val completed = RulesEngine.apply(transaction(), listOf(rule), RuleContext(completedScheduleRuleIds = setOf("sched-rule")))
+        assertEquals(null, completed.transaction.scheduleId)
+        assertEquals(null, completed.transaction.notes)
+
+        // A transaction already linked to the completed schedule keeps its link and its rule.
+        val linked = RulesEngine.apply(transaction(scheduleId = "sched1"), listOf(rule),
+            RuleContext(completedScheduleRuleIds = setOf("sched-rule")))
+        assertEquals("tagged", linked.transaction.notes)
+    }
+
     @Test fun ordinaryRulesStillConditionCheckOnScheduleTransactions() {
         val rule = Rule("ordinary", Rule.Stage.DEFAULT, Rule.ConditionsOp.AND,
             listOf(Rule.Condition("is", "account", RuleValue.Text("nope"))),

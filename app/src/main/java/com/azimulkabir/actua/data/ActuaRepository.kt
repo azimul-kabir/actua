@@ -639,9 +639,9 @@ class ActuaRepository(context: Context) {
     }
 
     /**
-     * Posts one linked transaction. An early "today" post completes the current recurring occurrence.
-     * Otherwise the transaction gets the due date shown for [nonWorkingDays] when the schedule still reads
-     * as paid with it; the schedule's own `next_date` is never changed by that.
+     * Posts one linked transaction, dated today when [today] is set, else on the due date shown for
+     * [nonWorkingDays]. A post before the due date pays that occurrence and moves the schedule on (see
+     * [completeEarlyPost]); a post on or after it leaves `next_date` alone.
      */
     fun postScheduleTransaction(
         scheduleId: String,
@@ -652,7 +652,9 @@ class ActuaRepository(context: Context) {
             ?: return false
         require(!schedule.completed) { "Restart this schedule before posting a transaction" }
         val accountId = requireNotNull(schedule.accountId) { "This schedule has no account" }
-        val date = if (today) DayDate.today() else schedule.nextDate?.let { stored ->
+        // Read the day once: it can change while the transaction is saved (upstream `postDay`).
+        val postDay = DayDate.today()
+        val date = if (today) postDay else schedule.nextDate?.let { stored ->
             val recurring = schedule.dateCondition as? com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring
             ScheduleStatusCalculator.postedDate(
                 stored,
@@ -660,7 +662,7 @@ class ActuaRepository(context: Context) {
                 schedule.dateOp,
                 schedule.postsTransaction,
             )
-        } ?: DayDate.today()
+        } ?: postDay
         actualWriter!!.createTransaction(
             ActualTransaction(
                 id = java.util.UUID.randomUUID().toString().lowercase(),
@@ -686,20 +688,34 @@ class ActuaRepository(context: Context) {
             applyRules = true,
             runTransfers = true,
         )
-        if (today) advanceRecurringScheduleAfterTodayPost(schedule)
+        completeEarlyPost(schedule, postDay)
         return true
     }
 
-    private fun advanceRecurringScheduleAfterTodayPost(schedule: ActualScheduleSummary) {
+    /**
+     * Upstream `postTransactionForSchedule` (#9132): posting before the due date pays the upcoming
+     * occurrence, so a recurring schedule moves to its next occurrence and a one-off schedule, or a
+     * recurring one with no later occurrence, is completed. Otherwise the transaction dated before
+     * `next_date` would not count as paid and the occurrence would come back.
+     */
+    private fun completeEarlyPost(schedule: ActualScheduleSummary, postDay: DayDate) {
         val current = schedule.nextDate ?: return
-        val recurring = schedule.dateCondition as? com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring
-            ?: return
-        val next = ScheduleRecurrence.nextOccurrence(
-            recurring.config, ScheduleRecurrence.skipSearchStart(current, recurring.config),
-        ) ?: return
-        if (next > current) {
-            ScheduleWriteBuilder.nextDate(schedule, next, reset = false, now = System.currentTimeMillis())
-                ?.let(actualSchedules!!::apply)
+        if (current <= postDay) return
+        when (val date = schedule.dateCondition) {
+            is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring -> {
+                val next = ScheduleRecurrence.nextOccurrence(
+                    date.config, ScheduleRecurrence.skipSearchStart(current, date.config),
+                )
+                if (next == null) {
+                    actualSchedules!!.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
+                } else if (next > current) {
+                    ScheduleWriteBuilder.nextDate(schedule, next, reset = false, now = System.currentTimeMillis())
+                        ?.let(actualSchedules!!::apply)
+                }
+            }
+            is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed ->
+                actualSchedules!!.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
+            else -> Unit
         }
     }
 
