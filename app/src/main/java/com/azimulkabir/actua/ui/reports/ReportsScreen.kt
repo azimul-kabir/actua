@@ -1448,6 +1448,7 @@ private fun CustomReportSummary(
         val per = when (summary.interval) {
             "Daily" -> "Per day"
             "Weekly" -> "Per week"
+            "Quarterly" -> "Per quarter"
             "Yearly" -> "Per year"
             else -> "Per month"
         }
