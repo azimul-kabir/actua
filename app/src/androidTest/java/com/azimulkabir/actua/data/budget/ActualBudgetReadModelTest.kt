@@ -1054,6 +1054,53 @@ class ActualBudgetReadModelTest {
         assertTrue(database.fetchScheduleSummaries().single().completed)
     }
 
+    /** #1798 (upstream #9466): a paid recurring schedule with no account still moves to its next occurrence. */
+    @Test
+    fun schedulePosterMovesAPaidScheduleWithoutAnAccountToItsNextDate() = withScheduleVariant(
+        """UPDATE rules SET conditions = REPLACE(conditions, '{"op":"is","field":"acct","value":"checking"},', '')
+            WHERE id = 'rent-rule'""",
+    ) { database ->
+        assertNull(database.fetchScheduleSummaries().single().accountId)
+        ActualTransactionWriter(database, "afafafafafafafa1").createTransaction(
+            transaction("linked-payment", "checking", -1_500, 20260905, "store", "rent")
+                .copy(scheduleId = "rent-schedule"), applyRules = false)
+        runPoster(database, com.azimulkabir.actua.data.schedules.DayDate(2026, 9, 10))
+
+        assertEquals(20261005, database.fetchScheduleSummaries().single().nextDate?.yyyymmdd)
+    }
+
+    /** #1798 (upstream #9386): a post that fails part way retries without duplicating what was already posted. */
+    @Test
+    fun schedulePosterRetryAfterAFailedPostDoesNotDuplicateTransactions() = withDatabase { database ->
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var calls = 0
+        var failOn = 2
+        val nextId = { calls++; if (calls == failOn) error("write failed"); "catch-up-$calls" }
+        val poster = com.azimulkabir.actua.data.schedules.SchedulePoster(
+            context, database,
+            ActualTransactionWriter(database, "bfbfbfbfbfbfbfbf", idFactory = { "unused-writer-id" }),
+            com.azimulkabir.actua.data.schedules.ActualScheduleWriter(database, "cfcfcfcfcfcfcfcf"),
+            idFactory = nextId,
+        )
+        val budgetId = "poster-retry-${UUID.randomUUID()}"
+        val today = com.azimulkabir.actua.data.schedules.DayDate(2026, 10, 10)
+
+        // September 5 posts, then October 5 fails.
+        poster.runIfNeeded(budgetId, today)
+        assertEquals(20260905, requireNotNull(database.fetchTransaction("catch-up-1")).date)
+        assertNull(database.fetchTransaction("catch-up-2"))
+        assertEquals(20261005, database.fetchSchedules().single().nextDate.yyyymmdd)
+
+        // The failed run did not close the day, so the next sync retries and posts only what is missing.
+        failOn = -1
+        assertEquals(1, poster.runIfNeeded(budgetId, today))
+        assertEquals(20261005, requireNotNull(database.fetchTransaction("catch-up-3")).date)
+        assertTrue(database.hasScheduleTransaction("rent-schedule", 20260905))
+        assertTrue(database.hasScheduleTransaction("rent-schedule", 20261005))
+        assertEquals(20261105, database.fetchSchedules().single().nextDate.yyyymmdd)
+        assertEquals(0, poster.runIfNeeded(budgetId, today))
+    }
+
     /** #937: the budget-wide upcoming window comes from Actual's synced preference. */
     @Test
     fun readsTheUpcomingScheduledTransactionLengthPreference() {
