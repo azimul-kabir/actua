@@ -288,6 +288,14 @@ class SavedReportBudgetedTest {
         assertEquals(listOf("Bills" to 200000L), w.categories.map { it.name to it.spentCents })
     }
 
+    @Test fun `a quarterly budgeted report rolls the budget months up into quarters`() {
+        val quarterly = saved.copy(startDate = "2026-01", endDate = "2026-06", interval = "Quarterly", mode = "time")
+        val w = SavedReportEngine.compute(quarterly, emptyList(), accounts, groups, budgetMonth = { budgetMonth })
+        // Every month budgets 500.00 + 1,500.00, so each quarter holds three of them.
+        assertEquals(listOf("Q1 '26" to 600000L, "Q2 '26" to 600000L), w.points.map { it.period to it.primaryCents })
+        assertEquals(1200000L, w.valueCents)
+    }
+
     @Test fun `no budget data for the month yields zero rather than falling back to transactions`() {
         val transactions = listOf(tx("1", 20260605, -12000, "groceries"))
         val w = SavedReportEngine.compute(saved, transactions, accounts, groups, budgetMonth = { null })
@@ -380,6 +388,43 @@ class IntervalPointsTest {
             "Monthly", LocalDate.of(2026, 1, 25), LocalDate.of(2026, 3, 24), today, monthStart = MonthStartRule(25),
         )
         assertEquals(listOf("2026-01" to -3L, "2026-02" to -12L), pts.map { it.period to it.primaryCents })
+    }
+
+    @Test fun `quarterly buckets are calendar quarters labelled like upstream and fill gaps`() {
+        val pts = SavedReportEngine.intervalPoints(
+            listOf(tx(20260105, -100), tx(20260331, -1), tx(20260401, -5), tx(20261015, -7)),
+            "Quarterly", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), today,
+        )
+        assertEquals(
+            listOf("Q1 '26" to -101L, "Q2 '26" to -5L, "Q3 '26" to 0L, "Q4 '26" to -7L),
+            pts.map { it.period to it.primaryCents },
+        )
+    }
+
+    @Test fun `quarterly buckets cross a year boundary`() {
+        val pts = SavedReportEngine.intervalPoints(
+            listOf(tx(20251115, -3), tx(20260220, -4)),
+            "Quarterly", LocalDate.of(2025, 11, 1), LocalDate.of(2026, 2, 28), today,
+        )
+        assertEquals(listOf("Q4 '25" to -3L, "Q1 '26" to -4L), pts.map { it.period to it.primaryCents })
+    }
+
+    @Test fun `quarterly buckets follow pay periods with a custom month start day`() {
+        // A pay period belongs to the month its start falls in, so with a 25th start day Q1 runs 2026-01-25..2026-04-24 and Q2 2026-04-25..2026-07-24.
+        val pts = SavedReportEngine.intervalPoints(
+            listOf(tx(20260424, -1), tx(20260425, -2), tx(20260724, -4), tx(20260725, -8)),
+            "Quarterly", LocalDate.of(2026, 1, 25), LocalDate.of(2026, 9, 24), today, monthStart = MonthStartRule(25),
+        )
+        assertEquals(
+            listOf("Q1 '26" to -1L, "Q2 '26" to -6L, "Q3 '26" to -8L),
+            pts.map { it.period to it.primaryCents },
+        )
+    }
+
+    @Test fun `quarterly interval count spans every quarter in the range`() {
+        assertEquals(1, SavedReportEngine.intervalCount("Quarterly", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31)))
+        assertEquals(4, SavedReportEngine.intervalCount("Quarterly", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)))
+        assertEquals(3, SavedReportEngine.intervalCount("Quarterly", LocalDate.of(2025, 12, 20), LocalDate.of(2026, 5, 2)))
     }
 }
 

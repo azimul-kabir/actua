@@ -111,7 +111,7 @@ data class ReportSummary(
     val averageCents: Long,
     /** Intervals in the report's date range, counted inclusively like upstream's `rangeInclusive`. */
     val intervalCount: Int,
-    /** The saved report's interval: `Daily`, `Weekly`, `Monthly` or `Yearly`. */
+    /** The saved report's interval: `Daily`, `Weekly`, `Monthly`, `Quarterly` or `Yearly`. */
     val interval: String,
 )
 

@@ -279,7 +279,7 @@ fun CustomReportBuilderScreen(
 
                 if (effectiveMode == "time" || graphType in listOf("LineGraph", "AreaGraph", "StackedBarGraph")) {
                     ActuaCardDivider()
-                    val intervalOptions = listOf("Monthly", "Weekly", "Daily", "Yearly")
+                    val intervalOptions = listOf("Monthly", "Weekly", "Daily", "Quarterly", "Yearly")
                     ActuaMenuRow(
                         icon = Icons.Outlined.Timeline,
                         label = "Interval",
