@@ -79,7 +79,7 @@ The 26.9.0 matrix above is unchanged; these rows are the delta.
 The two remaining divergences share one prerequisite: a repository projection that gives the planner each
 schedule's rule simulated per category (amount, `set amount` and split actions run through `RulesEngine`) and the
 transactions the forecast reads (payments linked to the schedule, this month's spending and future unlinked
-transactions in the category, and each completed schedule's last payment). They are filed as their own issues
+transactions in the category, and each completed schedule's last payment). They are left for their own issues
 rather than ported here, because the forecast is a large new calculation that can't be verified without a device
 or Actual fixtures.
 
