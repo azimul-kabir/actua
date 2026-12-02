@@ -281,10 +281,10 @@ Upstream: [`S/budget-analysis-spreadsheet.ts`][budget-analysis], [`W/BudgetAnaly
 | --- | --- | --- | --- |
 | Budgeted, spent and leftover read from budget-engine cells; income categories excluded | `envelope-budget-month` | `fetchBudgetMonth` | Match |
 | Headline = last month's balance (budgeted + spent + carried leftover) | `intervalData.at(-1).balance` | last point's available | Match |
-| `showHiddenCategories` | `isBaseCategory` (category's own flag) | same | Match (#956) |
+| `showHiddenCategories` | `isBaseCategory`: a hidden category or one in a hidden group is left out unless on | same | Match (#956, #1809) |
 | Category/group conditions; unsupported operator | matches nothing | same | Match (#956) |
 | Default range | last 6 months | same | Match (#948) |
-| Per-month `overspendingAdjustment` = last month's negative balances on categories without carryover (`summarizeMonthCategories`); first month 0 | `intervalData[].overspendingAdjustment` | `ReportPoint.overspendingCents` (#1116) | Match |
+| Per-month `overspendingAdjustment` = last month's negative balances on categories without carryover (`summarizeMonthCategories`); first month seeded from the month before the range | `intervalData[].overspendingAdjustment` | `ReportPoint.overspendingCents` (#1116) | Match |
 | Per-month balance = budgeted + spent + running carry-over | `intervalData[].balance` | `ReportPoint.tertiaryCents` (sum of category leftovers) | Match |
 | `graphType`, `balanceOnly` | chart style | budgeted/spent/overspending bars plus a balance line; tapping a Spent bar opens that month's spending | **Intentional** |
 
@@ -306,6 +306,7 @@ Upstream: [`S/sankey-spreadsheet.ts#L173-L838`][sankey], [`W/SankeyCard.tsx#L53-
 | `groupAccounts` | nets each category and payee across accounts into one "Income" account node ([`aggregateCategoryData`][sankey-aggregate]); off, one account node per account | same | Match (#1358, #1788) |
 | Account layer | part of the default range, between income categories and category groups | same; there is no hub or "Remaining" node: an account bar is as tall as the larger of what flows in and out | Match (#1115, #1788) |
 | `showTransfers` | transfers between on-budget accounts drawn account to account, paired by `transfer_id`, cycles cancelled ([`aggregateTransferPairs`][sankey]); ignored with `groupAccounts` | same, in integer cents; each transfer in a chain adds an account column | Match (#1788) |
+| Transfer cycles, refunds, per-layer shares (#9574, #9575) | transfers are summed per source and target account and any cycle cancelled; refunds flow in from their payee; percentages are taken per node type | same; shares are taken per `SankeyLayer`, which is the node type | Match (#1809) |
 | Hidden layout nodes | `addHiddenNodes` pads chains so the charting library's columns line up | not needed: columns are assigned per layer, and the account layer widens by its longest chain of transfers | **Intentional** implementation difference |
 | Chart layout and colours | the charting library places nodes; colours hash the node key | Actua's own d3-style layout (one scale for every column, columns centred, flows stacked by the position of the bar at the other end); colours hash the key onto the chart palette, and "To budget", "Overspent", negative and carry-over nodes keep upstream's meaning | Android addition |
 | Drill-down | none | tap a node or ribbon opens its transactions via `DrillDownQuery` (budgeted flows have none); long-press focuses a node and its flows | Android addition |
