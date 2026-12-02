@@ -259,6 +259,7 @@
     <string name="budget_group_goal">%1$s · Objectif</string>
     <string name="budget_unsupported_automations">Non appliqué car ces catégories utilisent des automatisations qu’Actua ne peut pas encore évaluer de façon sûre : %1$s.</string>
     <string name="budget_passed_targets">Ignoré car ces catégories n’ont qu’une date cible déjà passée. Supprimez ou mettez à jour la cible : %1$s.</string>
+    <string name="budget_average_weeks_on">Moyenne des %1$d dernières semaines, pour chaque %2$s</string>
     <string name="budget_available_funds_limited">Fonds disponibles insuffisants pour : %1$s. Les automatisations prioritaires ont été financées en premier.</string>
     <string name="budget_remainder_caps">Des plafonds de reliquat s’appliquent à : %1$s. L’aperçu tient compte du plafond quotidien, hebdomadaire ou mensuel et du report.</string>
     <string name="budget_apply_changes">Appliquer les modifications</string>

@@ -853,6 +853,29 @@ class ActuaRepository(context: Context) {
     /** The months Actual has a budget for (`getBudgetRange`); null without an open budget. */
     fun budgetMonthRange(): ClosedRange<java.time.YearMonth>? = actualDatabase?.budgetRange()
 
+    /**
+     * Daily spending for the categories that carry an "Average of previous weeks" automation, over
+     * the longest window any of them averages: weeks before the month starts, or before today for
+     * a month that has not started.
+     */
+    private fun weeklyAverageHistories(
+        db: com.azimulkabir.actua.data.budget.ActualBudgetDatabase,
+        budget: com.azimulkabir.actua.data.budget.model.ActualBudgetMonth,
+        month: java.time.YearMonth,
+    ): Map<String, com.azimulkabir.actua.model.WeeklySpendingHistory> {
+        val today = java.time.LocalDate.now()
+        val weeksByCategory = (budget.categories + budget.hiddenCategories).mapNotNull { row ->
+            val weeks = BudgetAutomationDocument.decode(row.goalDef, row.templateSource).supported
+                .filter { it.type == BudgetTarget.Type.HISTORICAL && it.historicalMode == BudgetTarget.HistoricalMode.WEEKLY_AVERAGE }
+                .maxOfOrNull { it.historicalWeeks }
+            weeks?.let { row.categoryId to it }
+        }
+        if (weeksByCategory.isEmpty()) return emptyMap()
+        val widest = com.azimulkabir.actua.model.WeeklyAverage.window(month, weeksByCategory.maxOf { it.second }, today)
+        fun java.time.LocalDate.yyyymmdd() = year * 10_000 + monthValue * 100 + dayOfMonth
+        return db.weeklySpendingHistory(weeksByCategory.map { it.first }, widest.start.yyyymmdd(), widest.end.yyyymmdd())
+    }
+
     fun budgetGroups(month: String = currentMonth()): List<BudgetGroup> {
         actualDatabase?.let { db ->
             val budget = db.fetchBudgetMonth(month)
@@ -868,6 +891,7 @@ class ActuaRepository(context: Context) {
             val allCategoryIds = (budget.categories + budget.hiddenCategories).map { it.categoryId } +
                 (budget.incomeCategories + budget.hiddenIncomeCategories).map { it.categoryId }
             val notes = db.fetchNotes(allCategoryIds)
+            val weeklyHistories = weeklyAverageHistories(db, budget, selectedMonth)
             val expenseGroups = (budget.categories + budget.hiddenCategories).groupBy { it.groupId }.values
                 .sortedBy { it.first().groupSortOrder }
                 .map { rows ->
@@ -902,6 +926,7 @@ class ActuaRepository(context: Context) {
                             longGoal = it.longGoal,
                             cleanupTargets = cleanupDefinition.targets,
                             cleanupInvalid = cleanupDefinition.invalid,
+                            weeklyHistory = weeklyHistories[it.categoryId],
                         )
                     }, hidden = rows.first().groupHidden)
                 }

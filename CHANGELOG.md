@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Added an "Average of previous weeks" budget automation, budgeting the weekly spending average once for each chosen weekday of the month ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+
 ### Fixed
 
 - Fixed budget automations skipping a whole category when one of its save-by-date targets has passed, and a save-by-date target taking money back out of a funded category ([#1927](https://github.com/azimul-kabir/actua/pull/1927))

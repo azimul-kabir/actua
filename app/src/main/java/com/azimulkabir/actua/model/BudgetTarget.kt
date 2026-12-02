@@ -74,6 +74,11 @@ data class BudgetTarget(
     val limitAmountCents: Long? = null,
     val limitStartDate: String? = null,
     val limitHold: Boolean = false,
+
+    // HISTORICAL, [HistoricalMode.WEEKLY_AVERAGE] ("Average of previous weeks"): the weeks to
+    // average and the weekday it is budgeted on (once for each such weekday in the month).
+    val historicalWeeks: Int = 12,
+    val weekday: String = "monday",
 ) {
     /**
      * A target's type. [label] keeps the English default for callers that have not localized
@@ -123,7 +128,7 @@ data class BudgetTarget(
         }
     }
 
-    enum class HistoricalMode { AVERAGE, COPY }
+    enum class HistoricalMode { AVERAGE, COPY, WEEKLY_AVERAGE }
 
     enum class AdjustmentType(val jsonValue: String) { PERCENT("percent"), FIXED("fixed") }
 
@@ -186,7 +191,10 @@ data class BudgetTarget(
      * category/document-wide context this single row doesn't have. [Type.SCHEDULE] needs the
      * linked [BudgetScheduleFunding] passed in via [schedules]; it returns 0 without it.
      */
-    fun suggestedBudget(category: BudgetCategory, month: String, schedules: List<BudgetScheduleFunding> = emptyList()): Long = when (type) {
+    fun suggestedBudget(
+        category: BudgetCategory, month: String, schedules: List<BudgetScheduleFunding> = emptyList(),
+        today: LocalDate = LocalDate.now(),
+    ): Long = when (type) {
         // upstream `runSimple`: the monthly amount, or (for "up to" only) the cap less last month's balance.
         Type.FIXED -> if (!simple) fixedSuggestedBudget(month)
             else if (amountCents > 0L) amountCents
@@ -194,6 +202,7 @@ data class BudgetTarget(
         Type.BY_DATE -> byDateSuggestedBudget(category, month)
         Type.HISTORICAL -> when (historicalMode) {
             HistoricalMode.AVERAGE -> max(0L, applyAdjustment(averageSpending(category, month)))
+            HistoricalMode.WEEKLY_AVERAGE -> weeklyAverageBudget(category, month, today)
             HistoricalMode.COPY -> {
                 val selected = runCatching { YearMonth.parse(month) }.getOrNull() ?: return 0L
                 val previous = selected.minusMonths(historicalMonths.coerceAtLeast(1).toLong()).toString()
@@ -262,6 +271,26 @@ data class BudgetTarget(
         // JavaScript Math.round: halves round toward positive infinity.
         val average = kotlin.math.floor(sum.toDouble() / months.size + 0.5).toLong()
         return kotlin.math.abs(average)
+    }
+
+    /**
+     * Upstream `runAverage` for a weekly average: the average spending per week over the
+     * [historicalWeeks] complete weeks before the month, made positive, adjusted per week, then
+     * budgeted once for every [weekday] in the month (so five Fridays get five weeks' worth).
+     * The weekly average stays unrounded until multiplied, as upstream does.
+     */
+    internal fun weeklyAverageBudget(category: BudgetCategory, month: String, today: LocalDate): Long {
+        val selected = runCatching { YearMonth.parse(month) }.getOrNull() ?: return 0L
+        val day = WeeklyAverage.weekdayOf(weekday) ?: return 0L
+        var average = WeeklyAverage.averageCents(category.weeklyHistory, selected, historicalWeeks.coerceAtLeast(1), today)
+        if (average < 0) average = -average
+        average = when (adjustmentType) {
+            AdjustmentType.PERCENT -> (1.0 + (adjustmentPercent ?: 0.0) / 100.0) * average
+            AdjustmentType.FIXED -> average + (adjustmentAmountCents ?: 0L)
+            null -> average
+        }
+        val total = kotlin.math.floor(average * WeeklyAverage.countWeekday(selected, day) + 0.5).toLong()
+        return max(0L, total)
     }
 
     /** Applies an "increase"/"decrease" [adjustmentType] modifier, matching upstream `runAverage`. */
@@ -352,6 +381,9 @@ data class BudgetTarget(
                 .put("category", percentageSource).put("previous", percentagePrevious)
             Type.HISTORICAL -> when (historicalMode) {
                 HistoricalMode.AVERAGE -> row.put("type", "average").put("numMonths", historicalMonths.coerceIn(1, 24))
+                    .also { putAdjustment(row) }
+                HistoricalMode.WEEKLY_AVERAGE -> row.put("type", "weeklyAverage")
+                    .put("numWeeks", historicalWeeks.coerceAtLeast(1)).put("weekday", weekday.lowercase())
                     .also { putAdjustment(row) }
                 HistoricalMode.COPY -> row.put("type", "copy").put("lookBack", historicalMonths.coerceIn(1, 24))
             }
@@ -472,6 +504,18 @@ data class BudgetTarget(
                     BudgetTarget(
                         Type.HISTORICAL, priority = priority, note = note,
                         historicalMode = HistoricalMode.AVERAGE, historicalMonths = row.optInt("numMonths", 3),
+                        adjustmentType = adjType, adjustmentPercent = adjPercent, adjustmentAmountCents = adjCents,
+                    )
+                }
+                "weeklyAverage" -> row.takeIf {
+                    it.optString("directive") == "template" && it.optInt("numWeeks", 0) >= 1 &&
+                        WeeklyAverage.weekdayOf(it.optString("weekday")) != null
+                }?.let {
+                    val (adjType, adjPercent, adjCents) = parseAdjustment(it)
+                    BudgetTarget(
+                        Type.HISTORICAL, priority = priority, note = note,
+                        historicalMode = HistoricalMode.WEEKLY_AVERAGE,
+                        historicalWeeks = it.getInt("numWeeks"), weekday = it.getString("weekday").trim().lowercase(),
                         adjustmentType = adjType, adjustmentPercent = adjPercent, adjustmentAmountCents = adjCents,
                     )
                 }
