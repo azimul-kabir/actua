@@ -410,9 +410,9 @@ class IntervalPointsTest {
     }
 
     @Test fun `quarterly buckets follow pay periods with a custom month start day`() {
-        // With a 25th start day the pay period of 2026-04 runs 2026-03-25..2026-04-24, so it belongs to Q2.
+        // A pay period belongs to the month its start falls in, so with a 25th start day Q1 runs 2026-01-25..2026-04-24 and Q2 2026-04-25..2026-07-24.
         val pts = SavedReportEngine.intervalPoints(
-            listOf(tx(20260324, -1), tx(20260325, -2), tx(20260624, -4), tx(20260625, -8)),
+            listOf(tx(20260424, -1), tx(20260425, -2), tx(20260724, -4), tx(20260725, -8)),
             "Quarterly", LocalDate.of(2026, 1, 25), LocalDate.of(2026, 9, 24), today, monthStart = MonthStartRule(25),
         )
         assertEquals(
