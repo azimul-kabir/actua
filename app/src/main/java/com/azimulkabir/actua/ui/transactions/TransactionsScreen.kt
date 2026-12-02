@@ -707,9 +707,10 @@ fun TransactionsScreen(
                 label = { Text(stringResource(R.string.transactions_filter_reconciled)) }
             )
         }
+        val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
         PullToRefreshBox(
             isRefreshing = isRefreshing,
-            onRefresh = onRefresh,
+            onRefresh = { haptics.refresh(); onRefresh() },
             modifier = Modifier.fillMaxSize(),
         ) {
             LazyColumn(

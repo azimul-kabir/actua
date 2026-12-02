@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">Standard</string>
     <string name="settings_blur_tab_bar">Unschärfe hinter der Tab-Leiste</string>
     <string name="settings_blur_tab_bar_description">Ein Milchglas-Effekt hinter der Tab-Leiste und der Schaltfläche „Transaktion“. Auf manchen Smartphones kann das Scrollen dadurch weniger flüssig sein</string>
+    <string name="settings_haptics">Haptisches Feedback</string>
+    <string name="settings_haptics_description">Eine kurze Vibration bei Rechnertasten und wenn das Herunterziehen zum Aktualisieren auslöst. Folgt der Touch-Feedback-Einstellung des Systems.</string>
     <string name="settings_bottom_navigation_labels">Beschriftungen der unteren Navigation</string>
     <string name="settings_navigation_icons_names">Symbole und Namen</string>
     <string name="settings_navigation_icons_only">Nur Symbole</string>

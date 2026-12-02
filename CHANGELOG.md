@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added haptic feedback to the calculator keypad and pull to refresh, with a switch in Settings → Display ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
 - Added one-off withdrawals, such as a house deposit at an age, to the Monte Carlo report ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Added Balance Forecast cards that start today and compare several named lines, as set up in Actual ([#1934](https://github.com/azimul-kabir/actua/pull/1934))
 - Added an "is between" option for date conditions in rules and custom reports, including both end dates ([#1933](https://github.com/azimul-kabir/actua/pull/1933))

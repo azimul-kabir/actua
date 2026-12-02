@@ -225,8 +225,9 @@ private fun KeypadKey(
     /** Has TalkBack announce the new label when it changes, as Clear becomes Undo. */
     announceChanges: Boolean = false,
 ) {
+    val haptics = rememberActuaHaptics()
     Surface(
-        onClick = onClick,
+        onClick = { haptics.keyPress(); onClick() },
         modifier = modifier.height(40.dp).width(64.dp).semantics {
             contentDescription = description
             if (announceChanges) liveRegion = LiveRegionMode.Polite
@@ -388,8 +389,9 @@ private fun CompactCalculatorKey(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
+    val haptics = rememberActuaHaptics()
     Surface(
-        onClick = onClick,
+        onClick = { haptics.keyPress(); onClick() },
         enabled = enabled,
         modifier = modifier.height(40.dp)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),

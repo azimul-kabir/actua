@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">Standard</string>
     <string name="settings_blur_tab_bar">Flou derrière la barre d’onglets</string>
     <string name="settings_blur_tab_bar_description">Un effet de verre dépoli derrière la barre d’onglets et le bouton Opération. Il peut rendre le défilement moins fluide sur certains téléphones</string>
+    <string name="settings_haptics">Retour haptique</string>
+    <string name="settings_haptics_description">Une courte vibration sur les touches de la calculatrice et au début d’un rafraîchissement par glissement. Suit le réglage de retour tactile du système.</string>
     <string name="settings_bottom_navigation_labels">Libellés de la barre de navigation</string>
     <string name="settings_navigation_icons_names">Icônes et noms</string>
     <string name="settings_navigation_icons_only">Icônes uniquement</string>
