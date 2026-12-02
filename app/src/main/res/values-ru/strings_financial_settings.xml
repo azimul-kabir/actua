@@ -540,6 +540,8 @@
     <string name="fs_sync_reimport_deleted_desc">Возвращать удалённую вами банковскую транзакцию, если она загружается снова.</string>
     <string name="fs_pluggyai_per_budget">Хранить только для этого бюджета</string>
     <string name="fs_pluggyai_per_budget_desc">Хранить эти учётные данные на сервере для этого бюджета, а не для всех. Нужен доступ к бюджету, а не права администратора сервера.</string>
+    <string name="fs_shared_credentials_note">Сохранённые здесь данные хранятся на вашем сервере Actual, и синхронизировать с ними может каждый, кто пользуется этим сервером.</string>
+    <string name="fs_shared_credentials_note_per_budget">Сохранённые здесь данные хранятся на вашем сервере Actual, и синхронизировать с ними может каждый, кто пользуется этим сервером, если не сохранить их только для этого бюджета.</string>
     <string name="fs_sync_mappings_payment">Платежи</string>
     <string name="fs_sync_mappings_deposit">Поступления</string>
     <string name="fs_sync_mappings_date">Поле даты</string>

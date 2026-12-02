@@ -13,6 +13,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added budget months up to five years ahead, extending automatically past 12 months when a later month has a budgeted amount ([#1930](https://github.com/azimul-kabir/actua/pull/1930))
 - Added an "Average of previous weeks" budget automation, budgeting the weekly spending average once for each chosen weekday of the month ([#1928](https://github.com/azimul-kabir/actua/pull/1928))
 
+### Changed
+
+- Bank Sync credential forms now say that credentials stored on the server can be used by everyone who uses that server ([#1940](https://github.com/azimul-kabir/actua/pull/1940))
+
 ### Fixed
 
 - Fixed SimpleFIN opening balances being wrong for amounts that don't have two decimal places, and a SimpleFIN outage showing as a failed bank link ([#1938](https://github.com/azimul-kabir/actua/pull/1938))

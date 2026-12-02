@@ -435,6 +435,8 @@
     <string name="fs_sync_reimport_deleted_desc">Bring back a bank transaction you deleted if it is downloaded again.</string>
     <string name="fs_pluggyai_per_budget">Store for this budget only</string>
     <string name="fs_pluggyai_per_budget_desc">Keep these credentials on the server for this budget instead of for everyone. Needs access to the budget rather than server admin.</string>
+    <string name="fs_shared_credentials_note">Credentials saved here are stored on your Actual server, and everyone who uses that server can sync with them.</string>
+    <string name="fs_shared_credentials_note_per_budget">Credentials saved here are stored on your Actual server, and everyone who uses that server can sync with them, unless you store them for this budget only.</string>
     <string name="fs_sync_mappings_payment">Payments</string>
     <string name="fs_sync_mappings_deposit">Deposits</string>
     <string name="fs_sync_mappings_date">Date field</string>

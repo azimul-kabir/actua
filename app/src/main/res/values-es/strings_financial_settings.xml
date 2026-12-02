@@ -432,6 +432,8 @@
     <string name="fs_sync_reimport_deleted_desc">Recuperar una transacción bancaria eliminada si vuelve a descargarse.</string>
     <string name="fs_pluggyai_per_budget">Guardar solo para este presupuesto</string>
     <string name="fs_pluggyai_per_budget_desc">Conservar estas credenciales en el servidor solo para este presupuesto, en lugar de para todos. Requiere acceso al presupuesto, no permisos de administrador del servidor.</string>
+    <string name="fs_shared_credentials_note">Las credenciales guardadas aquí se almacenan en tu servidor de Actual y todas las personas que lo usan pueden sincronizar con ellas.</string>
+    <string name="fs_shared_credentials_note_per_budget">Las credenciales guardadas aquí se almacenan en tu servidor de Actual y todas las personas que lo usan pueden sincronizar con ellas, salvo que las guardes solo para este presupuesto.</string>
     <string name="fs_sync_mappings_payment">Pagos</string>
     <string name="fs_sync_mappings_deposit">Depósitos</string>
     <string name="fs_sync_mappings_date">Campo de fecha</string>

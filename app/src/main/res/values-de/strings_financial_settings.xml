@@ -496,6 +496,8 @@
     <string name="fs_sync_reimport_deleted_desc">Eine von dir gelöschte Banktransaktion wiederherstellen, wenn sie erneut heruntergeladen wird.</string>
     <string name="fs_pluggyai_per_budget">Nur für dieses Budget speichern</string>
     <string name="fs_pluggyai_per_budget_desc">Diese Zugangsdaten auf dem Server nur für dieses Budget statt für alle aufbewahren. Erfordert Zugriff auf das Budget, keine Server-Administration.</string>
+    <string name="fs_shared_credentials_note">Hier gespeicherte Zugangsdaten liegen auf deinem Actual-Server, und alle, die diesen Server nutzen, können damit synchronisieren.</string>
+    <string name="fs_shared_credentials_note_per_budget">Hier gespeicherte Zugangsdaten liegen auf deinem Actual-Server, und alle, die diesen Server nutzen, können damit synchronisieren, es sei denn, du speicherst sie nur für dieses Budget.</string>
     <string name="fs_sync_mappings_payment">Zahlungen</string>
     <string name="fs_sync_mappings_deposit">Einzahlungen</string>
     <string name="fs_sync_mappings_date">Datumsfeld</string>

@@ -474,6 +474,8 @@
     <string name="fs_sync_reimport_deleted_desc">如果您删除的银行交易再次被下载，则将其恢复。</string>
     <string name="fs_pluggyai_per_budget">仅为此预算存储</string>
     <string name="fs_pluggyai_per_budget_desc">将这些凭据在服务器上仅保存给此预算，而不是所有人。需要预算的访问权限，而非服务器管理员权限。</string>
+    <string name="fs_shared_credentials_note">在此保存的凭据存储在你的 Actual 服务器上，使用该服务器的所有人都可以用它们同步。</string>
+    <string name="fs_shared_credentials_note_per_budget">在此保存的凭据存储在你的 Actual 服务器上，使用该服务器的所有人都可以用它们同步，除非你选择仅为此预算保存。</string>
     <string name="fs_sync_mappings_payment">付款</string>
     <string name="fs_sync_mappings_deposit">存入</string>
     <string name="fs_sync_mappings_date">日期字段</string>
