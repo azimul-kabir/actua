@@ -95,6 +95,7 @@ or Actual fixtures.
 - Budget and goal writes from one application are committed as one synchronized mutation batch.
 - A dry run is read-only and reports category effects before application.
 - Cleanup sources and weighted sinks are grouped by cleanup-group identity and run at month end.
+- Cleanup never funds overspent categories or sinks from a negative To Budget: the shared pool and each group pool must be positive before anything is allocated, matching upstream [#9625](https://github.com/actualbudget/actual/pull/9625) (covered by `CleanupTemplatePlannerTest`).
 - Invalid or unknown definitions stop or skip the affected operation with an explicit explanation;
   they are never approximated as a different template type.
 
