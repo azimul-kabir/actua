@@ -22,6 +22,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the display currency switching to US dollars after updating to 3.0.0 instead of following the budget ([#1952](https://github.com/azimul-kabir/actua/pull/1952))
 - Fixed Save by Date and Cover Schedule categories showing as underfunded after this month's amount is budgeted ([#1949](https://github.com/azimul-kabir/actua/pull/1949))
 - Fixed SimpleFIN opening balances being wrong for amounts that don't have two decimal places, and a SimpleFIN outage showing as a failed bank link ([#1938](https://github.com/azimul-kabir/actua/pull/1938))
 - Fixed "Show empty rows" in custom reports listing hidden or filtered-out categories, weekly reports with a set date range leaving out part of the last week, and averages ignoring date filters ([#1937](https://github.com/azimul-kabir/actua/pull/1937))

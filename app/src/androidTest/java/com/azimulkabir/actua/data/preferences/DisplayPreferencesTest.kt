@@ -64,8 +64,8 @@ class DisplayPreferencesTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertEquals("Same as budget", DisplayPreferences(context).dateFormat)
         assertEquals("Same as budget", DisplayPreferences(context).numberFormat)
-        assertEquals("USD", DisplayPreferences(context).currencyCode)
-        assertTrue(DisplayPreferences(context).currencySymbolOnly)
+        assertEquals("Same as budget", DisplayPreferences(context).currencyCode)
+        assertFalse(DisplayPreferences(context).currencySymbolOnly)
         assertEquals("Same as budget", DisplayPreferences(context).decimalPlacesMode)
         assertEquals("Same as budget", DisplayPreferences(context).privacyMode)
 
@@ -92,6 +92,14 @@ class DisplayPreferencesTest {
 
         preferences.decimalPlacesMode = "Same as budget"
         assertEquals("Same as budget", DisplayPreferences(context).decimalPlacesMode)
+    }
+
+    @Test fun unsetCurrencyFollowsTheBudgetAndExplicitUsdIsKept() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals("Same as budget", DisplayPreferences(context).currencyCode)
+
+        DisplayPreferences(context).currencyCode = "USD"
+        assertEquals("USD", DisplayPreferences(context).currencyCode)
     }
 
     @Test fun explicitNoCurrencyIsKept() {

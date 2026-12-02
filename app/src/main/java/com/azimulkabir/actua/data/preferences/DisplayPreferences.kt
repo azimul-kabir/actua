@@ -27,11 +27,12 @@ class DisplayPreferences(context: Context) {
 
     /** A currency code, "" for none, or Same as budget (the budget's synced `defaultCurrencyCode`). */
     var currencyCode: String
-        get() = preferences.getString(CURRENCY_CODE, "USD") ?: "USD"
+        get() = preferences.getString(CURRENCY_CODE, EffectiveDisplayFormats.FOLLOW_BUDGET)
+            ?: EffectiveDisplayFormats.FOLLOW_BUDGET
         set(value) { preferences.edit().putString(CURRENCY_CODE, value).apply() }
 
     var currencySymbolOnly: Boolean
-        get() = preferences.getBoolean(CURRENCY_SYMBOL_ONLY, true)
+        get() = preferences.getBoolean(CURRENCY_SYMBOL_ONLY, false)
         set(value) { preferences.edit().putBoolean(CURRENCY_SYMBOL_ONLY, value).apply() }
 
     /** Before amount, After amount, or Same as budget (the budget's synced `currencySymbolPosition`). */
