@@ -150,9 +150,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   `account_sync_source = 'enableBanking'` and one `banks` row per account (`bank_id` = account id,
   named for the institution), as Actual's `linkEnableBankingAccount` does. Transactions download
   through `/enablebanking/transactions` into the same importer as SimpleFIN/GoCardless;
-  `ITEM_LOGIN_REQUIRED` is stored as `reauth-required`. Not covered: the account-level
-  "import pending" option, starting-balance handling (the importer treats pending rows as for
-  other providers), business (non-personal) bank accounts (Actua always authorizes as personal),
+  `ITEM_LOGIN_REQUIRED` is stored as `reauth-required`. The account-level
+  "import pending" option is sent to the server with each download and applied to the rows
+  and the opening balance. Not covered: business (non-personal) bank accounts (Actua always authorizes as personal),
   and testing against a live Enable Banking application.
 - Server-hosted SimpleFIN and GoCardless transaction download for linked accounts, triggered by
   pulling down the Accounts list (all linked accounts) or a single linked account's register.
@@ -460,7 +460,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
   income-category percentage contributions selected from a real picker over the budget's actual
   income categories (round-tripped without being silently discarded on decode); exact prior-month
   copy targets; signed increase/decrease adjustment modifiers for Cover schedule and From history
-  (average) automations; note-managed refresh with source preservation, loss-aware parse failure
+  (average and average of previous weeks) automations, with the weekly average read from daily on-budget
+  spending; note-managed refresh with source preservation, loss-aware parse failure
   handling, and safe read-only disclosure of advanced templates
 - Notes-managed month-end cleanup source/sink/overspend groups: cleanup-group identity
   resolution and orphan tombstoning, group-scoped and global weighted sink distribution with

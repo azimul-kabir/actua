@@ -435,6 +435,8 @@
     <string name="fs_sync_reimport_deleted_desc">Bring back a bank transaction you deleted if it is downloaded again.</string>
     <string name="fs_pluggyai_per_budget">Store for this budget only</string>
     <string name="fs_pluggyai_per_budget_desc">Keep these credentials on the server for this budget instead of for everyone. Needs access to the budget rather than server admin.</string>
+    <string name="fs_shared_credentials_note">Credentials saved here are stored on your Actual server, and everyone who uses that server can sync with them.</string>
+    <string name="fs_shared_credentials_note_per_budget">Credentials saved here are stored on your Actual server, and everyone who uses that server can sync with them, unless you store them for this budget only.</string>
     <string name="fs_sync_mappings_payment">Payments</string>
     <string name="fs_sync_mappings_deposit">Deposits</string>
     <string name="fs_sync_mappings_date">Date field</string>
@@ -452,6 +454,7 @@
     <string name="fs_status_needs_attention">Needs attention</string>
     <string name="fs_status_rate_limited">Rate limited — try again later</string>
     <string name="fs_status_timed_out">Bank connection timed out</string>
+    <string name="fs_status_server_down">Bank is unreachable or down for maintenance</string>
     <string name="fs_status_account_missing">Bank no longer returns this account</string>
     <string name="fs_status_sync_problem">Sync problem</string>
     <string name="fs_simplefin_token_hint">Paste the setup token from your SimpleFIN Bridge account.</string>

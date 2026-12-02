@@ -377,6 +377,14 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(SHOW_UPCOMING_TRANSACTIONS, true)
         set(value) { preferences.edit().putBoolean(SHOW_UPCOMING_TRANSACTIONS, value).apply() }
 
+    /**
+     * Whether the calculator keypad and pull to refresh give a tap of haptic feedback (upstream #9382); on by
+     * default. The system's touch feedback setting still applies on top. Device-local, never synced.
+     */
+    var hapticsEnabled: Boolean
+        get() = preferences.getBoolean(HAPTICS_ENABLED, true)
+        set(value) { preferences.edit().putBoolean(HAPTICS_ENABLED, value).apply() }
+
     /** Upstream's device-local `reportsViewSummary`: show custom reports' total and average. Never synced. */
     var showReportSummary: Boolean
         get() = preferences.getBoolean(SHOW_REPORT_SUMMARY, false)
@@ -448,5 +456,6 @@ class DisplayPreferences(context: Context) {
         const val HIDE_INCOME_GROUP_IN_BUDGET = "hide_income_group_in_budget"
         const val SHOW_UPCOMING_TRANSACTIONS = "show_upcoming_transactions"
         const val SHOW_REPORT_SUMMARY = "show_report_summary"
+        const val HAPTICS_ENABLED = "haptics_enabled"
     }
 }

@@ -15,7 +15,10 @@ import org.junit.Test
 import java.time.DayOfWeek
 import java.util.UUID
 
-/** #1296: a posted occurrence takes the due date shown for the user's weekend days, never moving next_date. */
+/**
+ * #1296: a posted occurrence takes the due date shown for the user's weekend days. #1798: posting before
+ * the due date pays that occurrence, so the schedule then moves on (or completes), as upstream does.
+ */
 class ActuaRepositoryScheduleWeekendPostTest {
     private val fridaySaturday = setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
 
@@ -30,7 +33,7 @@ class ActuaRepositoryScheduleWeekendPostTest {
     )
 
     @Test
-    fun postingUsesTheShownDateAndLeavesTheStoredNextDateAlone() = withRepository { repository ->
+    fun postingUsesTheShownDateAndMovesAnEarlyScheduleOn()= withRepository { repository ->
         val schedule = createSalary(repository)
         assertEquals(DayDate(2030, 1, 25), schedule.schedule.nextDate)
         assertEquals(DayDate(2030, 1, 24), repository.schedules(nonWorkingDays = NonWorkingDays(fridaySaturday)).single().dueDate)
@@ -38,9 +41,58 @@ class ActuaRepositoryScheduleWeekendPostTest {
         assertTrue(repository.postScheduleTransaction(schedule.schedule.id, today = false, nonWorkingDays = NonWorkingDays(fridaySaturday)))
 
         assertEquals(listOf<DayDate?>(DayDate(2030, 1, 24)), repository.scheduleTransactions(schedule.schedule.id).map { it.date })
+        // The 25th is still in the future, so the occurrence is paid and the schedule moves to the next one.
         val after = repository.schedules(nonWorkingDays = NonWorkingDays(fridaySaturday)).single()
-        assertEquals(DayDate(2030, 1, 25), after.schedule.nextDate)
-        assertEquals(com.azimulkabir.actua.data.schedules.ScheduleStatus.PAID, after.status)
+        assertEquals(DayDate(2030, 2, 25), after.schedule.nextDate)
+        assertEquals(false, after.schedule.completed)
+    }
+
+    @Test
+    fun postingTodayBeforeTheDueDateMovesTheScheduleOnToo() = withRepository { repository ->
+        val schedule = createSalary(repository)
+
+        assertTrue(repository.postScheduleTransaction(schedule.schedule.id, today = true))
+
+        assertEquals(listOf<DayDate?>(DayDate.today()), repository.scheduleTransactions(schedule.schedule.id).map { it.date })
+        assertEquals(DayDate(2030, 2, 25), repository.schedules().single().schedule.nextDate)
+    }
+
+    @Test
+    fun postingEarlyCompletesAOneOffScheduleAndALastOccurrence() = withRepository { repository ->
+        assertTrue(repository.createAccount("Checking", offBudget = false, startingBalance = "0"))
+        val accountId = repository.accounts().single().id
+        val oneOff = salary(accountId).copy(name = "One-off", date = ScheduleDateCondition.Fixed(DayDate(2030, 1, 25)))
+        val lastOccurrence = salary(accountId).copy(
+            name = "Last", date = ScheduleDateCondition.Recurring(
+                RecurConfig(RecurConfig.Frequency.MONTHLY, 1, DayDate(2030, 1, 25), endMode = "on_date", endDate = DayDate(2030, 1, 31)),
+            ),
+        )
+        assertTrue(repository.createSchedule(oneOff, ""))
+        assertTrue(repository.createSchedule(lastOccurrence, ""))
+
+        repository.schedules().forEach { assertTrue(repository.postScheduleTransaction(it.schedule.id, today = false)) }
+
+        val after = repository.schedules()
+        assertEquals(2, after.size)
+        assertTrue(after.all { it.schedule.completed })
+        assertTrue(after.all { it.schedule.nextDate == DayDate(2030, 1, 25) })
+    }
+
+    @Test
+    fun postingADueOccurrenceKeepsTheNextDate() = withRepository { repository ->
+        assertTrue(repository.createAccount("Checking", offBudget = false, startingBalance = "0"))
+        val today = DayDate.today()
+        val due = salary(repository.accounts().single().id).copy(
+            name = "Due today",
+            date = ScheduleDateCondition.Recurring(RecurConfig(RecurConfig.Frequency.MONTHLY, 1, today)),
+        )
+        assertTrue(repository.createSchedule(due, ""))
+        val schedule = repository.schedules().single()
+        assertEquals(today, schedule.schedule.nextDate)
+
+        assertTrue(repository.postScheduleTransaction(schedule.schedule.id, today = false))
+
+        assertEquals(today, repository.schedules().single().schedule.nextDate)
     }
 
     @Test

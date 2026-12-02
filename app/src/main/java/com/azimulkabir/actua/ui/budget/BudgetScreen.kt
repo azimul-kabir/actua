@@ -3763,6 +3763,11 @@ private fun TargetDetailsRow(
                 BudgetTarget.Type.HISTORICAL -> when (target.historicalMode) {
                     BudgetTarget.HistoricalMode.AVERAGE ->
                         pluralStringResource(R.plurals.automation_average_recent_plural, target.historicalMonths, target.historicalMonths)
+                    BudgetTarget.HistoricalMode.WEEKLY_AVERAGE -> stringResource(
+                        R.string.budget_average_weeks_on, target.historicalWeeks,
+                        com.azimulkabir.actua.model.WeeklyAverage.weekdayOf(target.weekday)
+                            ?.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) ?: target.weekday,
+                    )
                     BudgetTarget.HistoricalMode.COPY -> stringResource(R.string.budget_copy_months_ago, target.historicalMonths)
                 }
                 BudgetTarget.Type.REMAINDER -> buildString {
@@ -4245,6 +4250,10 @@ private fun BudgetTemplatePreviewSheet(
             if (preview.unsupportedCategories.isNotEmpty()) PreviewNote(
                 stringResource(R.string.budget_unsupported_automations, preview.unsupportedCategories.joinToString()),
                 MaterialTheme.colorScheme.error,
+            )
+            if (preview.passedTargetCategories.isNotEmpty()) PreviewNote(
+                stringResource(R.string.budget_passed_targets, preview.passedTargetCategories.joinToString()),
+                MaterialTheme.colorScheme.tertiary,
             )
             if (preview.limitedCategories.isNotEmpty()) PreviewNote(
                 stringResource(R.string.budget_available_funds_limited, preview.limitedCategories.joinToString()),

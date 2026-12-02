@@ -19,6 +19,7 @@ import com.azimulkabir.actua.model.DrillDownDirection
 import com.azimulkabir.actua.model.DrillDownQuery
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportDashboardPage
+import com.azimulkabir.actua.model.ReportLine
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
@@ -225,7 +226,7 @@ object CoreReportEngine {
             ) {
                 trackingBudgetForecast(row.id, name, accountBalances, context, budgetMonth, start, end)
             } else {
-                balanceForecast(row.id, name, meta, transactions, accountBalances, today, schedules, context,
+                scheduleForecasts(row.id, name, meta, transactions, accountBalances, today, schedules, context,
                     transferAccountByPayee, start, end)
             }).copy(zeroBasedAxis = meta?.optString("yAxisBase") == "Zero-Based")
             "monte-carlo-card" -> monteCarlo(row.id, name, meta, accountBalances, today)
@@ -609,12 +610,12 @@ object CoreReportEngine {
         val conditions = parseConditions(meta)
         val categoryConditions = conditions.first.filter { it.field == "category" || it.field == "category_group" }
         val showHidden = meta?.optBoolean("showHiddenCategories", false) ?: false
-        // Upstream's `isBaseCategory` checks only the category's own hidden flag, so a visible
-        // category in a hidden group still counts; a condition operator it doesn't handle matches
+        // Upstream's `isBaseCategory` (#9470) drops a category that is hidden or sits in a hidden
+        // group unless `showHiddenCategories` is on; a condition operator it doesn't handle matches
         // no category (so an `and` widget with one is empty), unlike Spending's budget fallback.
         fun selected(month: YearMonth): List<ActualCategoryBudget> {
             val budget = budgetMonth(month) ?: return emptyList()
-            val pool = (budget.categories + budget.hiddenCategories).filter { showHidden || !it.hidden }
+            val pool = (budget.categories + budget.hiddenCategories).filter { showHidden || !(it.hidden || it.groupHidden) }
             return if (categoryConditions.isEmpty()) pool else pool.filter {
                 categoryMatches(it.categoryId, categoryConditions, conditions.second, context)
             }
@@ -623,7 +624,9 @@ object CoreReportEngine {
             .takeWhile { !it.isAfter(YearMonth.from(end)) }.toList()
         // Upstream's `summarizeMonthCategories`: a negative balance on a category without rollover
         // is zeroed at the month boundary and surfaces as the next month's overspending adjustment.
-        var overspendingFromPreviousMonth = 0L
+        // It starts from the month before the range (upstream #9470), not from zero.
+        var overspendingFromPreviousMonth = monthsInRange.firstOrNull()?.minusMonths(1)?.let { selected(it) }
+            .orEmpty().filter { it.availableCents < 0 && !it.carryoverEnabled }.sumOf { -it.availableCents }
         val points = monthsInRange.map { month ->
             val categories = selected(month)
             val point = ReportPoint(
@@ -764,6 +767,62 @@ object CoreReportEngine {
             else "${start.format(formatter)} - ${end.format(formatter)}"
         return ReportWidget(id, ReportWidgetKind.SANKEY, name, valueCents = diagram.inflowCents,
             comparisonCents = diagram.outflowCents, subtitle = subtitle, sankey = diagram)
+    }
+
+    /**
+     * The schedule-sourced Balance Forecast card: the saved range, or a rolling one that starts today
+     * when `monthsFromToday` is set (upstream #9207), as one line or, with a saved `series`, one forecast
+     * per named line (upstream #9209) over the same range.
+     */
+    private fun scheduleForecasts(
+        id: String, name: String, meta: JSONObject?, all: List<ActualTransaction>,
+        balances: Map<String, Long>, today: LocalDate,
+        schedules: List<ActualScheduleSummary>, context: RuleContext,
+        transferAccountByPayee: Map<String, String>,
+        savedStart: LocalDate, savedEnd: LocalDate,
+    ): ReportWidget {
+        val (rangeStart, rangeEnd) = forecastRange(meta, today, savedStart, savedEnd)
+        val series = forecastSeries(meta)
+        if (series.isEmpty()) {
+            return balanceForecast(id, name, meta, all, balances, today, schedules, context, transferAccountByPayee, rangeStart, rangeEnd)
+        }
+        val lines = series.map { line ->
+            // A line's own accounts and conditions replace the widget's, as upstream's per-line request does.
+            val lineMeta = JSONObject(meta?.toString() ?: "{}").apply {
+                remove("accounts"); remove("conditions"); remove("conditionsOp")
+                line.opt("accounts")?.takeIf { it is JSONArray }?.let { put("accounts", it) }
+                line.optJSONArray("conditions")?.let { put("conditions", it) }
+                line.optString("conditionsOp").takeIf(String::isNotBlank)?.let { put("conditionsOp", it) }
+            }
+            val widget = balanceForecast(id, name, lineMeta, all, balances, today, schedules, context,
+                transferAccountByPayee, rangeStart, rangeEnd)
+            ReportLine(line.optString("name"), widget.points, widget.valueCents ?: 0L, widget.comparisonCents ?: 0L)
+        }
+        val first = lines.first()
+        return ReportWidget(
+            id, ReportWidgetKind.BALANCE_FORECAST, name,
+            valueCents = first.endingCents, comparisonCents = first.lowCents, points = first.points,
+            subtitle = "Compared lines: ${lines.joinToString(", ") { it.name.ifBlank { "Unnamed" } }}",
+            lines = lines,
+        )
+    }
+
+    /**
+     * Upstream `resolveBalanceForecastRange`: a positive whole `monthsFromToday` runs from today through the
+     * day before its anniversary, inclusive; otherwise the saved (whole-month) range applies.
+     */
+    internal fun forecastRange(
+        meta: JSONObject?, today: LocalDate, savedStart: LocalDate, savedEnd: LocalDate,
+    ): Pair<LocalDate, LocalDate> {
+        val months = (meta?.opt("monthsFromToday") as? Number)?.toDouble()
+            ?.takeIf { it > 0 && it % 1.0 == 0.0 && it <= 1200 }?.toLong()
+        return if (months == null) savedStart to savedEnd else today to today.plusMonths(months).minusDays(1)
+    }
+
+    /** The saved `series` objects of a Balance Forecast card; empty for a single-line forecast. */
+    internal fun forecastSeries(meta: JSONObject?): List<JSONObject> {
+        val array = meta?.optJSONArray("series") ?: return emptyList()
+        return (0 until array.length()).mapNotNull { array.optJSONObject(it) }
     }
 
     /**
@@ -954,6 +1013,7 @@ object CoreReportEngine {
         data class Pot(val balance: Double, val meanReturn: Double, val stdDev: Double, val accessAge: Int?)
         data class SpendingPhase(val fromAge: Int?, val annualWithdrawal: Double)
         data class Contribution(val potId: String, val fromAge: Int?, val toAge: Int?, val annualAmount: Double, val adjustsWithInflation: Boolean)
+        data class LumpSum(val age: Int, val amount: Double, val adjustsWithInflation: Boolean, val sourcePotId: String?)
 
         val totalBalance = balances.values.sum().coerceAtLeast(0).toDouble()
         val potsMeta = meta?.optJSONArray("pots")
@@ -1007,13 +1067,31 @@ object CoreReportEngine {
             )
         }
 
+        // One-off withdrawals (upstream #9432): a net amount taken at an age on top of that year's spending. An
+        // entry with no usable age has no year to land in, so it is dropped. Upstream's per-lump-sum tax
+        // settings are not applied: this simplified port has no tax model.
+        val lumpSumsMeta = meta?.optJSONArray("lumpSums")
+        val lumpSums = (0 until (lumpSumsMeta?.length() ?: 0)).mapNotNull { index ->
+            val lumpMeta = lumpSumsMeta!!.optJSONObject(index) ?: return@mapNotNull null
+            val age = (lumpMeta.opt("age") as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return@mapNotNull null
+            LumpSum(
+                // Rounded like upstream, so a typed fraction still lands on a year.
+                Math.round(age).toInt(),
+                (lumpMeta.opt("amount") as? Number)?.toDouble() ?: 1_000_000.0,
+                lumpMeta.optBoolean("adjustsWithInflation", true),
+                lumpMeta.optString("sourcePotId").takeIf { lumpMeta.has("sourcePotId") && !lumpMeta.isNull("sourcePotId") && it.isNotBlank() },
+            )
+        }
+
         val inflationMean = when {
             meta == null || !meta.has("inflationMean") -> 0.025
             meta.isNull("inflationMean") -> null
             else -> meta.optDouble("inflationMean")
         }
         val inflationStdDev = (meta?.optDouble("inflationStdDev", 0.02) ?: 0.02).coerceAtLeast(0.0)
-        val minimumSpending = meta?.optDouble("minimumSpending", 0.0) ?: 0.0
+        // `minimumSpending` is a floor on what the withdrawal rules may cut spending to, and never lifts a phase
+        // above its plan (upstream #9414). This port has no withdrawal rules to cut spending, so every year
+        // spends exactly its planned amount and the floor has nothing to hold up.
         val sequential = meta?.optString("withdrawalStrategy", "proportional") == "sequential"
 
         // Fixed-seed mulberry32 PRNG (ported from the same file) so the headline
@@ -1052,7 +1130,43 @@ object CoreReportEngine {
                         potBalances[potIndex] += contribution.annualAmount *
                             (if (contribution.adjustsWithInflation) cumulativeInflation else 1.0)
                     }
-                    val planned = maxOf(activePhase(age).annualWithdrawal, minimumSpending) * cumulativeInflation
+                    // One-off withdrawals come out first; the planned spending and its floor never see them.
+                    lumpSums.filter { it.age == age }.forEach { lump ->
+                        val net = lump.amount * (if (lump.adjustsWithInflation) cumulativeInflation else 1.0)
+                        if (net <= 0) return@forEach
+                        var remaining = net
+                        fun accessible(i: Int) = pots[i].accessAge == null || age >= pots[i].accessAge!!
+                        // The chosen pot first, when it can be drained this year; the rest follows the withdrawal order.
+                        val sourceIndex = lump.sourcePotId?.let(potIds::indexOf) ?: -1
+                        if (sourceIndex >= 0 && accessible(sourceIndex)) {
+                            val take = minOf(potBalances[sourceIndex], remaining)
+                            potBalances[sourceIndex] -= take
+                            remaining -= take
+                        }
+                        if (remaining > 0) {
+                            var accessibleLeft = 0.0
+                            for (i in 0 until potCount) if (accessible(i)) accessibleLeft += potBalances[i]
+                            val total = minOf(remaining, accessibleLeft)
+                            val lastAccessible = (0 until potCount).lastOrNull(::accessible) ?: -1
+                            var toTake = total
+                            for (i in 0 until potCount) {
+                                if (!accessible(i)) continue
+                                if (sequential && toTake <= 0) continue
+                                val take = when {
+                                    sequential -> minOf(potBalances[i], toTake)
+                                    i == lastAccessible -> toTake
+                                    accessibleLeft > 0 -> total * (potBalances[i] / accessibleLeft)
+                                    else -> 0.0
+                                }
+                                potBalances[i] -= take
+                                toTake -= take
+                            }
+                            remaining -= total
+                        }
+                        // A lump sum the accessible pots cannot fund fails the year, like unfunded spending.
+                        if (remaining > 0.5) depleted = true
+                    }
+                    val planned = activePhase(age).annualWithdrawal * cumulativeInflation
                     var accessibleTotal = 0.0
                     for (i in 0 until potCount) if (pots[i].accessAge == null || age >= pots[i].accessAge!!) accessibleTotal += potBalances[i]
                     val withdrawal = minOf(planned, accessibleTotal)

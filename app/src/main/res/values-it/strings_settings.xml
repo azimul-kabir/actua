@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">Standard</string>
     <string name="settings_blur_tab_bar">Sfocatura dietro la barra delle schede</string>
     <string name="settings_blur_tab_bar_description">Un effetto vetro smerigliato dietro la barra delle schede e il pulsante Transazione. Su alcuni telefoni può rendere lo scorrimento meno fluido</string>
+    <string name="settings_haptics">Feedback tattile</string>
+    <string name="settings_haptics_description">Una breve vibrazione sui tasti della calcolatrice e quando parte l’aggiornamento con trascinamento. Segue l’impostazione di feedback tattile del sistema.</string>
     <string name="settings_bottom_navigation_labels">Etichette della navigazione inferiore</string>
     <string name="settings_navigation_icons_names">Icone e nomi</string>
     <string name="settings_navigation_icons_only">Solo icone</string>
@@ -300,6 +302,8 @@
     <string name="settings_app_icon_gradient">Sfumata</string>
     <string name="settings_app_icon_midnight">Mezzanotte</string>
     <string name="settings_app_icon_paper">Carta</string>
+    <string name="settings_app_icon_classic">Classica</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Scegli l’icona mostrata nella schermata Home e nel drawer delle app. Cambia quando esci da Actua e alcuni launcher impiegano un attimo ad aggiornarla.</string>
     <string name="settings_accent_color">Colore d’accento</string>
     <string name="settings_accent_violet">Viola (predefinito)</string>

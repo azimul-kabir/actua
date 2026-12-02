@@ -7,6 +7,7 @@ import com.azimulkabir.actua.data.budget.ActualTransactionWriter
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.importing.ImportRules
 import com.azimulkabir.actua.data.network.ActualServerClient
+import com.azimulkabir.actua.data.network.BankSyncProviderException
 import com.azimulkabir.actua.data.network.BankSyncDownload
 import com.azimulkabir.actua.data.network.BankSyncTransaction
 import org.json.JSONObject
@@ -100,7 +101,11 @@ class BankSyncService(
                     }.recoverCatching { throw downloadFailure(it) }
                 }
                 "enableBanking" -> runCatching {
-                    server.downloadEnableBankingTransactions(serverUrl, token, account.externalId, startDateFor(account.id))
+                    server.downloadEnableBankingTransactions(
+                        serverUrl, token, account.externalId, startDateFor(account.id),
+                        // An unreadable mapping fails the account later; the download itself keeps the default.
+                        importPending = runCatching { SyncSettings.read(database, account.id).importPending }.getOrDefault(true),
+                    )
                 }.recoverCatching { throw downloadFailure(it) }
                 "pluggyai" -> runCatching {
                     server.downloadPluggyAiTransactions(serverUrl, token, account.externalId, startDateFor(account.id), cloudFileId)
@@ -330,7 +335,7 @@ class BankSyncService(
     /**
      * The opening balance for an account's first sync, from `processBankSyncDownload`. The server's
      * `startingBalance` is the current balance; SimpleFIN, Enable Banking, Pluggy.ai and Akahu subtract the downloaded
-     * rows from it (SimpleFIN with Actual's `parseInt(amount.replace('.', ''))`), and GoCardless
+     * rows from it (SimpleFIN with Actual's `amountToInteger`), and GoCardless
      * sends the opening balance itself. Null when the server sent no balance.
      */
     private fun startingBalance(source: String, download: BankSyncDownload, importPending: Boolean): Long? {
@@ -346,10 +351,6 @@ class BankSyncService(
             else -> current
         }
     }
-
-    /** JavaScript's `parseInt(text.replace('.', ''))`: the first `.` removed, leading digits read. */
-    private fun simpleFinCents(text: String): Long? =
-        Regex("""^\s*[+-]?\d+""").find(text.replaceFirst(".", ""))?.value?.trim()?.toLongOrNull()
 
     /**
      * Actual's per-account bank sync preferences (`sync-import-pending-<id>` and friends, stored as
@@ -421,12 +422,28 @@ class BankSyncService(
 
     internal companion object {
         /**
+         * Actual's `amountToInteger` (`Math.round(amount * 100)`), which upstream #9612 now uses for a
+         * SimpleFIN amount instead of `parseInt(text.replace('.', ''))`, so `12.5`, `12` and `12.250` are
+         * read as 1250, 1200 and 1225 cents rather than 125, 12 and 12250.
+         */
+        internal fun simpleFinCents(text: String): Long? =
+            text.trim().toDoubleOrNull()?.takeIf { it.isFinite() }?.let { kotlin.math.floor(it * 100 + 0.5).toLong() }
+
+        /**
          * Maps a download error to Actual's per-account result: a timeout is TIMED_OUT
          * (`timed-out`), any other error is `failed` (loot-core `getBankSyncStatusFromError`).
          */
-        fun downloadFailure(error: Throwable): BankSyncFailure =
-            if (error.isTimeout()) BankSyncFailure("the bank took too long to respond. Try syncing again.", "timed-out")
-            else BankSyncFailure(error.message ?: "Bank sync failed.", "failed")
+        fun downloadFailure(error: Throwable): BankSyncFailure {
+            val provider = generateSequence(error) { it.cause }.filterIsInstance<BankSyncProviderException>().firstOrNull()
+            return when {
+                error.isTimeout() -> BankSyncFailure("the bank took too long to respond. Try syncing again.", "timed-out")
+                // Upstream #9299: SimpleFIN being unreachable or in maintenance is not a failed link.
+                provider?.status == "server-down" ->
+                    BankSyncFailure("SimpleFIN could not be reached or is down for maintenance. Please try again later.", "server-down")
+                provider != null -> BankSyncFailure(provider.message ?: "Bank sync failed.", provider.status)
+                else -> BankSyncFailure(error.message ?: "Bank sync failed.", "failed")
+            }
+        }
 
         private fun Throwable.isTimeout(): Boolean = generateSequence(this) { it.cause }.any { it is SocketTimeoutException }
 

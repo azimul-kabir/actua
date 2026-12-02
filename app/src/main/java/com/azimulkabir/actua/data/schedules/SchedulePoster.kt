@@ -68,24 +68,35 @@ class SchedulePoster(
     private fun advancePaid(today: DayDate) {
         val closed = database.fetchAccounts().filter { it.closed }.mapTo(mutableSetOf()) { it.id }
         val candidates = database.fetchScheduleSummaries().filter {
-            !it.completed && it.nextDate != null && it.accountId != null && it.accountId !in closed
+            // A schedule with no account can't post, but a linked transaction still pays it (#9466).
+            !it.completed && it.nextDate != null && (it.accountId == null || it.accountId !in closed)
         }
         if (candidates.isEmpty()) return
         val paid = database.fetchPaidScheduleIds(candidates)
+        // One schedule failing must not block the rest; the failure is rethrown afterwards so the
+        // day's gate stays open and the next sync retries (#9386).
+        var failure: Throwable? = null
         candidates.filter { it.id in paid }.forEach { schedule ->
-            val current = requireNotNull(schedule.nextDate)
-            when (val date = schedule.dateCondition) {
-                is ScheduleDateCondition.Recurring -> if (!schedule.postsTransaction) {
-                    val next = ScheduleRecurrence.nextOccurrenceFrom(date.config, today)
-                    if (next != null && next != current) {
-                        ScheduleWriteBuilder.nextDate(schedule, next, reset = false, now = 0L)?.let(schedules::apply)
-                    }
+            runCatching { advancePaidSchedule(schedule, today) }.onFailure { failure = failure ?: it }
+        }
+        failure?.let { throw it }
+    }
+
+    private fun advancePaidSchedule(schedule: ActualScheduleSummary, today: DayDate) {
+        val current = requireNotNull(schedule.nextDate)
+        when (val date = schedule.dateCondition) {
+            // Auto-posting schedules with an account move on in [process]; one without an account
+            // never posts, so it moves on here like a manual schedule.
+            is ScheduleDateCondition.Recurring -> if (!schedule.postsTransaction || schedule.accountId == null) {
+                val next = ScheduleRecurrence.nextOccurrenceFrom(date.config, today)
+                if (next != null && next != current) {
+                    ScheduleWriteBuilder.nextDate(schedule, next, reset = false, now = 0L)?.let(schedules::apply)
                 }
-                is ScheduleDateCondition.Fixed -> if (current < today) {
-                    schedules.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
-                }
-                else -> Unit
             }
+            is ScheduleDateCondition.Fixed -> if (current < today) {
+                schedules.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
+            }
+            else -> Unit
         }
     }
 

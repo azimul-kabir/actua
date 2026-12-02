@@ -104,6 +104,7 @@ private fun bankSyncStatusLabel(status: String?): String? = when (status) {
     "attention-required" -> stringResource(R.string.fs_status_needs_attention)
     "rate-limit-exceeded" -> stringResource(R.string.fs_status_rate_limited)
     "timed-out" -> stringResource(R.string.fs_status_timed_out)
+    "server-down" -> stringResource(R.string.fs_status_server_down)
     "account-missing" -> stringResource(R.string.fs_status_account_missing)
     else -> stringResource(R.string.fs_status_sync_problem)
 }
@@ -332,6 +333,16 @@ private fun ProviderRow(
     }
 }
 
+/** Server-wide bank sync secrets can be used by every user of that Actual server (upstream #9439). */
+@Composable
+private fun SharedCredentialsNote(perBudgetAvailable: Boolean = false) {
+    Text(
+        stringResource(if (perBudgetAvailable) R.string.fs_shared_credentials_note_per_budget else R.string.fs_shared_credentials_note),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(Spacing.sm))
+}
+
 @Composable
 private fun SimpleFinSetup(
     configured: Boolean,
@@ -347,6 +358,7 @@ private fun SimpleFinSetup(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
+        SharedCredentialsNote()
         OutlinedTextField(
             value = token, onValueChange = { token = it },
             label = { Text(stringResource(R.string.fs_setup_token)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -384,6 +396,7 @@ private fun GoCardlessSetup(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
+        SharedCredentialsNote()
         OutlinedTextField(secretId, { secretId = it }, label = { Text(stringResource(R.string.fs_secret_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(secretKey, { secretKey = it }, label = { Text(stringResource(R.string.fs_secret_key)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -440,6 +453,7 @@ private fun PluggyAiSetup(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
+        SharedCredentialsNote(perBudgetAvailable = canStorePerBudget)
         OutlinedTextField(clientId, { clientId = it }, label = { Text(stringResource(R.string.fs_pluggyai_client_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(
@@ -493,6 +507,7 @@ private fun AkahuSetup(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
+        SharedCredentialsNote()
         OutlinedTextField(
             userToken, { userToken = it }, label = { Text(stringResource(R.string.fs_akahu_user_token)) },
             singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
@@ -555,6 +570,7 @@ private fun EnableBankingSetup(
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
+        SharedCredentialsNote()
         OutlinedTextField(
             applicationId, { applicationId = it }, label = { Text(stringResource(R.string.fs_application_id)) },
             singleLine = true, modifier = Modifier.fillMaxWidth(),

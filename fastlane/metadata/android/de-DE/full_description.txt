@@ -2,13 +2,13 @@ Verwalte dein Actual Budget auf Android. Sieh, was noch zu budgetieren ist, verf
 
 MACH DEIN BUDGET ZU DEINEM
 
-Passe die Startseite an und sieh auf einen Blick, was zu budgetieren ist, deine Lieblingskategorien, anstehende Rechnungen und die letzten Aktivitäten. Verfolge den Fortschritt deiner Kategorien, setze Ziele, nutze Budgetvorlagen und ordne deine Konten.
+Passe die Startseite an und sieh auf einen Blick, was zu budgetieren ist, deine Lieblingskategorien, anstehende Rechnungen und die letzten Aktivitäten. Verfolge den Fortschritt deiner Kategorien, setze Ziele, nutze Budgetvorlagen und ordne Konten und Kategorien mit Emojis.
 
 HALTE DEINE TRANSAKTIONEN IN ORDNUNG
 
 ▶ Transaktionen hinzufügen, bearbeiten, suchen und filtern.
-▶ Belege scannen, um Transaktionsdetails auszufüllen, und die Fotos auf deinem Telefon behalten.
-▶ Transaktionen aufteilen, Überweisungen anlegen und Konten abgleichen.
+▶ Belege scannen oder Zahlungs-Screenshots teilen, um Transaktionen auszufüllen; Fotos bleiben auf dem Telefon.
+▶ Transaktionen gleichmäßig oder prozentual aufteilen, Fremdwährungen eingeben, Überweisungen anlegen und Konten abgleichen.
 ▶ Transaktionen automatisch mit den Regeln von Actual Budget kategorisieren oder aus Tasker und anderen Automatisierungs-Apps in die Warteschlange stellen.
 
 PLANE RECHNUNGEN UND DARLEHEN

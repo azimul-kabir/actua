@@ -288,6 +288,8 @@ private fun automationSummary(target: BudgetTarget, hideDecimalPlaces: Boolean):
     BudgetTarget.Type.PERCENTAGE -> "${target.percentage}% of ${if (target.percentagePrevious) "last" else "this"} month's ${target.percentageSource}"
     BudgetTarget.Type.HISTORICAL -> when (target.historicalMode) {
         BudgetTarget.HistoricalMode.AVERAGE -> "Average of ${target.historicalMonths} recent months" + adjustmentSuffix(target)
+        BudgetTarget.HistoricalMode.WEEKLY_AVERAGE ->
+            "Average of ${target.historicalWeeks} recent weeks on ${target.weekday.replaceFirstChar(Char::uppercase)}s" + adjustmentSuffix(target)
         BudgetTarget.HistoricalMode.COPY -> "Copy from ${target.historicalMonths} months ago"
     }
     BudgetTarget.Type.REFILL -> "Refills to the balance cap"
@@ -572,6 +574,9 @@ private fun ContributionEditor(
     // HISTORICAL
     var historicalMode by remember { mutableStateOf(initial?.historicalMode ?: BudgetTarget.HistoricalMode.AVERAGE) }
     var historicalMonths by remember { mutableStateOf(initial?.historicalMonths ?: 3) }
+    var historicalWeeks by remember { mutableStateOf(initial?.historicalWeeks ?: 12) }
+    var weekday by remember { mutableStateOf(initial?.weekday ?: "monday") }
+    var weekdayMenu by remember { mutableStateOf(false) }
     var historicalModeMenu by remember { mutableStateOf(false) }
 
     // PERCENTAGE
@@ -624,7 +629,7 @@ private fun ContributionEditor(
             runCatching { java.time.YearMonth.parse(targetMonth.take(7)) }.isSuccess
         BudgetTarget.Type.SCHEDULE -> !scheduleId.isNullOrBlank() || !scheduleName.isNullOrBlank()
         BudgetTarget.Type.PERCENTAGE -> percentage in 1..100
-        BudgetTarget.Type.HISTORICAL -> historicalMonths in 1..24
+        BudgetTarget.Type.HISTORICAL -> if (historicalMode == BudgetTarget.HistoricalMode.WEEKLY_AVERAGE) historicalWeeks >= 1 else historicalMonths in 1..24
         BudgetTarget.Type.REFILL -> true
         BudgetTarget.Type.REMAINDER -> weight >= 1 &&
             (limitPeriod == null || limitAmountCents > 0L)
@@ -632,7 +637,7 @@ private fun ContributionEditor(
     } && validStartingDate && validLimitStartDate
 
     val adjustmentApplicable = type == BudgetTarget.Type.SCHEDULE ||
-        (type == BudgetTarget.Type.HISTORICAL && historicalMode == BudgetTarget.HistoricalMode.AVERAGE)
+        (type == BudgetTarget.Type.HISTORICAL && historicalMode != BudgetTarget.HistoricalMode.COPY)
     val adjustmentMagnitudeValue = adjustmentMagnitude.toDoubleOrNull()?.takeIf { it > 0.0 }
     val adjustmentActive = adjustmentApplicable && adjustmentEnabled && adjustmentMagnitudeValue != null
 
@@ -651,6 +656,7 @@ private fun ContributionEditor(
         scheduleName = if (type == BudgetTarget.Type.SCHEDULE) scheduleName else null,
         scheduleFull = scheduleFull,
         historicalMode = historicalMode, historicalMonths = historicalMonths.coerceIn(1, 24),
+        historicalWeeks = historicalWeeks.coerceAtLeast(1), weekday = weekday,
         percentage = percentage.coerceIn(1, 100), percentageSource = percentageSource, percentagePrevious = percentagePrevious,
         adjustmentType = if (adjustmentActive) adjustmentType else null,
         adjustmentPercent = if (adjustmentActive && adjustmentType == BudgetTarget.AdjustmentType.PERCENT) {
@@ -776,7 +782,11 @@ private fun ContributionEditor(
                 Box {
                     ChoiceField(
                         "Mode",
-                        if (historicalMode == BudgetTarget.HistoricalMode.COPY) "Copy a previous month" else "Average of previous months",
+                        when (historicalMode) {
+                            BudgetTarget.HistoricalMode.COPY -> "Copy a previous month"
+                            BudgetTarget.HistoricalMode.WEEKLY_AVERAGE -> "Average of previous weeks"
+                            BudgetTarget.HistoricalMode.AVERAGE -> "Average of previous months"
+                        },
                     ) { historicalModeMenu = true }
                     DropdownMenu(expanded = historicalModeMenu, onDismissRequest = { historicalModeMenu = false }) {
                         DropdownMenuItem(
@@ -784,12 +794,31 @@ private fun ContributionEditor(
                             onClick = { historicalMode = BudgetTarget.HistoricalMode.AVERAGE; historicalModeMenu = false },
                         )
                         DropdownMenuItem(
+                            text = { Text("Average of previous weeks") },
+                            onClick = { historicalMode = BudgetTarget.HistoricalMode.WEEKLY_AVERAGE; historicalModeMenu = false },
+                        )
+                        DropdownMenuItem(
                             text = { Text("Copy a previous month") },
                             onClick = { historicalMode = BudgetTarget.HistoricalMode.COPY; historicalModeMenu = false },
                         )
                     }
                 }
-                NumberStepper("Months back", historicalMonths, 1..24) { historicalMonths = it }
+                if (historicalMode == BudgetTarget.HistoricalMode.WEEKLY_AVERAGE) {
+                    NumberStepper("Weeks back", historicalWeeks, 1..104) { historicalWeeks = it }
+                    Box {
+                        ChoiceField("Once every", weekday.replaceFirstChar(Char::uppercase)) { weekdayMenu = true }
+                        DropdownMenu(expanded = weekdayMenu, onDismissRequest = { weekdayMenu = false }) {
+                            listOf("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday").forEach { day ->
+                                DropdownMenuItem(
+                                    text = { Text(day.replaceFirstChar(Char::uppercase)) },
+                                    onClick = { weekday = day; weekdayMenu = false },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    NumberStepper("Months back", historicalMonths, 1..24) { historicalMonths = it }
+                }
             }
             BudgetTarget.Type.REFILL -> {
                 if (BudgetTarget.Type.LIMIT !in usedSingletonTypes) {

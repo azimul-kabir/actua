@@ -32,7 +32,7 @@ object DiagnosticsLog {
 
     enum class Category(val label: String) {
         APP("APP"), SCREEN("SCREEN"), ERROR("ERROR"), CRASH("CRASH"),
-        HTTP("HTTP"), SYNC("SYNC"), BACKGROUND("BACKGROUND"), BANK_SYNC("BANK"),
+        HTTP("HTTP"), SYNC("SYNC"), BACKGROUND("BACKGROUND"), BANK_SYNC("BANK"), SIGN_IN("SIGNIN"),
     }
 
     private val events = ArrayDeque<Event>()
@@ -109,6 +109,16 @@ object DiagnosticsLog {
 
     /** Why a sync didn't run at all, from a fixed set of reasons. */
     fun syncSkipped(reason: String) = record(Category.SYNC, "skipped (${safeLabel(reason)})")
+
+    /**
+     * A step of OpenID sign-in (#1919), named in the code (e.g. "token received after 420 ms").
+     * Never pass a URL, port, token or request path.
+     */
+    fun signIn(step: String) = record(Category.SIGN_IN, safeLabel(step))
+
+    /** OpenID sign-in ended with [error]: its class names and the app frames only. */
+    fun signInFailed(error: Throwable) =
+        record(Category.SIGN_IN, "failed ${errorType(error)}${location(error)}")
 
     fun background(outcome: String) = record(Category.BACKGROUND, safeLabel(outcome))
 

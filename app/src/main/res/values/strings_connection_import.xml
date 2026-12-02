@@ -495,4 +495,7 @@
     <string name="could_not_rename_budget">Could not rename the budget. Nothing was changed.</string>
     <string name="only_owner_can_rename">Only the budget\'s owner or a server admin can rename it. Nothing was changed.</string>
     <string name="rename_budget_not_on_server">This budget is no longer on the server, so it wasn\'t renamed.</string>
+    <string name="openid_sign_in_channel_name">Sign-in</string>
+    <string name="openid_sign_in_channel_description">Shown while Actua waits for you to finish signing in to your server in the browser.</string>
+    <string name="openid_sign_in_notification_title">Waiting for sign-in</string>
 </resources>

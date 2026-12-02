@@ -401,7 +401,8 @@ fun AccountsScreen(
             // (O(accounts x creditCards) overall), instead of a single O(creditCards) pass.
             val creditCardByAccountId = remember(creditCards) { creditCards.associateBy { it.accountId } }
 
-            PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+            val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
+            PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = { haptics.refresh(); onRefresh() }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),

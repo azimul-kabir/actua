@@ -42,10 +42,24 @@ data class OidcCallbackPageText(
  */
 class OidcCallbackServer(
     private val pageText: OidcCallbackPageText = OidcCallbackPageText.english(),
+    private val onEvent: (String) -> Unit = {},
 ) : Closeable {
     private val serverSocket = ServerSocket().apply {
         reuseAddress = true
         bind(InetSocketAddress(InetAddress.getLoopbackAddress(), 0))
+    }
+
+    private val startedAt = System.currentTimeMillis()
+
+    // Diagnostics (#1919): fixed step names and elapsed times only, never the port, path or token.
+    private fun emit(step: String) {
+        runCatching { onEvent(step) }
+    }
+
+    private fun elapsed(): String = "${System.currentTimeMillis() - startedAt} ms"
+
+    init {
+        emit("callback listener started")
     }
 
     val returnUrl: String
@@ -58,16 +72,29 @@ class OidcCallbackServer(
         val deadline = System.currentTimeMillis() + timeoutMillis
         while (!serverSocket.isClosed) {
             val remaining = (deadline - System.currentTimeMillis()).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            if (remaining <= 0) throw SocketTimeoutException("OpenID sign-in timed out.")
+            if (remaining <= 0) {
+                emit("timed out waiting for callback after ${elapsed()}")
+                throw SocketTimeoutException("OpenID sign-in timed out.")
+            }
             serverSocket.soTimeout = remaining
 
-            val socket = serverSocket.accept()
+            val socket = try {
+                serverSocket.accept()
+            } catch (timeout: SocketTimeoutException) {
+                emit("timed out waiting for callback after ${elapsed()}")
+                throw timeout
+            }
+            emit("connection accepted after ${elapsed()}")
             // Browsers open speculative sockets that never send a request; without a read timeout
             // one of them would block this single-threaded loop and starve the real callback.
             socket.soTimeout = CLIENT_READ_TIMEOUT_MILLIS
             val token = try {
                 socket.use { client -> handleClient(client) }
             } catch (ignored: IOException) {
+                emit(
+                    if (ignored is SocketTimeoutException) "connection sent no request"
+                    else "connection reset before request",
+                )
                 null
             }
             if (token != null) return token
@@ -86,10 +113,16 @@ class OidcCallbackServer(
         val target = requestLine.split(' ').getOrNull(1).orEmpty()
         val token = tokenFromTarget(target)
         if (token != null) {
+            emit("token received after ${elapsed()}")
             writeAppRedirect(client)
+            emit("redirect to app sent")
             return token
         }
 
+        emit(
+            if (target.substringBefore('?').trimEnd('/').endsWith("/openid-cb")) "callback had no token"
+            else "request for another path",
+        )
         writeResponse(client, 400, pageText.callbackErrorTitle, pageText.callbackErrorMessage)
         return null
     }

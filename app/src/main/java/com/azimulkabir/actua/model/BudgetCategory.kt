@@ -26,6 +26,8 @@ data class BudgetCategory(
     val longGoal: Boolean = false,
     val cleanupTargets: List<CleanupTarget> = emptyList(),
     val cleanupInvalid: Boolean = false,
+    /** Daily spending behind a weekly-average automation; null for categories without one. */
+    val weeklyHistory: WeeklySpendingHistory? = null,
 ) {
     val available: Int get() = actualAvailable ?: assigned - spent
     val assignedCents: Long get() = actualAssignedCents ?: assigned.toLong() * 100
@@ -89,6 +91,21 @@ data class BudgetCategory(
             return funding.all { it.type == BudgetTarget.Type.BY_DATE || it.type == BudgetTarget.Type.SCHEDULE }
         }
 
+    /**
+     * Whether the status colors follow this month's request instead of the whole balance. Only a
+     * long-term goal writes `long_goal` in Actual; by-date and cover-schedule categories are
+     * funded once this month's budgeted amount reaches the month's synced `goal`, however far
+     * away the full target is. The progress bar still fills toward the full target.
+     */
+    private val tracksMonthlyRequest: Boolean
+        get() {
+            val targets = automations.ifEmpty { target?.let(::listOf).orEmpty() }
+            if (targets.any { it.type == BudgetTarget.Type.GOAL }) return false
+            val funding = targets.filterNot { it.type.isOption }
+            return funding.isNotEmpty() &&
+                funding.all { it.type == BudgetTarget.Type.BY_DATE || it.type == BudgetTarget.Type.SCHEDULE }
+        }
+
     val showsProgressBar: Boolean
         get() = usesGoalProgress || assignedCents != 0L || spentCents != 0L
 
@@ -110,6 +127,13 @@ data class BudgetCategory(
     fun progressBarState(schedules: List<BudgetScheduleFunding> = emptyList()): BudgetProgressState {
         if (!usesGoalProgress) return progressState
         if (balanceCents < 0L) return BudgetProgressState.OVERSPENT
+        if (tracksMonthlyRequest) {
+            val request = goalCents?.takeIf { it > 0L }
+            if (request != null && assignedCents > request) return BudgetProgressState.GOAL_OVERFUNDED
+            val reached = request ?: assignedCents.takeIf { it > 0L }
+            return if (reached != null && assignedCents >= reached) BudgetProgressState.GOAL_REACHED
+            else BudgetProgressState.GOAL_IN_PROGRESS
+        }
         val explicitGoal = effectiveGoalCents(schedules)
         // Only a real goal can be overshot; the assigned-amount fallback below just reads as reached.
         if (explicitGoal != null && balanceCents > explicitGoal) return BudgetProgressState.GOAL_OVERFUNDED
@@ -147,6 +171,15 @@ data class BudgetCategory(
     fun balanceGoalProgress(schedules: List<BudgetScheduleFunding> = emptyList()): BalanceGoalProgress? {
         // Income rows display received amounts and do not use the expense balance pill.
         if (isIncome || balanceCents < 0L) return null
+        if (tracksMonthlyRequest) {
+            val request = goalCents?.takeIf { it > 0L } ?: return null
+            return if (assignedCents > request) BalanceGoalProgress(BudgetProgressState.GOAL_OVERFUNDED)
+            else if (assignedCents == request) BalanceGoalProgress(BudgetProgressState.GOAL_REACHED)
+            else BalanceGoalProgress(
+                BudgetProgressState.GOAL_IN_PROGRESS,
+                (assignedCents.coerceAtLeast(0L).toDouble() / request).toFloat(),
+            )
+        }
         val balanceBased = usesGoalProgress
         val explicitGoal = if (balanceBased) effectiveGoalCents(schedules) else goalCents?.takeIf { it > 0L }
         val goal = if (balanceBased) {

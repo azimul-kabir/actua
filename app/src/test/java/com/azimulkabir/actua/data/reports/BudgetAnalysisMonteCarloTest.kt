@@ -108,3 +108,77 @@ class BudgetAnalysisMonteCarloTest {
         assertEquals(10_337_183L, widget.points.last().secondaryCents)
     }
 }
+
+/**
+ * One-off withdrawals (upstream #9432) and the minimum spending floor (#9414). Zero volatility, no
+ * inflation and a fixed seed make every year's balance exact.
+ */
+class MonteCarloLumpSumTest {
+    private val today = java.time.LocalDate.of(2026, 1, 15)
+
+    private fun run(extra: String, pots: String = """[{"id":"p1","startingBalance":10000000,"expectedReturnMean":0,"returnStdDev":0}]""") =
+        CoreReportEngine.compute(
+            DashboardWidgetRow(
+                "mc", "monte-carlo-card",
+                """{"currentAge":60,"targetAge":65,"simulationCount":1000,"inflationMean":null,"pots":$pots,$extra}""",
+            ),
+            emptyList(), today = today,
+        )
+
+    private fun balances(widget: com.azimulkabir.actua.model.ReportWidget) = widget.points.map { it.primaryCents }
+    private val spend = """"spendingPhases":[{"annualWithdrawal":1000000}]"""
+
+    @Test fun `a one-off withdrawal at an age reduces the pot in that year`() {
+        // Age 62 is the third simulated year: 8,000,000 left, minus 2,000,000, minus the 1,000,000 spending.
+        val widget = run("""$spend,"lumpSums":[{"id":"l","age":62,"amount":2000000}]""")
+        assertEquals(listOf(10_000_000L, 9_000_000L, 8_000_000L, 5_000_000L, 4_000_000L, 3_000_000L), balances(widget))
+        assertEquals(100.0, widget.percentage!!, 0.0)
+        assertEquals(listOf(10_000_000L, 9_000_000L, 8_000_000L, 7_000_000L, 6_000_000L, 5_000_000L), balances(run(spend)))
+    }
+
+    @Test fun `a one-off withdrawal that the accessible pots cannot fund fails the plan`() {
+        val withLump = run(""""spendingPhases":[{"annualWithdrawal":0}],"lumpSums":[{"age":60,"amount":20000000}]""")
+        assertEquals(0.0, withLump.percentage!!, 0.0)
+        val without = run(""""spendingPhases":[{"annualWithdrawal":0}],"lumpSums":[{"age":60,"amount":2000000}]""")
+        assertEquals(100.0, without.percentage!!, 0.0)
+    }
+
+    @Test fun `a lump sum without an age or outside the horizon changes nothing`() {
+        val base = balances(run(spend))
+        assertEquals(base, balances(run("""$spend,"lumpSums":[{"amount":2000000},{"age":80,"amount":2000000},{"age":50,"amount":1}]""")))
+    }
+
+    @Test fun `a lump sum drawn from a locked source pot is paid by the pots that are open`() {
+        val pots = """[{"id":"a","startingBalance":5000000,"expectedReturnMean":0,"returnStdDev":0,"accessAge":70},""" +
+            """{"id":"b","startingBalance":1000000,"expectedReturnMean":0,"returnStdDev":0}]"""
+        val widget = run(""""spendingPhases":[{"annualWithdrawal":0}],"lumpSums":[{"age":60,"amount":500000,"sourcePotId":"a"}]""", pots)
+        assertEquals(5_500_000L, widget.points[1].primaryCents)
+        assertEquals(100.0, widget.percentage!!, 0.0)
+    }
+
+    @Test fun `a lump sum adjusts with inflation unless it opts out`() {
+        fun year3(adjusts: Boolean) = CoreReportEngine.compute(
+            DashboardWidgetRow(
+                "mc", "monte-carlo-card",
+                """{"currentAge":60,"targetAge":65,"simulationCount":1000,"inflationMean":0.1,"inflationStdDev":0,
+                    "pots":[{"id":"p1","startingBalance":10000000,"expectedReturnMean":0,"returnStdDev":0}],
+                    "spendingPhases":[{"annualWithdrawal":0}],
+                    "lumpSums":[{"age":62,"amount":1000000,"adjustsWithInflation":$adjusts}]}""",
+            ),
+            emptyList(), today = today,
+        ).points[3].primaryCents
+        // Inflation accumulated through the two prior years is 1.1 * 1.1 = 1.21.
+        assertEquals(10_000_000L - 1_210_000L, year3(true))
+        assertEquals(10_000_000L - 1_000_000L, year3(false))
+    }
+
+    @Test fun `the minimum spending floor never lifts a cheaper phase above its plan`() {
+        // 10,000 a year of part-time spending, then 100,000: a 75,000 floor sized for the second phase
+        // must leave the first at its plan (upstream #9414).
+        val widget = run(
+            """"spendingPhases":[{"annualWithdrawal":10000},{"fromAge":63,"annualWithdrawal":100000}],"minimumSpending":75000""",
+            """[{"id":"p1","startingBalance":1000000,"expectedReturnMean":0,"returnStdDev":0}]""",
+        )
+        assertEquals(listOf(1_000_000L, 990_000L, 980_000L, 970_000L, 870_000L, 770_000L), balances(widget))
+    }
+}

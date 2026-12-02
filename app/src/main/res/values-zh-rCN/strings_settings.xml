@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">标准</string>
     <string name="settings_blur_tab_bar">标签栏背景模糊</string>
     <string name="settings_blur_tab_bar_description">在标签栏和“交易”按钮后方显示磨砂玻璃效果。在某些手机上可能会让滚动不够流畅</string>
+    <string name="settings_haptics">触觉反馈</string>
+    <string name="settings_haptics_description">在计算器按键和下拉刷新开始时轻微振动。遵循系统的触摸反馈设置。</string>
     <string name="settings_bottom_navigation_labels">底部导航标签</string>
     <string name="settings_navigation_icons_names">图标和名称</string>
     <string name="settings_navigation_icons_only">仅图标</string>
@@ -300,6 +302,8 @@
     <string name="settings_app_icon_gradient">渐变</string>
     <string name="settings_app_icon_midnight">午夜</string>
     <string name="settings_app_icon_paper">纸张</string>
+    <string name="settings_app_icon_classic">经典</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">选择显示在主屏幕和应用抽屉中的图标。它会在您离开 Actua 时更改，部分启动器需要一点时间才会更新。</string>
     <string name="settings_accent_color">强调色</string>
     <string name="settings_accent_violet">紫罗兰（默认）</string>

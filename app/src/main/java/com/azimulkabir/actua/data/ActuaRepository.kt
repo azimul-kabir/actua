@@ -639,9 +639,9 @@ class ActuaRepository(context: Context) {
     }
 
     /**
-     * Posts one linked transaction. An early "today" post completes the current recurring occurrence.
-     * Otherwise the transaction gets the due date shown for [nonWorkingDays] when the schedule still reads
-     * as paid with it; the schedule's own `next_date` is never changed by that.
+     * Posts one linked transaction, dated today when [today] is set, else on the due date shown for
+     * [nonWorkingDays]. A post before the due date pays that occurrence and moves the schedule on (see
+     * [completeEarlyPost]); a post on or after it leaves `next_date` alone.
      */
     fun postScheduleTransaction(
         scheduleId: String,
@@ -652,7 +652,9 @@ class ActuaRepository(context: Context) {
             ?: return false
         require(!schedule.completed) { "Restart this schedule before posting a transaction" }
         val accountId = requireNotNull(schedule.accountId) { "This schedule has no account" }
-        val date = if (today) DayDate.today() else schedule.nextDate?.let { stored ->
+        // Read the day once: it can change while the transaction is saved (upstream `postDay`).
+        val postDay = DayDate.today()
+        val date = if (today) postDay else schedule.nextDate?.let { stored ->
             val recurring = schedule.dateCondition as? com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring
             ScheduleStatusCalculator.postedDate(
                 stored,
@@ -660,7 +662,7 @@ class ActuaRepository(context: Context) {
                 schedule.dateOp,
                 schedule.postsTransaction,
             )
-        } ?: DayDate.today()
+        } ?: postDay
         actualWriter!!.createTransaction(
             ActualTransaction(
                 id = java.util.UUID.randomUUID().toString().lowercase(),
@@ -686,20 +688,33 @@ class ActuaRepository(context: Context) {
             applyRules = true,
             runTransfers = true,
         )
-        if (today) advanceRecurringScheduleAfterTodayPost(schedule)
+        completeEarlyPost(schedule, postDay)
         return true
     }
 
-    private fun advanceRecurringScheduleAfterTodayPost(schedule: ActualScheduleSummary) {
+    /**
+     * Upstream `postTransactionForSchedule` (#9132): posting before the due date pays the upcoming
+     * occurrence, so a recurring schedule moves to its next occurrence and a one-off schedule, or a
+     * recurring one with no later occurrence, is completed. Otherwise the transaction dated before
+     * `next_date` would not count as paid and the occurrence would come back.
+     */
+    private fun completeEarlyPost(schedule: ActualScheduleSummary, postDay: DayDate) {
         val current = schedule.nextDate ?: return
-        val recurring = schedule.dateCondition as? com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring
-            ?: return
-        val next = ScheduleRecurrence.nextOccurrence(
-            recurring.config, ScheduleRecurrence.skipSearchStart(current, recurring.config),
-        ) ?: return
-        if (next > current) {
-            ScheduleWriteBuilder.nextDate(schedule, next, reset = false, now = System.currentTimeMillis())
-                ?.let(actualSchedules!!::apply)
+        if (current <= postDay) return
+        when (val date = schedule.dateCondition) {
+            is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring -> {
+                // `nextOccurrence` falls back to a bounded recurrence's final date; this returns null past the end.
+                val next = ScheduleRecurrence.nextOccurrenceAfter(date.config, current)
+                if (next == null) {
+                    actualSchedules!!.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
+                } else if (next > current) {
+                    ScheduleWriteBuilder.nextDate(schedule, next, reset = false, now = System.currentTimeMillis())
+                        ?.let(actualSchedules!!::apply)
+                }
+            }
+            is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed ->
+                actualSchedules!!.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
+            else -> Unit
         }
     }
 
@@ -837,6 +852,29 @@ class ActuaRepository(context: Context) {
     /** The months Actual has a budget for (`getBudgetRange`); null without an open budget. */
     fun budgetMonthRange(): ClosedRange<java.time.YearMonth>? = actualDatabase?.budgetRange()
 
+    /**
+     * Daily spending for the categories that carry an "Average of previous weeks" automation, over
+     * the longest window any of them averages: weeks before the month starts, or before today for
+     * a month that has not started.
+     */
+    private fun weeklyAverageHistories(
+        db: com.azimulkabir.actua.data.budget.ActualBudgetDatabase,
+        budget: com.azimulkabir.actua.data.budget.model.ActualBudgetMonth,
+        month: java.time.YearMonth,
+    ): Map<String, com.azimulkabir.actua.model.WeeklySpendingHistory> {
+        val today = java.time.LocalDate.now()
+        val weeksByCategory = (budget.categories + budget.hiddenCategories).mapNotNull { row ->
+            val weeks = BudgetAutomationDocument.decode(row.goalDef, row.templateSource).supported
+                .filter { it.type == BudgetTarget.Type.HISTORICAL && it.historicalMode == BudgetTarget.HistoricalMode.WEEKLY_AVERAGE }
+                .maxOfOrNull { it.historicalWeeks }
+            weeks?.let { row.categoryId to it }
+        }
+        if (weeksByCategory.isEmpty()) return emptyMap()
+        val widest = com.azimulkabir.actua.model.WeeklyAverage.window(month, weeksByCategory.maxOf { it.second }, today)
+        fun java.time.LocalDate.yyyymmdd() = year * 10_000 + monthValue * 100 + dayOfMonth
+        return db.weeklySpendingHistory(weeksByCategory.map { it.first }, widest.start.yyyymmdd(), widest.end.yyyymmdd())
+    }
+
     fun budgetGroups(month: String = currentMonth()): List<BudgetGroup> {
         actualDatabase?.let { db ->
             val budget = db.fetchBudgetMonth(month)
@@ -852,6 +890,7 @@ class ActuaRepository(context: Context) {
             val allCategoryIds = (budget.categories + budget.hiddenCategories).map { it.categoryId } +
                 (budget.incomeCategories + budget.hiddenIncomeCategories).map { it.categoryId }
             val notes = db.fetchNotes(allCategoryIds)
+            val weeklyHistories = weeklyAverageHistories(db, budget, selectedMonth)
             val expenseGroups = (budget.categories + budget.hiddenCategories).groupBy { it.groupId }.values
                 .sortedBy { it.first().groupSortOrder }
                 .map { rows ->
@@ -886,6 +925,7 @@ class ActuaRepository(context: Context) {
                             longGoal = it.longGoal,
                             cleanupTargets = cleanupDefinition.targets,
                             cleanupInvalid = cleanupDefinition.invalid,
+                            weeklyHistory = weeklyHistories[it.categoryId],
                         )
                     }, hidden = rows.first().groupHidden)
                 }
@@ -959,8 +999,10 @@ class ActuaRepository(context: Context) {
         val monthStart = DayDate(selected.year, selected.monthValue, 1)
         val monthEnd = DayDate(selected.year, selected.monthValue, selected.lengthOfMonth())
         return db.fetchScheduleSummaries().mapNotNull { schedule ->
-            val amount = kotlin.math.abs(schedule.amount?.postAmount ?: return@mapNotNull null)
-            if (schedule.completed || amount <= 0L) return@mapNotNull null
+            // A schedule whose rule has no amount condition budgets 0, as upstream does (#9613), instead
+            // of leaving the category's automation unresolved.
+            val amount = kotlin.math.abs(schedule.amount?.postAmount ?: 0L)
+            if (schedule.completed) return@mapNotNull null
             val condition = schedule.dateCondition ?: return@mapNotNull null
             val dates = when (condition) {
                 is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed ->
@@ -982,6 +1024,7 @@ class ActuaRepository(context: Context) {
                 id = schedule.id,
                 name = schedule.name,
                 amountCents = amount,
+                hasAmount = schedule.amount != null,
                 occurrencesInMonth = inMonth,
                 monthsUntilNextOccurrence = monthsUntil,
                 categoryId = schedule.categoryId,
@@ -1506,6 +1549,7 @@ class ActuaRepository(context: Context) {
             transferAccountId = it.transferAccountId,
             categoryId = if (it.isParent) null else it.categoryId,
             transferReconciled = it.transferId != null && it.transferId in reconciledPartnerIds,
+            transferTransactionId = it.transferId,
             splits = it.splitPortions.map { part ->
                 SplitLine(
                     category = part.categoryName.orEmpty(),
@@ -2001,7 +2045,8 @@ class ActuaRepository(context: Context) {
 
     fun saveCustomReport(report: SavedReportRow): String {
         val entities = actualEntities ?: error("No active budget")
-        return entities.saveCustomReport(report)
+        val weekStart = actualDatabase?.firstDayOfWeekPreference() ?: 0
+        return entities.saveCustomReport(com.azimulkabir.actua.data.reports.SavedReportEngine.widenWeeklyStaticRange(report, weekStart))
     }
 
     fun deleteCustomReport(id: String): Boolean {
@@ -2044,11 +2089,12 @@ class ActuaRepository(context: Context) {
         return true
     }
 
-    fun computeCustomReportPreview(report: SavedReportRow): com.azimulkabir.actua.model.ReportWidget? {
+    fun computeCustomReportPreview(draft: SavedReportRow): com.azimulkabir.actua.model.ReportWidget? {
         val db = actualDatabase ?: return null
         val inputs = reportInputs(db, -1)
         val payees = db.fetchPayees()
         val firstDayOfWeek = db.firstDayOfWeekPreference()
+        val report = com.azimulkabir.actua.data.reports.SavedReportEngine.widenWeeklyStaticRange(draft, firstDayOfWeek)
         val shared = com.azimulkabir.actua.data.reports.SavedReportEngine.Shared(
             transactions = inputs.rows,
             accounts = inputs.accounts,
@@ -2545,7 +2591,7 @@ class ActuaRepository(context: Context) {
     fun copyCategoryToYearEnd(categoryId: String, month: String): Boolean {
         val db = actualDatabase ?: return false
         val amount = db.storedBudgetAmounts(month)[categoryId] ?: 0L
-        val months = BudgetAverages.monthsUntilYearEnd(java.time.YearMonth.parse(month), java.time.YearMonth.now())
+        val months = BudgetAverages.monthsUntilYearEnd(java.time.YearMonth.parse(month), db.budgetRange().endInclusive)
         actualBudgets?.setAmountInMonths(months.map(java.time.YearMonth::toString), categoryId, amount) ?: return false
         return true
     }
@@ -2597,7 +2643,7 @@ class ActuaRepository(context: Context) {
 
     fun setCategoryCarryover(categoryId: String, enabled: Boolean, month: String = currentMonth()): Boolean {
         val start = java.time.YearMonth.parse(month)
-        val end = java.time.YearMonth.now().plusMonths(12)
+        val end = actualDatabase?.budgetRange()?.endInclusive ?: java.time.YearMonth.now().plusMonths(12)
         val months = generateSequence(start) { current -> current.plusMonths(1).takeIf { it <= end } }.toList()
             .ifEmpty { listOf(start) }.map(java.time.YearMonth::toString)
         actualBudgets?.setCarryover(months, categoryId, enabled) ?: return false

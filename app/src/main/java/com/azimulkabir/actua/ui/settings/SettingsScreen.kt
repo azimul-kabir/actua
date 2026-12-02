@@ -90,6 +90,7 @@ import com.azimulkabir.actua.billing.createSupportBillingManager
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
+import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
@@ -978,6 +979,15 @@ fun SettingsScreen(
                             onCustomizeTabBarClick()
                         }
                         SettingsDivider()
+                        val hapticsContext = androidx.compose.ui.platform.LocalContext.current
+                        var haptics by remember { mutableStateOf(DisplayPreferences(hapticsContext).hapticsEnabled) }
+                        SettingsToggle(
+                            stringResource(R.string.settings_haptics),
+                            stringResource(R.string.settings_haptics_description),
+                            haptics,
+                            { haptics = it; DisplayPreferences(hapticsContext).hapticsEnabled = it },
+                        )
+                        SettingsDivider()
                         SettingsToggle(
                             stringResource(R.string.settings_notes),
                             stringResource(R.string.settings_notes_description),
@@ -1500,7 +1510,7 @@ internal fun SupporterExtras(
         SupporterExtraRow(
             icon = Icons.Outlined.FavoriteBorder,
             label = stringResource(R.string.settings_app_icon),
-            current = if (isSupporter) stringResource(remember { AppIcons(context).current() }.labelRes) else null,
+            current = remember { AppIcons(context).current() }.let { icon -> if (isSupporter || icon == AppIcon.Classic) icon.displayLabel() else null },
             onOpen = onOpenAppIcon,
         )
         SettingsDivider()

@@ -105,9 +105,28 @@ class AppIconsTest {
     }
 
     @Test
-    fun onlyTheDefaultIconIsFreeForANonSupporter() {
-        assertFalse(AppIcon.Default.lockedFor(isSupporter = false))
-        AppIcon.entries.filter { it != AppIcon.Default }.forEach { assertTrue(it.lockedFor(isSupporter = false)) }
+    fun onlyTheDefaultAndClassicIconsAreFreeForANonSupporter() {
+        val free = setOf(AppIcon.Default, AppIcon.Classic)
+        free.forEach { assertFalse(it.lockedFor(isSupporter = false)) }
+        AppIcon.entries.filter { it !in free }.forEach { assertTrue(it.lockedFor(isSupporter = false)) }
+    }
+
+    @Test
+    fun losingSupporterStatusKeepsTheFreeClassicIcon() {
+        val components = FakeComponents(AppIcon.Classic)
+        val icons = AppIcons(components)
+
+        icons.resetToDefault()
+
+        assertEquals(AppIcon.Classic, icons.current())
+        assertFalse(icons.hasPending)
+    }
+
+    @Test
+    fun everyIconColourHasAClassicVariant() {
+        val cutout = AppIcon.entries.filter { !it.classic }
+        val classic = AppIcon.entries.filter { it.classic }
+        assertEquals(cutout.map { it.labelRes }.toSet() - AppIcon.Default.labelRes + AppIcon.Classic.labelRes, classic.map { it.labelRes }.toSet())
     }
 
     @Test

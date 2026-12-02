@@ -75,7 +75,7 @@ fixture is stale. See the [fixture README](tools/schedules-fixture/README.md).
 
 | Item | Actual | Actua | Status |
 | --- | --- | --- | --- |
-| Manual post / post today: one linked transaction (`schedule`, uncleared) through `addTransactions`, rules applied; no post without an account | `postTransactionForSchedule` ([`#L574-L599`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L574-L599)) | `ActuaRepository.postScheduleTransaction` | Match; "post today" also advances the next date (**Intentional**, below) |
+| Manual post / post today: one linked transaction (`schedule`, uncleared) through `addTransactions`, rules applied; no post without an account | `postTransactionForSchedule` ([`#L574-L599`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L574-L599)) | `ActuaRepository.postScheduleTransaction` | Match; a post before the due date also moves the schedule on, as upstream does since Actual's unreleased [#9132](https://github.com/actualbudget/actual/pull/9132) (see [Upstream fixes after 26.9.0](#upstream-fixes-after-2690-1798)) |
 | Transfer schedule post creates both legs (`addTransactions` runs transfers) | [`LC/server/accounts/sync.ts#L1000`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/accounts/sync.ts#L1000) | `ActualTransactionWriter.createTransaction(runTransfers = true)` creates the other leg as `addTransfer` does | Match ([#934](https://github.com/azimul-kabir/actua/issues/934)) |
 | Daily auto-post after a successful sync, catching up missed occurrences in order, skipping closed accounts | `advanceSchedulesService` ([`#L668-L813`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L668-L813)) | `SchedulePoster` from `ActualSyncWorker`, once per budget per day | Match |
 | Auto-post of an occurrence due today leaves the next date on today | same | `SchedulePoster.process` stops after posting today's occurrence | Match ([#935](https://github.com/azimul-kabir/actua/issues/935)) |
@@ -94,6 +94,23 @@ fixture is stale. See the [fixture README](tools/schedules-fixture/README.md).
 | Cover-schedule budget templates | `schedule-template.ts` | `ActuaRepository.budgetScheduleFunding` (`:641`) | Match (budget-templates parity check, `docs/BUDGET_AUTOMATION_PARITY.md`) |
 | Home-screen widget and Home "Upcoming" | no equivalent | `ScheduleWidgetProjection`: next date of due/upcoming/missed/scheduled schedules | **Intentional** (Android only) |
 | Bills calendar | no equivalent | `BillsCalendarEngine` from `ScheduleRecurrence.upcomingDates` and paid matching | **Intentional** (Android only) |
+
+## Upstream fixes after 26.9.0 (#1798)
+
+Five schedule fixes landed in Actual's `master` ahead of its next stable release, audited at
+[`96038cd`](https://github.com/actualbudget/actual/tree/96038cd85fc62eac8dae7cd56d51b9d6d71f9e3d).
+The 26.9.0 matrix above is unchanged; these rows are the delta.
+
+| Upstream fix | Upstream behavior | Actua | Status |
+| --- | --- | --- | --- |
+| [#9386](https://github.com/actualbudget/actual/pull/9386): catch-up after a temporary error, without duplicating posted transactions | A schedule that fails to post or advance no longer blocks the others, and the day stays open so the next sync retries; paid occurrences already persisted are not posted again | `SchedulePoster.runIfNeeded` runs each schedule on its own and leaves the day's gate open after any failure. `advancePaid` now also runs each schedule on its own and rethrows afterwards, so one failing schedule no longer stops the rest of the paid sweep. The per-occurrence exact-date check (`hasScheduleTransaction`) keeps a retry from posting an occurrence twice. A missing or corrupt rule is skipped without an error, as upstream's `RuleError` is. | Fixed (`schedulePosterRetryAfterAFailedPostDoesNotDuplicateTransactions`) |
+| [#9466](https://github.com/actualbudget/actual/pull/9466): recurring schedules without an account not advancing once paid | The paid sweep includes schedules whose account is null as well as those on open accounts | `SchedulePoster.advancePaid` no longer drops schedules with no account; an account-less schedule that posts also moves on there, since it never posts itself | Fixed (`schedulePosterMovesAPaidScheduleWithoutAnAccountToItsNextDate`) |
+| [#9132](https://github.com/actualbudget/actual/pull/9132): scheduled transactions coming back after being posted early | Posting (manual or today) with `next_date` after today skips to the next occurrence, or completes a one-off schedule or a last occurrence | `ActuaRepository.postScheduleTransaction` does the same for both post options. The previous Android-only "Post Transaction Today" advance is now the upstream behavior, and "Post Transaction" now advances too. | Fixed (`ActuaRepositoryScheduleWeekendPostTest`) |
+| [#9490](https://github.com/actualbudget/actual/pull/9490): completed schedules linking to new matching transactions | `runRules` skips the rules of completed, non-deleted schedules unless the transaction already belongs to a schedule | `RuleContext.completedScheduleRuleIds`, filled by `ActualBudgetDatabase.ruleContext()`, makes `RulesEngine.apply` skip those rules; transactions already linked keep their link and rule. Restarting a schedule links again. | Fixed (`RulesEngineTest.completedScheduleRulesDoNotLinkNewTransactions`) |
+| [#9173](https://github.com/actualbudget/actual/pull/9173): skipped dates kept when editing a schedule | The edit compares the account condition without its field name (`account` or `acct`), so an unchanged account no longer resets `next_date` | `ScheduleWriteBuilder.update` compares the parsed account id and the date condition, not the stored field name, so editing other fields keeps a skipped date | Match |
+
+Not carried over: Actual's payee rule counts also ignore completed schedules' rules; Actua has no such
+count.
 
 ## Exact behavior to preserve
 
@@ -114,8 +131,10 @@ fixture is stale. See the [fixture README](tools/schedules-fixture/README.md).
 
 **Posting (`app.ts`: `postTransactionForSchedule`, `advanceSchedulesService`,
 `getScheduleOccurrenceMatchStartDate`, `isScheduleOccurrencePosted`):**
-- Manual posting creates exactly one transaction linked to the schedule via `schedule: schedule.id`
-  and does not, by itself, advance `next_date`.
+- Manual posting creates exactly one transaction linked to the schedule via `schedule: schedule.id`.
+  It leaves `next_date` alone when the occurrence is due or missed. Posting before the due date pays
+  the upcoming occurrence, so a recurring schedule moves to its next occurrence and a one-off schedule
+  (or a recurring one with no later occurrence) is completed (upstream #9132, after 26.9.0).
 - Automatic posting (`posts_transaction: true`) runs once per day per budget
   (`lastScheduleRun` gate, retried until a sync succeeds) and catches up every `due`/`missed`
   occurrence in sequence, posting one transaction per occurrence and advancing `next_date` after
@@ -178,8 +197,9 @@ matches it closely:
   matching `advanceSchedulesService`'s catch-up loop, with the per-occurrence dedup check
   (`ActualBudgetDatabase.hasScheduleTransaction`) bounded on both ends of the occurrence date,
   matching upstream's `isScheduleOccurrencePosted` window rather than an unbounded lower-bound-only
-  existence query. Manual posting creates one linked transaction
-  without advancing `next_date`, exactly as upstream's `postTransactionForSchedule`. Skip-next-date
+  existence query. Manual posting creates one linked transaction and, only when posted before
+  the due date, moves the schedule on or completes it, as upstream's `postTransactionForSchedule`
+  does after #9132. Skip-next-date
   advances past the current occurrence via the same weekend-aware search logic used for recurrence.
   Deleting a schedule tombstones it and its owned rule but always preserves already-posted
   transactions, matching upstream's `deleteSchedule`.
@@ -228,12 +248,6 @@ matches it closely:
   passively in its Bills UI, the same pattern Actua's Bills & Calendar screen follows); this is not
   a gap versus the audited upstream source, only versus a plausible mobile-specific extension. No
   action needed to match upstream.
-- **Android early-post convenience.** Actual leaves every manual post at the current `next_date`.
-  In Actua only, **Post Transaction Today** advances a recurring schedule past its current
-  occurrence after creating the linked transaction, so an early payment immediately moves the
-  schedule to the next due date. The Bills calendar retains the completed occurrence as paid by
-  matching the linked early transaction within that occurrence's recurrence interval. **Post
-  Transaction** retains upstream manual-post behavior.
 - **`RecurConfig.parse` is strict about `interval`'s JSON type** (only a bare JSON integer is
   accepted; a string-encoded interval is rejected as `Unsupported` rather than coerced). Upstream's
   `recurConfigToRSchedule` does not itself validate `config.interval`'s type before using it

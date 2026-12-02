@@ -87,4 +87,18 @@ class DiagnosticsLogTest {
         DiagnosticsLog.clear()
         assertTrue(DiagnosticsLog.events().isEmpty())
     }
+
+    @Test fun `sign-in steps are recorded without error text`() {
+        DiagnosticsLog.signIn("browser opened")
+        DiagnosticsLog.signIn("token received after 420 ms http://x?token=abc")
+        DiagnosticsLog.signInFailed(IllegalStateException("token=hunter2 at https://my.server"))
+
+        val lines = DiagnosticsLog.events().map { it.line() }
+        assertTrue(lines.toString(), lines.any { it.endsWith("SIGNIN browser opened") })
+        assertTrue(lines.toString(), lines.any { it.contains("SIGNIN failed IllegalStateException") })
+        val all = lines.joinToString("\n")
+        assertFalse(all, all.contains("hunter2"))
+        assertFalse(all, all.contains("my.server"))
+        assertFalse(all, all.contains("://"))
+    }
 }

@@ -143,7 +143,7 @@ Tests: `src/androidTest/.../data/budget/ActualEntityWriterReorderTest`,
 Upstream: notes are the `notes` row with `id = <category id>`; `budget/set-carryover`
 → `setCategoryCarryover` ([`LC/server/budget/actions.ts#L704-L721`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/budget/actions.ts#L704-L721))
 sets `carryover` from the chosen month through the last created month (`getAllMonths`; created
-months end 12 months after the current month, `getBudgetRange`,
+months end 12 months after the current month or later when planned further ahead, `getBudgetRange`,
 [`LC/server/budget/base.ts#L20-L39`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/budget/base.ts#L20-L39)).
 Actua: `ActuaRepository.setCategoryNote` (`:1569`), `setCategoryCarryover` (`:1595`),
 `ActualBudgetWriter.setCarryover`.

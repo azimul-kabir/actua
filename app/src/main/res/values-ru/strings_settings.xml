@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">Стандартная</string>
     <string name="settings_blur_tab_bar">Размытие за панелью вкладок</string>
     <string name="settings_blur_tab_bar_description">Эффект матового стекла за панелью вкладок и кнопкой «Транзакция». На некоторых телефонах из-за него прокрутка может быть менее плавной</string>
+    <string name="settings_haptics">Тактильный отклик</string>
+    <string name="settings_haptics_description">Короткая вибрация на клавишах калькулятора и при запуске обновления свайпом вниз. Учитывает системную настройку отклика на касания.</string>
     <string name="settings_bottom_navigation_labels">Подписи нижней навигации</string>
     <string name="settings_navigation_icons_names">Значки и названия</string>
     <string name="settings_navigation_icons_only">Только значки</string>
@@ -300,6 +302,8 @@
     <string name="settings_app_icon_gradient">Градиент</string>
     <string name="settings_app_icon_midnight">Полночь</string>
     <string name="settings_app_icon_paper">Бумага</string>
+    <string name="settings_app_icon_classic">Классический</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Выберите значок, который отображается на главном экране и в списке приложений. Он меняется, когда вы выходите из Actua, а некоторым лаунчерам нужно время, чтобы обновить его.</string>
     <string name="settings_accent_color">Акцентный цвет</string>
     <string name="settings_accent_violet">Фиолетовый (по умолчанию)</string>

@@ -103,6 +103,13 @@ and never sent through a notification service. Scheduled-transaction
 reminders and capture notifications hide their details on a secure lock
 screen.
 
+While you finish an OpenID sign-in in your browser, Actua shows a short-lived
+"Waiting for sign-in" notification. It keeps Actua running so it can receive
+the sign-in result from your server, contains no account or budget details,
+and disappears when sign-in finishes or after a few minutes. For this Actua
+declares Android's `FOREGROUND_SERVICE` permission, a normal permission that
+shows no prompt.
+
 ## Local network access
 
 On Android 17 and later, Actua asks for Nearby devices (local network) access
@@ -123,7 +130,9 @@ collects no usage data and sends no analytics of its own.
 
 Actua keeps a short log of recent app activity on your device (Settings →
 About → Diagnostics) to help troubleshoot problems: crashes, failed actions,
-screens opened, syncs and server requests. It records error types, code
+screens opened, syncs, server requests and the steps of an OpenID sign-in
+(for example that the browser returned to Actua and how long it took). It
+records error types, code
 locations, request paths, status codes, timings and counts only. It never
 records error text, your server address, passwords, tokens, encryption keys or
 budget data.

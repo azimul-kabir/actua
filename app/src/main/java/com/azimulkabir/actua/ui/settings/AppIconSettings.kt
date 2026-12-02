@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import android.widget.ImageView
+import android.graphics.drawable.AdaptiveIconDrawable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,18 +26,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.lockedFor
 import com.azimulkabir.actua.ui.theme.Spacing
+import kotlin.math.roundToInt
 
 /**
  * The App icon page (Settings → Display → Supporter extras): a preview of every launcher icon,
@@ -49,8 +52,8 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
     val context = LocalContext.current
     val appIcons = remember { AppIcons(context) }
     var chosen by remember { mutableStateOf(appIcons.current()) }
-    // A non-supporter's launcher shows the default icon, so that is what is marked for them.
-    val selected = if (isSupporter) chosen else AppIcon.Default
+    // A non-supporter's launcher shows the default icon, so that is what is marked for them (Classic is free).
+    val selected = if (chosen.lockedFor(isSupporter)) AppIcon.Default else chosen
     Column(
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -87,7 +90,7 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
 
 @Composable
 private fun AppIconTile(icon: AppIcon, selected: Boolean, locked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val label = stringResource(icon.labelRes)
+    val label = icon.displayLabel()
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(24.dp),
@@ -117,13 +120,40 @@ private fun AppIconTile(icon: AppIcon, selected: Boolean, locked: Boolean, modif
     }
 }
 
-/** Draws the icon's adaptive launcher drawable, which Compose's painterResource can't load. */
+/** Render the adaptive layers into the picker shape before the launcher applies its mask. */
 @Composable
 private fun AppIconPreview(icon: AppIcon, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(24.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))) {
-        AndroidView(
-            factory = { ImageView(it).apply { setImageDrawable(ContextCompat.getDrawable(it, icon.iconRes)) } },
-            modifier = Modifier.size(72.dp),
-        )
-    }
+    val context = LocalContext.current
+    val drawable = remember(context, icon) { ContextCompat.getDrawable(context, icon.iconRes)?.mutate() }
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier.clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .drawWithCache {
+                val width = size.width.roundToInt()
+                val height = size.height.roundToInt()
+                drawable?.setBounds(0, 0, width, height)
+                val adaptive = drawable as? AdaptiveIconDrawable
+                onDrawBehind {
+                    drawIntoCanvas { canvas ->
+                        if (adaptive != null) {
+                            // AdaptiveIconDrawable sizes its layers with the normal launcher inset.
+                            adaptive.background?.draw(canvas.nativeCanvas)
+                            adaptive.foreground?.draw(canvas.nativeCanvas)
+                        } else {
+                            drawable?.draw(canvas.nativeCanvas)
+                        }
+                    }
+                }
+            },
+    )
 }
+
+/** The icon's name; Classic colour variants read "Classic · Dark" so they sort apart from the Cutout set. */
+@Composable
+internal fun AppIcon.displayLabel(): String =
+    if (this.classic && this != AppIcon.Classic) {
+        stringResource(R.string.settings_app_icon_classic_variant, stringResource(R.string.settings_app_icon_classic), stringResource(labelRes))
+    } else {
+        stringResource(labelRes)
+    }

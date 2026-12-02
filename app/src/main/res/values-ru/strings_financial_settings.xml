@@ -540,6 +540,8 @@
     <string name="fs_sync_reimport_deleted_desc">Возвращать удалённую вами банковскую транзакцию, если она загружается снова.</string>
     <string name="fs_pluggyai_per_budget">Хранить только для этого бюджета</string>
     <string name="fs_pluggyai_per_budget_desc">Хранить эти учётные данные на сервере для этого бюджета, а не для всех. Нужен доступ к бюджету, а не права администратора сервера.</string>
+    <string name="fs_shared_credentials_note">Сохранённые здесь данные хранятся на вашем сервере Actual, и синхронизировать с ними может каждый, кто пользуется этим сервером.</string>
+    <string name="fs_shared_credentials_note_per_budget">Сохранённые здесь данные хранятся на вашем сервере Actual, и синхронизировать с ними может каждый, кто пользуется этим сервером, если не сохранить их только для этого бюджета.</string>
     <string name="fs_sync_mappings_payment">Платежи</string>
     <string name="fs_sync_mappings_deposit">Поступления</string>
     <string name="fs_sync_mappings_date">Поле даты</string>
@@ -557,6 +559,7 @@
     <string name="fs_status_needs_attention">Требует внимания</string>
     <string name="fs_status_rate_limited">Превышен лимит запросов — повторите позже</string>
     <string name="fs_status_timed_out">Время подключения к банку истекло</string>
+    <string name="fs_status_server_down">Банк недоступен или на обслуживании</string>
     <string name="fs_status_account_missing">Банк больше не возвращает этот счёт</string>
     <string name="fs_status_sync_problem">Проблема синхронизации</string>
     <string name="fs_simplefin_token_hint">Вставьте установочный токен из вашего аккаунта SimpleFIN Bridge.</string>

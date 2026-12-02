@@ -88,9 +88,24 @@ internal object ChinesePaymentText {
     // --- Amount ------------------------------------------------------------------------------------------------
 
     fun paidCents(rows: List<String>, decimalPlaces: Int): Long? =
-        preferred(rows, paidLabels)?.let { amountIn(it, decimalPlaces) }
+        inlinePaidCents(rows, decimalPlaces)
+            ?: preferred(rows, paidLabels)?.let { amountIn(it, decimalPlaces) }
             ?: preferred(rows, orderTotalLabels)?.let { amountIn(it, decimalPlaces) }
             ?: unlabelledAmount(rows, decimalPlaces)
+
+    /**
+     * The amount right after a paid label anywhere in a row, so "共优惠¥4.33 实付：¥24.57" reads 24.57 although the
+     * discount comes first on the same row. Only an amount directly after the label counts.
+     */
+    private fun inlinePaidCents(rows: List<String>, decimalPlaces: Int): Long? =
+        paidLabels.firstNotNullOfOrNull { label ->
+            val pattern = Regex(Regex.escape(label) + """[\s:：]*[¥￥]?\s*(\d[\d,]*(?:\.\d+)?)""")
+            rows.firstNotNullOfOrNull { row ->
+                pattern.find(simplify(row))?.let { match ->
+                    PastedAmount.parseCents(match.groupValues[1].replace(",", ""), decimalPlaces)?.takeIf { it > 0 }
+                }
+            }
+        }
 
     /**
      * The amount in a labelled value: the number next to ¥, ￥ or 元 when there is one, otherwise the only number

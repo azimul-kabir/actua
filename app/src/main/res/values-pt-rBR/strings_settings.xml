@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">Padrão</string>
     <string name="settings_blur_tab_bar">Desfocar atrás da barra de abas</string>
     <string name="settings_blur_tab_bar_description">Um efeito de vidro fosco atrás da barra de abas e do botão Transação. Pode deixar a rolagem menos fluida em alguns celulares</string>
+    <string name="settings_haptics">Resposta tátil</string>
+    <string name="settings_haptics_description">Uma vibração curta nas teclas da calculadora e quando a atualização por arrastar começa. Segue a configuração de resposta ao toque do sistema.</string>
     <string name="settings_bottom_navigation_labels">Rótulos da navegação inferior</string>
     <string name="settings_navigation_icons_names">Ícones e nomes</string>
     <string name="settings_navigation_icons_only">Somente ícones</string>
@@ -300,6 +302,8 @@
     <string name="settings_app_icon_gradient">Gradiente</string>
     <string name="settings_app_icon_midnight">Meia-noite</string>
     <string name="settings_app_icon_paper">Papel</string>
+    <string name="settings_app_icon_classic">Clássico</string>
+    <string name="settings_app_icon_classic_variant">%1$s · %2$s</string>
     <string name="settings_app_icon_note">Escolha o ícone exibido na tela inicial e na gaveta de apps. Ele muda quando você sai do Actua, e alguns launchers demoram um pouco para atualizá-lo.</string>
     <string name="settings_accent_color">Cor de destaque</string>
     <string name="settings_accent_violet">Violeta (padrão)</string>

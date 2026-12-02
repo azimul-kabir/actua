@@ -436,6 +436,8 @@
     <string name="fs_sync_reimport_deleted_desc">Traz de volta uma transação do banco que você excluiu se ela for baixada novamente.</string>
     <string name="fs_pluggyai_per_budget">Guardar só para este orçamento</string>
     <string name="fs_pluggyai_per_budget_desc">Mantém estas credenciais no servidor apenas para este orçamento, e não para todos. Exige acesso ao orçamento, não administrador do servidor.</string>
+    <string name="fs_shared_credentials_note">As credenciais salvas aqui ficam armazenadas no seu servidor Actual, e todas as pessoas que usam esse servidor podem sincronizar com elas.</string>
+    <string name="fs_shared_credentials_note_per_budget">As credenciais salvas aqui ficam armazenadas no seu servidor Actual, e todas as pessoas que usam esse servidor podem sincronizar com elas, a menos que você as guarde somente para este orçamento.</string>
     <string name="fs_sync_mappings_payment">Pagamentos</string>
     <string name="fs_sync_mappings_deposit">Depósitos</string>
     <string name="fs_sync_mappings_date">Campo de data</string>
@@ -453,6 +455,7 @@
     <string name="fs_status_needs_attention">Precisa de atenção</string>
     <string name="fs_status_rate_limited">Limite de requisições atingido — tente novamente mais tarde</string>
     <string name="fs_status_timed_out">A conexão com o banco expirou</string>
+    <string name="fs_status_server_down">Banco inacessível ou em manutenção</string>
     <string name="fs_status_account_missing">O banco não retorna mais esta conta</string>
     <string name="fs_status_sync_problem">Problema de sincronização</string>
     <string name="fs_simplefin_token_hint">Cole o token de configuração da sua conta do SimpleFIN Bridge.</string>

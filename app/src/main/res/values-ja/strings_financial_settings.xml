@@ -474,6 +474,8 @@
     <string name="fs_sync_reimport_deleted_desc">削除した銀行取引が再度ダウンロードされた場合に、元に戻します。</string>
     <string name="fs_pluggyai_per_budget">この予算専用に保存</string>
     <string name="fs_pluggyai_per_budget_desc">この認証情報を、全員用ではなくこの予算用としてサーバーに保存します。サーバー管理者ではなく、予算へのアクセス権が必要です。</string>
+    <string name="fs_shared_credentials_note">ここで保存した認証情報は Actual サーバーに保存され、そのサーバーを使うすべての人がこれを使って同期できます。</string>
+    <string name="fs_shared_credentials_note_per_budget">ここで保存した認証情報は Actual サーバーに保存され、そのサーバーを使うすべての人がこれを使って同期できます。この予算専用として保存した場合を除きます。</string>
     <string name="fs_sync_mappings_payment">支払い</string>
     <string name="fs_sync_mappings_deposit">入金</string>
     <string name="fs_sync_mappings_date">日付フィールド</string>
@@ -491,6 +493,7 @@
     <string name="fs_status_needs_attention">対応が必要です</string>
     <string name="fs_status_rate_limited">リクエスト制限中 — 後でもう一度お試しください</string>
     <string name="fs_status_timed_out">銀行との接続がタイムアウトしました</string>
+    <string name="fs_status_server_down">銀行に接続できないか、メンテナンス中です</string>
     <string name="fs_status_account_missing">銀行がこの口座を返さなくなりました</string>
     <string name="fs_status_sync_problem">同期の問題</string>
     <string name="fs_simplefin_token_hint">SimpleFIN Bridgeアカウントのセットアップトークンを貼り付けてください。</string>

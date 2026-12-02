@@ -82,7 +82,7 @@ Tests: `ReportAggregatorTest.tombstones split parents and date range are exclude
 | --- | --- | --- | --- |
 | `customName` conditions are ignored | `conditions.filter(c => !c.customName)` | `CRE.parseConditions` (`:962`) / `SRE.parseConditions` drop them | Match |
 | `conditionsOp` `and`/`or` | `$and`/`$or` | `Rule.ConditionsOp` | Match |
-| Condition evaluation | `make-filters-from-conditions` (AQL) | `RulesEngine.matches` | Match for supported operators; unsupported ones fall back to no condition (Known gaps) |
+| Condition evaluation | `make-filters-from-conditions` (AQL) | `RulesEngine.matches` | Match for supported operators, including the inclusive date and amount `isbetween` ([#8878](https://github.com/actualbudget/actual/pull/8878), see `docs/RULES_PARITY.md`); unsupported ones fall back to no condition (Known gaps) |
 | Formula sub-queries also pass `customName` conditions | not filtered ([`useFormulaExecution.ts#L388-L425`][formula-query]) | filtered | Divergence, low impact; tracked with Formula in Known gaps |
 
 ### Dashboard time frames
@@ -116,6 +116,13 @@ Tests: `TimeFrameTest`, `IntervalPointsTest`, `SavedReportSummaryTest`, `src/and
 
 - **Weekly intervals** and "This week"/"Last week" use the synced `firstDayOfWeekIdx` (default
   Sunday), as upstream's `weekFromDate` does: Match (#953). Tests: `FirstDayOfWeekTest`.
+- **Quarterly interval** (upstream [#9347](https://github.com/actualbudget/actual/pull/9347)): calendar
+  quarters (Q1 = Jan-Mar) keyed by their first month and labelled `Q3 '26`, in the builder's Interval
+  choices and the summary ("Per quarter"): Match. With a device-local month start day a quarter holds
+  the pay periods anchored to its three months (extends the monthly deviation above). A Budgeted
+  report rolls its monthly budget cells up into quarters. Net worth widgets keep their monthly
+  boundaries for a Quarterly saved value (upstream's change did not touch them). Tests:
+  `IntervalPointsTest`, `SavedReportEngineTest`.
 - **Hidden decimals / currency** only change display; stored amounts are untouched: Match.
 - **CSV export:** the full-screen widget's Data table tab has "Export to CSV" ([#1337](https://github.com/azimul-kabir/actua/issues/1337)).
   The file is that table as shown (same rows, intervals and hidden zero rows, built by the same
@@ -274,10 +281,10 @@ Upstream: [`S/budget-analysis-spreadsheet.ts`][budget-analysis], [`W/BudgetAnaly
 | --- | --- | --- | --- |
 | Budgeted, spent and leftover read from budget-engine cells; income categories excluded | `envelope-budget-month` | `fetchBudgetMonth` | Match |
 | Headline = last month's balance (budgeted + spent + carried leftover) | `intervalData.at(-1).balance` | last point's available | Match |
-| `showHiddenCategories` | `isBaseCategory` (category's own flag) | same | Match (#956) |
+| `showHiddenCategories` | `isBaseCategory`: a hidden category or one in a hidden group is left out unless on | same | Match (#956, #1809) |
 | Category/group conditions; unsupported operator | matches nothing | same | Match (#956) |
 | Default range | last 6 months | same | Match (#948) |
-| Per-month `overspendingAdjustment` = last month's negative balances on categories without carryover (`summarizeMonthCategories`); first month 0 | `intervalData[].overspendingAdjustment` | `ReportPoint.overspendingCents` (#1116) | Match |
+| Per-month `overspendingAdjustment` = last month's negative balances on categories without carryover (`summarizeMonthCategories`); first month seeded from the month before the range | `intervalData[].overspendingAdjustment` | `ReportPoint.overspendingCents` (#1116) | Match |
 | Per-month balance = budgeted + spent + running carry-over | `intervalData[].balance` | `ReportPoint.tertiaryCents` (sum of category leftovers) | Match |
 | `graphType`, `balanceOnly` | chart style | budgeted/spent/overspending bars plus a balance line; tapping a Spent bar opens that month's spending | **Intentional** |
 
@@ -299,6 +306,7 @@ Upstream: [`S/sankey-spreadsheet.ts#L173-L838`][sankey], [`W/SankeyCard.tsx#L53-
 | `groupAccounts` | nets each category and payee across accounts into one "Income" account node ([`aggregateCategoryData`][sankey-aggregate]); off, one account node per account | same | Match (#1358, #1788) |
 | Account layer | part of the default range, between income categories and category groups | same; there is no hub or "Remaining" node: an account bar is as tall as the larger of what flows in and out | Match (#1115, #1788) |
 | `showTransfers` | transfers between on-budget accounts drawn account to account, paired by `transfer_id`, cycles cancelled ([`aggregateTransferPairs`][sankey]); ignored with `groupAccounts` | same, in integer cents; each transfer in a chain adds an account column | Match (#1788) |
+| Transfer cycles, refunds, per-layer shares (#9574, #9575) | transfers are summed per source and target account and any cycle cancelled; refunds flow in from their payee; percentages are taken per node type | same; shares are taken per `SankeyLayer`, which is the node type | Match (#1809) |
 | Hidden layout nodes | `addHiddenNodes` pads chains so the charting library's columns line up | not needed: columns are assigned per layer, and the account layer widens by its longest chain of transfers | **Intentional** implementation difference |
 | Chart layout and colours | the charting library places nodes; colours hash the node key | Actua's own d3-style layout (one scale for every column, columns centred, flows stacked by the position of the bar at the other end); colours hash the key onto the chart palette, and "To budget", "Overspent", negative and carry-over nodes keep upstream's meaning | Android addition |
 | Drill-down | none | tap a node or ribbon opens its transactions via `DrillDownQuery` (budgeted flows have none); long-press focuses a node and its flows | Android addition |
@@ -322,6 +330,8 @@ Upstream: `loot-core/src/server/forecast/` ([`forecast-projection.ts`][forecast]
 | Headline ending and low balance; scheduled-count subtitle | | same | Match |
 | `source = tracking-budget` (tracking budgets only): on-budget balances + each month's budgeted income − budgeted expenses | `projectTrackingBudgetForecast` | same | Match (#958) |
 | `yAxisBase = Zero-Based` (v26.11; default `Auto`): the chart's value axis starts at zero | `BalanceForecastCard.tsx` lines 87 and 251, `BalanceForecast.tsx` line 120 | `ReportWidget.zeroBasedAxis`, read from the card's meta in `CoreReportEngine`, makes `LineChart` include zero in its axis range. Upstream's fixed lower bound of 0 would clip a negative balance; Actua widens the axis to include it instead. Actua does not offer the option in its own widget settings. | Match for rendering (#1416) | `CoreReportEngineTest`: `the zero-based y axis option is read from the card and defaults to automatic` |
+| `monthsFromToday` (v26.12, [#9207](https://github.com/actualbudget/actual/pull/9207); schedules source only): a positive whole number of months from today, inclusive of the day before the anniversary, replaces the saved range | `resolveBalanceForecastRange` | `CRE.forecastRange`; an invalid value keeps the saved range; the opening balance carries in from everything before today | Match for values (`BalanceForecastTest`). Not offered in Actua's own widget settings. The card's "From today" date label and today marker are not drawn |
+| `series` (v26.12, [#9209](https://github.com/actualbudget/actual/pull/9209)): named lines, each with its own accounts and conditions, over the same range; the widget's own accounts and conditions are not used in this mode; ignored for the tracking-budget source | `buildBalanceForecastSeriesRequests` | `CRE.scheduleForecasts` runs one forecast per line (a line with no `accounts` uses every account and includes account-less schedules); the chart draws each line with its ending and low balance, and the data table has a column per line | Match for values (`BalanceForecastTest`). Lines are read-only: Actua does not edit a saved comparison. The largest scheduled inflows and outflows list ([#9208](https://github.com/actualbudget/actual/pull/9208)) is not shown yet |
 
 Tests: `BalanceForecastTest`, `TrackingBudgetForecastTest`, `src/androidTest/.../data/reports/CoreReportEngineTest.balanceForecast*`.
 
@@ -333,6 +343,8 @@ Upstream: [`W/monte-carlo/monteCarloSimulation.ts`][monte-carlo]. Actua: `CRE.mo
 | --- | --- | --- | --- |
 | mulberry32 seed, Box-Muller, one shared market shock per year | | same | Match |
 | `pots` (balance or `accountId`, mean, std-dev, `accessAge`), `spendingPhases`, `minimumSpending`, `contributions`, inflation mean/std-dev, `simulationCount`, `currentAge`/`targetAge` | | same | Match |
+| `lumpSums` (v26.12, [#9432](https://github.com/actualbudget/actual/pull/9432)): a net amount taken at an age on top of that year's spending, optionally inflation-adjusted and drawn first from a chosen pot | `lumpSums` | taken after contributions and before the regular withdrawal, never touched by the spending plan; the source pot first when it is open that year, then the withdrawal order; an amount the open pots cannot fund fails the year; an entry with no age is dropped | Match for amounts and ordering (`MonteCarloLumpSumTest`). **Not ported:** the per-lump-sum tax rate and taxable fraction, because there is no tax model |
+| `minimumSpending` never lifts a cheaper spending phase above its plan ([#9414](https://github.com/actualbudget/actual/pull/9414)) | `min(planned, floor)` | every year spends its planned amount; the floor only limits rule cuts, and there are no rules here | Match (`MonteCarloLumpSumTest`); this corrects the earlier `max(phase, floor)` |
 | Withdrawal `proportional` / `sequential` | | same | Match |
 | Inflation realized after the year's withdrawal and growth | | same | Match |
 | Success rate headline; median / 10th percentile | | same (unchanged by #1116) | Match |
@@ -375,6 +387,9 @@ Actua-only income-vs-expenses card (`SRE.incomeExpense`, `:305`) and view filter
 | `date_range` live presets (week, month, quarter, last N, 30 days, YTD, years) and `include_current` | `getLiveRange` | `SRE.dateRange` (`:355`) | Match |
 | "All time" = earliest → latest transaction; quarter, 30-day and year presets clamp their start to the earliest transaction | `getLiveRange`/`validateRange` | same | Match (#954) |
 | `sort_by` (`asc`/`desc` flipped for Payment and Net Payment, `name`, `budget` = item order), `show_empty`, `trim_intervals` | `sortData`, `filterEmptyRows`, `trimIntervals` | same | Match (#952) |
+| `show_empty` rows | only categories the report may show: hidden ones need "Show hidden categories", ones its category conditions rule out stay out, Uncategorized, Transfers and Off budget follow their toggles ([`reportCategoryLists`][custom-lists], #9402) | same (`emptyRowNames`) | Match (#1810) |
+| Weekly report with a static range | picking weekly widens the range to whole weeks so the last week is not partial (#9368) | the same widening when a Weekly static report is saved or previewed, using the synced first day of week | Match (#1810) |
+| Summary average with a date condition | divides by the intervals that still hold a day the date conditions allow ([`countFilteredIntervals`][custom-count], #9541) | same (`filteredIntervalCount`); other fields and unreadable operators allow any day | Match (#1810) |
 | Intervals through the range end (future days of "This month") | yes | same | Match (#952) |
 | `show_trend_lines` | dashed least-squares line per series over a line chart ([`computeTrendLines`][trend-lines]) | same fit over the plotted total, drawn on `LineGraph` reports only, with the value axis grown to hold it (`computeTrendLine`, `LineChart`) | Match (#1360) |
 | Summary panel: total and `Math.round(total / intervals)` | `ReportSummary` | opt-in, device-local toggle (#644) | Match |
@@ -455,3 +470,5 @@ stays open.
 [card-data]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/reports/GetCardData.tsx#L80-L170
 [reports-app]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/reports/app.ts#L30-L80
 [selected-categories]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/migrations/1722717601000_reports_move_selected_categories.js
+[custom-lists]: https://github.com/actualbudget/actual/blob/96038cd/packages/desktop-client/src/components/reports/spreadsheets/reportCategoryLists.ts
+[custom-count]: https://github.com/actualbudget/actual/blob/96038cd/packages/desktop-client/src/components/reports/spreadsheets/countFilteredIntervals.ts

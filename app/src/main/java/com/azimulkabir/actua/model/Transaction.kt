@@ -34,6 +34,8 @@ data class Transaction(
     val categoryId: String? = null,
     /** True when this is a transfer whose other leg is reconciled in its own account. */
     val transferReconciled: Boolean = false,
+    /** The paired transaction of a transfer (Actual's `transfer_id`): the other account's row, or a split line there. */
+    val transferTransactionId: String? = null,
 )
 
 data class SplitLine(

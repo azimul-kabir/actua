@@ -22,6 +22,12 @@ class ActualServerEnableBankingTest {
 
     private val server = "https://actual.example"
 
+    @Test fun `the account's import pending setting is sent so the server can leave pending rows out`() {
+        val transport = FakeTransport(mapOf("/enablebanking/transactions" to (200 to """{"status":"ok","data":{"transactions":{"all":[]},"balances":[],"startingBalance":0}}""")))
+        ActualServerClient(transport).downloadEnableBankingTransactions(server, "token", "uid-1", "2026-07-01", importPending = false)
+        assertEquals(false, transport.body("/enablebanking/transactions").getBoolean("importPending"))
+    }
+
     @Test fun `reports configured from the status route and treats a missing route as not configured`() {
         val ok = FakeTransport(mapOf("/enablebanking/status" to (200 to """{"status":"ok","data":{"configured":true}}""")))
         assertTrue(ActualServerClient(ok).enableBankingStatus(server, "token"))
@@ -102,6 +108,7 @@ class ActualServerEnableBankingTest {
         assertEquals("DE", body.getJSONObject("aspsp").getString("country"))
         assertEquals("https://actual.example/enablebanking/auth_callback", body.getString("redirectUrl"))
         assertEquals("personal", body.getString("psuType"))
+        assertEquals(true, body.getBoolean("returnToApp"))
         assertEquals(5_184_000, body.getInt("maxConsentValidity"))
     }
 
@@ -158,6 +165,7 @@ class ActualServerEnableBankingTest {
         assertEquals(BANK_SYNC_READ_TIMEOUT_MILLIS, transport.requests.single().readTimeoutMillis)
         val body = transport.body("/enablebanking/transactions")
         assertEquals("uid-1", body.getString("accountId"))
+        assertEquals(true, body.getBoolean("importPending"))
         assertEquals("2026-07-01", body.getString("startDate"))
         assertEquals("uid-1", download.externalAccountId)
         assertEquals("ok", download.status)

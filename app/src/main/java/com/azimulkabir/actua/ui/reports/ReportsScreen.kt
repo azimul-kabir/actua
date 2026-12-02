@@ -123,7 +123,9 @@ import com.azimulkabir.actua.ui.reports.charts.SankeyChart
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
 import com.azimulkabir.actua.ui.reports.charts.calendarBarFraction
 import com.azimulkabir.actua.ui.reports.charts.calendarSwipeStep
 import com.azimulkabir.actua.ui.reports.charts.clampMonthIndex
@@ -1092,7 +1094,8 @@ internal fun calculateWidgetHeader(widget: ReportWidget, hideDecimals: Boolean):
                 caption = "Years to retire",
             )
         }
-        ReportWidgetKind.BALANCE_FORECAST -> {
+        // Compared lines each carry their own ending and low balance, shown under the chart.
+        ReportWidgetKind.BALANCE_FORECAST -> if (widget.lines.isNotEmpty()) WidgetHeaderData() else {
             val headlineValue = formatMoneyCents(widget.valueCents ?: 0, hideDecimals)
             val caption = if (widget.comparisonCents != null && widget.comparisonCents != widget.valueCents) {
                 "Low: ${formatMoneyCents(widget.comparisonCents, hideDecimals)}"
@@ -1169,7 +1172,9 @@ internal fun WidgetBody(
             ReportWidgetKind.CROSSOVER -> Crossover(widget, hideDecimals)
             ReportWidgetKind.BUDGET_ANALYSIS -> BudgetAnalysis(widget, hideDecimals, onDrillDown)
             ReportWidgetKind.SANKEY -> Sankey(widget, hideDecimals, onDrillDown = onDrillDown)
-            ReportWidgetKind.BALANCE_FORECAST -> {
+            ReportWidgetKind.BALANCE_FORECAST -> if (widget.lines.isNotEmpty()) {
+                ForecastLines(widget, hideDecimals)
+            } else {
                 TrendChart(
                     widget.points, hideDecimals, onDrillDown = onDrillDown,
                     lowValue = widget.comparisonCents,
@@ -1185,6 +1190,46 @@ internal fun WidgetBody(
             }
             ReportWidgetKind.MISSING_REPORT -> Text(widget.markdown.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             ReportWidgetKind.UNSUPPORTED -> Unit
+        }
+    }
+}
+
+/** Balance Forecast's compared lines: one coloured line per named forecast, with its ending and low balance. */
+@Composable
+private fun ForecastLines(widget: ReportWidget, hideDecimals: Boolean) {
+    val palette = rememberChartPalette()
+    val periods = widget.lines.flatMap { line -> line.points.map { it.period } }.distinct().sorted()
+    val series = widget.lines.mapIndexed { index, line ->
+        val byPeriod = line.points.associateBy { it.period }
+        var last = 0L
+        LineChartSeries(
+            label = line.name.ifBlank { "Line ${index + 1}" },
+            color = palette.categorical[index % palette.categorical.size],
+            // An empty period carries the previous balance, so a line never dips to zero between samples.
+            values = periods.map { period -> byPeriod[period]?.primaryCents?.also { last = it } ?: last },
+            forecastFromIndex = periods.indexOfFirst { period -> byPeriod[period]?.isForecast == true }.takeIf { it >= 0 },
+        )
+    }
+    LineChart(
+        periods = periods,
+        series = series,
+        formatValue = { formatMoneyCents(it, hideDecimals) },
+        formatAxis = { formatCompactMoney(it, hideDecimals = true) },
+        contentDescription = "Balance forecast comparing ${widget.lines.size} lines. The dashed part is a forecast.",
+        includeZero = widget.zeroBasedAxis,
+    )
+    widget.lines.forEachIndexed { index, line ->
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).background(series[index].color, CircleShape))
+            Text(
+                series[index].label, Modifier.padding(start = 8.dp).weight(1f),
+                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                "End ${formatMoneyCents(line.endingCents, hideDecimals)}" +
+                    if (line.lowCents != line.endingCents) " · Low ${formatMoneyCents(line.lowCents, hideDecimals)}" else "",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -1448,6 +1493,7 @@ private fun CustomReportSummary(
         val per = when (summary.interval) {
             "Daily" -> "Per day"
             "Weekly" -> "Per week"
+            "Quarterly" -> "Per quarter"
             "Yearly" -> "Per year"
             else -> "Per month"
         }

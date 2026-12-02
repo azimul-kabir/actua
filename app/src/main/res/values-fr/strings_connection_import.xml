@@ -507,4 +507,7 @@
     <string name="could_not_rename_budget">Impossible de renommer le budget. Rien n’a été modifié.</string>
     <string name="only_owner_can_rename">Seul le propriétaire du budget ou un administrateur du serveur peut le renommer. Rien n’a été modifié.</string>
     <string name="rename_budget_not_on_server">Ce budget n’est plus sur le serveur : il n’a donc pas été renommé.</string>
+    <string name="openid_sign_in_channel_name">Connexion</string>
+    <string name="openid_sign_in_channel_description">Affichée pendant qu’Actua attend que vous terminiez la connexion à votre serveur dans le navigateur.</string>
+    <string name="openid_sign_in_notification_title">En attente de la connexion</string>
 </resources>

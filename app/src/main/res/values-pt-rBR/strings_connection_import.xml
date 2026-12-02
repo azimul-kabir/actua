@@ -507,4 +507,7 @@
     <string name="could_not_rename_budget">Não foi possível renomear o orçamento. Nada foi alterado.</string>
     <string name="only_owner_can_rename">Somente o proprietário do orçamento ou um administrador do servidor pode renomeá-lo. Nada foi alterado.</string>
     <string name="rename_budget_not_on_server">Este orçamento não está mais no servidor, então não foi renomeado.</string>
+    <string name="openid_sign_in_channel_name">Login</string>
+    <string name="openid_sign_in_channel_description">Exibida enquanto o Actua aguarda você concluir o login no servidor pelo navegador.</string>
+    <string name="openid_sign_in_notification_title">Aguardando o login</string>
 </resources>

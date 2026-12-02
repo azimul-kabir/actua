@@ -6,7 +6,7 @@ import org.junit.Test
 
 class TransactionCsvTest {
     private fun csv(vararg rows: CsvTransaction): String =
-        StringBuilder().also { TransactionCsv.write(rows.toList(), it) }.toString()
+        StringBuilder().also { TransactionCsv.write(rows.toList(), it) }.toString().removePrefix("\uFEFF")
 
     private fun lines(text: String) = text.split("\r\n").dropLast(1)
 
@@ -140,5 +140,22 @@ class TransactionCsvTest {
         assertEquals("", parent.category)
         assertEquals(listOf("Fun", ""), parent.splits.map { it.categoryGroup })
         assertEquals(listOf(-300L, -200L), parent.splits.map { it.amountCents })
+    }
+
+    @Test
+    fun startsWithOneUtf8ByteOrderMarkSoExcelReadsAccents() {
+        val out = StringBuilder().also {
+            TransactionCsv.write(listOf(txn(payee = "Café", notes = "Crème brûlée", category = "Épicerie")), it)
+        }.toString()
+        assertEquals(1, out.count { it == '\uFEFF' })
+        assertEquals(listOf(0xEF, 0xBB, 0xBF), out.toByteArray(Charsets.UTF_8).take(3).map { it.toInt() and 0xFF })
+        // The columns, and the file's first header cell, are otherwise unchanged.
+        assertEquals("Account,Date,Payee,Notes,Category_Group,Category,Amount,Split_Amount,Cleared", out.removePrefix("\uFEFF").lines().first())
+    }
+
+    @Test
+    fun anEmptyExportStillStartsWithTheByteOrderMark() {
+        val out = StringBuilder().also { TransactionCsv.write(emptyList(), it) }.toString()
+        assertEquals('\uFEFF', out.first())
     }
 }

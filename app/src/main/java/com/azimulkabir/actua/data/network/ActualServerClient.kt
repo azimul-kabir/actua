@@ -148,6 +148,8 @@ const val ENABLE_BANKING_POLL_TIMEOUT_MILLIS = 310_000
  * `server/accounts/sync.ts`) and sets no client timeout on GoCardless downloads.
  */
 const val BANK_SYNC_READ_TIMEOUT_MILLIS = 300_000
+/** A provider-level bank sync error (`error_code`) the server relayed, with the `bank_sync_status` Actual stores for it. */
+class BankSyncProviderException(message: String, val status: String) : Exception(message)
 data class ActualHttpResponse(val status: Int, val body: ByteArray)
 fun interface ActualHttpTransport { fun execute(request: ActualHttpRequest): ActualHttpResponse }
 
@@ -566,8 +568,12 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     }
 
     /** Starts a GoCardless bank authorization. Open [GoCardlessWebToken.link] in a browser for the user to complete it. */
-    fun goCardlessCreateWebToken(serverUrl: String, token: String, institutionId: String, origin: String): GoCardlessWebToken {
-        val body = JSONObject().put("institutionId", institutionId).put("origin", origin).toString().encodeToByteArray()
+    fun goCardlessCreateWebToken(
+        serverUrl: String, token: String, institutionId: String, origin: String, returnToApp: Boolean = true,
+    ): GoCardlessWebToken {
+        // `returnToApp` (upstream #9599) ends the browser flow on a page that reopens the app; older servers ignore it.
+        val body = JSONObject().put("institutionId", institutionId).put("origin", origin).put("returnToApp", returnToApp)
+            .toString().encodeToByteArray()
         val response = request(
             serverUrl, "/gocardless/create-web-token", "POST",
             actualHeaders(token) + ("Content-Type" to "application/json"), body,
@@ -699,11 +705,14 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     /** Starts a bank authorization. Open [EnableBankingAuthStart.url] in a browser, then call [enableBankingPollAuth]. */
     fun enableBankingStartAuth(
         serverUrl: String, token: String, bank: EnableBankingBank, redirectUrl: String, psuType: String = "personal",
+        returnToApp: Boolean = true,
     ): EnableBankingAuthStart {
         val body = JSONObject()
             .put("aspsp", JSONObject().put("name", bank.name).put("country", bank.country))
             .put("redirectUrl", redirectUrl)
             .put("psuType", psuType)
+            // Upstream #9599: the server's last page reopens the app (older servers ignore this).
+            .put("returnToApp", returnToApp)
             .apply { bank.maxConsentValiditySeconds?.let { put("maxConsentValidity", it) } }
             .toString().encodeToByteArray()
         val response = request(
@@ -757,9 +766,11 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
 
     /** Downloads Actual's normalized Enable Banking feed for a single linked account. */
     fun downloadEnableBankingTransactions(
-        serverUrl: String, token: String, accountId: String, startDate: String,
+        serverUrl: String, token: String, accountId: String, startDate: String, importPending: Boolean = true,
     ): BankSyncDownload {
-        val body = JSONObject().put("accountId", accountId).put("startDate", startDate)
+        // Upstream #9549: the account's "import pending" setting goes to the server, which then
+        // leaves pending rows out of the feed (and out of the opening balance it works out).
+        val body = JSONObject().put("accountId", accountId).put("startDate", startDate).put("importPending", importPending)
             .toString().encodeToByteArray()
         val response = request(
             serverUrl, "/enablebanking/transactions", "POST",
@@ -931,7 +942,7 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     internal fun parseSimpleFinDownloads(root: JSONObject, accountIds: List<String>): List<BankSyncDownload> {
         val data = root.optJSONObject("data") ?: throw ActualServerException.InvalidResponse
         data.optString("error_code").takeIf(String::isNotBlank)?.let {
-            error(data.optString("reason", "Bank sync failed ($it)."))
+            throw BankSyncProviderException(data.optString("reason", "Bank sync failed ($it)."), bankSyncStatus(it))
         }
         val errors = data.optJSONObject("errors")
         return accountIds.mapNotNull { accountId ->
@@ -1004,6 +1015,7 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
         "ACCOUNT_NEEDS_ATTENTION" -> "attention-required"
         "RATE_LIMIT_EXCEEDED" -> "rate-limit-exceeded"
         "TIMED_OUT" -> "timed-out"
+        "SERVER_DOWN" -> "server-down"
         "ACCOUNT_MISSING" -> "account-missing"
         else -> "failed"
     }

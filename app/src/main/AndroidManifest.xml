@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Short foreground service that keeps the OpenID callback listener answering while the
+         browser is in front (#1917). shortService needs no type-specific permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
@@ -141,6 +144,19 @@
                     android:host="oidc-complete"
                     android:scheme="actua" />
             </intent-filter>
+            <!-- The page a bank sync server ends on after a bank is authorized opens this Actual address to
+                 return to the app (upstream #9599). It carries no data. If Actual itself is installed too,
+                 Android asks which app to open. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="localhost"
+                    android:scheme="actualbudget" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -196,6 +212,12 @@
                 <data android:mimeType="text/xml" />
             </intent-filter>
         </activity>
+
+        <!-- Runs only while OpenID sign-in waits for the browser callback (#1917). -->
+        <service
+            android:name=".data.network.OidcSignInService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <!-- Quick Settings "Add transaction" tile (#1362). Only System UI can bind it. -->
         <service
