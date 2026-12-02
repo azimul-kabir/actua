@@ -93,12 +93,13 @@ def main():
                 ):
                     print(line)
             if apply:
-                # patch, not update: only these fields change, so the listing's video link is kept.
-                # A language Google Play has no listing for yet is created from all three fields.
-                edits.listings().patch(
-                    packageName=PACKAGE, editId=edit_id, language=language,
-                    body={field: fields[field] for field in (changed if live else fields)},
-                ).execute()
+                body = {field: fields[field] for field in (changed if live else fields)}
+                if live:
+                    # patch, not update: only these fields change, so the listing's video link is kept.
+                    edits.listings().patch(packageName=PACKAGE, editId=edit_id, language=language, body=body).execute()
+                else:
+                    # patch returns 404 for a language Google Play has no listing for, so create it from all three fields.
+                    edits.listings().update(packageName=PACKAGE, editId=edit_id, language=language, body=body).execute()
             updated.append(f"{language} ({', '.join(changed)})")
         if not updated:
             print("Google Play listing text already matches the files; nothing to do")
