@@ -19,6 +19,7 @@ import com.azimulkabir.actua.model.DrillDownDirection
 import com.azimulkabir.actua.model.DrillDownQuery
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportDashboardPage
+import com.azimulkabir.actua.model.ReportLine
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
@@ -225,7 +226,7 @@ object CoreReportEngine {
             ) {
                 trackingBudgetForecast(row.id, name, accountBalances, context, budgetMonth, start, end)
             } else {
-                balanceForecast(row.id, name, meta, transactions, accountBalances, today, schedules, context,
+                scheduleForecasts(row.id, name, meta, transactions, accountBalances, today, schedules, context,
                     transferAccountByPayee, start, end)
             }).copy(zeroBasedAxis = meta?.optString("yAxisBase") == "Zero-Based")
             "monte-carlo-card" -> monteCarlo(row.id, name, meta, accountBalances, today)
@@ -764,6 +765,62 @@ object CoreReportEngine {
             else "${start.format(formatter)} - ${end.format(formatter)}"
         return ReportWidget(id, ReportWidgetKind.SANKEY, name, valueCents = diagram.inflowCents,
             comparisonCents = diagram.outflowCents, subtitle = subtitle, sankey = diagram)
+    }
+
+    /**
+     * The schedule-sourced Balance Forecast card: the saved range, or a rolling one that starts today
+     * when `monthsFromToday` is set (upstream #9207), as one line or, with a saved `series`, one forecast
+     * per named line (upstream #9209) over the same range.
+     */
+    private fun scheduleForecasts(
+        id: String, name: String, meta: JSONObject?, all: List<ActualTransaction>,
+        balances: Map<String, Long>, today: LocalDate,
+        schedules: List<ActualScheduleSummary>, context: RuleContext,
+        transferAccountByPayee: Map<String, String>,
+        savedStart: LocalDate, savedEnd: LocalDate,
+    ): ReportWidget {
+        val (rangeStart, rangeEnd) = forecastRange(meta, today, savedStart, savedEnd)
+        val series = forecastSeries(meta)
+        if (series.isEmpty()) {
+            return balanceForecast(id, name, meta, all, balances, today, schedules, context, transferAccountByPayee, rangeStart, rangeEnd)
+        }
+        val lines = series.map { line ->
+            // A line's own accounts and conditions replace the widget's, as upstream's per-line request does.
+            val lineMeta = JSONObject(meta?.toString() ?: "{}").apply {
+                remove("accounts"); remove("conditions"); remove("conditionsOp")
+                line.opt("accounts")?.takeIf { it is JSONArray }?.let { put("accounts", it) }
+                line.optJSONArray("conditions")?.let { put("conditions", it) }
+                line.optString("conditionsOp").takeIf(String::isNotBlank)?.let { put("conditionsOp", it) }
+            }
+            val widget = balanceForecast(id, name, lineMeta, all, balances, today, schedules, context,
+                transferAccountByPayee, rangeStart, rangeEnd)
+            ReportLine(line.optString("name"), widget.points, widget.valueCents ?: 0L, widget.comparisonCents ?: 0L)
+        }
+        val first = lines.first()
+        return ReportWidget(
+            id, ReportWidgetKind.BALANCE_FORECAST, name,
+            valueCents = first.endingCents, comparisonCents = first.lowCents, points = first.points,
+            subtitle = "Compared lines: ${lines.joinToString(", ") { it.name.ifBlank { "Unnamed" } }}",
+            lines = lines,
+        )
+    }
+
+    /**
+     * Upstream `resolveBalanceForecastRange`: a positive whole `monthsFromToday` runs from today through the
+     * day before its anniversary, inclusive; otherwise the saved (whole-month) range applies.
+     */
+    internal fun forecastRange(
+        meta: JSONObject?, today: LocalDate, savedStart: LocalDate, savedEnd: LocalDate,
+    ): Pair<LocalDate, LocalDate> {
+        val months = (meta?.opt("monthsFromToday") as? Number)?.toDouble()
+            ?.takeIf { it > 0 && it % 1.0 == 0.0 && it <= 1200 }?.toLong()
+        return if (months == null) savedStart to savedEnd else today to today.plusMonths(months).minusDays(1)
+    }
+
+    /** The saved `series` objects of a Balance Forecast card; empty for a single-line forecast. */
+    internal fun forecastSeries(meta: JSONObject?): List<JSONObject> {
+        val array = meta?.optJSONArray("series") ?: return emptyList()
+        return (0 until array.length()).mapNotNull { array.optJSONObject(it) }
     }
 
     /**
