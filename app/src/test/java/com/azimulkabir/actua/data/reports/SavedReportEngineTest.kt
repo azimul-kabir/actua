@@ -683,9 +683,14 @@ class SavedReportDisplaySettingsTest {
     }
 
     @Test fun `show_empty lists every category at zero`() {
+        // Off budget is only listed when the report shows off-budget spending.
+        assertEquals(
+            listOf("Food" to -300L, "Rent" to -100L, "Bike" to 0L, "Uncategorized" to 0L, "Transfers" to 0L),
+            names(saved.copy(showEmpty = true)),
+        )
         assertEquals(
             listOf("Food" to -300L, "Rent" to -100L, "Bike" to 0L, "Uncategorized" to 0L, "Off budget" to 0L, "Transfers" to 0L),
-            names(saved.copy(showEmpty = true)),
+            names(saved.copy(showEmpty = true, showOffBudget = true)),
         )
     }
 
