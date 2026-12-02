@@ -387,6 +387,9 @@ Actua-only income-vs-expenses card (`SRE.incomeExpense`, `:305`) and view filter
 | `date_range` live presets (week, month, quarter, last N, 30 days, YTD, years) and `include_current` | `getLiveRange` | `SRE.dateRange` (`:355`) | Match |
 | "All time" = earliest → latest transaction; quarter, 30-day and year presets clamp their start to the earliest transaction | `getLiveRange`/`validateRange` | same | Match (#954) |
 | `sort_by` (`asc`/`desc` flipped for Payment and Net Payment, `name`, `budget` = item order), `show_empty`, `trim_intervals` | `sortData`, `filterEmptyRows`, `trimIntervals` | same | Match (#952) |
+| `show_empty` rows | only categories the report may show: hidden ones need "Show hidden categories", ones its category conditions rule out stay out, Uncategorized, Transfers and Off budget follow their toggles ([`reportCategoryLists`][custom-lists], #9402) | same (`emptyRowNames`) | Match (#1810) |
+| Weekly report with a static range | picking weekly widens the range to whole weeks so the last week is not partial (#9368) | the same widening when a Weekly static report is saved or previewed, using the synced first day of week | Match (#1810) |
+| Summary average with a date condition | divides by the intervals that still hold a day the date conditions allow ([`countFilteredIntervals`][custom-count], #9541) | same (`filteredIntervalCount`); other fields and unreadable operators allow any day | Match (#1810) |
 | Intervals through the range end (future days of "This month") | yes | same | Match (#952) |
 | `show_trend_lines` | dashed least-squares line per series over a line chart ([`computeTrendLines`][trend-lines]) | same fit over the plotted total, drawn on `LineGraph` reports only, with the value axis grown to hold it (`computeTrendLine`, `LineChart`) | Match (#1360) |
 | Summary panel: total and `Math.round(total / intervals)` | `ReportSummary` | opt-in, device-local toggle (#644) | Match |
@@ -467,3 +470,5 @@ stays open.
 [card-data]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/components/reports/reports/GetCardData.tsx#L80-L170
 [reports-app]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/reports/app.ts#L30-L80
 [selected-categories]: https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/migrations/1722717601000_reports_move_selected_categories.js
+[custom-lists]: https://github.com/actualbudget/actual/blob/96038cd/packages/desktop-client/src/components/reports/spreadsheets/reportCategoryLists.ts
+[custom-count]: https://github.com/actualbudget/actual/blob/96038cd/packages/desktop-client/src/components/reports/spreadsheets/countFilteredIntervals.ts
