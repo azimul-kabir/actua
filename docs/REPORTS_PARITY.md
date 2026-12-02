@@ -116,6 +116,13 @@ Tests: `TimeFrameTest`, `IntervalPointsTest`, `SavedReportSummaryTest`, `src/and
 
 - **Weekly intervals** and "This week"/"Last week" use the synced `firstDayOfWeekIdx` (default
   Sunday), as upstream's `weekFromDate` does: Match (#953). Tests: `FirstDayOfWeekTest`.
+- **Quarterly interval** (upstream [#9347](https://github.com/actualbudget/actual/pull/9347)): calendar
+  quarters (Q1 = Jan-Mar) keyed by their first month and labelled `Q3 '26`, in the builder's Interval
+  choices and the summary ("Per quarter"): Match. With a device-local month start day a quarter holds
+  the pay periods anchored to its three months (extends the monthly deviation above). A Budgeted
+  report rolls its monthly budget cells up into quarters. Net worth widgets keep their monthly
+  boundaries for a Quarterly saved value (upstream's change did not touch them). Tests:
+  `IntervalPointsTest`, `SavedReportEngineTest`.
 - **Hidden decimals / currency** only change display; stored amounts are untouched: Match.
 - **CSV export:** the full-screen widget's Data table tab has "Export to CSV" ([#1337](https://github.com/azimul-kabir/actua/issues/1337)).
   The file is that table as shown (same rows, intervals and hidden zero rows, built by the same

@@ -201,6 +201,7 @@ object SavedReportEngine {
             "Daily" -> java.time.temporal.ChronoUnit.DAYS.between(first, last)
             "Weekly" -> java.time.temporal.ChronoUnit.WEEKS.between(first, last)
             "Yearly" -> java.time.temporal.ChronoUnit.YEARS.between(first, last)
+            "Quarterly" -> java.time.temporal.ChronoUnit.MONTHS.between(quarterOf(first, monthStart), quarterOf(last, monthStart)) / 3
             // By anchor month: a working-day adjustment can shorten a pay period below a calendar month.
             else -> java.time.temporal.ChronoUnit.MONTHS.between(
                 YearMonth.parse(bucketLabel(interval, first, monthStart)), YearMonth.parse(bucketLabel(interval, last, monthStart)),
@@ -220,8 +221,8 @@ object SavedReportEngine {
      * `fetchBudgetMonth` source `CoreReportEngine.budgetAnalysis` uses) instead of aggregating
      * transactions, matching the PWA's `fetchBudgetData` (excludes income categories, one row per
      * category/month) and Actuali's `budgetRows()`. Budget cells only exist at monthly
-     * granularity, so unlike the transaction path this ignores [SavedReportRow.interval] and
-     * always buckets by month; grouping only distinguishes Category from Group; a Payee/Account
+     * granularity, so unlike the transaction path this buckets by month (rolled up into quarters for a
+     * Quarterly report) and ignores the other [SavedReportRow.interval] values; grouping only distinguishes Category from Group; a Payee/Account
      * `groupBy` (meaningless for budget cells, since they carry no payee/account) falls back to
      * Category, mirroring the transaction path's own `else -> CATEGORY` default.
      */
@@ -270,20 +271,25 @@ object SavedReportEngine {
         val timeMode = row.mode == "time" || row.groupBy == "Interval"
         val stacked = timeMode && row.groupBy != "Interval" && row.graphType == "StackedBarGraph"
         val canonicalOrder = segments.map { it.name }
-        val allPoints = months.map { month ->
-            val rows = byMonth.getValue(month)
+        // Budget cells are monthly, so a Quarterly report rolls its months up into calendar quarters, as
+        // upstream does; every other interval keeps one bucket per month.
+        val quarterly = row.interval == "Quarterly"
+        val buckets: Map<String, List<YearMonth>> = months.groupBy { month ->
+            if (quarterly) quarterLabel(YearMonth.of(month.year, (month.monthValue - 1) / 3 * 3 + 1)) else month.toString()
+        }
+        val allPoints = buckets.map { (label, bucketMonths) ->
+            val rows = bucketMonths.flatMap { byMonth.getValue(it) }
             if (stacked) {
                 val byName = totals(rows).associateBy { it.name }
                 val filled = canonicalOrder.map { name -> byName[name] ?: ReportCategory(name, 0) }
-                ReportPoint(month.toString(), filled.sumOf { it.spentCents }, segments = filled)
+                ReportPoint(label, filled.sumOf { it.spentCents }, segments = filled)
             } else {
-                ReportPoint(month.toString(), rows.sumOf { it.budgetedCents })
+                ReportPoint(label, rows.sumOf { it.budgetedCents })
             }
         }
         val points = if (!row.trimIntervals) allPoints else {
-            val monthsByLabel = months.associateBy { it.toString() }
             trimIntervals(allPoints) { point ->
-                byMonth[monthsByLabel[point.period]].orEmpty().any { it.budgetedCents != 0L }
+                buckets.getValue(point.period).any { month -> byMonth[month].orEmpty().any { it.budgetedCents != 0L } }
             }
         }
         return ReportWidget(
@@ -393,13 +399,29 @@ object SavedReportEngine {
         "Daily" -> d
         "Weekly" -> startOfWeek(d, weekStart)
         "Yearly" -> d.withDayOfYear(1)
+        // Calendar quarters (Q1 = Jan-Mar); with a month start day, the first pay period of the quarter.
+        "Quarterly" -> monthStart.startFor(quarterOf(d, monthStart))
         else -> payPeriod(interval, d, monthStart)?.start ?: d.withDayOfMonth(1)
     }
+
+    /**
+     * The first month of the calendar quarter holding [d] (upstream `quarterFromDate`, keyed by that
+     * month, e.g. Q3 2026 is 2026-07). A pay period belongs to the quarter of the month it is anchored to.
+     */
+    internal fun quarterOf(d: LocalDate, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH): YearMonth {
+        val month = payPeriod("Monthly", d, monthStart)?.anchorMonth(monthStart) ?: YearMonth.from(d)
+        return YearMonth.of(month.year, (month.monthValue - 1) / 3 * 3 + 1)
+    }
+
+    /** Upstream's quarter label, `Q3 '26`. */
+    internal fun quarterLabel(quarter: YearMonth): String =
+        "Q${(quarter.monthValue - 1) / 3 + 1} '${(quarter.year % 100).toString().padStart(2, '0')}"
 
     private fun nextBucket(interval: String, d: LocalDate, monthStart: MonthStartRule): LocalDate = when (interval) {
         "Daily" -> d.plusDays(1)
         "Weekly" -> d.plusWeeks(1)
         "Yearly" -> d.plusYears(1)
+        "Quarterly" -> monthStart.startFor(quarterOf(d, monthStart).plusMonths(3))
         else -> payPeriod(interval, d, monthStart)?.shiftedByMonths(monthStart, 1)?.start ?: d.plusMonths(1)
     }
 
@@ -407,6 +429,7 @@ object SavedReportEngine {
     private fun bucketLabel(interval: String, d: LocalDate, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH): String =
         when (interval) {
             "Yearly" -> d.year.toString()
+            "Quarterly" -> quarterLabel(quarterOf(d, monthStart))
             "Daily", "Weekly" -> d.toString()
             else -> (payPeriod(interval, d, monthStart)?.anchorMonth(monthStart) ?: YearMonth.from(d)).toString()
         }
