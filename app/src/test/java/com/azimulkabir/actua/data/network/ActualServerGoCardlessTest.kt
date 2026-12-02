@@ -81,4 +81,20 @@ class ActualServerGoCardlessTest {
         assertEquals("simplefin_token", body.getString("name"))
         assertEquals("setup-token-123", body.getString("value"))
     }
+
+    @Test
+    fun `web token asks the server to return to the app and still sends the origin`() {
+        val requests = mutableListOf<ActualHttpRequest>()
+        val client = ActualServerClient { request ->
+            requests += request
+            ActualHttpResponse(200, """{"status":"ok","data":{"link":"https://bank.example/auth","requisitionId":"req-1"}}""".encodeToByteArray())
+        }
+
+        client.goCardlessCreateWebToken("https://actual.example", "token", "BANK_ID", "https://actual.example")
+
+        val body = org.json.JSONObject(requests.single().body!!.decodeToString())
+        assertEquals(true, body.getBoolean("returnToApp"))
+        assertEquals("https://actual.example", body.getString("origin"))
+        assertEquals("BANK_ID", body.getString("institutionId"))
+    }
 }

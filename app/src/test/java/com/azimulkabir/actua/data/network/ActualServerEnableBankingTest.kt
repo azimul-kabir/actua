@@ -108,6 +108,7 @@ class ActualServerEnableBankingTest {
         assertEquals("DE", body.getJSONObject("aspsp").getString("country"))
         assertEquals("https://actual.example/enablebanking/auth_callback", body.getString("redirectUrl"))
         assertEquals("personal", body.getString("psuType"))
+        assertEquals(true, body.getBoolean("returnToApp"))
         assertEquals(5_184_000, body.getInt("maxConsentValidity"))
     }
 

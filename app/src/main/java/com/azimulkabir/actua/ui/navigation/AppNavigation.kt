@@ -122,6 +122,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.bank.BankAuthReturn
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import com.azimulkabir.actua.data.importing.NotificationImportPreferences
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
@@ -1339,6 +1340,11 @@ fun AppNavigation(
             CapturedTransactionNotifications.ACTION_REVIEW -> {
                 destination = MainDestination.Accounts
                 openCapturedReview()
+            }
+            BankAuthReturn.ACTION -> {
+                // The bank's page reopened the app: carry on where linking was started. The "Check accounts" button
+                // stays as the fallback when there is nothing pending (or the app was restarted meanwhile).
+                if (goCardlessRequisitionId != null) bankSyncActions.checkGoCardlessAccounts()
             }
             CapturedTransactionNotifications.ACTION_VIEW_TRANSACTIONS -> {
                 destination = MainDestination.Accounts
