@@ -759,9 +759,11 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
 
     /** Downloads Actual's normalized Enable Banking feed for a single linked account. */
     fun downloadEnableBankingTransactions(
-        serverUrl: String, token: String, accountId: String, startDate: String,
+        serverUrl: String, token: String, accountId: String, startDate: String, importPending: Boolean = true,
     ): BankSyncDownload {
-        val body = JSONObject().put("accountId", accountId).put("startDate", startDate)
+        // Upstream #9549: the account's "import pending" setting goes to the server, which then
+        // leaves pending rows out of the feed (and out of the opening balance it works out).
+        val body = JSONObject().put("accountId", accountId).put("startDate", startDate).put("importPending", importPending)
             .toString().encodeToByteArray()
         val response = request(
             serverUrl, "/enablebanking/transactions", "POST",
