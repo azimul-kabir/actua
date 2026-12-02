@@ -80,6 +80,12 @@ object CoreReportEngine {
         val savedReportsById = savedReports.associateBy { it.id }
         val earliestMonth = transactions.asSequence().filterNot { it.tombstone }.minOfOrNull { it.date }
             ?.let { YearMonth.of(it / 10000, it / 100 % 100) }
+        // A shifted period looks back, so later transactions must not leak in (e.g. an All time-style "full" range).
+        val asOfCache = mutableMapOf<LocalDate, List<ActualTransaction>>()
+        fun transactionsAsOf(day: LocalDate): List<ActualTransaction> = asOfCache.getOrPut(day) {
+            val limit = day.year * 10000 + day.monthValue * 100 + day.dayOfMonth
+            transactions.filter { it.date <= limit }
+        }
         val savedShared = if (savedReports.isEmpty()) null else
             SavedReportEngine.Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags)
         return resolvedPages.map { page ->
@@ -103,7 +109,8 @@ object CoreReportEngine {
                             .copy(id = row.id, customReportId = savedReport.id)
                     } else {
                         compute(
-                            row, transactions, context, incomeCategories, budgetedByCategory, rowToday,
+                            row, if (rowToday == today) transactions else transactionsAsOf(rowToday),
+                            context, incomeCategories, budgetedByCategory, rowToday,
                             accounts.associate { it.id to it.balanceCents }, schedules, budgetMonth,
                             transferAccountByPayee, firstDayOfWeek, monthStart,
                         )
