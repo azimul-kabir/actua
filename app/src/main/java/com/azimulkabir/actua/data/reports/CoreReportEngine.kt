@@ -1011,6 +1011,7 @@ object CoreReportEngine {
         data class Pot(val balance: Double, val meanReturn: Double, val stdDev: Double, val accessAge: Int?)
         data class SpendingPhase(val fromAge: Int?, val annualWithdrawal: Double)
         data class Contribution(val potId: String, val fromAge: Int?, val toAge: Int?, val annualAmount: Double, val adjustsWithInflation: Boolean)
+        data class LumpSum(val age: Int, val amount: Double, val adjustsWithInflation: Boolean, val sourcePotId: String?)
 
         val totalBalance = balances.values.sum().coerceAtLeast(0).toDouble()
         val potsMeta = meta?.optJSONArray("pots")
@@ -1064,13 +1065,31 @@ object CoreReportEngine {
             )
         }
 
+        // One-off withdrawals (upstream #9432): a net amount taken at an age on top of that year's spending. An
+        // entry with no usable age has no year to land in, so it is dropped. Upstream's per-lump-sum tax
+        // settings are not applied: this simplified port has no tax model.
+        val lumpSumsMeta = meta?.optJSONArray("lumpSums")
+        val lumpSums = (0 until (lumpSumsMeta?.length() ?: 0)).mapNotNull { index ->
+            val lumpMeta = lumpSumsMeta!!.optJSONObject(index) ?: return@mapNotNull null
+            val age = (lumpMeta.opt("age") as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return@mapNotNull null
+            LumpSum(
+                // Rounded like upstream, so a typed fraction still lands on a year.
+                Math.round(age).toInt(),
+                (lumpMeta.opt("amount") as? Number)?.toDouble() ?: 1_000_000.0,
+                lumpMeta.optBoolean("adjustsWithInflation", true),
+                lumpMeta.optString("sourcePotId").takeIf { lumpMeta.has("sourcePotId") && !lumpMeta.isNull("sourcePotId") && it.isNotBlank() },
+            )
+        }
+
         val inflationMean = when {
             meta == null || !meta.has("inflationMean") -> 0.025
             meta.isNull("inflationMean") -> null
             else -> meta.optDouble("inflationMean")
         }
         val inflationStdDev = (meta?.optDouble("inflationStdDev", 0.02) ?: 0.02).coerceAtLeast(0.0)
-        val minimumSpending = meta?.optDouble("minimumSpending", 0.0) ?: 0.0
+        // `minimumSpending` is a floor on what the withdrawal rules may cut spending to, and never lifts a phase
+        // above its plan (upstream #9414). This port has no withdrawal rules to cut spending, so every year
+        // spends exactly its planned amount and the floor has nothing to hold up.
         val sequential = meta?.optString("withdrawalStrategy", "proportional") == "sequential"
 
         // Fixed-seed mulberry32 PRNG (ported from the same file) so the headline
@@ -1109,7 +1128,43 @@ object CoreReportEngine {
                         potBalances[potIndex] += contribution.annualAmount *
                             (if (contribution.adjustsWithInflation) cumulativeInflation else 1.0)
                     }
-                    val planned = maxOf(activePhase(age).annualWithdrawal, minimumSpending) * cumulativeInflation
+                    // One-off withdrawals come out first; the planned spending and its floor never see them.
+                    lumpSums.filter { it.age == age }.forEach { lump ->
+                        val net = lump.amount * (if (lump.adjustsWithInflation) cumulativeInflation else 1.0)
+                        if (net <= 0) return@forEach
+                        var remaining = net
+                        fun accessible(i: Int) = pots[i].accessAge == null || age >= pots[i].accessAge!!
+                        // The chosen pot first, when it can be drained this year; the rest follows the withdrawal order.
+                        val sourceIndex = lump.sourcePotId?.let(potIds::indexOf) ?: -1
+                        if (sourceIndex >= 0 && accessible(sourceIndex)) {
+                            val take = minOf(potBalances[sourceIndex], remaining)
+                            potBalances[sourceIndex] -= take
+                            remaining -= take
+                        }
+                        if (remaining > 0) {
+                            var accessibleLeft = 0.0
+                            for (i in 0 until potCount) if (accessible(i)) accessibleLeft += potBalances[i]
+                            val total = minOf(remaining, accessibleLeft)
+                            val lastAccessible = (0 until potCount).lastOrNull(::accessible) ?: -1
+                            var toTake = total
+                            for (i in 0 until potCount) {
+                                if (!accessible(i)) continue
+                                if (sequential && toTake <= 0) continue
+                                val take = when {
+                                    sequential -> minOf(potBalances[i], toTake)
+                                    i == lastAccessible -> toTake
+                                    accessibleLeft > 0 -> total * (potBalances[i] / accessibleLeft)
+                                    else -> 0.0
+                                }
+                                potBalances[i] -= take
+                                toTake -= take
+                            }
+                            remaining -= total
+                        }
+                        // A lump sum the accessible pots cannot fund fails the year, like unfunded spending.
+                        if (remaining > 0.5) depleted = true
+                    }
+                    val planned = activePhase(age).annualWithdrawal * cumulativeInflation
                     var accessibleTotal = 0.0
                     for (i in 0 until potCount) if (pots[i].accessAge == null || age >= pots[i].accessAge!!) accessibleTotal += potBalances[i]
                     val withdrawal = minOf(planned, accessibleTotal)
