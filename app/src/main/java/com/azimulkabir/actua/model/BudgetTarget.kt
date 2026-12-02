@@ -601,6 +601,8 @@ data class BudgetTemplatePreview(
     val goalChanges: List<BudgetGoalChange> = emptyList(),
     /** Categories left out because a loan's target is skipped for this month ("Group · Category"). */
     val snoozedCategories: List<String> = emptyList(),
+    /** Categories left alone because every target is a passed one-off date ("Group · Category"). */
+    val passedTargetCategories: List<String> = emptyList(),
 ) {
     val netBudgetChangeCents: Long = changes.sumOf { it.proposedCents - it.currentCents }
 }
@@ -617,6 +619,42 @@ object BudgetTemplatePlanner {
         hideFraction: Boolean = false,
         /** Categories a loan snoozed for [month]: their templates are passed over, as YNAB's skip a payment. */
         snoozedCategoryIds: Set<String> = emptySet(),
+    ): BudgetTemplatePreview {
+        // Upstream (#9462) sets a passed one-off target aside instead of failing the run: the other
+        // targets still run, and a category with nothing else is left as it is.
+        val passedOnly = mutableListOf<String>()
+        val live = groups.map { group ->
+            group.copy(categories = group.categories.mapNotNull { category ->
+                val all = category.automations.ifEmpty { category.target?.let(::listOf).orEmpty() }
+                val passed = all.filter { it.hasPassedTarget(month) }
+                when {
+                    passed.isEmpty() -> category
+                    passed.size == all.size -> {
+                        if (!group.isIncome && !group.hidden && !category.isIncome && !category.hidden &&
+                            category.id !in snoozedCategoryIds
+                        ) passedOnly += "${group.name} · ${category.name}"
+                        null
+                    }
+                    else -> {
+                        val rest = all.filterNot { it in passed }
+                        category.copy(automations = rest, target = category.target?.takeUnless { it in passed })
+                    }
+                }
+            })
+        }
+        return planPreview(
+            live, month, availableBudgetCents, overwriteExisting, schedules, hideFraction, snoozedCategoryIds,
+        ).copy(passedTargetCategories = passedOnly.distinct())
+    }
+
+    private fun planPreview(
+        groups: List<BudgetGroup>,
+        month: String,
+        availableBudgetCents: Long,
+        overwriteExisting: Boolean,
+        schedules: List<BudgetScheduleFunding>,
+        hideFraction: Boolean,
+        snoozedCategoryIds: Set<String>,
     ): BudgetTemplatePreview {
         val snoozed = groups.filterNot { it.isIncome || it.hidden }.flatMap { group ->
             group.categories.filter { category ->
@@ -1015,6 +1053,7 @@ object BudgetTemplatePlanner {
                 else -> target.amountCents
             }
         }
-        return Math.round((needed - category.carryoverCents).toDouble() / (shortest + 1L))
+        // Money already set aside beyond the targets stays in the category (upstream `runBy`, #9462).
+        return max(0L, Math.round((needed - category.carryoverCents).toDouble() / (shortest + 1L)))
     }
 }

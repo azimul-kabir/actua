@@ -47,7 +47,8 @@ object ScheduleTemplateFunding {
                 reference in it.referenceNames && (it.categoryId == null || it.categoryId == category.id)
             } ?: return@mapNotNull null
             if (!funding.active) return@mapNotNull null
-            val amount = adjusted(target, funding.amountCents.toDouble())
+            // With no amount there is nothing to adjust, and a fixed adjustment can't tell which way 0 moves.
+            val amount = if (funding.hasAmount) adjusted(target, funding.amountCents.toDouble()) else 0L
             val repeating = funding.frequency != null
             val nextDate = funding.nextDate
             val numMonths = nextDate?.let { ChronoUnit.MONTHS.between(current, YearMonth.from(it)) }

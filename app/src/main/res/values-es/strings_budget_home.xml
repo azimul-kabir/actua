@@ -258,6 +258,7 @@
     <string name="budget_net_change">Cambio neto</string>
     <string name="budget_group_goal">%1$s · Objetivo</string>
     <string name="budget_unsupported_automations">No se aplicó porque estas categorías utilizan tipos de automatización que Actua todavía no puede evaluar de forma segura: %1$s.</string>
+    <string name="budget_passed_targets">Omitido porque estas categorías solo tienen una fecha objetivo que ya pasó. Elimina o actualiza el objetivo: %1$s.</string>
     <string name="budget_available_funds_limited">Fondos disponibles limitados: %1$s. Se financiaron primero las automatizaciones de mayor prioridad.</string>
     <string name="budget_remainder_caps">Los límites del importe restante se aplican a: %1$s. La vista previa incluye límites diarios, semanales o mensuales y el traslado de saldos.</string>
     <string name="budget_apply_changes">Aplicar cambios</string>

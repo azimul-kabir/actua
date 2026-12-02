@@ -22,6 +22,8 @@ data class BudgetScheduleFunding(
     val nextDate: java.time.LocalDate? = null,
     /** Occurrences from [nextDate] to the end of its month, which upstream sums into one target. */
     val occurrencesInDueMonth: Int = 1,
+    /** False when the schedule's rule has no amount condition: it budgets 0 and takes no adjustment. */
+    val hasAmount: Boolean = true,
 ) {
     val referenceNames: Set<String> = buildSet {
         add(id)

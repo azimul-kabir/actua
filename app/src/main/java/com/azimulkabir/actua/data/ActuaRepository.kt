@@ -974,8 +974,10 @@ class ActuaRepository(context: Context) {
         val monthStart = DayDate(selected.year, selected.monthValue, 1)
         val monthEnd = DayDate(selected.year, selected.monthValue, selected.lengthOfMonth())
         return db.fetchScheduleSummaries().mapNotNull { schedule ->
-            val amount = kotlin.math.abs(schedule.amount?.postAmount ?: return@mapNotNull null)
-            if (schedule.completed || amount <= 0L) return@mapNotNull null
+            // A schedule whose rule has no amount condition budgets 0, as upstream does (#9613), instead
+            // of leaving the category's automation unresolved.
+            val amount = kotlin.math.abs(schedule.amount?.postAmount ?: 0L)
+            if (schedule.completed) return@mapNotNull null
             val condition = schedule.dateCondition ?: return@mapNotNull null
             val dates = when (condition) {
                 is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed ->
@@ -997,6 +999,7 @@ class ActuaRepository(context: Context) {
                 id = schedule.id,
                 name = schedule.name,
                 amountCents = amount,
+                hasAmount = schedule.amount != null,
                 occurrencesInMonth = inMonth,
                 monthsUntilNextOccurrence = monthsUntil,
                 categoryId = schedule.categoryId,

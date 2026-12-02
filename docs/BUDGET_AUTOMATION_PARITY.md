@@ -63,6 +63,26 @@ and the scarce-funds September schedule all depend on how much other templates t
 | Month-end cleanup: global and group sources, weighted sinks, overspent fill | [`cleanup-template.ts`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/budget/cleanup-template.ts) | `CleanupTemplatePlanner` | Match; sources write `long_goal = 0` ([#853](https://github.com/azimul-kabir/actua/issues/853)) | C rows |
 | Set budgets to zero | [`setZero`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/budget/actions.ts#L261-L274) | `ZeroBudgetPlanner` | Match, including tracking-budget income ([#862](https://github.com/azimul-kabir/actua/issues/862); not in the check) | – |
 
+## Upstream fixes after 26.9.0 (#1799)
+
+Four template changes landed in Actual's `master` ahead of its next stable release, audited at
+[`96038cd`](https://github.com/actualbudget/actual/tree/96038cd85fc62eac8dae7cd56d51b9d6d71f9e3d).
+The 26.9.0 matrix above is unchanged; these rows are the delta.
+
+| Upstream change | Upstream behavior | Actua | Status |
+| --- | --- | --- | --- |
+| [#9462](https://github.com/actualbudget/actual/pull/9462): passed one-off targets | A non-repeating `by` or `spend` target whose month has passed is set aside, the category's other targets still run, and a category with nothing else is left alone with a warning. `runBy` and `runSpend` never budget below 0, so money already held beyond the target stays. | `BudgetTemplatePlanner.preview` drops passed one-off save-by-date targets before planning and lists categories with nothing else in `passedTargetCategories` (previously the whole category was reported as unsupported). `byDateRequest` clamps at 0. Actua has no `spend` target. | Fixed (`BudgetTemplatePlannerTest`) |
+| [#9613](https://github.com/actualbudget/actual/pull/9613): a schedule with no amount | Budgets 0 instead of failing, and takes no adjustment | The repository keeps such a schedule as a 0 funding entry (`hasAmount = false`) instead of dropping it, which left the category's automation unresolved. `ScheduleTemplateFunding` skips its adjustment. | Fixed (`ScheduleTemplateFundingTest`) |
+| [#9316](https://github.com/actualbudget/actual/pull/9316): schedule rule with a split that has no category | The schedule rule is run on a transaction with no category, and only the splits assigned to the budgeted category count | Actua does not run the schedule's rule actions: it reads the amount condition and the rule's `set category` action only. A rule that splits the schedule across categories is therefore not apportioned, with or without this fix. | **Divergence**, not fixed here: needs the rule simulation described below |
+| [#8862](https://github.com/actualbudget/actual/pull/8862): schedule forecast smoothing | `runScheduleForecast` projects 60 months of outflow from the schedules' occurrences, linked payments, this month's spending and future unlinked transactions, then solves for the smallest contribution that keeps the projected balance non-negative, using up a surplus before asking for more. Completed schedules still count up to their last payment. | Actua keeps the 26.9.0 sinking-fund formula in `ScheduleTemplateFunding`, which works from schedule facts alone and has no access to transactions. It also leaves completed schedules out. | **Divergence**, not fixed here: porting needs a transaction-backed projection (below) |
+
+The two remaining divergences share one prerequisite: a repository projection that gives the planner each
+schedule's rule simulated per category (amount, `set amount` and split actions run through `RulesEngine`) and the
+transactions the forecast reads (payments linked to the schedule, this month's spending and future unlinked
+transactions in the category, and each completed schedule's last payment). They are left for their own issues
+rather than ported here, because the forecast is a large new calculation that can't be verified without a device
+or Actual fixtures.
+
 ## Exact behavior to preserve
 
 - Templates are evaluated by priority across all categories, not category-by-category to completion.

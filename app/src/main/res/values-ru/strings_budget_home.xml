@@ -258,6 +258,7 @@
     <string name="budget_net_change">Чистое изменение</string>
     <string name="budget_group_goal">%1$s · Цель</string>
     <string name="budget_unsupported_automations">Не применено, потому что эти категории используют типы автоматизации, которые Actua пока не может безопасно вычислить: %1$s.</string>
+    <string name="budget_passed_targets">Пропущено: у этих категорий только целевая дата, которая уже прошла. Удалите или обновите цель: %1$s.</string>
     <string name="budget_available_funds_limited">Доступные средства ограничены: %1$s. Автоматизации с более высоким приоритетом пополнены первыми.</string>
     <string name="budget_remainder_caps">Лимиты остатка действуют для: %1$s. Предпросмотр учитывает дневной, недельный или месячный лимит и перенос остатка.</string>
     <string name="budget_apply_changes">Применить изменения</string>

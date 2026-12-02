@@ -258,6 +258,7 @@
     <string name="budget_net_change">净变化</string>
     <string name="budget_group_goal">%1$s · 目标</string>
     <string name="budget_unsupported_automations">未应用，因为这些类别使用了 Actua 暂时无法安全计算的自动化类型：%1$s。</string>
+    <string name="budget_passed_targets">已跳过，因为这些类别只有已过期的目标日期。请删除或更新目标：%1$s。</string>
     <string name="budget_available_funds_limited">可用资金有限：%1$s。优先级较高的自动化已优先注资。</string>
     <string name="budget_remainder_caps">余额上限适用于：%1$s。预览包含每日、每周或每月上限及结转行为。</string>
     <string name="budget_apply_changes">应用更改</string>

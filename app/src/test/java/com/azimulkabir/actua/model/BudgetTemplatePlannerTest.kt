@@ -88,14 +88,40 @@ class BudgetTemplatePlannerTest {
         assertEquals(50_000L, preview.changes.single().proposedCents)
     }
 
-    @Test fun passedNonRepeatingTargetIsReportedInsteadOfBudgeted() {
+    // #1799 (upstream #9462): a passed one-off target is set aside, not an error.
+    @Test fun passedNonRepeatingTargetIsSkippedAndReportedInsteadOfBudgeted() {
         val target = BudgetTarget(BudgetTarget.Type.BY_DATE, 60_000, targetMonth = "2026-06")
         val category = category("trip", "Trip", assigned = 0, automations = listOf(target))
 
         val preview = BudgetTemplatePlanner.preview(listOf(BudgetGroup("Goals", listOf(category))), "2026-08")
 
         assertEquals(emptyList<BudgetTemplateChange>(), preview.changes)
-        assertEquals(listOf("Goals · Trip"), preview.unsupportedCategories)
+        assertEquals(emptyList<String>(), preview.unsupportedCategories)
+        assertEquals(listOf("Goals · Trip"), preview.passedTargetCategories)
+    }
+
+    @Test fun passedTargetDoesNotStopTheCategorysOtherTargets() {
+        val targets = listOf(
+            BudgetTarget(BudgetTarget.Type.BY_DATE, 60_000, targetMonth = "2026-06"),
+            BudgetTarget(BudgetTarget.Type.FIXED, 25_000),
+        )
+        val category = category("trip", "Trip", assigned = 0, automations = targets)
+
+        val preview = BudgetTemplatePlanner.preview(listOf(BudgetGroup("Goals", listOf(category))), "2026-08")
+
+        assertEquals(25_000L, preview.changes.single().proposedCents)
+        assertEquals(emptyList<String>(), preview.passedTargetCategories)
+    }
+
+    // #1799 (upstream #9462): money already held beyond a by-date target is never pulled back out.
+    @Test fun byDateNeverBudgetsANegativeAmountWhenTheCategoryHoldsMoreThanTheTarget() {
+        val target = BudgetTarget(BudgetTarget.Type.BY_DATE, 60_000, targetMonth = "2026-10")
+        val fixed = BudgetTarget(BudgetTarget.Type.FIXED, 10_000)
+        val category = category("trip", "Trip", assigned = 0, automations = listOf(target, fixed), carryover = 90_000)
+
+        val preview = BudgetTemplatePlanner.preview(listOf(BudgetGroup("Goals", listOf(category))), "2026-08")
+
+        assertEquals(10_000L, preview.changes.single().proposedCents)
     }
 
     @Test fun refillCapsOtherContributionsInTheSameCategory() {
