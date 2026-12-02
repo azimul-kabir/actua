@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added one-off withdrawals, such as a house deposit at an age, to the Monte Carlo report ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Added Balance Forecast cards that start today and compare several named lines, as set up in Actual ([#1934](https://github.com/azimul-kabir/actua/pull/1934))
 - Added an "is between" option for date conditions in rules and custom reports, including both end dates ([#1933](https://github.com/azimul-kabir/actua/pull/1933))
 - Added a Quarterly interval to custom reports ([#1932](https://github.com/azimul-kabir/actua/pull/1932))
@@ -14,6 +15,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the Monte Carlo minimum spending raising a cheaper spending phase above its planned amount ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Fixed accented characters in exported CSV files appearing corrupted when opened in Excel ([#1931](https://github.com/azimul-kabir/actua/pull/1931))
 - Fixed budget automations skipping a whole category when one of its save-by-date targets has passed, and a save-by-date target taking money back out of a funded category ([#1927](https://github.com/azimul-kabir/actua/pull/1927))
 - Fixed a cover-schedule automation failing for a schedule that has no amount ([#1927](https://github.com/azimul-kabir/actua/pull/1927))

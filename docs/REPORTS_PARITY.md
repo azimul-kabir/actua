@@ -342,6 +342,8 @@ Upstream: [`W/monte-carlo/monteCarloSimulation.ts`][monte-carlo]. Actua: `CRE.mo
 | --- | --- | --- | --- |
 | mulberry32 seed, Box-Muller, one shared market shock per year | | same | Match |
 | `pots` (balance or `accountId`, mean, std-dev, `accessAge`), `spendingPhases`, `minimumSpending`, `contributions`, inflation mean/std-dev, `simulationCount`, `currentAge`/`targetAge` | | same | Match |
+| `lumpSums` (v26.12, [#9432](https://github.com/actualbudget/actual/pull/9432)): a net amount taken at an age on top of that year's spending, optionally inflation-adjusted and drawn first from a chosen pot | `lumpSums` | taken after contributions and before the regular withdrawal, never touched by the spending plan; the source pot first when it is open that year, then the withdrawal order; an amount the open pots cannot fund fails the year; an entry with no age is dropped | Match for amounts and ordering (`MonteCarloLumpSumTest`). **Not ported:** the per-lump-sum tax rate and taxable fraction, because there is no tax model |
+| `minimumSpending` never lifts a cheaper spending phase above its plan ([#9414](https://github.com/actualbudget/actual/pull/9414)) | `min(planned, floor)` | every year spends its planned amount; the floor only limits rule cuts, and there are no rules here | Match (`MonteCarloLumpSumTest`); this corrects the earlier `max(phase, floor)` |
 | Withdrawal `proportional` / `sequential` | | same | Match |
 | Inflation realized after the year's withdrawal and growth | | same | Match |
 | Success rate headline; median / 10th percentile | | same (unchanged by #1116) | Match |
