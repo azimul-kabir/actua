@@ -158,6 +158,34 @@ class CleanupTemplatePlannerTest {
         assertEquals(2_000L, preview.changes.single { it.categoryId == "over" }.proposedCents)
     }
 
+    @Test fun negativeToBudgetNeverFundsOverspentCategoriesOrSinks() {
+        val overspent = category("Gas", "over", assignedCents = 0, balanceCents = -2_000)
+        val sink = category(
+            "Vacation", "sink", assignedCents = 0, balanceCents = 0,
+            targets = listOf(CleanupTarget(CleanupTarget.Role.SINK, groupId = null, weight = 1)),
+        )
+        val preview = CleanupTemplatePlanner.preview(
+            listOf(BudgetGroup("Plan", listOf(overspent, sink))), emptyMap(), "2026-09", -5_000L,
+        )
+
+        assertEquals(emptyList<CleanupChange>(), preview.changes)
+        assertTrue(preview.warnings.any { it.contains("No funds are available") })
+    }
+
+    @Test fun globalSourceCannotCoverANegativeToBudgetIntoAnOverspentCategory() {
+        val source = category(
+            "Paycheck", "src", assignedCents = 1_000, balanceCents = 1_000,
+            targets = listOf(CleanupTarget(CleanupTarget.Role.SOURCE, groupId = null)),
+        )
+        val overspent = category("Gas", "over", assignedCents = 0, balanceCents = -2_000)
+        val preview = CleanupTemplatePlanner.preview(
+            listOf(BudgetGroup("Plan", listOf(source, overspent))), emptyMap(), "2026-09", -5_000L,
+        )
+
+        assertTrue(preview.changes.none { it.proposedCents > it.currentCents })
+        assertEquals(null, preview.changes.find { it.categoryId == "over" })
+    }
+
     @Test fun invalidCleanupDefinitionsAreDisclosedAndLeftUntouched() {
         val category = category("Weird", "weird", assignedCents = 0, balanceCents = 0, invalid = true)
         val preview = CleanupTemplatePlanner.preview(
