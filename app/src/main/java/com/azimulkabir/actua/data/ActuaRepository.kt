@@ -2588,7 +2588,7 @@ class ActuaRepository(context: Context) {
     fun copyCategoryToYearEnd(categoryId: String, month: String): Boolean {
         val db = actualDatabase ?: return false
         val amount = db.storedBudgetAmounts(month)[categoryId] ?: 0L
-        val months = BudgetAverages.monthsUntilYearEnd(java.time.YearMonth.parse(month), java.time.YearMonth.now())
+        val months = BudgetAverages.monthsUntilYearEnd(java.time.YearMonth.parse(month), db.budgetRange().endInclusive)
         actualBudgets?.setAmountInMonths(months.map(java.time.YearMonth::toString), categoryId, amount) ?: return false
         return true
     }
@@ -2640,7 +2640,7 @@ class ActuaRepository(context: Context) {
 
     fun setCategoryCarryover(categoryId: String, enabled: Boolean, month: String = currentMonth()): Boolean {
         val start = java.time.YearMonth.parse(month)
-        val end = java.time.YearMonth.now().plusMonths(12)
+        val end = actualDatabase?.budgetRange()?.endInclusive ?: java.time.YearMonth.now().plusMonths(12)
         val months = generateSequence(start) { current -> current.plusMonths(1).takeIf { it <= end } }.toList()
             .ifEmpty { listOf(start) }.map(java.time.YearMonth::toString)
         actualBudgets?.setCarryover(months, categoryId, enabled) ?: return false

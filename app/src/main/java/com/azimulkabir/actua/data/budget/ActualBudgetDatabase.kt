@@ -2137,7 +2137,20 @@ class ActualBudgetDatabase private constructor(
             "SELECT MIN(date) FROM transactions WHERE isChild = 0 AND date IS NOT NULL", null,
         ).use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null }
             ?.let { date -> runCatching { java.time.YearMonth.of((date / 10_000).toInt(), (date / 100 % 100).toInt()) }.getOrNull() }
-        return BudgetRange.of(earliest, current)
+        return BudgetRange.of(earliest, current, latestAllocatedMonth())
+    }
+
+    /**
+     * Upstream `getLatestAllocatedMonth`: the latest month with a non-zero amount for a live category
+     * in the active budget type's table (envelope and tracking amounts extend their own range).
+     */
+    private fun latestAllocatedMonth(): java.time.YearMonth? {
+        val table = budgetTable() ?: return null
+        val month = database.rawQuery(
+            """SELECT MAX(b.month) FROM $table b JOIN categories c ON c.id = b.category
+                WHERE (c.tombstone = 0 OR c.tombstone IS NULL) AND b.amount != 0""", null,
+        ).use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null } ?: return null
+        return runCatching { java.time.YearMonth.of((month / 100).toInt(), (month % 100).toInt()) }.getOrNull()
     }
 
     /**

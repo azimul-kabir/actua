@@ -7,6 +7,7 @@ import java.time.YearMonth
 /** Ported from loot-core `budget/actions.test.ts` "set budget average" and "copyUntilYearEnd". */
 class BudgetAveragesTest {
     private val current = YearMonth.of(2024, 2)
+    private val lastBudgetMonth = current.plusMonths(12)
 
     // Upstream fixture: cat1 spends 3.00, 6.00, 9.00, 30.00, 12.00 in Nov 2023 – Mar 2024.
     private val activity = mapOf(
@@ -70,14 +71,19 @@ class BudgetAveragesTest {
     fun copyUntilYearEndStopsInDecemberAndAtCreatedMonths() {
         assertEquals(
             listOf(YearMonth.of(2024, 12)),
-            BudgetAverages.monthsUntilYearEnd(YearMonth.of(2024, 11), current),
+            BudgetAverages.monthsUntilYearEnd(YearMonth.of(2024, 11), lastBudgetMonth),
         )
-        assertEquals(emptyList<YearMonth>(), BudgetAverages.monthsUntilYearEnd(YearMonth.of(2024, 12), current))
-        assertEquals(10, BudgetAverages.monthsUntilYearEnd(YearMonth.of(2024, 2), current).size)
+        assertEquals(emptyList<YearMonth>(), BudgetAverages.monthsUntilYearEnd(YearMonth.of(2024, 12), lastBudgetMonth))
+        assertEquals(10, BudgetAverages.monthsUntilYearEnd(YearMonth.of(2024, 2), lastBudgetMonth).size)
         // Budgets only exist up to a year after the current month.
         assertEquals(
             listOf(YearMonth.of(2025, 2)),
-            BudgetAverages.monthsUntilYearEnd(YearMonth.of(2025, 1), current),
+            BudgetAverages.monthsUntilYearEnd(YearMonth.of(2025, 1), lastBudgetMonth),
+        )
+        // A budget planned further ahead reaches its own year end.
+        assertEquals(
+            listOf(YearMonth.of(2025, 2), YearMonth.of(2025, 3), YearMonth.of(2025, 4), YearMonth.of(2025, 5), YearMonth.of(2025, 6), YearMonth.of(2025, 7), YearMonth.of(2025, 8), YearMonth.of(2025, 9), YearMonth.of(2025, 10), YearMonth.of(2025, 11), YearMonth.of(2025, 12)),
+            BudgetAverages.monthsUntilYearEnd(YearMonth.of(2025, 1), YearMonth.of(2027, 2)),
         )
     }
 }
