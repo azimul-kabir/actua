@@ -979,6 +979,15 @@ fun SettingsScreen(
                             onCustomizeTabBarClick()
                         }
                         SettingsDivider()
+                        val hapticsContext = androidx.compose.ui.platform.LocalContext.current
+                        var haptics by remember { mutableStateOf(DisplayPreferences(hapticsContext).hapticsEnabled) }
+                        SettingsToggle(
+                            stringResource(R.string.settings_haptics),
+                            stringResource(R.string.settings_haptics_description),
+                            haptics,
+                            { haptics = it; DisplayPreferences(hapticsContext).hapticsEnabled = it },
+                        )
+                        SettingsDivider()
                         SettingsToggle(
                             stringResource(R.string.settings_notes),
                             stringResource(R.string.settings_notes_description),

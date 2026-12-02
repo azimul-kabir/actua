@@ -112,6 +112,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] In an unsaved transfer draft, use Reverse transfer and verify its source and destination accounts swap; save it and verify the resulting paired transfer remains balanced after sync.
 - [ ] After saving a categorized transaction, verify the confirmation cue shows that category's current available balance.
 - [ ] Pull down on Transactions and verify the list refreshes without leaving the tab or changing any transaction.
+- [ ] With Settings → Display → Haptic feedback on (and the system touch feedback on), the calculator keys and a triggered pull to refresh on Transactions and Accounts give a short vibration; turn the setting off and both stay silent.
 - [ ] Create a new account and pick a non-default type from the picker; verify it syncs with the correct type. Use "Change account type" on an existing account and verify the change persists and syncs.
 - [ ] On the Accounts screen, drag an account to a new position using its drag handle and verify the new order persists and syncs.
 - [ ] On a budget with Actual's experimental account groups configured (created from the web/PWA), verify the Accounts screen displays on/off-budget accounts nested under their group headers in the group's sort order, with an ungrouped bucket for accounts outside every group; on a budget without account groups, verify accounts still show as a flat list.

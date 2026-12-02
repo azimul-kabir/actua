@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">Padrão</string>
     <string name="settings_blur_tab_bar">Desfocar atrás da barra de abas</string>
     <string name="settings_blur_tab_bar_description">Um efeito de vidro fosco atrás da barra de abas e do botão Transação. Pode deixar a rolagem menos fluida em alguns celulares</string>
+    <string name="settings_haptics">Resposta tátil</string>
+    <string name="settings_haptics_description">Uma vibração curta nas teclas da calculadora e quando a atualização por arrastar começa. Segue a configuração de resposta ao toque do sistema.</string>
     <string name="settings_bottom_navigation_labels">Rótulos da navegação inferior</string>
     <string name="settings_navigation_icons_names">Ícones e nomes</string>
     <string name="settings_navigation_icons_only">Somente ícones</string>
