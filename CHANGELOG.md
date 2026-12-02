@@ -33,6 +33,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the display currency switching to US dollars after updating to 3.0.0 instead of following the budget ([#1952](https://github.com/azimul-kabir/actua/pull/1952))
 - Keep Budget group headers above scrolling category rows ([#1910](https://github.com/azimul-kabir/actua/pull/1910))
 - Fixed the `account` automation extra being ignored when `text` is sent ([#1902](https://github.com/azimul-kabir/actua/pull/1902))
 - Tap a successful import notification to open the All accounts register ([#1896](https://github.com/azimul-kabir/actua/pull/1896))
