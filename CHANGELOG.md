@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added previous/next arrows and a month or year picker to Reports dashboards, with a button back to the current period ([#1954](https://github.com/azimul-kabir/actua/pull/1954))
 - Added "Go to other side" to a transfer's details, which opens the other account's register at the paired transaction ([#1942](https://github.com/azimul-kabir/actua/pull/1942))
 - Added haptic feedback to the calculator keypad and pull to refresh, with a switch in Settings → Display ([#1941](https://github.com/azimul-kabir/actua/pull/1941))
 - Added one-off withdrawals, such as a house deposit at an age, to the Monte Carlo report ([#1935](https://github.com/azimul-kabir/actua/pull/1935))

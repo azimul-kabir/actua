@@ -1926,6 +1926,8 @@ class ActuaRepository(context: Context) {
         reportBudgetMonths: MutableMap<java.time.YearMonth, com.azimulkabir.actua.data.budget.model.ActualBudgetMonth?>,
         widgetFilter: (com.azimulkabir.actua.data.reports.DashboardWidgetRow) -> Boolean = { true },
         range: com.azimulkabir.actua.model.ReportRange? = null,
+        periodEnd: java.time.LocalDate? = null,
+        pageFilter: (com.azimulkabir.actua.data.reports.DashboardPageRow) -> Boolean = { true },
     ): List<com.azimulkabir.actua.model.ReportDashboardPage> {
         val accounts = inputs.accounts
         val groups = inputs.groups
@@ -1957,7 +1959,27 @@ class ActuaRepository(context: Context) {
             tags = db.fetchTags(),
             widgetFilter = widgetFilter,
             range = range,
+            periodEnd = periodEnd,
+            pageFilter = pageFilter,
         )
+    }
+
+    /**
+     * One dashboard page recomputed as of [periodEnd], for the period arrows. Only live, date-based
+     * widgets move; the saved page and widget settings are untouched.
+     */
+    fun reportDashboardForPeriod(
+        pageId: String,
+        periodEnd: java.time.LocalDate,
+        dataVersion: Int = -1,
+    ): List<com.azimulkabir.actua.model.ReportWidget>? {
+        val db = actualDatabase ?: return null
+        val inputs = if (dataVersion < 0) ReportInputs(-1, db, db.fetchAccounts(), db.fetchCategoryGroups(),
+            db.fetchTransactionsForReports()) else reportInputs(db, dataVersion)
+        return computeDashboards(
+            db, inputs, db.fetchDashboardPages(), db.fetchSavedReports(), db.fetchPayees(), db.firstDayOfWeekPreference(),
+            mutableMapOf(), mutableMapOf(), periodEnd = periodEnd, pageFilter = { it.id == pageId },
+        ).firstOrNull()?.widgets
     }
 
     /**

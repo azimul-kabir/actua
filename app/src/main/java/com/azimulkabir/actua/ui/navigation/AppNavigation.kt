@@ -1823,6 +1823,9 @@ fun AppNavigation(
         val loadReportWidgetForRange: suspend (String, com.azimulkabir.actua.model.ReportRange) -> ReportWidget? = remember(repository, dataVersion, homeMonthStart) {
             { widgetId, range -> repository.withBackgroundOperation { repository.reportWidgetForRange(widgetId, range, dataVersion) } }
         }
+        val loadReportDashboardPeriod: suspend (String, java.time.LocalDate) -> List<ReportWidget>? = remember(repository, dataVersion, homeMonthStart) {
+            { pageId, periodEnd -> repository.withBackgroundOperation { repository.reportDashboardForPeriod(pageId, periodEnd, dataVersion) } }
+        }
         val loadReportTransactions: suspend (List<String>) -> List<Transaction> = remember(repository) {
             { ids -> repository.withBackgroundOperation { repository.reportTransactions(ids) } }
         }
@@ -2012,6 +2015,7 @@ fun AppNavigation(
                 },
                 loadSavedReports = loadReportWidgets,
                 loadWidgetForRange = loadReportWidgetForRange,
+                loadDashboardPeriod = loadReportDashboardPeriod,
                 loadTransactions = loadReportTransactions,
                 loadDrillDownTransactions = loadDrillDownTransactions,
                 onEditTransaction = onEditReportTransaction,
@@ -3486,6 +3490,7 @@ fun AppNavigation(
                     },
                     loadSavedReports = loadReportWidgets,
                     loadWidgetForRange = loadReportWidgetForRange,
+                loadDashboardPeriod = loadReportDashboardPeriod,
                     loadTransactions = loadReportTransactions,
                     loadDrillDownTransactions = loadDrillDownTransactions,
                     onEditTransaction = onEditReportTransaction,
@@ -3636,6 +3641,7 @@ private fun NavigationReportsScreen(
     onFavoriteReportChange: (String, Boolean) -> Unit,
     loadSavedReports: suspend (ReportViewFilter) -> List<ReportWidget>,
     loadWidgetForRange: suspend (String, com.azimulkabir.actua.model.ReportRange) -> ReportWidget?,
+    loadDashboardPeriod: suspend (String, java.time.LocalDate) -> List<ReportWidget>?,
     loadTransactions: suspend (List<String>) -> List<Transaction>,
     loadDrillDownTransactions: suspend (DrillDownQuery) -> List<Transaction>,
     onEditTransaction: (Transaction) -> Unit,
@@ -3664,6 +3670,7 @@ private fun NavigationReportsScreen(
         onFavoriteReportChange = onFavoriteReportChange,
         loadSavedReports = loadSavedReports,
         loadWidgetForRange = loadWidgetForRange,
+        loadDashboardPeriod = loadDashboardPeriod,
         loadTransactions = loadTransactions,
         loadDrillDownTransactions = loadDrillDownTransactions,
         onEditTransaction = onEditTransaction,

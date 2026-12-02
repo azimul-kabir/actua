@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.model.ReportAccountOption
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportViewFilter
+import com.azimulkabir.actua.data.reports.DashboardPeriod
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import androidx.compose.foundation.lazy.LazyColumn
@@ -177,6 +178,7 @@ fun ReportsScreen(
     initialPageRequest: Int = 0,
     hasFab: Boolean = true,
     loadWidgetForRange: (suspend (String, ReportRange) -> ReportWidget?)? = null,
+    loadDashboardPeriod: (suspend (String, LocalDate) -> List<ReportWidget>?)? = null,
     savedReports: List<SavedReportRow> = emptyList(),
     ruleEditorData: RuleEditorData = RuleEditorData(),
     onComputePreview: (SavedReportRow) -> ReportWidget? = { null },
@@ -230,6 +232,30 @@ fun ReportsScreen(
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     val selected = snapshot.dashboards.firstOrNull { it.id == selectedPageId }
         ?: snapshot.dashboards.firstOrNull()
+    var periodMonth by rememberSaveable { mutableStateOf<String?>(null) }
+    var periodYearly by rememberSaveable { mutableStateOf(false) }
+    var periodPickerOpen by rememberSaveable { mutableStateOf(false) }
+    val today = LocalDate.now()
+    val period = periodMonth?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+        ?.let { DashboardPeriod(it, periodYearly) } ?: DashboardPeriod.current(today, periodYearly)
+    // Period navigation applies to dashboard pages only; the saved-reports page has its own date filter.
+    val periodEnd = period.periodEnd(today).takeIf { selected != null && selected.id != SAVED_PAGE_ID && loadDashboardPeriod != null }
+    var periodFailed by remember { mutableStateOf(false) }
+    val periodWidgets by produceState<List<ReportWidget>?>(null, selected?.id, periodEnd, snapshot.dashboards) {
+        periodFailed = false
+        value = null
+        val pageId = selected?.id
+        if (periodEnd != null && pageId != null) {
+            value = try {
+                loadDashboardPeriod?.invoke(pageId, periodEnd)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            periodFailed = value == null
+        }
+    }
     LaunchedEffect(snapshot.dashboards.map { it.id }) {
         // Dashboards load asynchronously and start empty, including right after process/config
         // recreation restores selectedPageId; skip the reset until there's something to check
@@ -330,6 +356,18 @@ fun ReportsScreen(
                     onDeletePage = { showDeletePageDialog = true },
                 )
             }
+            if (selected.id != SAVED_PAGE_ID && loadDashboardPeriod != null) item {
+                PeriodNavigator(
+                    period = period,
+                    isCurrent = period.isCurrent(today),
+                    onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
+                    onNext = { periodMonth = period.shifted(1, today).month.toString() },
+                    onCurrent = { periodMonth = null },
+                    onOpenPicker = { periodPickerOpen = true },
+                )
+                if (periodFailed) Text("Couldn't load that period. Showing the dashboard as saved.",
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
             val unsupported = selected.widgets.filter { it.kind == ReportWidgetKind.UNSUPPORTED }
             if (unsupported.isNotEmpty()) item {
                 ActuaFormCard {
@@ -350,10 +388,18 @@ fun ReportsScreen(
                         color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            val shownWidgets = if (selected.id == SAVED_PAGE_ID && !view.isDefault) filteredSaved ?: selected.widgets
-                else selected.widgets
-            val visible = shownWidgets.filterNot { it.kind == ReportWidgetKind.UNSUPPORTED }
-            if (visible.isEmpty()) item {
+            val shownWidgets = when {
+                selected.id == SAVED_PAGE_ID && !view.isDefault -> filteredSaved ?: selected.widgets
+                periodEnd != null -> periodWidgets ?: if (periodFailed) selected.widgets else null
+                else -> selected.widgets
+            }
+            if (shownWidgets == null) item {
+                Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.testTag("reportsPeriodLoadingIndicator"))
+                }
+            }
+            val visible = shownWidgets.orEmpty().filterNot { it.kind == ReportWidgetKind.UNSUPPORTED }
+            if (shownWidgets != null && visible.isEmpty()) item {
                 EmptyReports(
                     isSavedReportsPage = selected.id == SAVED_PAGE_ID,
                     onCreateReport = { isCreatingReport = true },
@@ -462,6 +508,14 @@ fun ReportsScreen(
             onEditTransaction = onEditTransaction,
             onOpenInTransactions = onOpenInTransactions,
             onDismiss = { updateDrill(null) },
+        )
+    }
+    if (periodPickerOpen) {
+        PeriodPickerDialog(
+            period = period,
+            today = today,
+            onPick = { picked -> periodMonth = picked.month.toString(); periodYearly = picked.yearly; periodPickerOpen = false },
+            onDismiss = { periodPickerOpen = false },
         )
     }
     if (showAddWidgetSheet && selected != null) {
@@ -909,6 +963,87 @@ private fun IncomeExpense(widget: ReportWidget, hideDecimals: Boolean, onDrillDo
 private const val SoftBarAlpha = 0.45f
 
 private const val SAVED_PAGE_ID = "saved-reports"
+
+@Composable
+private fun PeriodNavigator(
+    period: DashboardPeriod,
+    isCurrent: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onCurrent: () -> Unit,
+    onOpenPicker: () -> Unit,
+) {
+    val unit = if (period.yearly) "year" else "month"
+    Column(Modifier.fillMaxWidth().testTag("dashboardPeriodNavigator"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            IconButton(onClick = onPrevious, modifier = Modifier.testTag("dashboardPeriodPrevious")) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous $unit")
+            }
+            TextButton(onClick = onOpenPicker, modifier = Modifier.testTag("dashboardPeriodPicker")) {
+                Text(period.label(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+            IconButton(onClick = onNext, enabled = !isCurrent, modifier = Modifier.testTag("dashboardPeriodNext")) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next $unit")
+            }
+        }
+        if (!isCurrent) TextButton(onClick = onCurrent, modifier = Modifier.testTag("dashboardPeriodCurrent")) {
+            Text("Back to current $unit")
+        }
+    }
+}
+
+@Composable
+private fun PeriodPickerDialog(
+    period: DashboardPeriod,
+    today: LocalDate,
+    onPick: (DashboardPeriod) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var yearly by remember { mutableStateOf(period.yearly) }
+    var year by remember { mutableStateOf(period.month.year) }
+    val latest = YearMonth.from(today)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Choose period") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = !yearly, onClick = { yearly = false }, label = { Text("Month") })
+                    FilterChip(selected = yearly, onClick = { yearly = true }, label = { Text("Year") })
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    IconButton(onClick = { year -= 1 }) {
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous year")
+                    }
+                    Text(year.toString(), style = MaterialTheme.typography.titleMedium)
+                    IconButton(onClick = { year += 1 }, enabled = year < latest.year) {
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next year")
+                    }
+                }
+                if (!yearly) {
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (1..12).forEach { m ->
+                            val candidate = YearMonth.of(year, m)
+                            FilterChip(
+                                selected = candidate == period.month && !period.yearly,
+                                enabled = !candidate.isAfter(latest),
+                                onClick = { onPick(DashboardPeriod(candidate, false)) },
+                                label = { Text(candidate.month.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, java.util.Locale.getDefault())) },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (yearly) TextButton(onClick = { onPick(DashboardPeriod(YearMonth.of(year, 12).let { if (it.isAfter(latest)) latest else it }, true)) }) {
+                Text("Show $year")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
 
 @Composable
 private fun ViewFilterBar(
