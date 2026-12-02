@@ -150,9 +150,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   `account_sync_source = 'enableBanking'` and one `banks` row per account (`bank_id` = account id,
   named for the institution), as Actual's `linkEnableBankingAccount` does. Transactions download
   through `/enablebanking/transactions` into the same importer as SimpleFIN/GoCardless;
-  `ITEM_LOGIN_REQUIRED` is stored as `reauth-required`. Not covered: the account-level
-  "import pending" option, starting-balance handling (the importer treats pending rows as for
-  other providers), business (non-personal) bank accounts (Actua always authorizes as personal),
+  `ITEM_LOGIN_REQUIRED` is stored as `reauth-required`. The account-level
+  "import pending" option is sent to the server with each download and applied to the rows
+  and the opening balance. Not covered: business (non-personal) bank accounts (Actua always authorizes as personal),
   and testing against a live Enable Banking application.
 - Server-hosted SimpleFIN and GoCardless transaction download for linked accounts, triggered by
   pulling down the Accounts list (all linked accounts) or a single linked account's register.
