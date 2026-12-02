@@ -491,6 +491,7 @@
     <string name="fs_status_needs_attention">対応が必要です</string>
     <string name="fs_status_rate_limited">リクエスト制限中 — 後でもう一度お試しください</string>
     <string name="fs_status_timed_out">銀行との接続がタイムアウトしました</string>
+    <string name="fs_status_server_down">銀行に接続できないか、メンテナンス中です</string>
     <string name="fs_status_account_missing">銀行がこの口座を返さなくなりました</string>
     <string name="fs_status_sync_problem">同期の問題</string>
     <string name="fs_simplefin_token_hint">SimpleFIN Bridgeアカウントのセットアップトークンを貼り付けてください。</string>

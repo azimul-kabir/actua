@@ -8,6 +8,13 @@ class ActualServerBankSyncTest {
     private val client = ActualServerClient()
 
     @Test
+    fun `a SimpleFIN outage is relayed as the server-down status`() {
+        val response = JSONObject("""{"status":"ok","data":{"error_type":"SERVER_DOWN","error_code":"SERVER_DOWN","reason":"There was an error communicating with SimpleFIN."}}""")
+        val thrown = runCatching { client.parseSimpleFinDownloads(response, listOf("external-1")) }.exceptionOrNull()
+        assertEquals("server-down", (thrown as BankSyncProviderException).status)
+    }
+
+    @Test
     fun `parses normalized SimpleFIN rows rounding amounts like Actual`() {
         val response = JSONObject("""
             {"data":{"external-1":{"startingBalance":1250,"transactions":{"all":[

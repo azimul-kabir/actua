@@ -513,6 +513,7 @@
     <string name="fs_status_needs_attention">Erfordert Aufmerksamkeit</string>
     <string name="fs_status_rate_limited">Anfragelimit erreicht – versuche es später erneut</string>
     <string name="fs_status_timed_out">Zeitüberschreitung bei der Bankverbindung</string>
+    <string name="fs_status_server_down">Bank nicht erreichbar oder in Wartung</string>
     <string name="fs_status_account_missing">Die Bank liefert dieses Konto nicht mehr</string>
     <string name="fs_status_sync_problem">Synchronisierungsproblem</string>
     <string name="fs_simplefin_token_hint">Füge das Einrichtungstoken aus deinem SimpleFIN-Bridge-Konto ein.</string>

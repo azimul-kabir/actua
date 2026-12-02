@@ -148,6 +148,8 @@ const val ENABLE_BANKING_POLL_TIMEOUT_MILLIS = 310_000
  * `server/accounts/sync.ts`) and sets no client timeout on GoCardless downloads.
  */
 const val BANK_SYNC_READ_TIMEOUT_MILLIS = 300_000
+/** A provider-level bank sync error (`error_code`) the server relayed, with the `bank_sync_status` Actual stores for it. */
+class BankSyncProviderException(message: String, val status: String) : Exception(message)
 data class ActualHttpResponse(val status: Int, val body: ByteArray)
 fun interface ActualHttpTransport { fun execute(request: ActualHttpRequest): ActualHttpResponse }
 
@@ -931,7 +933,7 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     internal fun parseSimpleFinDownloads(root: JSONObject, accountIds: List<String>): List<BankSyncDownload> {
         val data = root.optJSONObject("data") ?: throw ActualServerException.InvalidResponse
         data.optString("error_code").takeIf(String::isNotBlank)?.let {
-            error(data.optString("reason", "Bank sync failed ($it)."))
+            throw BankSyncProviderException(data.optString("reason", "Bank sync failed ($it)."), bankSyncStatus(it))
         }
         val errors = data.optJSONObject("errors")
         return accountIds.mapNotNull { accountId ->
@@ -1004,6 +1006,7 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
         "ACCOUNT_NEEDS_ATTENTION" -> "attention-required"
         "RATE_LIMIT_EXCEEDED" -> "rate-limit-exceeded"
         "TIMED_OUT" -> "timed-out"
+        "SERVER_DOWN" -> "server-down"
         "ACCOUNT_MISSING" -> "account-missing"
         else -> "failed"
     }
