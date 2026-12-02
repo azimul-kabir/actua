@@ -610,12 +610,12 @@ object CoreReportEngine {
         val conditions = parseConditions(meta)
         val categoryConditions = conditions.first.filter { it.field == "category" || it.field == "category_group" }
         val showHidden = meta?.optBoolean("showHiddenCategories", false) ?: false
-        // Upstream's `isBaseCategory` checks only the category's own hidden flag, so a visible
-        // category in a hidden group still counts; a condition operator it doesn't handle matches
+        // Upstream's `isBaseCategory` (#9470) drops a category that is hidden or sits in a hidden
+        // group unless `showHiddenCategories` is on; a condition operator it doesn't handle matches
         // no category (so an `and` widget with one is empty), unlike Spending's budget fallback.
         fun selected(month: YearMonth): List<ActualCategoryBudget> {
             val budget = budgetMonth(month) ?: return emptyList()
-            val pool = (budget.categories + budget.hiddenCategories).filter { showHidden || !it.hidden }
+            val pool = (budget.categories + budget.hiddenCategories).filter { showHidden || !(it.hidden || it.groupHidden) }
             return if (categoryConditions.isEmpty()) pool else pool.filter {
                 categoryMatches(it.categoryId, categoryConditions, conditions.second, context)
             }
@@ -624,7 +624,9 @@ object CoreReportEngine {
             .takeWhile { !it.isAfter(YearMonth.from(end)) }.toList()
         // Upstream's `summarizeMonthCategories`: a negative balance on a category without rollover
         // is zeroed at the month boundary and surfaces as the next month's overspending adjustment.
-        var overspendingFromPreviousMonth = 0L
+        // It starts from the month before the range (upstream #9470), not from zero.
+        var overspendingFromPreviousMonth = monthsInRange.firstOrNull()?.minusMonths(1)?.let { selected(it) }
+            .orEmpty().filter { it.availableCents < 0 && !it.carryoverEnabled }.sumOf { -it.availableCents }
         val points = monthsInRange.map { month ->
             val categories = selected(month)
             val point = ReportPoint(
