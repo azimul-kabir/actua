@@ -1002,6 +1002,7 @@ private fun PeriodPickerDialog(
     var yearly by remember { mutableStateOf(period.yearly) }
     var year by remember { mutableStateOf(period.month.year) }
     val latest = YearMonth.from(today)
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Choose period") },
@@ -1029,7 +1030,7 @@ private fun PeriodPickerDialog(
                                 selected = candidate == period.month && !period.yearly,
                                 enabled = !candidate.isAfter(latest),
                                 onClick = { onPick(DashboardPeriod(candidate, false)) },
-                                label = { Text(candidate.month.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, java.util.Locale.getDefault())) },
+                                label = { Text(candidate.month.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, locale)) },
                             )
                         }
                     }
