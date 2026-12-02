@@ -27,7 +27,7 @@ class ActuaRepositoryAccountCsvExportTest {
                 "Checking,2026-03-10,Savings,,,,-1000.00,0.00,Not cleared",
                 "Checking,2026-03-01,Corner Shop,,Usual Expenses,Food,-5.00,0.00,Reconciled",
             ),
-            out.toString().split("\r\n").dropLast(1),
+            out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1),
         )
         // Transactions, not rows: the split parent's two lines belong to it.
         assertEquals(4, written)
@@ -39,7 +39,7 @@ class ActuaRepositoryAccountCsvExportTest {
         val out = StringBuilder()
         repository.exportAccountTransactionsCsv("savings", out)
 
-        val rows = out.toString().split("\r\n").dropLast(1)
+        val rows = out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1)
         assertEquals(
             listOf(
                 "Account,Date,Payee,Notes,Category_Group,Category,Amount,Split_Amount,Cleared",
@@ -66,7 +66,7 @@ class ActuaRepositoryAccountCsvExportTest {
                 "Checking,2026-03-20,Market,(SPLIT 1 OF 2) ,Usual Expenses,Food,-20.00,0.00,Not cleared",
                 "Checking,2026-03-20,Market,(SPLIT 2 OF 2) ,Usual Expenses,Household,-10.00,0.00,Not cleared",
             ),
-            out.toString().split("\r\n").dropLast(1),
+            out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1),
         )
         assertEquals(3, written)
         assertEquals("export must not write", 9, rowCount())
@@ -76,7 +76,7 @@ class ActuaRepositoryAccountCsvExportTest {
     fun anEmptyIdListWritesOnlyTheHeader() = withSeededRepository { repository, _ ->
         val out = StringBuilder()
         assertEquals(0, repository.exportTransactionsCsv(emptyList(), out))
-        assertEquals(listOf(HEADER), out.toString().split("\r\n").dropLast(1))
+        assertEquals(listOf(HEADER), out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1))
     }
 
     @Test
@@ -85,7 +85,7 @@ class ActuaRepositoryAccountCsvExportTest {
         val ids = (0 until 120).map { "b%03d".format(it) } + List(1_100) { "missing-$it" }
         val out = StringBuilder()
         assertEquals(120, repository.exportTransactionsCsv(ids, out))
-        assertEquals(121, out.toString().split("\r\n").dropLast(1).size)
+        assertEquals(121, out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1).size)
     }
 
     @Test
@@ -97,7 +97,7 @@ class ActuaRepositoryAccountCsvExportTest {
         val written = repository.exportSearchTransactionsCsv("Bulk Store", TransactionStatusFilter.ALL, out)
 
         assertEquals(120, written)
-        assertEquals(121, out.toString().split("\r\n").dropLast(1).size)
+        assertEquals(121, out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1).size)
         assertEquals(repository.transactions("Bulk Store").size, written)
     }
 
