@@ -89,7 +89,9 @@ object RulesEngine {
         return when (RuleSchema.type(condition.field)) {
             RuleFieldType.DATE -> when (val value = condition.value) {
                 is RuleValue.Text -> RuleDateMatcher.matches(bag.number("date")?.toInt(), condition.op, value.value) == true
-                is RuleValue.ObjectValue -> RuleDateMatcher.matchesRecurring(bag.number("date")?.toInt(), condition.op, value) == true
+                is RuleValue.ObjectValue ->
+                    if (condition.op == "isbetween") RuleDateMatcher.matchesBetween(bag.number("date")?.toInt(), value) == true
+                    else RuleDateMatcher.matchesRecurring(bag.number("date")?.toInt(), condition.op, value) == true
                 else -> false
             }
             RuleFieldType.NUMBER -> evaluateNumber(condition, bag)
@@ -461,6 +463,27 @@ object RuleDateMatcher {
                 try { abs(LocalDate.of(date/10000, date/100%100, date%100).toEpochDay() - LocalDate.of(target/10000, target/100%100, target%100).toEpochDay()) <= 2 } catch (_: DateTimeException) { return null }
             op == "gt" && digits.length == 8 -> date > target; op == "gte" && digits.length == 8 -> date >= target
             op == "lt" && digits.length == 8 -> date < target; op == "lte" && digits.length == 8 -> date <= target; else -> null }
+    }
+
+    /**
+     * Upstream's date `isbetween` (#8878): both bounds must be exact `YYYY-MM-DD` dates (no months,
+     * years or schedules) and are inclusive in either order. A missing or invalid bound never matches,
+     * as upstream rejects such a condition. Null means the value is not a valid pair of bounds.
+     */
+    fun matchesBetween(transactionDate: Int?, value: RuleValue.ObjectValue): Boolean? {
+        val low = bound(value.value["num1"]) ?: return null
+        val high = bound(value.value["num2"]) ?: return null
+        val date = transactionDate ?: return false
+        return date in minOf(low, high)..maxOf(low, high)
+    }
+
+    private fun bound(value: RuleValue?): Int? {
+        val text = value?.text ?: return null
+        if (!Regex("\\d{4}-\\d{2}-\\d{2}").matches(text)) return null
+        return try {
+            val date = LocalDate.parse(text)
+            date.year * 10000 + date.monthValue * 100 + date.dayOfMonth
+        } catch (_: DateTimeException) { null }
     }
 
     /** A schedule's recurring date condition is stored as a RecurConfig JSON object rather than a string. */

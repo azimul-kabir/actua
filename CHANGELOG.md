@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added an "is between" option for date conditions in rules and custom reports, including both end dates ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
 - Added a Quarterly interval to custom reports ([#1932](https://github.com/azimul-kabir/actua/pull/1932))
 - Added budget months up to five years ahead, extending automatically past 12 months when a later month has a budgeted amount ([#1930](https://github.com/azimul-kabir/actua/pull/1930))
 - Added an "Average of previous weeks" budget automation, budgeting the weekly spending average once for each chosen weekday of the month ([#1928](https://github.com/azimul-kabir/actua/pull/1928))
