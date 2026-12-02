@@ -65,7 +65,7 @@ and the scarce-funds September schedule all depend on how much other templates t
 
 ## Upstream fixes after 26.9.0 (#1799)
 
-Four template changes landed in Actual's `master` ahead of its next stable release, audited at
+Five template changes landed in Actual's `master` ahead of its next stable release, audited at
 [`96038cd`](https://github.com/actualbudget/actual/tree/96038cd85fc62eac8dae7cd56d51b9d6d71f9e3d).
 The 26.9.0 matrix above is unchanged; these rows are the delta.
 
@@ -75,6 +75,7 @@ The 26.9.0 matrix above is unchanged; these rows are the delta.
 | [#9613](https://github.com/actualbudget/actual/pull/9613): a schedule with no amount | Budgets 0 instead of failing, and takes no adjustment | The repository keeps such a schedule as a 0 funding entry (`hasAmount = false`) instead of dropping it, which left the category's automation unresolved. `ScheduleTemplateFunding` skips its adjustment. | Fixed (`ScheduleTemplateFundingTest`) |
 | [#9316](https://github.com/actualbudget/actual/pull/9316): schedule rule with a split that has no category | The schedule rule is run on a transaction with no category, and only the splits assigned to the budgeted category count | Actua does not run the schedule's rule actions: it reads the amount condition and the rule's `set category` action only. A rule that splits the schedule across categories is therefore not apportioned, with or without this fix. | **Divergence**, not fixed here: needs the rule simulation described below |
 | [#8862](https://github.com/actualbudget/actual/pull/8862): schedule forecast smoothing | `runScheduleForecast` projects 60 months of outflow from the schedules' occurrences, linked payments, this month's spending and future unlinked transactions, then solves for the smallest contribution that keeps the projected balance non-negative, using up a surplus before asking for more. Completed schedules still count up to their last payment. | Actua keeps the 26.9.0 sinking-fund formula in `ScheduleTemplateFunding`, which works from schedule facts alone and has no access to transactions. It also leaves completed schedules out. | **Divergence**, not fixed here: porting needs a transaction-backed projection (below) |
+| [#9405](https://github.com/actualbudget/actual/pull/9405): "Average of previous weeks" | New `weeklyAverage` template (`numWeeks`, `weekday`, optional adjustment; note syntax `average N weeks on <weekday>`). It averages the `numWeeks` complete 7-day weeks before the month (ending yesterday for a month that has not started), leaves out weeks before the category's first transaction, keeps the average unrounded, applies the adjustment per week, and budgets it once for every `weekday` in the month. | `BudgetTarget.HistoricalMode.WEEKLY_AVERAGE`, `WeeklyAverage` (window, trim, weekday count) and `ActualBudgetDatabase.weeklySpendingHistory` (daily on-budget sums with the category's first transaction, read only for categories that use it). Read from and written to `goal_def` as `weeklyAverage`, parsed from notes, and offered in the automation editor under "From history". A row with a missing weekday or fewer than one week stays unsupported and read-only, as every unknown type does. | Match (`WeeklyAverageTest`) |
 
 The two remaining divergences share one prerequisite: a repository projection that gives the planner each
 schedule's rule simulated per category (amount, `set amount` and split actions run through `RulesEngine`) and the
@@ -101,7 +102,7 @@ or Actual fixtures.
 
 Actua currently reads and edits these exact UI-managed projections, using Actual's own seven
 automation types plus its two standalone options: fixed amount, cover schedule, save-by-date,
-percentage of income, from-history (recent-month average or prior-month copy), refill-to-cap,
+percentage of income, from-history (recent-month average, average of previous weeks, or prior-month copy), refill-to-cap,
 whatever-is-left (remainder), balance-cap (limit), and long-term goal. Balance-cap and long-term-goal
 rows update Actual's monthly `goal` and `long_goal` values without requesting
 budget funds. The whole-budget

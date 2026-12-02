@@ -2038,6 +2038,57 @@ class ActualBudgetDatabase private constructor(
         return spent
     }
 
+    /**
+     * The daily spending behind the weekly-average automation (upstream `getCategoryWeeklyAverage`):
+     * per category, the signed sum of on-budget transactions for each day in [fromDay]..[toDay]
+     * (`yyyymmdd`), plus the date of its first transaction up to [toDay]. Same transaction filters
+     * as [categoryActivity], so weekly and monthly averages count the same rows.
+     */
+    @Synchronized
+    fun weeklySpendingHistory(
+        categoryIds: Collection<String>, fromDay: Int, toDay: Int,
+    ): Map<String, com.azimulkabir.actua.model.WeeklySpendingHistory> {
+        if (categoryIds.isEmpty()) return emptyMap()
+        val ids = categoryIds.distinct()
+        val placeholders = ids.joinToString(",") { "?" }
+        val filter = """
+            FROM transactions t
+            LEFT JOIN category_mapping cm ON cm.id = t.category
+            LEFT JOIN accounts a ON a.id = t.acct
+            LEFT JOIN transactions p ON p.id = t.parent_id
+            WHERE (t.tombstone = 0 OR t.tombstone IS NULL)
+              AND (t.isChild = 0 OR t.isChild IS NULL OR
+                   (p.id IS NOT NULL AND (p.tombstone = 0 OR p.tombstone IS NULL)))
+              AND (t.isParent = 0 OR t.isParent IS NULL)
+              AND t.category IS NOT NULL AND a.offbudget = 0
+              AND (a.tombstone = 0 OR a.tombstone IS NULL)
+              AND COALESCE(cm.transferId, t.category) IN ($placeholders)
+        """.trimIndent()
+        val daily = mutableMapOf<String, MutableMap<java.time.LocalDate, Long>>()
+        database.rawQuery(
+            "SELECT COALESCE(cm.transferId, t.category), t.date, SUM(t.amount) $filter " +
+                "AND t.date >= ? AND t.date <= ? GROUP BY COALESCE(cm.transferId, t.category), t.date",
+            (ids + listOf(fromDay.toString(), toDay.toString())).toTypedArray(),
+        ).use { cursor -> while (cursor.moveToNext()) {
+            val category = cursor.stringOrNull(0) ?: continue
+            val day = com.azimulkabir.actua.data.schedules.DayDate.fromYyyymmdd(cursor.getInt(1)) ?: continue
+            daily.getOrPut(category) { mutableMapOf() }[java.time.LocalDate.of(day.year, day.month, day.day)] = cursor.longOrZero(2)
+        } }
+        val first = mutableMapOf<String, java.time.LocalDate>()
+        database.rawQuery(
+            "SELECT COALESCE(cm.transferId, t.category), MIN(t.date) $filter AND t.date <= ? " +
+                "GROUP BY COALESCE(cm.transferId, t.category)",
+            (ids + toDay.toString()).toTypedArray(),
+        ).use { cursor -> while (cursor.moveToNext()) {
+            val category = cursor.stringOrNull(0) ?: continue
+            val day = com.azimulkabir.actua.data.schedules.DayDate.fromYyyymmdd(cursor.getInt(1)) ?: continue
+            first[category] = java.time.LocalDate.of(day.year, day.month, day.day)
+        } }
+        return (daily.keys + first.keys).associateWith {
+            com.azimulkabir.actua.model.WeeklySpendingHistory(daily[it].orEmpty(), first[it])
+        }
+    }
+
     /** [categoryActivity] for `yyyy-MM` months, keyed by `yyyy-MM`. */
     @Synchronized
     fun categoryActivity(fromMonth: String, toMonth: String): Map<String, Map<String, Long>> {

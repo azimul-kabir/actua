@@ -460,7 +460,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
   income-category percentage contributions selected from a real picker over the budget's actual
   income categories (round-tripped without being silently discarded on decode); exact prior-month
   copy targets; signed increase/decrease adjustment modifiers for Cover schedule and From history
-  (average) automations; note-managed refresh with source preservation, loss-aware parse failure
+  (average and average of previous weeks) automations, with the weekly average read from daily on-budget
+  spending; note-managed refresh with source preservation, loss-aware parse failure
   handling, and safe read-only disclosure of advanced templates
 - Notes-managed month-end cleanup source/sink/overspend groups: cleanup-group identity
   resolution and orphan tombstoning, group-scoped and global weighted sink distribution with

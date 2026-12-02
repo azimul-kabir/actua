@@ -125,8 +125,18 @@ data class BudgetAutomationDocument(
             if (targets.any { it.type == BudgetTarget.Type.PERCENTAGE && it.percentage !in 1..100 }) {
                 add("Percentage automations must be between 1 and 100")
             }
-            if (targets.any { it.type == BudgetTarget.Type.HISTORICAL && it.historicalMonths !in 1..24 }) {
+            if (targets.any {
+                    it.type == BudgetTarget.Type.HISTORICAL &&
+                        it.historicalMode != BudgetTarget.HistoricalMode.WEEKLY_AVERAGE && it.historicalMonths !in 1..24
+                }) {
                 add("From-history automations must look back 1 to 24 months")
+            }
+            if (targets.any {
+                    it.type == BudgetTarget.Type.HISTORICAL &&
+                        it.historicalMode == BudgetTarget.HistoricalMode.WEEKLY_AVERAGE &&
+                        (it.historicalWeeks < 1 || WeeklyAverage.weekdayOf(it.weekday) == null)
+                }) {
+                add("Weekly average automations need at least 1 week and a weekday")
             }
             if (targets.any { it.type == BudgetTarget.Type.PERCENTAGE && it.percentageSource.isBlank() }) {
                 add("Percentage automations need an income source")

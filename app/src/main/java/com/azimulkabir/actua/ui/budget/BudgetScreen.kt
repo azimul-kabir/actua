@@ -3763,6 +3763,11 @@ private fun TargetDetailsRow(
                 BudgetTarget.Type.HISTORICAL -> when (target.historicalMode) {
                     BudgetTarget.HistoricalMode.AVERAGE ->
                         pluralStringResource(R.plurals.automation_average_recent_plural, target.historicalMonths, target.historicalMonths)
+                    BudgetTarget.HistoricalMode.WEEKLY_AVERAGE -> stringResource(
+                        R.string.budget_average_weeks_on, target.historicalWeeks,
+                        com.azimulkabir.actua.model.WeeklyAverage.weekdayOf(target.weekday)
+                            ?.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) ?: target.weekday,
+                    )
                     BudgetTarget.HistoricalMode.COPY -> stringResource(R.string.budget_copy_months_ago, target.historicalMonths)
                 }
                 BudgetTarget.Type.REMAINDER -> buildString {

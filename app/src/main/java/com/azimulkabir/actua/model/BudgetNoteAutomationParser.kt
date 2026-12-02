@@ -60,6 +60,16 @@ object BudgetNoteAutomationParser {
                     priority = priority,
                 )
             }
+        Regex("""average\s+([1-9]\d*)\s+weeks?\s+on\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday)$""", RegexOption.IGNORE_CASE)
+            .matchEntire(body)?.let {
+                return BudgetTarget(
+                    BudgetTarget.Type.HISTORICAL,
+                    historicalMode = BudgetTarget.HistoricalMode.WEEKLY_AVERAGE,
+                    historicalWeeks = it.groupValues[1].toInt(),
+                    weekday = it.groupValues[2].lowercase(),
+                    priority = priority,
+                )
+            }
         Regex("""average\s+([1-9]\d*)\s+months?$""", RegexOption.IGNORE_CASE)
             .matchEntire(body)?.let {
                 return BudgetTarget(

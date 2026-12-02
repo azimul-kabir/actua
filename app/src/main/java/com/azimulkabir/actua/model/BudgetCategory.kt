@@ -26,6 +26,8 @@ data class BudgetCategory(
     val longGoal: Boolean = false,
     val cleanupTargets: List<CleanupTarget> = emptyList(),
     val cleanupInvalid: Boolean = false,
+    /** Daily spending behind a weekly-average automation; null for categories without one. */
+    val weeklyHistory: WeeklySpendingHistory? = null,
 ) {
     val available: Int get() = actualAvailable ?: assigned - spent
     val assignedCents: Long get() = actualAssignedCents ?: assigned.toLong() * 100
