@@ -101,7 +101,11 @@ class BankSyncService(
                     }.recoverCatching { throw downloadFailure(it) }
                 }
                 "enableBanking" -> runCatching {
-                    server.downloadEnableBankingTransactions(serverUrl, token, account.externalId, startDateFor(account.id))
+                    server.downloadEnableBankingTransactions(
+                        serverUrl, token, account.externalId, startDateFor(account.id),
+                        // An unreadable mapping fails the account later; the download itself keeps the default.
+                        importPending = runCatching { SyncSettings.read(database, account.id).importPending }.getOrDefault(true),
+                    )
                 }.recoverCatching { throw downloadFailure(it) }
                 "pluggyai" -> runCatching {
                     server.downloadPluggyAiTransactions(serverUrl, token, account.externalId, startDateFor(account.id), cloudFileId)
