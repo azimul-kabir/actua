@@ -5,7 +5,9 @@ import org.junit.Test
 
 class ReportCsvTest {
     private fun csv(headers: List<String>, rows: List<List<String>>): String =
-        StringBuilder().also { ReportCsv.write(headers, rows, it) }.toString()
+        StringBuilder().also { ReportCsv.write(headers, rows, it) }.toString().removePrefix(BOM)
+
+    private companion object { const val BOM = "\uFEFF" }
 
     @Test
     fun writesHeaderThenRowsWithCrlfAndReturnsTheRowCount() {
@@ -17,7 +19,7 @@ class ReportCsvTest {
         )
         assertEquals(2, count)
         assertEquals(
-            "Period,Income,Expense,Net\r\n2026-05,500.00,200.00,300.00\r\n2026-06,0.00,10.05,-10.05\r\n",
+            "\uFEFFPeriod,Income,Expense,Net\r\n2026-05,500.00,200.00,300.00\r\n2026-06,0.00,10.05,-10.05\r\n",
             out.toString(),
         )
     }
@@ -42,5 +44,21 @@ class ReportCsvTest {
     @Test
     fun anEmptyTableStillWritesTheHeader() {
         assertEquals("Name,Amount\r\n", csv(listOf("Name", "Amount"), emptyList()))
+    }
+
+    @Test
+    fun startsWithOneUtf8ByteOrderMarkAndEncodesAccentsAsUtf8() {
+        val out = StringBuilder().also { ReportCsv.write(listOf("Catégorie"), listOf(listOf("Café")), it) }.toString()
+        assertEquals(1, out.count { it == '\uFEFF' })
+        assertEquals('\uFEFF', out.first())
+        val bytes = out.toByteArray(Charsets.UTF_8)
+        assertEquals(listOf(0xEF, 0xBB, 0xBF), bytes.take(3).map { it.toInt() and 0xFF })
+        assertEquals("Catégorie\r\nCafé\r\n", out.removePrefix("\uFEFF"))
+    }
+
+    @Test
+    fun anEmptyReportStillStartsWithTheByteOrderMark() {
+        val out = StringBuilder().also { ReportCsv.write(listOf("A"), emptyList(), it) }.toString()
+        assertEquals("\uFEFFA\r\n", out)
     }
 }
