@@ -17,7 +17,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
-- Returning to Actua automatically after authorizing a GoCardless or Enable Banking bank in the browser, on servers that support it ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+- Returning to Actua automatically after authorizing a GoCardless or Enable Banking bank in the browser, on servers that support it ([#PR](https://github.com/azimul-kabir/actua/pull/1943))
 - Bank Sync credential forms now say that credentials stored on the server can be used by everyone who uses that server ([#PR](https://github.com/azimul-kabir/actua/pull/1940))
 
 ### Fixed
