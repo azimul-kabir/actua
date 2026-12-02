@@ -63,7 +63,7 @@ not rule runs. The behaviors described further down as rule-run behaviors are fi
 | `category` | is (none) on a transfer | matches | matches during rule runs; report filters exclude transfers and split parents, as `conditionsToAQL` does | Match ([#865](https://github.com/azimul-kabir/actua/issues/865)) | category is empty on a transfer |
 | `account` | onBudget, offBudget | `_account.offbudget` | `RuleContext.offBudgetAccountIds` | Match | account onBudget/offBudget |
 | `amount` (number) | is, isapprox (`round(abs·0.075)`), isbetween (unordered), gt, gte, lt, lte; `inflow`/`outflow` options | | `evaluateNumber` | Match | amount … (12 cases) |
-| `date` | is (day, month, year, recurring), isapprox (±2 days, recurring), gt, gte, lt, lte | | `RuleDateMatcher` | Match | date … (10 cases) |
+| `date` | is (day, month, year, recurring), isapprox (±2 days, recurring), isbetween (inclusive, two exact `YYYY-MM-DD` dates in either order; [#8878](https://github.com/actualbudget/actual/pull/8878)), gt, gte, lt, lte | | `RuleDateMatcher` | Match | date … (10 cases) |
 | `cleared` (boolean) | is | | `evaluate` (boolean branch) | Match | cleared is true |
 | `transfer`, `parent` (boolean) | is | never matches: rule runs have no such field | never matches during rule runs; report filters derive it from the payee/split | Match ([#865](https://github.com/azimul-kabir/actua/issues/865)) | transfer is true |
 | `conditionsOp` | and, or | | `conditionsMatch` | Match | conditionsOp or |
@@ -105,7 +105,7 @@ not rule runs. The behaviors described further down as rule-run behaviors are fi
 
 **Fields, types and operators (`shared/rules.ts`):** each condition/action field has a fixed type
 (`id`, `string`, `number`, `date`, `boolean`) that determines its valid operator set —
-`is`/`isapprox`/`gt`/`gte`/`lt`/`lte` for dates; `is`/`contains`/`matches`/`oneOf`/`isNot`/
+`is`/`isapprox`/`isbetween`/`gt`/`gte`/`lt`/`lte` for dates; `is`/`contains`/`matches`/`oneOf`/`isNot`/
 `doesNotContain`/`notOneOf`/`onBudget`/`offBudget` for id fields (`onBudget`/`offBudget` disallowed
 on `payee`, `category`, `category_group`); `is`/`contains`/`matches`/`oneOf`/`isNot`/
 `doesNotContain`/`notOneOf`/`hasTags`/`hasAnyTag` for strings (`oneOf`/`notOneOf` disallowed on
@@ -231,7 +231,10 @@ upstream's class-based `Condition`/`Action`/`Rule`.
   `RuleDateMatcher` implements exact/month/year granularity dispatch for `is` (by counting digits
   after stripping separators) and the ±2-day window for `isapprox` on plain dates, matching
   upstream's date/month/year `parseDateString` branches and its date `isapprox`/`gt`/`gte`/`lt`/`lte`
-  comparisons.
+  comparisons. A date `isbetween` (`RuleDateMatcher.matchesBetween`) takes a pair of exact dates, sorts
+  them and includes both ends; a bound that is a month, a year, blank or an impossible day makes the
+  condition never match, as upstream rejects it. Zero amounts stay inside inflow and outflow `isbetween`
+  ranges. Tests: `RulesEngineTest.dateIsBetween*`, `amountIsBetweenKeepsZeroInsideInflowAndOutflowRanges`.
 - **Action execution** (`RulesEngine.apply`, the `Bag` class): `set` (writing the coerced value and,
   for `payee_name`, clearing the resolved `payee` id so a new payee is created from the pending
   name), `prepend-notes`/`append-notes`, `link-schedule`, and `delete-transaction` are implemented

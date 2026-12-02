@@ -375,6 +375,60 @@ class RulesEngineTest {
         assertEquals("2026-05-03", result.transaction.notes)
     }
 
+    private fun between(num1: String, num2: String) =
+        Rule.Condition("isbetween", "date", RuleValue.ObjectValue(mapOf("num1" to RuleValue.Text(num1), "num2" to RuleValue.Text(num2))))
+
+    @Test fun dateIsBetweenIsInclusiveOnBothBoundsInEitherOrder() {
+        fun matches(date: Int, from: String, to: String) =
+            RulesEngine.matches(transaction(date = date), listOf(between(from, to)))
+        assertTrue(matches(20260501, "2026-05-01", "2026-05-31"))
+        assertTrue(matches(20260531, "2026-05-01", "2026-05-31"))
+        assertTrue(matches(20260515, "2026-05-01", "2026-05-31"))
+        assertFalse(matches(20260430, "2026-05-01", "2026-05-31"))
+        assertFalse(matches(20260601, "2026-05-01", "2026-05-31"))
+        // Upstream sorts the bounds, so a reversed pair still matches the same days.
+        assertTrue(matches(20260515, "2026-05-31", "2026-05-01"))
+        assertFalse(matches(20260601, "2026-05-31", "2026-05-01"))
+        // A single-day range matches only that day.
+        assertTrue(matches(20260515, "2026-05-15", "2026-05-15"))
+        assertFalse(matches(20260516, "2026-05-15", "2026-05-15"))
+    }
+
+    @Test fun dateIsBetweenCrossesAMonthAndYearBoundary() {
+        assertTrue(RulesEngine.matches(transaction(date = 20260105), listOf(between("2025-12-20", "2026-01-10"))))
+        assertFalse(RulesEngine.matches(transaction(date = 20260111), listOf(between("2025-12-20", "2026-01-10"))))
+    }
+
+    @Test fun dateIsBetweenNeedsTwoExactDates() {
+        // Months, years, blanks and impossible days are not valid bounds, so the condition never matches.
+        for ((from, to) in listOf("2026-05" to "2026-06-01", "2026" to "2027", "" to "2026-06-01", "2026-02-30" to "2026-06-01")) {
+            assertFalse("$from..$to", RulesEngine.matches(transaction(date = 20260515), listOf(between(from, to))))
+        }
+        assertFalse(
+            RulesEngine.matches(transaction(date = 20260515),
+                listOf(Rule.Condition("isbetween", "date", RuleValue.Text("2026-05-15")))),
+        )
+    }
+
+    @Test fun dateIsBetweenIsOfferedForDateFieldsOnly() {
+        assertTrue("isbetween" in RuleSchema.validOps("date"))
+        assertTrue("isbetween" in RuleSchema.validOps("amount"))
+        assertFalse("isbetween" in RuleSchema.validOps("notes"))
+    }
+
+    @Test fun amountIsBetweenKeepsZeroInsideInflowAndOutflowRanges() {
+        fun amount(cents: Long, option: String?) = RulesEngine.matches(
+            transaction(amount = cents),
+            listOf(Rule.Condition("isbetween", "amount",
+                RuleValue.ObjectValue(mapOf("num1" to RuleValue.Number(0.0), "num2" to RuleValue.Number(500.0))),
+                option?.let { mapOf(it to RuleValue.Flag(true)) }.orEmpty())),
+        )
+        assertTrue(amount(0, "outflow")); assertTrue(amount(0, "inflow")); assertTrue(amount(0, null))
+        assertTrue(amount(-300, "outflow")); assertFalse(amount(300, "outflow"))
+        assertTrue(amount(300, "inflow")); assertFalse(amount(-300, "inflow"))
+        assertFalse(amount(-600, "outflow"))
+    }
+
     private fun transaction(
         amount: Long = -100, imported: String? = null, payee: String? = null,
         payeeName: String? = null, notes: String? = null, date: Int = 20260503, scheduleId: String? = null,

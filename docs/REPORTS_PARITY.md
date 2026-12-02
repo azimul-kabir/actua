@@ -82,7 +82,7 @@ Tests: `ReportAggregatorTest.tombstones split parents and date range are exclude
 | --- | --- | --- | --- |
 | `customName` conditions are ignored | `conditions.filter(c => !c.customName)` | `CRE.parseConditions` (`:962`) / `SRE.parseConditions` drop them | Match |
 | `conditionsOp` `and`/`or` | `$and`/`$or` | `Rule.ConditionsOp` | Match |
-| Condition evaluation | `make-filters-from-conditions` (AQL) | `RulesEngine.matches` | Match for supported operators; unsupported ones fall back to no condition (Known gaps) |
+| Condition evaluation | `make-filters-from-conditions` (AQL) | `RulesEngine.matches` | Match for supported operators, including the inclusive date and amount `isbetween` ([#8878](https://github.com/actualbudget/actual/pull/8878), see `docs/RULES_PARITY.md`); unsupported ones fall back to no condition (Known gaps) |
 | Formula sub-queries also pass `customName` conditions | not filtered ([`useFormulaExecution.ts#L388-L425`][formula-query]) | filtered | Divergence, low impact; tracked with Formula in Known gaps |
 
 ### Dashboard time frames
