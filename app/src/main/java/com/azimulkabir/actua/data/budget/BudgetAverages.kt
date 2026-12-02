@@ -37,8 +37,8 @@ object BudgetAverages {
     fun budgetAmount(average: Long, isIncome: Boolean): Long = if (isIncome) average else -average
 
     /** Upstream `copyUntilYearEnd`'s months: after [month] through December, within created months. */
-    fun monthsUntilYearEnd(month: YearMonth, current: YearMonth): List<YearMonth> {
-        val end = minOf(YearMonth.of(month.year, 12), current.plusMonths(12))
+    fun monthsUntilYearEnd(month: YearMonth, lastBudgetMonth: YearMonth): List<YearMonth> {
+        val end = minOf(YearMonth.of(month.year, 12), lastBudgetMonth)
         return generateSequence(month.plusMonths(1)) { it.plusMonths(1) }.takeWhile { it <= end }.toList()
     }
 }

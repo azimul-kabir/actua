@@ -103,6 +103,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] With Conventional amount entry on, the Budget screen's assign, move money, To Budget move and hold keypads enter whole units (typing 12 gives 12.00); with it off they shift digits into cents (typing 12 gives 0.12). Changing the setting applies without restarting the app.
 - [ ] In a tracking budget, verify the month summary shows Saved/Overspent for past months and Projected savings from the current month on; in an envelope budget with a hidden category, verify month totals include it.
 - [ ] Verify the month picker only offers months inside Actual's budget range and that a budget row older than the range doesn't change To Budget.
+- [ ] Budget an amount in a month more than 12 months ahead (for example 18 months out) in Envelope and Tracking budgets and verify the picker then reaches 3 months past it, up to five years ahead, and that To Budget and carryover stay correct.
 - [ ] Delete a category with transactions or a budget amount and verify Actua asks for a target category, then moves its transactions and budget there; rename or move a category, or rename a group, to a name already used and verify it's rejected; move a category into a hidden group and verify its own hidden flag is unchanged.
 
 ## Transactions and accounts
