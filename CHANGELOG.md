@@ -15,6 +15,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed "Show empty rows" in custom reports listing hidden or filtered-out categories, weekly reports with a set date range leaving out part of the last week, and averages ignoring date filters ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
 - Fixed Budget Analysis counting categories in hidden groups and ignoring the overspending carried in from the month before its range ([#PR](https://github.com/azimul-kabir/actua/pull/1936))
 - Fixed the Monte Carlo minimum spending raising a cheaper spending phase above its planned amount ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Fixed accented characters in exported CSV files appearing corrupted when opened in Excel ([#1931](https://github.com/azimul-kabir/actua/pull/1931))

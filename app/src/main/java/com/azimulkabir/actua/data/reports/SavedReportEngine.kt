@@ -10,6 +10,8 @@ import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.rules.Rule
 import com.azimulkabir.actua.data.rules.RuleContext
+import com.azimulkabir.actua.data.rules.RuleDateMatcher
+import com.azimulkabir.actua.data.rules.RuleValue
 import com.azimulkabir.actua.data.rules.RulesEngine
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
@@ -136,7 +138,7 @@ object SavedReportEngine {
             )
             else -> arrange(
                 aggregator.groupTotals(scoped, filter, grouping, tagBuckets).map { ReportCategory(it.name, it.totalCents, it.transactionIds) },
-                row, balType, itemOrder,
+                row, balType, itemOrder, emptyRowNames(grouping, row, shared),
             )
         }
         val timeMode = row.mode == "time" || row.groupBy == "Interval"
@@ -160,6 +162,7 @@ object SavedReportEngine {
             summary = summary(
                 row, total, included.filter { it.amountCents < 0 }.sumOf { it.amountCents },
                 included.filter { it.amountCents > 0 }.sumOf { it.amountCents }, summaryStart, end, weekStart, shared.monthStart,
+                filteredIntervalCount(row, conditions, summaryStart, end, weekStart, shared.monthStart),
             ),
             customReportId = row.id, showTrendLines = row.showTrendLines,
         )
@@ -174,6 +177,7 @@ object SavedReportEngine {
     internal fun summary(
         row: SavedReportRow, totalCents: Long, debitCents: Long, creditCents: Long, start: LocalDate, end: LocalDate,
         weekStart: Int = 0, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
+        filteredIntervals: Int? = null,
     ): ReportSummary {
         val kind = when (balanceType(row.balanceType)) {
             ReportBalanceType.DEBTS -> ReportSummaryKind.SPENDING
@@ -185,8 +189,52 @@ object SavedReportEngine {
                 if (kotlin.math.abs(debitCents) > kotlin.math.abs(creditCents)) ReportSummaryKind.NET_PAYMENT
                 else ReportSummaryKind.NET_DEPOSIT
         }
-        val count = intervalCount(row.interval, start, end, weekStart, monthStart)
+        val count = filteredIntervals ?: intervalCount(row.interval, start, end, weekStart, monthStart)
         return ReportSummary(kind, totalCents, roundedAverage(totalCents, count), count, row.interval)
+    }
+
+    /**
+     * Upstream's `countFilteredIntervals` (#9541): with a date condition on the report, the average
+     * divides by the intervals that still hold a day the date conditions allow, not by every
+     * interval in the range. Each interval is cut to the days the report queries (a whole month, quarter
+     * or year for those intervals). A condition on another field, or a date operator it cannot
+     * read, allows any day, as upstream treats them. Null when there is no date condition, the report
+     * is budgeted, or no interval would count, so the plain interval count applies.
+     */
+    internal fun filteredIntervalCount(
+        row: SavedReportRow, conditions: Pair<List<Rule.Condition>, Rule.ConditionsOp>,
+        start: LocalDate, end: LocalDate, weekStart: Int = 0, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
+    ): Int? {
+        val (list, op) = conditions
+        if (balanceType(row.balanceType) == ReportBalanceType.BUDGETED || list.none { it.field == "date" } || end.isBefore(start)) return null
+        fun allows(day: LocalDate): Boolean {
+            val ymd = day.year * 10000 + day.monthValue * 100 + day.dayOfMonth
+            fun hit(c: Rule.Condition): Boolean? {
+                if (c.field != "date") return true
+                return when (val v = c.value) {
+                    is RuleValue.Text -> RuleDateMatcher.matches(ymd, c.op, v.value)
+                    is RuleValue.ObjectValue -> if (c.op == "isbetween") RuleDateMatcher.matchesBetween(ymd, v) else null
+                    else -> null
+                }
+            }
+            return if (op == Rule.ConditionsOp.AND) list.all { hit(it) != false } else list.any { hit(it) == true }
+        }
+        val queryFirst = if (row.interval in setOf("Monthly", "Quarterly", "Yearly")) bucketStart(row.interval, start, weekStart, monthStart) else start
+        val queryLast = if (row.interval in setOf("Monthly", "Quarterly", "Yearly"))
+            nextBucket(row.interval, bucketStart(row.interval, end, weekStart, monthStart), monthStart).minusDays(1) else end
+        var count = 0
+        var bucket = bucketStart(row.interval, start, weekStart, monthStart)
+        while (!bucket.isAfter(end)) {
+            val next = nextBucket(row.interval, bucket, monthStart)
+            var day = maxOf(bucket, queryFirst)
+            val last = minOf(next.minusDays(1), queryLast)
+            while (!day.isAfter(last)) {
+                if (allows(day)) { count++; break }
+                day = day.plusDays(1)
+            }
+            bucket = next
+        }
+        return count.takeIf { it > 0 }
     }
 
     /** Intervals from [start] through [end] inclusive; never less than one. */
@@ -266,7 +314,8 @@ object SavedReportEngine {
                 },
                 row, ReportBalanceType.BUDGETED, shared,
             )
-            else -> arrange(totals(all), row, ReportBalanceType.BUDGETED, itemOrder)
+            else -> arrange(totals(all), row, ReportBalanceType.BUDGETED, itemOrder,
+                emptyRowNames(if (byGroup) ReportGrouping.CATEGORY_GROUP else ReportGrouping.CATEGORY, row, shared))
         }
         val timeMode = row.mode == "time" || row.groupBy == "Interval"
         val stacked = timeMode && row.groupBy != "Interval" && row.graphType == "StackedBarGraph"
@@ -324,7 +373,8 @@ object SavedReportEngine {
         val rings = groupIds.map { groupId ->
             val group = shared.groups.firstOrNull { it.id == groupId }
             val order = group?.categories?.sortedBy { it.sortOrder }?.map { it.name } ?: listOf("Uncategorized", "Off budget", "Transfers")
-            val children = arrange(byGroup[groupId].orEmpty().map { it.second }, row, balanceType, order)
+            val children = arrange(byGroup[groupId].orEmpty().map { it.second }, row, balanceType, order,
+                emptyRowNames(ReportGrouping.CATEGORY, row, shared))
             ReportCategory(
                 name = group?.name ?: UNCATEGORIZED_GROUP_NAME,
                 spentCents = children.sumOf { it.spentCents },
@@ -351,6 +401,59 @@ object SavedReportEngine {
     }
 
     /**
+     * Upstream's `reportCategoryLists` (#9402): the rows "Show empty rows" may add. Eligibility does
+     * not depend on activity: a hidden category (or one in a hidden group) needs "Show hidden
+     * categories", a category the report's category conditions rule out never returns, and the
+     * Uncategorized, Transfers and Off budget rows follow their own toggles. Unsupported category
+     * operators do not narrow the list, and with `or` a condition on another field can match any
+     * category, so category conditions alone then rule nothing out. Null when the grouping is not
+     * by category or group, where every item stays listed.
+     */
+    internal fun emptyRowNames(grouping: ReportGrouping, row: SavedReportRow, shared: Shared): Set<String>? {
+        if (grouping != ReportGrouping.CATEGORY && grouping != ReportGrouping.CATEGORY_GROUP) return null
+        val (all, op) = parseConditions(row)
+        val orWithOtherField = op == Rule.ConditionsOp.OR && all.any { it.field != "category" && it.field != "category_group" }
+        val conditions = if (orWithOtherField) emptyList() else
+            all.filter { it.field == "category" || it.field == "category_group" }
+        val supported = conditions.all { it.op in CATEGORY_CONDITION_OPS }
+        val groupNames = shared.groups.associate { it.id to it.name }
+        fun matches(categoryId: String?, name: String, groupId: String?): Boolean {
+            if (conditions.isEmpty() || !supported) return true
+            fun hit(c: Rule.Condition): Boolean {
+                val byGroup = c.field == "category_group"
+                val key = if (byGroup) groupId else categoryId
+                val text = if (byGroup) groupId?.let { groupNames[it] ?: it } else categoryId?.let { name }
+                val values = c.value.list?.map { it.text }
+                return when (c.op) {
+                    "is" -> key == c.value.text
+                    "isNot" -> key != c.value.text
+                    "oneOf" -> values?.contains(key) == true
+                    "notOneOf" -> values?.contains(key) != true
+                    "contains" -> c.value.text?.let { text?.contains(it, true) == true } == true
+                    "doesNotContain" -> c.value.text?.let { text?.contains(it, true) != true } == true
+                    else -> c.value.text?.takeIf { it.length <= 256 }?.let {
+                        runCatching { Regex(it, RegexOption.IGNORE_CASE).containsMatchIn(text.orEmpty()) }.getOrDefault(false)
+                    } == true
+                }
+            }
+            return if (op == Rule.ConditionsOp.AND) conditions.all(::hit) else conditions.any(::hit)
+        }
+        val eligible = shared.groups.flatMap { group ->
+            group.categories.filter { row.showHidden || (!it.hidden && !group.hidden) }
+                .filter { matches(it.id, it.name, group.id) }.map { group.name to it.name }
+        }
+        val allowsUncategorized = matches(null, "", null)
+        val uncategorized = buildSet {
+            if (row.showUncategorized && allowsUncategorized) { add("Uncategorized"); add("Transfers") }
+            if (row.showOffBudget && (eligible.isNotEmpty() || allowsUncategorized)) add("Off budget")
+        }
+        return if (grouping == ReportGrouping.CATEGORY) eligible.mapTo(mutableSetOf()) { it.second } + uncategorized
+        else eligible.mapTo(mutableSetOf()) { it.first } + (if (uncategorized.isNotEmpty()) setOf(UNCATEGORIZED_GROUP_NAME) else emptySet())
+    }
+
+    private val CATEGORY_CONDITION_OPS = setOf("is", "isNot", "oneOf", "notOneOf", "contains", "doesNotContain", "matches")
+
+    /**
      * Upstream's `filterEmptyRows` and `sortData`: with `show_empty` every item is listed (empty ones
      * at zero), then rows sort by `sort_by` - `asc`/`desc` by value (flipped for Payment and Net
      * Payment, whose values are negative), `name`, or `budget` (item order). Ties keep item order,
@@ -358,10 +461,11 @@ object SavedReportEngine {
      */
     internal fun arrange(
         segments: List<ReportCategory>, row: SavedReportRow, balanceType: ReportBalanceType, itemOrder: List<String>,
+        eligible: Set<String>? = null,
     ): List<ReportCategory> {
         val nonEmpty = segments.filter { it.spentCents != 0L || !balanceType.clampsNet && balanceType != ReportBalanceType.BUDGETED }
         val listed = if (!row.showEmpty) nonEmpty else
-            segments + itemOrder.filter { name -> segments.none { it.name == name } }.distinct().map { ReportCategory(it, 0) }
+            segments + itemOrder.filter { name -> (eligible == null || name in eligible) && segments.none { it.name == name } }.distinct().map { ReportCategory(it, 0) }
         val position = itemOrder.withIndex().associate { (index, name) -> name to index }
         val byItem = listed.sortedBy { position[it.name] ?: Int.MAX_VALUE }
         val reversed = balanceType == ReportBalanceType.DEBTS || balanceType == ReportBalanceType.NET_DEBTS
@@ -379,6 +483,22 @@ object SavedReportEngine {
         val first = points.indexOfFirst(hasValue)
         if (first < 0) return emptyList()
         return points.subList(first, points.indexOfLast(hasValue) + 1)
+    }
+
+    /**
+     * Upstream's weekly custom-report edit (#9368): a static range on a Weekly interval is saved as
+     * whole weeks, from the first day of the start's week through the last day of the end's week,
+     * so the final week is never left partial. Other intervals and non-day dates are unchanged.
+     */
+    fun widenWeeklyStaticRange(row: SavedReportRow, firstDayOfWeek: Int): SavedReportRow {
+        if (!row.dateStatic || row.interval != "Weekly") return row
+        fun parse(v: String?) = v?.takeIf { it.length == 10 }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val start = parse(row.startDate)
+        val end = parse(row.endDate)
+        return row.copy(
+            startDate = start?.let { startOfWeek(it, firstDayOfWeek).toString() } ?: row.startDate,
+            endDate = end?.let { startOfWeek(it, firstDayOfWeek).plusDays(6).toString() } ?: row.endDate,
+        )
     }
 
     /** Upstream's `weekFromDate(date, firstDayOfWeekIdx)`: the start of [d]'s week, 0 = Sunday. */
