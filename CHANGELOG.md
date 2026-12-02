@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Fixed a shared Chinese order screenshot using the pre-discount total when the discount and amount paid share a row ([#1925](https://github.com/azimul-kabir/actua/pull/1925))
+
 ## [3.0.0] - 2026-12-01
 
 ### Added
