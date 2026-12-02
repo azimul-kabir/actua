@@ -70,6 +70,7 @@ Actua: `ActuaRepository.setSimpleFinToken` / `setGoCardlessCredentials` (`data/A
 | Behavior | Actual | Actua | Status |
 | --- | --- | --- | --- |
 | SimpleFIN setup token stored as server secret `simplefin_token` | `POST /secret {name, value}` | same | Match |
+| Who can use stored credentials | server-wide secrets are shared by every user of the server; Pluggy.ai can be stored for one budget only ([#9439](https://github.com/actualbudget/actual/pull/9439)) | each provider's credential form says so, and the Pluggy.ai form names the per-budget option | Match ([#1816](https://github.com/azimul-kabir/actua/issues/1816)) |
 | GoCardless `gocardless_secretId` + `gocardless_secretKey` | two `POST /secret` | same | Match |
 | Non-admin rejected | server 403 | 403 → "You must be an admin…" | Match |
 | Provider configured? | `POST /simplefin/status`, `/gocardless/status` → `data.configured` | same; 404/405/501 → not configured | Match |

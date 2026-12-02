@@ -474,6 +474,8 @@
     <string name="fs_sync_reimport_deleted_desc">削除した銀行取引が再度ダウンロードされた場合に、元に戻します。</string>
     <string name="fs_pluggyai_per_budget">この予算専用に保存</string>
     <string name="fs_pluggyai_per_budget_desc">この認証情報を、全員用ではなくこの予算用としてサーバーに保存します。サーバー管理者ではなく、予算へのアクセス権が必要です。</string>
+    <string name="fs_shared_credentials_note">ここで保存した認証情報は Actual サーバーに保存され、そのサーバーを使うすべての人がこれを使って同期できます。</string>
+    <string name="fs_shared_credentials_note_per_budget">ここで保存した認証情報は Actual サーバーに保存され、そのサーバーを使うすべての人がこれを使って同期できます。この予算専用として保存した場合を除きます。</string>
     <string name="fs_sync_mappings_payment">支払い</string>
     <string name="fs_sync_mappings_deposit">入金</string>
     <string name="fs_sync_mappings_date">日付フィールド</string>
