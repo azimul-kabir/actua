@@ -1153,9 +1153,26 @@ class BudgetAnalysisCategoryTest {
         budgetMonth = { month }, today = today,
     ).points.single().primaryCents
 
-    @Test fun `a visible category in a hidden group counts, a hidden category doesn't`() {
-        assertEquals(3_400L, budgeted("{$timeFrame}"))
+    @Test fun `a hidden category and a category in a hidden group are left out unless hidden ones are shown`() {
+        assertEquals(3_000L, budgeted("{$timeFrame}"))
         assertEquals(3_900L, budgeted("""{$timeFrame,"showHiddenCategories":true}"""))
+    }
+
+    @Test fun `the first month's overspending adjustment comes from the month before the range`() {
+        fun cat(available: Long, carryover: Boolean) =
+            com.azimulkabir.actua.data.budget.model.ActualCategoryBudget(
+                "2026-05", "gas", "gas", "group", "Group", 1.0, 1.0, 0, 0, available, 0,
+                false, false, null, false, carryover, null, null, null,
+            )
+        fun overspending(carryover: Boolean) = CoreReportEngine.compute(
+            DashboardWidgetRow("w", "budget-analysis-card", "{$timeFrame}"), emptyList(),
+            budgetMonth = { m ->
+                month.copy(month = m.toString(), categories = listOf(cat(if (m.toString() == "2026-04") -700 else 0, carryover)))
+            },
+            today = today,
+        ).points.single().overspendingCents
+        assertEquals(700L, overspending(carryover = false))
+        assertEquals(0L, overspending(carryover = true))
     }
 
     @Test fun `an unsupported condition operator matches no category`() {
