@@ -557,6 +557,7 @@
     <string name="fs_status_needs_attention">Требует внимания</string>
     <string name="fs_status_rate_limited">Превышен лимит запросов — повторите позже</string>
     <string name="fs_status_timed_out">Время подключения к банку истекло</string>
+    <string name="fs_status_server_down">Банк недоступен или на обслуживании</string>
     <string name="fs_status_account_missing">Банк больше не возвращает этот счёт</string>
     <string name="fs_status_sync_problem">Проблема синхронизации</string>
     <string name="fs_simplefin_token_hint">Вставьте установочный токен из вашего аккаунта SimpleFIN Bridge.</string>

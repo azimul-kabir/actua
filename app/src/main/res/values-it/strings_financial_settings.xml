@@ -535,6 +535,7 @@
     <string name="fs_status_needs_attention">Richiede attenzione</string>
     <string name="fs_status_rate_limited">Limite di richieste raggiunto — riprova più tardi</string>
     <string name="fs_status_timed_out">Connessione alla banca scaduta</string>
+    <string name="fs_status_server_down">Banca non raggiungibile o in manutenzione</string>
     <string name="fs_status_account_missing">La banca non restituisce più questo conto</string>
     <string name="fs_status_sync_problem">Problema di sincronizzazione</string>
     <string name="fs_simplefin_token_hint">Incolla il token di configurazione del tuo account SimpleFIN Bridge.</string>
