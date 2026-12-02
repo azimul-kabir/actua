@@ -658,6 +658,73 @@ class BalanceForecastTest {
         assertEquals(-20_000L, widget.valueCents)
     }
 
+    @Test fun `a rolling range starts today, carries the opening balance and ends the day before its anniversary`() {
+        // Upstream #9207: `monthsFromToday` runs from today through the day before the anniversary.
+        val today = LocalDate.of(2026, 3, 10)
+        val rows = listOf(
+            tx("opening", 20260301, 100_000), tx("earlier", 20260309, -20_000), tx("today", 20260310, -5_000),
+            tx("last-day", 20260909, -7_000), tx("outside", 20260910, -50_000),
+        )
+        val widget = CoreReportEngine.compute(
+            // The saved range is ignored while `monthsFromToday` is set.
+            row("""{"monthsFromToday":6,"timeFrame":{"mode":"static","start":"2025-01","end":"2025-02"}}"""),
+            rows, context, today = today, accountBalances = mapOf("checking" to 0L),
+            schedules = listOf(schedule("gym", DayDate(2026, 4, 15), -1_000)),
+        )
+        // 80,000 before today, then today's -5,000, the 15 April occurrence and the last day's -7,000.
+        assertEquals(67_000L, widget.valueCents)
+        assertEquals(listOf("2026-03" to 75_000L), widget.points.take(1).map { it.period to it.primaryCents })
+        assertEquals("2026-09", widget.points.last().period)
+    }
+
+    @Test fun `monthsFromToday must be a positive whole number, otherwise the saved range applies`() {
+        val today = LocalDate.of(2026, 3, 10)
+        val saved = LocalDate.of(2026, 1, 1) to LocalDate.of(2026, 1, 31)
+        fun range(meta: String) = CoreReportEngine.forecastRange(org.json.JSONObject(meta), today, saved.first, saved.second)
+        assertEquals(today to LocalDate.of(2026, 9, 9), range("""{"monthsFromToday":6}"""))
+        assertEquals(today to LocalDate.of(2027, 3, 9), range("""{"monthsFromToday":12}"""))
+        assertEquals(saved, range("""{"monthsFromToday":0}"""))
+        assertEquals(saved, range("""{"monthsFromToday":-3}"""))
+        assertEquals(saved, range("""{"monthsFromToday":2.5}"""))
+        assertEquals(saved, range("""{"monthsFromToday":"6"}"""))
+        assertEquals(saved, range("""{}"""))
+        // A month-end anniversary is clamped, as date-fns does.
+        assertEquals(
+            LocalDate.of(2026, 1, 31) to LocalDate.of(2026, 2, 27),
+            CoreReportEngine.forecastRange(org.json.JSONObject("""{"monthsFromToday":1}"""), LocalDate.of(2026, 1, 31), saved.first, saved.second),
+        )
+    }
+
+    @Test fun `series compare named lines that each carry their own accounts and conditions`() {
+        // Upstream #9209: each line is its own forecast; the widget's accounts and conditions do not apply.
+        val rows = listOf(
+            tx("pay", 20260902, 100_000), tx("rent", 20260903, -30_000),
+            ActualTransaction("save", "savings", 20260904, 5_000, null, null, null, null, null, false, false, null,
+                false, null, false, null, null, null, null),
+        )
+        val meta = """{"accounts":["savings"],"timeFrame":{"mode":"static","start":"2026-09","end":"2026-09"},"series":[""" +
+            """{"id":"a","name":"Everything","conditions":[],"conditionsOp":"and"},""" +
+            """{"id":"b","name":"Checking","accounts":["checking"],"conditions":[],"conditionsOp":"and"},""" +
+            """{"id":"c","name":"Spending","conditions":[{"field":"amount","op":"lt","value":0}],"conditionsOp":"and"}]}"""
+        val widget = CoreReportEngine.compute(
+            row(meta), rows, context, today = LocalDate.of(2026, 9, 1),
+            accountBalances = mapOf("checking" to 0L, "savings" to 0L),
+        )
+        assertEquals(listOf("Everything", "Checking", "Spending"), widget.lines.map { it.name })
+        assertEquals(listOf(75_000L, 70_000L, -30_000L), widget.lines.map { it.endingCents })
+        // The first line also drives the widget's own headline figures.
+        assertEquals(75_000L, widget.valueCents)
+        assertEquals(widget.lines.first().points, widget.points)
+    }
+
+    @Test fun `a card without series keeps a single line`() {
+        val widget = CoreReportEngine.compute(
+            row("""{"timeFrame":{"mode":"static","start":"2026-09","end":"2026-09"},"series":[]}"""),
+            emptyList(), context, today = LocalDate.of(2026, 9, 1), accountBalances = mapOf("checking" to 0L),
+        )
+        assertEquals(emptyList<com.azimulkabir.actua.model.ReportLine>(), widget.lines)
+    }
+
     @Test fun `only the receiving leg is projected when just the destination account is selected`() {
         val widget = CoreReportEngine.compute(
             row("""{"accounts":["savings"],"timeFrame":{"mode":"static","start":"2026-09","end":"2026-09"}}"""),

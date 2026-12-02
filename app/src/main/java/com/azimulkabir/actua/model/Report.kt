@@ -96,6 +96,19 @@ data class ReportWidget(
     val sankey: SankeyDiagram? = null,
     /** Saved report's `show_trend_lines`: overlay a trend line on its line chart. */
     val showTrendLines: Boolean = false,
+    /**
+     * Balance Forecast's compared lines (`series`, upstream #9209): one forecast per named line, each
+     * with its own accounts and conditions. Empty for a single-line forecast, which uses [points].
+     */
+    val lines: List<ReportLine> = emptyList(),
+)
+
+/** One named line of a Balance Forecast comparison. [endingCents] is its final balance, [lowCents] its lowest. */
+data class ReportLine(
+    val name: String,
+    val points: List<ReportPoint>,
+    val endingCents: Long,
+    val lowCents: Long,
 )
 
 /** What a custom report's Summary totals, mirroring the labels in upstream `ReportSummary.tsx`. */

@@ -97,6 +97,19 @@ class ReportWidgetHeaderTest {
     }
 
     @Test
+    fun comparedForecastLinesHaveNoSingleHeadline() {
+        // Each compared line shows its own ending and low balance, as upstream's series summary does.
+        val line = com.azimulkabir.actua.model.ReportLine("Checking", emptyList(), 10_000L, 5_000L)
+        val widget = ReportWidget(
+            id = "bf", kind = ReportWidgetKind.BALANCE_FORECAST, name = "Balance Forecast",
+            valueCents = 10_000L, comparisonCents = 5_000L, lines = listOf(line),
+        )
+        val header = calculateWidgetHeader(widget, hideDecimals = false)
+        assertNull(header.headlineValue)
+        assertNull(header.caption)
+    }
+
+    @Test
     fun balanceForecastWidgetProvidesEndingAndLowCaption() {
         val widget = ReportWidget(
             id = "bf",
