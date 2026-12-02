@@ -82,6 +82,8 @@
     <string name="transaction_to_account">%1$sへ</string>
     <string name="transaction_details">取引の詳細</string>
     <string name="transaction_transfer_account">振替先の口座</string>
+    <string name="transaction_go_to_other_side">振替の相手側へ移動</string>
+    <string name="transaction_other_side_of_transfer">振替の相手側</string>
     <string name="transaction_status">ステータス</string>
     <string name="transaction_reverse_transfer">振替の向きを反転</string>
     <string name="transaction_switch_to_expense">支出に切り替え</string>

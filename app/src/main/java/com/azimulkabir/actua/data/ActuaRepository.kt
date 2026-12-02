@@ -1549,6 +1549,7 @@ class ActuaRepository(context: Context) {
             transferAccountId = it.transferAccountId,
             categoryId = if (it.isParent) null else it.categoryId,
             transferReconciled = it.transferId != null && it.transferId in reconciledPartnerIds,
+            transferTransactionId = it.transferId,
             splits = it.splitPortions.map { part ->
                 SplitLine(
                     category = part.categoryName.orEmpty(),

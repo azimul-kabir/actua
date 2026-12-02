@@ -82,6 +82,8 @@
     <string name="transaction_to_account">На счёт «%1$s»</string>
     <string name="transaction_details">Сведения о транзакции</string>
     <string name="transaction_transfer_account">Счёт перевода</string>
+    <string name="transaction_go_to_other_side">Перейти к другой стороне</string>
+    <string name="transaction_other_side_of_transfer">Другая сторона перевода</string>
     <string name="transaction_status">Статус</string>
     <string name="transaction_reverse_transfer">Обратный перевод</string>
     <string name="transaction_switch_to_expense">Переключить на расход</string>

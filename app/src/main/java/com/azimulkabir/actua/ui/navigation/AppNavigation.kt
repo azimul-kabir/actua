@@ -446,6 +446,9 @@ private fun BudgetSwitchDialog() {
     }
 }
 
+/** Where "Go to other side" came from, so Back can return to that register and row. */
+private data class TransferOrigin(val account: String?, val category: String?, val month: String?, val transactionId: String)
+
 @Composable
 fun AppNavigation(
     modifier: Modifier = Modifier,
@@ -611,6 +614,9 @@ fun AppNavigation(
     val hideReconciledAccountIds = rootLists.hideReconciledAccountIds
     var showUpcomingTransactions by settingsPreferenceState.showUpcomingTransactions
     var registerLaunchNonce by remember { mutableLongStateOf(0L) }
+    // "Go to other side" of a transfer: the row to highlight in the register it opens, and where Back returns to.
+    var transferFocusId by remember { mutableStateOf<String?>(null) }
+    var transferOrigin by remember { mutableStateOf<TransferOrigin?>(null) }
     var transactionStatusFilter by rememberSaveable { mutableStateOf(TransactionStatusFilter.ALL) }
     // The full history is loaded off the main thread, once per data change; the filtered list
     // below reuses it unless a status filter narrows it.
@@ -1433,6 +1439,26 @@ fun AppNavigation(
         ?: visibleMainDestinations.firstOrNull()
         ?: MainDestination.Accounts
 
+    // Back from the other side of a transfer returns to the register it came from, at the row it left.
+    val returnFromTransferPartner: () -> Boolean = {
+        val origin = transferOrigin
+        if (origin == null) false else {
+            transferOrigin = null
+            transactionAccount = origin.account
+            transactionCategory = origin.category
+            transactionMonth = origin.month
+            transferFocusId = origin.transactionId
+            registerLaunchNonce += 1
+            true
+        }
+    }
+    // Leaving the register any other way forgets the transfer trail.
+    LaunchedEffect(detail) {
+        if (detail != DetailDestination.Transactions && detail != DetailDestination.EditTransaction) {
+            transferOrigin = null
+            transferFocusId = null
+        }
+    }
     // The on-screen arrow and the back gesture both leave these screens through here, so they can't disagree.
     val leaveEditor: () -> Unit = {
         transactionPrefill = null
@@ -1499,6 +1525,7 @@ fun AppNavigation(
                 searchReturnsToReports = false
                 detail = DetailDestination.Reports
             }
+            detail == DetailDestination.Transactions && returnFromTransferPartner() -> Unit
             detail != DetailDestination.Main -> {
                 if (detail == DetailDestination.Transactions && transactionsReturnCategory != null) {
                     reopenBudgetCategory = transactionsReturnCategory
@@ -2003,11 +2030,23 @@ fun AppNavigation(
                 },
             )
             DetailDestination.Transactions -> key(registerLaunchNonce) { TransactionsScreen(
+                focusTransactionId = transferFocusId,
+                onGoToTransferPartner = { from, partner ->
+                    transferOrigin = TransferOrigin(transactionAccount, transactionCategory, transactionMonth, from.id)
+                    transactionAccount = partner.account
+                    transactionCategory = null
+                    transactionMonth = null
+                    transactionSearch = ""
+                    transactionStatusFilter = TransactionStatusFilter.ALL
+                    transferFocusId = partner.id
+                    registerLaunchNonce += 1
+                },
                 accountName = transactionAccount,
                 newTransactionIds = openAccountId?.let { newBankTransactions[it] }.orEmpty(),
                 categoryName = transactionCategory,
                 month = transactionMonth,
                 onBack = {
+                    if (returnFromTransferPartner()) return@TransactionsScreen
                     transactionsReturnCategory?.let {
                         reopenBudgetCategory = it
                         transactionsReturnCategory = null

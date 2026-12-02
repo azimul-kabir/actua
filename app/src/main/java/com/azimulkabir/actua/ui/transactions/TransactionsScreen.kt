@@ -26,6 +26,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -239,8 +244,16 @@ fun TransactionsScreen(
     onLabelMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     onMergeTransactions: (Transaction, Transaction) -> Unit = { _, _ -> },
     onMakeTransfer: (Transaction, Transaction) -> Unit = { _, _ -> },
+    /** A register row to scroll to and briefly highlight when the screen opens, e.g. the other side of a transfer. */
+    focusTransactionId: String? = null,
+    /** Opens the other side of a transfer: the transaction the sheet is for, then its partner row. Null hides the action. */
+    onGoToTransferPartner: ((Transaction, Transaction) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
+    // Reveals a reconciled row the account hides, for this visit only, without changing the synced setting.
+    var revealHiddenReconciled by remember { mutableStateOf(false) }
+    var highlightedId by remember { mutableStateOf<String?>(null) }
+    var handledFocusId by remember { mutableStateOf<String?>(null) }
     var search by remember(initialSearch) { mutableStateOf(initialSearch) }
     var showSearch by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -335,12 +348,12 @@ fun TransactionsScreen(
     // `candidatesWithUpcoming`/filters change far less often than this composable recomposes
     // (e.g. every row tap in selection mode), so this needs its own remember rather than
     // recomputing the filter over the whole transaction list on every recomposition.
-    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, transactionStatusFilter, searchingDatabase, search) {
+    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search) {
         candidatesWithUpcoming.filter {
             (accountName == null || it.account == accountName) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
                 (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
-                !hiddenAsReconciled(it, transactionStatusFilter, hideReconciledTransactions) &&
+                !hiddenAsReconciled(it, transactionStatusFilter, hideReconciledTransactions && !revealHiddenReconciled) &&
                 (searchingDatabase || search.isBlank() ||
                     (listOf(it.payee, it.category, it.account, it.notes, it.transferAccount.orEmpty()) +
                         it.splits.flatMap { split -> listOf(split.payee, split.notes, split.category) })
@@ -359,6 +372,24 @@ fun TransactionsScreen(
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
     val groupedByDate = remember(visible) { visible.groupBy { it.date } }
+    // Opening the other side of a transfer: show the row if a filter or the reconciled setting hides it, scroll to
+    // it, and highlight it for a moment.
+    LaunchedEffect(focusTransactionId, visible) {
+        val id = focusTransactionId ?: return@LaunchedEffect
+        if (handledFocusId == id) return@LaunchedEffect
+        val index = registerItemIndex(account != null, groupTransactionsByDate, visible, groupedByDate, id)
+        if (index == null) {
+            if (transactionStatusFilter != TransactionStatusFilter.ALL) onTransactionStatusFilterChange(TransactionStatusFilter.ALL)
+            else if (hideReconciledTransactions && !revealHiddenReconciled) revealHiddenReconciled = true
+            return@LaunchedEffect
+        }
+        handledFocusId = id
+        // One row up keeps the date header (or the row above) in view with the target.
+        listState.scrollToItem((index - 1).coerceAtLeast(0))
+        highlightedId = id
+        delay(3_000)
+        highlightedId = null
+    }
     val selectedTransactions = remember(visible, selectedIds) { visible.filter { it.id in selectedIds } }
     // Selection order, not list order: on a tie Actual keeps the second transaction picked.
     val mergePair = remember(visible, selectedIds) {
@@ -803,7 +834,8 @@ fun TransactionsScreen(
                                     },
                                     onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
                                     selectionMode = selectionModeOn, selected = isSelected,
-                                    isNew = transaction.id in newTransactionIds, runningBalanceCents = runningBalances[transaction.id], showDivider = false)
+                                    isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
+                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false)
                             }
                         }
                     }
@@ -831,7 +863,8 @@ fun TransactionsScreen(
                                 },
                                 onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
                                 selectionMode = selectionModeOn, selected = isSelected,
-                                isNew = transaction.id in newTransactionIds, runningBalanceCents = runningBalances[transaction.id], showDivider = false)
+                                isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
+                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false)
                         }
                     }
                 }
@@ -848,6 +881,9 @@ fun TransactionsScreen(
             onDelete = { viewed = null; onDelete(transaction) },
             onDuplicate = { viewed = null; onDuplicate(transaction) },
             tagColors = tagColors,
+            onGoToOtherSide = onGoToTransferPartner?.let { go ->
+                transferPartner(transaction, allTransactions)?.let { partner -> { viewed = null; go(transaction, partner) } }
+            },
         )
     }
     upcomingMenuFor?.let { transaction ->
@@ -1610,12 +1646,15 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
     showDate: Boolean, showAccount: Boolean, onClick: () -> Unit, onLongClick: () -> Unit,
     onClearedClick: (() -> Unit)? = null, tagColors: Map<String, String>? = null,
     selectionMode: Boolean = false, selected: Boolean = false, runningBalanceCents: Long? = null,
-    showDivider: Boolean = true, isNew: Boolean = false) {
+    showDivider: Boolean = true, isNew: Boolean = false, highlighted: Boolean = false) {
     val presentation = transactionRowPresentation(transaction, showAccount, transactionRowLabels())
     val effectiveTagColors = tagColors ?: rememberActualTagColors(transaction)
     val upcoming = transaction.isUpcoming
+    val highlightDescription = stringResource(R.string.transaction_other_side_of_transfer)
     Row(modifier = Modifier.fillMaxWidth()
         .then(if (isNew) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)) else Modifier)
+        .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f))
+            .semantics { stateDescription = highlightDescription; liveRegion = LiveRegionMode.Polite } else Modifier)
         .combinedClickable(onClick = onClick, onLongClick = onLongClick)
         .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md), verticalAlignment = Alignment.Top) {
         if (selectionMode && !upcoming) {
@@ -1848,6 +1887,8 @@ fun TransactionDetailsSheet(
     onDelete: () -> Unit,
     onDuplicate: () -> Unit = {},
     tagColors: Map<String, String>? = null,
+    /** Opens the other side of a transfer; null when this isn't a transfer whose other side is loaded. */
+    onGoToOtherSide: (() -> Unit)? = null,
 ) {
     var confirmDelete by remember(transaction.id) { mutableStateOf(false) }
     val presentation = transactionRowPresentation(transaction, showAccount = true, transactionRowLabels())
@@ -1883,6 +1924,10 @@ fun TransactionDetailsSheet(
                 }
             }
             ActuaSheetCard {
+                onGoToOtherSide?.let {
+                    ActuaSheetAction(stringResource(R.string.transaction_go_to_other_side), icon = Icons.Outlined.SwapHoriz, onClick = it)
+                    ActuaCardDivider()
+                }
                 ActuaSheetAction(stringResource(R.string.action_edit), icon = Icons.Outlined.Edit, onClick = onEdit)
                 ActuaCardDivider()
                 ActuaSheetAction(stringResource(R.string.action_duplicate), icon = Icons.Outlined.ContentCopy, onClick = onDuplicate)

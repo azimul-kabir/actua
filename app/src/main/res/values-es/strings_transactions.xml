@@ -82,6 +82,8 @@
     <string name="transaction_to_account">Hacia %1$s</string>
     <string name="transaction_details">Detalles de la transacción</string>
     <string name="transaction_transfer_account">Cuenta de transferencia</string>
+    <string name="transaction_go_to_other_side">Ir al otro lado</string>
+    <string name="transaction_other_side_of_transfer">Otro lado de la transferencia</string>
     <string name="transaction_status">Estado</string>
     <string name="transaction_reverse_transfer">Invertir transferencia</string>
     <string name="transaction_switch_to_expense">Cambiar a gasto</string>
