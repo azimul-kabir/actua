@@ -180,6 +180,8 @@
     <string name="settings_bottom_bar_regular">标准</string>
     <string name="settings_blur_tab_bar">标签栏背景模糊</string>
     <string name="settings_blur_tab_bar_description">在标签栏和“交易”按钮后方显示磨砂玻璃效果。在某些手机上可能会让滚动不够流畅</string>
+    <string name="settings_haptics">触觉反馈</string>
+    <string name="settings_haptics_description">在计算器按键和下拉刷新开始时轻微振动。遵循系统的触摸反馈设置。</string>
     <string name="settings_bottom_navigation_labels">底部导航标签</string>
     <string name="settings_navigation_icons_names">图标和名称</string>
     <string name="settings_navigation_icons_only">仅图标</string>
