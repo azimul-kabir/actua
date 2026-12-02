@@ -703,9 +703,8 @@ class ActuaRepository(context: Context) {
         if (current <= postDay) return
         when (val date = schedule.dateCondition) {
             is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring -> {
-                val next = ScheduleRecurrence.nextOccurrence(
-                    date.config, ScheduleRecurrence.skipSearchStart(current, date.config),
-                )
+                // `nextOccurrence` falls back to a bounded recurrence's final date; this returns null past the end.
+                val next = ScheduleRecurrence.nextOccurrenceAfter(date.config, current)
                 if (next == null) {
                     actualSchedules!!.apply(ScheduleWriteBuilder.columns(schedule.id, "completed" to 1))
                 } else if (next > current) {
