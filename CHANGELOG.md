@@ -15,7 +15,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
-- Bank Sync credential forms now say that credentials stored on the server can be used by everyone who uses that server ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+- Bank Sync credential forms now say that credentials stored on the server can be used by everyone who uses that server ([#PR](https://github.com/azimul-kabir/actua/pull/1940))
 
 ### Fixed
 
