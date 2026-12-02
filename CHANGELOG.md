@@ -11,7 +11,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
-- Fixed accented characters in exported CSV files appearing corrupted when opened in Excel ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+- Fixed accented characters in exported CSV files appearing corrupted when opened in Excel ([#1931](https://github.com/azimul-kabir/actua/pull/1931))
 - Fixed budget automations skipping a whole category when one of its save-by-date targets has passed, and a save-by-date target taking money back out of a funded category ([#1927](https://github.com/azimul-kabir/actua/pull/1927))
 - Fixed a cover-schedule automation failing for a schedule that has no amount ([#1927](https://github.com/azimul-kabir/actua/pull/1927))
 - Fixed paid recurring schedules with no account not moving to their next date ([#1926](https://github.com/azimul-kabir/actua/pull/1926))
