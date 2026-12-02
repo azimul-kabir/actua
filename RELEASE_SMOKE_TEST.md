@@ -180,6 +180,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 
 ## Rules, schedules and reports
 
+- [ ] Create a rule or custom report condition on Date with the "is between" operator and verify both end dates are included, a reversed pair gives the same result, and a transaction dated the day after the range is excluded; create one on Amount with Inflow and Outflow and verify a zero-amount transaction stays inside the range.
 - [ ] Existing supported Actual rules load and can be edited without corrupting their JSON/conditions.
 - [ ] Create/edit/delete a supported rule and confirm it syncs correctly.
 - [ ] Create a transfer with a rule configured to match its destination account; selecting the destination applies the rule's Notes/Cleared/etc. in the editor, and the saved transfer stays correctly linked.

@@ -170,7 +170,7 @@ object RuleSchema {
     val conditionFields = listOf("imported_payee", "account", "category", "category_group", "date", "payee", "notes", "amount")
     val actionFields = listOf("category", "payee", "payee_name", "notes", "cleared", "account", "date", "amount")
     fun validOps(field: String): List<String> = when (type(field)) {
-        RuleFieldType.DATE -> listOf("is", "isapprox", "gt", "gte", "lt", "lte")
+        RuleFieldType.DATE -> listOf("is", "isapprox", "isbetween", "gt", "gte", "lt", "lte")
         RuleFieldType.NUMBER -> listOf("is", "isapprox", "isbetween", "gt", "gte", "lt", "lte")
         RuleFieldType.BOOLEAN -> listOf("is")
         RuleFieldType.ID -> listOf("is", "isNot", "oneOf", "notOneOf", "contains", "doesNotContain", "matches") +

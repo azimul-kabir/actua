@@ -641,6 +641,25 @@ internal fun RuleValueEditor(field: String, op: String, value: RuleValue, option
                 }
             }
         }
+        RuleFieldType.DATE -> if (op == "isbetween") {
+            val map = (value as? RuleValue.ObjectValue)?.value.orEmpty()
+            ActuaFormTextField(
+                icon = Icons.Outlined.Edit, label = stringResource(R.string.fs_from) + " " + stringResource(R.string.fs_date_iso_hint),
+                value = map["num1"]?.text.orEmpty(),
+                onValueChange = { onChange(RuleValue.ObjectValue(map + ("num1" to RuleValue.Text(it))), options) },
+            )
+            ActuaCardDivider()
+            ActuaFormTextField(
+                icon = Icons.Outlined.Edit, label = stringResource(R.string.fs_to) + " " + stringResource(R.string.fs_date_iso_hint),
+                value = map["num2"]?.text.orEmpty(),
+                onValueChange = { onChange(RuleValue.ObjectValue(map + ("num2" to RuleValue.Text(it))), options) },
+            )
+        } else ActuaFormTextField(
+            icon = Icons.Outlined.Edit,
+            label = stringResource(R.string.fs_date_iso_hint),
+            value = value.text.orEmpty(),
+            onValueChange = { onChange(RuleValue.Text(it), options) },
+        )
         else -> ActuaFormTextField(
             icon = Icons.Outlined.Edit,
             label = if (field == "date") stringResource(R.string.fs_date_iso_hint)
@@ -698,6 +717,10 @@ internal fun MultiChoice(
 
 internal fun defaultValue(field: String, op: String): RuleValue = when {
     op in setOf("oneOf", "notOneOf") -> RuleValue.ListValue(emptyList())
+    op == "isbetween" && RuleSchema.type(field) == RuleFieldType.DATE -> {
+        val today = java.time.LocalDate.now().toString()
+        RuleValue.ObjectValue(mapOf("num1" to RuleValue.Text(today), "num2" to RuleValue.Text(today)))
+    }
     op == "isbetween" -> RuleValue.ObjectValue(mapOf("num1" to RuleValue.Number(0.0), "num2" to RuleValue.Number(0.0)))
     RuleSchema.type(field) == RuleFieldType.NUMBER -> RuleValue.Number(0.0)
     RuleSchema.type(field) == RuleFieldType.BOOLEAN -> RuleValue.Flag(true)
