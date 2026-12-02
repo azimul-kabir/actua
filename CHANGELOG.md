@@ -15,7 +15,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
-- Fixed Budget Analysis counting categories in hidden groups and ignoring the overspending carried in from the month before its range ([#PR](https://github.com/azimul-kabir/actua/pull/1936))
+- Fixed Budget Analysis counting categories in hidden groups and ignoring the overspending carried in from the month before its range ([#1936](https://github.com/azimul-kabir/actua/pull/1936))
 - Fixed the Monte Carlo minimum spending raising a cheaper spending phase above its planned amount ([#1935](https://github.com/azimul-kabir/actua/pull/1935))
 - Fixed accented characters in exported CSV files appearing corrupted when opened in Excel ([#1931](https://github.com/azimul-kabir/actua/pull/1931))
 - Fixed budget automations skipping a whole category when one of its save-by-date targets has passed, and a save-by-date target taking money back out of a funded category ([#1927](https://github.com/azimul-kabir/actua/pull/1927))
