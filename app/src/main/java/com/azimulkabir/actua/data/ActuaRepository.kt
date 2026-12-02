@@ -2044,7 +2044,8 @@ class ActuaRepository(context: Context) {
 
     fun saveCustomReport(report: SavedReportRow): String {
         val entities = actualEntities ?: error("No active budget")
-        return entities.saveCustomReport(report)
+        val weekStart = actualDatabase?.firstDayOfWeekPreference() ?: 0
+        return entities.saveCustomReport(com.azimulkabir.actua.data.reports.SavedReportEngine.widenWeeklyStaticRange(report, weekStart))
     }
 
     fun deleteCustomReport(id: String): Boolean {
@@ -2087,11 +2088,12 @@ class ActuaRepository(context: Context) {
         return true
     }
 
-    fun computeCustomReportPreview(report: SavedReportRow): com.azimulkabir.actua.model.ReportWidget? {
+    fun computeCustomReportPreview(draft: SavedReportRow): com.azimulkabir.actua.model.ReportWidget? {
         val db = actualDatabase ?: return null
         val inputs = reportInputs(db, -1)
         val payees = db.fetchPayees()
         val firstDayOfWeek = db.firstDayOfWeekPreference()
+        val report = com.azimulkabir.actua.data.reports.SavedReportEngine.widenWeeklyStaticRange(draft, firstDayOfWeek)
         val shared = com.azimulkabir.actua.data.reports.SavedReportEngine.Shared(
             transactions = inputs.rows,
             accounts = inputs.accounts,

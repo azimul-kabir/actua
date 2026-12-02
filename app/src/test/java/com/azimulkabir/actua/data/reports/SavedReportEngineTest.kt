@@ -824,3 +824,127 @@ class CategoryGroupDonutTest {
         assertEquals(0.15f, com.azimulkabir.actua.ui.reports.charts.categoryShadeFraction(0, 0), 1e-6f)
     }
 }
+
+class WeeklyStaticRangeTest {
+    private fun row(interval: String, start: String?, end: String?, static: Boolean = true) = SavedReportRow(
+        id = "r", name = "Weekly", startDate = start, endDate = end, dateStatic = static, dateRange = "Last 6 months",
+        groupBy = "Category", balanceType = "Payment", showOffBudget = false, showHidden = false,
+        showUncategorized = true, selectedCategories = null, graphType = "BarGraph", conditions = null,
+        conditionsOp = "and", interval = interval, mode = "time", includeCurrent = false, sortBy = "desc",
+        showEmpty = false, trimIntervals = false,
+    )
+
+    @Test fun `a weekly static range is widened to whole weeks`() {
+        // 2026-03-04 is a Wednesday and 2026-03-18 a Wednesday; weeks start on Sunday.
+        val widened = SavedReportEngine.widenWeeklyStaticRange(row("Weekly", "2026-03-04", "2026-03-18"), 0)
+        assertEquals("2026-03-01", widened.startDate)
+        assertEquals("2026-03-21", widened.endDate)
+    }
+
+    @Test fun `the week start preference decides where the week ends`() {
+        val widened = SavedReportEngine.widenWeeklyStaticRange(row("Weekly", "2026-03-04", "2026-03-18"), 1)
+        assertEquals("2026-03-02", widened.startDate)
+        assertEquals("2026-03-22", widened.endDate)
+    }
+
+    @Test fun `other intervals and relative ranges are left alone`() {
+        val monthly = row("Monthly", "2026-03-04", "2026-03-18")
+        assertEquals(monthly, SavedReportEngine.widenWeeklyStaticRange(monthly, 0))
+        val live = row("Weekly", "2026-03-04", "2026-03-18", static = false)
+        assertEquals(live, SavedReportEngine.widenWeeklyStaticRange(live, 0))
+    }
+}
+
+class EmptyRowEligibilityTest {
+    private fun category(id: String, group: String, hidden: Boolean = false) =
+        com.azimulkabir.actua.data.budget.model.ActualCategory(id, id, group, false, hidden, 1.0)
+
+    private val shared = SavedReportEngine.Shared(
+        transactions = emptyList(), accounts = emptyList(),
+        groups = listOf(
+            com.azimulkabir.actua.data.budget.model.ActualCategoryGroup(
+                "bills", "Bills", false, false, 1.0, listOf(category("rent", "bills"), category("gym", "bills", hidden = true))),
+            com.azimulkabir.actua.data.budget.model.ActualCategoryGroup(
+                "old", "Old", false, true, 2.0, listOf(category("boat", "old"))),
+        ),
+    )
+
+    private fun row(conditions: String? = null, op: String = "and", hidden: Boolean = false, uncategorized: Boolean = true) = SavedReportRow(
+        id = "r", name = "R", startDate = null, endDate = null, dateStatic = false, dateRange = "This month",
+        groupBy = "Category", balanceType = "Payment", showOffBudget = false, showHidden = hidden,
+        showUncategorized = uncategorized, selectedCategories = null, graphType = "BarGraph",
+        conditions = conditions, conditionsOp = op, interval = "Monthly", showEmpty = true,
+    )
+
+    private fun names(row: SavedReportRow, grouping: ReportGrouping = ReportGrouping.CATEGORY) =
+        SavedReportEngine.emptyRowNames(grouping, row, shared)
+
+    @Test fun `hidden categories and categories in hidden groups stay out unless hidden ones are shown`() {
+        assertEquals(setOf("rent", "Uncategorized", "Transfers"), names(row()))
+        assertEquals(setOf("rent", "gym", "boat", "Uncategorized", "Transfers"), names(row(hidden = true)))
+    }
+
+    @Test fun `an unchecked category stays out of the empty rows`() {
+        val only = """[{"field":"category","op":"oneOf","value":["rent"]}]"""
+        // Uncategorized is ruled out too, since a null category is not in the chosen list.
+        assertEquals(setOf("rent"), names(row(only, hidden = true)))
+    }
+
+    @Test fun `with or a condition on another field cannot rule a category out`() {
+        val mixed = """[{"field":"category","op":"is","value":"rent"},{"field":"notes","op":"contains","value":"x"}]"""
+        assertEquals(setOf("rent", "Uncategorized", "Transfers"), names(row(mixed, op = "or")))
+    }
+
+    @Test fun `a group is listed only while it has an eligible category`() {
+        assertEquals(setOf("Bills", "Uncategorized & Off budget"), names(row(), ReportGrouping.CATEGORY_GROUP))
+        assertEquals(setOf("Bills", "Old", "Uncategorized & Off budget"), names(row(hidden = true), ReportGrouping.CATEGORY_GROUP))
+    }
+
+    @Test fun `payee and account groupings are not restricted`() {
+        assertEquals(null, names(row(), ReportGrouping.PAYEE))
+    }
+}
+
+class FilteredIntervalCountTest {
+    private fun row(interval: String, balanceType: String = "Payment") = SavedReportRow(
+        id = "r", name = "R", startDate = null, endDate = null, dateStatic = true, dateRange = null,
+        groupBy = "Category", balanceType = balanceType, showOffBudget = false, showHidden = false,
+        showUncategorized = true, selectedCategories = null, graphType = "BarGraph",
+        conditions = null, conditionsOp = "and", interval = interval,
+    )
+
+    private fun conditions(json: String, op: String = "and") =
+        SavedReportEngine.parseConditions(row("Monthly").copy(conditions = json, conditionsOp = op))
+
+    private val start = LocalDate.of(2026, 1, 1)
+    private val end = LocalDate.of(2026, 12, 31)
+
+    @Test fun `a date filter counts only the months it leaves days in`() {
+        val march = conditions("""[{"field":"date","op":"gte","value":"2026-03-01"},{"field":"date","op":"lte","value":"2026-05-31"}]""")
+        assertEquals(3, SavedReportEngine.filteredIntervalCount(row("Monthly"), march, start, end))
+    }
+
+    @Test fun `a partly allowed interval still counts`() {
+        val midMonth = conditions("""[{"field":"date","op":"gte","value":"2026-03-15"}]""")
+        assertEquals(10, SavedReportEngine.filteredIntervalCount(row("Monthly"), midMonth, start, end))
+    }
+
+    @Test fun `no date condition, a budgeted report or other fields leave the plain count`() {
+        assertEquals(null, SavedReportEngine.filteredIntervalCount(row("Monthly"), conditions("[]"), start, end))
+        val notes = conditions("""[{"field":"notes","op":"contains","value":"x"}]""")
+        assertEquals(null, SavedReportEngine.filteredIntervalCount(row("Monthly"), notes, start, end))
+        val dated = conditions("""[{"field":"date","op":"gte","value":"2026-03-01"}]""")
+        assertEquals(null, SavedReportEngine.filteredIntervalCount(row("Monthly", "Budgeted"), dated, start, end))
+    }
+
+    @Test fun `a filter that allows no day falls back to the plain count`() {
+        val outside = conditions("""[{"field":"date","op":"gte","value":"2030-01-01"}]""")
+        assertEquals(null, SavedReportEngine.filteredIntervalCount(row("Monthly"), outside, start, end))
+    }
+
+    @Test fun `weekly intervals are cut to the allowed days`() {
+        val oneWeek = conditions("""[{"field":"date","op":"gte","value":"2026-03-04"},{"field":"date","op":"lte","value":"2026-03-10"}]""")
+        // Wed 4 March to Tue 10 March touches the weeks of 1 March and 8 March (Sunday start).
+        assertEquals(2, SavedReportEngine.filteredIntervalCount(row("Weekly"), oneWeek, start, end))
+    }
+}
