@@ -568,8 +568,12 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     }
 
     /** Starts a GoCardless bank authorization. Open [GoCardlessWebToken.link] in a browser for the user to complete it. */
-    fun goCardlessCreateWebToken(serverUrl: String, token: String, institutionId: String, origin: String): GoCardlessWebToken {
-        val body = JSONObject().put("institutionId", institutionId).put("origin", origin).toString().encodeToByteArray()
+    fun goCardlessCreateWebToken(
+        serverUrl: String, token: String, institutionId: String, origin: String, returnToApp: Boolean = true,
+    ): GoCardlessWebToken {
+        // `returnToApp` (upstream #9599) ends the browser flow on a page that reopens the app; older servers ignore it.
+        val body = JSONObject().put("institutionId", institutionId).put("origin", origin).put("returnToApp", returnToApp)
+            .toString().encodeToByteArray()
         val response = request(
             serverUrl, "/gocardless/create-web-token", "POST",
             actualHeaders(token) + ("Content-Type" to "application/json"), body,
@@ -701,11 +705,14 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     /** Starts a bank authorization. Open [EnableBankingAuthStart.url] in a browser, then call [enableBankingPollAuth]. */
     fun enableBankingStartAuth(
         serverUrl: String, token: String, bank: EnableBankingBank, redirectUrl: String, psuType: String = "personal",
+        returnToApp: Boolean = true,
     ): EnableBankingAuthStart {
         val body = JSONObject()
             .put("aspsp", JSONObject().put("name", bank.name).put("country", bank.country))
             .put("redirectUrl", redirectUrl)
             .put("psuType", psuType)
+            // Upstream #9599: the server's last page reopens the app (older servers ignore this).
+            .put("returnToApp", returnToApp)
             .apply { bank.maxConsentValiditySeconds?.let { put("maxConsentValidity", it) } }
             .toString().encodeToByteArray()
         val response = request(
