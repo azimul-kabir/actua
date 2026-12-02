@@ -47,10 +47,17 @@ object TransactionCsv {
     )
 
     internal const val LINE_END = "\r\n"
+
+    /**
+     * UTF-8 byte order mark written first, as upstream does (#9471): without it Excel on Windows reads
+     * the file as the system ANSI code page and corrupts accented text. Other readers skip it.
+     */
+    internal const val BOM = '\uFEFF'
     private val FORMULA_TRIGGERS = charArrayOf('=', '+', '-', '@', '\t', '\r')
 
     /** Writes the header and every row to [out]; returns the number of transactions written. */
     fun write(transactions: Iterable<CsvTransaction>, out: Appendable): Int {
+        out.append(BOM)
         writeLine(HEADER, out, guardFormulas = false)
         var count = 0
         for (transaction in transactions) {
