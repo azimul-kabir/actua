@@ -15,6 +15,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed Save by Date and Cover Schedule categories showing as underfunded after this month's amount is budgeted ([#1949](https://github.com/azimul-kabir/actua/pull/1949))
 - Fixed "Show empty rows" in custom reports listing hidden or filtered-out categories, weekly reports with a set date range leaving out part of the last week, and averages ignoring date filters ([#1937](https://github.com/azimul-kabir/actua/pull/1937))
 - Fixed Budget Analysis counting categories in hidden groups and ignoring the overspending carried in from the month before its range ([#1936](https://github.com/azimul-kabir/actua/pull/1936))
 - Fixed the Monte Carlo minimum spending raising a cheaper spending phase above its planned amount ([#1935](https://github.com/azimul-kabir/actua/pull/1935))

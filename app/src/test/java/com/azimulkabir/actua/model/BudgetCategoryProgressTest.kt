@@ -160,13 +160,26 @@ class BudgetCategoryProgressTest {
         assertEquals(BudgetProgressState.SPENDING, category.progressBarState())
     }
 
-    @Test fun `by-date target funded for this month but not in full is still in progress`() {
-        // Issue #491: this month's installment is funded, but the bar only reads as reached
-        // once the whole target balance is.
+    @Test fun `by-date target funded for this month reads as reached before the full target`() {
+        // Actual compares this month's budgeted amount with the month's goal, so a funded
+        // installment is green even though the bar fills toward the whole target.
         val target = BudgetTarget(BudgetTarget.Type.BY_DATE, amountCents = 40_000, targetMonth = "2026-12")
-        val category = category(assignedCents = 5_000, spentCents = 0, balanceCents = 10_000)
+        val category = category(assignedCents = 5_000, spentCents = 0, balanceCents = 5_000, goalCents = 5_000)
             .copy(target = target)
-        assertEquals(BudgetProgressState.GOAL_IN_PROGRESS, category.progressBarState())
+        assertEquals(BudgetProgressState.GOAL_REACHED, category.progressBarState())
+        assertEquals(BudgetProgressState.GOAL_REACHED, category.statusState())
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_REACHED), category.balanceGoalProgress())
+        assertEquals(0.125f, category.progressFraction())
+    }
+
+    @Test fun `by-date target short of this month's request is in progress`() {
+        val target = BudgetTarget(BudgetTarget.Type.BY_DATE, amountCents = 100, targetMonth = "2027-01")
+        val category = category(assignedCents = 0, spentCents = 0, balanceCents = 0, goalCents = 50)
+            .copy(target = target)
+        assertEquals(BudgetProgressState.GOAL_IN_PROGRESS, category.statusState())
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_IN_PROGRESS, 0f), category.balanceGoalProgress())
+        val half = category.copy(actualAssignedCents = 25, availableCents = 25)
+        assertEquals(BalanceGoalProgress(BudgetProgressState.GOAL_IN_PROGRESS, 0.5f), half.balanceGoalProgress())
     }
 
     @Test fun `goal fully funded reads as reached`() {
@@ -236,7 +249,7 @@ class BudgetCategoryProgressTest {
     }
 
     @Test fun `by-date and schedule categories share the bar state on the status dot`() {
-        val byDate = category(assignedCents = 5_000, spentCents = 0, balanceCents = 10_000)
+        val byDate = category(assignedCents = 5_000, spentCents = 0, balanceCents = 10_000, goalCents = 10_000)
             .copy(target = BudgetTarget(BudgetTarget.Type.BY_DATE, 40_000, "2026-12"))
         assertEquals(byDate.progressBarState(), byDate.statusState())
         assertEquals(BudgetProgressState.GOAL_IN_PROGRESS, byDate.statusState())
@@ -246,16 +259,16 @@ class BudgetCategoryProgressTest {
     }
 
     @Test fun `cover schedule only keeps the goal bar`() {
-        val category = category(assignedCents = 17_810, spentCents = 3_700, balanceCents = 14_110)
+        val category = category(assignedCents = 17_810, spentCents = 3_700, balanceCents = 14_110, goalCents = 2_500)
             .copy(automations = listOf(emiSchedule))
         assertEquals(true, category.usesGoalProgress)
         assertEquals(1f, category.progressFraction(emiFunding))
-        // The 2,500 payment is the goal and 14,110 is funded, so this is past goal.
+        // This month's request is 2,500 and 17,810 is budgeted, so this is past goal.
         assertEquals(BudgetProgressState.GOAL_OVERFUNDED, category.progressBarState(emiFunding))
     }
 
     @Test fun `cover schedule with by-date keeps the goal bar`() {
-        val category = category(assignedCents = 5_000, spentCents = 0, balanceCents = 5_000).copy(
+        val category = category(assignedCents = 5_000, spentCents = 0, balanceCents = 5_000, goalCents = 10_000).copy(
             automations = listOf(emiSchedule, BudgetTarget(BudgetTarget.Type.BY_DATE, 17_500, "2027-03")),
         )
         assertEquals(true, category.usesGoalProgress)
