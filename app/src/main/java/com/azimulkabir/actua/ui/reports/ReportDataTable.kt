@@ -29,7 +29,22 @@ fun reportDataTable(widget: ReportWidget, money: (Long) -> String, csv: Boolean 
     fun periodRows(build: (ReportPoint) -> ReportTableRow) = widget.points.map(build)
 
     return when (widget.kind) {
-        ReportWidgetKind.NET_WORTH, ReportWidgetKind.BALANCE_FORECAST -> ReportDataTable(
+        ReportWidgetKind.BALANCE_FORECAST -> if (widget.lines.isNotEmpty()) {
+            // Compared lines: one column per line, aligned by period.
+            val periods = widget.lines.flatMap { line -> line.points.map { it.period } }.distinct().sorted()
+            ReportDataTable(
+                listOf("Period") + widget.lines.mapIndexed { index, line -> line.name.ifBlank { "Line ${index + 1}" } },
+                periods.map { period ->
+                    ReportTableRow(listOf(period.take(10)) + widget.lines.map { line ->
+                        line.points.firstOrNull { it.period == period }?.let { money(it.primaryCents) }.orEmpty()
+                    })
+                },
+            )
+        } else ReportDataTable(
+            listOf("Period", "Value"),
+            periodRows { p -> ReportTableRow(listOf(p.period.take(10), money(p.primaryCents)), pointDrill(p, p.period.take(10), p.primaryCents)) },
+        )
+        ReportWidgetKind.NET_WORTH -> ReportDataTable(
             listOf("Period", "Value"),
             periodRows { p -> ReportTableRow(listOf(p.period.take(10), money(p.primaryCents)), pointDrill(p, p.period.take(10), p.primaryCents)) },
         )
