@@ -452,6 +452,7 @@
     <string name="fs_status_needs_attention">Needs attention</string>
     <string name="fs_status_rate_limited">Rate limited — try again later</string>
     <string name="fs_status_timed_out">Bank connection timed out</string>
+    <string name="fs_status_server_down">Bank is unreachable or down for maintenance</string>
     <string name="fs_status_account_missing">Bank no longer returns this account</string>
     <string name="fs_status_sync_problem">Sync problem</string>
     <string name="fs_simplefin_token_hint">Paste the setup token from your SimpleFIN Bridge account.</string>

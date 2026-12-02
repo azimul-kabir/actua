@@ -104,6 +104,7 @@ private fun bankSyncStatusLabel(status: String?): String? = when (status) {
     "attention-required" -> stringResource(R.string.fs_status_needs_attention)
     "rate-limit-exceeded" -> stringResource(R.string.fs_status_rate_limited)
     "timed-out" -> stringResource(R.string.fs_status_timed_out)
+    "server-down" -> stringResource(R.string.fs_status_server_down)
     "account-missing" -> stringResource(R.string.fs_status_account_missing)
     else -> stringResource(R.string.fs_status_sync_problem)
 }
