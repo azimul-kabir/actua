@@ -115,6 +115,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.ui.semantics.heading
+import com.azimulkabir.actua.data.reports.IncomeBreakdown
 import com.azimulkabir.actua.model.ReportRange
 import com.azimulkabir.actua.ui.reports.charts.LocalChartScale
 import com.azimulkabir.actua.ui.reports.charts.BudgetAnalysisChart
@@ -1981,6 +1982,9 @@ private fun Sankey(
             subtitle = widget.subtitle,
             hideDecimals = hideDecimals,
             onDrillDown = onDrillDown,
+            incomeAndSpending = if (widget.sourceType == IncomeBreakdown.SOURCE_TYPE) {
+                (widget.valueCents ?: 0L) to (widget.comparisonCents ?: 0L)
+            } else null,
         )
     }
 }
@@ -2034,6 +2038,8 @@ private fun FullScreenWidget(
     onExportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
 ) {
     androidx.activity.compose.BackHandler(enabled = backEnabled, onBack = onBack)
+    val isIncomeBreakdown = widget.sourceType == IncomeBreakdown.SOURCE_TYPE
+    val rangeOptions = if (isIncomeBreakdown) ReportRange.incomeBreakdownOptions else ReportRange.dashboardOptions
     val table = remember(widget, hideDecimals) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }
     // The file always carries exact amounts, whatever the display (privacy, hidden decimals) shows.
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -2063,9 +2069,9 @@ private fun FullScreenWidget(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     androidx.compose.material3.FilterChip(
-                        selected = range == null, onClick = { onRangeChange(null) }, label = { Text("As saved") },
+                        selected = range == null, onClick = { onRangeChange(null) }, label = { Text(if (isIncomeBreakdown) "This month" else "As saved") },
                     )
-                    ReportRange.entries.forEach { option ->
+                    rangeOptions.forEach { option ->
                         androidx.compose.material3.FilterChip(
                             selected = range == option, onClick = { onRangeChange(option) }, label = { Text(option.label) },
                         )

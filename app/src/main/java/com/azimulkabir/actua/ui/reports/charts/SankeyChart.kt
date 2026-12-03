@@ -69,6 +69,7 @@ fun SankeyChart(
     hideDecimals: Boolean,
     onDrillDown: ((ReportCategory) -> Unit)?,
     modifier: Modifier = Modifier,
+    incomeAndSpending: Pair<Long, Long>? = null,
 ) {
     if (diagram.isEmpty) {
         Text(
@@ -117,6 +118,11 @@ fun SankeyChart(
     fun focus(i: Int) { selected = i }
     fun amount(node: SankeyDiagramNode) = formatMoneyCents(node.valueCents, hideDecimals)
     fun detail(node: SankeyDiagramNode) = if (diagram.showPercentages) node.shareText() else amount(node)
+    val inflowLabel = if (incomeAndSpending == null) first.title else "Income"
+    val outflowLabel = if (incomeAndSpending == null) last.title else "Spending"
+    val inflow = formatMoneyCents(incomeAndSpending?.first ?: diagram.inflowCents, hideDecimals)
+    val outflow = formatMoneyCents(incomeAndSpending?.second ?: diagram.outflowCents, hideDecimals)
+
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         subtitle?.let {
@@ -134,15 +140,15 @@ fun SankeyChart(
         } else {
             Row(Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
-                    Text(first.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(inflowLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        formatMoneyCents(diagram.inflowCents, hideDecimals),
+                        inflow,
                         style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(last.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(formatMoneyCents(diagram.outflowCents, hideDecimals), style = MaterialTheme.typography.titleMedium)
+                    Text(outflowLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(outflow, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -188,8 +194,8 @@ fun SankeyChart(
                     .width(chartWidth).height(chartHeight)
                     .semantics {
                         contentDescription = "Sankey diagram of ${diagram.nodes.size} nodes in $columns columns, from ${first.title} " +
-                            "to ${last.title}. ${first.title} ${formatMoneyCents(diagram.inflowCents, hideDecimals)}, " +
-                            "${last.title} ${formatMoneyCents(diagram.outflowCents, hideDecimals)}. " +
+                            "to ${last.title}. ${inflowLabel} ${inflow}, " +
+                            "${outflowLabel} ${outflow}. " +
                             "Tap a node or flow to see its transactions; long press to focus it."
                     }
                     .pointerInput(layout, bounds, barW, gap) {
