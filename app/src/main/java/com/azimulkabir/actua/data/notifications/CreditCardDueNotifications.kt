@@ -250,6 +250,7 @@ private fun postNotification(
     }
     val notification = NotificationCompat.Builder(context, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_stat_actua)
+        .setLargeIcon(context.notificationLargeIcon())
         .setContentTitle(context.getString(R.string.credit_card_notification_title, card.accountName, whenText))
         .setContentText(body)
         .setStyle(NotificationCompat.BigTextStyle().bigText(body))

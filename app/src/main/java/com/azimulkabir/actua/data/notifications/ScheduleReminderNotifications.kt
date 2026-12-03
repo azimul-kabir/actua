@@ -287,6 +287,7 @@ private fun postNotification(
         .build()
     val notification = NotificationCompat.Builder(context, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_stat_actua)
+        .setLargeIcon(context.notificationLargeIcon())
         .setContentTitle(title)
         .setContentText(body)
         .setStyle(NotificationCompat.BigTextStyle().bigText(body))

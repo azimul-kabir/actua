@@ -104,6 +104,7 @@ object CapturedTransactionNotifications {
             .build()
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_actua)
+            .setLargeIcon(context.notificationLargeIcon())
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion)
             .setContentIntent(contentIntent)

@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
+import com.azimulkabir.actua.data.notifications.notificationLargeIcon
 import com.azimulkabir.actua.data.preferences.withAppLanguage
 
 /**
@@ -86,6 +87,7 @@ class OidcSignInService : Service() {
             }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_actua)
+            .setLargeIcon(notificationLargeIcon())
             .setContentTitle(localized.getString(R.string.openid_sign_in_notification_title))
             .setContentText(localized.getString(R.string.complete_sign_in_browser))
             .setContentIntent(contentIntent)
