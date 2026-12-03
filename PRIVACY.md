@@ -140,6 +140,20 @@ Entries older than seven days are deleted, and you can clear the log at any
 time. The log never leaves your device unless you copy, save or email the
 report yourself.
 
+## Settings backup
+
+Backups → Settings backup saves this phone's Actua settings (display, home and
+tab layout, notification capture patterns and keywords, import rules, app lock
+choices and similar) to a file you choose. The file is encrypted on the phone
+with a password you enter, using the same client-side encryption as other
+backups, and Actua does not send it anywhere: you decide where to keep it. It
+does not contain your budget. Backup passwords, Google Drive and WebDAV sign-in,
+trusted certificates, the receipt photo folder permission, widgets and
+notification access are never included. If you turn on "Include server login",
+the file also holds your server sign-in token, any custom headers and the
+budget encryption keys, only inside the encrypted file; anyone with the file
+and its password can use them, so keep it private.
+
 ## Backups and Google Drive
 
 Automatic local backups stay in private app storage on your device and are not

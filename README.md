@@ -47,7 +47,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - Scheduled transactions, a Bills calendar with reminders, credit cards, and loans with a payoff planner
 - Dashboards and custom reports with a report builder and tap-through charts
 - A customizable Home, tab bar and favorites, with home-screen widgets, launcher shortcuts and a Quick Settings tile
-- App lock, hiding Actua from recents, and encrypted backups to your device, Google Drive or WebDAV
+- App lock, hiding Actua from recents, and encrypted backups to your device, Google Drive or WebDAV, and a separate settings backup for moving to a new phone
 - Optional cosmetic Supporter extras (app icons, accent colors, Catppuccin themes, widget styles, a Lucide icon pack); budgeting always stays free
 - A What's new card after each update, a built-in demo budget and a privacy-safe Diagnostics report
 
