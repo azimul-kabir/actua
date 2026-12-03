@@ -122,6 +122,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
@@ -324,6 +325,9 @@ fun BudgetScreen(
     onPreviewCleanup: () -> CleanupPreview = { CleanupPreview("") },
     /** Re-reads notes-managed templates before a template preview opens, as Actual does (#855). */
     onRefreshNoteTemplates: () -> Unit = {},
+    /** Pull-to-refresh on the table: runs the same sync as the Transactions and Accounts tabs. */
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {},
     onApplyCleanup: (CleanupPreview) -> Unit = {},
     onSearch: () -> Unit = {},
     onManageCategories: () -> Unit = {},
@@ -594,7 +598,12 @@ fun BudgetScreen(
                         (listState.firstVisibleItemIndex == 3 && listState.firstVisibleItemScrollOffset > 0)
                 }
             }
-            Box(Modifier.fillMaxSize()) {
+            val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = { haptics.refresh(); onRefresh() },
+                modifier = Modifier.fillMaxSize(),
+            ) {
             CompositionLocalProvider(LocalTableLayout provides tableLayout) { LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
