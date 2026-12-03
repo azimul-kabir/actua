@@ -568,7 +568,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   budgets without a dashboard after syncing, get Actual's default reports dashboard
 
 - Native Income Breakdown for the [Actual Budget Tweaks Text widget marker](https://github.com/aelxxs/actual-budget-tweaks/blob/12ffe437b255c3419801ed510ba53fb7e0f1b56c/src/features/workflows/income-breakdown/dashboard.ts).
-  Its Sankey shows payee income, positive expense-category balances, spending by group and
+  Its Sankey shows payee income, net-positive expense categories, spending by group and
   category, and net gain or loss. Month presets follow the device-local month start rule.
   The synced Text widget remains compatible with the browser extension, whose options live
   in browser storage. See [report parity](docs/REPORTS_PARITY.md#income-breakdown-actual-budget-tweaks).

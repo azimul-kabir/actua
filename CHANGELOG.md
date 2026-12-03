@@ -6,7 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added native Income Breakdown for Actual Budget Tweaks dashboards, with custom pay periods
+- Added native Income Breakdown for Actual Budget Tweaks dashboards, with custom pay periods ([#1965](https://github.com/azimul-kabir/actua/pull/1965))
 - Added a settings backup under Backups that saves this phone's Actua settings to a password-protected file and restores them on another phone, with an optional server login ([#1963](https://github.com/azimul-kabir/actua/pull/1963))
 - Added pull to refresh on the Budget tab to sync with the server ([#1961](https://github.com/azimul-kabir/actua/pull/1961))
 - Added previous/next arrows and a month or year picker to Reports dashboards, with a button back to the current period ([#1954](https://github.com/azimul-kabir/actua/pull/1954))
