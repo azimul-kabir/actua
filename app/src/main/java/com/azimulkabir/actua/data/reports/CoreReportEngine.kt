@@ -94,7 +94,10 @@ object CoreReportEngine {
                 page.name.ifBlank { "Untitled" },
                 widgets(page.id.ifBlank { null }).filter(widgetFilter).map { sourceRow ->
                     val row = if (range == null) sourceRow else sourceRow.copy(
-                        metaJson = overrideTimeFrame(sourceRow.metaJson, range, today, earliestMonth),
+                        metaJson = overrideTimeFrame(
+                            sourceRow.metaJson, range, today, earliestMonth,
+                            rollingMonths = sourceRow.type == "sankey-card" && !monthStart.isCalendarMonth,
+                        ),
                     )
                     val savedReport = if (row.type == "custom-report") {
                         row.metaJson?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -153,12 +156,16 @@ object CoreReportEngine {
      * The stored widget row is never modified. "All time" starts at [earliestMonth] (or the current
      * month when there are no transactions) so a `full` range doesn't reach back to 1970.
      */
-    internal fun overrideTimeFrame(metaJson: String?, range: com.azimulkabir.actua.model.ReportRange, today: LocalDate, earliestMonth: YearMonth?): String {
+    internal fun overrideTimeFrame(
+        metaJson: String?, range: com.azimulkabir.actua.model.ReportRange, today: LocalDate,
+        earliestMonth: YearMonth?, rollingMonths: Boolean = false,
+    ): String {
         val meta = metaJson?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         val current = YearMonth.from(today)
         val frame = JSONObject()
         when {
-            range.months != null -> frame.put("mode", "static")
+            range.months != null -> frame.put("mode",
+                if (rollingMonths && meta.optString("mode") != "budgeted") "sliding-window" else "static")
                 .put("start", current.minusMonths(range.months.toLong() - 1).toString()).put("end", current.toString())
             range == com.azimulkabir.actua.model.ReportRange.YEAR_TO_DATE -> frame.put("mode", "yearToDate")
             else -> frame.put("mode", "full").put("start", (earliestMonth ?: current).toString()).put("end", current.toString())
@@ -197,8 +204,7 @@ object CoreReportEngine {
         val cardPeriods = if (!monthStart.isCalendarMonth && row.type in setOf("summary-card", "cash-flow-card")) {
             payPeriods(meta?.optJSONObject("timeFrame"), today, monthStart, defaultCount = 1)
         } else null
-        // Sankey's month-shaped ranges (the default last 6 months, a saved current/last month or N-month
-        // sliding window) become pay periods on this device; every other saved range keeps its meaning.
+        // Budgeted Sankey reads Actual's calendar-month cells; spent Sankey can use pay-period dates.
         if (row.type == "sankey-card" && meta?.optString("mode") == "budgeted") {
             return budgetedSankey(row.id, name, context, conditions, budgetMonth, YearMonth.from(start), YearMonth.from(end), SankeyOptions.from(meta))
         }
@@ -1537,8 +1543,18 @@ object CoreReportEngine {
     }
 
     /** The pay-period range for a month-shaped Sankey [timeFrame], or null to keep its calendar-month range. */
-    internal fun sankeyPayRange(timeFrame: JSONObject?, today: LocalDate, monthStart: MonthStartRule): Pair<LocalDate, LocalDate>? =
-        payPeriods(timeFrame, today, monthStart, defaultCount = 6)?.let { it.first().start to it.last().endInclusive }
+    internal fun sankeyPayRange(
+        timeFrame: JSONObject?, today: LocalDate, monthStart: MonthStartRule,
+    ): Pair<LocalDate, LocalDate>? {
+        if (timeFrame?.optString("mode") == "static") {
+            val start = month(timeFrame.optString("start").takeIf { it.length == 7 }) ?: return null
+            val end = month(timeFrame.optString("end").takeIf { it.length == 7 }) ?: return null
+            if (end < start) return null
+            return monthStart.startFor(start) to monthStart.startFor(end.plusMonths(1)).minusDays(1)
+        }
+        return payPeriods(timeFrame, today, monthStart, defaultCount = 6)
+            ?.let { it.first().start to it.last().endInclusive }
+    }
 
     /**
      * The pay periods, oldest first and ending with the one containing [today], that a month-shaped
