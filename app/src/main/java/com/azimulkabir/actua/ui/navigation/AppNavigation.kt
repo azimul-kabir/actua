@@ -755,6 +755,7 @@ fun AppNavigation(
     var transactionFabExpanded by rememberSaveable { mutableStateOf(true) }
     var transactionsRefreshing by transactionNavigationState.transactionsRefreshing
     var accountsRefreshing by transactionNavigationState.accountsRefreshing
+    var budgetRefreshing by remember { mutableStateOf(false) }
     val bankSyncProviderState = rememberBankSyncProviderState()
     var syncBanksOnOpenEnabled by remember { mutableStateOf(BankSyncOnOpenPreferences(appContext).enabled) }
     var simpleFinConfigured by bankSyncProviderState.simpleFinConfigured
@@ -1047,6 +1048,32 @@ fun AppNavigation(
                     ?: navStrings.syncFailed
             } finally {
                 transactionsRefreshing = false
+            }
+        }
+    }
+
+    fun refreshBudget() {
+        if (budgetRefreshing) return
+        budgetRefreshing = true
+        coroutineScope.launch {
+            try {
+                when (withContext(Dispatchers.IO) {
+                    ActualSyncRunner.run(appContext, trigger = SYNC_TRIGGER_PULL_REFRESH)
+                }) {
+                    is SyncRunResult.Success -> Unit
+                    SyncRunResult.NotConfigured -> dataVersion += 1
+                    SyncRunResult.EncryptionKeyUnavailable -> {
+                        errorMessage = navStrings.unlockBudgetBeforeSync
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                DiagnosticsLog.actionFailed("Pull to refresh", error)
+                errorMessage = error.message?.takeIf(String::isNotBlank)
+                    ?: navStrings.syncFailed
+            } finally {
+                budgetRefreshing = false
             }
         }
     }
@@ -3171,6 +3198,8 @@ fun AppNavigation(
                     templateHideFraction = budgetHidesFraction,
                     loanSnoozedMonths = loanSnoozedMonths,
                     onPreviewCleanup = { repository.previewCleanup(shownBudgetMonth) },
+                    isRefreshing = budgetRefreshing,
+                    onRefresh = ::refreshBudget,
                     onRefreshNoteTemplates = {
                         mutate(R.string.navigation_reading_template_notes) { repository.refreshNoteTemplates() }
                     },
