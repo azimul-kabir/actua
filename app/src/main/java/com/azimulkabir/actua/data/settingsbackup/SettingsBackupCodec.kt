@@ -55,8 +55,11 @@ object SettingsBackupCodec {
     internal fun toJson(snapshot: SettingsSnapshot): JSONObject {
         val prefs = JSONObject()
         snapshot.preferences.forEach { (file, values) ->
+            if (file !in SettingsBackupPolicy.included) return@forEach
             val entries = JSONObject()
-            values.forEach { (key, value) -> encodeValue(value)?.let { entries.put(key, it) } }
+            values.forEach { (key, value) ->
+                if (SettingsBackupPolicy.isIncluded(file, key)) encodeValue(value)?.let { entries.put(key, it) }
+            }
             prefs.put(file, entries)
         }
         val root = JSONObject()
