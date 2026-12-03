@@ -37,11 +37,14 @@ class BudgetEncryptionKeyStore(context: Context) {
         LoadedEncryptionKey(json.getString("keyId"), cipher.doFinal(encrypted))
     }.getOrNull()
 
+    /** File ids that currently have a stored key. */
+    fun fileIds(): List<String> = preferences.all.keys.filter { it.startsWith(KEY_PREFIX) }.map { it.removePrefix(KEY_PREFIX) }
+
     fun remove(fileId: String) {
         preferences.edit().remove(preferenceKey(fileId)).apply()
     }
 
-    private fun preferenceKey(fileId: String): String = "encryptKey.$fileId"
+    private fun preferenceKey(fileId: String): String = "$KEY_PREFIX$fileId"
 
     private fun wrappingKey(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -60,6 +63,7 @@ class BudgetEncryptionKeyStore(context: Context) {
     }
 
     companion object {
+        private const val KEY_PREFIX = "encryptKey."
         private const val KEY_ALIAS = "actua_budget_encryption_keys"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
     }

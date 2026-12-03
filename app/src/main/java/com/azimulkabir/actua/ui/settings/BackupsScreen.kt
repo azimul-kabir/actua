@@ -781,6 +781,12 @@ fun BackupsScreen(
                 onRestored = onRestored,
                 onLocalBackupsChanged = { refresh() },
             )
+
+            SettingsBackupSection(
+                busy = busy,
+                onBusyChange = { busy = it },
+                onMessage = { message = it },
+            )
         }
     }
 }
