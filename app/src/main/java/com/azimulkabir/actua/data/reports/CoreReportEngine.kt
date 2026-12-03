@@ -21,6 +21,7 @@ import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.ReportLine
 import com.azimulkabir.actua.model.ReportPoint
+import com.azimulkabir.actua.model.ReportRange
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
 import org.json.JSONArray
@@ -57,7 +58,7 @@ object CoreReportEngine {
         tags: List<com.azimulkabir.actua.data.budget.model.ActualTag> = emptyList(),
         /** With [range], only widgets passing this filter are computed, over the viewer's range. */
         widgetFilter: (DashboardWidgetRow) -> Boolean = { true },
-        range: com.azimulkabir.actua.model.ReportRange? = null,
+        range: ReportRange? = null,
         /**
          * Viewer-side period navigation: live, date-based widgets are computed as if this were today
          * (so "This month" shows that month and "Year to date" runs through it). Static ranges, All
@@ -115,7 +116,7 @@ object CoreReportEngine {
                             row, if (rowToday == today) transactions else transactionsAsOf(rowToday),
                             context, incomeCategories, budgetedByCategory, rowToday,
                             accounts.associate { it.id to it.balanceCents }, schedules, budgetMonth,
-                            transferAccountByPayee, firstDayOfWeek, monthStart,
+                            transferAccountByPayee, firstDayOfWeek, monthStart, viewerRange = range,
                         )
                     }
                 },
@@ -157,7 +158,7 @@ object CoreReportEngine {
      * month when there are no transactions) so a `full` range doesn't reach back to 1970.
      */
     internal fun overrideTimeFrame(
-        metaJson: String?, range: com.azimulkabir.actua.model.ReportRange, today: LocalDate,
+        metaJson: String?, range: ReportRange, today: LocalDate,
         earliestMonth: YearMonth?, rollingMonths: Boolean = false,
     ): String {
         val meta = metaJson?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
@@ -167,7 +168,10 @@ object CoreReportEngine {
             range.months != null -> frame.put("mode",
                 if (rollingMonths && meta.optString("mode") != "budgeted") "sliding-window" else "static")
                 .put("start", current.minusMonths(range.months.toLong() - 1).toString()).put("end", current.toString())
-            range == com.azimulkabir.actua.model.ReportRange.YEAR_TO_DATE -> frame.put("mode", "yearToDate")
+            range == ReportRange.YEAR_TO_DATE -> frame.put("mode", "yearToDate")
+            range == ReportRange.LAST_MONTH -> frame.put("mode", "lastMonth")
+            range == ReportRange.LAST_YEAR -> frame.put("mode", "lastYear")
+            range == ReportRange.PRIOR_YEAR_TO_DATE -> frame.put("mode", "priorYearToDate")
             else -> frame.put("mode", "full").put("start", (earliestMonth ?: current).toString()).put("end", current.toString())
         }
         return meta.put("timeFrame", frame).toString()
@@ -186,9 +190,16 @@ object CoreReportEngine {
         transferAccountByPayee: Map<String, String> = emptyMap(),
         firstDayOfWeek: Int = 0,
         monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
+        viewerRange: ReportRange? = null,
     ): ReportWidget {
         val meta = row.metaJson?.let { runCatching { JSONObject(it) }.getOrNull() }
-        val name = meta?.optString("name")?.takeIf(String::isNotBlank) ?: label(row.type)
+        val savedName = meta?.optString("name")?.takeIf(String::isNotBlank)
+        if (row.type == "markdown-card" && meta?.optString("content")?.contains(IncomeBreakdown.MARKER) == true) {
+            return IncomeBreakdown.compute(
+                row.id, savedName ?: IncomeBreakdown.TITLE, transactions, context, incomeCategoryIds, today, monthStart, viewerRange,
+            )
+        }
+        val name = savedName ?: label(row.type)
         val conditions = parseConditions(meta)
         val latestTransaction = transactions.asSequence().filterNot { it.tombstone }.maxOfOrNull { it.date }
             ?.let { LocalDate.of(it / 10000, it / 100 % 100, it % 100) }

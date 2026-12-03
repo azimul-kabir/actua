@@ -567,6 +567,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   with unknown future widget-type disclosure; budgets created in Actua, and existing Actua-created
   budgets without a dashboard after syncing, get Actual's default reports dashboard
 
+- Native Income Breakdown for the [Actual Budget Tweaks Text widget marker](https://github.com/aelxxs/actual-budget-tweaks/blob/12ffe437b255c3419801ed510ba53fb7e0f1b56c/src/features/workflows/income-breakdown/dashboard.ts).
+  Its Sankey shows payee income, net-positive expense categories, spending by group and
+  category, and net gain or loss. Month presets follow the device-local month start rule.
+  The synced Text widget remains compatible with the browser extension, whose options live
+  in browser storage. See [report parity](docs/REPORTS_PARITY.md#income-breakdown-actual-budget-tweaks).
+
 - Opt-in foreground-only location-aware payees: automatic picker lookup after permission using
   a recent valid cached fix or concurrent enabled Android providers; distance-labelled 500-metre
   ranking; inline closest-payee selection and per-payee Save actions; eligible new-transaction

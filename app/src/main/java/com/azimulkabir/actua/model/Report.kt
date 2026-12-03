@@ -157,6 +157,17 @@ enum class ReportRange(val label: String, val preset: String, val months: Int? =
     TWELVE_MONTHS("12 months", "Last 12 months", 12),
     YEAR_TO_DATE("Year to date", "Year to date"),
     ALL_TIME("All time", "All time"),
+    LAST_MONTH("Last month", "Last month"),
+    LAST_YEAR("Last year", "Last year"),
+    PRIOR_YEAR_TO_DATE("Prior YTD", "Prior YTD"),
+    ;
+
+    companion object {
+        val dashboardOptions = listOf(THREE_MONTHS, SIX_MONTHS, TWELVE_MONTHS, YEAR_TO_DATE, ALL_TIME)
+        val incomeBreakdownOptions = listOf(
+            LAST_MONTH, THREE_MONTHS, SIX_MONTHS, TWELVE_MONTHS, YEAR_TO_DATE, LAST_YEAR, PRIOR_YEAR_TO_DATE, ALL_TIME,
+        )
+    }
 }
 
 data class ReportAccountOption(val id: String, val name: String)
