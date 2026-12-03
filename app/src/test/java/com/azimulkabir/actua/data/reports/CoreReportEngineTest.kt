@@ -136,7 +136,7 @@ class SankeyTest {
         val pay = CoreReportEngine.compute(row(), rows, context, incomeCategoryIds, today = today, monthStart = MonthStartRule(25))
         assertEquals(600000L, pay.valueCents)
         assertEquals("2026-02-25 - 2026-08-24", pay.subtitle)
-        // Start day 1 keeps upstream's calendar window (Mar-Aug), and a stored time frame is never reinterpreted.
+        // Start day 1 keeps upstream's calendar window (Mar-Aug).
         assertEquals(1200000L, CoreReportEngine.compute(row(), rows, context, incomeCategoryIds, today = today).valueCents)
         assertEquals(0L, CoreReportEngine.compute(row(april), rows, context, incomeCategoryIds, today = today, monthStart = MonthStartRule(25)).valueCents)
     }
@@ -161,8 +161,43 @@ class SankeyTest {
         assertEquals(3000000L, total("""{"mode":"sliding-window","start":"2026-07","end":"2026-08"}"""))
         // Calendar months at start day 1, and ranges that are not month-shaped keep their upstream meaning.
         assertEquals(4800000L, total(thisMonth, startDay = 1))
-        assertEquals(0L, total("""{"mode":"static","start":"2026-04","end":"2026-04"}"""))
+        assertEquals(2400000L, total("""{"mode":"static","start":"2026-07","end":"2026-07"}"""))
+        assertEquals(4800000L, total("""{"mode":"static","start":"2026-08-01","end":"2026-08-10"}"""))
         assertEquals(4800000L, total("""{"mode":"sliding-window","start":"2026-08-01","end":"2026-08-10"}"""))
+    }
+
+    @Test fun `fixed month ranges use adjusted pay period boundaries in the graph and drill-down`() {
+        val rows = listOf(
+            tx("before", 20260423, -100, "rent"),
+            tx("start", 20260424, -200, "rent"),
+            tx("end", 20260524, -400, "rent"),
+            tx("after", 20260525, -800, "rent"),
+        )
+        val widget = CoreReportEngine.compute(
+            row(april), rows, context, incomeCategoryIds,
+            monthStart = MonthStartRule(25, StartDayAdjustment.PREVIOUS_WORKING_DAY),
+        )
+        assertEquals(600L, widget.comparisonCents)
+        assertEquals("2026-04-24 - 2026-05-24", widget.subtitle)
+        val rent = widget.sankey!!.nodes.single { it.name == "Rent" }
+        assertEquals(20260424, rent.drillDownQuery!!.startDate)
+        assertEquals(20260524, rent.drillDownQuery!!.endDate)
+    }
+
+    @Test fun `expanded month preset ends in the pay period containing today`() {
+        val widget = CoreReportEngine.dashboards(
+            listOf(DashboardPageRow("p", "Page")), widgets = { listOf(row(april)) },
+            transactions = listOf(
+                tx("before", 20260524, -100, "rent"),
+                tx("start", 20260525, -200, "rent"),
+                tx("end", 20260824, -400, "rent"),
+                tx("after", 20260825, -800, "rent"),
+            ),
+            accounts = emptyList(), groups = groups, today = LocalDate.of(2026, 8, 20),
+            monthStart = MonthStartRule(25), range = com.azimulkabir.actua.model.ReportRange.THREE_MONTHS,
+        ).single().widgets.single()
+        assertEquals(600L, widget.comparisonCents)
+        assertEquals("2026-05-25 - 2026-08-24", widget.subtitle)
     }
 
     @Test fun `a refund to an expense category reduces that category's outflow instead of adding income`() {

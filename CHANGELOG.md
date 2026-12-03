@@ -25,6 +25,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed saved month ranges and expanded month presets in Spent Sankey to follow the custom month start
 - Fixed notifications showing the original app icon after choosing another one in Settings ([#1957](https://github.com/azimul-kabir/actua/pull/1957))
 - Fixed the display currency switching to US dollars after updating to 3.0.0 instead of following the budget ([#1952](https://github.com/azimul-kabir/actua/pull/1952))
 - Fixed Save by Date and Cover Schedule categories showing as underfunded after this month's amount is budgeted ([#1949](https://github.com/azimul-kabir/actua/pull/1949))
