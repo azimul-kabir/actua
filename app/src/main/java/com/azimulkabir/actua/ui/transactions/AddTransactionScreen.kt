@@ -6,6 +6,8 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.locationbutton.compose.LocationButton
+import androidx.core.locationbutton.compose.LocationButtonTextType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1359,7 +1361,7 @@ internal fun PickerTextField(
             locationActionLoading = false
         }
     }
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
+    val legacyLocationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
         val action = pendingPermissionAction
@@ -1374,7 +1376,7 @@ internal fun PickerTextField(
         {
             TextButton(
                 onClick = {
-                    if (ForegroundLocationPermission.isGranted(context)) {
+                    if (ForegroundLocationPermission.canSkipExplicitPrompt(context)) {
                         runLocationAction(action)
                     } else {
                         pendingPermissionAction = action
@@ -1450,28 +1452,25 @@ internal fun PickerTextField(
         },
     )
     if (showPermissionExplanation) {
-        AlertDialog(
-            onDismissRequest = {
+        PayeeLocationPermissionDialog(
+            explanation = stringResource(R.string.location_explanation_save),
+            onDismiss = {
                 showPermissionExplanation = false
                 pendingPermissionAction = null
             },
-            title = { Text(stringResource(R.string.location_use_question)) },
-            text = {
-                Text(
-                    stringResource(R.string.location_explanation_save),
-                )
+            onLegacyContinue = {
+                showPermissionExplanation = false
+                legacyLocationPermissionLauncher.launch(ForegroundLocationPermission.legacyPermissions)
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    showPermissionExplanation = false
-                    locationPermissionLauncher.launch(ForegroundLocationPermission.permissions)
-                }) { Text(stringResource(R.string.action_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showPermissionExplanation = false
-                    pendingPermissionAction = null
-                }) { Text(stringResource(R.string.action_not_now)) }
+            onSessionResult = { granted ->
+                val action = pendingPermissionAction
+                showPermissionExplanation = false
+                pendingPermissionAction = null
+                if (granted && action == inlineAction) {
+                    action?.let(runLocationAction)
+                } else if (!granted) {
+                    locationActionMessage = locationStrings.permissionNotGrantedChoose
+                }
             },
         )
     }
@@ -1524,7 +1523,7 @@ private fun SearchableTransactionPicker(
         }
         Unit
     }
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
+    val legacyLocationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
         if (grants.values.any { it } || ForegroundLocationPermission.isGranted(context)) {
@@ -1624,7 +1623,7 @@ private fun SearchableTransactionPicker(
                             FilledTonalButton(
                                 onClick = {
                                     keyboard?.hide()
-                                    if (ForegroundLocationPermission.isGranted(context)) {
+                                    if (ForegroundLocationPermission.canSkipExplicitPrompt(context)) {
                                         loadNearby()
                                     } else {
                                         showPermissionExplanation = true
@@ -1766,25 +1765,67 @@ private fun SearchableTransactionPicker(
         }
     }
     if (showPermissionExplanation) {
-        AlertDialog(
-            onDismissRequest = { showPermissionExplanation = false },
-            title = { Text(stringResource(R.string.location_use_question)) },
-            text = {
-                Text(
-                    stringResource(R.string.location_explanation_find),
-                )
+        PayeeLocationPermissionDialog(
+            explanation = stringResource(R.string.location_explanation_find),
+            onDismiss = { showPermissionExplanation = false },
+            onLegacyContinue = {
+                showPermissionExplanation = false
+                legacyLocationPermissionLauncher.launch(ForegroundLocationPermission.legacyPermissions)
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    showPermissionExplanation = false
-                    locationPermissionLauncher.launch(ForegroundLocationPermission.permissions)
-                }) { Text(stringResource(R.string.action_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPermissionExplanation = false }) { Text(stringResource(R.string.action_not_now)) }
+            onSessionResult = { granted ->
+                showPermissionExplanation = false
+                if (granted) {
+                    loadNearby()
+                } else {
+                    nearbyOptions = emptyList()
+                    nearbyMessage = locationStrings.permissionNotGrantedSearch
+                }
             },
         )
     }
+}
+
+@Composable
+private fun PayeeLocationPermissionDialog(
+    explanation: String,
+    onDismiss: () -> Unit,
+    onLegacyContinue: () -> Unit,
+    onSessionResult: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    var systemButtonFailed by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.location_use_question)) },
+        text = { Text(explanation) },
+        confirmButton = {
+            if (ForegroundLocationPermission.usesSessionButton) {
+                // If the secure control fails, do not replace it with a broad permission prompt.
+                if (!systemButtonFailed) {
+                    LocationButton(
+                        modifier = Modifier.width(192.dp).height(56.dp),
+                        textType = LocationButtonTextType.UsePreciseLocation,
+                        onRequestPermissions = { systemButtonFailed = true },
+                        onError = { systemButtonFailed = true },
+                        onPermissionResult = { granted ->
+                            onSessionResult(
+                                ForegroundLocationPermission.confirmSessionGrant(context, granted),
+                            )
+                        },
+                    )
+                } else {
+                    TextButton(onClick = { onSessionResult(false) }) {
+                        Text(stringResource(R.string.action_not_now))
+                    }
+                }
+            } else {
+                TextButton(onClick = onLegacyContinue) { Text(stringResource(R.string.action_continue)) }
+            }
+        },
+        dismissButton = if (systemButtonFailed) null else {
+            { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) } }
+        },
+    )
 }
 
 data class NearbyPayeeSearchResult(

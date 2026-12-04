@@ -178,6 +178,14 @@ Actua: `data/location/PayeeLocationWriter.kt`, `data/location/PayeeLocation.kt` 
 | Nearby includes transfer payees that have locations | yes (no filter) | excluded | **Intentional.** Actua never stores them; a location synced for one is ignored. |
 | Nearby results filtered by typed text | Fzf on name | substring filter | **Intentional** (as §7) |
 
+On Android 17 and later, Nearby and Save location use Android's Location Button to
+grant precise access for the current app session. Automatic suggestions and opt-in
+recording never prompt, and may reuse an active button grant or an already-granted
+approximate-only permission. A sample still has to meet the existing 500 m
+accuracy limit, so approximate access does not guarantee nearby results or a saved
+location. Manual payee entry works without either permission. Android 16 and
+earlier retain the foreground permission flow.
+
 Tests: `src/androidTest/.../data/location/PayeeLocationDatabaseTest` (migration, ranking/dedup,
 writer CRDT messages, schema gate, partial rows), `src/test/.../ui/transactions/PayeeLocationUiPolicyTest`,
 `src/androidTest/.../ui/settings/PayeeLocationsScreenTest`.

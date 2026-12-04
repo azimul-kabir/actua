@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">Optional and off by default. Enabling asks for foreground location permission. No background tracking or third-party location service is used.</string>
     <string name="settings_payee_locations">Payee Locations</string>
     <string name="settings_payee_locations_description">Inspect or delete coordinates saved in this budget</string>
+    <string name="settings_record_payee_locations_session_description">Save payee locations when adding transactions if a usable location is available. Use Nearby or Save location in a transaction to share precise location for that session.</string>
     <string name="settings_location_permission_allowed">Location permission: allowed while using the app</string>
     <string name="settings_location_permission_denied">Location permission: not granted</string>
 
