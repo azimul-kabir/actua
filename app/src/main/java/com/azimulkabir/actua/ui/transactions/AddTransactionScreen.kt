@@ -133,6 +133,7 @@ import com.azimulkabir.actua.ui.components.CategoryIconLabel
 import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.util.suspendRunCatching
 import java.time.Instant
 import java.io.File
@@ -1229,7 +1230,7 @@ private fun AmountHero(
 ) {
     val kindColor = when (kind) {
         AmountKind.Expense -> MaterialTheme.colorScheme.error
-        AmountKind.Income -> MaterialTheme.colorScheme.primary
+        AmountKind.Income -> MaterialTheme.colorScheme.success
         AmountKind.Transfer -> MaterialTheme.colorScheme.onSurface
     }
     val caption = when (kind) {

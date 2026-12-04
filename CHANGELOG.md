@@ -35,6 +35,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed positive amounts in Add Transaction using the accent when it is turned off ([#1995](https://github.com/azimul-kabir/actua/pull/1995))
 - Hid the Income group while Budget category filters are active ([#1992](https://github.com/azimul-kabir/actua/pull/1992))
 - Fixed positive Accounts balances displaying in the accent color when it is turned off ([#1990](https://github.com/azimul-kabir/actua/pull/1990))
 - Fixed empty groups still showing in the Budget category filters ([#1984](https://github.com/azimul-kabir/actua/pull/1984))

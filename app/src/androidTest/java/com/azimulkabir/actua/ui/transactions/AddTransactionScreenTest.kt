@@ -2,7 +2,12 @@ package com.azimulkabir.actua.ui.transactions
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -13,8 +18,13 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
+import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
+import com.azimulkabir.actua.ui.theme.success
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +35,50 @@ class AddTransactionScreenTest {
 
     /** Labels are read from the resources the screen renders with, so the suite tracks translations. */
     private val strings get() = compose.activity
+
+    @Test fun incomeAmountUsesSuccessColorWithAccentOffAndOn() {
+        val editing = Transaction(
+            id = "income", date = "20260920", payee = "Payroll", category = "Income", account = "Checking",
+            amountCents = 12_345L, amount = 123, type = Type.INCOME, cleared = false,
+        )
+        val scheme = lightColorScheme(primary = Color(0xFF633EB3))
+        val state = CategoryStatusColorState(strings)
+        val originalAccent = state.colorBudgetedAmounts
+        var expectedColor = Color.Unspecified
+
+        try {
+            state.updateColorBudgetedAmounts(false)
+            compose.setContent {
+                MaterialTheme(colorScheme = scheme) {
+                    CompositionLocalProvider(LocalCategoryStatusColors provides state) {
+                        expectedColor = scheme.success
+                        AddTransactionScreen(editing = editing, onBack = {}, onSave = {})
+                    }
+                }
+            }
+
+            val amount = compose.onNodeWithText(
+                formatMoneyCents(12_345L, false, showPositiveSign = true),
+                useUnmergedTree = true,
+            )
+
+            fun assertAmountColor() {
+                val pixels = amount.captureToImage().toPixelMap()
+                assertTrue((0 until pixels.height).any { y ->
+                    (0 until pixels.width).any { x -> pixels[x, y] == expectedColor }
+                })
+            }
+
+            assertAmountColor()
+
+            compose.runOnIdle { state.updateColorBudgetedAmounts(true) }
+            compose.waitForIdle()
+
+            assertAmountColor()
+        } finally {
+            compose.runOnIdle { state.updateColorBudgetedAmounts(originalAccent) }
+        }
+    }
 
     @Test fun reverseTransferSwapsOnlyTheTransferDirection() {
         val editing = Transaction(
