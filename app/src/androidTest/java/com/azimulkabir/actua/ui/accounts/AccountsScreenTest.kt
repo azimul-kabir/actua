@@ -146,6 +146,25 @@ class AccountsScreenTest {
         assert(reorderClicked)
     }
 
+    /** #1969: the header's Reorder accounts button starts reordering without opening the ⋮ menu. */
+    @Test fun headerReorderButtonEntersReorderMode() {
+        var reorderClicked = false
+        compose.setContent {
+            MaterialTheme {
+                AccountsScreen(
+                    accounts = listOf(Account("Checking", 10_000, "checking", id = "checking")),
+                    showMonthlySummary = false,
+                    onReorderAccounts = { reorderClicked = true },
+                )
+            }
+        }
+
+        compose.onNodeWithContentDescription("Reorder accounts").performClick()
+        compose.onNodeWithText("Done").assertExists()
+        compose.onNodeWithContentDescription("Drag to reorder Checking account").assertExists()
+        assert(reorderClicked)
+    }
+
     @Test fun chosenAndTypeIconsCanBothBeTurnedOffFromTheDisplayOptionsMenu() {
         val checking = Account("Checking", 10_000, "checking", id = "checking")
         val savings = Account("Savings", 20_000, "savings", id = "savings")
@@ -289,7 +308,7 @@ class AccountsScreenTest {
         // Verify edit mode top bar and drag hint
         compose.onNodeWithText("Reorder accounts").assertExists()
         compose.onNodeWithText("Done").assertExists()
-        compose.onNodeWithText("Drag a handle to reorder, or use the up/down arrows.").assertExists()
+        compose.onNodeWithText("Drag a handle or long-press an account to reorder, or use the up/down arrows.").assertExists()
 
         // Tap Done to exit edit mode
         compose.onNodeWithText("Done").performClick()

@@ -49,6 +49,9 @@ import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.outlined.UnfoldLess
+import androidx.compose.material.icons.outlined.UnfoldMore
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -215,6 +218,7 @@ fun AccountsScreen(
     initialEditMode: Boolean = false,
     reorderRevision: Long = 0,
     savingOrder: Boolean = false,
+    onSortAccounts: ((orderedIds: List<String>, previousIds: List<String>, message: String) -> Boolean)? = null,
 ) {
     val listState = rememberLazyListState()
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
@@ -330,6 +334,9 @@ fun AccountsScreen(
                         IconButton(onClick = { showAddSheet = true }) {
                             Icon(Icons.Outlined.Add, contentDescription = "Add account")
                         }
+                        IconButton(onClick = { isEditMode = true; onReorderAccounts() }) {
+                            Icon(Icons.Outlined.SwapVert, contentDescription = stringResource(R.string.account_order_reorder))
+                        }
                         Box {
                             IconButton(onClick = { accountMenuExpanded = true }) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
@@ -342,11 +349,13 @@ fun AccountsScreen(
                                     label = "Monthly summary",
                                     checked = showMonthlySummary,
                                     onCheckedChange = onShowMonthlySummaryChange,
+                                    icon = Icons.Outlined.CalendarMonth,
                                 )
                                 ActuaSwitchMenuItem(
                                     label = stringResource(R.string.account_show_icons),
                                     checked = showAccountTypeIcons,
                                     onCheckedChange = onShowAccountTypeIconsChange,
+                                    icon = Icons.Outlined.Category,
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Reorder accounts") },
@@ -360,6 +369,7 @@ fun AccountsScreen(
                                 HorizontalDivider()
                                 DropdownMenuItem(
                                     text = { Text("Expand all") },
+                                    leadingIcon = { Icon(Icons.Outlined.UnfoldMore, contentDescription = null) },
                                     onClick = {
                                         saveCollapsedSections(emptySet())
                                         accountMenuExpanded = false
@@ -367,6 +377,7 @@ fun AccountsScreen(
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Collapse all") },
+                                    leadingIcon = { Icon(Icons.Outlined.UnfoldLess, contentDescription = null) },
                                     onClick = {
                                         saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
                                         accountMenuExpanded = false
@@ -397,6 +408,7 @@ fun AccountsScreen(
                 showManageGroupsSheet = showManageGroupsSheet,
                 onDismissManageGroupsSheet = { showManageGroupsSheet = false },
                 contentPadding = PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+                onSortAccounts = onSortAccounts,
             )
         } else {
             // Otherwise this is a linear scan repeated per visible row, per recomposition

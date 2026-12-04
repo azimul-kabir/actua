@@ -24,6 +24,11 @@ class ActuaHaptics(private val feedback: HapticFeedback, private val enabled: ()
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
 
+    /** A long press has picked a row up to drag it. */
+    fun pickUp() {
+        if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
     /** A pull to refresh that has triggered a refresh. */
     fun refresh() {
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.LongPress)

@@ -1,4 +1,4 @@
-package com.azimulkabir.actua.ui.categories
+package com.azimulkabir.actua.ui.components
 
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
@@ -19,12 +19,12 @@ import androidx.compose.ui.layout.PinnableContainer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.azimulkabir.actua.ui.components.rememberActuaHaptics
 
-internal val CategoryOrderRowHeight = 56.dp
-
-/** A drag swaps adjacent equal-height rows in memory. Only the active row reads the drag offset. */
-internal class CategoryOrderDrag(private val list: LazyListState) {
+/**
+ * A drag swaps adjacent equal-height rows in memory. Only the active row reads the drag offset.
+ * Used by the Budget category order list and the Reorder accounts list.
+ */
+internal class ReorderListDrag(private val list: LazyListState) {
     var key by mutableStateOf<String?>(null)
         private set
     private var offset by mutableFloatStateOf(0f)
@@ -96,17 +96,23 @@ internal class CategoryOrderDrag(private val list: LazyListState) {
     }
 
     fun LazyItemScope.itemModifier(key: String): Modifier =
-        if (this@CategoryOrderDrag.key == key) {
+        if (this@ReorderListDrag.key == key) {
             Modifier.zIndex(1f).graphicsLayer { translationY = offset }
         } else Modifier.animateItem()
 }
 
+/**
+ * Remembers a [ReorderListDrag] for [list] and returns it with the function a drag handle calls with
+ * each pointer delta. Near an edge the list scrolls, faster the deeper the row is in the edge zone;
+ * with [rampUp] it also speeds up, to [MAX_EDGE_SPEED_RAMP] times, the longer the row is held there.
+ */
 @Composable
-internal fun rememberCategoryOrderDrag(
+internal fun rememberReorderListDrag(
     list: LazyListState,
+    rampUp: Boolean = false,
     onStep: (key: String, direction: Int) -> Boolean,
-): Pair<CategoryOrderDrag, (String, Float) -> Unit> {
-    val drag = remember(list) { CategoryOrderDrag(list) }
+): Pair<ReorderListDrag, (String, Float) -> Unit> {
+    val drag = remember(list) { ReorderListDrag(list) }
     val haptics = rememberActuaHaptics()
     DisposableEffect(drag) { onDispose(drag::cancel) }
     val move: (String, Float, Boolean) -> Unit = { key, delta, fromScroll ->
@@ -117,14 +123,18 @@ internal fun rememberCategoryOrderDrag(
     val edge = with(density) { 64.dp.toPx() }
     val speed = with(density) { 900.dp.toPx() }
     val currentMove = rememberUpdatedState(move)
-    LaunchedEffect(activeKey, edge, speed) {
+    LaunchedEffect(activeKey, edge, speed, rampUp) {
         if (activeKey == null) return@LaunchedEffect
         var previous = withFrameNanos { it }
+        var heldAtEdge = 0f
         while (drag.key == activeKey) {
             val frame = withFrameNanos { it }
             val elapsed = ((frame - previous) / 1_000_000_000f).coerceAtMost(0.04f)
             previous = frame
-            val delta = drag.edgeFraction(edge) * speed * elapsed
+            val fraction = drag.edgeFraction(edge)
+            heldAtEdge = if (fraction == 0f) 0f else heldAtEdge + elapsed
+            val ramp = if (rampUp) edgeSpeedRamp(heldAtEdge) else 1f
+            val delta = fraction * speed * ramp * elapsed
             if (delta != 0f) {
                 val scrolled = list.scrollBy(delta)
                 currentMove.value(activeKey, scrolled, true)
@@ -133,3 +143,10 @@ internal fun rememberCategoryOrderDrag(
     }
     return drag to { key, delta -> move(key, delta, false) }
 }
+
+internal const val MAX_EDGE_SPEED_RAMP = 3f
+private const val EDGE_SPEED_RAMP_SECONDS = 1.5f
+
+/** Edge scroll speed multiplier after the dragged row has been held in an edge zone for [seconds]. */
+internal fun edgeSpeedRamp(seconds: Float): Float =
+    1f + (MAX_EDGE_SPEED_RAMP - 1f) * (seconds / EDGE_SPEED_RAMP_SECONDS).coerceIn(0f, 1f)

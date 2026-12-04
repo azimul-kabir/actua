@@ -10,6 +10,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.budget.AccountGroupReorderPlanner
 import com.azimulkabir.actua.data.budget.AccountReorderPlanner
+import com.azimulkabir.actua.data.budget.AccountSort
 import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
 import com.azimulkabir.actua.data.budget.model.ActualAccount
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
@@ -36,6 +37,13 @@ internal class NavigationReorders(private val repository: ActuaRepository, val q
             if (it.id == move.accountId) it.copy(groupId = move.targetGroupId) else it
         } else ordered)
     }) { repository.moveAccount(move) }
+
+    /** A quick sort or its undo: [orderedIds] take the places those accounts hold now, saved as one batch. */
+    fun accounts(orderedIds: List<String>) = queue.submit(R.string.navigation_reordering_account, { state ->
+        val plan = AccountSort.plan(state.accounts, orderedIds)
+        state.copy(accounts = state.accounts.map { it.copy(sortOrder = plan[it.id] ?: it.sortOrder) }
+            .sortedWith(compareBy({ it.sortOrder }, { it.id })))
+    }) { repository.reorderAccounts(orderedIds) }
 
     fun accountGroup(move: AccountGroupReorderPlanner.GroupMove) = queue.submit(R.string.navigation_reordering_account_group, { state ->
         val ordered = AccountGroupReorderPlanner.moveGroup(state.accountGroups, move.groupId, move.beforeGroupId)?.first ?: state.accountGroups

@@ -54,8 +54,11 @@ import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.MoveCategoryDialog
 import com.azimulkabir.actua.ui.components.dragReorderHandle
+import com.azimulkabir.actua.ui.components.rememberReorderListDrag
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
+
+internal val CategoryOrderRowHeight = 56.dp
 
 /**
  * Inline ordering controls and row actions for Budget categories and groups. The queue provides
@@ -96,7 +99,7 @@ internal fun CategoryOrderList(
         }
     }
 
-    val (drag, move) = rememberCategoryOrderDrag(listState) { id, direction ->
+    val (drag, move) = rememberReorderListDrag(listState) { id, direction ->
         preview?.let { step(it, id, direction) }?.let {
             preview = it
             true
