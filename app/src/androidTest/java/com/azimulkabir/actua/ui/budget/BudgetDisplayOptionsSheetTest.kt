@@ -67,13 +67,18 @@ class BudgetDisplayOptionsSheetTest {
         setBudget()
         openMenu()
         compose.onNodeWithText(label(R.string.budget_plan_view)).assertExists()
-        compose.onNodeWithText(label(R.string.budget_expand_all_groups)).assertExists()
-        val collapse = compose.onNodeWithText(label(R.string.budget_collapse_all_groups)).fetchSemanticsNode().boundsInRoot
-        val addGroup = compose.onNodeWithText(label(R.string.categories_add_group)).fetchSemanticsNode().boundsInRoot
-        assertTrue(addGroup.top >= collapse.bottom)
+        // Category and group items are folded under one section until it is expanded.
+        compose.onNodeWithText(label(R.string.categories_add_group)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.category_order_edit)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.budget_expand_all_groups)).assertDoesNotExist()
         val plan = compose.onNodeWithText(label(R.string.budget_plan_view)).fetchSemanticsNode().boundsInRoot
-        val editOrder = compose.onNodeWithText(label(R.string.category_order_edit)).fetchSemanticsNode().boundsInRoot
-        assertTrue(editOrder.top >= plan.bottom)
+        val categories = compose.onNodeWithText(label(R.string.budget_menu_categories)).fetchSemanticsNode().boundsInRoot
+        assertTrue(categories.top >= plan.bottom)
+        compose.onNodeWithText(label(R.string.budget_menu_categories)).performClick()
+        compose.onNodeWithText(label(R.string.categories_add_group)).assertExists()
+        compose.onNodeWithText(label(R.string.category_order_edit)).assertExists()
+        compose.onNodeWithText(label(R.string.budget_expand_all_groups)).performScrollTo().assertExists()
+        compose.onNodeWithText(label(R.string.budget_collapse_all_groups)).performScrollTo().assertExists()
         compose.onNodeWithText(label(R.string.budget_display_options_menu)).assertExists()
         compose.onNodeWithText(label(R.string.budget_show_overview)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.budget_show_balance_pills)).assertDoesNotExist()
@@ -157,7 +162,8 @@ class BudgetDisplayOptionsSheetTest {
     @Test fun addsAGroupFromTheBudgetMenu() {
         setBudget()
         openMenu()
-        compose.onNodeWithText(label(R.string.categories_add_group)).performClick()
+        compose.onNodeWithText(label(R.string.budget_menu_categories)).performClick()
+        compose.onNodeWithText(label(R.string.categories_add_group)).performScrollTo().performClick()
         compose.onNodeWithText(label(R.string.categories_new_group)).assertExists()
         compose.onNode(hasSetTextAction()).performTextInput("New expenses")
         compose.onNodeWithText(label(R.string.action_save)).performClick()

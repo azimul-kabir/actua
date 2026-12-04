@@ -7,7 +7,6 @@
 <string name="settings_page_transactions_accounts">Transacciones y cuentas</string>
 <string name="settings_page_display">Visualización</string>
 <string name="settings_page_privacy">Privacidad</string>
-<string name="settings_page_budget">Presupuesto</string>
 <string name="settings_page_holidays">Días festivos</string>
 <string name="settings_page_category_colors">Colores de estado de las categorías</string>
 <string name="settings_page_support">Apoyar a Actua</string>
@@ -48,8 +47,6 @@
 <string name="settings_transactions_accounts_description">Valores predeterminados de entrada, listas de transacciones y resúmenes de cuentas</string>
 <string name="settings_display_description">Moneda, fecha, números, apariencia y página de inicio</string>
 <string name="settings_privacy_description">Saldos y controles opcionales de beneficiarios según su ubicación</string>
-<string name="settings_budget">Presupuesto</string>
-<string name="settings_budget_description">Indicador de estado de las categorías, colores de las barras de progreso y grupo de ingresos</string>
 <string name="settings_section_support">Colaboradores</string>
 <string name="settings_support_actua">Apoyar a Actua</string>
 <string name="settings_support_thank_you">¡Gracias por apoyar a Actua!</string>
@@ -224,15 +221,12 @@
     <string name="settings_budget_type">Tipo de presupuesto</string>
 <string name="settings_budget_type_envelope">Por sobres (base cero)</string>
 <string name="settings_budget_type_tracking">Seguimiento (basado en informes)</string>
-<string name="settings_category_status_dot">Indicador de estado de la categoría</string>
 <string name="settings_category_status_dot_description">Muestra un punto de estado junto a los nombres de las categorías en Presupuesto e Inicio</string>
 <string name="settings_color_balances">Usar color de acento</string>
 <string name="settings_color_balances_description">Las barras de progreso, los puntos de estado y los saldos siguen su color de acento. Los excesos de gasto siguen en rojo, los objetivos en curso en ámbar y las categorías vacías en gris; un color de acento rojo o naranja mantiene los colores estándar.</string>
 <string name="settings_hide_income_group">Ocultar grupo de ingresos</string>
-<string name="settings_hide_income_group_description">Oculta el grupo de categorías de ingresos en la pestaña Presupuesto</string>
 <string name="settings_category_status_colors">Colores de estado de las categorías</string>
 <string name="settings_category_status_colors_description">Personaliza los colores de los estados sin asignar, financiado, gastando, gastado, gastado de más y objetivo</string>
-<string name="settings_budget_mode_note">El modo por sobres calcula Para presupuestar a partir de los ingresos y saldos arrastrados. El modo de seguimiento muestra los ahorros previstos y reales sin trasladar saldos.</string>
 <!-- Category status color picker. -->
     <string name="settings_status_color_title">Color de %1$s</string>
 <string name="settings_status_color_current">Color de %1$s: actual</string>
@@ -423,4 +417,6 @@
 <string name="settings_catppuccin_credit">Basado en la paleta Catppuccin</string>
 <string name="settings_catppuccin_about_description">Basado en la paleta Catppuccin, con licencia MIT. Actua no es un port oficial de Catppuccin ni cuenta con su respaldo.</string>
 <string name="settings_lucide_about_description">Iconos de Lucide, con licencia ISC (algunos MIT, de Feather). Actua no está afiliada a Lucide.</string>
+    <string name="settings_page_dates">Fechas y programaciones</string>
+    <string name="settings_dates_description">Día de inicio del mes y festivos</string>
 </resources>

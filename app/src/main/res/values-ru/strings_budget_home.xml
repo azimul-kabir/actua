@@ -446,4 +446,5 @@
     <string name="budget_hidden_groups">Скрытые группы</string>
     <string name="budget_unhide">Показать</string>
     <string name="budget_unhide_named">Показать «%1$s»</string>
+    <string name="budget_menu_categories">Категории и группы</string>
 </resources>

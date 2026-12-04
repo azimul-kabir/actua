@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">Transações e contas</string>
     <string name="settings_page_display">Exibir</string>
     <string name="settings_page_privacy">Privacidade</string>
-    <string name="settings_page_budget">Orçamento</string>
     <string name="settings_page_category_colors">Cores de status das categorias</string>
     <string name="settings_page_holidays">Feriados</string>
     <string name="settings_page_support">Apoiar o Actua</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">Padrões de lançamento, listas de transações e resumos de contas</string>
     <string name="settings_display_description">Moeda, data, números, aparência e página inicial</string>
     <string name="settings_privacy_description">Saldos e controles opcionais de beneficiários por localização</string>
-    <string name="settings_budget">Orçamento</string>
-    <string name="settings_budget_description">Ponto de status das categorias, cores da barra de progresso e grupo de receitas</string>
     <string name="settings_section_support">Apoiadores</string>
     <string name="settings_support_actua">Apoiar o Actua</string>
     <string name="settings_support_thank_you">Você é um Apoiador do Actua — obrigado!</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">Tipo de orçamento</string>
     <string name="settings_budget_type_envelope">Envelope (base zero)</string>
     <string name="settings_budget_type_tracking">Acompanhamento (baseado em relatórios)</string>
-    <string name="settings_category_status_dot">Ponto de status das categorias</string>
     <string name="settings_category_status_dot_description">Mostre um ponto de status ao lado dos nomes das categorias em Orçamento e Início</string>
     <string name="settings_color_balances">Usar cor de destaque</string>
     <string name="settings_color_balances_description">Barras de progresso, pontos de status e saldos seguem sua cor de destaque. Gastos acima do orçamento continuam vermelhos, metas em andamento âmbar e categorias vazias cinza; uma cor de destaque vermelha ou laranja mantém as cores padrão.</string>
     <string name="settings_hide_income_group">Ocultar grupo de receitas</string>
-    <string name="settings_hide_income_group_description">Oculte o grupo de categorias de receita na aba Orçamento</string>
     <string name="settings_category_status_colors">Cores de status das categorias</string>
     <string name="settings_category_status_colors_description">Redefina as cores de status de não atribuída, financiada, em gasto, gasta, excedida e de meta</string>
-    <string name="settings_budget_mode_note">O modo envelope calcula o Para Orçar a partir da receita e do excedente. O modo acompanhamento mostra economias projetadas e reais sem acumulado.</string>
 
     <!-- Seletor de cores de status das categorias. -->
     <string name="settings_status_color_title">Cor de %1$s</string>
@@ -439,4 +433,6 @@
     <string name="settings_catppuccin_credit">Baseado na paleta Catppuccin</string>
     <string name="settings_catppuccin_about_description">Baseado na paleta Catppuccin, com licença MIT. O Actua não é uma versão oficial do Catppuccin nem é endossado por ele.</string>
     <string name="settings_lucide_about_description">Ícones do Lucide, licenciados sob ISC (alguns MIT, do Feather). O Actua não é afiliado ao Lucide.</string>
+    <string name="settings_page_dates">Datas e agendamentos</string>
+    <string name="settings_dates_description">Dia de início do mês e feriados</string>
 </resources>

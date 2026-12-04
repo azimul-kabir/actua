@@ -407,4 +407,5 @@
     <string name="budget_hidden_groups">非表示のグループ</string>
     <string name="budget_unhide">再表示</string>
     <string name="budget_unhide_named">%1$sを再表示</string>
+    <string name="budget_menu_categories">カテゴリとグループ</string>
 </resources>

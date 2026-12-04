@@ -28,6 +28,7 @@ import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
+import com.azimulkabir.actua.ui.settings.CategoryStatusColorSettings
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
 
@@ -45,6 +46,11 @@ internal fun BudgetDisplayOptionsSheet(
     hiddenCount: Int = 0,
     /** Opens the hidden categories list; null leaves the row out. */
     onOpenHiddenCategories: (() -> Unit)? = null,
+    hideIncomeGroup: Boolean = false,
+    /** Changes the device-local Hide income group switch; null leaves the switch out. */
+    onHideIncomeGroupChange: ((Boolean) -> Unit)? = null,
+    /** Opens the category status colors page; null leaves the row out. */
+    onOpenCategoryColors: (() -> Unit)? = null,
 ) {
     val statusColors = LocalCategoryStatusColors.current
     val statusDots = statusColors?.showDots ?: true
@@ -88,6 +94,14 @@ internal fun BudgetDisplayOptionsSheet(
                     colorBalances,
                     stringResource(R.string.settings_color_balances_description),
                 ) { statusColors?.updateColorBudgetedAmounts(it) }
+                if (onOpenCategoryColors != null) {
+                    OptionDivider()
+                    OptionLinkRow(
+                        stringResource(R.string.settings_category_status_colors),
+                        stringResource(R.string.settings_category_status_colors_description),
+                        onClick = onOpenCategoryColors,
+                    )
+                }
                 OptionDivider()
                 OptionSwitchRow(stringResource(R.string.budget_show_balance_pills), options.showBalancePills) {
                     onOptionsChange(options.copy(showBalancePills = it))
@@ -117,28 +131,20 @@ internal fun BudgetDisplayOptionsSheet(
                 OptionSwitchRow(stringResource(R.string.budget_hide_fully_spent), options.hideFullySpent) {
                     onOptionsChange(options.copy(hideFullySpent = it))
                 }
+                if (onHideIncomeGroupChange != null) {
+                    OptionDivider()
+                    OptionSwitchRow(stringResource(R.string.settings_hide_income_group), hideIncomeGroup, onCheckedChange = onHideIncomeGroupChange)
+                }
                 OptionDivider()
                 OptionSwitchRow(stringResource(R.string.budget_show_hidden), options.showHidden) {
                     onOptionsChange(options.copy(showHidden = it))
                 }
                 if (onOpenHiddenCategories != null) {
                     OptionDivider()
-                    ActuaListRow(
-                        title = { Text(stringResource(R.string.budget_hidden_categories), style = MaterialTheme.typography.bodyLarge) },
-                        trailing = {
-                            Text(
-                                hiddenCount.toString(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Icon(
-                                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
+                    OptionLinkRow(
+                        stringResource(R.string.budget_hidden_categories),
+                        trailingText = hiddenCount.toString(),
                         onClick = onOpenHiddenCategories,
-                        modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button },
                     )
                 }
             }
@@ -194,4 +200,39 @@ private fun OptionSwitchRow(
             toggleableState = ToggleableState(checked)
         },
     )
+}
+
+/** A row that opens another page: a title, an optional grey [detail] or [trailingText], and a chevron. */
+@Composable
+private fun OptionLinkRow(label: String, detail: String? = null, trailingText: String? = null, onClick: () -> Unit) {
+    ActuaListRow(
+        title = { Text(label, style = MaterialTheme.typography.bodyLarge) },
+        subtitle = detail?.let {
+            { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        },
+        trailing = {
+            trailingText?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(
+                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        onClick = onClick,
+        modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button },
+    )
+}
+
+/** The category status colors page (formerly Settings → Budget → Category status colors), opened from Display options. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CategoryStatusColorsSheet(onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        ActuaSheetContent {
+            ActuaSheetTitle(stringResource(R.string.settings_page_category_colors))
+            CategoryStatusColorSettings()
+        }
+    }
 }

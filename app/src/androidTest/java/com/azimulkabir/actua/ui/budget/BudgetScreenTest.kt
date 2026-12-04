@@ -133,6 +133,7 @@ class BudgetScreenTest {
         }
 
         compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
+        compose.onNodeWithText(label(R.string.budget_menu_categories)).performClick()
         compose.onNodeWithText(label(R.string.budget_collapse_all_groups)).performScrollTo().performClick()
         compose.onNodeWithContentDescription(label(R.string.budget_expand_group, "Monthly bills")).assertExists()
 

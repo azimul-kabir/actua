@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">Transactions et comptes</string>
     <string name="settings_page_display">Affichage</string>
     <string name="settings_page_privacy">Confidentialité</string>
-    <string name="settings_page_budget">Budget</string>
     <string name="settings_page_holidays">Jours fériés</string>
     <string name="settings_page_category_colors">Couleurs d’état des catégories</string>
     <string name="settings_page_support">Soutenir Actua</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">Valeurs par défaut, listes de transactions et résumés des comptes</string>
     <string name="settings_display_description">Devise, date, nombres, apparence et page de démarrage</string>
     <string name="settings_privacy_description">Soldes et options facultatives de localisation des bénéficiaires</string>
-    <string name="settings_budget">Budget</string>
-    <string name="settings_budget_description">Pastille d’état des catégories, couleurs des barres de progression et groupe des revenus</string>
     <string name="settings_section_support">Supporters</string>
     <string name="settings_support_actua">Soutenir Actua</string>
     <string name="settings_support_thank_you">Vous êtes un supporter d’Actua — merci !</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">Type de budget</string>
     <string name="settings_budget_type_envelope">Par enveloppes (base zéro)</string>
     <string name="settings_budget_type_tracking">Suivi (basé sur les rapports)</string>
-    <string name="settings_category_status_dot">Pastille d’état des catégories</string>
     <string name="settings_category_status_dot_description">Affiche une pastille d’état à côté des noms de catégories dans Budget et Accueil</string>
     <string name="settings_color_balances">Utiliser la couleur d’accent</string>
     <string name="settings_color_balances_description">Les barres de progression, les points d’état et les soldes suivent votre couleur d’accent. Les dépassements restent en rouge, les objectifs en cours en ambre et les catégories vides en gris ; une couleur d’accent rouge ou orange conserve les couleurs standard.</string>
     <string name="settings_hide_income_group">Masquer le groupe des revenus</string>
-    <string name="settings_hide_income_group_description">Masque le groupe de catégories de revenus dans l’onglet Budget</string>
     <string name="settings_category_status_colors">Couleurs d’état des catégories</string>
     <string name="settings_category_status_colors_description">Modifier les couleurs d’état non affecté, financé, en cours de dépense, dépensé, en dépassement et objectif</string>
-    <string name="settings_budget_mode_note">Le mode par enveloppes calcule « À budgéter » à partir des revenus et du report. Le mode suivi affiche l’épargne prévue et réelle sans report.</string>
 
     <!-- Category status color picker. -->
     <string name="settings_status_color_title">Couleur : %1$s</string>
@@ -435,4 +429,6 @@
     <string name="settings_catppuccin_credit">Basé sur la palette Catppuccin</string>
     <string name="settings_catppuccin_about_description">Basé sur la palette Catppuccin, sous licence MIT. Actua n’est pas un portage officiel de Catppuccin et n’est pas approuvée par Catppuccin.</string>
     <string name="settings_lucide_about_description">Icônes de Lucide, sous licence ISC (certaines MIT, issues de Feather). Actua n’est pas affiliée à Lucide.</string>
+    <string name="settings_page_dates">Dates et échéanciers</string>
+    <string name="settings_dates_description">Jour de début du mois et jours fériés</string>
 </resources>

@@ -65,10 +65,10 @@ class SwitchBudgetRowTest {
         assertEquals(listOf("b"), switched)
     }
 
-    @Test fun theMenuNoLongerHasABudgetTypeRow() {
+    @Test fun theMenuLeavesBudgetTypeOutWithoutAType() {
         setBudget(twoBudgets)
         openMenu()
-        compose.onNodeWithText(context.getString(R.string.settings_budget_type) + ": ", substring = true).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.settings_budget_type)).assertDoesNotExist()
     }
 
     @Test fun switchBudgetRowDisplaysActiveBudgetName() {

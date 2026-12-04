@@ -433,4 +433,5 @@
     <string name="budget_hidden_groups">Groupes masqués</string>
     <string name="budget_unhide">Afficher</string>
     <string name="budget_unhide_named">Afficher %1$s</string>
+    <string name="budget_menu_categories">Catégories et groupes</string>
 </resources>
