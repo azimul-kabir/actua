@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.azimulkabir.actua.R
@@ -153,6 +156,44 @@ class ReorderReconciliationTest {
         assertBefore("First", "Second")
         compose.onNodeWithText(label(R.string.category_order_done)).performClick()
         handle.assertDoesNotExist()
+    }
+
+    @Test fun holdingNearTheTopScrollsAndReordersALongSyntheticList() {
+        val group = categoryGroup("group", List(250) { i ->
+            ActualCategory("cat-$i", "Category $i", "group", false, false, i.toDouble())
+        })
+        val moves = mutableListOf<CategoryReorderPlanner.CategoryMove>()
+        compose.setContent {
+            MaterialTheme {
+                CategoryOrderList(listOf(group), onDone = {}, onMoveCategory = {
+                    moves += it
+                    false
+                })
+            }
+        }
+
+        val list = compose.onNode(hasScrollToIndexAction())
+        // The group header takes slot zero. Category 100 begins at the top of the viewport.
+        list.performScrollToIndex(101)
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.onNodeWithContentDescription(label(R.string.category_order_drag, "Category 100"))
+                .performTouchInput {
+                    down(center)
+                    moveBy(Offset(0f, -25.dp.toPx()))
+                }
+            repeat(30) { compose.mainClock.advanceTimeByFrame() }
+            compose.runOnIdle { assertTrue(moves.isEmpty()) }
+            list.performTouchInput { up() }
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        compose.runOnIdle {
+            val move = moves.single()
+            assertEquals("cat-100", move.categoryId)
+            val destination = move.beforeCategoryId?.removePrefix("cat-")?.toInt() ?: Int.MAX_VALUE
+            assertTrue("Holding at the edge should move beyond the adjacent row", destination < 98)
+        }
     }
 
     private fun label(id: Int, vararg args: Any) =

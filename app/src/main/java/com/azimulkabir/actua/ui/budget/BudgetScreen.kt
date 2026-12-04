@@ -418,14 +418,16 @@ fun BudgetScreen(
     var copyToYearEnd by remember { mutableStateOf<BudgetCategory?>(null) }
     val listState = rememberLazyListState()
     var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
+    RootRequestEffect(returnToRootRequest) {
+        when {
+            editingOrder -> editingOrder = false
+            categoryDetails != null -> categoryDetails = null
+            else -> listState.animateScrollToItem(0)
+        }
+    }
     if (editingOrder && categoryOrderContent != null) {
         categoryOrderContent { editingOrder = false }
         return
-    }
-
-    RootRequestEffect(returnToRootRequest) {
-        if (categoryDetails != null) categoryDetails = null
-        else listState.animateScrollToItem(0)
     }
 
     // The requested category is a key (its id, or a name from a state saved before keys), so a name that repeats

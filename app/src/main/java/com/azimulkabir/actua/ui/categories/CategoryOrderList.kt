@@ -88,53 +88,53 @@ internal fun CategoryOrderList(
 
     val orderRow: @Composable (String, String, Int, Int, Boolean, Int) -> Unit =
         { name, id, index, lastIndex, hidden, hiddenLabel ->
-        Row(
-            Modifier.fillMaxWidth().height(CategoryOrderRowHeight).padding(horizontal = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (lastIndex > 0) {
-                Icon(
-                    Icons.Outlined.DragHandle,
-                    contentDescription = stringResource(R.string.category_order_drag, name),
-                    modifier = Modifier.size(48.dp)
-                        .dragReorderHandle(
-                            key = id,
-                            onDragStart = { if (drag.start(id)) preview = groups },
-                            onDrag = { move(id, it) },
-                            onDragEnd = {
-                                if (drag.end(id)) {
-                                    preview?.let { save(it, id) }
-                                    preview = null
-                                }
-                            },
-                            onDragCancel = { if (drag.end(id)) preview = null },
-                        )
-                        .padding(12.dp),
-                )
-            }
-            Text(
-                name,
-                modifier = Modifier.weight(1f).padding(start = Spacing.sm),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (hidden) {
-                Icon(Icons.Outlined.VisibilityOff, stringResource(hiddenLabel), Modifier.size(16.dp))
-            }
-            if (lastIndex > 0) {
-                IconButton(enabled = drag.key == null && index > 0, onClick = {
-                    step(groups, id, -1)?.let { save(it, id) }
-                }) {
-                    Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.home_move_up, name))
+            Row(
+                Modifier.fillMaxWidth().height(CategoryOrderRowHeight).padding(horizontal = Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (lastIndex > 0) {
+                    Icon(
+                        Icons.Outlined.DragHandle,
+                        contentDescription = stringResource(R.string.category_order_drag, name),
+                        modifier = Modifier.size(48.dp)
+                            .dragReorderHandle(
+                                key = id,
+                                onDragStart = { if (drag.start(id)) preview = groups },
+                                onDrag = { move(id, it) },
+                                onDragEnd = {
+                                    if (drag.end(id)) {
+                                        preview?.let { save(it, id) }
+                                        preview = null
+                                    }
+                                },
+                                onDragCancel = { if (drag.end(id)) preview = null },
+                            )
+                            .padding(12.dp),
+                    )
                 }
-                IconButton(enabled = drag.key == null && index < lastIndex, onClick = {
-                    step(groups, id, 1)?.let { save(it, id) }
-                }) {
-                    Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.home_move_down, name))
+                Text(
+                    name,
+                    modifier = Modifier.weight(1f).padding(start = Spacing.sm),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (hidden) {
+                    Icon(Icons.Outlined.VisibilityOff, stringResource(hiddenLabel), Modifier.size(16.dp))
+                }
+                if (lastIndex > 0) {
+                    IconButton(enabled = drag.key == null && index > 0, onClick = {
+                        step(groups, id, -1)?.let { save(it, id) }
+                    }) {
+                        Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.home_move_up, name))
+                    }
+                    IconButton(enabled = drag.key == null && index < lastIndex, onClick = {
+                        step(groups, id, 1)?.let { save(it, id) }
+                    }) {
+                        Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.home_move_down, name))
+                    }
                 }
             }
         }
-    }
 
     BackHandler(onBack = onDone)
     Column(modifier.fillMaxSize()) {
