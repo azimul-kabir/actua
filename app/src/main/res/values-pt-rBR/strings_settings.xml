@@ -451,4 +451,8 @@
     <string name="settings_look_and_feel">Aparência geral</string>
     <string name="settings_in_app_display">Exibição no app</string>
     <string name="settings_home_screen_appearance">Tela inicial</string>
+    <string name="settings_layout_style">Estilo de layout</string>
+    <string name="settings_layout_style_description">Como seções e listas aparecem no Actua</string>
+    <string name="settings_layout_style_card">Cartões</string>
+    <string name="settings_layout_style_flat">Plano</string>
 </resources>

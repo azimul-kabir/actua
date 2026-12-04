@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.theme.isFlatLayout
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -113,10 +114,16 @@ internal fun BudgetDisplayOptionsSheet(
                 }
                 if (!planView) {
                     OptionDivider()
+                    // The Flat layout style always draws the table edge to edge without changing the
+                    // saved choice, so the switch shows on and locked until the style is Card again.
+                    val flatLayout = isFlatLayout()
                     OptionSwitchRow(
                         stringResource(R.string.budget_flat_table),
-                        options.flatTable,
-                        stringResource(R.string.budget_flat_table_description),
+                        options.flatTable || flatLayout,
+                        stringResource(
+                            if (flatLayout) R.string.budget_flat_table_layout_style else R.string.budget_flat_table_description,
+                        ),
+                        enabled = !flatLayout,
                     ) { onOptionsChange(options.copy(flatTable = it)) }
                 }
             }
@@ -179,6 +186,7 @@ private fun OptionSwitchRow(
     label: String,
     checked: Boolean,
     detail: String? = null,
+    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     ActuaListRow(
@@ -186,7 +194,8 @@ private fun OptionSwitchRow(
         subtitle = detail?.let {
             { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
-        trailing = { Switch(checked = checked, onCheckedChange = null) },
+        trailing = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+        enabled = enabled,
         onClick = { onCheckedChange(!checked) },
         modifier = Modifier.semantics(mergeDescendants = true) {
             role = Role.Switch

@@ -434,4 +434,5 @@
     <string name="budget_unhide">Afficher</string>
     <string name="budget_unhide_named">Afficher %1$s</string>
     <string name="budget_menu_categories">Catégories et groupes</string>
+    <string name="budget_flat_table_layout_style">Activé tant que le style de mise en page Plat est choisi dans Apparence.</string>
 </resources>

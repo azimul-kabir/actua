@@ -408,4 +408,5 @@
     <string name="budget_unhide">再表示</string>
     <string name="budget_unhide_named">%1$sを再表示</string>
     <string name="budget_menu_categories">カテゴリとグループ</string>
+    <string name="budget_flat_table_layout_style">外観でフラットのレイアウトスタイルを選んでいる間はオンです。</string>
 </resources>

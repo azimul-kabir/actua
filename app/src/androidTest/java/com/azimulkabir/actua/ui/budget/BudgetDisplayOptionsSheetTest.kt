@@ -6,6 +6,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,7 +22,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
+import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,11 +44,16 @@ class BudgetDisplayOptionsSheetTest {
     private var copied = 0
     private val createdGroups = mutableListOf<String>()
 
-    private fun setBudget(statusColors: CategoryStatusColorState? = null) {
+    private fun setBudget(
+        statusColors: CategoryStatusColorState? = null,
+        layoutStyle: LayoutStyle = LayoutStyle.Card,
+        budgetView: String = "Plan",
+    ) {
         compose.setContent {
             MaterialTheme {
-                CompositionLocalProvider(LocalCategoryStatusColors provides statusColors) {
+                CompositionLocalProvider(LocalCategoryStatusColors provides statusColors, LocalLayoutStyle provides layoutStyle) {
                     BudgetScreen(
+                        budgetView = budgetView,
                         displayOptions = options,
                         onDisplayOptionsChange = { options = it },
                         onCopyPreviousMonth = { copied++ },
@@ -107,6 +118,29 @@ class BudgetDisplayOptionsSheetTest {
         compose.onNodeWithText(label(R.string.budget_show_category_icons)).performScrollTo().performClick()
 
         assertTrue(options.showCategoryIcons)
+    }
+
+    @Test fun flatLayoutStyleLocksEdgeToEdgeGroupsOnWithoutChangingTheSavedChoice() {
+        options = options.copy(flatTable = false)
+        setBudget(layoutStyle = LayoutStyle.Flat, budgetView = "Table")
+        openSheet()
+
+        val edgeToEdge = compose.onNodeWithText(label(R.string.budget_flat_table))
+        edgeToEdge.performScrollTo().assertIsOn().assertIsNotEnabled()
+        compose.onNodeWithText(label(R.string.budget_flat_table_layout_style)).assertExists()
+        edgeToEdge.performClick()
+
+        assertFalse(options.flatTable)
+    }
+
+    @Test fun cardLayoutStyleKeepsTheSavedEdgeToEdgeChoiceEditable() {
+        options = options.copy(flatTable = false)
+        setBudget(layoutStyle = LayoutStyle.Card, budgetView = "Table")
+        openSheet()
+
+        compose.onNodeWithText(label(R.string.budget_flat_table)).performScrollTo().assertIsOff().assertIsEnabled().performClick()
+
+        assertTrue(options.flatTable)
     }
 
     @Test fun statusDotsFollowTheSharedSetting() {

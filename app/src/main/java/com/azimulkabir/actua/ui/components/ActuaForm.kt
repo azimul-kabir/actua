@@ -67,11 +67,33 @@ import com.azimulkabir.actua.ui.accounts.accountIconSize
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isFlatLayout
+import com.azimulkabir.actua.ui.theme.LayoutStyle
+import com.azimulkabir.actua.ui.theme.cardInset
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Building blocks of the Add transaction design, shared so forms, grouped lists and sheets
  * across the app use the same cards, rows, amount hero and actions.
  */
+
+/**
+ * A page-level section of rows that follows the [LayoutStyle]: an [ActuaFormCard] inside the
+ * screen margins in Card, and rows on the page between full-width dividers in Flat. Cards inside
+ * sheets, dialogs and forms stay [ActuaFormCard]s so they remain distinguishable in both styles.
+ */
+@Composable
+fun ActuaSectionCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (!isFlatLayout()) {
+        ActuaFormCard(modifier.cardInset(), content)
+        return
+    }
+    Column(modifier.fillMaxWidth()) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        content()
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
 
 /** A rounded, borderless group of [ActuaFormRow]s separated by [ActuaCardDivider]s. */
 @Composable
@@ -83,6 +105,16 @@ fun ActuaFormCard(modifier: Modifier = Modifier, content: @Composable ColumnScop
     ) {
         Column(content = content)
     }
+}
+
+/**
+ * The full-width band behind a section header in [LayoutStyle.Flat]: a step up from the page so
+ * the band reads as a header in light and dark themes alike.
+ */
+@Composable
+fun actuaFlatBandColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.background.luminance() > 0.5f) colors.surfaceContainer else colors.surfaceContainerHighest
 }
 
 /** Divider between rows of a card, inset by [inset] so it lines up with the row text. */
@@ -317,6 +349,8 @@ internal fun groupedItemShape(position: GroupPosition, base: CornerBasedShape): 
  * One item of a card-styled group in a lazy list. A card can't wrap several lazy items, so each
  * item draws its own slice of the card: screen margins, card background, the rounded corners for
  * its [position] and a divider above it inset by [dividerInset] unless it is the first row.
+ * In [LayoutStyle.Flat] the item is a full-width row on the page with the same divider, as in the
+ * edge-to-edge Budget table.
  */
 @Composable
 fun ActuaGroupedItem(
@@ -325,6 +359,13 @@ fun ActuaGroupedItem(
     dividerInset: Dp = Sizes.cardDividerInset,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (isFlatLayout()) {
+        Column(modifier.fillMaxWidth()) {
+            if (!position.isFirst) ActuaCardDivider(inset = dividerInset)
+            content()
+        }
+        return
+    }
     Column(
         modifier = modifier
             .padding(horizontal = Spacing.screenHorizontal)

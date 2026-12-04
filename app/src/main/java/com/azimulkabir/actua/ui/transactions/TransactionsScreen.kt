@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.theme.isFlatLayout
+import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -737,6 +739,7 @@ fun TransactionsScreen(
             )
         }
         val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
+        val flatLayout = isFlatLayout()
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = { haptics.refresh(); onRefresh() },
@@ -798,12 +801,18 @@ fun TransactionsScreen(
                 if (groupTransactionsByDate) {
                     groupedByDate.forEach { (date, transactions) ->
                         stickyHeader(key = date) {
-                            // Sticky, so it keeps the opaque page background under the day label.
+                            // Sticky, so it keeps an opaque background under the day label: the page in
+                            // Card, a full-width date band in Flat with the label over the row text.
                             Text(formatTransactionDate(date), style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                                    .padding(start = Spacing.screenHorizontal + Spacing.xs, end = Spacing.screenHorizontal,
-                                        top = Spacing.md, bottom = Spacing.xs))
+                                modifier = if (flatLayout) {
+                                    Modifier.fillMaxWidth().background(actuaFlatBandColor())
+                                        .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)
+                                } else {
+                                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                                        .padding(start = Spacing.screenHorizontal + Spacing.xs, end = Spacing.screenHorizontal,
+                                            top = Spacing.md, bottom = Spacing.xs)
+                                })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
                             // Every visible row reads the same `selectedIds` set, so a plain

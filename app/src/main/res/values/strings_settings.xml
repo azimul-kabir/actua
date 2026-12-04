@@ -452,4 +452,8 @@
     <string name="settings_look_and_feel">Look and feel</string>
     <string name="settings_in_app_display">In-app display</string>
     <string name="settings_home_screen_appearance">Home screen</string>
+    <string name="settings_layout_style">Layout style</string>
+    <string name="settings_layout_style_description">How sections and lists look across Actua</string>
+    <string name="settings_layout_style_card">Card</string>
+    <string name="settings_layout_style_flat">Flat</string>
 </resources>

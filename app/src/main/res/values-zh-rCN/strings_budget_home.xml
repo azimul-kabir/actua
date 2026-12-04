@@ -408,4 +408,5 @@
     <string name="budget_unhide">取消隐藏</string>
     <string name="budget_unhide_named">取消隐藏“%1$s”</string>
     <string name="budget_menu_categories">类别与分组</string>
+    <string name="budget_flat_table_layout_style">在外观中选择扁平布局样式时始终开启。</string>
 </resources>

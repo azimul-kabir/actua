@@ -447,4 +447,8 @@
     <string name="settings_look_and_feel">Erscheinungsbild</string>
     <string name="settings_in_app_display">Anzeige in der App</string>
     <string name="settings_home_screen_appearance">Startbildschirm</string>
+    <string name="settings_layout_style">Layout-Stil</string>
+    <string name="settings_layout_style_description">Wie Abschnitte und Listen in Actua aussehen</string>
+    <string name="settings_layout_style_card">Karten</string>
+    <string name="settings_layout_style_flat">Flach</string>
 </resources>

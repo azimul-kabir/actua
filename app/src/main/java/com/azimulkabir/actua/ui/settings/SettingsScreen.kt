@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -107,7 +108,7 @@ import kotlinx.coroutines.launch
 import com.azimulkabir.actua.ui.lock.AppLockAuthenticator
 import com.azimulkabir.actua.ui.lock.findFragmentActivity
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -883,6 +884,10 @@ fun SettingsScreen(
                 }
                 SettingsPage.Display -> {
                     SettingsGroup(stringResource(R.string.settings_look_and_feel)) {
+                        LocalLayoutStyleState.current?.let { layoutStyle ->
+                            LayoutStylePicker(layoutStyle.style, layoutStyle::update)
+                            SettingsDivider()
+                        }
                         SettingsChoice(
                             stringResource(R.string.settings_theme_mode),
                             appearance,
@@ -1335,7 +1340,7 @@ private fun currencyLabel(code: String, noneLabel: String): String =
 @Composable
 private fun SettingsGroup(label: String? = null, content: @Composable ColumnScope.() -> Unit) {
     if (label != null) ActuaSectionHeader(label) else Spacer(Modifier.height(Spacing.md))
-    ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal), content = content)
+    ActuaSectionCard(content = content)
 }
 
 /** Locale-neutral sentinel value for "no default account"; only its label is translated. */
