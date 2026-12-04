@@ -20,9 +20,13 @@ class GroupDragReorderTest {
         assertEquals(CategoryReorderPlanner.GroupMove("bills", "fun"), move)
     }
 
-    @Test fun finalMoveIsNullBeforeIdForTheLastGroup() {
-        val move = GroupDragReorder.finalMove(groups(), "income")!!
-        assertEquals(CategoryReorderPlanner.GroupMove("income", null), move)
+    @Test fun finalMoveIsNullBeforeIdForTheLastExpenseGroup() {
+        val move = GroupDragReorder.finalMove(groups(), "fun")!!
+        assertEquals(CategoryReorderPlanner.GroupMove("fun", null), move)
+    }
+
+    @Test fun finalMoveIsNullWhenGroupIsIncome() {
+        assertNull(GroupDragReorder.finalMove(groups(), "income"))
     }
 
     @Test fun finalMoveIsNullWhenGroupIsMissing() {

@@ -77,17 +77,26 @@ class CategoryReorderPlannerTest {
     @Test fun moveGroupToEndWhenTargetNull() {
         val (updated, move) = CategoryReorderPlanner.moveGroup(groups(), "bills", null)!!
         assertEquals(CategoryReorderPlanner.GroupMove("bills", null), move)
-        assertEquals(listOf("fun", "income", "bills"), updated.map { it.id })
+        assertEquals(listOf("fun", "bills", "income"), updated.map { it.id })
     }
 
     @Test fun moveGroupCannotMoveTheIncomeGroup() {
         assertNull(CategoryReorderPlanner.moveGroup(groups(), "income", "bills"))
     }
 
+    @Test fun moveGroupCannotTargetIncomeAndPreservesItsSlot() {
+        val original = groups().let { listOf(it[0], it[2], it[1]) }
+        assertNull(CategoryReorderPlanner.moveGroup(original, "bills", "income"))
+        val (updated, move) = CategoryReorderPlanner.moveGroupDown(original, "bills")!!
+        assertEquals(listOf("fun", "income", "bills"), updated.map { it.id })
+        assertEquals(CategoryReorderPlanner.GroupMove("bills", null), move)
+        assertEquals(move, GroupDragReorder.finalMove(updated, "bills"))
+    }
+
     @Test fun moveGroupUpAndDownRespectEdgesAndIncomeExclusion() {
         assertNull(CategoryReorderPlanner.moveGroupUp(groups(), "bills"))
         val (updated, move) = CategoryReorderPlanner.moveGroupDown(groups(), "bills")!!
-        assertEquals(CategoryReorderPlanner.GroupMove("bills", "income"), move)
+        assertEquals(CategoryReorderPlanner.GroupMove("bills", null), move)
         assertEquals(listOf("fun", "bills", "income"), updated.map { it.id })
         assertNull(CategoryReorderPlanner.moveGroupDown(groups(), "fun"))
     }

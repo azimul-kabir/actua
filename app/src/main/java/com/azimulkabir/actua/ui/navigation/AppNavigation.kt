@@ -152,7 +152,6 @@ import com.azimulkabir.actua.ui.settings.ImportTransactionsScreen
 import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
 import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
-import com.azimulkabir.actua.ui.categories.ReorderGroupsScreen
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
@@ -330,12 +329,12 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.Rules, DetailDestination.Schedules, DetailDestination.ManagePayees,
     DetailDestination.PayeeLocations, DetailDestination.ManageCategories, DetailDestination.BankSync,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
-    DetailDestination.EditSchedule, DetailDestination.FindSchedules, DetailDestination.ReorderGroups,
+    DetailDestination.EditSchedule, DetailDestination.FindSchedules,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
 
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -649,8 +648,7 @@ fun AppNavigation(
     val loans = rootLists.loans
     val loanSnoozedMonths = rootLists.loanSnoozedMonths
     // reportSnapshot, rules/rulesSupported/scheduleOwnedRuleIds/ruleEditorData, and
-    // reorderCategoryGroups are each read by exactly one destination (Reports, Rules,
-    // ManageCategories/ReorderGroups) that isn't always on screen, unlike the values above. Per
+    // reorder data are read on demand by their screens, unlike the values above. Per
     // #325 ("small mutations should produce correspondingly small UI/data work"), they're
     // remember()ed at their point of use instead of unconditionally here, so e.g. marking a
     // transaction cleared while on the Budget tab no longer also recomputes Reports' aggregation
@@ -1538,9 +1536,6 @@ fun AppNavigation(
             detail == DetailDestination.CreditCardStatements -> {
                 detail = if (statementsReturnToTransactions) DetailDestination.Transactions else DetailDestination.CreditCards
                 statementsReturnToTransactions = false
-            }
-            detail == DetailDestination.ReorderGroups -> {
-                detail = DetailDestination.ManageCategories
             }
             detail == DetailDestination.ReviewCaptured -> returnFromCapturedReview()
             detail == DetailDestination.CustomizeHome -> {
@@ -2855,15 +2850,7 @@ fun AppNavigation(
                 dataVersion = dataVersion,
                 contentModifier = contentModifier,
                 onBack = { detail = DetailDestination.Main },
-                onReorderGroupsClick = { detail = DetailDestination.ReorderGroups },
                 onMutate = { labelRes, action -> mutate(labelRes, action = action) },
-                reorders = reorders,
-            )
-            DetailDestination.ReorderGroups -> NavigationReorderGroupsScreen(
-                repository = repository,
-                dataVersion = dataVersion,
-                contentModifier = contentModifier,
-                onBack = { detail = DetailDestination.ManageCategories },
                 reorders = reorders,
             )
             DetailDestination.ReorderAccounts -> NavigationReorderAccountsScreen(
@@ -3208,6 +3195,9 @@ fun AppNavigation(
                     },
                     onSearch = { detail = DetailDestination.Search },
                     onManageCategories = { detail = DetailDestination.ManageCategories },
+                    categoryOrderContent = { onDone ->
+                        NavigationBudgetCategoryOrder(repository, dataVersion, contentModifier, hasFab, onDone, reorders)
+                    },
                     transactions = filteredTransactions,
                     allTransactions = transactions,
                     onShowUncategorizedTransactions = {

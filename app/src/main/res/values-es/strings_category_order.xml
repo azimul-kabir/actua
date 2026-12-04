@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_order_edit">Editar orden</string>
+    <string name="category_order_groups">Editar orden de grupos</string>
+    <string name="category_order_done">Listo</string>
+    <string name="category_order_drag">Arrastra para reordenar %1$s</string>
+    <string name="category_order_hidden_group">Grupo oculto</string>
+    <string name="category_order_hidden_category">Categoría oculta</string>
+</resources>
