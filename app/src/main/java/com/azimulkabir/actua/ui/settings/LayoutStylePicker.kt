@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +108,7 @@ private fun LayoutStyleSample(style: LayoutStyle) {
                 SampleHeader(Modifier.padding(horizontal = Spacing.sm + Spacing.xs, vertical = Spacing.sm))
                 Column(
                     Modifier.padding(horizontal = Spacing.sm).fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp)).background(colors.surfaceContainer),
+                        .clip(layoutAwareShape(8.dp)).background(colors.surfaceContainer),
                 ) { SampleRows(dividerStart = Spacing.sm) }
             }
             LayoutStyle.Flat -> {

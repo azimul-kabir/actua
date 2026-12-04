@@ -331,9 +331,10 @@ fun AccountsScreen(
                 }
             } else {
                 Surface(
+                    // Flat drops the tinted, raised pill behind the header actions.
                     shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = 2.dp,
+                    color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)

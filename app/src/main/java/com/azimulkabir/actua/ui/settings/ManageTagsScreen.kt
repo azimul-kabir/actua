@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -206,7 +207,7 @@ fun ManageTagsScreen(
             tagPalette.forEach { option -> Box(Modifier.size(if (color == option) 36.dp else 32.dp).background(parseTagColor(option), CircleShape).clickable { color = option }) }
         }
         if (hiddenSupported) Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.fs_hidden), modifier = Modifier.weight(1f)); Switch(hidden, { hidden = it }) }
-    } }, confirmButton = { Button(onClick = { onSave(name.trim(), color, description.trim().ifBlank { null }, hidden) }, enabled = valid) { Text(stringResource(R.string.fs_save)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fs_cancel)) } })
+    } }, confirmButton = { Button(shape = actuaButtonShape(), onClick = { onSave(name.trim(), color, description.trim().ifBlank { null }, hidden) }, enabled = valid) { Text(stringResource(R.string.fs_save)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fs_cancel)) } })
 }
 
 @Composable private fun TagColorDot(value: String?) { Box(Modifier.size(18.dp).background(parseTagColor(value), CircleShape)) }

@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.components
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -214,7 +215,7 @@ private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?
             Box(
                 Modifier
                     .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(layoutAwareShape(12.dp))
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .clickable(role = Role.Button) {
                         if (isSupporter) onSelect(CategoryIcon(LUCIDE_ICON_SOURCE, icon.name).toString()) else onOpenSupport()

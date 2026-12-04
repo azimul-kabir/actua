@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.accounts
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,7 +90,7 @@ fun ManageAccountGroupsSheet(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Button(onClick = { creatingGroup = true }) {
+                        Button(shape = actuaButtonShape(), onClick = { creatingGroup = true }) {
                             Icon(Icons.Outlined.Add, contentDescription = null)
                             Text("New account group", modifier = Modifier.padding(start = Spacing.xs))
                         }

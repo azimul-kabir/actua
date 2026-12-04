@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -36,7 +37,6 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsReport
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -94,7 +94,7 @@ fun DiagnosticsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 )
             }
             item {
-                ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)) {
+                ActuaSectionCard(Modifier.padding(vertical = Spacing.sm)) {
                     ActuaFormRow(icon = Icons.Outlined.ContentCopy, label = stringResource(R.string.diagnostics_copy_report), value = null, onClick = {
                         copyToClipboard(context, clipboardLabel, report())
                         message = reportCopied

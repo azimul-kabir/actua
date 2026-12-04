@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import android.graphics.drawable.AdaptiveIconDrawable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -91,7 +92,7 @@ private fun AppIconTile(icon: AppIcon, selected: Boolean, locked: Boolean, modif
     val label = icon.displayLabel()
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
+        shape = layoutAwareShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
@@ -123,7 +124,7 @@ private fun AppIconTile(icon: AppIcon, selected: Boolean, locked: Boolean, modif
 private fun AppIconPreview(icon: AppIcon, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val drawable = remember(context, icon) { ContextCompat.getDrawable(context, icon.iconRes)?.mutate() }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = layoutAwareShape(24.dp)
     Box(
         modifier.clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)

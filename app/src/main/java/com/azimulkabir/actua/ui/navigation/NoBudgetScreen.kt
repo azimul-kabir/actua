@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -360,11 +361,11 @@ internal fun NoBudgetScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(
+        Button(shape = actuaButtonShape(), 
             onClick = onConnect,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         ) { Text(stringResource(R.string.navigation_connect_to_actual)) }
-        FilledTonalButton(
+        FilledTonalButton(shape = actuaButtonShape(), 
             onClick = {
                 errorMessage = null
                 newBudgetName = ""
@@ -372,7 +373,7 @@ internal fun NoBudgetScreen(
             },
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         ) { Text(stringResource(R.string.navigation_create_local_budget)) }
-        OutlinedButton(
+        OutlinedButton(shape = actuaButtonShape(), 
             onClick = {
                 errorMessage = null
                 importLauncher.launch(
@@ -381,7 +382,7 @@ internal fun NoBudgetScreen(
             },
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         ) { Text(stringResource(R.string.navigation_import_budget_archive)) }
-        OutlinedButton(
+        OutlinedButton(shape = actuaButtonShape(), 
             onClick = {
                 errorMessage = null
                 if (!driveManager.isConnected()) {
@@ -400,7 +401,7 @@ internal fun NoBudgetScreen(
             },
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         ) { Text(stringResource(R.string.navigation_restore_from_google_drive)) }
-        OutlinedButton(
+        OutlinedButton(shape = actuaButtonShape(), 
             onClick = {
                 errorMessage = null
                 webDavRestore.start()

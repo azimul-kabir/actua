@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -233,7 +235,6 @@ import com.azimulkabir.actua.ui.theme.signedBalanceColor
 import com.azimulkabir.actua.ui.theme.statusTextColor
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.warning
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
@@ -2343,7 +2344,8 @@ private data class TableAmount(val text: String, val padding: androidx.compose.u
 private val CategoryPillPadding = 3.dp
 
 /** The table's balance pills: only slightly rounded, so the amount needs little side padding to clear the corners. */
-private val TablePillShape = RoundedCornerShape(6.dp)
+private val TablePillShape: androidx.compose.ui.graphics.Shape
+    @Composable get() = layoutAwareShape(6.dp)
 private val AmountFeedbackHeight = 34.dp
 private val AmountFeedbackLeadingPadding = 6.dp
 
@@ -2892,7 +2894,7 @@ internal fun CategoryProgressBar(
     )
     LinearProgressIndicator(
         progress = { fraction },
-        modifier = modifier.clip(PillShape).semantics { stateDescription = description },
+        modifier = modifier.clip(actuaPillShape()).semantics { stateDescription = description },
         color = color,
         trackColor = if (!category.usesGoalProgress && category.progressState == BudgetProgressState.FUNDED)
             color.copy(alpha = 0.25f) else colors.surfaceContainerHighest,

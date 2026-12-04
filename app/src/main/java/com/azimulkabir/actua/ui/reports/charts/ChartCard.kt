@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.reports.charts
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.HorizontalDivider
+import com.azimulkabir.actua.ui.theme.isFlatLayout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,10 +66,13 @@ fun ChartCard(
     menuContent: (@Composable () -> Unit)? = null,
     chart: @Composable () -> Unit,
 ) {
+    // Flat drops the card's fill; one divider under each chart keeps stacked charts apart.
+    val flat = isFlatLayout()
+    Column(modifier.fillMaxWidth()) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth(),
+        color = if (flat) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
@@ -156,6 +162,8 @@ fun ChartCard(
                 chart()
             }
         }
+    }
+    if (flat) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

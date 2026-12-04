@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.lock
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -136,7 +137,7 @@ fun AppLockScreen(
                 )
             }
             Spacer(Modifier.height(24.dp))
-            Button(onClick = onUnlock) { Text(stringResource(R.string.app_lock_unlock)) }
+            Button(shape = actuaButtonShape(), onClick = onUnlock) { Text(stringResource(R.string.app_lock_unlock)) }
             onOpenSecuritySettings?.let {
                 TextButton(onClick = it) { Text(stringResource(R.string.app_lock_open_security_settings)) }
             }

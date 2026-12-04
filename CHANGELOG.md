@@ -6,7 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added a Layout style under Manage → Appearance: Card keeps the rounded look, and Flat draws Budget, Accounts, account registers and Settings edge to edge ([#2008](https://github.com/azimul-kabir/actua/pull/2008))
+- Added a Layout style under Manage → Appearance: Card keeps the rounded look, and Flat makes the whole app flat, with edge-to-edge sections, divided rows and square corners ([#2008](https://github.com/azimul-kabir/actua/pull/2008))
 - Added a Rate Actua row to Settings → About on Google Play installs ([#1982](https://github.com/azimul-kabir/actua/pull/1982))
 - Added category creation from Budget group actions ([#1970](https://github.com/azimul-kabir/actua/pull/1970))
 - Added native Income Breakdown for Actual Budget Tweaks dashboards, with custom pay periods ([#1965](https://github.com/azimul-kabir/actua/pull/1965))

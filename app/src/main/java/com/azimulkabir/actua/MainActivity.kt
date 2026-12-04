@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.azimulkabir.actua.ui.navigation.AppNavigation
 import com.azimulkabir.actua.ui.celebrations.CelebrationHost
+import com.azimulkabir.actua.ui.theme.ActuaLayoutShapes
 import com.azimulkabir.actua.ui.theme.LayoutStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
@@ -100,6 +101,7 @@ class MainActivity : AppCompatActivity() {
                         LocalLayoutStyleState provides layoutStyleState,
                         LocalLayoutStyle provides layoutStyleState.style,
                     ) {
+                        ActuaLayoutShapes {
                         CelebrationHost {
                             AppNavigation(
                                 modifier = Modifier.fillMaxSize(),
@@ -109,6 +111,7 @@ class MainActivity : AppCompatActivity() {
                                 onAppearanceChange = { appearance = it },
                                 onUseDynamicColorChange = { useDynamicColor = it },
                             )
+                        }
                         }
                     }
                 }

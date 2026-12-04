@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
 import com.azimulkabir.actua.ui.components.centsToInput
 import androidx.compose.foundation.clickable
@@ -103,7 +104,7 @@ fun CreditCardsScreen(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)) {
+                ActuaSectionCard(Modifier.padding(vertical = Spacing.sm)) {
                     ActuaFormRow(
                         icon = Icons.Outlined.NotificationsActive,
                         label = stringResource(R.string.fs_payment_reminders),

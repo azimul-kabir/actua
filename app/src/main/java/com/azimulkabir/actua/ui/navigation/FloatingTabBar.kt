@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +97,7 @@ internal fun FloatingNavigationBar(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth().height(height),
-            shape = RoundedCornerShape(height / 2),
+            shape = layoutAwareShape(height / 2),
             // With the blur the fill is see-through glass over the blurred screen, and the drop shadow is dropped
             // because it would show through as a grey cast; the border carries the edge. Without it the bar is opaque,
             // so text scrolling under it never ghosts through, and keeps its shadow.

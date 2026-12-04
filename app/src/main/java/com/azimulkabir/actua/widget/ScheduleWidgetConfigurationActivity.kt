@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.widget
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -101,7 +102,7 @@ private fun ScheduleWidgetConfigurationScreen(widgetId: Int, onCancel: () -> Uni
             )
         },
         bottomBar = {
-            Button(
+            Button(shape = actuaButtonShape(), 
                 onClick = { onSave(selected, look.takeIf { lookAvailable && widgetLookIsSupporter(context) }) },
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
             ) { Text(stringResource(R.string.widget_add)) }

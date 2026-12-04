@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.BudgetProgressState
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -70,7 +70,7 @@ fun CategoryStatusColorSettings(modifier: Modifier = Modifier) {
     var pickerFor by remember { mutableStateOf<BudgetProgressState?>(null) }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+        ActuaSectionCard {
             BudgetProgressState.entries.forEachIndexed { index, status ->
                 if (index > 0) ActuaCardDivider()
                 val color = categoryStatusColor(status)

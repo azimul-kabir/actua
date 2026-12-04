@@ -88,6 +88,12 @@ fun ActuaSectionCard(modifier: Modifier = Modifier, content: @Composable ColumnS
         ActuaFormCard(modifier.cardInset(), content)
         return
     }
+    FlatSection(modifier, content)
+}
+
+/** Rows on the surface behind them between two full-width dividers: the Flat form of a card. */
+@Composable
+fun FlatSection(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         content()
@@ -95,9 +101,17 @@ fun ActuaSectionCard(modifier: Modifier = Modifier, content: @Composable ColumnS
     }
 }
 
-/** A rounded, borderless group of [ActuaFormRow]s separated by [ActuaCardDivider]s. */
+/**
+ * A rounded, borderless group of [ActuaFormRow]s separated by [ActuaCardDivider]s. In
+ * [LayoutStyle.Flat] it drops its fill and corners: the rows sit on the surface behind them
+ * between two dividers, inside whatever margins the caller gives it.
+ */
 @Composable
 fun ActuaFormCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (isFlatLayout()) {
+        FlatSection(modifier, content)
+        return
+    }
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -529,7 +543,7 @@ fun ActuaSheetContent(modifier: Modifier = Modifier, content: @Composable Column
 /** A card of sheet rows, inset to the screen gutter. */
 @Composable
 fun ActuaSheetCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    ActuaFormCard(modifier.padding(horizontal = Spacing.screenHorizontal), content = content)
+    ActuaSectionCard(modifier, content = content)
 }
 
 /** A sheet action row with an optional [icon]; [destructive] actions use the error color. */

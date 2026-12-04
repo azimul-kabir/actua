@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
@@ -1380,7 +1381,7 @@ private fun SupportSettings(
     SettingsNote(stringResource(R.string.settings_support_intro))
     if (showGooglePlayOnlyNote(state)) {
         SettingsNote(stringResource(R.string.settings_support_play_only))
-        Button(
+        Button(shape = actuaButtonShape(), 
             onClick = onOpenGooglePlay,
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
         ) {

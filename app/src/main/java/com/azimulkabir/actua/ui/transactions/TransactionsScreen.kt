@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.ColumnScope
 import com.azimulkabir.actua.ui.theme.isFlatLayout
@@ -158,7 +160,6 @@ import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.ui.theme.AmountTypography
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
@@ -466,9 +467,10 @@ fun TransactionsScreen(
             titleEmoji = account?.takeIf { categoryName == null }?.let { LocalAccountEmojis.current[it.id] },
         ) {
             Surface(
+                // Flat drops the tinted, raised pill behind the header actions.
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                tonalElevation = 2.dp,
+                color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { showSearch = !showSearch }) {
@@ -1212,7 +1214,7 @@ private fun ReconcileAccountScreen(
                                 Text(stringResource(R.string.reconcile_balance_matches),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
                                     textAlign = TextAlign.Center)
-                                Button(onClick = onReconcile, modifier = Modifier.fillMaxWidth()) {
+                                Button(shape = actuaButtonShape(), onClick = onReconcile, modifier = Modifier.fillMaxWidth()) {
                                     Icon(Icons.Outlined.Lock, contentDescription = null,
                                         modifier = Modifier.padding(end = 8.dp))
                                     Text(stringResource(R.string.reconcile_lock_transactions))
@@ -1235,7 +1237,7 @@ private fun ReconcileAccountScreen(
                                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer)
                                 }
-                                FilledTonalButton(onClick = { reviewExpanded = !reviewExpanded },
+                                FilledTonalButton(shape = actuaButtonShape(), onClick = { reviewExpanded = !reviewExpanded },
                                     modifier = Modifier.fillMaxWidth()) {
                                     Text(if (uncleared.isEmpty()) stringResource(R.string.reconcile_no_uncleared_review)
                                         else pluralStringResource(R.plurals.reconcile_review_uncleared, uncleared.size, uncleared.size))
@@ -1440,7 +1442,7 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                         } else {
                             DetailAmount(stringResource(R.string.account_statement_due), statementDue.remainingDue, hideDecimals)
                             if (onPayStatement != null && !it.closed) {
-                                FilledTonalButton(onClick = { onPayStatement(statementDue.remainingDue) }, modifier = Modifier.fillMaxWidth()) {
+                                FilledTonalButton(shape = actuaButtonShape(), onClick = { onPayStatement(statementDue.remainingDue) }, modifier = Modifier.fillMaxWidth()) {
                                     Text(stringResource(R.string.account_pay_statement))
                                 }
                             }
@@ -1633,11 +1635,11 @@ private fun LoanOverviewCard(
                         Text(stringResource(if (snoozed) R.string.account_loan_resume_target else R.string.account_loan_skip_target))
                     }
                 }
-                FilledTonalButton(onClick = { planning = true }, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(shape = actuaButtonShape(), onClick = { planning = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.account_loan_payoff_planner))
                 }
                 if (onRecordPayment != null && !loan.closed) {
-                    FilledTonalButton(onClick = { recording = true }, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(shape = actuaButtonShape(), onClick = { recording = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.account_loan_record_payment))
                     }
                 }
@@ -1885,7 +1887,7 @@ private fun CategoryChip(label: String, transfer: Boolean) {
         // Rows now sit on surfaceContainer cards, so the category pill uses the next tone up.
         color = if (transfer) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = PillShape,
+        shape = actuaPillShape(),
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium,
             color = if (transfer) MaterialTheme.colorScheme.onSecondaryContainer

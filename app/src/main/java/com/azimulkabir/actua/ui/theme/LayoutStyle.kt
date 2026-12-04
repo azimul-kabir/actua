@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.theme
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -9,6 +10,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 
 /**
@@ -54,3 +62,48 @@ fun isFlatLayout(): Boolean = LocalLayoutStyle.current == LayoutStyle.Flat
  */
 @Composable
 fun Modifier.cardInset(): Modifier = if (isFlatLayout()) this else padding(horizontal = Spacing.screenHorizontal)
+
+/** The corner radius most surfaces take in [LayoutStyle.Flat]: square enough to read flat, soft enough to stay tappable. */
+val FlatCorner: Dp = 4.dp
+
+/**
+ * The Material shape scale in [LayoutStyle.Flat]. Cards, chips, menus, fields and FABs drop to
+ * [FlatCorner]; sheets and dialogs keep a little more so they still read as raised over the page.
+ */
+val FlatShapes = Shapes(
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(FlatCorner),
+    medium = RoundedCornerShape(FlatCorner),
+    large = RoundedCornerShape(FlatCorner),
+    extraLarge = RoundedCornerShape(8.dp),
+)
+
+/**
+ * Swaps in [FlatShapes] while the layout style is Flat, so everything drawn from
+ * `MaterialTheme.shapes` flattens at once; Card keeps the theme's own shapes untouched.
+ */
+@Composable
+fun ActuaLayoutShapes(content: @Composable () -> Unit) {
+    if (!isFlatLayout()) {
+        content()
+        return
+    }
+    MaterialTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = FlatShapes,
+        content = content,
+    )
+}
+
+/** [cardRadius] rounded corners in Card, [FlatCorner] in Flat; for surfaces with a fixed radius of their own. */
+@Composable
+fun layoutAwareShape(cardRadius: Dp): Shape = RoundedCornerShape(if (isFlatLayout()) FlatCorner else cardRadius)
+
+/** [PillShape] in Card; [FlatCorner] corners in Flat. */
+@Composable
+fun actuaPillShape(): Shape = if (isFlatLayout()) RoundedCornerShape(FlatCorner) else PillShape
+
+/** Material's fully rounded button shape in Card; [FlatCorner] corners in Flat. */
+@Composable
+fun actuaButtonShape(): Shape = if (isFlatLayout()) RoundedCornerShape(FlatCorner) else ButtonDefaults.shape
