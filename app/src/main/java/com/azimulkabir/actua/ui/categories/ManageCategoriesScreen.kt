@@ -1,6 +1,5 @@
 package com.azimulkabir.actua.ui.categories
 
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
@@ -30,18 +28,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
@@ -64,12 +59,7 @@ import com.azimulkabir.actua.ui.components.EditCategoryDialog
 import com.azimulkabir.actua.ui.components.EditCategoryIconSheet
 import com.azimulkabir.actua.ui.components.LocalCategoryIconEditor
 import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
-import kotlinx.coroutines.launch
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
-
-private const val ROW_HEIGHT_DP = 56
-private const val EDGE_SCROLL_ZONE_PX = 100f
-private const val EDGE_SCROLL_SPEED_PX = 14f
 
 private sealed interface ManageRow {
     data class GroupHeader(val group: ActualCategoryGroup) : ManageRow
@@ -84,7 +74,6 @@ private fun flatten(groups: List<ActualCategoryGroup>): List<ManageRow> = groups
 fun ManageCategoriesScreen(
     groups: List<ActualCategoryGroup>,
     onBack: () -> Unit,
-    onReorderGroupsClick: () -> Unit,
     onCreateGroup: (String) -> Unit,
     onRenameGroup: (String, String) -> Unit,
     onSetGroupHidden: (String, Boolean) -> Unit,
@@ -100,22 +89,23 @@ fun ManageCategoriesScreen(
     /** Optional handler for a Move to group selection without a local preview; falls back to [onMoveCategory]. */
     onMoveCategoryToGroup: ((CategoryReorderPlanner.CategoryMove) -> Unit)? = null,
     modifier: Modifier = Modifier,
-    reorderRevision: Long = 0,
-    savingOrder: Boolean = false,
+    onMoveGroup: (CategoryReorderPlanner.GroupMove) -> Boolean,
 ) {
-    val orderKey = remember(groups) { groups.joinToString("|") { g -> g.id + ":" + g.categories.joinToString(",") { it.id } } }
-    var localGroups by remember { mutableStateOf(groups) }
-    var draggingCategoryId by remember { mutableStateOf<String?>(null) }
-    var dragStartGroups by remember { mutableStateOf(groups) }
-    var dragOffsetPx by remember { mutableStateOf(0f) }
-    LaunchedEffect(orderKey, reorderRevision, savingOrder, draggingCategoryId) {
-        if (draggingCategoryId == null && !savingOrder) localGroups = groups
+    val listState = rememberLazyListState()
+    var editingGroupOrder by rememberSaveable { mutableStateOf(false) }
+    if (editingGroupOrder) {
+        CategoryOrderList(groups, onDone = { editingGroupOrder = false }, modifier, onMoveGroup = onMoveGroup)
+        return
     }
 
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val rowHeightPx = with(density) { ROW_HEIGHT_DP.dp.toPx() }
+    var preview by remember(groups) { mutableStateOf<List<ActualCategoryGroup>?>(null) }
+    val localGroups = preview ?: groups
+    val (drag, moveDrag) = rememberCategoryOrderDrag(listState) { key, direction ->
+        preview?.let { CategoryDragReorder.step(it, key.removePrefix("category:"), direction) }?.let {
+            preview = it
+            true
+        } ?: false
+    }
 
     var renamingGroup by remember { mutableStateOf<ActualCategoryGroup?>(null) }
     var editingCategoryIconId by remember { mutableStateOf<String?>(null) }
@@ -134,57 +124,29 @@ fun ManageCategoriesScreen(
             .flatMap { group -> group.categories.asSequence().map { it.id } })
     }
 
-    fun onDragStart(categoryId: String) {
-        draggingCategoryId = categoryId
-        dragStartGroups = localGroups
-        dragOffsetPx = 0f
-    }
-
-    fun autoScrollDirection(categoryId: String): Int {
-        val info = listState.layoutInfo
-        val item = info.visibleItemsInfo.firstOrNull { it.key == "category:$categoryId" } ?: return 0
-        val top = item.offset + dragOffsetPx
-        val bottom = top + item.size
-        return when {
-            top < EDGE_SCROLL_ZONE_PX -> -1
-            bottom > info.viewportEndOffset - EDGE_SCROLL_ZONE_PX -> 1
-            else -> 0
+    fun onDragFinished(id: String, commit: Boolean) {
+        if (!drag.end("category:$id")) return
+        val result = preview
+        preview = null
+        if (commit && result != null && CategoryDragReorder.hasMoved(groups, result, id)) {
+            CategoryDragReorder.finalMove(result, id)?.let(onMoveCategory)
         }
     }
 
-    fun onDrag(categoryId: String, deltaY: Float) {
-        dragOffsetPx += deltaY
-        while (dragOffsetPx > rowHeightPx / 2) {
-            val stepped = CategoryDragReorder.step(localGroups, categoryId, +1)
-            if (stepped != null) { localGroups = stepped; dragOffsetPx -= rowHeightPx } else { dragOffsetPx = rowHeightPx / 2; break }
-        }
-        while (dragOffsetPx < -rowHeightPx / 2) {
-            val stepped = CategoryDragReorder.step(localGroups, categoryId, -1)
-            if (stepped != null) { localGroups = stepped; dragOffsetPx += rowHeightPx } else { dragOffsetPx = -rowHeightPx / 2; break }
-        }
-        val direction = autoScrollDirection(categoryId)
-        if (direction != 0) scope.launch { listState.scrollBy(direction * EDGE_SCROLL_SPEED_PX) }
-    }
-
-    fun onDragEnd(categoryId: String) {
-        if (CategoryDragReorder.hasMoved(dragStartGroups, localGroups, categoryId)) {
-            val move = CategoryDragReorder.finalMove(localGroups, categoryId)
-            if (move != null && !onMoveCategory(move)) localGroups = dragStartGroups
-        }
-        draggingCategoryId = null
-        dragOffsetPx = 0f
-    }
-
-    fun stepByButton(categoryId: String, direction: Int) {
-        val stepped = CategoryDragReorder.step(localGroups, categoryId, direction) ?: return
-        val move = CategoryDragReorder.finalMove(stepped, categoryId) ?: return
-        if (onMoveCategory(move)) localGroups = stepped
+    fun stepByButton(id: String, direction: Int) {
+        if (drag.key != null) return
+        val stepped = CategoryDragReorder.step(groups, id, direction) ?: return
+        CategoryDragReorder.finalMove(stepped, id)?.let(onMoveCategory)
     }
 
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.budget_manage_categories), onBack = onBack) {
-            IconButton(onClick = onReorderGroupsClick) { Icon(Icons.Outlined.SwapVert, contentDescription = stringResource(R.string.categories_reorder_groups)) }
-            IconButton(onClick = { addingGroup = true }) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.categories_add_group)) }
+            IconButton(onClick = { editingGroupOrder = true }) {
+                Icon(Icons.Outlined.SwapVert, contentDescription = stringResource(R.string.category_order_groups))
+            }
+            IconButton(onClick = { addingGroup = true }) {
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.categories_add_group))
+            }
         }
         LazyColumn(
             state = listState,
@@ -220,14 +182,13 @@ fun ManageCategoriesScreen(
                     is ManageRow.CategoryItem -> {
                         val group = localGroups.first { it.id == row.groupId }
                         val category = row.category
-                        val isDragging = draggingCategoryId == category.id
+                        val key = "category:${category.id}"
                         val indexInGroup = group.categories.indexOfFirst { it.id == category.id }
                         ActuaGroupedItem(
                             position = GroupPosition.of(indexInGroup.coerceAtLeast(0), group.categories.size.coerceAtLeast(1)),
-                            modifier = Modifier
-                                .graphicsLayer { translationY = if (isDragging) dragOffsetPx else 0f }
-                                .alpha(if (isDragging) 0.85f else 1f),
+                            modifier = with(drag) { itemModifier(key) },
                         ) {
+                            val itemContainer = LocalPinnableContainer.current
                             CategoryManageRow(
                                 category = category,
                                 emoji = categoryEmojis[category.id],
@@ -236,10 +197,11 @@ fun ManageCategoriesScreen(
                                 isLastInGroup = indexInGroup == group.categories.lastIndex,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(ROW_HEIGHT_DP.dp),
-                                onDragStart = { onDragStart(category.id) },
-                                onDrag = { deltaY -> onDrag(category.id, deltaY) },
-                                onDragEnd = { onDragEnd(category.id) },
+                                    .height(CategoryOrderRowHeight),
+                                onDragStart = { if (drag.start(key, itemContainer)) preview = groups },
+                                onDrag = { moveDrag(key, it) },
+                                onDragEnd = { onDragFinished(category.id, commit = true) },
+                                onDragCancel = { onDragFinished(category.id, commit = false) },
                                 onMoveUp = { stepByButton(category.id, -1) },
                                 onMoveDown = { stepByButton(category.id, +1) },
                                 onRename = { renamingCategory = group to category },
@@ -339,7 +301,7 @@ private fun GroupManageRow(
     // A section label above the group's card, the same height as a category row so drag
     // reordering steps stay one row per move.
     Row(
-        Modifier.fillMaxWidth().height(ROW_HEIGHT_DP.dp)
+        Modifier.fillMaxWidth().height(CategoryOrderRowHeight)
             .padding(start = Spacing.screenHorizontal + Spacing.xs, end = Spacing.screenHorizontal - Spacing.sm),
         verticalAlignment = Alignment.Bottom,
     ) {
@@ -395,6 +357,7 @@ private fun CategoryManageRow(
     onDragStart: () -> Unit,
     onDrag: (Float) -> Unit,
     onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onRename: () -> Unit,
@@ -410,14 +373,15 @@ private fun CategoryManageRow(
             contentDescription = stringResource(R.string.categories_drag, category.name),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
-                .size(44.dp)
-                .padding(8.dp)
+                .size(48.dp)
                 .dragReorderHandle(
                     key = category.id,
                     onDragStart = onDragStart,
                     onDrag = onDrag,
                     onDragEnd = onDragEnd,
-                ),
+                    onDragCancel = onDragCancel,
+                )
+                .padding(12.dp),
         )
         CategoryIconLabel(
             category.name,

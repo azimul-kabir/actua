@@ -83,17 +83,16 @@ class BudgetScreenBenchmark {
             launchToBudget()
             click(By.desc("Budget options"))
             click(By.text("Manage Categories"))
-            click(By.desc("Reorder Groups"))
+            click(By.desc("Edit group order"))
         },
     ) {
         // Exercises the same move-and-persist path as drag reordering (see
         // CategoryDragReorder/CategoryReorderPlanner) without a flaky simulated drag gesture —
         // this is the mutation PR #250 highlighted as persisting on every intermediate step
         // instead of once at drop (#316's stated anti-pattern to avoid).
-        click(By.desc("Move Essentials group down"))
-        click(By.desc("Move Essentials group up"))
-        // Return to Budget so the next iteration's setupBlock starts from a known root instead
-        // of stacking another Manage Categories/Reorder Groups pair on top.
+        click(By.desc("Move Essentials down"))
+        click(By.desc("Move Essentials up"))
+        // Exit the inline order mode and return to Budget before the next iteration.
         navigateBack()
         navigateBack()
     }

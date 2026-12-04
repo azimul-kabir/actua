@@ -4,12 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
 import com.azimulkabir.actua.ui.accounts.CloseAccountOptions
 import com.azimulkabir.actua.ui.accounts.CloseCategoryGroup
 import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
-import com.azimulkabir.actua.ui.categories.ReorderGroupsScreen
+import com.azimulkabir.actua.ui.categories.CategoryOrderList
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.CreditCardStatus
@@ -24,7 +25,6 @@ internal fun NavigationManageCategoriesScreen(
     dataVersion: Int,
     contentModifier: Modifier,
     onBack: () -> Unit,
-    onReorderGroupsClick: () -> Unit,
     onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     reorders: NavigationReorders,
 ) = key(repository) {
@@ -32,11 +32,8 @@ internal fun NavigationManageCategoriesScreen(
     val state = reorders.queue.view
     val groups = state.snapshot.categories
     ManageCategoriesScreen(
-        reorderRevision = state.revision,
-        savingOrder = state.saving,
         groups = groups,
         onBack = onBack,
-        onReorderGroupsClick = onReorderGroupsClick,
         onCreateGroup = { name -> onMutate(R.string.navigation_creating_group) { repository.createCategoryGroup(name) } },
         onRenameGroup = { group, name -> onMutate(R.string.navigation_renaming_group) { repository.renameCategoryGroup(group, name) } },
         onSetGroupHidden = { group, hidden ->
@@ -64,29 +61,29 @@ internal fun NavigationManageCategoriesScreen(
             onMutate(R.string.navigation_sorting_categories) { repository.sortCategories(groupId, descending) }
         },
         onMoveCategory = reorders::category,
+        onMoveGroup = reorders::categoryGroup,
         onMoveCategoryToGroup = { reorders.category(it) },
         modifier = contentModifier,
     )
 }
 
 @Composable
-internal fun NavigationReorderGroupsScreen(
+internal fun NavigationBudgetCategoryOrder(
     repository: ActuaRepository,
     dataVersion: Int,
     contentModifier: Modifier,
-    onBack: () -> Unit,
+    hasFab: Boolean,
+    onDone: () -> Unit,
     reorders: NavigationReorders,
 ) = key(repository) {
     LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
-    val state = reorders.queue.view
-    val groups = state.snapshot.categories
-    ReorderGroupsScreen(
-        reorderRevision = state.revision,
-        savingOrder = state.saving,
-        groups = groups,
-        onBack = onBack,
-        onMoveGroup = reorders::categoryGroup,
+    CategoryOrderList(
+        groups = reorders.queue.view.snapshot.categories,
+        onDone = onDone,
         modifier = contentModifier,
+        onMoveCategory = reorders::category,
+        onMoveGroup = reorders::categoryGroup,
+        extraBottomPadding = if (hasFab) 96.dp else 0.dp,
     )
 }
 

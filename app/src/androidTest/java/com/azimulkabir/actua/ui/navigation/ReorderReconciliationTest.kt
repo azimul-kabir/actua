@@ -1,6 +1,23 @@
 package com.azimulkabir.actua.ui.navigation
 
+import android.content.Context
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
+import com.azimulkabir.actua.ui.budget.BudgetScreen
+import com.azimulkabir.actua.ui.categories.CategoryOrderList
+import org.junit.Assert.assertEquals
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -14,7 +31,6 @@ import com.azimulkabir.actua.data.budget.model.ActualCategory
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
-import com.azimulkabir.actua.ui.categories.ReorderGroupsScreen
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -71,42 +87,181 @@ class ReorderReconciliationTest {
         assertBefore("First group", "Second group")
     }
 
-    @Test fun rejectedCategoryGroupMoveReconcilesFromTheConfirmedOrder() {
-        val saving = mutableStateOf(false)
-        val revision = mutableLongStateOf(0)
+    @Test fun rejectedCategoryGroupMoveReconcilesInManageCategories() {
+        val confirmed = listOf(categoryGroup("First"), categoryGroup("Second"))
+        val groups = mutableStateOf(confirmed)
         compose.setContent {
             MaterialTheme {
-                ReorderGroupsScreen(
-                    groups = listOf(categoryGroup("First"), categoryGroup("Second")), onBack = {},
-                    onMoveGroup = { saving.value = true; true }, savingOrder = saving.value, reorderRevision = revision.longValue,
-                )
+                categories(groups.value, onMoveGroup = { move ->
+                    groups.value = CategoryReorderPlanner.moveGroup(groups.value, move.groupId, move.beforeGroupId)!!.first
+                    true
+                })
             }
         }
-        compose.onNodeWithContentDescription("Move Second group up").performClick()
+        compose.onNodeWithContentDescription(label(R.string.category_order_groups)).performClick()
+        compose.onNodeWithContentDescription(label(R.string.home_move_up, "Second")).performClick()
         assertBefore("Second", "First")
-        compose.runOnIdle { saving.value = false; revision.longValue++ }
+        compose.runOnIdle { groups.value = confirmed }
         assertBefore("First", "Second")
+        compose.onNodeWithText(label(R.string.category_order_done)).performClick()
+        compose.onNodeWithText(label(R.string.budget_manage_categories)).assertExists()
     }
 
     @Test fun rejectedCategoryMoveReconcilesAfterTheMenuCloses() {
-        val saving = mutableStateOf(false)
-        val revision = mutableLongStateOf(0)
-        val categories = listOf(ActualCategory("First", "First", "group", false, false, 1.0), ActualCategory("Second", "Second", "group", false, false, 2.0))
+        val confirmed = categoryGroups()
+        val groups = mutableStateOf(confirmed)
         compose.setContent {
             MaterialTheme {
-                ManageCategoriesScreen(
-                    groups = listOf(categoryGroup("group", categories)), onBack = {}, onReorderGroupsClick = {},
-                    onCreateGroup = {}, onRenameGroup = { _, _ -> }, onSetGroupHidden = { _, _ -> },
-                    onCreateCategory = { _, _ -> }, onRenameCategory = { _, _, _ -> }, onSetCategoryHidden = { _, _, _ -> },
-                    onDeleteCategory = { _, _, _ -> }, loadCategoryDeletePlan = { _, _ -> null },
-                    onMoveCategory = { saving.value = true; true }, savingOrder = saving.value, reorderRevision = revision.longValue,
-                )
+                categories(groups.value, onMoveCategory = { move ->
+                    groups.value = CategoryReorderPlanner.moveCategory(
+                        groups.value, move.categoryId, move.groupId, move.beforeCategoryId,
+                    )!!.first
+                    true
+                })
             }
         }
         compose.onNodeWithContentDescription("Second category options").performClick()
         compose.onNodeWithText("Move up").performClick()
         assertBefore("Second", "First")
-        compose.runOnIdle { saving.value = false; revision.longValue++ }
+        compose.runOnIdle { groups.value = confirmed }
         assertBefore("First", "Second")
+    }
+
+    @Test fun budgetOrderModeSavesExactlyOneMoveOnDropAndNoneOnCancel() {
+        val groups = categoryGroups()
+        val moves = mutableListOf<CategoryReorderPlanner.CategoryMove>()
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(categoryOrderContent = { onDone ->
+                    CategoryOrderList(groups, onDone, Modifier, onMoveCategory = {
+                        moves += it
+                        false
+                    })
+                })
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
+        val handle = compose.onNodeWithContentDescription(label(R.string.category_order_drag, "First"))
+        handle.performTouchInput {
+            down(center)
+            moveBy(Offset(0f, 56.dp.toPx()))
+            cancel()
+        }
+        compose.runOnIdle { assertEquals(emptyList<CategoryReorderPlanner.CategoryMove>(), moves) }
+        handle.performTouchInput {
+            swipe(center, center + Offset(0f, 56.dp.toPx()), durationMillis = 240)
+        }
+        compose.runOnIdle {
+            assertEquals(listOf(CategoryReorderPlanner.CategoryMove("First", "group", null)), moves)
+        }
+        assertBefore("First", "Second")
+        compose.onNodeWithText(label(R.string.category_order_done)).performClick()
+        handle.assertDoesNotExist()
+    }
+
+    @Test fun budgetOrderModeMovesCategoriesBetweenGroupsAndReordersGroups() {
+        val source = categoryGroups().single()
+        val destination = categoryGroup("destination").copy(name = "Other expenses")
+        val groups = listOf(source, destination)
+        val moves = mutableListOf<CategoryReorderPlanner.CategoryMove>()
+        val groupMoves = mutableListOf<CategoryReorderPlanner.GroupMove>()
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(categoryOrderContent = { onDone ->
+                    CategoryOrderList(
+                        groups,
+                        onDone,
+                        onMoveCategory = {
+                            moves += it
+                            true
+                        },
+                        onMoveGroup = {
+                            groupMoves += it
+                            true
+                        },
+                    )
+                })
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
+        compose.onNodeWithContentDescription(label(R.string.category_order_move_to_group, "First")).performClick()
+        compose.onNode(hasText(destination.name) and hasClickAction()).performClick()
+        compose.onNodeWithText(label(R.string.action_move)).performClick()
+
+        compose.runOnIdle {
+            assertEquals(listOf(CategoryReorderPlanner.CategoryMove("First", destination.id, null)), moves)
+        }
+        compose.onNodeWithText(label(R.string.category_order_groups_tab)).performClick()
+        compose.onNodeWithContentDescription(label(R.string.home_move_up, destination.name)).performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(CategoryReorderPlanner.GroupMove(destination.id, source.id)), groupMoves)
+        }
+    }
+
+    @Test fun holdingNearTheTopScrollsAndReordersALongSyntheticList() {
+        val group = categoryGroup("group", List(250) { i ->
+            ActualCategory("cat-$i", "Category $i", "group", false, false, i.toDouble())
+        })
+        val moves = mutableListOf<CategoryReorderPlanner.CategoryMove>()
+        compose.setContent {
+            MaterialTheme {
+                CategoryOrderList(listOf(group), onDone = {}, onMoveCategory = {
+                    moves += it
+                    false
+                })
+            }
+        }
+
+        val list = compose.onNode(hasScrollToIndexAction())
+        // The group header takes slot zero. Category 100 begins at the top of the viewport.
+        list.performScrollToIndex(101)
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.onNodeWithContentDescription(label(R.string.category_order_drag, "Category 100"))
+                .performTouchInput {
+                    down(center)
+                    moveBy(Offset(0f, -25.dp.toPx()))
+                }
+            repeat(30) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.waitForIdle()
+            }
+            compose.runOnIdle { assertTrue(moves.isEmpty()) }
+            list.performTouchInput { up() }
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        compose.runOnIdle {
+            assertEquals("Only a drop publishes a move", 1, moves.size)
+            val move = moves.single()
+            assertEquals("cat-100", move.categoryId)
+            val destination = move.beforeCategoryId?.removePrefix("cat-")?.toInt() ?: Int.MAX_VALUE
+            assertTrue("Holding at the edge should move beyond the adjacent row", destination < 98)
+        }
+    }
+
+    private fun label(id: Int, vararg args: Any) =
+        ApplicationProvider.getApplicationContext<Context>().getString(id, *args)
+
+    private fun categoryGroups() = listOf(categoryGroup("group", listOf(
+        ActualCategory("First", "First", "group", false, false, 1.0),
+        ActualCategory("Second", "Second", "group", false, false, 2.0),
+    )))
+
+    @Composable
+    private fun categories(
+        groups: List<ActualCategoryGroup>,
+        onMoveCategory: (CategoryReorderPlanner.CategoryMove) -> Boolean = { false },
+        onMoveGroup: (CategoryReorderPlanner.GroupMove) -> Boolean = { false },
+    ) {
+        ManageCategoriesScreen(
+            groups = groups, onBack = {},
+            onCreateGroup = {}, onRenameGroup = { _, _ -> }, onSetGroupHidden = { _, _ -> },
+            onCreateCategory = { _, _ -> }, onRenameCategory = { _, _, _ -> }, onSetCategoryHidden = { _, _, _ -> },
+            onDeleteCategory = { _, _, _ -> }, loadCategoryDeletePlan = { _, _ -> null },
+            onMoveCategory = onMoveCategory, onMoveGroup = onMoveGroup,
+        )
     }
 }

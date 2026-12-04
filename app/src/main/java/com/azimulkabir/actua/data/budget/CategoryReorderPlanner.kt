@@ -5,7 +5,7 @@ import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 /**
  * Pure reordering logic shared by drag-and-drop and the up/down accessible controls in the
  * category management UI. Mirrors [ActualEntityWriter.moveCategory] and
- * [ActualEntityWriter.moveCategoryGroup]: a `null` before-id always means "move to the end", and
+ * [ActualEntityWriter.moveCategoryGroup]: a `null` before-id means "move to the end of the reorderable rows", and
  * the income category group's position is fixed (its categories still reorder freely).
  */
 object CategoryReorderPlanner {
@@ -60,18 +60,21 @@ object CategoryReorderPlanner {
         }
     }
 
-    /** Moves [groupId] before [targetGroupId] (end when null). The income group cannot be moved. */
+    /** Moves an expense group before another expense group, or to the end of the expense groups. */
     fun moveGroup(
         groups: List<ActualCategoryGroup>,
         groupId: String,
         targetGroupId: String?,
     ): Pair<List<ActualCategoryGroup>, GroupMove>? {
         if (groupId == targetGroupId) return null
-        val moving = groups.firstOrNull { it.id == groupId } ?: return null
-        if (moving.isIncome) return null
-        val rest = groups.filterNot { it.id == groupId }
-        val insertAt = targetGroupId?.let { id -> rest.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: rest.size
-        val updated = rest.toMutableList().apply { add(insertAt, moving) }
+        val expenses = groups.filterNot { it.isIncome }
+        val moving = expenses.firstOrNull { it.id == groupId } ?: return null
+        val remaining = expenses.filterNot { it.id == groupId }.toMutableList()
+        val insertAt = if (targetGroupId == null) remaining.size
+            else remaining.indexOfFirst { it.id == targetGroupId }.takeIf { it >= 0 } ?: return null
+        remaining.add(insertAt, moving)
+        val reordered = remaining.iterator()
+        val updated = groups.map { if (it.isIncome) it else reordered.next() }
         return updated to GroupMove(groupId, targetGroupId)
     }
 
@@ -88,10 +91,7 @@ object CategoryReorderPlanner {
         val reorderable = groups.filterNot { it.isIncome }
         val index = reorderable.indexOfFirst { it.id == groupId }
         if (index < 0 || index >= reorderable.size - 1) return null
-        // Falling off the end of the reorderable neighbors must land just before the fixed-position
-        // income group, not at the true end of [groups] (moveGroup's null target), or the group would
-        // jump past the income group's position instead of merely swapping with its last neighbor.
-        val targetId = reorderable.getOrNull(index + 2)?.id ?: groups.firstOrNull { it.isIncome }?.id
+        val targetId = reorderable.getOrNull(index + 2)?.id
         return moveGroup(groups, groupId, targetId)
     }
 

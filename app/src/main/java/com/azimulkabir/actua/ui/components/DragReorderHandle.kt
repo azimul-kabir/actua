@@ -22,15 +22,17 @@ fun Modifier.dragReorderHandle(
     onDragStart: () -> Unit,
     onDrag: (deltaY: Float) -> Unit,
     onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit = onDragEnd,
 ): Modifier {
     val currentOnDragStart by rememberUpdatedState(onDragStart)
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
+    val currentOnDragCancel by rememberUpdatedState(onDragCancel)
     return this.pointerInput(key) {
         detectDragGestures(
             onDragStart = { currentOnDragStart() },
             onDragEnd = { currentOnDragEnd() },
-            onDragCancel = { currentOnDragEnd() },
+            onDragCancel = { currentOnDragCancel() },
             onDrag = { change, offset -> change.consume(); currentOnDrag(offset.y) },
         )
     }

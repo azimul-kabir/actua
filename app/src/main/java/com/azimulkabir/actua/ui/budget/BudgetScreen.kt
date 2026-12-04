@@ -333,6 +333,7 @@ fun BudgetScreen(
     onApplyCleanup: (CleanupPreview) -> Unit = {},
     onSearch: () -> Unit = {},
     onManageCategories: () -> Unit = {},
+    categoryOrderContent: (@Composable (onDone: () -> Unit) -> Unit)? = null,
     /** Local budgets to switch between; the Switch budget row shows only when there is more than one. */
     budgetOptions: List<BudgetSelectionItem> = emptyList(),
     activeBudgetId: String? = null,
@@ -419,10 +420,17 @@ fun BudgetScreen(
     var averagePreview by remember { mutableStateOf<Pair<Int, BudgetTemplatePreview>?>(null) }
     var copyToYearEnd by remember { mutableStateOf<BudgetCategory?>(null) }
     val listState = rememberLazyListState()
-
+    var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     RootRequestEffect(returnToRootRequest) {
-        if (categoryDetails != null) categoryDetails = null
-        else listState.animateScrollToItem(0)
+        when {
+            editingOrder -> editingOrder = false
+            categoryDetails != null -> categoryDetails = null
+            else -> listState.animateScrollToItem(0)
+        }
+    }
+    if (editingOrder && categoryOrderContent != null) {
+        categoryOrderContent { editingOrder = false }
+        return
     }
 
     // The requested category is a key (its id, or a name from a state saved before keys), so a name that repeats
@@ -477,6 +485,12 @@ fun BudgetScreen(
                 },
                 onSearch = onSearch,
                 onManageCategories = onManageCategories,
+                onEditOrder = categoryOrderContent?.let {
+                    {
+                        optionsExpanded = false
+                        editingOrder = true
+                    }
+                },
                 monthNote = if (showNotes) monthNote else null,
                 onSetMonthNote = onSetMonthNote,
                 budgetOptions = budgetOptions,
@@ -1183,6 +1197,7 @@ private fun BudgetToolbar(
     onCollapseAll: () -> Unit,
     onSearch: () -> Unit,
     onManageCategories: () -> Unit,
+    onEditOrder: (() -> Unit)?,
     /** The selected month's note; null hides the entry (global Notes display setting is off). */
     monthNote: String?,
     onSetMonthNote: (String) -> Unit,
@@ -1284,6 +1299,13 @@ private fun BudgetToolbar(
                         },
                     )
                     HorizontalDivider()
+                }
+                if (onEditOrder != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.category_order_edit)) },
+                        leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
+                        onClick = onEditOrder,
+                    )
                 }
                 ActuaSwitchMenuItem(
                     label = stringResource(R.string.budget_plan_view),
