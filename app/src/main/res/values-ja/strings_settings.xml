@@ -288,6 +288,7 @@
     <string name="settings_supporter_extras_description">アプリアイコン、アクセントカラー、ウィジェットスタイル、あいさつ、お祝い演出</string>
     <string name="settings_supporter_extras_marker">サポーター</string>
     <string name="settings_app_icon">アプリアイコン</string>
+    <string name="settings_app_icon_description">アプリアイコンを変更したり、クラシックで元のアイコンに戻したりできます。</string>
     <string name="settings_app_icon_default">デフォルト</string>
     <string name="settings_app_icon_dark">ダーク</string>
     <string name="settings_app_icon_mono">モノ</string>
@@ -433,4 +434,17 @@
     <string name="settings_lucide_about_description">Lucide のアイコン（ISC ライセンス、一部は Feather 由来の MIT）。Actua は Lucide と提携していません。</string>
     <string name="settings_page_dates">日付とスケジュール</string>
     <string name="settings_dates_description">月の開始日と祝日</string>
+    <string name="settings_manage_transactions">取引</string>
+    <string name="settings_manage_accounts_data">口座とデータ</string>
+    <string name="settings_manage_about_support">アプリ情報とサポート</string>
+    <string name="settings_page_language_formats">言語と書式</string>
+    <string name="settings_page_privacy_security">プライバシーとセキュリティ</string>
+    <string name="settings_credit_cards_loans">クレジットカードとローン</string>
+    <string name="settings_credit_cards_loans_description">クレジットカードを管理し、ローンの返済を確認</string>
+    <string name="settings_appearance_description">テーマ、ナビゲーション、アプリアイコン、表示設定</string>
+    <string name="settings_language_formats_description">言語、通貨、数値と日付の書式</string>
+    <string name="settings_theme_mode">テーマモード</string>
+    <string name="settings_look_and_feel">外観の基本設定</string>
+    <string name="settings_in_app_display">アプリ内表示</string>
+    <string name="settings_home_screen_appearance">ホーム画面</string>
 </resources>

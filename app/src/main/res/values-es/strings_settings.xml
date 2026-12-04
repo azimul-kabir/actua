@@ -277,6 +277,7 @@
 <string name="settings_supporter_extras_description">Icono de la app, color de acento, estilo de widget, saludo y celebraciones</string>
 <string name="settings_supporter_extras_marker">Colaborador</string>
 <string name="settings_app_icon">Icono de la app</string>
+    <string name="settings_app_icon_description">Cambia el icono de la app o recupera el original con Clásico.</string>
 <string name="settings_app_icon_default">Predeterminado</string>
 <string name="settings_app_icon_dark">Oscuro</string>
 <string name="settings_app_icon_mono">Monocromo</string>
@@ -421,4 +422,17 @@
 <string name="settings_lucide_about_description">Iconos de Lucide, con licencia ISC (algunos MIT, de Feather). Actua no está afiliada a Lucide.</string>
     <string name="settings_page_dates">Fechas y programaciones</string>
     <string name="settings_dates_description">Día de inicio del mes y festivos</string>
+    <string name="settings_manage_transactions">Transacciones</string>
+    <string name="settings_manage_accounts_data">Cuentas y datos</string>
+    <string name="settings_manage_about_support">Acerca de y asistencia</string>
+    <string name="settings_page_language_formats">Idioma y formatos</string>
+    <string name="settings_page_privacy_security">Privacidad y seguridad</string>
+    <string name="settings_credit_cards_loans">Tarjetas de crédito y préstamos</string>
+    <string name="settings_credit_cards_loans_description">Gestiona tarjetas de crédito y sigue los pagos de préstamos</string>
+    <string name="settings_appearance_description">Tema, navegación, icono de la app y ajustes visuales</string>
+    <string name="settings_language_formats_description">Idioma, moneda y formatos de números y fechas</string>
+    <string name="settings_theme_mode">Modo de tema</string>
+    <string name="settings_look_and_feel">Aspecto</string>
+    <string name="settings_in_app_display">Visualización en la app</string>
+    <string name="settings_home_screen_appearance">Pantalla de inicio</string>
 </resources>

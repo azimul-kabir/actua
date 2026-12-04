@@ -33,7 +33,7 @@ Actual Budget's pt-BR glossary, maintained on Weblate via [actualbudget/translat
 ## Language selection
 
 - Default is the system locale: the resource system resolves `values-pt-rBR/` on its own.
-- Users can override per app under **Settings → Display → Language**: System default, English, Português (Brasil), Español, Français. The picker (`SettingsScreen.kt`, wired through `AppNavigation.kt`) stores the choice with the AppCompat per-app locales API, `AppCompatDelegate.setApplicationLocales` — framework-backed on API 33+, backported to this app's minSdk 28.
+- Users can override per app under **Manage → Language & Formats → Language**: System default, English, Português (Brasil), Español, Français. The picker (`SettingsScreen.kt`, wired through `AppNavigation.kt`) stores the choice with the AppCompat per-app locales API, `AppCompatDelegate.setApplicationLocales` — framework-backed on API 33+, backported to this app's minSdk 28.
 - The supported set is declared in `app/src/main/res/xml/locales_config.xml` (`en`, `pt-BR`, `es`, `fr`, `de`, `it`, `ja`, `ru`, `zh-CN`), referenced by `AndroidManifest.xml` via `android:localeConfig` so the OS settings page matches the in-app picker.
 - Activities receive the locale automatically through AppCompat. Receivers, workers, and any non-activity context must wrap themselves with `Context.withAppLanguage()` (`app/src/main/java/com/azimulkabir/actua/data/preferences/AppLanguage.kt`), as the widgets do.
 - `app/build.gradle.kts` sets `bundle { language { enableSplit = false } }`, shipping every locale in a single artifact so switching in-app never triggers a Play Store download.
