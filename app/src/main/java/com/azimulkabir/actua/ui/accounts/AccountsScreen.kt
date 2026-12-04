@@ -643,7 +643,7 @@ private fun SummaryStat(label: String, amount: Long, alignment: Alignment.Horizo
     Column(horizontalAlignment = alignment, modifier = modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MonetaryText(amount, hideDecimalPlaces)
+        MonetaryText(amount, hideDecimalPlaces, color = amountColor(amount))
     }
 }
 
@@ -667,7 +667,7 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
         ) {
             Text(section.title, style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            MonetaryText(total, hideDecimalPlaces)
+            MonetaryText(total, hideDecimalPlaces, color = amountColor(total))
             Icon(Icons.Outlined.KeyboardArrowDown,
                 contentDescription = if (collapsed) "Expand ${section.title}" else "Collapse ${section.title}",
                 tint = MaterialTheme.colorScheme.primary,
@@ -714,6 +714,7 @@ private fun AccountGroupHeader(
             totalCents,
             hideDecimalPlaces,
             modifier = Modifier.padding(start = Spacing.sm),
+            color = amountColor(totalCents),
         )
         Icon(
             Icons.Outlined.KeyboardArrowDown,
@@ -782,7 +783,12 @@ private fun AccountRow(
                 Text(creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · Spend ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
                     ?: account.type, style = MaterialTheme.typography.bodySmall, color = muted)
             }
-            MonetaryText(account.balanceCents, hideDecimalPlaces, modifier = Modifier.padding(start = Spacing.sm))
+            MonetaryText(
+                account.balanceCents,
+                hideDecimalPlaces,
+                modifier = Modifier.padding(start = Spacing.sm),
+                color = amountColor(account.balanceCents),
+            )
             Icon(Icons.Outlined.ChevronRight, contentDescription = "Open ${account.name}", tint = muted)
         }
     }
