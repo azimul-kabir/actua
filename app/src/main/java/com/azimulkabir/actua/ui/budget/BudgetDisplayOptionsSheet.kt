@@ -54,7 +54,6 @@ internal fun BudgetDisplayOptionsSheet(
 ) {
     val statusColors = LocalCategoryStatusColors.current
     val statusDots = statusColors?.showDots ?: true
-    val colorBalances = statusColors?.colorBudgetedAmounts ?: false
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
@@ -88,12 +87,6 @@ internal fun BudgetDisplayOptionsSheet(
                     statusDots,
                     stringResource(R.string.settings_category_status_dot_description),
                 ) { statusColors?.updateShowDots(it) }
-                OptionDivider()
-                OptionSwitchRow(
-                    stringResource(R.string.settings_color_balances),
-                    colorBalances,
-                    stringResource(R.string.settings_color_balances_description),
-                ) { statusColors?.updateColorBudgetedAmounts(it) }
                 if (onOpenCategoryColors != null) {
                     OptionDivider()
                     OptionLinkRow(
