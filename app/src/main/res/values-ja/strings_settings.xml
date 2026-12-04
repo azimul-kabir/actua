@@ -231,7 +231,7 @@
     <string name="settings_budget_type_tracking">トラッキング（レポート重視）</string>
     <string name="settings_category_status_dot_description">予算とホームで、カテゴリ名の横にステータスドットを表示します</string>
     <string name="settings_color_balances">アクセントカラーを使用</string>
-    <string name="settings_color_balances_description">進捗バー、ステータスドット、残高がアクセントカラーに合わせて表示されます。使いすぎは赤、進行中の目標は琥珀色、空のカテゴリはグレーのままです。赤やオレンジのアクセントカラーでは標準の色が使われます。</string>
+    <string name="settings_color_balances_description">進捗バー、ステータスドット、残高、収入、支払い済みの表示がアクセントカラーに合わせて表示されます。使いすぎは赤、進行中の目標は琥珀色、空のカテゴリはグレーのままです。赤やオレンジのアクセントカラーでは標準の色が使われます。</string>
     <string name="settings_hide_income_group">収入グループを非表示</string>
     <string name="settings_category_status_colors">カテゴリのステータス色</string>
     <string name="settings_category_status_colors_description">未割り当て、充足済み、支出中、使い切り、超過、目標のステータス色を変更します</string>

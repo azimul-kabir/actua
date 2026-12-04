@@ -231,7 +231,7 @@
     <string name="settings_budget_type_tracking">Tracking (report-based)</string>
     <string name="settings_category_status_dot_description">Show a status dot next to category names on Budget and Home</string>
     <string name="settings_color_balances">Use accent color</string>
-    <string name="settings_color_balances_description">Progress bars, status dots and balances follow your accent color. Overspending stays red, goals in progress amber and empty categories gray; a red or orange accent keeps the standard colors.</string>
+    <string name="settings_color_balances_description">Progress bars, status dots, balances, income and paid or settled marks follow your accent color. Overspending stays red, goals in progress amber and empty categories gray; a red or orange accent keeps the standard colors.</string>
     <string name="settings_hide_income_group">Hide income group</string>
     <string name="settings_category_status_colors">Category status colors</string>
     <string name="settings_category_status_colors_description">Retint the unassigned, funded, spending, spent, overspent and goal status colors</string>

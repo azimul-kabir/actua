@@ -114,6 +114,18 @@ internal fun accentStatusColor(status: BudgetProgressState, primary: Color, tert
     }
 }
 
+/** [primary] when "Use accent color" is [enabled] and the accent reads as on-track, else null (keep green). */
+internal fun accentSuccess(enabled: Boolean, primary: Color): Color? =
+    primary.takeIf { enabled && accentReadsAsOnTrack(it) }
+
+/**
+ * The accent standing in for the success green everywhere it appears (income, paid and settled
+ * indicators, chart income), or null to keep the green. Follows the same opt-in as the budget statuses.
+ */
+@Composable
+internal fun accentSuccessColor(primary: Color): Color? =
+    accentSuccess(LocalCategoryStatusColors.current?.colorBudgetedAmounts == true, primary)
+
 /**
  * The default for [status] when the user hasn't overridden its color: the semantic hue, or the
  * accent where "Use accent color" is on (see [accentStatusColor]).

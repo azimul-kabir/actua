@@ -223,7 +223,7 @@
 <string name="settings_budget_type_tracking">Seguimiento (basado en informes)</string>
 <string name="settings_category_status_dot_description">Muestra un punto de estado junto a los nombres de las categorías en Presupuesto e Inicio</string>
 <string name="settings_color_balances">Usar color de acento</string>
-<string name="settings_color_balances_description">Las barras de progreso, los puntos de estado y los saldos siguen su color de acento. Los excesos de gasto siguen en rojo, los objetivos en curso en ámbar y las categorías vacías en gris; un color de acento rojo o naranja mantiene los colores estándar.</string>
+<string name="settings_color_balances_description">Las barras de progreso, los puntos de estado, los saldos, los ingresos y las marcas de pagado o liquidado siguen su color de acento. Los excesos de gasto siguen en rojo, los objetivos en curso en ámbar y las categorías vacías en gris; un color de acento rojo o naranja mantiene los colores estándar.</string>
 <string name="settings_hide_income_group">Ocultar grupo de ingresos</string>
 <string name="settings_category_status_colors">Colores de estado de las categorías</string>
 <string name="settings_category_status_colors_description">Personaliza los colores de los estados sin asignar, financiado, gastando, gastado, gastado de más y objetivo</string>
