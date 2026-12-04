@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -187,6 +188,7 @@ fun ManageCategoriesScreen(
                             position = GroupPosition.of(indexInGroup.coerceAtLeast(0), group.categories.size.coerceAtLeast(1)),
                             modifier = with(drag) { itemModifier(key) },
                         ) {
+                            val itemContainer = LocalPinnableContainer.current
                             CategoryManageRow(
                                 category = category,
                                 emoji = categoryEmojis[category.id],
@@ -196,7 +198,7 @@ fun ManageCategoriesScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(CategoryOrderRowHeight),
-                                onDragStart = { if (drag.start(key)) preview = groups },
+                                onDragStart = { if (drag.start(key, itemContainer)) preview = groups },
                                 onDrag = { moveDrag(key, it) },
                                 onDragEnd = { onDragFinished(category.id, commit = true) },
                                 onDragCancel = { onDragFinished(category.id, commit = false) },

@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -105,13 +106,14 @@ internal fun CategoryOrderList(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (lastIndex > 0) {
+                    val itemContainer = LocalPinnableContainer.current
                     Icon(
                         Icons.Outlined.DragHandle,
                         contentDescription = stringResource(R.string.category_order_drag, name),
                         modifier = Modifier.size(48.dp)
                             .dragReorderHandle(
                                 key = id,
-                                onDragStart = { if (drag.start(id)) preview = groups },
+                                onDragStart = { if (drag.start(id, itemContainer)) preview = groups },
                                 onDrag = { move(id, it) },
                                 onDragEnd = {
                                     if (drag.end(id)) {
