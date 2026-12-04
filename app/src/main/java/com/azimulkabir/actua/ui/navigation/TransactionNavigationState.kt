@@ -15,6 +15,7 @@ internal class TransactionNavigationState(
     val transactionCategory: MutableState<String?>,
     val transactionMonth: MutableState<String?>,
     val transactionSearch: MutableState<String>,
+    /** Restores Back for Search opened from the previous Reports toolbar. */
     val searchReturnsToReports: MutableState<Boolean>,
     val editingTransaction: MutableState<Transaction?>,
     val newTransactionType: MutableState<com.azimulkabir.actua.model.Type>,

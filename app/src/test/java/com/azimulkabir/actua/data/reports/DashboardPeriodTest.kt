@@ -38,7 +38,7 @@ class DashboardPeriodTest {
     }
 
     @Test fun `labels name the month and year or just the year`() {
-        assertEquals("November 2026", DashboardPeriod(YearMonth.of(2026, 11)).label(Locale.ENGLISH))
+        assertEquals("Nov 2026", DashboardPeriod(YearMonth.of(2026, 11)).label(Locale.ENGLISH))
         assertEquals("2025", DashboardPeriod(YearMonth.of(2025, 3), yearly = true).label(Locale.ENGLISH))
     }
 

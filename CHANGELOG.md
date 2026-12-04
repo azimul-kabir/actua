@@ -23,6 +23,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Moved the Reports month selector to the centre of the toolbar with a shorter month name, and removed Search from Reports ([#2004](https://github.com/azimul-kabir/actua/pull/2004))
 - Consolidated app settings and tools in Manage and added an Appearance page ([#1988](https://github.com/azimul-kabir/actua/pull/1988))
 - Moved "Use accent color" to Settings → Display and changed it to also recolor income, paid and settled marks and chart income, not only the Budget tab; account balances and running balances are now green or red, or your accent when it is on ([#1986](https://github.com/azimul-kabir/actua/pull/1986))
 - Moved budget settings from Settings to the Budget tab's menu and Display options, with month start day and holidays under Settings → Dates & schedules ([#1980](https://github.com/azimul-kabir/actua/pull/1980))

@@ -2038,10 +2038,6 @@ fun AppNavigation(
                 dataVersion = dataVersion,
                 hideDecimalPlaces = hideDecimalPlaces,
                 modifier = contentModifier,
-                onSearch = {
-                    searchReturnsToReports = true
-                    detail = DetailDestination.Search
-                },
                 favoriteBudgetId = favoriteBudgetId,
                 favoritePreferences = favoritePreferences,
                 favoriteReportIds = favoriteReportIds,
@@ -3532,7 +3528,6 @@ fun AppNavigation(
                     dataVersion = dataVersion,
                     hideDecimalPlaces = hideDecimalPlaces,
                     modifier = contentModifier,
-                    onSearch = { detail = DetailDestination.Search },
                     favoriteBudgetId = favoriteBudgetId,
                     favoritePreferences = favoritePreferences,
                     favoriteReportIds = favoriteReportIds,
@@ -3681,7 +3676,6 @@ private fun NavigationReportsScreen(
     dataVersion: Int,
     hideDecimalPlaces: Boolean,
     modifier: Modifier,
-    onSearch: () -> Unit,
     favoriteBudgetId: String,
     favoritePreferences: FavoritePreferences,
     favoriteReportIds: Set<String>,
@@ -3712,7 +3706,6 @@ private fun NavigationReportsScreen(
         hideDecimalPlaces = hideDecimalPlaces,
         modifier = modifier,
         isLoading = snapshot == null || snapshotVersion != dataVersion,
-        onSearch = onSearch,
         favoriteReportIds = favoriteReportIds,
         onFavoriteReportChange = onFavoriteReportChange,
         loadSavedReports = loadSavedReports,
