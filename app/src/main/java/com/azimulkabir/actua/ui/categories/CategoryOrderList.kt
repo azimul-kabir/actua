@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +42,9 @@ import com.azimulkabir.actua.data.budget.GroupDragReorder
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.MoveCategoryDialog
 import com.azimulkabir.actua.ui.components.dragReorderHandle
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -60,6 +64,8 @@ internal fun CategoryOrderList(
 ) {
     val groupsOnly = onMoveGroup != null
     val listState = rememberLazyListState()
+    var movingCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    val groupsByType = remember(groups) { groups.groupBy { it.isIncome } }
     // Key the preview on the input snapshot so a sync or a rejected save cancels a stale gesture.
     var preview by remember(groups) { mutableStateOf<List<ActualCategoryGroup>?>(null) }
     val ordered = preview ?: groups
@@ -72,7 +78,7 @@ internal fun CategoryOrderList(
     fun save(result: List<ActualCategoryGroup>, id: String) {
         if (groupsOnly) {
             if (GroupDragReorder.hasMoved(groups, result, id)) {
-                GroupDragReorder.finalMove(result, id)?.let { onMoveGroup?.invoke(it) }
+                GroupDragReorder.finalMove(result, id)?.let(onMoveGroup)
             }
         } else if (CategoryDragReorder.hasMoved(groups, result, id)) {
             CategoryDragReorder.finalMove(result, id)?.let { onMoveCategory?.invoke(it) }
@@ -86,8 +92,8 @@ internal fun CategoryOrderList(
         } ?: false
     }
 
-    val orderRow: @Composable (String, String, Int, Int, Boolean, Int) -> Unit =
-        { name, id, index, lastIndex, hidden, hiddenLabel ->
+    val orderRow: @Composable (String, String, Int, Int, Boolean, Int, Boolean) -> Unit =
+        { name, id, index, lastIndex, hidden, hiddenLabel, canChangeGroup ->
             Row(
                 Modifier.fillMaxWidth().height(CategoryOrderRowHeight).padding(horizontal = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
@@ -133,6 +139,14 @@ internal fun CategoryOrderList(
                         Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.home_move_down, name))
                     }
                 }
+                if (canChangeGroup) {
+                    IconButton(enabled = drag.key == null, onClick = { movingCategoryId = id }) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.DriveFileMove,
+                            contentDescription = stringResource(R.string.category_order_move_to_group, name),
+                        )
+                    }
+                }
             }
         }
 
@@ -154,11 +168,12 @@ internal fun CategoryOrderList(
                 itemsIndexed(expenses, key = { _, group -> group.id }) { index, group ->
                     ActuaGroupedItem(GroupPosition.of(index, expenses.size), modifier = with(drag) { itemModifier(group.id) }) {
                         orderRow(group.name, group.id, index, expenses.lastIndex, group.hidden,
-                            R.string.category_order_hidden_group)
+                            R.string.category_order_hidden_group, false)
                     }
                 }
             } else {
                 ordered.forEach { group ->
+                    val canChangeGroup = groupsByType.getValue(group.isIncome).size > 1
                     item(key = "order-header:${group.id}", contentType = "group-header") {
                         Text(
                             group.name,
@@ -170,11 +185,33 @@ internal fun CategoryOrderList(
                     itemsIndexed(group.categories, key = { _, category -> category.id }) { index, category ->
                         ActuaGroupedItem(GroupPosition.of(index, group.categories.size), modifier = with(drag) { itemModifier(category.id) }) {
                             orderRow(category.name, category.id, index, group.categories.lastIndex, category.hidden || group.hidden,
-                                R.string.category_order_hidden_category)
+                                R.string.category_order_hidden_category, canChangeGroup)
                         }
                     }
                 }
             }
         }
     }
+
+    movingCategoryId?.let { id ->
+        val source = groups.firstOrNull { group -> group.categories.any { it.id == id } }
+        val category = source?.categories?.first { it.id == id }
+        if (source != null && category != null) {
+            val compatible = groupsByType.getValue(source.isIncome)
+            val choices = remember(compatible) { PickerChoices.accounts(compatible.map { it.id to it.name }) }
+            if (choices.labels.size > 1) {
+                MoveCategoryDialog(
+                    categoryName = category.name,
+                    groups = choices.labels,
+                    currentGroup = choices.labelOf(source.id, source.name),
+                    onDismiss = { movingCategoryId = null },
+                    onMove = { target ->
+                        choices.choice(target)?.let { onMoveCategory?.invoke(CategoryReorderPlanner.CategoryMove(id, it.id, null)) }
+                        movingCategoryId = null
+                    },
+                )
+            }
+        }
+    }
+
 }

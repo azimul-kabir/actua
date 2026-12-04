@@ -6,4 +6,5 @@
     <string name="category_order_drag">Drag to reorder %1$s</string>
     <string name="category_order_hidden_group">Hidden group</string>
     <string name="category_order_hidden_category">Hidden category</string>
+    <string name="category_order_move_to_group">Move %1$s to another group</string>
 </resources>

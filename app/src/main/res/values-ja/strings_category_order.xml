@@ -6,4 +6,5 @@
     <string name="category_order_drag">ドラッグして「%1$s」を並べ替え</string>
     <string name="category_order_hidden_group">非表示のグループ</string>
     <string name="category_order_hidden_category">非表示のカテゴリ</string>
+    <string name="category_order_move_to_group">「%1$s」を別のグループに移動</string>
 </resources>

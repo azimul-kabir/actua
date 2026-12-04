@@ -6,4 +6,5 @@
     <string name="category_order_drag">Zum Verschieben von %1$s ziehen</string>
     <string name="category_order_hidden_group">Ausgeblendete Gruppe</string>
     <string name="category_order_hidden_category">Ausgeblendete Kategorie</string>
+    <string name="category_order_move_to_group">%1$s in eine andere Gruppe verschieben</string>
 </resources>

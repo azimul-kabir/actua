@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -156,6 +158,28 @@ class ReorderReconciliationTest {
         assertBefore("First", "Second")
         compose.onNodeWithText(label(R.string.category_order_done)).performClick()
         handle.assertDoesNotExist()
+    }
+
+    @Test fun budgetOrderModeMovesCategoryToTheSelectedGroupById() {
+        val source = categoryGroups().single()
+        val destination = categoryGroup("destination").copy(name = "Other expenses")
+        val groups = listOf(source, destination)
+        val moves = mutableListOf<CategoryReorderPlanner.CategoryMove>()
+        compose.setContent {
+            MaterialTheme {
+                CategoryOrderList(groups, onDone = {}, onMoveCategory = {
+                    moves += it
+                    true
+                })
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.category_order_move_to_group, "First")).performClick()
+        compose.onNode(hasText(destination.name) and hasClickAction()).performClick()
+        compose.onNodeWithText(label(R.string.action_move)).performClick()
+
+        compose.runOnIdle {
+            assertEquals(listOf(CategoryReorderPlanner.CategoryMove("First", destination.id, null)), moves)
+        }
     }
 
     @Test fun holdingNearTheTopScrollsAndReordersALongSyntheticList() {
