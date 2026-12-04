@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -150,22 +151,22 @@ internal fun UnopenedBudgetRecoveryDialog(
                     if (loaded) unsyncedText?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     if (!loaded || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val enabled = loaded && !busy
-                    OutlinedButton(
+                    OutlinedButton(shape = actuaButtonShape(), 
                         enabled = enabled,
                         onClick = { onReopen(true); onDismiss() },
                         modifier = Modifier.fillMaxWidth().testTag("unopenedBudgetTryAgain"),
                     ) { Text(stringResource(R.string.navigation_unopened_budget_try_again)) }
-                    if (canRedownload) OutlinedButton(
+                    if (canRedownload) OutlinedButton(shape = actuaButtonShape(), 
                         enabled = enabled,
                         onClick = { step = RecoveryStep.Redownload },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.navigation_unopened_budget_redownload)) }
-                    OutlinedButton(
+                    OutlinedButton(shape = actuaButtonShape(), 
                         enabled = enabled,
                         onClick = { step = RecoveryStep.Restore },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.navigation_unopened_budget_restore)) }
-                    OutlinedButton(
+                    OutlinedButton(shape = actuaButtonShape(), 
                         enabled = enabled,
                         onClick = { step = RecoveryStep.Delete },
                         modifier = Modifier.fillMaxWidth().testTag("unopenedBudgetDelete"),

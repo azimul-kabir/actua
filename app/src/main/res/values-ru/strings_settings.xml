@@ -447,4 +447,8 @@
     <string name="settings_look_and_feel">Общий вид</string>
     <string name="settings_in_app_display">Отображение в приложении</string>
     <string name="settings_home_screen_appearance">Главный экран</string>
+    <string name="settings_layout_style">Стиль оформления</string>
+    <string name="settings_layout_style_description">Как выглядят разделы и списки в Actua</string>
+    <string name="settings_layout_style_card">Карточки</string>
+    <string name="settings_layout_style_flat">Плоский</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -72,7 +73,7 @@ internal fun suggestReceiptAccount(
 @Composable
 internal fun ReceiptAccountNotice(notice: ReceiptAccountNoticeText, onDismiss: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = layoutAwareShape(16.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier.fillMaxWidth(),

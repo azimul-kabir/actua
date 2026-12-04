@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.widget.Toast
@@ -152,7 +154,7 @@ fun ReceiptScanHost(
 
     if (show) {
         Dialog(onDismissRequest = onDismiss) {
-            Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Surface(shape = layoutAwareShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(Spacing.xl),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -197,7 +199,7 @@ fun ReceiptScanHost(
                             },
                         )
                     }
-                    FilledTonalButton(
+                    FilledTonalButton(shape = actuaButtonShape(), 
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -230,7 +232,7 @@ private const val REASON_TOKEN = "\u0001"
 private fun ScanTile(icon: ImageVector, title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(layoutAwareShape(20.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,

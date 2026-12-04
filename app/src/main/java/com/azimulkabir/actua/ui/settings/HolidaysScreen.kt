@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,6 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.HolidayCodec
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.time.Instant
@@ -53,7 +53,7 @@ import java.time.ZoneOffset
 internal fun HolidaysSettings(holidays: List<Holiday>, onChange: (List<Holiday>) -> Unit, modifier: Modifier = Modifier) {
     var adding by remember { mutableStateOf(false) }
     Column(modifier.padding(top = Spacing.md)) {
-        ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+        ActuaSectionCard {
             if (holidays.isEmpty()) {
                 Text(
                     stringResource(R.string.settings_holidays_empty),

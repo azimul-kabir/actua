@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -675,7 +676,7 @@ fun BackupsScreen(
                             }
                         }
                         HorizontalDivider()
-                        OutlinedButton(
+                        OutlinedButton(shape = actuaButtonShape(), 
                             enabled = !busy,
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { uploadToDriveNow() },
@@ -732,7 +733,7 @@ fun BackupsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (backup is BackupItem.Archive) OutlinedButton(enabled = !busy, onClick = {
+                        if (backup is BackupItem.Archive) OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = {
                             pendingExport = backup
                             export.launch(backup.id)
                         }) { Text(stringResource(R.string.export)) }
@@ -762,7 +763,7 @@ fun BackupsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            OutlinedButton(enabled = !busy, onClick = { pendingRestoreRemote = backup }) {
+                            OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = { pendingRestoreRemote = backup }) {
                                 Text(stringResource(R.string.restore))
                             }
                         }

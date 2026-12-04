@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -218,5 +219,20 @@ class DisplayPreferencesTest {
         DisplayPreferences(context).blurTabBar = false
 
         assertFalse(DisplayPreferences(context).blurTabBar)
+    }
+
+    @Test fun layoutStyleDefaultsToCardPersistsAndLeavesTheBudgetTableChoiceAlone() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = DisplayPreferences(context)
+        assertEquals(LayoutStyle.Card, preferences.layoutStyle)
+        preferences.flatBudgetTable = false
+
+        preferences.layoutStyle = LayoutStyle.Flat
+
+        assertEquals(LayoutStyle.Flat, DisplayPreferences(context).layoutStyle)
+        assertFalse("Flat must not overwrite the saved Table choice", DisplayPreferences(context).flatBudgetTable)
+        preferences.layoutStyle = LayoutStyle.Card
+        assertEquals(LayoutStyle.Card, DisplayPreferences(context).layoutStyle)
+        assertFalse(DisplayPreferences(context).flatBudgetTable)
     }
 }

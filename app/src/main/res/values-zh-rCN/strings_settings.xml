@@ -447,4 +447,8 @@
     <string name="settings_look_and_feel">整体外观</string>
     <string name="settings_in_app_display">应用内显示</string>
     <string name="settings_home_screen_appearance">主屏幕</string>
+    <string name="settings_layout_style">布局样式</string>
+    <string name="settings_layout_style_description">Actua 中各部分和列表的外观</string>
+    <string name="settings_layout_style_card">卡片</string>
+    <string name="settings_layout_style_flat">扁平</string>
 </resources>

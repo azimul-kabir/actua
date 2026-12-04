@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -75,7 +76,6 @@ import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.formatDate as formatDisplayDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
@@ -426,7 +426,7 @@ private fun StatusChip(status: ScheduleStatus) {
     }
     androidx.compose.material3.Surface(
         color = color.copy(alpha = 0.14f),
-        shape = PillShape,
+        shape = actuaPillShape(),
     ) {
         Text(scheduleStatusLabel(status), color = color,
             style = MaterialTheme.typography.labelSmall,

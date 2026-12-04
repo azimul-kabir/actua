@@ -1,5 +1,11 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.ColumnScope
+import com.azimulkabir.actua.ui.theme.isFlatLayout
+import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -154,7 +160,6 @@ import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.ui.theme.AmountTypography
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
@@ -462,9 +467,10 @@ fun TransactionsScreen(
             titleEmoji = account?.takeIf { categoryName == null }?.let { LocalAccountEmojis.current[it.id] },
         ) {
             Surface(
+                // Flat drops the tinted, raised pill behind the header actions.
                 shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                tonalElevation = 2.dp,
+                color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { showSearch = !showSearch }) {
@@ -737,6 +743,7 @@ fun TransactionsScreen(
             )
         }
         val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
+        val flatLayout = isFlatLayout()
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = { haptics.refresh(); onRefresh() },
@@ -798,12 +805,18 @@ fun TransactionsScreen(
                 if (groupTransactionsByDate) {
                     groupedByDate.forEach { (date, transactions) ->
                         stickyHeader(key = date) {
-                            // Sticky, so it keeps the opaque page background under the day label.
+                            // Sticky, so it keeps an opaque background under the day label: the page in
+                            // Card, a full-width date band in Flat with the label over the row text.
                             Text(formatTransactionDate(date), style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                                    .padding(start = Spacing.screenHorizontal + Spacing.xs, end = Spacing.screenHorizontal,
-                                        top = Spacing.md, bottom = Spacing.xs))
+                                modifier = if (flatLayout) {
+                                    Modifier.fillMaxWidth().background(actuaFlatBandColor())
+                                        .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)
+                                } else {
+                                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                                        .padding(start = Spacing.screenHorizontal + Spacing.xs, end = Spacing.screenHorizontal,
+                                            top = Spacing.md, bottom = Spacing.xs)
+                                })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
                             // Every visible row reads the same `selectedIds` set, so a plain
@@ -1201,7 +1214,7 @@ private fun ReconcileAccountScreen(
                                 Text(stringResource(R.string.reconcile_balance_matches),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
                                     textAlign = TextAlign.Center)
-                                Button(onClick = onReconcile, modifier = Modifier.fillMaxWidth()) {
+                                Button(shape = actuaButtonShape(), onClick = onReconcile, modifier = Modifier.fillMaxWidth()) {
                                     Icon(Icons.Outlined.Lock, contentDescription = null,
                                         modifier = Modifier.padding(end = 8.dp))
                                     Text(stringResource(R.string.reconcile_lock_transactions))
@@ -1224,7 +1237,7 @@ private fun ReconcileAccountScreen(
                                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer)
                                 }
-                                FilledTonalButton(onClick = { reviewExpanded = !reviewExpanded },
+                                FilledTonalButton(shape = actuaButtonShape(), onClick = { reviewExpanded = !reviewExpanded },
                                     modifier = Modifier.fillMaxWidth()) {
                                     Text(if (uncleared.isEmpty()) stringResource(R.string.reconcile_no_uncleared_review)
                                         else pluralStringResource(R.plurals.reconcile_review_uncleared, uncleared.size, uncleared.size))
@@ -1340,8 +1353,12 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
         animationSpec = tween(250),
         label = "Balance disclosure",
     )
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // In Flat the sections reach the screen edges, so only their contents keep the side margins.
+    val flat = isFlatLayout()
+    // Flat stacks the sections as one continuous block: each opens with a single full-width
+    // divider, the note gets a date-style band, and one divider closes the block.
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (flat) 0.dp else 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (flat) 0.dp else 8.dp)) {
         if (showSummary) {
             val balanceText = formatMoneyCents(account.balanceCents, hideDecimals)
             ActuaHeroAmount(
@@ -1357,7 +1374,7 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                 contentDescription = stringResource(R.string.account_balance_description, balanceText),
             )
         }
-        if (showSummary) ActuaFormCard {
+        if (showSummary) RegisterSection {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     BalanceColumn(stringResource(R.string.transaction_cleared), account.clearedCents, hideDecimals, Modifier.weight(1f), alignment = Alignment.Start)
@@ -1397,7 +1414,7 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
         }
         loan?.let { LoanOverviewCard(it, hideDecimals, loanFundingAccounts, onRecordLoanPayment, loanTarget, onSnoozeLoanTarget) }
         if (showCreditCardSection) card?.let {
-            ActuaFormCard {
+            RegisterSection {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.account_billing_cycle), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     val (cycleStart, cycleEnd) = it.cycle.cycleRange()
@@ -1425,7 +1442,7 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                         } else {
                             DetailAmount(stringResource(R.string.account_statement_due), statementDue.remainingDue, hideDecimals)
                             if (onPayStatement != null && !it.closed) {
-                                FilledTonalButton(onClick = { onPayStatement(statementDue.remainingDue) }, modifier = Modifier.fillMaxWidth()) {
+                                FilledTonalButton(shape = actuaButtonShape(), onClick = { onPayStatement(statementDue.remainingDue) }, modifier = Modifier.fillMaxWidth()) {
                                     Text(stringResource(R.string.account_pay_statement))
                                 }
                             }
@@ -1473,21 +1490,27 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                 }
             }
         }
-        if (showNotes) Text(stringResource(R.string.account_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        if (showNotes) Surface(
-            onClick = { noteEditorOpen = true },
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = MaterialTheme.shapes.large,
-        ) {
+        if (showNotes && flat) {
+            Text(stringResource(R.string.account_note), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().background(actuaFlatBandColor())
+                    .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm))
+        }
+        if (showNotes && !flat) Text(stringResource(R.string.account_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        if (showNotes) RegisterSection(divided = !flat) {
             Text(
                 text = note.ifBlank { stringResource(R.string.account_add_note) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { noteEditorOpen = true }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (note.isBlank()) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurface,
                 maxLines = if (note.isBlank()) 1 else 4,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (flat && (showNotes || showSummary || loan != null || (showCreditCardSection && card != null))) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
     if (noteEditorOpen) {
@@ -1523,6 +1546,23 @@ private fun BalanceColumn(label: String, amountCents: Long, hideDecimals: Boolea
     }
 }
 
+/**
+ * A card in the account register's header: an [ActuaFormCard] inside the header's own margins in
+ * Card. In Flat, where the header drops its margins, a full-width section that opens with one
+ * divider ([divided]); the header closes the block, so stacked sections never double their lines.
+ */
+@Composable
+private fun RegisterSection(divided: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    if (!isFlatLayout()) {
+        ActuaFormCard(content = content)
+        return
+    }
+    Column(Modifier.fillMaxWidth()) {
+        if (divided) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        content()
+    }
+}
+
 /** Payoff progress, balance, payment schedule and projected payoff for a tracked loan account. */
 @Composable
 private fun LoanOverviewCard(
@@ -1535,7 +1575,7 @@ private fun LoanOverviewCard(
     val schedule = remember(loan.balanceCents, config) {
         if (loan.isPaidOff) null else config.schedule(loan.balanceCents, loan.projectionStart())
     }
-    ActuaFormCard {
+    RegisterSection {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.account_loan), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             val progress = if (loan.isPaidOff) stringResource(R.string.loans_paid_off)
@@ -1595,11 +1635,11 @@ private fun LoanOverviewCard(
                         Text(stringResource(if (snoozed) R.string.account_loan_resume_target else R.string.account_loan_skip_target))
                     }
                 }
-                FilledTonalButton(onClick = { planning = true }, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(shape = actuaButtonShape(), onClick = { planning = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.account_loan_payoff_planner))
                 }
                 if (onRecordPayment != null && !loan.closed) {
-                    FilledTonalButton(onClick = { recording = true }, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(shape = actuaButtonShape(), onClick = { recording = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.account_loan_record_payment))
                     }
                 }
@@ -1847,7 +1887,7 @@ private fun CategoryChip(label: String, transfer: Boolean) {
         // Rows now sit on surfaceContainer cards, so the category pill uses the next tone up.
         color = if (transfer) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = PillShape,
+        shape = actuaPillShape(),
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium,
             color = if (transfer) MaterialTheme.colorScheme.onSecondaryContainer

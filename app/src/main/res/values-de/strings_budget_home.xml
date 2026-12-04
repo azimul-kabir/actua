@@ -421,4 +421,5 @@
     <string name="budget_unhide">Einblenden</string>
     <string name="budget_unhide_named">%1$s einblenden</string>
     <string name="budget_menu_categories">Kategorien &amp; Gruppen</string>
+    <string name="budget_flat_table_layout_style">Aktiv, solange in „Erscheinungsbild“ der flache Layout-Stil gewählt ist.</string>
 </resources>

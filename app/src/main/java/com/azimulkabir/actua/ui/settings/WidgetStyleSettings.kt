@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -297,7 +298,7 @@ internal fun WidgetLookSection(isSupporter: Boolean, look: WidgetLookOverride, o
 private fun WidgetStyleTile(style: WidgetStyle, selected: Boolean, locked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
+        shape = layoutAwareShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
@@ -362,7 +363,7 @@ internal fun WidgetPreview(
             .clearAndSetSemantics {}
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(layoutAwareShape(16.dp))
             .background(Brush.horizontalGradient(listOf(Color(0xFFEDEBF0), Color(0xFF3A3640)))),
         contentAlignment = Alignment.Center,
     ) {

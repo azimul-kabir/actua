@@ -447,4 +447,8 @@
     <string name="settings_look_and_feel">Aspetto generale</string>
     <string name="settings_in_app_display">Visualizzazione nell’app</string>
     <string name="settings_home_screen_appearance">Schermata Home</string>
+    <string name="settings_layout_style">Stile di layout</string>
+    <string name="settings_layout_style_description">Aspetto di sezioni ed elenchi in Actua</string>
+    <string name="settings_layout_style_card">Schede</string>
+    <string name="settings_layout_style_flat">Piatto</string>
 </resources>

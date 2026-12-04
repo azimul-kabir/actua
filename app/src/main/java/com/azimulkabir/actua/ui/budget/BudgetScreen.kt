@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -169,7 +171,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
 import androidx.annotation.PluralsRes
@@ -234,8 +235,11 @@ import com.azimulkabir.actua.ui.theme.signedBalanceColor
 import com.azimulkabir.actua.ui.theme.statusTextColor
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.warning
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.LayoutStyle
+import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
+import com.azimulkabir.actua.ui.theme.isFlatLayout
+import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.PickerTextField
@@ -389,7 +393,7 @@ fun BudgetScreen(
     val showGoalIcons = displayOptions.showGoalIcons
     val tableStyle = when {
         budgetView == "Plan" -> TableStyle.None
-        displayOptions.flatTable -> TableStyle.Flat
+        budgetTableFlat(displayOptions.flatTable, LocalLayoutStyle.current) -> TableStyle.Flat
         else -> TableStyle.Cards
     }
     val hideFullySpent = displayOptions.hideFullySpent
@@ -1668,13 +1672,17 @@ private fun PlanBudgetOverview(
     val contentColor = statusTextColor(bannerFill)
     val amountColor = signedBalanceColor(leadCents ?: 0L)?.let { statusTextColor(it) }
         ?: colors.onSurfaceVariant
+    val flat = isFlatLayout()
     Surface(
         onClick = onClick,
         color = bannerFill.copy(alpha = 0.16f),
         contentColor = contentColor,
-        // The same corner radius as the category group cards below it.
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs),
+        // The same corner radius as the category group cards below it; a full-width band in Flat.
+        shape = if (flat) RectangleShape else MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = if (flat) 0.dp else Spacing.screenHorizontal,
+            vertical = if (flat) 0.dp else Spacing.xs,
+        ),
     ) {
         Column(
             modifier = Modifier
@@ -1769,7 +1777,7 @@ private fun BudgetWarningCard(
     contentColor: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
 ) {
-    val flat = LocalTableStyle.current == TableStyle.Flat
+    val flat = budgetSurfacesFlat()
     Surface(
         onClick = onClick,
         color = containerColor,
@@ -1854,11 +1862,11 @@ private fun PlanBudgetGroupHeader(
     val assigned = group.categories.sumOf { it.assignedCents }
     val available = group.categories.sumOf { it.balanceCents }
     val compactHeader = LocalConfiguration.current.screenWidthDp < 400 || LocalDensity.current.fontScale >= 1.5f
+    val flat = isFlatLayout()
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
-                .clip(MaterialTheme.shapes.large)
+                .budgetGroupHeaderSurface(flat)
                 .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
@@ -1998,7 +2006,8 @@ private fun IncomeBudgetGroupHeader(
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .budgetGroupHeaderSurface(flat)
+                // The Plan view keeps its own header layout; the Flat layout only makes it a band.
+                .budgetGroupHeaderSurface(flat || isFlatLayout())
                 .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
                 .then(if (flat) Modifier.heightIn(min = TableRowMinHeight) else Modifier)
                 .padding(horizontal = Spacing.lg, vertical = if (flat) Spacing.md else Spacing.sm),
@@ -2085,7 +2094,7 @@ private fun BudgetOverviewRow(
     hideDecimalPlaces: Boolean,
     onToBudgetClick: () -> Unit,
 ) {
-    val flat = LocalTableStyle.current == TableStyle.Flat
+    val flat = budgetSurfacesFlat()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = if (flat) RectangleShape else MaterialTheme.shapes.large,
@@ -2335,7 +2344,8 @@ private data class TableAmount(val text: String, val padding: androidx.compose.u
 private val CategoryPillPadding = 3.dp
 
 /** The table's balance pills: only slightly rounded, so the amount needs little side padding to clear the corners. */
-private val TablePillShape = RoundedCornerShape(6.dp)
+private val TablePillShape: androidx.compose.ui.graphics.Shape
+    @Composable get() = layoutAwareShape(6.dp)
 private val AmountFeedbackHeight = 34.dp
 private val AmountFeedbackLeadingPadding = 6.dp
 
@@ -2411,14 +2421,20 @@ private fun Modifier.budgetGroupHeaderSurface(flat: Boolean): Modifier {
         return padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
             .clip(MaterialTheme.shapes.large)
     }
-    val colors = MaterialTheme.colorScheme
-    val color = if (colors.background.luminance() > 0.5f) {
-        colors.surfaceContainer
-    } else {
-        colors.surfaceContainerHighest
-    }
-    return clip(RectangleShape).background(color)
+    return clip(RectangleShape).background(actuaFlatBandColor())
 }
+
+/**
+ * Whether the Budget table draws its groups edge to edge. The app-wide Flat [LayoutStyle] always
+ * does, on top of the saved Table choice ([flatTablePreference]), which it never overwrites; Card
+ * honors that choice, so switching back restores it.
+ */
+internal fun budgetTableFlat(flatTablePreference: Boolean, layoutStyle: LayoutStyle): Boolean =
+    flatTablePreference || layoutStyle == LayoutStyle.Flat
+
+/** Whether Budget headers, banners and the overview are full-width bands: a flat table, or the Flat layout in any view. */
+@Composable
+private fun budgetSurfacesFlat(): Boolean = LocalTableStyle.current == TableStyle.Flat || isFlatLayout()
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -2584,7 +2600,7 @@ private fun BudgetGroupHeader(
     val budgeted = group.categories.sumOf { it.assignedCents }
     val spent = group.categories.sumOf { it.spentCents }
     val balance = group.categories.sumOf { it.balanceCents }
-    val flat = LocalTableStyle.current == TableStyle.Flat
+    val flat = budgetSurfacesFlat()
 
     Surface(color = MaterialTheme.colorScheme.background) {
         Box(
@@ -2878,7 +2894,7 @@ internal fun CategoryProgressBar(
     )
     LinearProgressIndicator(
         progress = { fraction },
-        modifier = modifier.clip(PillShape).semantics { stateDescription = description },
+        modifier = modifier.clip(actuaPillShape()).semantics { stateDescription = description },
         color = color,
         trackColor = if (!category.usesGoalProgress && category.progressState == BudgetProgressState.FUNDED)
             color.copy(alpha = 0.25f) else colors.surfaceContainerHighest,

@@ -434,4 +434,5 @@
     <string name="budget_unhide">Mostrar</string>
     <string name="budget_unhide_named">Mostrar %1$s</string>
     <string name="budget_menu_categories">Categorias e grupos</string>
+    <string name="budget_flat_table_layout_style">Ativado enquanto o estilo de layout Plano estiver selecionado em Aparência.</string>
 </resources>

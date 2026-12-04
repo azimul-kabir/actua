@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -214,14 +215,14 @@ private fun CustomAccentSection(color: Int, onColorChange: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         ActuaGroupLabel(stringResource(R.string.settings_accent_custom_title))
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = layoutAwareShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 val previewLabel = stringResource(R.string.settings_accent_custom_preview, CustomAccent.formatHex(color))
                 Box(
-                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(16.dp))
+                    Modifier.fillMaxWidth().height(48.dp).clip(layoutAwareShape(16.dp))
                         .background(Color(derived.seed))
                         .semantics { contentDescription = previewLabel },
                 )
@@ -294,7 +295,7 @@ private fun CatppuccinSection(
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         ActuaGroupLabel(stringResource(R.string.settings_catppuccin))
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = layoutAwareShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -376,7 +377,7 @@ private fun CatppuccinSection(
                     stringResource(R.string.settings_catppuccin_credit),
                     style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                    modifier = Modifier.clip(layoutAwareShape(8.dp))
                         .clickable(role = Role.Button) { uriHandler.openUri("https://github.com/catppuccin/catppuccin") }
                         .padding(vertical = Spacing.xs),
                 )
@@ -389,7 +390,7 @@ private fun CatppuccinSection(
 private fun FlavorTile(label: String, swatches: List<Color>, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = layoutAwareShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
@@ -435,7 +436,7 @@ private fun AccentTile(
 ) {
     Surface(
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
+        shape = layoutAwareShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {

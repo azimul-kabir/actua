@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.widget
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -220,7 +221,7 @@ private fun WidgetConfigurationScreen(
             )
         },
         bottomBar = {
-            Button(
+            Button(shape = actuaButtonShape(), 
                 onClick = { onSave(selected, rowStyle, look.takeIf { lookAvailable && widgetLookIsSupporter(context) }) },
                 enabled = selected.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().padding(16.dp),

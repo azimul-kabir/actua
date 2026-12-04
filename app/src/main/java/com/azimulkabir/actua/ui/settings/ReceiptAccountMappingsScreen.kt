@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -108,7 +109,7 @@ internal fun ReceiptAccountMappingsScreen(
                 }
             }
             item {
-                FilledTonalButton(
+                FilledTonalButton(shape = actuaButtonShape(), 
                     onClick = { editing = -1 },
                     enabled = accounts.isNotEmpty(),
                     modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.lg),

@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.home
 
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
+import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -100,7 +102,6 @@ import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.ui.accounts.accountIconSize
 import com.azimulkabir.actua.ui.accounts.resolveAccountIcon
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
@@ -109,7 +110,6 @@ import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.CategoryStatusDot
 import com.azimulkabir.actua.ui.components.formatMoneyCents
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
@@ -448,7 +448,7 @@ private fun ThisMonthSection(transactions: List<Transaction>, hideDecimals: Bool
                 Spacer(Modifier.height(Spacing.sm))
                 MonthBar(stringResource(R.string.home_spending), spending / scale, MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(Spacing.lg))
-                Surface(shape = PillShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                Surface(shape = actuaPillShape(), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                     Row(Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
                         Text(stringResource(R.string.home_activity), style = MaterialTheme.typography.labelLarge)
                         Spacer(Modifier.width(Spacing.xs))
@@ -484,7 +484,7 @@ private fun MonthBar(label: String, fraction: Float, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
         LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) },
-            modifier = Modifier.weight(1f).height(6.dp).clip(PillShape), color = color,
+            modifier = Modifier.weight(1f).height(6.dp).clip(actuaPillShape()), color = color,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp,
             drawStopIndicator = {})
     }
@@ -591,7 +591,7 @@ private fun CollapsibleBody(content: @Composable ColumnScope.() -> Unit) {
 /** The shared form-card surface, inset to the screen gutter. */
 @Composable
 private fun DashboardSurface(content: @Composable ColumnScope.() -> Unit) {
-    ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal), content = content)
+    ActuaSectionCard(content = content)
 }
 
 /** A tappable list row inside a [DashboardSurface], at the compact row height. */

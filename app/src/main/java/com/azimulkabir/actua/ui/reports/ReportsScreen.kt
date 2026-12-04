@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.reports
 
+import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -141,7 +142,6 @@ import com.azimulkabir.actua.ui.reports.charts.rememberChartPalette
 import com.azimulkabir.actua.ui.reports.charts.ChartTrendDirection
 import com.azimulkabir.actua.ui.reports.charts.GroupedBarChart
 import com.azimulkabir.actua.ui.components.formatMoneyCents
-import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.time.LocalDate
 import java.time.YearMonth
@@ -1483,9 +1483,9 @@ private fun Spending(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: (
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         val currentFraction = (current.toFloat() / maximum).coerceIn(0.02f, 0.98f)
         Spacer(Modifier.weight(currentFraction).height(9.dp)
-            .background(rememberChartPalette().semantic.expense.copy(alpha = SoftBarAlpha), PillShape))
+            .background(rememberChartPalette().semantic.expense.copy(alpha = SoftBarAlpha), actuaPillShape()))
         Spacer(Modifier.weight(1f - currentFraction).height(9.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, PillShape))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, actuaPillShape()))
     }
 }
 
@@ -1738,7 +1738,7 @@ private fun CategoryBars(widget: ReportWidget, hideDecimals: Boolean, onDrillDow
                 Text(formatMoneyCents(category.spentCents, hideDecimals), fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.fillMaxWidth((category.spentCents.absoluteValue.toFloat() / maximum).coerceIn(0f, 1f))
-                .height(7.dp).background((if (category.spentCents < 0) palette.semantic.expense else palette.semantic.income).copy(alpha = SoftBarAlpha), PillShape))
+                .height(7.dp).background((if (category.spentCents < 0) palette.semantic.expense else palette.semantic.income).copy(alpha = SoftBarAlpha), actuaPillShape()))
         }
     }
 }

@@ -2,6 +2,16 @@ package com.azimulkabir.actua.ui.transactions
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.LayoutStyle
+import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -106,5 +116,28 @@ class AccountDetailsTest {
             compose.onAllNodesWithText(strings.getString(R.string.account_credit_limit)).fetchSemanticsNodes()
         // Available credit must appear before Credit limit in layout order (top to bottom).
         assert(order[0].boundsInRoot.top < order[1].boundsInRoot.top)
+    }
+
+    /** #1966: in Flat the header's note section reaches the screen edges; in Card it stays inside the margins. */
+    @Test
+    fun noteSectionIsFullWidthOnlyInTheFlatLayoutStyle() {
+        var style by mutableStateOf(LayoutStyle.Card)
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalLayoutStyle provides style) {
+                    AccountDetails(account("acct-flat-note"), null, "", {},
+                        hideDecimals = false, showSummary = true, showNotes = true)
+                }
+            }
+        }
+        val addNote = compose.onNodeWithText(strings.getString(R.string.account_add_note))
+        assertTrue(addNote.getBoundsInRoot().left > 0.dp)
+
+        style = LayoutStyle.Flat
+        compose.waitForIdle()
+
+        assertEquals(0f, addNote.getBoundsInRoot().left.value, 0.5f)
+        addNote.performClick()
+        assertTrue(compose.onAllNodesWithText(strings.getString(R.string.account_note_placeholder)).fetchSemanticsNodes().isNotEmpty())
     }
 }

@@ -434,4 +434,5 @@
     <string name="budget_unhide">Mostra</string>
     <string name="budget_unhide_named">Mostra %1$s</string>
     <string name="budget_menu_categories">Categorie e gruppi</string>
+    <string name="budget_flat_table_layout_style">Attivo finché in Aspetto è selezionato lo stile di layout Piatto.</string>
 </resources>

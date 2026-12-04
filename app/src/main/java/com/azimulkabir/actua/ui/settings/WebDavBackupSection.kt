@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -448,7 +449,7 @@ fun WebDavBackupSection(
                     }
                 }
                 HorizontalDivider()
-                OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = { uploadNow() }) {
+                OutlinedButton(shape = actuaButtonShape(), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = { uploadNow() }) {
                     Text(stringResource(R.string.webdav_back_up_now))
                 }
                 manager.lastBackupError?.let {
@@ -480,7 +481,7 @@ fun WebDavBackupSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    OutlinedButton(enabled = !busy, onClick = { pendingRestore = backup }) {
+                    OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = { pendingRestore = backup }) {
                         Text(stringResource(R.string.restore))
                     }
                 }

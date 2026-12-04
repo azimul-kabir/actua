@@ -435,4 +435,8 @@
     <string name="settings_look_and_feel">Aspecto</string>
     <string name="settings_in_app_display">Visualización en la app</string>
     <string name="settings_home_screen_appearance">Pantalla de inicio</string>
+    <string name="settings_layout_style">Estilo de diseño</string>
+    <string name="settings_layout_style_description">Cómo se ven las secciones y listas en Actua</string>
+    <string name="settings_layout_style_card">Tarjetas</string>
+    <string name="settings_layout_style_flat">Plano</string>
 </resources>

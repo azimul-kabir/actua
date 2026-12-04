@@ -447,4 +447,8 @@
     <string name="settings_look_and_feel">外観の基本設定</string>
     <string name="settings_in_app_display">アプリ内表示</string>
     <string name="settings_home_screen_appearance">ホーム画面</string>
+    <string name="settings_layout_style">レイアウトスタイル</string>
+    <string name="settings_layout_style_description">Actua 全体のセクションとリストの見た目</string>
+    <string name="settings_layout_style_card">カード</string>
+    <string name="settings_layout_style_flat">フラット</string>
 </resources>

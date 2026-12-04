@@ -29,6 +29,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.azimulkabir.actua.ui.navigation.AppNavigation
 import com.azimulkabir.actua.ui.celebrations.CelebrationHost
+import com.azimulkabir.actua.ui.theme.ActuaLayoutShapes
+import com.azimulkabir.actua.ui.theme.LayoutStyleState
+import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
+import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
@@ -69,6 +73,7 @@ class MainActivity : AppCompatActivity() {
             var appearance by remember { mutableStateOf(DisplayPreferences(this).appearance) }
             var useDynamicColor by remember { mutableStateOf(DisplayPreferences(this).useDynamicColor) }
             val categoryStatusColorState = remember { CategoryStatusColorState(this) }
+            val layoutStyleState = remember { LayoutStyleState(this) }
             var accent by remember { mutableStateOf(DisplayPreferences(this).accent) }
             var customAccent by remember { mutableStateOf(DisplayPreferences(this).customAccentColor) }
             var catppuccin by remember { mutableStateOf(DisplayPreferences(this).catppuccinTheme()) }
@@ -91,7 +96,12 @@ class MainActivity : AppCompatActivity() {
                 catppuccin = if (supporterPerksAvailable()) catppuccin else null,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
-                    CompositionLocalProvider(LocalCategoryStatusColors provides categoryStatusColorState) {
+                    CompositionLocalProvider(
+                        LocalCategoryStatusColors provides categoryStatusColorState,
+                        LocalLayoutStyleState provides layoutStyleState,
+                        LocalLayoutStyle provides layoutStyleState.style,
+                    ) {
+                        ActuaLayoutShapes {
                         CelebrationHost {
                             AppNavigation(
                                 modifier = Modifier.fillMaxSize(),
@@ -101,6 +111,7 @@ class MainActivity : AppCompatActivity() {
                                 onAppearanceChange = { appearance = it },
                                 onUseDynamicColorChange = { useDynamicColor = it },
                             )
+                        }
                         }
                     }
                 }

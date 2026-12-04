@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.widget
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -96,7 +97,7 @@ private fun WidgetLookScreen(widgetId: Int, onCancel: () -> Unit, onSave: (Widge
             )
         },
         bottomBar = {
-            Button(onClick = { onSave(look) }, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Button(shape = actuaButtonShape(), onClick = { onSave(look) }, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(stringResource(R.string.widget_add))
             }
         },

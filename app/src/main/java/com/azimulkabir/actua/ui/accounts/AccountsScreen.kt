@@ -1,5 +1,9 @@
 package com.azimulkabir.actua.ui.accounts
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.background
+import com.azimulkabir.actua.ui.theme.isFlatLayout
+import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -102,7 +106,7 @@ import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaMenuItem
@@ -327,9 +331,10 @@ fun AccountsScreen(
                 }
             } else {
                 Surface(
+                    // Flat drops the tinted, raised pill behind the header actions.
                     shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = 2.dp,
+                    color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)
@@ -629,7 +634,7 @@ private fun AccountsSummary(
         )
         if (summary != null) {
             val (stats, period) = summary
-            ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+            ActuaSectionCard {
                 Column(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md)) {
                     Text(
                         if (period != null) {
@@ -682,13 +687,18 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
     val total = section.accounts.sumOf { it.balanceCents }
     val canSort = sortableAccounts.size > 1
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    val flat = isFlatLayout()
     Surface(color = MaterialTheme.colorScheme.background) {
         Box {
         Row(
-            // Same rounded press area, padding and thickness as the Budget tab's group headers.
+            // Same rounded press area, padding and thickness as the Budget tab's group headers; in the
+            // Flat layout, the same full-width band as the edge-to-edge Budget table's headers.
             modifier = Modifier.fillMaxWidth()
-                .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
-                .clip(MaterialTheme.shapes.large)
+                .then(
+                    if (flat) Modifier.background(actuaFlatBandColor())
+                    else Modifier.padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
+                        .clip(MaterialTheme.shapes.large),
+                )
                 .combinedClickable(
                     role = Role.Button,
                     onClick = onClick,
@@ -730,15 +740,16 @@ private fun AccountGroupHeader(
     onClick: () -> Unit,
 ) {
     val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "account group")
+    val flat = isFlatLayout()
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                start = Spacing.screenHorizontal,
-                end = Spacing.screenHorizontal,
+                start = if (flat) 0.dp else Spacing.screenHorizontal,
+                end = if (flat) 0.dp else Spacing.screenHorizontal,
                 top = if (isFirstGroup) Spacing.xs else Spacing.md,
             )
-            .clip(MaterialTheme.shapes.large)
+            .clip(if (flat) RectangleShape else MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,

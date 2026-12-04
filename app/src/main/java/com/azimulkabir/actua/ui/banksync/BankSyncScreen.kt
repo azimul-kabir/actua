@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.banksync
 
+import com.azimulkabir.actua.ui.components.ActuaSectionCard
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -52,7 +54,6 @@ import com.azimulkabir.actua.data.bank.BankSyncFlag
 import com.azimulkabir.actua.data.bank.BankSyncMappings
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormTextField
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -158,7 +159,7 @@ fun BankSyncScreen(
         ActuaScreenHeader(title = stringResource(R.string.fs_bank_sync_title), onBack = onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = floatingBarClearance() + Spacing.xl)) {
             if (linkedAccounts.isNotEmpty()) {
-                ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)) {
+                ActuaSectionCard(Modifier.padding(vertical = Spacing.sm)) {
                     ActuaListRow(
                         title = { Text(stringResource(R.string.fs_bank_sync_on_open)) },
                         subtitle = { Text(stringResource(R.string.fs_bank_sync_on_open_desc), style = MaterialTheme.typography.bodySmall) },
@@ -168,7 +169,7 @@ fun BankSyncScreen(
                 }
             }
             SectionLabel(stringResource(R.string.fs_bank_sync_providers))
-            ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+            ActuaSectionCard {
                 ProviderRow(
                     name = stringResource(R.string.fs_provider_simplefin), configured = simpleFinConfigured,
                     expanded = expanded == "simpleFin",
@@ -247,7 +248,7 @@ fun BankSyncScreen(
 
             if (linkedAccounts.isNotEmpty()) {
                 SectionLabel(stringResource(R.string.fs_linked_accounts))
-                ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+                ActuaSectionCard {
                     linkedAccounts.forEachIndexed { index, account ->
                         if (index > 0) ActuaCardDivider(inset = Spacing.screenHorizontal)
                         val statusLabel = bankSyncStatusLabel(account.bankSyncStatus)
@@ -364,10 +365,10 @@ private fun SimpleFinSetup(
             label = { Text(stringResource(R.string.fs_setup_token)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.sm))
-        Button(onClick = { onSaveToken(token); token = "" }, enabled = token.isNotBlank()) { Text(stringResource(R.string.fs_save)) }
+        Button(shape = actuaButtonShape(), onClick = { onSaveToken(token); token = "" }, enabled = token.isNotBlank()) { Text(stringResource(R.string.fs_save)) }
         if (configured) {
             Spacer(Modifier.height(Spacing.sm))
-            Button(onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
+            Button(shape = actuaButtonShape(), onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
             DiscoveryResults(discovery, onLink)
         }
     }
@@ -401,7 +402,7 @@ private fun GoCardlessSetup(
         Spacer(Modifier.height(Spacing.xs))
         OutlinedTextField(secretKey, { secretKey = it }, label = { Text(stringResource(R.string.fs_secret_key)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.sm))
-        Button(onClick = { onSaveCredentials(secretId, secretKey); secretId = ""; secretKey = "" },
+        Button(shape = actuaButtonShape(), onClick = { onSaveCredentials(secretId, secretKey); secretId = ""; secretKey = "" },
             enabled = secretId.isNotBlank() && secretKey.isNotBlank()) { Text(stringResource(R.string.fs_save)) }
         if (configured) {
             Spacer(Modifier.height(Spacing.md))
@@ -426,7 +427,7 @@ private fun GoCardlessSetup(
                 }
             }
             Spacer(Modifier.height(Spacing.sm))
-            Button(onClick = onCheckAccounts, enabled = discovery != DiscoveryState.Loading) {
+            Button(shape = actuaButtonShape(), onClick = onCheckAccounts, enabled = discovery != DiscoveryState.Loading) {
                 Text(stringResource(R.string.fs_gocardless_check_accounts))
             }
             DiscoveryResults(discovery, onLink)
@@ -476,7 +477,7 @@ private fun PluggyAiSetup(
             }
         }
         Spacer(Modifier.height(Spacing.sm))
-        Button(
+        Button(shape = actuaButtonShape(), 
             onClick = {
                 onSaveCredentials(clientId.trim(), clientSecret.trim(), itemIds.trim(), perBudget && canStorePerBudget)
                 clientId = ""; clientSecret = ""; itemIds = ""
@@ -485,7 +486,7 @@ private fun PluggyAiSetup(
         ) { Text(stringResource(R.string.fs_save)) }
         if (configured) {
             Spacer(Modifier.height(Spacing.sm))
-            Button(onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
+            Button(shape = actuaButtonShape(), onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
             DiscoveryResults(discovery, onLink)
         }
     }
@@ -518,13 +519,13 @@ private fun AkahuSetup(
             singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(Spacing.sm))
-        Button(
+        Button(shape = actuaButtonShape(), 
             onClick = { onSaveCredentials(userToken.trim(), appToken.trim()); userToken = ""; appToken = "" },
             enabled = userToken.isNotBlank() && appToken.isNotBlank(),
         ) { Text(stringResource(R.string.fs_save)) }
         if (configured) {
             Spacer(Modifier.height(Spacing.sm))
-            Button(onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
+            Button(shape = actuaButtonShape(), onClick = onDiscover, enabled = discovery != DiscoveryState.Loading) { Text(stringResource(R.string.fs_discover_accounts)) }
             DiscoveryResults(discovery, onLink)
         }
     }
@@ -586,7 +587,7 @@ private fun EnableBankingSetup(
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         Spacer(Modifier.height(Spacing.sm))
-        Button(
+        Button(shape = actuaButtonShape(), 
             onClick = { onSaveCredentials(applicationId.trim(), secretKey); applicationId = ""; secretKey = ""; keyFileName = null },
             enabled = applicationId.isNotBlank() && secretKey.isNotBlank(),
         ) { Text(stringResource(R.string.fs_save)) }
@@ -752,7 +753,7 @@ private fun SyncSettingsSheet(
             MappingSection(stringResource(R.string.fs_sync_mappings_payment), payment, availableFields)
             MappingSection(stringResource(R.string.fs_sync_mappings_deposit), deposit, availableFields)
             Row(Modifier.padding(horizontal = Spacing.screenHorizontal), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Button(
+                Button(shape = actuaButtonShape(), 
                     onClick = { onSaveMappings(payment.toMap(), deposit.toMap()); onDismiss() },
                     enabled = payment.values.none(String::isBlank) && deposit.values.none(String::isBlank),
                 ) { Text(stringResource(R.string.fs_sync_mappings_save)) }

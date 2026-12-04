@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.accounts
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -460,7 +461,7 @@ fun ReorderAccountsContent(
             title = { Text("Delete account group?") },
             text = { Text("Accounts currently in \"${group.name}\" will become ungrouped.") },
             confirmButton = {
-                Button(
+                Button(shape = actuaButtonShape(), 
                     onClick = {
                         onDeleteGroup?.invoke(group.id)
                         deletingGroup = null
@@ -504,7 +505,7 @@ internal fun AccountSortDialog(
         },
         text = { Text(stringResource(R.string.account_order_sort_message)) },
         confirmButton = {
-            Button(onClick = {
+            Button(shape = actuaButtonShape(), onClick = {
                 val previousIds = sort.accounts.map { it.id }
                 val orderedIds = AccountSort.sorted(sort.accounts, sort.key).map { it.id }
                 if (orderedIds != previousIds) onConfirm(orderedIds, previousIds, sortedMessage) else onDismiss()

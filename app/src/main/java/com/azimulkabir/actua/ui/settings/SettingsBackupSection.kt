@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -132,10 +133,10 @@ fun SettingsBackupSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = !busy, onClick = { showExport = true }) {
+                OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = { showExport = true }) {
                     Text(stringResource(R.string.settings_backup_export))
                 }
-                OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("*/*")) }) {
+                OutlinedButton(shape = actuaButtonShape(), enabled = !busy, onClick = { open.launch(arrayOf("*/*")) }) {
                     Text(stringResource(R.string.settings_backup_restore))
                 }
             }

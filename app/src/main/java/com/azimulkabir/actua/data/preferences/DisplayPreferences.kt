@@ -8,6 +8,7 @@ import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CustomAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
 import com.azimulkabir.actua.ui.theme.CatppuccinTheme
+import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
 
 class DisplayPreferences(context: Context) {
@@ -176,6 +177,14 @@ class DisplayPreferences(context: Context) {
     var appearance: String
         get() = preferences.getString(APPEARANCE, "System") ?: "System"
         set(value) { preferences.edit().putString(APPEARANCE, value).apply() }
+
+    /**
+     * App-wide Card or Flat presentation, free and device-level. It never writes
+     * [flatBudgetTable]: Flat draws the Budget table edge to edge on top of the saved choice.
+     */
+    var layoutStyle: LayoutStyle
+        get() = LayoutStyle.fromStored(preferences.getString(LAYOUT_STYLE, null))
+        set(value) { preferences.edit().putString(LAYOUT_STYLE, value.stored).apply() }
 
     var useDynamicColor: Boolean
         get() = preferences.getBoolean(USE_DYNAMIC_COLOR, false)
@@ -420,6 +429,7 @@ class DisplayPreferences(context: Context) {
         const val FAVORITES_ONLY = "favorites_only"
         const val HIDE_BALANCES = "hide_balances"
         const val APPEARANCE = "appearance"
+        const val LAYOUT_STYLE = "layout_style"
         const val USE_DYNAMIC_COLOR = "use_dynamic_color"
         const val ACCENT = "accent"
         const val CUSTOM_ACCENT_COLOR = "custom_accent_color"
