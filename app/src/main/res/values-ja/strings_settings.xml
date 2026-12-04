@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">任意の機能で、デフォルトではオフです。有効にすると、フォアグラウンドの位置情報の権限を求められます。バックグラウンドでの追跡や第三者の位置情報サービスは使いません。</string>
     <string name="settings_payee_locations">支払先の場所</string>
     <string name="settings_payee_locations_description">この予算に保存された座標を確認または削除します</string>
+    <string name="settings_record_payee_locations_session_description">取引の追加時に十分な精度の位置情報が利用できる場合は、支払先の場所を保存します。取引で「付近」または「場所を保存」を選ぶと、そのセッション中だけ正確な位置情報を共有できます。</string>
     <string name="settings_location_permission_allowed">位置情報の権限: アプリの使用中は許可</string>
     <string name="settings_location_permission_denied">位置情報の権限: 許可されていません</string>
 

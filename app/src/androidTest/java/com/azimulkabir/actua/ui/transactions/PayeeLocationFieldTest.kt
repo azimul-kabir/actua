@@ -1,6 +1,8 @@
 package com.azimulkabir.actua.ui.transactions
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -49,6 +51,7 @@ class PayeeLocationFieldTest {
                     value = "",
                     options = listOf("Cafe"),
                     onValueChange = { chosenPayee = it },
+                    rowIcon = Icons.Outlined.Person,
                     onFindNearby = {
                         nearbyCalls++
                         NearbyPayeeSearchResult()

@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">可选，默认关闭。启用时会请求前台定位权限。不使用后台跟踪或第三方定位服务。</string>
     <string name="settings_payee_locations">收款人位置</string>
     <string name="settings_payee_locations_description">查看或删除此预算中保存的坐标</string>
+    <string name="settings_record_payee_locations_session_description">添加交易时，如果位置精度足够，则保存收款人位置。在交易中使用“附近”或“保存位置”，即可在本次会话期间共享精确位置。</string>
     <string name="settings_location_permission_allowed">位置权限：使用应用时允许</string>
     <string name="settings_location_permission_denied">位置权限：未授予</string>
 

@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">Optional und standardmäßig aus. Beim Aktivieren wird die Standortberechtigung im Vordergrund angefragt. Es gibt kein Tracking im Hintergrund und keinen Standortdienst von Drittanbietern.</string>
     <string name="settings_payee_locations">Orte der Zahlungsempfänger</string>
     <string name="settings_payee_locations_description">In diesem Budget gespeicherte Koordinaten ansehen oder löschen</string>
+    <string name="settings_record_payee_locations_session_description">Speichere beim Hinzufügen von Transaktionen den Ort des Zahlungsempfängers, wenn eine ausreichend genaue Position verfügbar ist. Teile deinen genauen Standort für diese Sitzung über „In der Nähe“ oder „Ort speichern“ in einer Transaktion.</string>
     <string name="settings_location_permission_allowed">Standortberechtigung: erlaubt, während die App genutzt wird</string>
     <string name="settings_location_permission_denied">Standortberechtigung: nicht erteilt</string>
 

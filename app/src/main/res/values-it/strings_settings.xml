@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">Facoltativo e disattivato per impostazione predefinita. Attivarlo richiede il permesso di posizione in primo piano. Non si usa alcun tracciamento in background né servizi di localizzazione di terzi.</string>
     <string name="settings_payee_locations">Posizioni dei beneficiari</string>
     <string name="settings_payee_locations_description">Controlla o elimina le coordinate salvate in questo budget</string>
+    <string name="settings_record_payee_locations_session_description">Salva la posizione del beneficiario quando aggiungi una transazione, se è disponibile una posizione abbastanza precisa. In una transazione, usa «Nelle vicinanze» o «Salva posizione» per condividere la tua posizione precisa per la sessione.</string>
     <string name="settings_location_permission_allowed">Permesso di posizione: consentito durante l’uso dell’app</string>
     <string name="settings_location_permission_denied">Permesso di posizione: non concesso</string>
 

@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">Необязательно и по умолчанию отключено. При включении запрашивается разрешение на доступ к местоположению на переднем плане. Фоновое отслеживание и сторонние службы геолокации не используются.</string>
     <string name="settings_payee_locations">Места получателей</string>
     <string name="settings_payee_locations_description">Просмотр или удаление координат, сохранённых в этом бюджете</string>
+    <string name="settings_record_payee_locations_session_description">Сохраняйте местоположение получателя при добавлении операций, если доступно местоположение достаточной точности. Чтобы поделиться точным местоположением на время сеанса, выберите «Поблизости» или «Сохранить место» в операции.</string>
     <string name="settings_location_permission_allowed">Разрешение на местоположение: разрешено при использовании приложения</string>
     <string name="settings_location_permission_denied">Разрешение на местоположение: не предоставлено</string>
 

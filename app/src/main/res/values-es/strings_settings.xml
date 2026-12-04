@@ -217,6 +217,7 @@
 <string name="settings_record_payee_locations_disabled_description">Opcional y desactivado de forma predeterminada. Al activarlo, se solicita permiso de ubicación mientras usas la aplicación. No se realiza seguimiento en segundo plano ni se utilizan servicios de ubicación de terceros.</string>
 <string name="settings_payee_locations">Ubicaciones de beneficiarios</string>
 <string name="settings_payee_locations_description">Consulta o elimina las coordenadas guardadas en este presupuesto</string>
+<string name="settings_record_payee_locations_session_description">Guarda la ubicación del beneficiario al añadir transacciones si hay una ubicación lo bastante precisa. Usa «Cerca de ti» o «Guardar ubicación» en una transacción para compartir tu ubicación precisa durante esa sesión.</string>
 <string name="settings_location_permission_allowed">Permiso de ubicación: permitido mientras se usa la aplicación</string>
 <string name="settings_location_permission_denied">Permiso de ubicación: no concedido</string>
 <!-- Budget settings. -->
