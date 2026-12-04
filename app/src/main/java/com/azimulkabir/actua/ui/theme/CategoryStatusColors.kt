@@ -50,8 +50,7 @@ class CategoryStatusColorState(context: Context) {
     }
 
     /**
-     * Opt-in "Use accent color": progress bars, status dots and balance pills take the accent for the
-     * on-track statuses (see [accentStatusColor]), and balances are colored by status rather than sign.
+     * Opt-in "Use accent color": use accent tones for on-track statuses (see [accentStatusColor]).
      */
     var colorBudgetedAmounts by mutableStateOf(displayPreferences.colorBudgetedAmounts)
         private set
