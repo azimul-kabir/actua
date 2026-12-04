@@ -342,4 +342,5 @@
     <string name="amount_foreign_apply">Aplicar</string>
     <string name="amount_foreign_change">Alterar moeda ou taxa</string>
     <string name="amount_foreign_invalid">Informe um código de moeda e uma taxa</string>
+    <string name="transactions_menu_display">Exibição</string>
 </resources>

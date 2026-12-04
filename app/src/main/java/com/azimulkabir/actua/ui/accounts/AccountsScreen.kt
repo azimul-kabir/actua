@@ -49,11 +49,15 @@ import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.outlined.UnfoldLess
+import androidx.compose.material.icons.outlined.UnfoldMore
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.azimulkabir.actua.data.budget.AccountGroupReorderPlanner
 import com.azimulkabir.actua.data.budget.AccountReorderPlanner
+import com.azimulkabir.actua.data.budget.AccountSort
 import com.azimulkabir.actua.data.budget.model.ActualAccount
 import com.azimulkabir.actua.data.budget.model.ActualAccountType
 import androidx.compose.material.icons.outlined.Sync
@@ -99,7 +103,10 @@ import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
+import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
+import com.azimulkabir.actua.ui.components.ActuaMenuItem
+import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
 import com.azimulkabir.actua.ui.components.ActuaHeroSize
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -215,6 +222,7 @@ fun AccountsScreen(
     initialEditMode: Boolean = false,
     reorderRevision: Long = 0,
     savingOrder: Boolean = false,
+    onSortAccounts: ((orderedIds: List<String>, previousIds: List<String>, message: String) -> Boolean)? = null,
 ) {
     val listState = rememberLazyListState()
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
@@ -255,6 +263,7 @@ fun AccountsScreen(
     var closingAccount by remember { mutableStateOf<Account?>(null) }
     var changingTypeAccount by remember { mutableStateOf<Account?>(null) }
     var changingGroupAccount by remember { mutableStateOf<Account?>(null) }
+    var pendingSort by remember { mutableStateOf<PendingAccountSort?>(null) }
 
     BackHandler(enabled = isEditMode) {
         isEditMode = false
@@ -334,7 +343,9 @@ fun AccountsScreen(
                             IconButton(onClick = { accountMenuExpanded = true }) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
                             }
-                            DropdownMenu(
+                            // Styled and folded like the Budget menu: display switches, then the list's own tools.
+                            var listToolsExpanded by remember(accountMenuExpanded) { mutableStateOf(false) }
+                            ActuaRaisedDropdownMenu(
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
                             ) {
@@ -342,36 +353,36 @@ fun AccountsScreen(
                                     label = "Monthly summary",
                                     checked = showMonthlySummary,
                                     onCheckedChange = onShowMonthlySummaryChange,
+                                    icon = Icons.Outlined.CalendarMonth,
                                 )
                                 ActuaSwitchMenuItem(
                                     label = stringResource(R.string.account_show_icons),
                                     checked = showAccountTypeIcons,
                                     onCheckedChange = onShowAccountTypeIconsChange,
+                                    icon = Icons.Outlined.Category,
                                 )
-                                DropdownMenuItem(
-                                    text = { Text("Reorder accounts") },
-                                    leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
-                                    onClick = {
+                                HorizontalDivider()
+                                ActuaExpandableMenuItem(
+                                    label = stringResource(R.string.account_order_menu_section),
+                                    icon = Icons.Outlined.AccountBalance,
+                                    expanded = listToolsExpanded,
+                                    onToggle = { listToolsExpanded = !listToolsExpanded },
+                                )
+                                if (listToolsExpanded) {
+                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = true) {
                                         accountMenuExpanded = false
                                         isEditMode = true
                                         onReorderAccounts()
-                                    },
-                                )
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text("Expand all") },
-                                    onClick = {
+                                    }
+                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = true) {
                                         saveCollapsedSections(emptySet())
                                         accountMenuExpanded = false
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Collapse all") },
-                                    onClick = {
+                                    }
+                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = true) {
                                         saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
                                         accountMenuExpanded = false
-                                    },
-                                )
+                                    }
+                                }
                             }
                         }
                     }
@@ -397,6 +408,7 @@ fun AccountsScreen(
                 showManageGroupsSheet = showManageGroupsSheet,
                 onDismissManageGroupsSheet = { showManageGroupsSheet = false },
                 contentPadding = PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+                onSortAccounts = onSortAccounts,
             )
         } else {
             // Otherwise this is a linear scan repeated per visible row, per recomposition
@@ -413,11 +425,18 @@ fun AccountsScreen(
                     item { AccountsSummary(accounts, transactions, onAllAccountsClick, hideDecimalPlaces, showMonthlySummary, monthStart) }
                     accountSections.forEach { section ->
                         val collapsed = section.title in collapsedSections
+                        // Long-press sorts On budget and Off budget (#1969); Favorites and Closed have no sort.
+                        val sortableAccounts = if (onSortAccounts != null && section.title in SORTABLE_SECTIONS) {
+                            val byId = reorderAccounts.associateBy { it.id }
+                            sectionGroupChunks[section.title].orEmpty().flatMap { it.accounts }.mapNotNull { byId[it.id] }
+                        } else emptyList()
                         stickyHeader(key = "account-header-${section.title}") {
                             AccountSectionHeader(
                                 section = section,
                                 collapsed = collapsed,
                                 hideDecimalPlaces = hideDecimalPlaces,
+                                sortableAccounts = sortableAccounts,
+                                onSort = { key -> pendingSort = PendingAccountSort(section.title, key, sortableAccounts) },
                                 onClick = {
                                     saveCollapsedSections(
                                         if (collapsed) collapsedSections - section.title
@@ -555,6 +574,12 @@ fun AccountsScreen(
     changingTypeAccount?.let { account -> ChangeAccountTypeDialog(account.name, account.type,
         onDismiss = { changingTypeAccount = null },
         onSave = { type -> onChangeAccountType(account, type); changingTypeAccount = null }) }
+    pendingSort?.let { sort ->
+        AccountSortDialog(sort, onDismiss = { pendingSort = null }) { orderedIds, previousIds, message ->
+            pendingSort = null
+            onSortAccounts?.invoke(orderedIds, previousIds, message)
+        }
+    }
     changingGroupAccount?.let { account ->
         ChangeAccountGroupDialog(
             accountName = account.name,
@@ -650,16 +675,26 @@ private fun SummaryStat(label: String, amount: Long, alignment: Alignment.Horizo
 /** Sticky section label with its total; it keeps the page background so rows don't show through. */
 @Composable
 private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
-    hideDecimalPlaces: Boolean, onClick: () -> Unit) {
+    hideDecimalPlaces: Boolean, onClick: () -> Unit,
+    sortableAccounts: List<ActualAccount> = emptyList(),
+    onSort: (AccountSort.Key) -> Unit = {}) {
     val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "account section")
     val total = section.accounts.sumOf { it.balanceCents }
+    val canSort = sortableAccounts.size > 1
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.background) {
+        Box {
         Row(
             // Same rounded press area, padding and thickness as the Budget tab's group headers.
             modifier = Modifier.fillMaxWidth()
                 .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
                 .clip(MaterialTheme.shapes.large)
-                .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = {})
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClickLabel = if (canSort) stringResource(R.string.account_order_section_options, section.title) else null,
+                    onLongClick = { if (canSort) sortMenuExpanded = true },
+                )
                 // End inset matches an account row (4dp + its 24dp chevron) so the totals line up with
                 // the balances below them.
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
@@ -673,8 +708,14 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.rotate(rotation))
         }
+        DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+            AccountSortMenuItems(sortableAccounts) { key -> sortMenuExpanded = false; onSort(key) }
+        }
+        }
     }
 }
+
+private val SORTABLE_SECTIONS = setOf("On budget", "Off budget")
 
 /**
  * Collapsible label, total, and chevron for an Actual account group nested inside an on/off-budget section.

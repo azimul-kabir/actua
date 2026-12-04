@@ -330,4 +330,5 @@
     <string name="amount_foreign_apply">应用</string>
     <string name="amount_foreign_change">更改货币或汇率</string>
     <string name="amount_foreign_invalid">请输入货币代码和汇率</string>
+    <string name="transactions_menu_display">显示</string>
 </resources>

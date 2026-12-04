@@ -1007,6 +1007,20 @@ fun AppNavigation(
     }
 
     val reorders = rememberNavigationReorders(repository, mutations) { dataVersion += 1 }
+    // Account quick sorts (#1969): save through the reorder queue, then offer Undo, which saves the previous order.
+    val sortAccounts: (List<String>, List<String>, String) -> Boolean = { orderedIds, previousIds, message ->
+        reorders.accounts(orderedIds).also { accepted ->
+            if (accepted) coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val result = snackbarHostState.showSnackbar(
+                    message,
+                    actionLabel = resources.getString(R.string.account_order_undo),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) reorders.accounts(previousIds)
+            }
+        }
+    }
 
     /** Like [mutate], but also shows [transactionImpactCues] for every budget category [categories] touches. */
     fun onUpcomingAction(transaction: Transaction, action: UpcomingTransactionAction) {
@@ -2863,6 +2877,7 @@ fun AppNavigation(
                 onBack = { detail = DetailDestination.Main },
                 onMutate = { labelRes, action -> mutate(labelRes, action = action) },
                 reorders = reorders,
+                onSortAccounts = sortAccounts,
             )
             DetailDestination.CustomizeHome -> CustomizeHomeScreen(
                 isSupporter = greeting.supporter,
@@ -3330,6 +3345,7 @@ fun AppNavigation(
                     scrollToTopRequest = rootRequests[MainDestination.Accounts] ?: 0,
                     hasFab = hasFab,
                     monthStart = homeMonthStart,
+                    onSortAccounts = sortAccounts,
                 )
                 MainDestination.Transactions -> NavigationBranch { TransactionsScreen(
                     accountName = null,

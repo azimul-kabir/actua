@@ -182,6 +182,21 @@ class ActualEntityWriterReorderTest {
     }
 
     @Test
+    fun reorderAccountsWritesOneBatchOfSortOrdersOnly() = withDatabase { database, _ ->
+        val writer = ActualEntityWriter(database, nodeId = "3333333333333333")
+        val since = database.maxMessageTimestamp() ?: com.azimulkabir.actua.data.sync.HlcTimestamp.ZERO.toString()
+        writer.reorderAccounts(listOf("cash", "savings", "checking"))
+        assertEquals(listOf("cash", "savings", "checking"), database.fetchAccounts().sortedBy { it.sortOrder }.map { it.id })
+        val columns = database.getMessagesSince(since).filter { it.dataset == "accounts" }.map { it.column }.toSet()
+        assertEquals(setOf("sort_order"), columns)
+
+        // Undo puts the previous order back.
+        writer.reorderAccounts(listOf("checking", "savings", "cash"))
+        assertEquals(listOf("checking", "savings", "cash"), database.fetchAccounts().sortedBy { it.sortOrder }.map { it.id })
+        assertThrows(IllegalArgumentException::class.java) { writer.reorderAccounts(listOf("checking", "gone")) }
+    }
+
+    @Test
     fun reorderingSurvivesReopeningTheDatabase() = withDatabase { database, file ->
         val writer = ActualEntityWriter(database, nodeId = "ffffffffffffffff")
         writer.moveCategory("electric", "bills", "rent")

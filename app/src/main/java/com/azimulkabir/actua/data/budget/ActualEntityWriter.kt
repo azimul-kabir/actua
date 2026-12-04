@@ -540,6 +540,21 @@ class ActualEntityWriter(
         persist(messages)
     }
 
+    /**
+     * Puts the accounts in [orderedIds] in that order, in the places they hold now, as one batch
+     * (the Reorder accounts quick sorts and their undo, #1969). Other accounts keep their positions.
+     */
+    @Synchronized
+    fun reorderAccounts(orderedIds: List<String>) {
+        val accounts = database.fetchAccounts()
+        val known = accounts.mapTo(HashSet()) { it.id }
+        require(orderedIds.all { it in known }) { "Account no longer exists" }
+        val messages = AccountSort.plan(accounts, orderedIds).flatMap { (id, order) ->
+            fields("accounts", id, mapOf("sort_order" to order))
+        }
+        persist(messages)
+    }
+
     /** Move an account group before another group, or to the end when beforeId is null. */
     @Synchronized
     fun moveAccountGroup(id: String, beforeId: String?) {

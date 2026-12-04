@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -142,8 +143,41 @@ class AccountsScreenTest {
         }
 
         compose.onNodeWithContentDescription("Account display options").performClick()
+        // Reorder, Expand all and Collapse all fold under Accounts & groups, like the Budget menu's sections.
+        compose.onNodeWithText("Reorder accounts").assertDoesNotExist()
+        compose.onNodeWithText("Accounts & groups").performClick()
+        compose.onNodeWithText("Expand all").assertExists()
         compose.onNodeWithText("Reorder accounts").performClick()
         assert(reorderClicked)
+    }
+
+    /** #1969: long-pressing the On budget header opens its sort menu; confirming saves and passes the previous order. */
+    @Test fun longPressingOnBudgetHeaderSortsItsAccounts() {
+        var saved: Triple<List<String>, List<String>, String>? = null
+        compose.setContent {
+            MaterialTheme {
+                AccountsScreen(
+                    accounts = listOf(
+                        // Already highest balance first, but not by name.
+                        Account("Wallet", 10_000, "checking", id = "wallet"),
+                        Account("Checking", 2_000, "checking", id = "checking"),
+                    ),
+                    showMonthlySummary = false,
+                    onSortAccounts = { ordered, previous, message -> saved = Triple(ordered, previous, message); true },
+                )
+            }
+        }
+
+        compose.onNodeWithText("On budget").performTouchInput { longClick() }
+        compose.onNodeWithText("Sort by balance").assertIsNotEnabled()
+        compose.onNodeWithText("Sort by name").performClick()
+        compose.onNodeWithText("Sort On budget by name?").assertExists()
+        compose.onNodeWithText("Sort").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("checking", "wallet"), saved?.first)
+            assertEquals(listOf("wallet", "checking"), saved?.second)
+            assertEquals("Sorted On budget by name", saved?.third)
+        }
     }
 
     @Test fun chosenAndTypeIconsCanBothBeTurnedOffFromTheDisplayOptionsMenu() {
@@ -284,12 +318,13 @@ class AccountsScreenTest {
 
         // Enter edit mode from menu
         compose.onNodeWithContentDescription("Account display options").performClick()
+        compose.onNodeWithText("Accounts & groups").performClick()
         compose.onNodeWithText("Reorder accounts").performClick()
 
         // Verify edit mode top bar and drag hint
         compose.onNodeWithText("Reorder accounts").assertExists()
         compose.onNodeWithText("Done").assertExists()
-        compose.onNodeWithText("Drag a handle to reorder, or use the up/down arrows.").assertExists()
+        compose.onNodeWithText("Drag a handle or long-press an account to reorder, or use the up/down arrows.").assertExists()
 
         // Tap Done to exit edit mode
         compose.onNodeWithText("Done").performClick()
@@ -298,6 +333,7 @@ class AccountsScreenTest {
 
         // Enter edit mode again and exit with Back button
         compose.onNodeWithContentDescription("Account display options").performClick()
+        compose.onNodeWithText("Accounts & groups").performClick()
         compose.onNodeWithText("Reorder accounts").performClick()
         compose.onNodeWithText("Done").assertExists()
 

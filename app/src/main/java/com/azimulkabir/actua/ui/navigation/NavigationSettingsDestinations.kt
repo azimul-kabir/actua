@@ -46,6 +46,7 @@ internal fun NavigationReorderAccountsScreen(
     onBack: () -> Unit,
     onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     reorders: NavigationReorders,
+    onSortAccounts: ((List<String>, List<String>, String) -> Boolean)? = null,
 ) = key(repository) {
     LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
     val state = reorders.queue.view
@@ -64,6 +65,7 @@ internal fun NavigationReorderAccountsScreen(
         onRenameGroup = { id, name -> onMutate(R.string.navigation_renaming_account_group) { repository.renameAccountGroup(id, name) } },
         onDeleteGroup = { id -> onMutate(R.string.navigation_deleting_account_group) { repository.deleteAccountGroup(id) } },
         modifier = contentModifier,
+        onSortAccounts = onSortAccounts,
     )
 }
 
@@ -97,6 +99,7 @@ internal fun NavigationAccountsScreen(
     scrollToTopRequest: Int,
     hasFab: Boolean,
     monthStart: MonthStartRule,
+    onSortAccounts: ((List<String>, List<String>, String) -> Boolean)? = null,
 ) = key(repository) {
     LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
     val state = reorders.queue.view
@@ -167,5 +170,6 @@ internal fun NavigationAccountsScreen(
         scrollToTopRequest = scrollToTopRequest,
         hasFab = hasFab,
         monthStart = monthStart,
+        onSortAccounts = onSortAccounts,
     )
 }

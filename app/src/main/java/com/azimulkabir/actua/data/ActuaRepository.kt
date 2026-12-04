@@ -2527,6 +2527,12 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    /** Puts the accounts in [orderedIds] in that order in the places they hold now, as one write. */
+    fun reorderAccounts(orderedIds: List<String>): Boolean {
+        actualEntities?.reorderAccounts(orderedIds) ?: return false
+        return true
+    }
+
     fun moveAccountGroup(move: AccountGroupReorderPlanner.GroupMove): Boolean {
         actualEntities?.moveAccountGroup(move.groupId, move.beforeGroupId) ?: return false
         return true
