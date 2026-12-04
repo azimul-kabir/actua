@@ -145,6 +145,7 @@ import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import java.text.NumberFormat
 import java.util.Locale
@@ -1351,8 +1352,8 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                 caption = stringResource(R.string.account_balance),
                 captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 amountColor = when {
-                    account.balanceCents > 0 -> MaterialTheme.colorScheme.primary
-                    account.balanceCents < 0 -> MaterialTheme.colorScheme.error
+                    account.balanceCents > 0 -> MaterialTheme.colorScheme.success
+                    account.balanceCents < 0 -> MaterialTheme.colorScheme.danger
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 size = ActuaHeroSize.Medium,
@@ -1704,8 +1705,12 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
             secondaryLine?.let {
                 Spacer(Modifier.height(6.dp))
                 Text(it, style = MaterialTheme.typography.labelMedium,
-                    color = if (runningBalanceLabel != null) MaterialTheme.colorScheme.tertiary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = when {
+                        runningBalanceCents == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                        runningBalanceCents > 0 -> MaterialTheme.colorScheme.success
+                        runningBalanceCents < 0 -> MaterialTheme.colorScheme.danger
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             } ?: Spacer(Modifier.height(7.dp))
             if (showDate) {

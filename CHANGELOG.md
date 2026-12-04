@@ -23,7 +23,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
-- Changed "Use accent color" to also recolor income, paid and settled marks and chart income, not only the Budget tab ([#1986](https://github.com/azimul-kabir/actua/pull/1986))
+- Changed "Use accent color" to also recolor income, paid and settled marks and chart income, not only the Budget tab; account balances and running balances are now green or red, or your accent when it is on ([#1986](https://github.com/azimul-kabir/actua/pull/1986))
 - Moved budget settings from Settings to the Budget tab's menu and Display options, with month start day and holidays under Settings → Dates & schedules ([#1980](https://github.com/azimul-kabir/actua/pull/1980))
 - Redesigned the Budget toolbar with a centred month selector and a single Budget menu from the Actua icon, holding Budget actions, and moved unhiding categories to Display options ([#1978](https://github.com/azimul-kabir/actua/pull/1978))
 - Nearby payees and saving payee locations now use session-only precise location on Android 17 ([#1977](https://github.com/azimul-kabir/actua/pull/1977)).

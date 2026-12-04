@@ -117,6 +117,8 @@ import com.azimulkabir.actua.ui.components.RenameDialog
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.danger
+import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 
 private data class AccountSection(val title: String, val accounts: List<Account>)
@@ -630,8 +632,8 @@ private fun AccountsSummary(
 
 @Composable
 private fun amountColor(cents: Long) = when {
-    cents > 0 -> MaterialTheme.colorScheme.primary
-    cents < 0 -> MaterialTheme.colorScheme.error
+    cents > 0 -> MaterialTheme.colorScheme.success
+    cents < 0 -> MaterialTheme.colorScheme.danger
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
