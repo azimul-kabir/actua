@@ -2,8 +2,10 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -84,11 +86,11 @@ class SettingsHomeIntegrationTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_display)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
         // The picker label resolves from MainDestination's labelRes (navigation_* strings).
         composeRule.onNodeWithText(strings.getString(R.string.navigation_budget)).performScrollTo().performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.navigation_home)).performClick()
+        composeRule.onNode(hasText(strings.getString(R.string.navigation_home)) and hasAnyAncestor(isPopup()))
+            .performClick()
 
         // The stored start-page preference keeps the English MainDestination token, not the label.
         assertTrue(selectedStartPage == "Home")

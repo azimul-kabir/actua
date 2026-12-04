@@ -144,8 +144,7 @@ class FloatingTabBarTest {
                     }
                 }
             }
-            composeRule.onNodeWithContentDescription(base.getString(R.string.settings_open_settings)).performClick()
-            composeRule.onNodeWithText(base.getString(R.string.settings_page_display)).performScrollTo().performClick()
+            composeRule.onNodeWithText(base.getString(R.string.settings_appearance)).performScrollTo().performClick()
             val style = composeRule.onNodeWithText(base.getString(R.string.settings_bottom_bar_style))
             style.performScrollTo().performClick()
             composeRule.onNodeWithText(base.getString(R.string.settings_bottom_bar_regular)).performClick()
