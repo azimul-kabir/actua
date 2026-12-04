@@ -123,18 +123,10 @@ class BudgetDisplayOptionsSheetTest {
         }
     }
 
-    @Test fun colorBalancesFollowTheSharedSetting() {
-        val state = CategoryStatusColorState(context)
-        val before = state.colorBudgetedAmounts
-        try {
-            state.updateColorBudgetedAmounts(false)
-            setBudget(state)
-            openSheet()
-            compose.onNodeWithText(label(R.string.settings_color_balances)).performScrollTo().performClick()
-            assertTrue(state.colorBudgetedAmounts)
-        } finally {
-            state.updateColorBudgetedAmounts(before)
-        }
+    @Test fun useAccentColorMovedToDisplaySettings() {
+        setBudget(CategoryStatusColorState(context))
+        openSheet()
+        compose.onNodeWithText(label(R.string.settings_color_balances)).assertDoesNotExist()
     }
 
     @Test fun budgetActionsAreCollapsedInTheBudgetMenuAndCopyLastMonthRuns() {
