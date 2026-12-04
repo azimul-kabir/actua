@@ -1324,16 +1324,6 @@ private fun BudgetToolbar(
                 expanded = optionsExpanded,
                 onDismissRequest = { onOptionsChange(false) },
             ) {
-                if (onAddGroup != null) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.categories_add_group)) },
-                        leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                        onClick = {
-                            onOptionsChange(false)
-                            onAddGroup()
-                        },
-                    )
-                }
                 if (budgetOptions.size > 1) {
                     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
                     DropdownMenuItem(
@@ -1393,6 +1383,16 @@ private fun BudgetToolbar(
                     leadingIcon = { Icon(Icons.Outlined.UnfoldLess, contentDescription = null) },
                     onClick = onCollapseAll,
                 )
+                if (onAddGroup != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.categories_add_group)) },
+                        leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                        onClick = {
+                            onOptionsChange(false)
+                            onAddGroup()
+                        },
+                    )
+                }
                 HorizontalDivider()
                 if (monthNote != null) {
                     DropdownMenuItem(

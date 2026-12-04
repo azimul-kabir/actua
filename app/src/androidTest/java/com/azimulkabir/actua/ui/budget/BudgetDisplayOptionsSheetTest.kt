@@ -68,8 +68,9 @@ class BudgetDisplayOptionsSheetTest {
         openMenu()
         compose.onNodeWithText(label(R.string.budget_plan_view)).assertExists()
         compose.onNodeWithText(label(R.string.budget_expand_all_groups)).assertExists()
-        compose.onNodeWithText(label(R.string.budget_collapse_all_groups)).assertExists()
-        compose.onNodeWithText(label(R.string.categories_add_group)).assertExists()
+        val collapse = compose.onNodeWithText(label(R.string.budget_collapse_all_groups)).fetchSemanticsNode().boundsInRoot
+        val addGroup = compose.onNodeWithText(label(R.string.categories_add_group)).fetchSemanticsNode().boundsInRoot
+        assertTrue(addGroup.top >= collapse.bottom)
         val plan = compose.onNodeWithText(label(R.string.budget_plan_view)).fetchSemanticsNode().boundsInRoot
         val editOrder = compose.onNodeWithText(label(R.string.category_order_edit)).fetchSemanticsNode().boundsInRoot
         assertTrue(editOrder.top >= plan.bottom)
