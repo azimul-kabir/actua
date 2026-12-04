@@ -9,7 +9,6 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
 import com.azimulkabir.actua.ui.accounts.CloseAccountOptions
 import com.azimulkabir.actua.ui.accounts.CloseCategoryGroup
-import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
 import com.azimulkabir.actua.ui.categories.CategoryOrderList
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.model.Account
@@ -20,70 +19,28 @@ import com.azimulkabir.actua.data.home.MonthStartRule
 import androidx.compose.runtime.getValue
 
 @Composable
-internal fun NavigationManageCategoriesScreen(
-    repository: ActuaRepository,
-    dataVersion: Int,
-    contentModifier: Modifier,
-    onBack: () -> Unit,
-    onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
-    reorders: NavigationReorders,
-) = key(repository) {
-    LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
-    val state = reorders.queue.view
-    val groups = state.snapshot.categories
-    ManageCategoriesScreen(
-        groups = groups,
-        onBack = onBack,
-        onCreateGroup = { name -> onMutate(R.string.navigation_creating_group) { repository.createCategoryGroup(name) } },
-        onRenameGroup = { group, name -> onMutate(R.string.navigation_renaming_group) { repository.renameCategoryGroup(group, name) } },
-        onSetGroupHidden = { group, hidden ->
-            onMutate(if (hidden) R.string.navigation_hiding_group else R.string.navigation_showing_group) { repository.setCategoryGroupHidden(group, hidden) }
-        },
-        onCreateCategory = { group, name -> onMutate(R.string.navigation_creating_category) { repository.createCategory(group, name) } },
-        onRenameCategory = { group, category, name ->
-            onMutate(R.string.navigation_renaming_category) { repository.renameCategory(group, category, name) }
-        },
-        onSetCategoryHidden = { group, category, hidden ->
-            onMutate(if (hidden) R.string.navigation_hiding_category else R.string.navigation_showing_category) {
-                repository.setCategoryHidden(group, category, hidden)
-            }
-        },
-        onDeleteCategory = { group, category, transferToId ->
-            onMutate(R.string.navigation_deleting_category) { repository.deleteCategory(group, category, transferToId) }
-        },
-        loadCategoryDeletePlan = { group, category ->
-            repository.withBackgroundOperation { runCatching { repository.categoryDeletePlan(group, category) }.getOrNull() }
-        },
-        onDeleteGroup = { group, targetGroupId ->
-            onMutate(R.string.navigation_deleting_group) { repository.deleteCategoryGroup(group.id, targetGroupId) }
-        },
-        onSortCategories = { groupId, descending ->
-            onMutate(R.string.navigation_sorting_categories) { repository.sortCategories(groupId, descending) }
-        },
-        onMoveCategory = reorders::category,
-        onMoveGroup = reorders::categoryGroup,
-        onMoveCategoryToGroup = { reorders.category(it) },
-        modifier = contentModifier,
-    )
-}
-
-@Composable
 internal fun NavigationBudgetCategoryOrder(
     repository: ActuaRepository,
     dataVersion: Int,
     contentModifier: Modifier,
     hasFab: Boolean,
     onDone: () -> Unit,
+    onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     reorders: NavigationReorders,
 ) = key(repository) {
     LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
     CategoryOrderList(
         groups = reorders.queue.view.snapshot.categories,
         onDone = onDone,
-        modifier = contentModifier,
+        extraBottomPadding = if (hasFab) 96.dp else 0.dp,
+        onUnhideCategory = { group, category ->
+            onMutate(R.string.navigation_showing_category) {
+                repository.setCategoryHidden(group, category, false)
+            }
+        },
         onMoveCategory = reorders::category,
         onMoveGroup = reorders::categoryGroup,
-        extraBottomPadding = if (hasFab) 96.dp else 0.dp,
+        modifier = contentModifier,
     )
 }
 

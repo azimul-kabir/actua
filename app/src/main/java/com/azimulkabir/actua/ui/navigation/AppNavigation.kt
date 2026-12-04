@@ -151,7 +151,6 @@ import com.azimulkabir.actua.ui.settings.BillsCalendarScreen
 import com.azimulkabir.actua.ui.settings.ImportTransactionsScreen
 import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
-import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
@@ -327,14 +326,14 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.Transactions, DetailDestination.Reports, DetailDestination.Connection,
     DetailDestination.CreditCards, DetailDestination.CreditCardStatements, DetailDestination.Loans,
     DetailDestination.Rules, DetailDestination.Schedules, DetailDestination.ManagePayees,
-    DetailDestination.PayeeLocations, DetailDestination.ManageCategories, DetailDestination.BankSync,
+    DetailDestination.PayeeLocations, DetailDestination.BankSync,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
-    DetailDestination.EditSchedule, DetailDestination.FindSchedules, DetailDestination.ReorderGroups,
+    DetailDestination.EditSchedule, DetailDestination.FindSchedules,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
 
-// ReorderGroups remains a saved-state value for upgrades. It opens Manage Categories.
+// ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
 internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
 
 private data class TabSnapshot(
@@ -691,6 +690,13 @@ fun AppNavigation(
     var selectedTab by rememberSaveable { mutableStateOf(destination) }
     var tabSwitchJob by remember { mutableStateOf<Job?>(null) }
     var detail by rememberSaveable { mutableStateOf(DetailDestination.Main) }
+    LaunchedEffect(detail) {
+        if (detail == DetailDestination.ManageCategories || detail == DetailDestination.ReorderGroups) {
+            selectedTab = MainDestination.Budget
+            destination = MainDestination.Budget
+            detail = DetailDestination.Main
+        }
+    }
     // Set by the support prompt's "See options"; Settings opens its Support page and clears it.
     var openSupportPage by settingsPreferenceState.openSupportPage
     fun openCapturedReview(fromImport: Boolean = false) {
@@ -2846,14 +2852,7 @@ fun AppNavigation(
                 onInitialRuleClosed = ::returnFromScheduleRule,
             )
             }
-            DetailDestination.ManageCategories, DetailDestination.ReorderGroups -> NavigationManageCategoriesScreen(
-                repository = repository,
-                dataVersion = dataVersion,
-                contentModifier = contentModifier,
-                onBack = { detail = DetailDestination.Main },
-                onMutate = { labelRes, action -> mutate(labelRes, action = action) },
-                reorders = reorders,
-            )
+            DetailDestination.ManageCategories, DetailDestination.ReorderGroups -> Unit
             DetailDestination.ReorderAccounts -> NavigationReorderAccountsScreen(
                 repository = repository,
                 dataVersion = dataVersion,
@@ -3116,6 +3115,20 @@ fun AppNavigation(
                     onRenameGroup = { group, name ->
                         mutate(R.string.navigation_renaming_group) { repository.renameCategoryGroup(group, name) }
                     },
+                    onSortCategories = { group, descending ->
+                        mutate(R.string.navigation_sorting_categories) {
+                            val id = repository.categoryGroupsForReorder().firstOrNull { it.name == group }?.id
+                            id != null && repository.sortCategories(id, descending)
+                        }
+                    },
+                    loadCategoryGroupsForDelete = {
+                        repository.withBackgroundOperation {
+                            runCatching { repository.categoryGroupsForReorder() }.getOrDefault(emptyList())
+                        }
+                    },
+                    onDeleteGroup = { groupId, targetId ->
+                        mutate(R.string.navigation_deleting_group) { repository.deleteCategoryGroup(groupId, targetId) }
+                    },
                     onShowCategoryTransactions = { category, thisMonth, returnToDetails ->
                         activeBudgetCategory = null
                         transactionsReturnCategory = category.categoryKey.takeIf { returnToDetails }
@@ -3198,9 +3211,15 @@ fun AppNavigation(
                         mutate(R.string.navigation_applying_month_end_cleanup) { repository.applyCleanup(preview) }
                     },
                     onSearch = { detail = DetailDestination.Search },
-                    onManageCategories = { detail = DetailDestination.ManageCategories },
+                    onCreateGroup = { name ->
+                        mutate(R.string.navigation_creating_group) { repository.createCategoryGroup(name) }
+                    },
                     categoryOrderContent = { onDone ->
-                        NavigationBudgetCategoryOrder(repository, dataVersion, contentModifier, hasFab, onDone, reorders)
+                        NavigationBudgetCategoryOrder(
+                            repository, dataVersion, contentModifier, hasFab, onDone,
+                            onMutate = { label, action -> mutate(label, action = action) },
+                            reorders = reorders,
+                        )
                     },
                     transactions = filteredTransactions,
                     allTransactions = transactions,
@@ -3867,5 +3886,5 @@ private fun transactionEditorStrings(): TransactionEditorStrings = TransactionEd
  * The schedule/payee/import cluster of detail screens. Extracted from [AppNavigation]'s
  * content switch so the (already huge) AnimatedContent content lambda stays under the JVM
  * method-size limit while strings localize — mirroring [NavigationAccountsScreen] and
- * [NavigationManageCategoriesScreen].
+ * [NavigationBudgetCategoryOrder].
  */

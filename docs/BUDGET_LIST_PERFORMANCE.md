@@ -38,11 +38,9 @@ All in `app/src/main/java/com/azimulkabir/actua/ui/budget/BudgetScreen.kt` unles
   name-based and unique per current model shape, not index-based.
 - **No nested lazy layouts**: the only nested scrollables are non-list-item containers (a filter
   row, sheet bodies), not `LazyColumn`/`LazyRow` inside list items.
-- **No synchronous persistence during drag**: category-group reorder (`ManageCategoriesScreen.kt`,
-  reached from Budget via "Manage Categories" → "Reorder Groups") only mutates local state during
-  the gesture (`CategoryDragReorder.step`, pure/in-memory) and persists once at `onDragEnd` — this
-  is the pattern PR #250 was called out for *not* following ([#316](https://github.com/azimul-kabir/actua/issues/316)'s
-  stated anti-pattern), and it's already correct here.
+- **No synchronous persistence during drag**: in Budget → Edit order, `CategoryOrderList` previews
+  category and group ordering in memory. It submits one move through the reorder queue on drop.
+  Cancellation discards the preview.
 - **Icons/vectors**: direct `Icons.Outlined.X` property access, not re-allocated per row.
 
 ## Acceptance criteria

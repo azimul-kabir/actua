@@ -98,6 +98,8 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.SortByAlpha
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -129,6 +131,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
@@ -176,6 +179,8 @@ import com.azimulkabir.actua.ui.celebrations.CelebrationPolicy
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.ui.categories.CategoryDeleteDialog
+import com.azimulkabir.actua.ui.categories.CategoryGroupDeleteDialog
+import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetCategoryView
@@ -294,6 +299,9 @@ fun BudgetScreen(
     onRenameCategory: (String, String, String) -> Unit = { _, _, _ -> },
     onCreateCategory: (String, String) -> Unit = { _, _ -> },
     onRenameGroup: (String, String) -> Unit = { _, _ -> },
+    onSortCategories: ((group: String, descending: Boolean) -> Unit)? = null,
+    loadCategoryGroupsForDelete: (suspend () -> List<ActualCategoryGroup>)? = null,
+    onDeleteGroup: (groupId: String, targetGroupId: String) -> Unit = { _, _ -> },
     onShowCategoryTransactions: (BudgetCategory, Boolean, Boolean) -> Unit = { _, _, _ -> },
     onTransferBudget: (String?, String?, String?, String?, Long) -> Unit = { _, _, _, _, _ -> },
     /**
@@ -332,7 +340,7 @@ fun BudgetScreen(
     onRefresh: () -> Unit = {},
     onApplyCleanup: (CleanupPreview) -> Unit = {},
     onSearch: () -> Unit = {},
-    onManageCategories: () -> Unit = {},
+    onCreateGroup: ((String) -> Unit)? = null,
     categoryOrderContent: (@Composable (onDone: () -> Unit) -> Unit)? = null,
     /** Local budgets to switch between; the Switch budget row shows only when there is more than one. */
     budgetOptions: List<BudgetSelectionItem> = emptyList(),
@@ -389,6 +397,9 @@ fun BudgetScreen(
     var selectedCategory by remember { mutableStateOf<BudgetCategory?>(null) }
     var editingCategoryIconId by remember(storedBudgetId) { mutableStateOf<String?>(null) }
     val categoryIconEditor = LocalCategoryIconEditor.current
+    var deletingCategory by remember { mutableStateOf<Pair<BudgetGroup, BudgetCategory>?>(null) }
+    var deletingGroup by remember { mutableStateOf<String?>(null) }
+    var addingGroup by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     var addingCategoryTo by rememberSaveable(storedBudgetId) { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf<BudgetGroup?>(null) }
     var showAddSheet by remember { mutableStateOf(false) }
@@ -484,7 +495,7 @@ fun BudgetScreen(
                     optionsExpanded = false
                 },
                 onSearch = onSearch,
-                onManageCategories = onManageCategories,
+                onAddGroup = onCreateGroup?.let { { addingGroup = true } },
                 onEditOrder = categoryOrderContent?.let {
                     {
                         optionsExpanded = false
@@ -804,13 +815,19 @@ fun BudgetScreen(
     } }
 
     selectedCategory?.let { category ->
-        val parent = groups.first { category in it.categories }
+        val parent = groups.firstOrNull { category in it.categories } ?: return@let
         CategoryActionsSheet(
             category = category,
             onDismiss = { selectedCategory = null },
             onRename = { selectedCategory = null; renamingCategory = parent to category },
             onEditIcon = category.id?.takeIf { displayOptions.showCategoryIcons && categoryIconEditor != null }?.let { id ->
                 { selectedCategory = null; editingCategoryIconId = id }
+            },
+            onDelete = category.id?.let {
+                {
+                    selectedCategory = null
+                    deletingCategory = parent to category
+                }
             },
             onEditBudget = { selectedCategory = null; editingBudget = parent to category },
             onSetTarget = { selectedCategory = null; onEditAutomations(parent, category) },
@@ -851,7 +868,42 @@ fun BudgetScreen(
             },
         )
     }
+    deletingCategory?.let { (group, category) ->
+        CategoryDeleteDialog(
+            categoryName = category.name,
+            loadPlan = { loadCategoryDeletePlan(group.name, category.name) },
+            onDismiss = { deletingCategory = null },
+            onDelete = { target -> onDeleteCategory(group.name, category.name, target) { deletingCategory = null } },
+        )
+    }
+    deletingGroup?.let { name ->
+        val categoryGroups by produceState<List<ActualCategoryGroup>>(emptyList(), name) {
+            value = loadCategoryGroupsForDelete?.invoke().orEmpty()
+        }
+        categoryGroups.firstOrNull { it.name == name }?.let { group ->
+            CategoryGroupDeleteDialog(
+                group = group,
+                targetGroups = categoryGroups.filterNot { it.isIncome || it.id == group.id },
+                onDismiss = { deletingGroup = null },
+                onDelete = { target ->
+                    deletingGroup = null
+                    onDeleteGroup(group.id, target)
+                },
+            )
+        }
+    }
     editingCategoryIconId?.let { EditCategoryIconSheet(it) { editingCategoryIconId = null } }
+    if (addingGroup && onCreateGroup != null) {
+        RenameDialog(
+            title = stringResource(R.string.categories_new_group),
+            currentName = "",
+            onDismiss = { addingGroup = false },
+            onSave = { name ->
+                addingGroup = false
+                onCreateGroup(name)
+            },
+        )
+    }
     addingCategoryTo?.let { group ->
         NewCategoryDialog(
             groups = listOf(group),
@@ -863,6 +915,7 @@ fun BudgetScreen(
         )
     }
     selectedGroup?.let { group ->
+        val categoryCount = groups.firstOrNull { it.name == group.name }?.categories?.size ?: 0
         GroupActionsSheet(
             group = group,
             onDismiss = { selectedGroup = null },
@@ -871,6 +924,18 @@ fun BudgetScreen(
                 selectedGroup = null
                 addingCategoryTo = group.name
             },
+            onSort = onSortCategories?.takeIf { categoryCount > 1 }?.let { sort ->
+                { descending ->
+                    selectedGroup = null
+                    sort(group.name, descending)
+                }
+            },
+            onDelete = if (!group.isIncome && loadCategoryGroupsForDelete != null) {
+                {
+                    selectedGroup = null
+                    deletingGroup = group.name
+                }
+            } else null,
             hidden = group.hidden,
             onSetHidden = { hidden ->
                 onSetGroupHidden(group.name, hidden) { selectedGroup = null }
@@ -1196,7 +1261,7 @@ private fun BudgetToolbar(
     onExpandAll: () -> Unit,
     onCollapseAll: () -> Unit,
     onSearch: () -> Unit,
-    onManageCategories: () -> Unit,
+    onAddGroup: (() -> Unit)?,
     onEditOrder: (() -> Unit)?,
     /** The selected month's note; null hides the entry (global Notes display setting is off). */
     monthNote: String?,
@@ -1259,14 +1324,6 @@ private fun BudgetToolbar(
                 expanded = optionsExpanded,
                 onDismissRequest = { onOptionsChange(false) },
             ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.budget_manage_categories)) },
-                    leadingIcon = { Icon(Icons.Outlined.Category, contentDescription = null) },
-                    onClick = {
-                        onOptionsChange(false)
-                        onManageCategories()
-                    },
-                )
                 if (budgetOptions.size > 1) {
                     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
                     DropdownMenuItem(
@@ -1300,13 +1357,6 @@ private fun BudgetToolbar(
                     )
                     HorizontalDivider()
                 }
-                if (onEditOrder != null) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.category_order_edit)) },
-                        leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
-                        onClick = onEditOrder,
-                    )
-                }
                 ActuaSwitchMenuItem(
                     label = stringResource(R.string.budget_plan_view),
                     checked = budgetView == "Plan",
@@ -1316,6 +1366,13 @@ private fun BudgetToolbar(
                     },
                     icon = Icons.Outlined.ViewAgenda,
                 )
+                if (onEditOrder != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.category_order_edit)) },
+                        leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
+                        onClick = onEditOrder,
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.budget_expand_all_groups)) },
                     leadingIcon = { Icon(Icons.Outlined.UnfoldMore, contentDescription = null) },
@@ -1326,6 +1383,16 @@ private fun BudgetToolbar(
                     leadingIcon = { Icon(Icons.Outlined.UnfoldLess, contentDescription = null) },
                     onClick = onCollapseAll,
                 )
+                if (onAddGroup != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.categories_add_group)) },
+                        leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                        onClick = {
+                            onOptionsChange(false)
+                            onAddGroup()
+                        },
+                    )
+                }
                 HorizontalDivider()
                 if (monthNote != null) {
                     DropdownMenuItem(
@@ -3952,6 +4019,7 @@ private fun CategoryActionsSheet(
     onDismiss: () -> Unit,
     onRename: () -> Unit,
     onEditIcon: (() -> Unit)? = null,
+    onDelete: (() -> Unit)?,
     onEditBudget: () -> Unit,
     onSetTarget: () -> Unit,
     onDetails: () -> Unit,
@@ -4028,6 +4096,13 @@ private fun CategoryActionsSheet(
                     destructive = !hidden,
                     onClick = { onSetHidden(!hidden) },
                 )
+                if (onDelete != null) {
+                    ActuaCardDivider()
+                    ActuaSheetAction(
+                        stringResource(R.string.action_delete), icon = Icons.Outlined.Delete,
+                        destructive = true, onClick = onDelete,
+                    )
+                }
             }
             // Below the existing actions, so they keep their place in the half-open sheet.
             if (budgetActions) {
@@ -4081,6 +4156,8 @@ private fun FundingActionsSheet(
 @Composable
 private fun GroupActionsSheet(group: BudgetGroup, onDismiss: () -> Unit, onRename: () -> Unit,
     onAddCategory: () -> Unit,
+    onSort: ((Boolean) -> Unit)?,
+    onDelete: (() -> Unit)?,
     hidden: Boolean, onSetHidden: (Boolean) -> Unit, onApplyTemplate: (Boolean) -> Unit,
     onResetIncomeHold: (() -> Unit)? = null) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -4103,6 +4180,19 @@ private fun GroupActionsSheet(group: BudgetGroup, onDismiss: () -> Unit, onRenam
                         onClick = { onApplyTemplate(true) })
                 }
             }
+            if (onSort != null) {
+                ActuaSheetCard {
+                    ActuaSheetAction(
+                        stringResource(R.string.categories_sort_ascending), icon = Icons.Outlined.SortByAlpha,
+                        onClick = { onSort(false) },
+                    )
+                    ActuaCardDivider()
+                    ActuaSheetAction(
+                        stringResource(R.string.categories_sort_descending), icon = Icons.Outlined.SortByAlpha,
+                        onClick = { onSort(true) },
+                    )
+                }
+            }
             ActuaSheetCard {
                 ActuaSheetAction(stringResource(R.string.budget_rename_group), icon = Icons.Outlined.Edit, onClick = onRename)
                 if (!group.isIncome || hidden) {
@@ -4112,6 +4202,13 @@ private fun GroupActionsSheet(group: BudgetGroup, onDismiss: () -> Unit, onRenam
                         icon = if (hidden) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
                         destructive = !hidden,
                         onClick = { onSetHidden(!hidden) },
+                    )
+                }
+                if (onDelete != null) {
+                    ActuaCardDivider()
+                    ActuaSheetAction(
+                        stringResource(R.string.categories_delete_group), icon = Icons.Outlined.Delete,
+                        destructive = true, onClick = onDelete,
                     )
                 }
             }

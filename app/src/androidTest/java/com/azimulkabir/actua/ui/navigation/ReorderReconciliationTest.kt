@@ -30,7 +30,6 @@ import com.azimulkabir.actua.data.budget.model.ActualAccountType
 import com.azimulkabir.actua.data.budget.model.ActualCategory
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
-import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -87,7 +86,7 @@ class ReorderReconciliationTest {
         assertBefore("First group", "Second group")
     }
 
-    @Test fun rejectedCategoryGroupMoveReconcilesInManageCategories() {
+    @Test fun rejectedCategoryGroupMoveReconcilesInBudget() {
         val confirmed = listOf(categoryGroup("First"), categoryGroup("Second"))
         val groups = mutableStateOf(confirmed)
         compose.setContent {
@@ -98,16 +97,17 @@ class ReorderReconciliationTest {
                 })
             }
         }
-        compose.onNodeWithContentDescription(label(R.string.category_order_groups)).performClick()
+        openBudgetEditor()
+        compose.onNodeWithText(label(R.string.category_order_groups_tab)).performClick()
         compose.onNodeWithContentDescription(label(R.string.home_move_up, "Second")).performClick()
         assertBefore("Second", "First")
         compose.runOnIdle { groups.value = confirmed }
         assertBefore("First", "Second")
         compose.onNodeWithText(label(R.string.category_order_done)).performClick()
-        compose.onNodeWithText(label(R.string.budget_manage_categories)).assertExists()
+        compose.onNodeWithText(label(R.string.category_order_edit)).assertDoesNotExist()
     }
 
-    @Test fun rejectedCategoryMoveReconcilesAfterTheMenuCloses() {
+    @Test fun rejectedCategoryMoveReconcilesInBudgetEditor() {
         val confirmed = categoryGroups()
         val groups = mutableStateOf(confirmed)
         compose.setContent {
@@ -120,8 +120,8 @@ class ReorderReconciliationTest {
                 })
             }
         }
-        compose.onNodeWithContentDescription("Second category options").performClick()
-        compose.onNodeWithText("Move up").performClick()
+        openBudgetEditor()
+        compose.onNodeWithContentDescription(label(R.string.home_move_up, "Second")).performClick()
         assertBefore("Second", "First")
         compose.runOnIdle { groups.value = confirmed }
         assertBefore("First", "Second")
@@ -242,6 +242,33 @@ class ReorderReconciliationTest {
         }
     }
 
+    @Test fun editOrderOffersUnhideForHiddenCategories() {
+        val source = categoryGroups().single().let { group ->
+            group.copy(categories = group.categories.map { it.copy(hidden = it.name == "First") })
+        }
+        val unhidden = mutableListOf<Pair<String, String>>()
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(categoryOrderContent = { onDone ->
+                    CategoryOrderList(
+                        listOf(source),
+                        onDone,
+                        onMoveCategory = { false },
+                        onUnhideCategory = { group, category -> unhidden += group to category },
+                    )
+                })
+            }
+        }
+        openBudgetEditor()
+        compose.onNodeWithContentDescription(label(R.string.budget_unhide_category)).performClick()
+        compose.runOnIdle { assertEquals(listOf(source.name to "First"), unhidden) }
+    }
+
+    private fun openBudgetEditor() {
+        compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
+    }
+
     private fun label(id: Int, vararg args: Any) =
         ApplicationProvider.getApplicationContext<Context>().getString(id, *args)
 
@@ -256,12 +283,8 @@ class ReorderReconciliationTest {
         onMoveCategory: (CategoryReorderPlanner.CategoryMove) -> Boolean = { false },
         onMoveGroup: (CategoryReorderPlanner.GroupMove) -> Boolean = { false },
     ) {
-        ManageCategoriesScreen(
-            groups = groups, onBack = {},
-            onCreateGroup = {}, onRenameGroup = { _, _ -> }, onSetGroupHidden = { _, _ -> },
-            onCreateCategory = { _, _ -> }, onRenameCategory = { _, _, _ -> }, onSetCategoryHidden = { _, _, _ -> },
-            onDeleteCategory = { _, _, _ -> }, loadCategoryDeletePlan = { _, _ -> null },
-            onMoveCategory = onMoveCategory, onMoveGroup = onMoveGroup,
-        )
+        BudgetScreen(categoryOrderContent = { onDone ->
+            CategoryOrderList(groups, onDone, onMoveCategory = onMoveCategory, onMoveGroup = onMoveGroup)
+        })
     }
 }

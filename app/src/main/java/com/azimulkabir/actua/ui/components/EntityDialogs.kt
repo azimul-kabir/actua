@@ -43,14 +43,16 @@ fun NewCategoryDialog(groups: List<String>, onDismiss: () -> Unit, onSave: (Stri
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.categories_new_category)) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.fs_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            ActuaFormCard {
-                ActuaMenuRow(
-                    icon = Icons.Outlined.Category,
-                    label = stringResource(R.string.categories_group),
-                    value = group.ifBlank { stringResource(R.string.categories_select_group) },
-                    valueIsPlaceholder = group.isBlank(),
-                    choices = groups.map { it to it },
-                ) { group = it }
+            if (groups.size > 1) {
+                ActuaFormCard {
+                    ActuaMenuRow(
+                        icon = Icons.Outlined.Category,
+                        label = stringResource(R.string.categories_group),
+                        value = group.ifBlank { stringResource(R.string.categories_select_group) },
+                        valueIsPlaceholder = group.isBlank(),
+                        choices = groups.map { it to it },
+                    ) { group = it }
+                }
             }
         }
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }, confirmButton = {
