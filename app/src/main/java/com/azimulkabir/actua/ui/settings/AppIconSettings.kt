@@ -43,6 +43,8 @@ import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.ui.theme.Spacing
 import kotlin.math.roundToInt
 
+private val appIconRows = AppIcon.entries.sortedBy { it.lockedFor(isSupporter = false) }.chunked(2)
+
 /** Previews the launcher icons and routes locked choices to Support Actua. */
 @Composable
 internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, modifier: Modifier = Modifier) {
@@ -54,7 +56,7 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        AppIcon.entries.chunked(2).forEach { rowIcons ->
+        appIconRows.forEach { rowIcons ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 rowIcons.forEach { icon ->
                     val locked = icon.lockedFor(isSupporter)

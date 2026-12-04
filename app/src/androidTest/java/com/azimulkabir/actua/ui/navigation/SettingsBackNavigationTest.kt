@@ -13,6 +13,8 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.DemoBudgetManager
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -61,6 +63,14 @@ class SettingsBackNavigationTest {
         composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_description)).assertExists()
         composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertDoesNotExist()
+        val defaultIconTop = composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_default))
+            .fetchSemanticsNode().boundsInRoot.top
+        val classicIconTop = composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_classic))
+            .fetchSemanticsNode().boundsInRoot.top
+        val darkIconTop = composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_dark))
+            .fetchSemanticsNode().boundsInRoot.top
+        assertEquals(defaultIconTop, classicIconTop, 1f)
+        assertTrue(darkIconTop > classicIconTop)
 
         pressBack()
         composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
