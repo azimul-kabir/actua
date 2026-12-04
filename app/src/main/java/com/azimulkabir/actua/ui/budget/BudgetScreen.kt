@@ -229,7 +229,6 @@ import com.azimulkabir.actua.ui.components.LocalCategoryIconEditor
 import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.model.BudgetProgressState
 import com.azimulkabir.actua.model.TargetFunding
-import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.signedBalanceColor
 import com.azimulkabir.actua.ui.theme.statusTextColor
@@ -558,14 +557,16 @@ fun BudgetScreen(
             // would otherwise allocate a new BudgetGroup on every recomposition of this screen.
             val trackingBudget = overview.toBudgetCents == null
             val visibleGroups = remember(groups, showHidden, hideFullySpent, selectedView, scheduleFunding, favoritesOnly, favoriteCategoryIds, hideIncomeGroup, trackingBudget) {
-                // A category filter (view chip or hide fully spent) leaves no group headers without rows, as
-                // the Favorites filter does. With no filter on, a group that is empty in the budget still shows.
+                // Category filters focus the grouped view on expense rows. The unfiltered view keeps empty groups.
                 val categoryFilterActive = hideFullySpent || selectedView != BudgetCategoryView.ALL
-                groups.filter { (showHidden || !it.hidden) && !(hideIncomeGroup && it.isIncome) }.mapNotNull { group ->
+                groups.mapNotNull { group ->
+                    if ((!showHidden && group.hidden) || (group.isIncome && (hideIncomeGroup || categoryFilterActive))) {
+                        return@mapNotNull null
+                    }
                     val visibleCategories = group.categories.filter { category ->
                         (showHidden || !category.hidden) &&
                             (!hideFullySpent || category.available != 0) &&
-                            (category.isIncome || selectedView.matches(category, scheduleFunding)) &&
+                            selectedView.matches(category, scheduleFunding) &&
                             (!favoritesOnly || category.id in favoriteCategoryIds)
                     }
                     if (categoryFilterActive && visibleCategories.isEmpty()) return@mapNotNull null
@@ -1942,7 +1943,6 @@ private fun PlanBudgetCategoryRow(
                 hideDecimalPlaces,
                 status = balanceGoal?.status ?: category.statusState(scheduleFunding),
                 goalFraction = balanceGoal?.unfinishedFraction,
-                colorByStatus = LocalCategoryStatusColors.current?.colorBudgetedAmounts == true,
                 textStyle = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 horizontalPadding = 10.dp,
@@ -2760,7 +2760,6 @@ private fun CategoryRow(
                                 hideDecimalPlaces,
                                 status = balanceGoal?.status ?: category.statusState(scheduleFunding),
                                 goalFraction = balanceGoal?.unfinishedFraction,
-                                colorByStatus = LocalCategoryStatusColors.current?.colorBudgetedAmounts == true,
                                 textStyle = MaterialTheme.typography.bodyMedium.asTableAmount(),
                                 fontWeight = FontWeight.Bold,
                                 horizontalPadding = CategoryPillPadding,
@@ -3261,20 +3260,12 @@ private fun ShrinkToFitText(
     )
 }
 
+/** A category balance with its status color and optional tonal background. */
 @Composable
-/**
- * A category's balance on a pill. By default only a negative balance takes color: a tonal pill
- * tinted with its [status] color, so overspending is what stands out. With [colorByStatus] (opt-in,
- * see Settings > Budget) every balance takes its status color, as in YNAB. Other balances sit on a faint neutral
- * pill, except an unassigned zero, which keeps the pill's footprint (so digits stay aligned) but
- * drops its fill and dims the amount to read as "nothing here". Without [LocalShowBalancePills]
- * no pill is filled, but its padding stays so amounts keep their alignment.
- */
 internal fun BalancePill(
     amount: Long,
     hideDecimalPlaces: Boolean,
     status: BudgetProgressState,
-    colorByStatus: Boolean = false,
     modifier: Modifier = Modifier,
     textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodySmall,
     fontWeight: FontWeight = FontWeight.SemiBold,
@@ -3289,8 +3280,8 @@ internal fun BalancePill(
     targetType: BudgetTarget.Type? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val statusColor = categoryStatusColor(balancePillStatus(amount, status, colorByStatus))
-    val tone = balancePillTone(amount, status, colorByStatus)
+    val statusColor = categoryStatusColor(balancePillStatus(amount, status))
+    val tone = balancePillTone(amount, status)
     val filled = LocalShowBalancePills.current
     val ring = goalFraction.takeIf { LocalShowGoalIcons.current }
     val ringColor = categoryStatusColor(BudgetProgressState.GOAL_IN_PROGRESS)
@@ -3395,32 +3386,15 @@ internal val LocalShowGoalIcons = compositionLocalOf { true }
 /** How loudly a category's balance pill is drawn; see [BalancePill]. */
 internal enum class BalancePillTone { ALERT, NEUTRAL, EMPTY }
 
-internal fun balancePillTone(
-    amount: Long,
-    status: BudgetProgressState,
-    colorByStatus: Boolean = false,
-): BalancePillTone = when {
-    amount < 0L -> BalancePillTone.ALERT
-    amount == 0L && status == BudgetProgressState.UNASSIGNED -> BalancePillTone.EMPTY
-    colorByStatus -> BalancePillTone.ALERT
-    amount > 0L -> BalancePillTone.ALERT
+internal fun balancePillTone(amount: Long, status: BudgetProgressState): BalancePillTone = when {
+    amount != 0L || status == BudgetProgressState.GOAL_IN_PROGRESS -> BalancePillTone.ALERT
+    status == BudgetProgressState.UNASSIGNED -> BalancePillTone.EMPTY
     else -> BalancePillTone.NEUTRAL
 }
 
-/**
- * The status whose color a balance takes. With "Color balances" on it is the category's own status;
- * off, the color follows the sign alone: Funded's green when positive, Overspent's red when negative.
- */
-internal fun balancePillStatus(
-    amount: Long,
-    status: BudgetProgressState,
-    colorByStatus: Boolean = false,
-): BudgetProgressState = when {
-    amount < 0L -> BudgetProgressState.OVERSPENT
-    colorByStatus -> status
-    amount > 0L -> BudgetProgressState.FUNDED
-    else -> status
-}
+/** Negative balances are overspent. Other balances retain their category status in either palette. */
+internal fun balancePillStatus(amount: Long, status: BudgetProgressState): BudgetProgressState =
+    if (amount < 0L) BudgetProgressState.OVERSPENT else status
 
 private enum class BudgetSummaryAction { MOVE, HOLD }
 

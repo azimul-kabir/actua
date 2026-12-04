@@ -65,7 +65,7 @@ Keep changes focused; avoid unrelated refactors, generated files, local IDE
 settings, signing material or versionCode/versionName changes unless requested.
 
 The floating tab bar (`ui/navigation/FloatingTabBar.kt`) blurs what scrolls under
-it on Android 12 and newer. "Blur behind the tab bar" in Settings → Display (on by
+it on Android 12 and newer. "Blur behind the tab bar" in Manage → Appearance (on by
 default) turns that off and makes the bar and Transaction button opaque; with it off,
 nothing records the screen for the blur, so keep that path free of per-frame work.
 `drawsBehindTabBar` in `AppNavigation.kt` decides which
