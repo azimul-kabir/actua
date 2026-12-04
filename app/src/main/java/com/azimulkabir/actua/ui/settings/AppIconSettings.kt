@@ -39,6 +39,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.lockedFor
+import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.ui.theme.Spacing
 import kotlin.math.roundToInt
 
@@ -53,7 +54,7 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
     val appIcons = remember { AppIcons(context) }
     var chosen by remember { mutableStateOf(appIcons.current()) }
     // A non-supporter's launcher shows the default icon, so that is what is marked for them (Classic is free).
-    val selected = if (chosen.lockedFor(isSupporter)) AppIcon.Default else chosen
+    val selected = chosen.shownFor(isSupporter)
     Column(
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),

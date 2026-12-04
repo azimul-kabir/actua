@@ -234,7 +234,6 @@
     <string name="automation_weight_summary">重み %1$d</string>
 
     <!-- Add-to-budget sheet and the template/cleanup/zero/average previews. -->
-    <string name="budget_add_to_budget">予算に追加</string>
     <string name="budget_apply_templates">予算テンプレートを適用</string>
     <string name="budget_overwrite_templates">予算テンプレートで上書き</string>
     <string name="budget_month_end_cleanup">月末の整理</string>
@@ -399,4 +398,13 @@
     <string name="home_greeting_dismiss">あいさつを閉じる</string>
     <string name="account_icon">口座アイコン</string>
     <string name="account_show_icons">口座アイコンを表示</string>
+    <string name="budget_menu_title">予算</string>
+    <string name="budget_actions">予算のアクション</string>
+    <string name="budget_previous_month">前の月</string>
+    <string name="budget_next_month">次の月</string>
+    <string name="budget_hidden_categories">非表示のカテゴリ</string>
+    <string name="budget_hidden_categories_none">非表示のカテゴリやグループはありません</string>
+    <string name="budget_hidden_groups">非表示のグループ</string>
+    <string name="budget_unhide">再表示</string>
+    <string name="budget_unhide_named">%1$sを再表示</string>
 </resources>

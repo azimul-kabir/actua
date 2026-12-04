@@ -17,7 +17,6 @@ import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,7 +69,6 @@ internal fun CategoryOrderList(
     onMoveCategory: ((CategoryReorderPlanner.CategoryMove) -> Boolean)? = null,
     onMoveGroup: ((CategoryReorderPlanner.GroupMove) -> Boolean)? = null,
     extraBottomPadding: Dp = 0.dp,
-    onUnhideCategory: ((group: String, category: String) -> Unit)? = null,
 ) {
     val canSwitch = onMoveGroup != null && onMoveCategory != null
     var showGroups by rememberSaveable { mutableStateOf(false) }
@@ -225,13 +223,12 @@ internal fun CategoryOrderList(
                     }
                     itemsIndexed(group.categories, key = { _, category -> category.id }) { index, category ->
                         ActuaGroupedItem(GroupPosition.of(index, group.categories.size), modifier = with(drag) { itemModifier(category.id) }) {
-                            val canUnhide = category.hidden && onUnhideCategory != null
                             orderRow(
                                 category.name,
                                 category.id,
                                 index,
                                 group.categories.lastIndex,
-                                group.hidden || (category.hidden && !canUnhide),
+                                group.hidden || category.hidden,
                                 R.string.category_order_hidden_category,
                                 categoryEmojis[category.id],
                             ) {
@@ -241,14 +238,6 @@ internal fun CategoryOrderList(
                                             Icons.AutoMirrored.Outlined.DriveFileMove,
                                             stringResource(R.string.category_order_move_to_group, category.name),
                                         )
-                                    }
-                                }
-                                if (canUnhide) {
-                                    IconButton(
-                                        enabled = drag.key == null,
-                                        onClick = { onUnhideCategory(group.name, category.name) },
-                                    ) {
-                                        Icon(Icons.Outlined.Visibility, stringResource(R.string.budget_unhide_category))
                                     }
                                 }
                             }

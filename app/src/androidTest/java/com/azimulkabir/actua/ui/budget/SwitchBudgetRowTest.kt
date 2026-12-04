@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -52,13 +53,15 @@ class SwitchBudgetRowTest {
     @Test fun choosingAnotherBudgetSwitchesAndTheActiveOneDoesNothing() {
         setBudget(twoBudgets)
         openMenu()
+        compose.onNodeWithText("Second budget").assertDoesNotExist()
         compose.onNodeWithText(label(R.string.budget_switch_budget)).performClick()
         compose.onNodeWithText("Second budget").performClick()
         assertEquals(listOf("b"), switched)
 
         openMenu()
         compose.onNodeWithText(label(R.string.budget_switch_budget)).performClick()
-        compose.onNodeWithText("First budget").performClick()
+        // The first match is the Switch budget row's title; the second is the active budget in the list.
+        compose.onAllNodesWithText("First budget")[1].performClick()
         assertEquals(listOf("b"), switched)
     }
 

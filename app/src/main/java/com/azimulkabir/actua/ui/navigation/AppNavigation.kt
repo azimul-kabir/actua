@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.data.preferences.shownFor
+import com.azimulkabir.actua.data.preferences.AppIcons
+import com.azimulkabir.actua.data.preferences.AppIcon
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -803,6 +806,10 @@ fun AppNavigation(
     // a lapsed supporter's stored choices stay and show again when the status returns.
     val iconSupporter = remember(dataVersion, destination, detail) {
         supporterPerksAvailable() && SupporterPerks(context).isSupporter
+    }
+    // The Budget menu button shows the launcher icon the user chose; re-read on navigation, like the supporter state.
+    val budgetAppIcon = remember(destination, detail, iconSupporter) {
+        if (supporterPerksAvailable()) AppIcons(context).current().shownFor(iconSupporter) else AppIcon.Default
     }
     val openSupportFromIcons: () -> Unit = {
         tabSwitchJob?.cancel()
@@ -3064,6 +3071,7 @@ fun AppNavigation(
                     budgetOptions = availableBudgetOptions,
                     activeBudgetId = activeBudgetId,
                     onBudgetChange = settingsBudgetChange,
+                    appIcon = budgetAppIcon,
                     budgetView = budgetView,
                     onBudgetViewChange = {
                         displayPreferences.budgetView = it
@@ -3217,7 +3225,6 @@ fun AppNavigation(
                     categoryOrderContent = { onDone ->
                         NavigationBudgetCategoryOrder(
                             repository, dataVersion, contentModifier, hasFab, onDone,
-                            onMutate = { label, action -> mutate(label, action = action) },
                             reorders = reorders,
                         )
                     },

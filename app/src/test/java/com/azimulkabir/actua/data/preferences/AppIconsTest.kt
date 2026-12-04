@@ -135,6 +135,23 @@ class AppIconsTest {
     }
 
     @Test
+    fun theToolbarGlyphFollowsTheIconFamily() {
+        AppIcon.entries.forEach { icon ->
+            val expected = if (icon.classic) com.azimulkabir.actua.R.drawable.actua_launcher_classic_monochrome
+                else com.azimulkabir.actua.R.drawable.actua_launcher_monochrome
+            assertEquals(icon.name, expected, icon.monochromeRes)
+        }
+    }
+
+    @Test
+    fun aLockedChoiceShowsTheDefaultIconAndAFreeOrSupporterChoiceShowsItself() {
+        assertEquals(AppIcon.Default, AppIcon.Ocean.shownFor(isSupporter = false))
+        assertEquals(AppIcon.Ocean, AppIcon.Ocean.shownFor(isSupporter = true))
+        assertEquals(AppIcon.Classic, AppIcon.Classic.shownFor(isSupporter = false))
+        assertEquals(AppIcon.Default, AppIcon.Default.shownFor(isSupporter = true))
+    }
+
+    @Test
     fun everyIconHasAMatchingLauncherAliasInTheManifest() {
         for (flavor in listOf("playstore")) {
             val manifest = listOf(java.io.File("src/$flavor/AndroidManifest.xml"), java.io.File("app/src/$flavor/AndroidManifest.xml"))

@@ -60,7 +60,7 @@ class BudgetDisplayOptionsSheetTest {
 
     private fun openSheet() {
         openMenu()
-        compose.onNodeWithText(label(R.string.budget_display_options_menu)).performClick()
+        compose.onNodeWithText(label(R.string.budget_display_options_menu)).performScrollTo().performClick()
     }
 
     @Test fun theMenuIsShortAndDisplaySwitchesLiveInTheSheet() {
@@ -78,6 +78,7 @@ class BudgetDisplayOptionsSheetTest {
         compose.onNodeWithText(label(R.string.budget_show_overview)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.budget_show_balance_pills)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.budget_copy_last_month)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.budget_actions)).assertExists()
     }
 
     @Test fun allSectionsAreAlwaysVisibleInTheSheet() {
@@ -131,13 +132,26 @@ class BudgetDisplayOptionsSheetTest {
         }
     }
 
-    @Test fun copyLastMonthLivesInTheSparkleSheet() {
+    @Test fun budgetActionsAreCollapsedInTheBudgetMenuAndCopyLastMonthRuns() {
         setBudget()
-        compose.onNodeWithContentDescription(label(R.string.budget_add_to_budget)).performClick()
-        compose.onNodeWithText(label(R.string.budget_copy_last_month)).performClick()
-        assertEquals(1, copied)
-        // The sheet closes after copying.
+        openMenu()
         compose.onNodeWithText(label(R.string.budget_copy_last_month)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.budget_actions)).performClick()
+        compose.onNodeWithText(label(R.string.budget_apply_templates)).assertExists()
+        compose.onNodeWithText(label(R.string.budget_set_budgets_zero)).performScrollTo().assertExists()
+        compose.onNodeWithText(label(R.string.budget_copy_last_month)).performScrollTo().performClick()
+        assertEquals(1, copied)
+        // The menu closes after copying.
+        compose.onNodeWithText(label(R.string.budget_copy_last_month)).assertDoesNotExist()
+    }
+
+    @Test fun theSparkleButtonIsGone() {
+        setBudget()
+        compose.onNodeWithContentDescription(label(R.string.budget_apply_templates)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(label(R.string.budget_display_options)).assertExists()
+        compose.onNodeWithContentDescription(label(R.string.common_search_actua)).assertExists()
+        compose.onNodeWithContentDescription(label(R.string.budget_previous_month)).assertExists()
+        compose.onNodeWithContentDescription(label(R.string.budget_next_month)).assertExists()
     }
 
     @Test fun addsAGroupFromTheBudgetMenu() {

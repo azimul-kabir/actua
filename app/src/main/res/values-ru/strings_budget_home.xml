@@ -234,7 +234,6 @@
     <string name="automation_weight_summary">Вес: %1$d</string>
 
     <!-- Add-to-budget sheet and the template/cleanup/zero/average previews. -->
-    <string name="budget_add_to_budget">Добавить в бюджет</string>
     <string name="budget_apply_templates">Применить шаблоны бюджета</string>
     <string name="budget_overwrite_templates">Перезаписать шаблоны бюджета</string>
     <string name="budget_month_end_cleanup">Очистка в конце месяца</string>
@@ -438,4 +437,13 @@
     <string name="home_greeting_dismiss">Закрыть приветствие</string>
     <string name="account_icon">Значок счёта</string>
     <string name="account_show_icons">Показывать значки счетов</string>
+    <string name="budget_menu_title">Бюджет</string>
+    <string name="budget_actions">Действия с бюджетом</string>
+    <string name="budget_previous_month">Предыдущий месяц</string>
+    <string name="budget_next_month">Следующий месяц</string>
+    <string name="budget_hidden_categories">Скрытые категории</string>
+    <string name="budget_hidden_categories_none">Нет скрытых категорий и групп</string>
+    <string name="budget_hidden_groups">Скрытые группы</string>
+    <string name="budget_unhide">Показать</string>
+    <string name="budget_unhide_named">Показать «%1$s»</string>
 </resources>

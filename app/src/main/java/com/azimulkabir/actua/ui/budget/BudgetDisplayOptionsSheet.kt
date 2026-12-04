@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -38,6 +41,10 @@ internal fun BudgetDisplayOptionsSheet(
     onOptionsChange: (BudgetDisplayOptions) -> Unit,
     planView: Boolean,
     onDismiss: () -> Unit,
+    /** How many categories and groups are hidden, shown on the Hidden categories row. */
+    hiddenCount: Int = 0,
+    /** Opens the hidden categories list; null leaves the row out. */
+    onOpenHiddenCategories: (() -> Unit)? = null,
 ) {
     val statusColors = LocalCategoryStatusColors.current
     val statusDots = statusColors?.showDots ?: true
@@ -113,6 +120,26 @@ internal fun BudgetDisplayOptionsSheet(
                 OptionDivider()
                 OptionSwitchRow(stringResource(R.string.budget_show_hidden), options.showHidden) {
                     onOptionsChange(options.copy(showHidden = it))
+                }
+                if (onOpenHiddenCategories != null) {
+                    OptionDivider()
+                    ActuaListRow(
+                        title = { Text(stringResource(R.string.budget_hidden_categories), style = MaterialTheme.typography.bodyLarge) },
+                        trailing = {
+                            Text(
+                                hiddenCount.toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Icon(
+                                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                        onClick = onOpenHiddenCategories,
+                        modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button },
+                    )
                 }
             }
         }
