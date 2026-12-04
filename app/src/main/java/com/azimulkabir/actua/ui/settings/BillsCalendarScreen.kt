@@ -384,10 +384,10 @@ private fun BillCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(item.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(formatMoneyCents(item.amountCents, hideDecimalPlaces),
+                    Text(formatMoneyCents(item.amountCents, hideDecimalPlaces), modifier = Modifier.alignByBaseline(),
                         color = if (item.amountCents > 0) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface)
-                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(relativeDueLabel(item, today), style = MaterialTheme.typography.bodySmall,
+                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
+                    Text(relativeDueLabel(item, today), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alignByBaseline(),
                         color = statusColor(item.status))
                 }
                 Text(listOfNotNull(item.categoryName, item.accountName).joinToString(" · "),
