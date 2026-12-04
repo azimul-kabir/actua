@@ -77,6 +77,7 @@ import com.azimulkabir.actua.ui.components.formatDate as formatDisplayDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
 import java.time.LocalDate
@@ -280,8 +281,11 @@ private fun ScheduleRow(
                 Text(
                     formatScheduleAmount(item, hideDecimals),
                     fontWeight = FontWeight.SemiBold,
-                    color = if (schedule.postAmount > 0) MaterialTheme.colorScheme.success
-                        else MaterialTheme.colorScheme.onSurface,
+                    color = when {
+                        schedule.postAmount < 0L -> MaterialTheme.colorScheme.danger
+                        schedule.postAmount > 0L -> MaterialTheme.colorScheme.success
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                 )
             }
             Row(

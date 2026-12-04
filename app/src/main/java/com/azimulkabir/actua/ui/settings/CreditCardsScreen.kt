@@ -69,6 +69,7 @@ import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
 import java.math.BigDecimal
@@ -188,7 +189,11 @@ private fun CreditCardRow(
             ) {
                 Row(Modifier.fillMaxWidth()) {
                     Text(card.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(formatMoneyCents(card.balanceCents, hideDecimals), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        formatMoneyCents(card.balanceCents, hideDecimals),
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (card.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
+                    )
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -215,7 +220,7 @@ private fun CreditCardRow(
                     Text(
                         stringResource(R.string.fs_available_credit, formatMoneyCents(it, hideDecimals)),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (it < 0L) MaterialTheme.colorScheme.danger else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

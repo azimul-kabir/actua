@@ -1,15 +1,28 @@
 package com.azimulkabir.actua.ui.budget
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.model.BudgetProgressState
 import com.azimulkabir.actua.model.TargetFunding
 import com.azimulkabir.actua.model.BudgetTarget
+import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
+import com.azimulkabir.actua.ui.theme.categoryStatusColor
+import com.azimulkabir.actua.ui.theme.statusTextColor
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +33,47 @@ class BalancePillTargetIconTest {
     @get:Rule val compose = createComposeRule()
 
     private fun icons() = compose.onAllNodesWithContentDescription("Has a target")
+
+    @Test fun overfundedAmountAndIconUseTheirStatusColorInEitherPalette() {
+        val status = BudgetProgressState.GOAL_OVERFUNDED
+        val state = CategoryStatusColorState(ApplicationProvider.getApplicationContext())
+        val originalAccent = state.colorBudgetedAmounts
+        val scheme = lightColorScheme(primary = Color(0xFF1465AC), tertiary = Color(0xFF69369A))
+        var expectedColor = Color.Unspecified
+
+        try {
+            state.updateColorBudgetedAmounts(false)
+            compose.setContent {
+                MaterialTheme(colorScheme = scheme) {
+                    CompositionLocalProvider(LocalCategoryStatusColors provides state) {
+                        expectedColor = statusTextColor(categoryStatusColor(status))
+                        BalancePill(18_475L, false, status, targetFunding = TargetFunding.OVERFUNDED)
+                    }
+                }
+            }
+
+            val amount = compose.onNodeWithText(formatMoneyCents(18_475L, false), useUnmergedTree = true)
+            val icon = compose.onNodeWithContentDescription("Funded past goal", useUnmergedTree = true)
+
+            fun assertColor(node: SemanticsNodeInteraction) {
+                val pixels = node.captureToImage().toPixelMap()
+                assertTrue((0 until pixels.height).any { y ->
+                    (0 until pixels.width).any { x -> pixels[x, y] == expectedColor }
+                })
+            }
+
+            assertColor(amount)
+            assertColor(icon)
+
+            compose.runOnIdle { state.updateColorBudgetedAmounts(true) }
+            compose.waitForIdle()
+
+            assertColor(amount)
+            assertColor(icon)
+        } finally {
+            compose.runOnIdle { state.updateColorBudgetedAmounts(originalAccent) }
+        }
+    }
 
     @Test fun aCategoryWithATargetShowsTheIcon() {
         compose.setContent {

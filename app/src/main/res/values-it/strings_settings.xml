@@ -288,6 +288,7 @@
     <string name="settings_supporter_extras_description">Icona dell’app, colore d’accento, stile dei widget, saluto e celebrazioni</string>
     <string name="settings_supporter_extras_marker">Sostenitore</string>
     <string name="settings_app_icon">Icona dell’app</string>
+    <string name="settings_app_icon_description">Cambia l’icona dell’app o torna a quella originale con Classica.</string>
     <string name="settings_app_icon_default">Predefinita</string>
     <string name="settings_app_icon_dark">Scura</string>
     <string name="settings_app_icon_mono">Mono</string>
@@ -433,4 +434,17 @@
     <string name="settings_lucide_about_description">Icone di Lucide, con licenza ISC (alcune MIT, da Feather). Actua non è affiliata a Lucide.</string>
     <string name="settings_page_dates">Date e programmazioni</string>
     <string name="settings_dates_description">Giorno di inizio mese e festività</string>
+    <string name="settings_manage_transactions">Transazioni</string>
+    <string name="settings_manage_accounts_data">Conti e dati</string>
+    <string name="settings_manage_about_support">Informazioni e supporto</string>
+    <string name="settings_page_language_formats">Lingua e formati</string>
+    <string name="settings_page_privacy_security">Privacy e sicurezza</string>
+    <string name="settings_credit_cards_loans">Carte di credito e prestiti</string>
+    <string name="settings_credit_cards_loans_description">Gestisci le carte di credito e tieni traccia delle rate dei prestiti</string>
+    <string name="settings_appearance_description">Tema, navigazione, icona e preferenze visive</string>
+    <string name="settings_language_formats_description">Lingua, valuta e formati di numeri e date</string>
+    <string name="settings_theme_mode">Modalità tema</string>
+    <string name="settings_look_and_feel">Aspetto generale</string>
+    <string name="settings_in_app_display">Visualizzazione nell’app</string>
+    <string name="settings_home_screen_appearance">Schermata Home</string>
 </resources>
