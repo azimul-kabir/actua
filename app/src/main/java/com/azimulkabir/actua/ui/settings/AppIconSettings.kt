@@ -43,23 +43,20 @@ import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.ui.theme.Spacing
 import kotlin.math.roundToInt
 
-/**
- * The App icon page (Settings → Display → Supporter extras): a preview of every launcher icon,
- * with the chosen one marked. The launcher icon changes once the user leaves the app. A non-supporter sees
- * every icon but Default marked "Supporter", and a tap on one opens the Support page.
- */
+private val appIconRows = AppIcon.entries.sortedBy { it.lockedFor(isSupporter = false) }.chunked(2)
+
+/** Previews the launcher icons and routes locked choices to Support Actua. */
 @Composable
 internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val appIcons = remember { AppIcons(context) }
     var chosen by remember { mutableStateOf(appIcons.current()) }
-    // A non-supporter's launcher shows the default icon, so that is what is marked for them (Classic is free).
     val selected = chosen.shownFor(isSupporter)
     Column(
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        AppIcon.entries.chunked(2).forEach { rowIcons ->
+        appIconRows.forEach { rowIcons ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 rowIcons.forEach { icon ->
                     val locked = icon.lockedFor(isSupporter)

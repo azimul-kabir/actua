@@ -288,6 +288,7 @@
     <string name="settings_supporter_extras_description">App-Symbol, Akzentfarbe, Widget-Stil, Begrüßung und Feiereffekte</string>
     <string name="settings_supporter_extras_marker">Unterstützer</string>
     <string name="settings_app_icon">App-Symbol</string>
+    <string name="settings_app_icon_description">Ändere das App-Symbol oder kehre mit „Klassisch“ zum ursprünglichen Symbol zurück.</string>
     <string name="settings_app_icon_default">Standard</string>
     <string name="settings_app_icon_dark">Dunkel</string>
     <string name="settings_app_icon_mono">Mono</string>
@@ -433,4 +434,17 @@
     <string name="settings_lucide_about_description">Symbole von Lucide, ISC-lizenziert (einige MIT, aus Feather). Actua ist nicht mit Lucide verbunden.</string>
     <string name="settings_page_dates">Datum &amp; Zeitpläne</string>
     <string name="settings_dates_description">Monatsbeginn und Feiertage</string>
+    <string name="settings_manage_transactions">Transaktionen</string>
+    <string name="settings_manage_accounts_data">Konten und Daten</string>
+    <string name="settings_manage_about_support">Über die App und Support</string>
+    <string name="settings_page_language_formats">Sprache und Formate</string>
+    <string name="settings_page_privacy_security">Datenschutz und Sicherheit</string>
+    <string name="settings_credit_cards_loans">Kreditkarten und Darlehen</string>
+    <string name="settings_credit_cards_loans_description">Kreditkarten verwalten und Darlehenszahlungen verfolgen</string>
+    <string name="settings_appearance_description">Design, Navigation, App-Symbol und Anzeigeoptionen</string>
+    <string name="settings_language_formats_description">Sprache, Währung sowie Zahlen- und Datumsformate</string>
+    <string name="settings_theme_mode">Designmodus</string>
+    <string name="settings_look_and_feel">Erscheinungsbild</string>
+    <string name="settings_in_app_display">Anzeige in der App</string>
+    <string name="settings_home_screen_appearance">Startbildschirm</string>
 </resources>

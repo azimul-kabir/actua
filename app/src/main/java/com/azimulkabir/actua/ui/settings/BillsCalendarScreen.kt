@@ -73,6 +73,7 @@ import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import java.time.Month
 import java.time.format.TextStyle
@@ -385,7 +386,12 @@ private fun BillCard(
                 Text(item.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(formatMoneyCents(item.amountCents, hideDecimalPlaces),
-                        color = if (item.amountCents > 0) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface)
+                        color = when {
+                            item.amountCents < 0L -> MaterialTheme.colorScheme.danger
+                            item.amountCents > 0L -> MaterialTheme.colorScheme.success
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
+                    )
                     Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(relativeDueLabel(item, today), style = MaterialTheme.typography.bodySmall,
                         color = statusColor(item.status))
