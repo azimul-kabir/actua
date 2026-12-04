@@ -23,8 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 
 /**
@@ -49,24 +51,23 @@ internal fun CategoryDeleteDialog(
     val transfer = plan?.takeIf { it.requiresTransfer }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete $categoryName?") },
+        title = { Text(stringResource(R.string.categories_delete_named, categoryName)) },
         text = {
             when {
                 !loaded -> CircularProgressIndicator()
-                transfer == null -> Text("Delete \"$categoryName\"? This cannot be undone.")
+                transfer == null -> Text(stringResource(R.string.categories_delete_permanent, categoryName))
                 else -> Column {
                     Text(
-                        if (transfer.isIncome) {
-                            "\"$categoryName\" is used by existing transactions. To delete it, choose another " +
-                                "income category to move them to."
-                        } else {
-                            "\"$categoryName\" is used by existing transactions or has budgeted amounts. To delete " +
-                                "it, choose another category to move them to."
-                        },
+                        stringResource(
+                            if (transfer.isIncome) R.string.categories_transfer_income else R.string.categories_transfer_expense,
+                            categoryName,
+                        ),
                     )
                     if (transfer.targets.isEmpty()) {
                         Text(
-                            "There's no other visible ${if (transfer.isIncome) "income" else "expense"} category to move them to.",
+                            stringResource(
+                                if (transfer.isIncome) R.string.categories_no_income_target else R.string.categories_no_expense_target,
+                            ),
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(top = 12.dp),
                         )
@@ -108,12 +109,12 @@ internal fun CategoryDeleteDialog(
             val canDelete = loaded && (transfer == null || selectedId != null)
             TextButton(enabled = canDelete, onClick = { onDelete(if (transfer == null) null else selectedId) }) {
                 Text(
-                    "Delete",
+                    stringResource(R.string.action_delete),
                     color = if (canDelete) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                 )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }

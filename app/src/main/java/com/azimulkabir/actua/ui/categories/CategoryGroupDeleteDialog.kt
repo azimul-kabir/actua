@@ -21,8 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 
 /**
@@ -47,28 +49,24 @@ internal fun CategoryGroupDeleteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete ${group.name}?") },
+        title = { Text(stringResource(R.string.categories_delete_named, group.name)) },
         text = {
             Column {
                 if (group.categories.isEmpty()) {
-                    Text("Delete \"${group.name}\"?")
+                    Text(stringResource(R.string.categories_delete_named, group.name))
                 } else {
-                    val count = group.categories.size
-                    Text(
-                        "\"${group.name}\" contains $count ${if (count == 1) "category" else "categories"}. " +
-                            "To delete this group, choose another expense group to move them to.",
-                    )
+                    Text(stringResource(R.string.categories_transfer_group, group.name))
                 }
 
                 if (targetGroups.isEmpty()) {
                     Text(
-                        "There is no other expense group to move categories to.",
+                        stringResource(R.string.categories_no_group_target),
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 } else {
                     Text(
-                        "Move categories to:",
+                        stringResource(R.string.categories_transfer_target),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
@@ -112,7 +110,7 @@ internal fun CategoryGroupDeleteDialog(
                                     )
                                     if (hasDuplicateName) {
                                         Text(
-                                            "Contains category with same name",
+                                            stringResource(R.string.categories_duplicate_category_name),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.error,
                                         )
@@ -136,14 +134,14 @@ internal fun CategoryGroupDeleteDialog(
                 onClick = { selectedTargetId?.let(onDelete) },
             ) {
                 Text(
-                    "Delete",
+                    stringResource(R.string.action_delete),
                     color = if (canDelete) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }

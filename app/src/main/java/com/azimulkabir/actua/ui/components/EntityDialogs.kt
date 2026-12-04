@@ -38,22 +38,23 @@ import com.azimulkabir.actua.ui.theme.Spacing
 
 @Composable
 fun NewCategoryDialog(groups: List<String>, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
-    var name by remember { mutableStateOf("") }; var group by remember(groups) { mutableStateOf(groups.firstOrNull().orEmpty()) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("New category") }, text = {
+    var name by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable(groups) { mutableStateOf(groups.firstOrNull().orEmpty()) }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.categories_new_category)) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.fs_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             ActuaFormCard {
                 ActuaMenuRow(
                     icon = Icons.Outlined.Category,
-                    label = "Group",
-                    value = group.ifBlank { "Select group" },
+                    label = stringResource(R.string.categories_group),
+                    value = group.ifBlank { stringResource(R.string.categories_select_group) },
                     valueIsPlaceholder = group.isBlank(),
                     choices = groups.map { it to it },
                 ) { group = it }
             }
         }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }, confirmButton = {
-        TextButton(enabled = name.trim().isNotEmpty() && group.isNotEmpty(), onClick = { onSave(group, name.trim()) }) { Text("Add") }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }, confirmButton = {
+        TextButton(enabled = name.trim().isNotEmpty() && group.isNotEmpty(), onClick = { onSave(group, name.trim()) }) { Text(stringResource(R.string.action_add)) }
     })
 }
 
@@ -66,10 +67,10 @@ fun MoveCategoryDialog(
     onMove: (String) -> Unit,
 ) {
     var selected by remember(groups) { mutableStateOf(groups.firstOrNull { it != currentGroup }.orEmpty()) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Move \"$categoryName\"") }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.categories_move_named, categoryName)) }, text = {
         RadioOptions(groups, selected, disabled = setOf(currentGroup)) { selected = it }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }, confirmButton = {
-        TextButton(enabled = selected.isNotEmpty() && selected != currentGroup, onClick = { onMove(selected) }) { Text("Move") }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }, confirmButton = {
+        TextButton(enabled = selected.isNotEmpty() && selected != currentGroup, onClick = { onMove(selected) }) { Text(stringResource(R.string.action_move)) }
     })
 }
 
