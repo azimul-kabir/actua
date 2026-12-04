@@ -56,7 +56,7 @@ class ReportsToolbarTest {
 
         compose.onNodeWithContentDescription("Search Actua").assertDoesNotExist()
         compose.onNodeWithText(current.format(formatter)).assertIsDisplayed()
-        assertEquals(toolbar.center.x.value, period.center.x.value, 1f)
+        assertEquals((toolbar.left + toolbar.right).value / 2, (period.left + period.right).value / 2, 1f)
         assertTrue(manage.getUnclippedBoundsInRoot().right < period.left)
         assertTrue(add.getUnclippedBoundsInRoot().left > period.right)
 
