@@ -21,4 +21,14 @@
     <string name="categories_group">Group</string>
     <string name="categories_select_group">Select group</string>
     <string name="categories_move_named">Move “%1$s”</string>
+    <string name="categories_delete_named">Delete “%1$s”?</string>
+    <string name="categories_delete_permanent">Delete “%1$s”? This cannot be undone.</string>
+    <string name="categories_transfer_income">“%1$s” is used by existing transactions. To delete it, choose another income category to move them to.</string>
+    <string name="categories_transfer_expense">“%1$s” is used by existing transactions or has budgeted amounts. To delete it, choose another category to move them to.</string>
+    <string name="categories_no_income_target">There is no other visible income category to move them to.</string>
+    <string name="categories_no_expense_target">There is no other visible expense category to move them to.</string>
+    <string name="categories_transfer_group">To delete “%1$s”, choose another expense group to move its categories to.</string>
+    <string name="categories_no_group_target">There is no other expense group to move categories to.</string>
+    <string name="categories_transfer_target">Move categories to:</string>
+    <string name="categories_duplicate_category_name">Contains a category with the same name</string>
 </resources>

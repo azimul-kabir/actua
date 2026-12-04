@@ -21,4 +21,14 @@
     <string name="categories_group">Gruppe</string>
     <string name="categories_select_group">Gruppe auswählen</string>
     <string name="categories_move_named">„%1$s“ verschieben</string>
+    <string name="categories_delete_named">„%1$s“ löschen?</string>
+    <string name="categories_delete_permanent">„%1$s“ löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="categories_transfer_income">„%1$s“ wird in Buchungen verwendet. Wähle eine andere Einnahmenkategorie für diese Buchungen, um die Kategorie zu löschen.</string>
+    <string name="categories_transfer_expense">„%1$s“ wird in Buchungen verwendet oder enthält budgetierte Beträge. Wähle eine andere Kategorie für diese Buchungen und Beträge, um die Kategorie zu löschen.</string>
+    <string name="categories_no_income_target">Es gibt keine andere sichtbare Einnahmenkategorie, in die sie verschoben werden können.</string>
+    <string name="categories_no_expense_target">Es gibt keine andere sichtbare Ausgabenkategorie, in die sie verschoben werden können.</string>
+    <string name="categories_transfer_group">Wähle eine andere Ausgabengruppe für die Kategorien aus „%1$s“, um die Gruppe zu löschen.</string>
+    <string name="categories_no_group_target">Es gibt keine andere Ausgabengruppe, in die die Kategorien verschoben werden können.</string>
+    <string name="categories_transfer_target">Kategorien verschieben nach:</string>
+    <string name="categories_duplicate_category_name">Enthält eine Kategorie mit demselben Namen</string>
 </resources>

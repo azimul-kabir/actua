@@ -21,4 +21,14 @@
     <string name="categories_group">Grupo</string>
     <string name="categories_select_group">Selecionar grupo</string>
     <string name="categories_move_named">Mover “%1$s”</string>
+    <string name="categories_delete_named">Excluir “%1$s”?</string>
+    <string name="categories_delete_permanent">Excluir “%1$s”? Esta ação não pode ser desfeita.</string>
+    <string name="categories_transfer_income">“%1$s” é usada por transações existentes. Para excluí-la, escolha outra categoria de receita para receber as transações.</string>
+    <string name="categories_transfer_expense">“%1$s” tem transações ou valores orçados. Para excluí-la, escolha outra categoria para recebê-los.</string>
+    <string name="categories_no_income_target">Não há outra categoria de receita visível para receber as transações.</string>
+    <string name="categories_no_expense_target">Não há outra categoria de despesa visível para receber as transações ou os valores.</string>
+    <string name="categories_transfer_group">Para excluir “%1$s”, escolha outro grupo de despesas para receber suas categorias.</string>
+    <string name="categories_no_group_target">Não há outro grupo de despesas para receber as categorias.</string>
+    <string name="categories_transfer_target">Mover categorias para:</string>
+    <string name="categories_duplicate_category_name">Contém uma categoria com o mesmo nome</string>
 </resources>

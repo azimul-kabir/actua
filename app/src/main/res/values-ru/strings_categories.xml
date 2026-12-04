@@ -21,4 +21,14 @@
     <string name="categories_group">Группа</string>
     <string name="categories_select_group">Выбрать группу</string>
     <string name="categories_move_named">Переместить «%1$s»</string>
+    <string name="categories_delete_named">Удалить «%1$s»?</string>
+    <string name="categories_delete_permanent">Удалить «%1$s»? Это действие нельзя отменить.</string>
+    <string name="categories_transfer_income">В категории «%1$s» есть операции. Чтобы удалить её, выберите другую категорию доходов для переноса операций.</string>
+    <string name="categories_transfer_expense">В категории «%1$s» есть операции или запланированные суммы. Чтобы удалить её, выберите другую категорию для их переноса.</string>
+    <string name="categories_no_income_target">Нет другой видимой категории доходов для переноса операций.</string>
+    <string name="categories_no_expense_target">Нет другой видимой категории расходов для переноса операций или сумм.</string>
+    <string name="categories_transfer_group">Чтобы удалить «%1$s», выберите другую группу расходов для переноса её категорий.</string>
+    <string name="categories_no_group_target">Нет другой группы расходов для переноса категорий.</string>
+    <string name="categories_transfer_target">Перенести категории в:</string>
+    <string name="categories_duplicate_category_name">Содержит категорию с таким же названием</string>
 </resources>

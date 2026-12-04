@@ -21,4 +21,14 @@
     <string name="categories_group">Gruppo</string>
     <string name="categories_select_group">Seleziona gruppo</string>
     <string name="categories_move_named">Sposta «%1$s»</string>
+    <string name="categories_delete_named">Eliminare «%1$s»?</string>
+    <string name="categories_delete_permanent">Eliminare «%1$s»? Questa azione non può essere annullata.</string>
+    <string name="categories_transfer_income">«%1$s» è usata da alcune transazioni. Per eliminarla, scegli un’altra categoria di entrate in cui spostarle.</string>
+    <string name="categories_transfer_expense">«%1$s» contiene transazioni o importi a budget. Per eliminarla, scegli un’altra categoria in cui spostarli.</string>
+    <string name="categories_no_income_target">Non ci sono altre categorie di entrate visibili in cui spostarle.</string>
+    <string name="categories_no_expense_target">Non ci sono altre categorie di spesa visibili in cui spostarli.</string>
+    <string name="categories_transfer_group">Per eliminare «%1$s», scegli un altro gruppo di spesa in cui spostare le sue categorie.</string>
+    <string name="categories_no_group_target">Non ci sono altri gruppi di spesa in cui spostare le categorie.</string>
+    <string name="categories_transfer_target">Sposta le categorie in:</string>
+    <string name="categories_duplicate_category_name">Contiene una categoria con lo stesso nome</string>
 </resources>
