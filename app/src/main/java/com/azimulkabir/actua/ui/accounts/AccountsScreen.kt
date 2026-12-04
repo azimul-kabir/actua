@@ -57,6 +57,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.azimulkabir.actua.data.budget.AccountGroupReorderPlanner
 import com.azimulkabir.actua.data.budget.AccountReorderPlanner
+import com.azimulkabir.actua.data.budget.AccountSort
 import com.azimulkabir.actua.data.budget.model.ActualAccount
 import com.azimulkabir.actua.data.budget.model.ActualAccountType
 import androidx.compose.material.icons.outlined.Sync
@@ -259,6 +260,7 @@ fun AccountsScreen(
     var closingAccount by remember { mutableStateOf<Account?>(null) }
     var changingTypeAccount by remember { mutableStateOf<Account?>(null) }
     var changingGroupAccount by remember { mutableStateOf<Account?>(null) }
+    var pendingSort by remember { mutableStateOf<PendingAccountSort?>(null) }
 
     BackHandler(enabled = isEditMode) {
         isEditMode = false
@@ -422,11 +424,18 @@ fun AccountsScreen(
                     item { AccountsSummary(accounts, transactions, onAllAccountsClick, hideDecimalPlaces, showMonthlySummary, monthStart) }
                     accountSections.forEach { section ->
                         val collapsed = section.title in collapsedSections
+                        // Long-press sorts On budget and Off budget (#1969); Favorites and Closed have no sort.
+                        val sortableAccounts = if (onSortAccounts != null && section.title in SORTABLE_SECTIONS) {
+                            val byId = reorderAccounts.associateBy { it.id }
+                            sectionGroupChunks[section.title].orEmpty().flatMap { it.accounts }.mapNotNull { byId[it.id] }
+                        } else emptyList()
                         stickyHeader(key = "account-header-${section.title}") {
                             AccountSectionHeader(
                                 section = section,
                                 collapsed = collapsed,
                                 hideDecimalPlaces = hideDecimalPlaces,
+                                sortableAccounts = sortableAccounts,
+                                onSort = { key -> pendingSort = PendingAccountSort(section.title, key, sortableAccounts) },
                                 onClick = {
                                     saveCollapsedSections(
                                         if (collapsed) collapsedSections - section.title
@@ -564,6 +573,12 @@ fun AccountsScreen(
     changingTypeAccount?.let { account -> ChangeAccountTypeDialog(account.name, account.type,
         onDismiss = { changingTypeAccount = null },
         onSave = { type -> onChangeAccountType(account, type); changingTypeAccount = null }) }
+    pendingSort?.let { sort ->
+        AccountSortDialog(sort, onDismiss = { pendingSort = null }) { orderedIds, previousIds, message ->
+            pendingSort = null
+            onSortAccounts?.invoke(orderedIds, previousIds, message)
+        }
+    }
     changingGroupAccount?.let { account ->
         ChangeAccountGroupDialog(
             accountName = account.name,
@@ -659,16 +674,26 @@ private fun SummaryStat(label: String, amount: Long, alignment: Alignment.Horizo
 /** Sticky section label with its total; it keeps the page background so rows don't show through. */
 @Composable
 private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
-    hideDecimalPlaces: Boolean, onClick: () -> Unit) {
+    hideDecimalPlaces: Boolean, onClick: () -> Unit,
+    sortableAccounts: List<ActualAccount> = emptyList(),
+    onSort: (AccountSort.Key) -> Unit = {}) {
     val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "account section")
     val total = section.accounts.sumOf { it.balanceCents }
+    val canSort = sortableAccounts.size > 1
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.background) {
+        Box {
         Row(
             // Same rounded press area, padding and thickness as the Budget tab's group headers.
             modifier = Modifier.fillMaxWidth()
                 .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
                 .clip(MaterialTheme.shapes.large)
-                .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = {})
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClickLabel = if (canSort) stringResource(R.string.account_order_section_options, section.title) else null,
+                    onLongClick = { if (canSort) sortMenuExpanded = true },
+                )
                 // End inset matches an account row (4dp + its 24dp chevron) so the totals line up with
                 // the balances below them.
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
@@ -682,8 +707,14 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.rotate(rotation))
         }
+        DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+            AccountSortMenuItems(sortableAccounts) { key -> sortMenuExpanded = false; onSort(key) }
+        }
+        }
     }
 }
+
+private val SORTABLE_SECTIONS = setOf("On budget", "Off budget")
 
 /**
  * Collapsible label, total, and chevron for an Actual account group nested inside an on/off-budget section.

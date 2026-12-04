@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -88,7 +89,7 @@ private const val ACCOUNT_KEY_PREFIX = "account:"
 private fun accountKey(accountId: String) = ACCOUNT_KEY_PREFIX + accountId
 
 /** A quick sort waiting for confirmation: [label] names the section or group, [accounts] in their current order. */
-private data class PendingAccountSort(val label: String, val key: AccountSort.Key, val accounts: List<ActualAccount>)
+internal data class PendingAccountSort(val label: String, val key: AccountSort.Key, val accounts: List<ActualAccount>)
 
 /**
  * The displayed accounts with [orderedIds] filling the places those accounts hold now, regrouped into
@@ -445,34 +446,12 @@ fun ReorderAccountsContent(
     }
 
     pendingSort?.let { sort ->
-        val byName = sort.key == AccountSort.Key.NAME
-        val sortedMessage = stringResource(
-            if (byName) R.string.account_order_sorted_by_name else R.string.account_order_sorted_by_balance,
-            sort.label,
-        )
-        AlertDialog(
-            onDismissRequest = { pendingSort = null },
-            title = {
-                Text(stringResource(
-                    if (byName) R.string.account_order_sort_by_name_title else R.string.account_order_sort_by_balance_title,
-                    sort.label,
-                ))
-            },
-            text = { Text(stringResource(R.string.account_order_sort_message)) },
-            confirmButton = {
-                Button(onClick = {
-                    pendingSort = null
-                    val previousIds = sort.accounts.map { it.id }
-                    val orderedIds = AccountSort.sorted(sort.accounts, sort.key).map { it.id }
-                    if (orderedIds != previousIds && onSortAccounts?.invoke(orderedIds, previousIds, sortedMessage) == true) {
-                        localChunks = sortedReorderChunks(localChunks, orderedIds, localGroups)
-                    }
-                }) { Text(stringResource(R.string.account_order_sort)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingSort = null }) { Text(stringResource(R.string.account_order_cancel)) }
-            },
-        )
+        AccountSortDialog(sort, onDismiss = { pendingSort = null }) { orderedIds, previousIds, message ->
+            pendingSort = null
+            if (onSortAccounts?.invoke(orderedIds, previousIds, message) == true) {
+                localChunks = sortedReorderChunks(localChunks, orderedIds, localGroups)
+            }
+        }
     }
 
     deletingGroup?.let { group ->
@@ -500,9 +479,46 @@ fun ReorderAccountsContent(
     }
 }
 
+/**
+ * Asks before a quick sort. [onConfirm] gets the sorted ids, the current ids (for Undo) and the message to
+ * show afterwards; it is not called when the accounts are already in that order.
+ */
+@Composable
+internal fun AccountSortDialog(
+    sort: PendingAccountSort,
+    onDismiss: () -> Unit,
+    onConfirm: (orderedIds: List<String>, previousIds: List<String>, message: String) -> Unit,
+) {
+    val byName = sort.key == AccountSort.Key.NAME
+    val sortedMessage = stringResource(
+        if (byName) R.string.account_order_sorted_by_name else R.string.account_order_sorted_by_balance,
+        sort.label,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(
+                if (byName) R.string.account_order_sort_by_name_title else R.string.account_order_sort_by_balance_title,
+                sort.label,
+            ))
+        },
+        text = { Text(stringResource(R.string.account_order_sort_message)) },
+        confirmButton = {
+            Button(onClick = {
+                val previousIds = sort.accounts.map { it.id }
+                val orderedIds = AccountSort.sorted(sort.accounts, sort.key).map { it.id }
+                if (orderedIds != previousIds) onConfirm(orderedIds, previousIds, sortedMessage) else onDismiss()
+            }) { Text(stringResource(R.string.account_order_sort)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_order_cancel)) }
+        },
+    )
+}
+
 /** "Sort by name" and "Sort by balance" items, each disabled when [accounts] are already in that order. */
 @Composable
-private fun AccountSortMenuItems(accounts: List<ActualAccount>, onSort: (AccountSort.Key) -> Unit) {
+internal fun AccountSortMenuItems(accounts: List<ActualAccount>, onSort: (AccountSort.Key) -> Unit) {
     val ids = remember(accounts) { accounts.map { it.id } }
     listOf(
         AccountSort.Key.NAME to R.string.account_order_sort_by_name,
@@ -518,6 +534,7 @@ private fun AccountSortMenuItems(accounts: List<ActualAccount>, onSort: (Account
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ReorderSectionHeader(
     title: String,
@@ -529,10 +546,17 @@ private fun ReorderSectionHeader(
     val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "reorder section")
     var menuExpanded by remember { mutableStateOf(false) }
     // Sticky, so it keeps an opaque page background under the label rather than a tinted bar.
+    val canSort = sortableAccounts.size > 1
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onClick)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = onClick,
+                    // Long-press opens the sort menu too, like the ⋮ button.
+                    onLongClickLabel = if (canSort) stringResource(R.string.account_order_section_options, title) else null,
+                    onLongClick = if (canSort) { { menuExpanded = true } } else null,
+                )
                 .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.lg, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -542,7 +566,7 @@ private fun ReorderSectionHeader(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f).padding(start = Spacing.xs),
             )
-            if (sortableAccounts.size > 1) {
+            if (canSort) {
                 Box {
                     IconButton(onClick = { menuExpanded = true }, modifier = Modifier.size(36.dp)) {
                         Icon(

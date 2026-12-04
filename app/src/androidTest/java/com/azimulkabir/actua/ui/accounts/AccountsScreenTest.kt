@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -144,6 +145,35 @@ class AccountsScreenTest {
         compose.onNodeWithContentDescription("Account display options").performClick()
         compose.onNodeWithText("Reorder accounts").performClick()
         assert(reorderClicked)
+    }
+
+    /** #1969: long-pressing the On budget header opens its sort menu; confirming saves and passes the previous order. */
+    @Test fun longPressingOnBudgetHeaderSortsItsAccounts() {
+        var saved: Triple<List<String>, List<String>, String>? = null
+        compose.setContent {
+            MaterialTheme {
+                AccountsScreen(
+                    accounts = listOf(
+                        // Already highest balance first, but not by name.
+                        Account("Wallet", 10_000, "checking", id = "wallet"),
+                        Account("Checking", 2_000, "checking", id = "checking"),
+                    ),
+                    showMonthlySummary = false,
+                    onSortAccounts = { ordered, previous, message -> saved = Triple(ordered, previous, message); true },
+                )
+            }
+        }
+
+        compose.onNodeWithText("On budget").performTouchInput { longClick() }
+        compose.onNodeWithText("Sort by balance").assertIsNotEnabled()
+        compose.onNodeWithText("Sort by name").performClick()
+        compose.onNodeWithText("Sort On budget by name?").assertExists()
+        compose.onNodeWithText("Sort").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("checking", "wallet"), saved?.first)
+            assertEquals(listOf("wallet", "checking"), saved?.second)
+            assertEquals("Sorted On budget by name", saved?.third)
+        }
     }
 
     @Test fun chosenAndTypeIconsCanBothBeTurnedOffFromTheDisplayOptionsMenu() {

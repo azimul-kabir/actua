@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -130,7 +132,8 @@ class ReorderAccountsScreenTest {
             }
         }
 
-        compose.onNodeWithContentDescription("On budget options").performClick()
+        // Long-pressing the section header opens the same menu as its ⋮ button.
+        compose.onNodeWithText("On budget").performTouchInput { longClick() }
         compose.onNodeWithText("Sort by name").assertIsNotEnabled()
         compose.onNodeWithText("Sort by balance").performClick()
         compose.onNodeWithText("Cancel").performClick()
