@@ -407,4 +407,5 @@
     <string name="budget_hidden_groups">隐藏的分组</string>
     <string name="budget_unhide">取消隐藏</string>
     <string name="budget_unhide_named">取消隐藏“%1$s”</string>
+    <string name="budget_menu_categories">类别与分组</string>
 </resources>

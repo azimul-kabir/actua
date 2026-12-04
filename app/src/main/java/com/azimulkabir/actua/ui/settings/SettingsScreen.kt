@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -45,7 +46,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.outlined.PieChartOutline
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Settings
@@ -107,7 +107,6 @@ import com.azimulkabir.actua.data.security.AppLockTimeout
 import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.ui.lock.AppLockAuthenticator
 import com.azimulkabir.actua.ui.lock.findFragmentActivity
-import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
@@ -117,7 +116,6 @@ import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.MonthStartDayRow
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.navigation.mainDestinationLabelRes
-import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
 
@@ -128,8 +126,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     Transactions(R.string.settings_page_transactions_accounts, 2),
     Display(R.string.settings_page_display, 2),
     Privacy(R.string.settings_page_privacy, 2),
-    Budget(R.string.settings_page_budget, 2),
-    CategoryColors(R.string.settings_page_category_colors, 3),
+    Dates(R.string.settings_page_dates, 2),
     Holidays(R.string.settings_page_holidays, 3),
     // Deeper than the pickers that link to it, so opening it from one slides forward and Back slides back.
     Support(R.string.settings_page_support, 4),
@@ -157,8 +154,6 @@ fun SettingsScreen(
     onDecimalPlacesModeChange: (String) -> Unit = {},
     showNotes: Boolean = true,
     onShowNotesChange: (Boolean) -> Unit = {},
-    hideIncomeGroupInBudget: Boolean = false,
-    onHideIncomeGroupInBudgetChange: (Boolean) -> Unit = {},
     monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
     onMonthStartChange: (MonthStartRule) -> Unit = {},
     holidays: List<Holiday> = emptyList(),
@@ -166,8 +161,6 @@ fun SettingsScreen(
     greetingFigures: List<GreetingFigure> = emptyList(),
     greetingVisible: Boolean = false,
     greetingNickname: String = "",
-    budgetType: String = "envelope",
-    onBudgetTypeChange: (String) -> Unit = {},
     currencyCode: String = EffectiveDisplayFormats.FOLLOW_BUDGET,
     onCurrencyCodeChange: (String) -> Unit = {},
     currencySymbolOnly: Boolean = false,
@@ -355,11 +348,11 @@ fun SettingsScreen(
     val scrollStates = SettingsPage.entries.associateWith { rememberScrollState() }
     fun parentPage(current: SettingsPage): SettingsPage = when (current) {
         SettingsPage.Tags -> SettingsPage.Manage
-        SettingsPage.Transactions, SettingsPage.Display, SettingsPage.Privacy, SettingsPage.Budget,
+        SettingsPage.Transactions, SettingsPage.Display, SettingsPage.Privacy, SettingsPage.Dates,
         SettingsPage.SupporterExtras, SettingsPage.About,
         -> SettingsPage.General
         SettingsPage.Support -> supportReturn
-        SettingsPage.CategoryColors, SettingsPage.Holidays -> SettingsPage.Budget
+        SettingsPage.Holidays -> SettingsPage.Dates
         SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.SupporterExtras
         SettingsPage.Diagnostics -> SettingsPage.About
         SettingsPage.General -> SettingsPage.Manage
@@ -606,12 +599,12 @@ fun SettingsScreen(
                         }
                         ActuaCardDivider()
                         SettingsRow(
-                            stringResource(R.string.settings_budget),
-                            stringResource(R.string.settings_budget_description),
+                            stringResource(R.string.settings_page_dates),
+                            stringResource(R.string.settings_dates_description),
                             true,
-                            Icons.Outlined.PieChartOutline,
+                            Icons.Outlined.Event,
                         ) {
-                            page = SettingsPage.Budget
+                            page = SettingsPage.Dates
                         }
                     }
                     // The extras stay reachable when Play can't be reached, for a supporter already confirmed.
@@ -1113,55 +1106,9 @@ fun SettingsScreen(
                         )
                     }
                 }
-                SettingsPage.Budget -> {
-                    val categoryStatusColors = LocalCategoryStatusColors.current
-                    var pendingBudgetType by remember { mutableStateOf<String?>(null) }
-                    SettingsGroup {
-                        SettingsChoice(
-                            stringResource(R.string.settings_budget_type),
-                            budgetType,
-                            listOf(
-                                SettingsChoiceOption("envelope", stringResource(R.string.settings_budget_type_envelope)),
-                                SettingsChoiceOption("tracking", stringResource(R.string.settings_budget_type_tracking)),
-                            ),
-                            onChange = { if (it != budgetType) pendingBudgetType = it },
-                        )
-                        pendingBudgetType?.let { newType ->
-                            BudgetTypeConfirmDialog(
-                                newType = newType,
-                                onConfirm = {
-                                    pendingBudgetType = null
-                                    onBudgetTypeChange(newType)
-                                },
-                                onDismiss = { pendingBudgetType = null },
-                            )
-                        }
-                        SettingsDivider()
-                        SettingsToggle(
-                            stringResource(R.string.settings_category_status_dot),
-                            stringResource(R.string.settings_category_status_dot_description),
-                            categoryStatusColors?.showDots ?: true,
-                        ) { categoryStatusColors?.updateShowDots(it) }
-                        SettingsDivider()
-                        SettingsToggle(
-                            stringResource(R.string.settings_color_balances),
-                            stringResource(R.string.settings_color_balances_description),
-                            categoryStatusColors?.colorBudgetedAmounts ?: false,
-                        ) { categoryStatusColors?.updateColorBudgetedAmounts(it) }
-                        SettingsDivider()
-                        SettingsToggle(
-                            stringResource(R.string.settings_hide_income_group),
-                            stringResource(R.string.settings_hide_income_group_description),
-                            hideIncomeGroupInBudget,
-                            onHideIncomeGroupInBudgetChange,
-                        )
-                        SettingsDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_category_status_colors),
-                            stringResource(R.string.settings_category_status_colors_description),
-                            true,
-                        ) { page = SettingsPage.CategoryColors }
-                    }
+                // Month start and holidays shape Home, Accounts, widgets and schedules, not only the Budget tab;
+                // the budget's own options live in the Budget tab's menu and Display options.
+                SettingsPage.Dates -> {
                     SettingsGroup {
                         MonthStartDayRow(monthStart, onMonthStartChange)
                         SettingsDivider()
@@ -1172,12 +1119,6 @@ fun SettingsScreen(
                             true,
                         ) { page = SettingsPage.Holidays }
                     }
-                    SettingsNote(
-                        stringResource(R.string.settings_budget_mode_note),
-                    )
-                }
-                SettingsPage.CategoryColors -> {
-                    CategoryStatusColorSettings(Modifier.padding(top = Spacing.md))
                 }
                 SettingsPage.Holidays -> HolidaysSettings(holidays, onHolidaysChange)
                 SettingsPage.AppIconPicker -> AppIconSettings(

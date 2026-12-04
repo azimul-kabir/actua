@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -238,7 +240,10 @@ fun <T> ActuaMenuRow(
     onSelect: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
+    // The menu spans the row, so its choices line up under the label rather than hugging the left edge.
+    var rowWidth by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    Box(modifier.onSizeChanged { rowWidth = with(density) { it.width.toDp() } }) {
         ActuaFormRow(
             icon = icon,
             label = label,
@@ -253,7 +258,11 @@ fun <T> ActuaMenuRow(
             },
             onClick = { expanded = true },
         )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = if (rowWidth > 0.dp) Modifier.width(rowWidth) else Modifier,
+        ) {
             choices.forEach { (text, choice) ->
                 DropdownMenuItem(
                     text = { optionLabel(text, choice) },

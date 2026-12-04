@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">交易与账户</string>
     <string name="settings_page_display">显示</string>
     <string name="settings_page_privacy">隐私</string>
-    <string name="settings_page_budget">预算</string>
     <string name="settings_page_holidays">假日</string>
     <string name="settings_page_category_colors">类别状态颜色</string>
     <string name="settings_page_support">支持 Actua</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">录入默认值、交易列表和账户摘要</string>
     <string name="settings_display_description">货币、日期、数字、外观和起始页</string>
     <string name="settings_privacy_description">余额以及可选的基于位置的收款人控制</string>
-    <string name="settings_budget">预算</string>
-    <string name="settings_budget_description">类别状态圆点、进度条颜色和收入分组</string>
     <string name="settings_section_support">支持者</string>
     <string name="settings_support_actua">支持 Actua</string>
     <string name="settings_support_thank_you">您是 Actua 支持者——谢谢！</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">预算类型</string>
     <string name="settings_budget_type_envelope">信封式（零基）</string>
     <string name="settings_budget_type_tracking">跟踪式（基于报表）</string>
-    <string name="settings_category_status_dot">类别状态圆点</string>
     <string name="settings_category_status_dot_description">在“预算”和“主页”的类别名称旁显示状态圆点</string>
     <string name="settings_color_balances">使用强调色</string>
     <string name="settings_color_balances_description">进度条、状态圆点和余额将跟随强调色。超支仍为红色，进行中的目标为琥珀色，空类别为灰色；红色或橙色强调色将保留标准颜色。</string>
     <string name="settings_hide_income_group">隐藏收入分组</string>
-    <string name="settings_hide_income_group_description">在“预算”标签页上隐藏收入类别分组</string>
     <string name="settings_category_status_colors">类别状态颜色</string>
     <string name="settings_category_status_colors_description">重新调整“未分配”“已充足”“花费中”“已花完”“已超支”和“目标”状态的颜色</string>
-    <string name="settings_budget_mode_note">信封模式根据收入和结转计算“待预算”。跟踪模式显示预计和实际结余，不含结转。</string>
 
     <!-- Category status color picker. -->
     <string name="settings_status_color_title">%1$s颜色</string>
@@ -435,4 +429,6 @@
     <string name="settings_catppuccin_credit">基于 Catppuccin 调色板</string>
     <string name="settings_catppuccin_about_description">基于 Catppuccin 调色板，采用 MIT 许可。Actua 不是官方的 Catppuccin 移植版，也未获 Catppuccin 认可。</string>
     <string name="settings_lucide_about_description">图标来自 Lucide，采用 ISC 许可（部分来自 Feather，采用 MIT 许可）。Actua 与 Lucide 无关联。</string>
+    <string name="settings_page_dates">日期与计划</string>
+    <string name="settings_dates_description">每月起始日和节假日</string>
 </resources>

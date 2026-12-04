@@ -389,7 +389,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   assigned amount for synced monthly goals and the balance for Actua's balance-based targets.
   A checkmark takes its place once funded. Envelope income balances use their usual sign-based
   colors. See [Actual #9297](https://github.com/actualbudget/actual/pull/9297).
-- Device-local month start day (Settings → Budget, per budget, never synced; Actua-specific, Actual
+- Device-local month start day (Settings → Dates & schedules, per budget, never synced; Actua-specific, Actual
   has no such setting): Home and Accounts monthly summaries, a custom report's month presets
   (This month, Last month, Last N months) and the Summary, Cash Flow and Spent Sankey cards' default
   ranges use pay periods instead of calendar months. A saved month-shaped time frame (last month or
@@ -406,7 +406,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   so clients never disagree about stored schedule state. A posted transaction takes the shown date
   (its date is ordinary transaction data) only while it still counts as paying the stored occurrence:
   exact-date and auto-posting schedules, which match from the stored date, keep Actual's date.
-  A device-local, per-budget list of holidays (Settings → Budget → Holidays, never synced) is skipped
+  A device-local, per-budget list of holidays (Settings → Dates & schedules → Holidays, never synced) is skipped
   like weekend days by the month start adjustment and by the schedule display and posting above;
   no holiday calendar is bundled.
 - Per-budget device-local quick-access favorites for categories, accounts, and report dashboards;
@@ -438,8 +438,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - "Copy last month's budget" Budget screen action that copies the previous month's budgeted
   amounts for visible expense categories (and visible income categories for tracking budgets)
   into the selected month, leaving hidden categories and groups unchanged
-- The budget type (envelope or tracking) is Actual's synced `budgetType` preference. Changing it in
-  Settings > Budget asks for confirmation first, saying it applies on every device. The Budget tab's menu
+- The budget type (envelope or tracking) is Actual's synced `budgetType` preference. Changing it from
+  the Budget tab's menu (Budget type) asks for confirmation first, saying it applies on every device. The Budget tab's menu
   lists the local budgets to switch between (shown with more than one), and Settings > Manage no longer
   has its own active budget picker
 - Actual's remaining budget actions (`budget/actions.ts`): preview-first "Set budgets to 3/6/12-month

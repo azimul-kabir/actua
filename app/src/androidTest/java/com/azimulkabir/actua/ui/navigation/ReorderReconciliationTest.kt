@@ -24,6 +24,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.azimulkabir.actua.data.budget.model.ActualAccount
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import com.azimulkabir.actua.data.budget.model.ActualAccountType
@@ -141,7 +142,8 @@ class ReorderReconciliationTest {
             }
         }
         compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
-        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
+        compose.onNodeWithText(label(R.string.budget_menu_categories)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performScrollTo().performClick()
         val handle = compose.onNodeWithContentDescription(label(R.string.category_order_drag, "First"))
         handle.performTouchInput {
             down(center)
@@ -185,7 +187,8 @@ class ReorderReconciliationTest {
             }
         }
         compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
-        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
+        compose.onNodeWithText(label(R.string.budget_menu_categories)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performScrollTo().performClick()
         compose.onNodeWithContentDescription(label(R.string.category_order_move_to_group, "First")).performClick()
         compose.onNode(hasText(destination.name) and hasClickAction()).performClick()
         compose.onNodeWithText(label(R.string.action_move)).performClick()
@@ -258,7 +261,8 @@ class ReorderReconciliationTest {
 
     private fun openBudgetEditor() {
         compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
-        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
+        compose.onNodeWithText(label(R.string.budget_menu_categories)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performScrollTo().performClick()
     }
 
     private fun label(id: Int, vararg args: Any) =

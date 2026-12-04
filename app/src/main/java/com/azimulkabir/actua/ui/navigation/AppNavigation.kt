@@ -3072,6 +3072,9 @@ fun AppNavigation(
                     activeBudgetId = activeBudgetId,
                     onBudgetChange = settingsBudgetChange,
                     appIcon = budgetAppIcon,
+                    budgetType = budgetType,
+                    onBudgetTypeChange = settingsBudgetTypeChange,
+                    onHideIncomeGroupChange = settingsHideIncomeGroupInBudgetChange,
                     budgetView = budgetView,
                     onBudgetViewChange = {
                         displayPreferences.budgetView = it
@@ -3577,10 +3580,6 @@ fun AppNavigation(
                     onDecimalPlacesModeChange = settingsDecimalPlacesModeChange,
                     showNotes = showNotes,
                     onShowNotesChange = settingsShowNotesChange,
-                    hideIncomeGroupInBudget = hideIncomeGroupInBudget,
-                    onHideIncomeGroupInBudgetChange = settingsHideIncomeGroupInBudgetChange,
-                    budgetType = budgetType,
-                    onBudgetTypeChange = settingsBudgetTypeChange,
                     currencyCode = currencyCode,
                     onCurrencyCodeChange = settingsCurrencyCodeChange,
                     currencySymbolOnly = currencySymbolOnly,

@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">Транзакции и счета</string>
     <string name="settings_page_display">Отображение</string>
     <string name="settings_page_privacy">Конфиденциальность</string>
-    <string name="settings_page_budget">Бюджет</string>
     <string name="settings_page_holidays">Праздники</string>
     <string name="settings_page_category_colors">Цвета состояния категорий</string>
     <string name="settings_page_support">Поддержать Actua</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">Значения по умолчанию при вводе, списки транзакций и сводки по счетам</string>
     <string name="settings_display_description">Валюта, дата, числа, оформление и начальная страница</string>
     <string name="settings_privacy_description">Остатки и необязательные настройки получателей с учётом местоположения</string>
-    <string name="settings_budget">Бюджет</string>
-    <string name="settings_budget_description">Индикатор состояния категории, цвета индикаторов прогресса и группа доходов</string>
     <string name="settings_section_support">Сторонники</string>
     <string name="settings_support_actua">Поддержать Actua</string>
     <string name="settings_support_thank_you">Вы поддерживаете Actua — спасибо!</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">Тип бюджета</string>
     <string name="settings_budget_type_envelope">Конвертный (с нулевой основой)</string>
     <string name="settings_budget_type_tracking">С отслеживанием (на основе отчётов)</string>
-    <string name="settings_category_status_dot">Индикатор состояния категории</string>
     <string name="settings_category_status_dot_description">Показывать индикатор состояния рядом с названиями категорий в разделах «Бюджет» и «Главная»</string>
     <string name="settings_color_balances">Использовать акцентный цвет</string>
     <string name="settings_color_balances_description">Индикаторы прогресса, точки состояния и остатки следуют вашему акцентному цвету. Перерасход остаётся красным, цели в процессе — янтарными, пустые категории — серыми; при красном или оранжевом акцентном цвете остаются стандартные цвета.</string>
     <string name="settings_hide_income_group">Скрыть группу доходов</string>
-    <string name="settings_hide_income_group_description">Скрыть группу категорий доходов на вкладке «Бюджет»</string>
     <string name="settings_category_status_colors">Цвета состояния категорий</string>
     <string name="settings_category_status_colors_description">Изменить оттенки цветов состояний «не назначено», «пополнено», «расходуется», «потрачено», «перерасход» и «цель»</string>
-    <string name="settings_budget_mode_note">В конвертном режиме «К распределению» рассчитывается из доходов и переноса остатка. Режим отслеживания показывает прогнозируемые и реальные накопления без переноса.</string>
 
     <!-- Category status color picker. -->
     <string name="settings_status_color_title">Цвет: %1$s</string>
@@ -435,4 +429,6 @@
     <string name="settings_catppuccin_credit">На основе палитры Catppuccin</string>
     <string name="settings_catppuccin_about_description">На основе палитры Catppuccin, лицензия MIT. Actua не является официальным портом Catppuccin и не одобрена Catppuccin.</string>
     <string name="settings_lucide_about_description">Значки Lucide по лицензии ISC (часть — MIT, из Feather). Actua не связана с Lucide.</string>
+    <string name="settings_page_dates">Даты и расписания</string>
+    <string name="settings_dates_description">День начала месяца и праздники</string>
 </resources>

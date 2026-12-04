@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">取引と口座</string>
     <string name="settings_page_display">表示</string>
     <string name="settings_page_privacy">プライバシー</string>
-    <string name="settings_page_budget">予算</string>
     <string name="settings_page_holidays">祝日</string>
     <string name="settings_page_category_colors">カテゴリのステータス色</string>
     <string name="settings_page_support">Actuaを応援</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">入力のデフォルト、取引リスト、口座サマリー</string>
     <string name="settings_display_description">通貨、日付、数値、外観、開始ページ</string>
     <string name="settings_privacy_description">残高と、位置情報を使う支払先の任意の設定</string>
-    <string name="settings_budget">予算</string>
-    <string name="settings_budget_description">カテゴリのステータスドット、進捗バーの色、収入グループ</string>
     <string name="settings_section_support">サポーター</string>
     <string name="settings_support_actua">Actuaを応援</string>
     <string name="settings_support_thank_you">あなたはActuaのサポーターです — ありがとうございます！</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">予算タイプ</string>
     <string name="settings_budget_type_envelope">封筒式（ゼロベース）</string>
     <string name="settings_budget_type_tracking">トラッキング（レポート重視）</string>
-    <string name="settings_category_status_dot">カテゴリのステータスドット</string>
     <string name="settings_category_status_dot_description">予算とホームで、カテゴリ名の横にステータスドットを表示します</string>
     <string name="settings_color_balances">アクセントカラーを使用</string>
     <string name="settings_color_balances_description">進捗バー、ステータスドット、残高がアクセントカラーに合わせて表示されます。使いすぎは赤、進行中の目標は琥珀色、空のカテゴリはグレーのままです。赤やオレンジのアクセントカラーでは標準の色が使われます。</string>
     <string name="settings_hide_income_group">収入グループを非表示</string>
-    <string name="settings_hide_income_group_description">予算タブで収入カテゴリのグループを隠します</string>
     <string name="settings_category_status_colors">カテゴリのステータス色</string>
     <string name="settings_category_status_colors_description">未割り当て、充足済み、支出中、使い切り、超過、目標のステータス色を変更します</string>
-    <string name="settings_budget_mode_note">封筒式では、収入と繰り越しから「未割り当て」を計算します。トラッキングでは、繰り越しなしで予想貯蓄額と実際の貯蓄額を表示します。</string>
 
     <!-- Category status color picker. -->
     <string name="settings_status_color_title">%1$sの色</string>
@@ -435,4 +429,6 @@
     <string name="settings_catppuccin_credit">Catppuccinパレットに基づいています</string>
     <string name="settings_catppuccin_about_description">MITライセンスのCatppuccinパレットに基づいています。ActuaはCatppuccinの公式ポートではなく、Catppuccinの承認も受けていません。</string>
     <string name="settings_lucide_about_description">Lucide のアイコン（ISC ライセンス、一部は Feather 由来の MIT）。Actua は Lucide と提携していません。</string>
+    <string name="settings_page_dates">日付とスケジュール</string>
+    <string name="settings_dates_description">月の開始日と祝日</string>
 </resources>

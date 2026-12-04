@@ -155,7 +155,7 @@ class NavigationKeepsPlaceTest {
     // Each Settings page has its own scroll position.
 
     @Test fun aSettingsChildPageOpensAtItsTopAndBackRestoresTheParentsScroll() {
-        // A large font makes the Budget settings page taller than any screen, so it really scrolls.
+        // A large font makes the Settings page taller than any screen, so it really scrolls.
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
@@ -164,20 +164,18 @@ class NavigationKeepsPlaceTest {
         }
         composeRule.waitForNavigation()
         tab("Manage").performClick()
-        openSettingsPage(R.string.settings_budget)
-        val holidaysRow = settingsRow(R.string.settings_holidays_row_title)
-        holidaysRow.performScrollTo()
-        val back = text(R.string.fs_back)
-        composeRule.onNodeWithContentDescription(back).assertIsNotDisplayed()
-        val rowTop = holidaysRow.fetchSemanticsNode().boundsInRoot.top
+        composeRule.onNodeWithContentDescription(text(R.string.settings_open_settings)).performClick()
+        val datesRow = settingsRow(R.string.settings_page_dates)
+        datesRow.performScrollTo()
+        val rowTop = datesRow.fetchSemanticsNode().boundsInRoot.top
 
-        holidaysRow.performClick()
-        composeRule.onNodeWithContentDescription(back).assertIsDisplayed()
+        datesRow.performClick()
+        // The child page opens at its top.
+        settingsRow(R.string.home_summary_start_title).assertIsDisplayed()
 
         pressBack()
 
-        composeRule.onNodeWithContentDescription(back).assertIsNotDisplayed()
-        assertEquals(rowTop, settingsRow(R.string.settings_holidays_row_title).fetchSemanticsNode().boundsInRoot.top, 1f)
+        assertEquals(rowTop, settingsRow(R.string.settings_page_dates).fetchSemanticsNode().boundsInRoot.top, 1f)
     }
 
     // Switching tabs keeps each tab's place, also after the tab was re-tapped earlier.

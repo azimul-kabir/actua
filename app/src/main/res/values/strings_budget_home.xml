@@ -420,4 +420,5 @@
     <string name="budget_hidden_groups">Hidden groups</string>
     <string name="budget_unhide">Unhide</string>
     <string name="budget_unhide_named">Unhide %1$s</string>
+    <string name="budget_menu_categories">Categories &amp; groups</string>
 </resources>

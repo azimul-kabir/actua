@@ -420,4 +420,5 @@
     <string name="budget_hidden_groups">Ausgeblendete Gruppen</string>
     <string name="budget_unhide">Einblenden</string>
     <string name="budget_unhide_named">%1$s einblenden</string>
+    <string name="budget_menu_categories">Kategorien &amp; Gruppen</string>
 </resources>

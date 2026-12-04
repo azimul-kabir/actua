@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">Transaktionen &amp; Konten</string>
     <string name="settings_page_display">Anzeige</string>
     <string name="settings_page_privacy">Datenschutz</string>
-    <string name="settings_page_budget">Budget</string>
     <string name="settings_page_holidays">Feiertage</string>
     <string name="settings_page_category_colors">Statusfarben der Kategorien</string>
     <string name="settings_page_support">Actua unterstützen</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">Eingabestandards, Transaktionslisten und Kontozusammenfassungen</string>
     <string name="settings_display_description">Währung, Datum, Zahlen, Darstellung und Startseite</string>
     <string name="settings_privacy_description">Salden und optionale standortbezogene Zahlungsempfänger-Einstellungen</string>
-    <string name="settings_budget">Budget</string>
-    <string name="settings_budget_description">Statuspunkt der Kategorien, Farben der Fortschrittsbalken und Einnahmengruppe</string>
     <string name="settings_section_support">Unterstützer</string>
     <string name="settings_support_actua">Actua unterstützen</string>
     <string name="settings_support_thank_you">Du bist Actua-Unterstützer – danke!</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">Budgettyp</string>
     <string name="settings_budget_type_envelope">Umschlagbudget (Nullbasis)</string>
     <string name="settings_budget_type_tracking">Tracking (berichtsbasiert)</string>
-    <string name="settings_category_status_dot">Statuspunkt der Kategorien</string>
     <string name="settings_category_status_dot_description">Einen Statuspunkt neben Kategorienamen in Budget und Start anzeigen</string>
     <string name="settings_color_balances">Akzentfarbe verwenden</string>
     <string name="settings_color_balances_description">Fortschrittsbalken, Statuspunkte und Salden folgen deiner Akzentfarbe. Überschreitungen bleiben rot, laufende Ziele gelb und leere Kategorien grau; eine rote oder orange Akzentfarbe behält die Standardfarben.</string>
     <string name="settings_hide_income_group">Einnahmengruppe ausblenden</string>
-    <string name="settings_hide_income_group_description">Die Einnahmen-Kategoriegruppe im Tab „Budget“ ausblenden</string>
     <string name="settings_category_status_colors">Statusfarben der Kategorien</string>
     <string name="settings_category_status_colors_description">Die Statusfarben für nicht zugewiesen, finanziert, in Ausgabe, ausgegeben, überschritten und Ziel neu einfärben</string>
-    <string name="settings_budget_mode_note">Der Umschlagmodus berechnet „Zu budgetieren“ aus Einnahmen und Übertrag. Der Tracking-Modus zeigt voraussichtliche und tatsächliche Ersparnisse ohne Übertrag.</string>
 
     <!-- Category status color picker. -->
     <string name="settings_status_color_title">Farbe: %1$s</string>
@@ -435,4 +429,6 @@
     <string name="settings_catppuccin_credit">Basierend auf der Catppuccin-Palette</string>
     <string name="settings_catppuccin_about_description">Basierend auf der Catppuccin-Palette, MIT-lizenziert. Actua ist kein offizieller Catppuccin-Port und wird nicht von Catppuccin unterstützt.</string>
     <string name="settings_lucide_about_description">Symbole von Lucide, ISC-lizenziert (einige MIT, aus Feather). Actua ist nicht mit Lucide verbunden.</string>
+    <string name="settings_page_dates">Datum &amp; Zeitpläne</string>
+    <string name="settings_dates_description">Monatsbeginn und Feiertage</string>
 </resources>

@@ -7,7 +7,6 @@
     <string name="settings_page_transactions_accounts">Transactions &amp; Accounts</string>
     <string name="settings_page_display">Display</string>
     <string name="settings_page_privacy">Privacy</string>
-    <string name="settings_page_budget">Budget</string>
     <string name="settings_page_holidays">Holidays</string>
     <string name="settings_page_category_colors">Category status colors</string>
     <string name="settings_page_support">Support Actua</string>
@@ -50,8 +49,6 @@
     <string name="settings_transactions_accounts_description">Entry defaults, transaction lists and account summaries</string>
     <string name="settings_display_description">Currency, date, numbers, appearance and start page</string>
     <string name="settings_privacy_description">Balances and optional location-aware payee controls</string>
-    <string name="settings_budget">Budget</string>
-    <string name="settings_budget_description">Category status dot, progress bar colors and income group</string>
     <string name="settings_section_support">Supporters</string>
     <string name="settings_support_actua">Support Actua</string>
     <string name="settings_support_thank_you">You\'re an Actua Supporter — thank you!</string>
@@ -232,15 +229,12 @@
     <string name="settings_budget_type">Budget type</string>
     <string name="settings_budget_type_envelope">Envelope (zero-based)</string>
     <string name="settings_budget_type_tracking">Tracking (report-based)</string>
-    <string name="settings_category_status_dot">Category status dot</string>
     <string name="settings_category_status_dot_description">Show a status dot next to category names on Budget and Home</string>
     <string name="settings_color_balances">Use accent color</string>
     <string name="settings_color_balances_description">Progress bars, status dots and balances follow your accent color. Overspending stays red, goals in progress amber and empty categories gray; a red or orange accent keeps the standard colors.</string>
     <string name="settings_hide_income_group">Hide income group</string>
-    <string name="settings_hide_income_group_description">Hide the income category group on the Budget tab</string>
     <string name="settings_category_status_colors">Category status colors</string>
     <string name="settings_category_status_colors_description">Retint the unassigned, funded, spending, spent, overspent and goal status colors</string>
-    <string name="settings_budget_mode_note">Envelope mode calculates To Budget from income and carryover. Tracking mode shows projected and real savings without rollover.</string>
 
     <!-- Category status color picker. -->
     <string name="settings_status_color_title">%1$s color</string>
@@ -440,4 +434,6 @@
     <string name="settings_catppuccin_about_description">Based on the Catppuccin palette, MIT licensed. Actua is not an official Catppuccin port and is not endorsed by Catppuccin.</string>
     <string name="settings_lucide" translatable="false">Lucide</string>
     <string name="settings_lucide_about_description">Icons from Lucide, licensed under ISC (some MIT, from Feather). Actua is not affiliated with Lucide.</string>
+    <string name="settings_page_dates">Dates &amp; schedules</string>
+    <string name="settings_dates_description">Month start day and holidays</string>
 </resources>

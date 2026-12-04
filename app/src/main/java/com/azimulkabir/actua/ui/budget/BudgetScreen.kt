@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
@@ -363,6 +364,12 @@ fun BudgetScreen(
     conventionalAmountEntry: Boolean = false,
     /** The launcher icon the user chose; the Budget menu button shows it. */
     appIcon: AppIcon = AppIcon.Default,
+    /** The synced budget type, `"envelope"` or `"tracking"`; null leaves Budget type out of the menu. */
+    budgetType: String? = null,
+    /** Changes the budget type after the Budget menu's confirmation. */
+    onBudgetTypeChange: (String) -> Unit = {},
+    /** Changes the device-local Hide income group switch; null leaves it out of Display options. */
+    onHideIncomeGroupChange: ((Boolean) -> Unit)? = null,
 ) {
     // A supporter extra: confetti when Ready to budget reaches exactly zero from a non-zero amount in
     // the same month. The first value seen after this screen opens only sets the baseline.
@@ -401,6 +408,8 @@ fun BudgetScreen(
     var deletingGroup by remember { mutableStateOf<String?>(null) }
     var addingGroup by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     var addingCategoryTo by rememberSaveable(storedBudgetId) { mutableStateOf<String?>(null) }
+    // From the Budget menu: New category with a choice of group, unlike a group's own Add category.
+    var addingCategory by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     var selectedGroup by remember { mutableStateOf<BudgetGroup?>(null) }
     var collapsedGroups by remember(storedBudgetId) {
         mutableStateOf(budgetUiPreferences.getStringSet(collapsedGroupsKey, emptySet()).orEmpty().toSet())
@@ -510,6 +519,7 @@ fun BudgetScreen(
                     budgetMenuOpen = false
                 },
                 onSearch = onSearch,
+                onAddCategory = if (groups.isNotEmpty()) ({ addingCategory = true }) else null,
                 onAddGroup = onCreateGroup?.let { { addingGroup = true } },
                 onEditOrder = categoryOrderContent?.let {
                     {
@@ -525,6 +535,10 @@ fun BudgetScreen(
                 groups = groups,
                 onUnhideCategory = { group, category -> onSetCategoryHidden(group, category, false) {} },
                 onUnhideGroup = { group -> onSetGroupHidden(group, false) {} },
+                budgetType = budgetType,
+                onBudgetTypeChange = onBudgetTypeChange,
+                hideIncomeGroup = hideIncomeGroup,
+                onHideIncomeGroupChange = onHideIncomeGroupChange,
             )
             AnimatedVisibility(
                 visible = showCategoryFilters,
@@ -922,6 +936,16 @@ fun BudgetScreen(
             },
         )
     }
+    if (addingCategory && groups.isNotEmpty()) {
+        NewCategoryDialog(
+            groups = groups.map { it.name },
+            onDismiss = { addingCategory = false },
+            onSave = { groupName, name ->
+                addingCategory = false
+                onCreateCategory(groupName, name)
+            },
+        )
+    }
     addingCategoryTo?.let { group ->
         NewCategoryDialog(
             groups = listOf(group),
@@ -1264,6 +1288,7 @@ private fun BudgetToolbar(
     onExpandAll: () -> Unit,
     onCollapseAll: () -> Unit,
     onSearch: () -> Unit,
+    onAddCategory: (() -> Unit)?,
     onAddGroup: (() -> Unit)?,
     onEditOrder: (() -> Unit)?,
     /** The selected month's note; null hides the entry (global Notes display setting is off). */
@@ -1275,7 +1300,15 @@ private fun BudgetToolbar(
     groups: List<BudgetGroup>,
     onUnhideCategory: (group: String, category: String) -> Unit,
     onUnhideGroup: (group: String) -> Unit,
+    /** The synced budget type; null leaves Budget type out of the menu. */
+    budgetType: String?,
+    /** Changes the budget type once the user has confirmed it. */
+    onBudgetTypeChange: (String) -> Unit,
+    hideIncomeGroup: Boolean,
+    onHideIncomeGroupChange: ((Boolean) -> Unit)?,
 ) {
+    var pendingBudgetType by remember { mutableStateOf<String?>(null) }
+    var categoryColorsOpen by remember { mutableStateOf(false) }
     var monthPickerOpen by remember { mutableStateOf(false) }
     var optionsSheetOpen by remember { mutableStateOf(false) }
     var hiddenCategoriesOpen by remember { mutableStateOf(false) }
@@ -1323,6 +1356,11 @@ private fun BudgetToolbar(
                     onMenuOpenChange(false)
                     onBudgetChange(it)
                 },
+                budgetType = budgetType,
+                onBudgetTypeChange = {
+                    onMenuOpenChange(false)
+                    pendingBudgetType = it
+                },
                 onBudgetAction = { action ->
                     onMenuOpenChange(false)
                     onBudgetAction(action)
@@ -1335,6 +1373,12 @@ private fun BudgetToolbar(
                 onEditOrder = onEditOrder,
                 onExpandAll = onExpandAll,
                 onCollapseAll = onCollapseAll,
+                onAddCategory = onAddCategory?.let {
+                    {
+                        onMenuOpenChange(false)
+                        it()
+                    }
+                },
                 onAddGroup = onAddGroup?.let {
                     {
                         onMenuOpenChange(false)
@@ -1428,6 +1472,29 @@ private fun BudgetToolbar(
                 optionsSheetOpen = false
                 hiddenCategoriesOpen = true
             },
+            hideIncomeGroup = hideIncomeGroup,
+            onHideIncomeGroupChange = onHideIncomeGroupChange,
+            onOpenCategoryColors = {
+                optionsSheetOpen = false
+                categoryColorsOpen = true
+            },
+        )
+    }
+    if (categoryColorsOpen) {
+        // Back from the colors returns to Display options, where they were opened.
+        CategoryStatusColorsSheet(onDismiss = {
+            categoryColorsOpen = false
+            optionsSheetOpen = true
+        })
+    }
+    pendingBudgetType?.let { newType ->
+        BudgetTypeConfirmDialog(
+            newType = newType,
+            onConfirm = {
+                pendingBudgetType = null
+                onBudgetTypeChange(newType)
+            },
+            onDismiss = { pendingBudgetType = null },
         )
     }
     if (hiddenCategoriesOpen) {

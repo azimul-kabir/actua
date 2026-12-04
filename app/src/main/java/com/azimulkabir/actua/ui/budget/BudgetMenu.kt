@@ -4,13 +4,18 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -28,6 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,12 +85,18 @@ internal fun BudgetMenu(
     budgetOptions: List<BudgetSelectionItem>,
     activeBudgetId: String?,
     onSelectBudget: (String) -> Unit,
+    /** The synced budget type, `"envelope"` or `"tracking"`; null leaves the row out. */
+    budgetType: String?,
+    /** Asks to change the type; the caller confirms first, as every budget type change does. */
+    onBudgetTypeChange: (String) -> Unit,
     onBudgetAction: (BudgetMenuAction) -> Unit,
     planView: Boolean,
     onPlanViewChange: (Boolean) -> Unit,
     onEditOrder: (() -> Unit)?,
     onExpandAll: () -> Unit,
     onCollapseAll: () -> Unit,
+    /** Opens New category with a group choice; null leaves the item out (a budget with no groups). */
+    onAddCategory: (() -> Unit)?,
     onAddGroup: (() -> Unit)?,
     /** The selected month's note; null hides the row (the global Notes display setting is off). */
     monthNote: String?,
@@ -95,6 +107,8 @@ internal fun BudgetMenu(
     // Budget actions start collapsed each time the menu opens.
     var actionsExpanded by remember(expanded) { mutableStateOf(false) }
     var budgetsExpanded by remember(expanded) { mutableStateOf(false) }
+    var typeExpanded by remember(expanded) { mutableStateOf(false) }
+    var categoriesExpanded by remember(expanded) { mutableStateOf(false) }
     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
     // The table behind shares the menu's tint, so the menu gets a raised colour, an outline and a shadow to stand apart.
     DropdownMenu(
@@ -155,7 +169,21 @@ internal fun BudgetMenu(
             }
             HorizontalDivider()
         }
-        BudgetActionsItem(expanded = actionsExpanded, onToggle = { actionsExpanded = !actionsExpanded })
+        if (budgetType != null) {
+            BudgetTypeItems(
+                budgetType = budgetType,
+                expanded = typeExpanded,
+                onToggle = { typeExpanded = !typeExpanded },
+                onChange = onBudgetTypeChange,
+            )
+            HorizontalDivider()
+        }
+        ExpandableMenuItem(
+            label = stringResource(R.string.budget_actions),
+            icon = Icons.Outlined.AutoAwesome,
+            expanded = actionsExpanded,
+            onToggle = { actionsExpanded = !actionsExpanded },
+        )
         if (actionsExpanded) BudgetActionItems(onBudgetAction)
         HorizontalDivider()
         ActuaSwitchMenuItem(
@@ -164,13 +192,22 @@ internal fun BudgetMenu(
             onCheckedChange = onPlanViewChange,
             icon = Icons.Outlined.ViewAgenda,
         )
-        if (onEditOrder != null) {
-            MenuItem(stringResource(R.string.category_order_edit), Icons.Outlined.SwapVert, onClick = onEditOrder)
-        }
-        MenuItem(stringResource(R.string.budget_expand_all_groups), Icons.Outlined.UnfoldMore, onClick = onExpandAll)
-        MenuItem(stringResource(R.string.budget_collapse_all_groups), Icons.Outlined.UnfoldLess, onClick = onCollapseAll)
-        if (onAddGroup != null) {
-            MenuItem(stringResource(R.string.categories_add_group), Icons.Outlined.Add, onClick = onAddGroup)
+        // Everything about categories and groups, folded away like Budget actions.
+        val categoryItems = listOfNotNull(
+            onAddCategory?.let { Triple(stringResource(R.string.categories_add_category), Icons.Outlined.Add, it) },
+            onAddGroup?.let { Triple(stringResource(R.string.categories_add_group), Icons.Outlined.CreateNewFolder, it) },
+            onEditOrder?.let { Triple(stringResource(R.string.category_order_edit), Icons.Outlined.SwapVert, it) },
+            Triple(stringResource(R.string.budget_expand_all_groups), Icons.Outlined.UnfoldMore, onExpandAll),
+            Triple(stringResource(R.string.budget_collapse_all_groups), Icons.Outlined.UnfoldLess, onCollapseAll),
+        )
+        ExpandableMenuItem(
+            label = stringResource(R.string.budget_menu_categories),
+            icon = Icons.Outlined.Category,
+            expanded = categoriesExpanded,
+            onToggle = { categoriesExpanded = !categoriesExpanded },
+        )
+        if (categoriesExpanded) {
+            categoryItems.forEach { (label, icon, onClick) -> MenuItem(label, icon, indented = true, onClick = onClick) }
         }
         HorizontalDivider()
         if (monthNote != null) {
@@ -197,13 +234,57 @@ internal fun BudgetMenu(
     }
 }
 
-/** The collapsible Budget actions item; announced as expandable, with its state, by TalkBack. */
+/**
+ * The Budget type row, showing the current type, and when expanded the two types with the current
+ * one checked. Choosing the other type hands it to [onChange], which confirms before changing it.
+ */
 @Composable
-private fun BudgetActionsItem(expanded: Boolean, onToggle: () -> Unit) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "budgetActionsChevron")
+private fun BudgetTypeItems(budgetType: String, expanded: Boolean, onToggle: () -> Unit, onChange: (String) -> Unit) {
+    val types = listOf(
+        "envelope" to stringResource(R.string.settings_budget_type_envelope),
+        "tracking" to stringResource(R.string.settings_budget_type_tracking),
+    )
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "budgetTypeChevron")
     DropdownMenuItem(
-        text = { Text(stringResource(R.string.budget_actions)) },
-        leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+        text = {
+            Column {
+                Text(stringResource(R.string.settings_budget_type))
+                types.firstOrNull { it.first == budgetType }?.let { (_, label) ->
+                    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        },
+        leadingIcon = { Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null) },
+        trailingIcon = { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(rotation)) },
+        onClick = onToggle,
+        modifier = Modifier.semantics {
+            if (expanded) collapse { onToggle(); true } else expand { onToggle(); true }
+        },
+    )
+    if (expanded) {
+        types.forEach { (type, label) ->
+            val current = type == budgetType
+            DropdownMenuItem(
+                text = { Text(label) },
+                leadingIcon = {
+                    if (current) Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    else Spacer(Modifier.size(24.dp))
+                },
+                onClick = { if (!current) onChange(type) },
+                contentPadding = PaddingValues(start = Spacing.xl, end = Spacing.md),
+                modifier = Modifier.semantics { selected = current },
+            )
+        }
+    }
+}
+
+/** A row that folds a group of items away; announced as expandable, with its state, by TalkBack. */
+@Composable
+private fun ExpandableMenuItem(label: String, icon: ImageVector, expanded: Boolean, onToggle: () -> Unit) {
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "menuSectionChevron")
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
         trailingIcon = { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(rotation)) },
         onClick = onToggle,
         modifier = Modifier.semantics {
@@ -242,11 +323,12 @@ private fun BudgetActionItems(onAction: (BudgetMenuAction) -> Unit) {
 }
 
 @Composable
-private fun MenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
+private fun MenuItem(label: String, icon: ImageVector, indented: Boolean = false, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
+        contentPadding = if (indented) PaddingValues(start = Spacing.xl, end = Spacing.md) else MenuDefaults.DropdownMenuItemContentPadding,
     )
 }
 
