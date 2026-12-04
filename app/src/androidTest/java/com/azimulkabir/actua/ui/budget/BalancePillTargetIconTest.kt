@@ -5,7 +5,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -45,7 +47,12 @@ class BalancePillTargetIconTest {
             state.updateColorBudgetedAmounts(false)
             compose.setContent {
                 MaterialTheme(colorScheme = scheme) {
-                    CompositionLocalProvider(LocalCategoryStatusColors provides state) {
+                    // A fixed high density gives the 14dp icon's thin strokes fully covered pixels; at the
+                    // emulators' low density every stroke pixel is anti-aliased and never the exact color.
+                    CompositionLocalProvider(
+                        LocalCategoryStatusColors provides state,
+                        LocalDensity provides Density(density = 4f, fontScale = 1f),
+                    ) {
                         expectedColor = statusTextColor(categoryStatusColor(status))
                         BalancePill(18_475L, false, status, targetFunding = TargetFunding.OVERFUNDED)
                     }
