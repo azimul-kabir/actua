@@ -433,4 +433,19 @@
     <string name="settings_lucide_about_description">Icônes de Lucide, sous licence ISC (certaines MIT, issues de Feather). Actua n’est pas affiliée à Lucide.</string>
     <string name="settings_page_dates">Dates et échéanciers</string>
     <string name="settings_dates_description">Jour de début du mois et jours fériés</string>
+    <string name="settings_manage_transactions">Transactions</string>
+    <string name="settings_manage_accounts_data">Comptes et données</string>
+    <string name="settings_manage_about_support">À propos et assistance</string>
+    <string name="settings_page_language_formats">Langue et formats</string>
+    <string name="settings_page_home_startup">Accueil et démarrage</string>
+    <string name="settings_page_privacy_security">Confidentialité et sécurité</string>
+    <string name="settings_credit_cards_loans">Cartes de crédit et prêts</string>
+    <string name="settings_credit_cards_loans_description">Gérez vos cartes de crédit et suivez vos remboursements</string>
+    <string name="settings_appearance_description">Thème, navigation, icône et préférences visuelles</string>
+    <string name="settings_home_startup_description">Personnalisez l’accueil et choisissez la page de démarrage</string>
+    <string name="settings_language_formats_description">Langue, devise et formats des nombres et des dates</string>
+    <string name="settings_theme_mode">Mode du thème</string>
+    <string name="settings_look_and_feel">Apparence générale</string>
+    <string name="settings_in_app_display">Affichage dans l’application</string>
+    <string name="settings_home_screen_appearance">Écran d’accueil</string>
 </resources>

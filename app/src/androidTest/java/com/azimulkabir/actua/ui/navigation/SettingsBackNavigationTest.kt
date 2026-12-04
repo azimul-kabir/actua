@@ -47,12 +47,12 @@ class SettingsBackNavigationTest {
         runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
     }
 
-    @Test fun backFromCustomizeHomeReturnsToSettingsNotManage() {
+    @Test fun backFromCustomizeHomeReturnsToHomeAndStartup() {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
         composeRule.onNodeWithContentDescription("Manage", useUnmergedTree = true).performClick()
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_page_home_startup)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_home)).performScrollTo().performClick()
 
         // Customize Home's own header title confirms we actually reached it. (Its "Customize Home"
@@ -61,28 +61,23 @@ class SettingsBackNavigationTest {
 
         pressBack()
 
-        // Landing back on the General settings page (title "Settings") means the row that opened
-        // Customize Home, not the Manage root, is what the back gesture returned to.
-        composeRule.onNodeWithText(strings.getString(R.string.settings_home)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_display)).assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_start_page)).assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_page_home_startup)).assertExists()
     }
 
-    @Test fun backFromCustomizeTabBarReturnsToDisplaySettingsNotManage() {
+    @Test fun backFromCustomizeTabBarReturnsToAppearance() {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
         composeRule.onNodeWithContentDescription("Manage", useUnmergedTree = true).performClick()
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_display)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_tab_bar)).performScrollTo().performClick()
 
         composeRule.onNodeWithContentDescription("Restore default tab bar").assertExists()
 
         pressBack()
 
-        // Landing back on the Display settings page (still showing the "Tab Bar" row) means back
-        // returned to Display, not all the way to the Manage root.
         composeRule.onNodeWithText(strings.getString(R.string.settings_tab_bar)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_number_format)).assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
     }
 }

@@ -438,4 +438,19 @@
     <string name="settings_lucide_about_description">Icons from Lucide, licensed under ISC (some MIT, from Feather). Actua is not affiliated with Lucide.</string>
     <string name="settings_page_dates">Dates &amp; schedules</string>
     <string name="settings_dates_description">Month start day and holidays</string>
+    <string name="settings_manage_transactions">Transactions</string>
+    <string name="settings_manage_accounts_data">Accounts &amp; data</string>
+    <string name="settings_manage_about_support">About &amp; support</string>
+    <string name="settings_page_language_formats">Language &amp; Formats</string>
+    <string name="settings_page_home_startup">Home &amp; Startup</string>
+    <string name="settings_page_privacy_security">Privacy &amp; Security</string>
+    <string name="settings_credit_cards_loans">Credit Cards &amp; Loans</string>
+    <string name="settings_credit_cards_loans_description">Manage credit cards and track loan payments</string>
+    <string name="settings_appearance_description">Theme, navigation, app icon, and visual preferences</string>
+    <string name="settings_home_startup_description">Customize Home and choose the start page</string>
+    <string name="settings_language_formats_description">Language, currency, and number and date formats</string>
+    <string name="settings_theme_mode">Theme mode</string>
+    <string name="settings_look_and_feel">Look and feel</string>
+    <string name="settings_in_app_display">In-app display</string>
+    <string name="settings_home_screen_appearance">Home screen</string>
 </resources>

@@ -36,19 +36,36 @@ class SettingsAutomationNavigationTest {
         composeRule.onNodeWithText(strings.getString(R.string.settings_scheduled_transactions)).assertExists()
     }
     @Test
-    fun manageGearOpensGeneralSettingsAndBackReturnsToManage() {
-        composeRule.setContent {
-            SettingsScreen()
-        }
+    fun appearanceOpensDirectlyFromManageAndBackReturnsToManage() {
+        composeRule.setContent { SettingsScreen() }
 
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).performClick()
-
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_transactions_accounts)).assertExists()
+        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
         composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(strings.getString(R.string.fs_back)).performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
 
+        composeRule.onNodeWithContentDescription(strings.getString(R.string.fs_back)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_transactions_accounts)).assertDoesNotExist()
+    }
+
+    @Test
+    fun creditCardsAndLoansShareAnEntry() {
+        var opened = ""
+        composeRule.setContent {
+            SettingsScreen(onCreditCardsClick = { opened = "cards" }, onLoansClick = { opened = "loans" })
+        }
+
+        composeRule.onNodeWithText(strings.getString(R.string.settings_credit_cards)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_loans)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_credit_cards_loans)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_credit_cards)).performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { opened == "cards" }
+        composeRule.onNodeWithText(strings.getString(R.string.settings_loans)).performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { opened == "loans" }
     }
 }

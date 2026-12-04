@@ -3568,6 +3568,8 @@ fun AppNavigation(
                 )
                 MainDestination.Manage -> NavigationBranch { SettingsScreen(
                     modifier = contentModifier,
+                    budgetDisplay = budgetDisplay,
+                    onBudgetDisplayChange = onBudgetDisplayChange,
                     monthStart = homeMonthStart,
                     onMonthStartChange = onMonthStartChange,
                     holidays = homeHolidays,

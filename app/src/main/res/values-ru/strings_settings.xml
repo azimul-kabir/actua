@@ -433,4 +433,19 @@
     <string name="settings_lucide_about_description">Значки Lucide по лицензии ISC (часть — MIT, из Feather). Actua не связана с Lucide.</string>
     <string name="settings_page_dates">Даты и расписания</string>
     <string name="settings_dates_description">День начала месяца и праздники</string>
+    <string name="settings_manage_transactions">Операции</string>
+    <string name="settings_manage_accounts_data">Счета и данные</string>
+    <string name="settings_manage_about_support">О приложении и поддержка</string>
+    <string name="settings_page_language_formats">Язык и форматы</string>
+    <string name="settings_page_home_startup">Главная и запуск</string>
+    <string name="settings_page_privacy_security">Конфиденциальность и безопасность</string>
+    <string name="settings_credit_cards_loans">Кредитные карты и займы</string>
+    <string name="settings_credit_cards_loans_description">Управляйте кредитными картами и отслеживайте выплаты по займам</string>
+    <string name="settings_appearance_description">Тема, навигация, значок приложения и настройки внешнего вида</string>
+    <string name="settings_home_startup_description">Настройте главную страницу и выберите экран при запуске</string>
+    <string name="settings_language_formats_description">Язык, валюта, форматы чисел и дат</string>
+    <string name="settings_theme_mode">Режим темы</string>
+    <string name="settings_look_and_feel">Общий вид</string>
+    <string name="settings_in_app_display">Отображение в приложении</string>
+    <string name="settings_home_screen_appearance">Главный экран</string>
 </resources>

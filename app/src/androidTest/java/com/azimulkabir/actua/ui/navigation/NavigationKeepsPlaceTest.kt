@@ -101,7 +101,7 @@ class NavigationKeepsPlaceTest {
 
     @Test fun backFromPayeeLocationsOpenedFromPrivacySettingsReturnsThere() {
         start()
-        openSettingsPage(R.string.settings_page_privacy)
+        openSettingsPage(R.string.settings_page_privacy_security)
         settingsRow(R.string.settings_payee_locations).performScrollTo().performClick()
         composeRule.onNodeWithText(text(R.string.settings_hide_in_recents)).assertDoesNotExist()
 
@@ -164,7 +164,6 @@ class NavigationKeepsPlaceTest {
         }
         composeRule.waitForNavigation()
         tab("Manage").performClick()
-        composeRule.onNodeWithContentDescription(text(R.string.settings_open_settings)).performClick()
         val datesRow = settingsRow(R.string.settings_page_dates)
         datesRow.performScrollTo()
         val rowTop = datesRow.fetchSemanticsNode().boundsInRoot.top
@@ -183,12 +182,12 @@ class NavigationKeepsPlaceTest {
     @Test fun switchingTabsKeepsTheSettingsPageAfterAnEarlierRetap() {
         start()
         tab("Manage").performClick() // re-tap while on the Manage root
-        openSettingsPage(R.string.settings_page_display)
+        openSettingsPage(R.string.settings_appearance)
 
         tab("Budget").performClick()
         tab("Manage").performClick()
 
-        assertOnPage(R.string.settings_number_format)
+        assertOnPage(R.string.settings_theme_mode)
     }
 
     @Test fun switchingTabsKeepsHomesScrollAfterAnEarlierRetap() {
@@ -218,12 +217,12 @@ class NavigationKeepsPlaceTest {
 
     @Test fun retappingManageGoesToTheManageRoot() {
         start()
-        openSettingsPage(R.string.settings_page_display)
+        openSettingsPage(R.string.settings_appearance)
 
         tab("Manage").performClick()
 
         composeRule.onNodeWithText(text(R.string.settings_bills_calendar)).assertExists()
-        composeRule.onNodeWithText(text(R.string.settings_number_format)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.settings_theme_mode)).assertDoesNotExist()
     }
 
     @Test fun retappingStillWorksAfterRecreation() {
@@ -233,11 +232,11 @@ class NavigationKeepsPlaceTest {
         tab("Manage").performClick()
         tab("Manage").performClick()
         tab("Manage").performClick() // two re-taps on the Manage root
-        openSettingsPage(R.string.settings_page_display)
+        openSettingsPage(R.string.settings_appearance)
 
         restoration.emulateSavedInstanceStateRestore()
         composeRule.waitForNavigation()
-        assertOnPage(R.string.settings_number_format)
+        assertOnPage(R.string.settings_theme_mode)
         tab("Manage").performClick()
 
         composeRule.onNodeWithText(text(R.string.settings_bills_calendar)).assertExists()
@@ -256,9 +255,8 @@ class NavigationKeepsPlaceTest {
     /** A row on the shown Settings page; matching inside the scrolling page keeps the tab bar's labels out. */
     private fun settingsRow(id: Int) = composeRule.onNode(hasText(text(id)) and hasAnyAncestor(hasScrollAction()))
 
-    /** From the Manage root, opens Settings and then one of its pages. */
+    /** From the Manage root, opens one of its settings pages. */
     private fun openSettingsPage(id: Int) {
-        composeRule.onNodeWithContentDescription(text(R.string.settings_open_settings)).performClick()
         settingsRow(id).performScrollTo().performClick()
     }
 
