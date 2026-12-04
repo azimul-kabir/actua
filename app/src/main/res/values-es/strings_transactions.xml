@@ -342,4 +342,5 @@
     <string name="amount_foreign_apply">Aplicar</string>
     <string name="amount_foreign_change">Cambiar la moneda o el tipo de cambio</string>
     <string name="amount_foreign_invalid">Introduce un código de moneda y un tipo de cambio</string>
+    <string name="transactions_menu_display">Visualización</string>
 </resources>

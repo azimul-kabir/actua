@@ -103,7 +103,10 @@ import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
+import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
+import com.azimulkabir.actua.ui.components.ActuaMenuItem
+import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
 import com.azimulkabir.actua.ui.components.ActuaHeroSize
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -340,7 +343,9 @@ fun AccountsScreen(
                             IconButton(onClick = { accountMenuExpanded = true }) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
                             }
-                            DropdownMenu(
+                            // Styled and folded like the Budget menu: display switches, then the list's own tools.
+                            var listToolsExpanded by remember(accountMenuExpanded) { mutableStateOf(false) }
+                            ActuaRaisedDropdownMenu(
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
                             ) {
@@ -356,32 +361,28 @@ fun AccountsScreen(
                                     onCheckedChange = onShowAccountTypeIconsChange,
                                     icon = Icons.Outlined.Category,
                                 )
-                                DropdownMenuItem(
-                                    text = { Text("Reorder accounts") },
-                                    leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
-                                    onClick = {
+                                HorizontalDivider()
+                                ActuaExpandableMenuItem(
+                                    label = stringResource(R.string.account_order_menu_section),
+                                    icon = Icons.Outlined.AccountBalance,
+                                    expanded = listToolsExpanded,
+                                    onToggle = { listToolsExpanded = !listToolsExpanded },
+                                )
+                                if (listToolsExpanded) {
+                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = true) {
                                         accountMenuExpanded = false
                                         isEditMode = true
                                         onReorderAccounts()
-                                    },
-                                )
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text("Expand all") },
-                                    leadingIcon = { Icon(Icons.Outlined.UnfoldMore, contentDescription = null) },
-                                    onClick = {
+                                    }
+                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = true) {
                                         saveCollapsedSections(emptySet())
                                         accountMenuExpanded = false
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Collapse all") },
-                                    leadingIcon = { Icon(Icons.Outlined.UnfoldLess, contentDescription = null) },
-                                    onClick = {
+                                    }
+                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = true) {
                                         saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
                                         accountMenuExpanded = false
-                                    },
-                                )
+                                    }
+                                }
                             }
                         }
                     }

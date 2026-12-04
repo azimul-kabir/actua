@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.budget
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -27,13 +26,11 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.UnfoldLess
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
+import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
+import com.azimulkabir.actua.ui.components.ActuaMenuItem
+import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
@@ -111,13 +111,7 @@ internal fun BudgetMenu(
     var categoriesExpanded by remember(expanded) { mutableStateOf(false) }
     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
     // The table behind shares the menu's tint, so the menu gets a raised colour, an outline and a shadow to stand apart.
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    ActuaRaisedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (budgetOptions.size > 1) {
             val toggleBudgets = { budgetsExpanded = !budgetsExpanded }
             val budgetsRotation by animateFloatAsState(if (budgetsExpanded) 180f else 0f, label = "switchBudgetChevron")
@@ -178,7 +172,7 @@ internal fun BudgetMenu(
             )
             HorizontalDivider()
         }
-        ExpandableMenuItem(
+        ActuaExpandableMenuItem(
             label = stringResource(R.string.budget_actions),
             icon = Icons.Outlined.AutoAwesome,
             expanded = actionsExpanded,
@@ -200,14 +194,14 @@ internal fun BudgetMenu(
             Triple(stringResource(R.string.budget_expand_all_groups), Icons.Outlined.UnfoldMore, onExpandAll),
             Triple(stringResource(R.string.budget_collapse_all_groups), Icons.Outlined.UnfoldLess, onCollapseAll),
         )
-        ExpandableMenuItem(
+        ActuaExpandableMenuItem(
             label = stringResource(R.string.budget_menu_categories),
             icon = Icons.Outlined.Category,
             expanded = categoriesExpanded,
             onToggle = { categoriesExpanded = !categoriesExpanded },
         )
         if (categoriesExpanded) {
-            categoryItems.forEach { (label, icon, onClick) -> MenuItem(label, icon, indented = true, onClick = onClick) }
+            categoryItems.forEach { (label, icon, onClick) -> ActuaMenuItem(label, icon, indented = true, onClick = onClick) }
         }
         HorizontalDivider()
         if (monthNote != null) {
@@ -230,7 +224,7 @@ internal fun BudgetMenu(
                 onClick = onMonthNote,
             )
         }
-        MenuItem(stringResource(R.string.budget_display_options_menu), Icons.Outlined.Tune, onClick = onDisplayOptions)
+        ActuaMenuItem(stringResource(R.string.budget_display_options_menu), Icons.Outlined.Tune, onClick = onDisplayOptions)
     }
 }
 
@@ -278,21 +272,6 @@ private fun BudgetTypeItems(budgetType: String, expanded: Boolean, onToggle: () 
     }
 }
 
-/** A row that folds a group of items away; announced as expandable, with its state, by TalkBack. */
-@Composable
-private fun ExpandableMenuItem(label: String, icon: ImageVector, expanded: Boolean, onToggle: () -> Unit) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "menuSectionChevron")
-    DropdownMenuItem(
-        text = { Text(label) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        trailingIcon = { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(rotation)) },
-        onClick = onToggle,
-        modifier = Modifier.semantics {
-            if (expanded) collapse { onToggle(); true } else expand { onToggle(); true }
-        },
-    )
-}
-
 /** The whole-month budget actions that used to live behind the sparkle button, in the same order, indented under their row. */
 @Composable
 private fun BudgetActionItems(onAction: (BudgetMenuAction) -> Unit) {
@@ -320,16 +299,6 @@ private fun BudgetActionItems(onAction: (BudgetMenuAction) -> Unit) {
             contentPadding = PaddingValues(start = Spacing.xl, end = Spacing.md),
         )
     }
-}
-
-@Composable
-private fun MenuItem(label: String, icon: ImageVector, indented: Boolean = false, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(label) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        onClick = onClick,
-        contentPadding = if (indented) PaddingValues(start = Spacing.xl, end = Spacing.md) else MenuDefaults.DropdownMenuItemContentPadding,
-    )
 }
 
 /** Hidden categories, grouped, and hidden groups, each with an explicit Unhide button. Opened from Display options. */

@@ -12,4 +12,5 @@
     <string name="account_order_sorted_by_name">Sorted %1$s by name</string>
     <string name="account_order_sorted_by_balance">Sorted %1$s by balance</string>
     <string name="account_order_undo">Undo</string>
+    <string name="account_order_menu_section">Accounts &amp; groups</string>
 </resources>

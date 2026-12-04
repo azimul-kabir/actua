@@ -348,4 +348,5 @@
     <string name="amount_foreign_apply">Применить</string>
     <string name="amount_foreign_change">Изменить валюту или курс</string>
     <string name="amount_foreign_invalid">Введите код валюты и курс</string>
+    <string name="transactions_menu_display">Отображение</string>
 </resources>

@@ -143,6 +143,10 @@ class AccountsScreenTest {
         }
 
         compose.onNodeWithContentDescription("Account display options").performClick()
+        // Reorder, Expand all and Collapse all fold under Accounts & groups, like the Budget menu's sections.
+        compose.onNodeWithText("Reorder accounts").assertDoesNotExist()
+        compose.onNodeWithText("Accounts & groups").performClick()
+        compose.onNodeWithText("Expand all").assertExists()
         compose.onNodeWithText("Reorder accounts").performClick()
         assert(reorderClicked)
     }
@@ -314,6 +318,7 @@ class AccountsScreenTest {
 
         // Enter edit mode from menu
         compose.onNodeWithContentDescription("Account display options").performClick()
+        compose.onNodeWithText("Accounts & groups").performClick()
         compose.onNodeWithText("Reorder accounts").performClick()
 
         // Verify edit mode top bar and drag hint
@@ -328,6 +333,7 @@ class AccountsScreenTest {
 
         // Enter edit mode again and exit with Back button
         compose.onNodeWithContentDescription("Account display options").performClick()
+        compose.onNodeWithText("Accounts & groups").performClick()
         compose.onNodeWithText("Reorder accounts").performClick()
         compose.onNodeWithText("Done").assertExists()
 

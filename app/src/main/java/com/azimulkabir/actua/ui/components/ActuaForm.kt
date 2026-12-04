@@ -536,12 +536,16 @@ fun ActuaSwitchMenuItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    /** Sits under an [ActuaExpandableMenuItem], indented like [ActuaMenuItem]. */
+    indented: Boolean = false,
 ) {
     DropdownMenuItem(
         text = { Text(label) },
         leadingIcon = icon?.let { { Icon(it, contentDescription = null) } },
         trailingIcon = { Switch(checked = checked, onCheckedChange = null) },
         onClick = { onCheckedChange(!checked) },
+        contentPadding = if (indented) androidx.compose.foundation.layout.PaddingValues(start = com.azimulkabir.actua.ui.theme.Spacing.xl, end = com.azimulkabir.actua.ui.theme.Spacing.md)
+            else androidx.compose.material3.MenuDefaults.DropdownMenuItemContentPadding,
         modifier = modifier.semantics(mergeDescendants = true) {
             role = Role.Switch
             toggleableState = ToggleableState(checked)

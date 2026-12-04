@@ -35,6 +35,17 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FileDownload
+import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaMenuItem
+import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Upcoming
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Sell
@@ -463,86 +474,72 @@ fun TransactionsScreen(
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.transactions_options))
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            ActuaSwitchMenuItem(stringResource(R.string.transactions_group_by_date), groupTransactionsByDate, onGroupTransactionsByDateChange)
-                            ActuaSwitchMenuItem(stringResource(R.string.transactions_show_upcoming), showUpcomingTransactions, onShowUpcomingTransactionsChange)
-                            // The All Accounts list has its own synced hide-reconciled switch (Actual 26.11).
-                            if (account == null && categoryName == null && month == null) {
-                                ActuaSwitchMenuItem(
-                                    stringResource(R.string.transactions_hide_reconciled),
-                                    hideReconciledTransactions,
-                                    onHideReconciledTransactionsChange,
-                                )
+                        // Styled and folded like the Budget menu: account actions, the view switches under Display, then exports.
+                        var displayExpanded by remember(menuOpen) { mutableStateOf(false) }
+                        ActuaRaisedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            account?.takeIf { !it.closed }?.let {
+                                ActuaMenuItem(stringResource(R.string.transactions_reconcile), Icons.Outlined.Lock) {
+                                    menuOpen = false; reconcileOpen = true
+                                }
+                                HorizontalDivider()
                             }
-                            if (categoryName != null && account == null) {
-                                ActuaSwitchMenuItem(
-                                    stringResource(R.string.transactions_running_total_category),
-                                    showRunningBalance,
-                                    onShowRunningBalanceChange,
-                                )
-                            }
-                            account?.let { selectedAccount ->
-                                if (!selectedAccount.closed) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.transactions_reconcile)) },
-                                        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
-                                        onClick = { menuOpen = false; reconcileOpen = true },
-                                    )
-                                    HorizontalDivider()
+                            ActuaExpandableMenuItem(
+                                label = stringResource(R.string.transactions_menu_display),
+                                icon = Icons.Outlined.Tune,
+                                expanded = displayExpanded,
+                                onToggle = { displayExpanded = !displayExpanded },
+                            )
+                            if (displayExpanded) {
+                                ActuaSwitchMenuItem(stringResource(R.string.transactions_group_by_date), groupTransactionsByDate,
+                                    onGroupTransactionsByDateChange, icon = Icons.Outlined.CalendarToday, indented = true)
+                                ActuaSwitchMenuItem(stringResource(R.string.transactions_show_upcoming), showUpcomingTransactions,
+                                    onShowUpcomingTransactionsChange, icon = Icons.Outlined.Upcoming, indented = true)
+                                // The All Accounts list and an account each have a synced hide-reconciled switch (Actual 26.11).
+                                if (account != null || (categoryName == null && month == null)) {
+                                    ActuaSwitchMenuItem(stringResource(R.string.transactions_hide_reconciled), hideReconciledTransactions,
+                                        onHideReconciledTransactionsChange, icon = Icons.Outlined.VisibilityOff, indented = true)
                                 }
-                                ActuaSwitchMenuItem(
-                                    stringResource(R.string.transactions_hide_reconciled),
-                                    hideReconciledTransactions,
-                                    onHideReconciledTransactionsChange,
-                                )
-                                ActuaSwitchMenuItem(
-                                    stringResource(R.string.transactions_show_balance_summary),
-                                    showCurrentBalanceSummary,
-                                    onShowCurrentBalanceSummaryChange,
-                                )
-                                ActuaSwitchMenuItem(
-                                    stringResource(R.string.transactions_running_balance),
-                                    showRunningBalance,
-                                    onShowRunningBalanceChange,
-                                )
-                                if (showNotes) {
-                                    ActuaSwitchMenuItem(stringResource(R.string.transactions_show_notes), showAccountNotes, onCheckedChange = { show ->
-                                        showAccountNotes = show
-                                        accountDetailPreferences.edit()
-                                            .putBoolean("show_notes_${selectedAccount.id}", show).apply()
-                                    })
+                                if (categoryName != null && account == null) {
+                                    ActuaSwitchMenuItem(stringResource(R.string.transactions_running_total_category), showRunningBalance,
+                                        onShowRunningBalanceChange, icon = Icons.Outlined.Timeline, indented = true)
                                 }
-                                if (creditCard != null) {
-                                    ActuaSwitchMenuItem(stringResource(R.string.transactions_show_credit_card), showCreditCardSection, onCheckedChange = { show ->
-                                        showCreditCardSection = show
-                                        accountDetailPreferences.edit()
-                                            .putBoolean("show_credit_card_section_${selectedAccount.id}", show).apply()
-                                    })
-                                }
-                                if (onExportCsv != null) {
-                                    val exportFileName = stringResource(R.string.transactions_export_csv_filename, selectedAccount.name)
-                                    HorizontalDivider()
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.transactions_export_csv)) },
-                                        leadingIcon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
-                                        onClick = {
-                                            menuOpen = false
-                                            exportCsvLauncher.launch(exportFileName)
-                                        },
-                                    )
+                                account?.let { selectedAccount ->
+                                    ActuaSwitchMenuItem(stringResource(R.string.transactions_show_balance_summary), showCurrentBalanceSummary,
+                                        onShowCurrentBalanceSummaryChange, icon = Icons.Outlined.AccountBalanceWallet, indented = true)
+                                    ActuaSwitchMenuItem(stringResource(R.string.transactions_running_balance), showRunningBalance,
+                                        onShowRunningBalanceChange, icon = Icons.Outlined.Timeline, indented = true)
+                                    if (showNotes) {
+                                        ActuaSwitchMenuItem(stringResource(R.string.transactions_show_notes), showAccountNotes, onCheckedChange = { show ->
+                                            showAccountNotes = show
+                                            accountDetailPreferences.edit()
+                                                .putBoolean("show_notes_${selectedAccount.id}", show).apply()
+                                        }, icon = Icons.AutoMirrored.Outlined.Notes, indented = true)
+                                    }
+                                    if (creditCard != null) {
+                                        ActuaSwitchMenuItem(stringResource(R.string.transactions_show_credit_card), showCreditCardSection, onCheckedChange = { show ->
+                                            showCreditCardSection = show
+                                            accountDetailPreferences.edit()
+                                                .putBoolean("show_credit_card_section_${selectedAccount.id}", show).apply()
+                                        }, icon = Icons.Outlined.CreditCard, indented = true)
+                                    }
                                 }
                             }
-                            if (onExportShownCsv != null && shownTransactionIds.isNotEmpty() && (account == null || filtersActive)) {
+                            val showExport = account != null && onExportCsv != null
+                            val showExportShown = onExportShownCsv != null && shownTransactionIds.isNotEmpty() && (account == null || filtersActive)
+                            if (showExport || showExportShown) HorizontalDivider()
+                            if (showExport) {
+                                val exportFileName = stringResource(R.string.transactions_export_csv_filename, account!!.name)
+                                ActuaMenuItem(stringResource(R.string.transactions_export_csv), Icons.Outlined.FileDownload) {
+                                    menuOpen = false
+                                    exportCsvLauncher.launch(exportFileName)
+                                }
+                            }
+                            if (showExportShown) {
                                 val exportShownFileName = stringResource(R.string.transactions_export_shown_csv_filename)
-                                if (account == null) HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.transactions_export_shown_csv)) },
-                                    leadingIcon = { Icon(Icons.Outlined.FileDownload, contentDescription = null) },
-                                    onClick = {
-                                        menuOpen = false
-                                        exportShownLauncher.launch(exportShownFileName)
-                                    },
-                                )
+                                ActuaMenuItem(stringResource(R.string.transactions_export_shown_csv), Icons.Outlined.FileDownload) {
+                                    menuOpen = false
+                                    exportShownLauncher.launch(exportShownFileName)
+                                }
                             }
                         }
                     }
@@ -592,7 +589,7 @@ fun TransactionsScreen(
                         IconButton(onClick = { bulkMenuOpen = true }, enabled = selectedTransactions.isNotEmpty()) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.transactions_more_actions))
                         }
-                        DropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
+                        ActuaRaisedDropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
                             if (selectedTransactions.size == 1) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, onClick = {
                                     bulkMenuOpen = false
