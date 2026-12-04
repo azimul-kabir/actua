@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -14,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.PinnableContainer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -27,11 +29,17 @@ internal class CategoryOrderDrag(private val list: LazyListState) {
         private set
     private var offset by mutableFloatStateOf(0f)
     private var rowHeight = 0
+    private var pointerTop = 0f
     private var blockedDirection = 0
+    private var pinnedItem: PinnableContainer.PinnedHandle? = null
 
-    fun start(key: String): Boolean {
+    fun start(key: String, itemContainer: PinnableContainer?): Boolean {
         if (this.key != null) return false
-        rowHeight = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.size ?: return false
+        val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key } ?: return false
+        rowHeight = item.size
+        pointerTop = item.offset.toFloat()
+        // The pointer remains on this item's handle while its layout slot scrolls past an edge.
+        pinnedItem = itemContainer?.pin()
         offset = 0f
         blockedDirection = 0
         this.key = key
@@ -40,12 +48,20 @@ internal class CategoryOrderDrag(private val list: LazyListState) {
 
     fun end(key: String): Boolean {
         if (this.key != key) return false
-        this.key = null
+        cancel()
         return true
     }
 
-    fun move(key: String, delta: Float, step: (Int) -> Boolean, tick: () -> Unit) {
+    fun cancel() {
+        key = null
+        val pinned = pinnedItem
+        pinnedItem = null
+        pinned?.release()
+    }
+
+    fun move(key: String, delta: Float, fromScroll: Boolean, step: (Int) -> Boolean, tick: () -> Unit) {
         if (this.key != key) return
+        if (!fromScroll) pointerTop += delta
         offset += delta
         val direction = if (offset > 0) 1 else -1
         var stepped = false
@@ -66,11 +82,10 @@ internal class CategoryOrderDrag(private val list: LazyListState) {
         }
     }
 
-    fun edgeFraction(key: String, zone: Float): Float {
+    fun edgeFraction(zone: Float): Float {
         val layout = list.layoutInfo
-        val item = layout.visibleItemsInfo.firstOrNull { it.key == key } ?: return 0f
-        val top = item.offset + offset
-        val bottom = top + item.size
+        val top = pointerTop
+        val bottom = top + rowHeight
         // The main list uses bottom content padding to clear the overlaid tab bar.
         val end = (layout.viewportEndOffset - layout.afterContentPadding).toFloat().coerceAtLeast(zone * 2)
         return when {
@@ -93,7 +108,10 @@ internal fun rememberCategoryOrderDrag(
 ): Pair<CategoryOrderDrag, (String, Float) -> Unit> {
     val drag = remember(list) { CategoryOrderDrag(list) }
     val haptics = rememberActuaHaptics()
-    val move: (String, Float) -> Unit = { key, delta -> drag.move(key, delta, { onStep(key, it) }, haptics::reorder) }
+    DisposableEffect(drag) { onDispose(drag::cancel) }
+    val move: (String, Float, Boolean) -> Unit = { key, delta, fromScroll ->
+        drag.move(key, delta, fromScroll, { onStep(key, it) }, haptics::reorder)
+    }
     val activeKey = drag.key
     val density = LocalDensity.current
     val edge = with(density) { 64.dp.toPx() }
@@ -106,12 +124,12 @@ internal fun rememberCategoryOrderDrag(
             val frame = withFrameNanos { it }
             val elapsed = ((frame - previous) / 1_000_000_000f).coerceAtMost(0.04f)
             previous = frame
-            val delta = drag.edgeFraction(activeKey, edge) * speed * elapsed
+            val delta = drag.edgeFraction(edge) * speed * elapsed
             if (delta != 0f) {
                 val scrolled = list.scrollBy(delta)
-                currentMove.value(activeKey, scrolled)
+                currentMove.value(activeKey, scrolled, true)
             }
         }
     }
-    return drag to move
+    return drag to { key, delta -> move(key, delta, false) }
 }

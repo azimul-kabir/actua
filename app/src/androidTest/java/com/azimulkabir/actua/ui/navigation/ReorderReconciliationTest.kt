@@ -225,13 +225,17 @@ class ReorderReconciliationTest {
                     down(center)
                     moveBy(Offset(0f, -25.dp.toPx()))
                 }
-            repeat(30) { compose.mainClock.advanceTimeByFrame() }
+            repeat(30) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.waitForIdle()
+            }
             compose.runOnIdle { assertTrue(moves.isEmpty()) }
             list.performTouchInput { up() }
         } finally {
             compose.mainClock.autoAdvance = true
         }
         compose.runOnIdle {
+            assertEquals("Only a drop publishes a move", 1, moves.size)
             val move = moves.single()
             assertEquals("cat-100", move.categoryId)
             val destination = move.beforeCategoryId?.removePrefix("cat-")?.toInt() ?: Int.MAX_VALUE
