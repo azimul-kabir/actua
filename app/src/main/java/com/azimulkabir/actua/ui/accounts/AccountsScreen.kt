@@ -334,9 +334,6 @@ fun AccountsScreen(
                         IconButton(onClick = { showAddSheet = true }) {
                             Icon(Icons.Outlined.Add, contentDescription = "Add account")
                         }
-                        IconButton(onClick = { isEditMode = true; onReorderAccounts() }) {
-                            Icon(Icons.Outlined.SwapVert, contentDescription = stringResource(R.string.account_order_reorder))
-                        }
                         Box {
                             IconButton(onClick = { accountMenuExpanded = true }) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")

@@ -146,25 +146,6 @@ class AccountsScreenTest {
         assert(reorderClicked)
     }
 
-    /** #1969: the header's Reorder accounts button starts reordering without opening the ⋮ menu. */
-    @Test fun headerReorderButtonEntersReorderMode() {
-        var reorderClicked = false
-        compose.setContent {
-            MaterialTheme {
-                AccountsScreen(
-                    accounts = listOf(Account("Checking", 10_000, "checking", id = "checking")),
-                    showMonthlySummary = false,
-                    onReorderAccounts = { reorderClicked = true },
-                )
-            }
-        }
-
-        compose.onNodeWithContentDescription("Reorder accounts").performClick()
-        compose.onNodeWithText("Done").assertExists()
-        compose.onNodeWithContentDescription("Drag to reorder Checking account").assertExists()
-        assert(reorderClicked)
-    }
-
     @Test fun chosenAndTypeIconsCanBothBeTurnedOffFromTheDisplayOptionsMenu() {
         val checking = Account("Checking", 10_000, "checking", id = "checking")
         val savings = Account("Savings", 20_000, "savings", id = "savings")
