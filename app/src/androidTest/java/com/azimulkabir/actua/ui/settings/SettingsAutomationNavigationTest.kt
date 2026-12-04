@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -36,19 +35,18 @@ class SettingsAutomationNavigationTest {
         composeRule.onNodeWithText(strings.getString(R.string.settings_scheduled_transactions)).assertExists()
     }
     @Test
-    fun manageGearOpensGeneralSettingsAndBackReturnsToManage() {
+    fun creditCardsAndLoansShareAnEntry() {
+        var opened = ""
         composeRule.setContent {
-            SettingsScreen()
+            SettingsScreen(onCreditCardsClick = { opened = "cards" }, onLoansClick = { opened = "loans" })
         }
 
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).performClick()
-
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_transactions_accounts)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertDoesNotExist()
-
-        composeRule.onNodeWithContentDescription("Back").performClick()
-
-        composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_transactions_accounts)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_credit_cards)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_loans)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_credit_cards_loans)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_credit_cards)).performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { opened == "cards" }
+        composeRule.onNodeWithText(strings.getString(R.string.settings_loans)).performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { opened == "loans" }
     }
 }

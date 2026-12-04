@@ -557,14 +557,16 @@ fun BudgetScreen(
             // would otherwise allocate a new BudgetGroup on every recomposition of this screen.
             val trackingBudget = overview.toBudgetCents == null
             val visibleGroups = remember(groups, showHidden, hideFullySpent, selectedView, scheduleFunding, favoritesOnly, favoriteCategoryIds, hideIncomeGroup, trackingBudget) {
-                // A category filter (view chip or hide fully spent) leaves no group headers without rows, as
-                // the Favorites filter does. With no filter on, a group that is empty in the budget still shows.
+                // Category filters focus the grouped view on expense rows. The unfiltered view keeps empty groups.
                 val categoryFilterActive = hideFullySpent || selectedView != BudgetCategoryView.ALL
-                groups.filter { (showHidden || !it.hidden) && !(hideIncomeGroup && it.isIncome) }.mapNotNull { group ->
+                groups.mapNotNull { group ->
+                    if ((!showHidden && group.hidden) || (group.isIncome && (hideIncomeGroup || categoryFilterActive))) {
+                        return@mapNotNull null
+                    }
                     val visibleCategories = group.categories.filter { category ->
                         (showHidden || !category.hidden) &&
                             (!hideFullySpent || category.available != 0) &&
-                            (category.isIncome || selectedView.matches(category, scheduleFunding)) &&
+                            selectedView.matches(category, scheduleFunding) &&
                             (!favoritesOnly || category.id in favoriteCategoryIds)
                     }
                     if (categoryFilterActive && visibleCategories.isEmpty()) return@mapNotNull null
