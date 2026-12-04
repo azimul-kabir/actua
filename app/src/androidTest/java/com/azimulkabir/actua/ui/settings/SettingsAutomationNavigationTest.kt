@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -35,24 +34,6 @@ class SettingsAutomationNavigationTest {
         assertTrue(opened)
         composeRule.onNodeWithText(strings.getString(R.string.settings_scheduled_transactions)).assertExists()
     }
-    @Test
-    fun appearanceOpensDirectlyFromManageAndBackReturnsToManage() {
-        composeRule.setContent { SettingsScreen() }
-
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).assertDoesNotExist()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertDoesNotExist()
-
-        composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon)).performScrollTo().performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.fs_back)).performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
-
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.fs_back)).performScrollTo().performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertExists()
-    }
-
     @Test
     fun creditCardsAndLoansShareAnEntry() {
         var opened = ""

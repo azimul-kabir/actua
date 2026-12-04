@@ -47,13 +47,30 @@ class SettingsBackNavigationTest {
         runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
     }
 
+    @Test fun appearancePickerReturnsToAppearanceThenManage() {
+        composeRule.setContent { MaterialTheme { AppNavigation() } }
+        composeRule.waitForNavigation()
+
+        composeRule.onNodeWithContentDescription("Manage", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertDoesNotExist()
+
+        pressBack()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
+        pressBack()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertExists()
+    }
+
     @Test fun backFromCustomizeHomeReturnsToHomeAndStartup() {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
         composeRule.onNodeWithContentDescription("Manage", useUnmergedTree = true).performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_page_home_startup)).performScrollTo().performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_home)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.home_customize)).performScrollTo().performClick()
 
         // Customize Home's own header title confirms we actually reached it. (Its "Customize Home"
         // content description belongs to a different icon, on the Home tab screen itself.)

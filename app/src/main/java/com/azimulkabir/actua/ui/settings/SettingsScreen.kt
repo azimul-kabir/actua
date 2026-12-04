@@ -906,7 +906,7 @@ fun SettingsScreen(
                         )
                         SettingsDivider()
                         SettingsRow(
-                            stringResource(R.string.settings_home),
+                            stringResource(R.string.home_customize),
                             stringResource(R.string.settings_home_description),
                             true,
                             Icons.Outlined.Home,
