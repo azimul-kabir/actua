@@ -283,8 +283,8 @@ Support Actua purchases and subscriptions are paid and managed by Google Play;
 Actua never sees your payment details.
 The rating request in the Google Play version uses Google's in-app review sheet, which
 Google Play runs; Actua is not told whether you rated or what you wrote. Settings →
-About also has a Rate Actua row in the Google Play version that opens Actua's Google Play
-page, which Google Play runs; Actua records nothing when you tap it.
+About also has a Rate Actua row in the Google Play version that opens the same review sheet;
+Actua records nothing when you tap it.
 
 ## Contact
 
