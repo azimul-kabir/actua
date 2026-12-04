@@ -7,4 +7,6 @@
     <string name="category_order_hidden_group">Groupe masqué</string>
     <string name="category_order_hidden_category">Catégorie masquée</string>
     <string name="category_order_move_to_group">Déplacer %1$s vers un autre groupe</string>
+    <string name="category_order_categories_tab">Catégories</string>
+    <string name="category_order_groups_tab">Groupes</string>
 </resources>

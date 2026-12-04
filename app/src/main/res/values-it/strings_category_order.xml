@@ -7,4 +7,6 @@
     <string name="category_order_hidden_group">Gruppo nascosto</string>
     <string name="category_order_hidden_category">Categoria nascosta</string>
     <string name="category_order_move_to_group">Sposta %1$s in un altro gruppo</string>
+    <string name="category_order_categories_tab">Categorie</string>
+    <string name="category_order_groups_tab">Gruppi</string>
 </resources>

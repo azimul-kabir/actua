@@ -160,25 +160,43 @@ class ReorderReconciliationTest {
         handle.assertDoesNotExist()
     }
 
-    @Test fun budgetOrderModeMovesCategoryToTheSelectedGroupById() {
+    @Test fun budgetOrderModeMovesCategoriesBetweenGroupsAndReordersGroups() {
         val source = categoryGroups().single()
         val destination = categoryGroup("destination").copy(name = "Other expenses")
         val groups = listOf(source, destination)
         val moves = mutableListOf<CategoryReorderPlanner.CategoryMove>()
+        val groupMoves = mutableListOf<CategoryReorderPlanner.GroupMove>()
         compose.setContent {
             MaterialTheme {
-                CategoryOrderList(groups, onDone = {}, onMoveCategory = {
-                    moves += it
-                    true
+                BudgetScreen(categoryOrderContent = { onDone ->
+                    CategoryOrderList(
+                        groups,
+                        onDone,
+                        onMoveCategory = {
+                            moves += it
+                            true
+                        },
+                        onMoveGroup = {
+                            groupMoves += it
+                            true
+                        },
+                    )
                 })
             }
         }
+        compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
+        compose.onNodeWithText(label(R.string.category_order_edit)).performClick()
         compose.onNodeWithContentDescription(label(R.string.category_order_move_to_group, "First")).performClick()
         compose.onNode(hasText(destination.name) and hasClickAction()).performClick()
         compose.onNodeWithText(label(R.string.action_move)).performClick()
 
         compose.runOnIdle {
             assertEquals(listOf(CategoryReorderPlanner.CategoryMove("First", destination.id, null)), moves)
+        }
+        compose.onNodeWithText(label(R.string.category_order_groups_tab)).performClick()
+        compose.onNodeWithContentDescription(label(R.string.home_move_up, destination.name)).performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(CategoryReorderPlanner.GroupMove(destination.id, source.id)), groupMoves)
         }
     }
 

@@ -21,10 +21,14 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,7 +54,7 @@ import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
 
 /**
- * Inline ordering controls for Budget categories or Manage Categories groups. The queue provides
+ * Inline ordering controls for Budget categories and groups, also used by Manage Categories. The queue provides
  * the optimistic order after the drop and replaces it with the authoritative order after saving.
  */
 @Composable
@@ -62,12 +66,14 @@ internal fun CategoryOrderList(
     onMoveGroup: ((CategoryReorderPlanner.GroupMove) -> Boolean)? = null,
     extraBottomPadding: Dp = 0.dp,
 ) {
-    val groupsOnly = onMoveGroup != null
-    val listState = rememberLazyListState()
+    val canSwitch = onMoveGroup != null && onMoveCategory != null
+    var showGroups by rememberSaveable { mutableStateOf(false) }
+    val groupsOnly = onMoveCategory == null || (canSwitch && showGroups)
+    val listState = key(groupsOnly) { rememberLazyListState() }
     var movingCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     val groupsByType = remember(groups) { groups.groupBy { it.isIncome } }
     // Key the preview on the input snapshot so a sync or a rejected save cancels a stale gesture.
-    var preview by remember(groups) { mutableStateOf<List<ActualCategoryGroup>?>(null) }
+    var preview by remember(groups, groupsOnly) { mutableStateOf<List<ActualCategoryGroup>?>(null) }
     val ordered = preview ?: groups
 
     fun step(current: List<ActualCategoryGroup>, id: String, direction: Int): List<ActualCategoryGroup>? =
@@ -78,7 +84,7 @@ internal fun CategoryOrderList(
     fun save(result: List<ActualCategoryGroup>, id: String) {
         if (groupsOnly) {
             if (GroupDragReorder.hasMoved(groups, result, id)) {
-                GroupDragReorder.finalMove(result, id)?.let(onMoveGroup)
+                GroupDragReorder.finalMove(result, id)?.let { onMoveGroup?.invoke(it) }
             }
         } else if (CategoryDragReorder.hasMoved(groups, result, id)) {
             CategoryDragReorder.finalMove(result, id)?.let { onMoveCategory?.invoke(it) }
@@ -153,10 +159,30 @@ internal fun CategoryOrderList(
     BackHandler(onBack = onDone)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(
-            title = stringResource(if (groupsOnly) R.string.category_order_groups else R.string.category_order_edit),
+            title = stringResource(
+                if (groupsOnly && !canSwitch) R.string.category_order_groups else R.string.category_order_edit,
+            ),
             onBack = onDone,
         ) {
             TextButton(onClick = onDone) { Text(stringResource(R.string.category_order_done)) }
+        }
+        if (canSwitch) {
+            SingleChoiceSegmentedButtonRow(
+                Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
+            ) {
+                SegmentedButton(
+                    selected = !groupsOnly,
+                    onClick = { showGroups = false },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    enabled = drag.key == null,
+                ) { Text(stringResource(R.string.category_order_categories_tab)) }
+                SegmentedButton(
+                    selected = groupsOnly,
+                    onClick = { showGroups = true },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    enabled = drag.key == null,
+                ) { Text(stringResource(R.string.category_order_groups_tab)) }
+            }
         }
         LazyColumn(
             state = listState,

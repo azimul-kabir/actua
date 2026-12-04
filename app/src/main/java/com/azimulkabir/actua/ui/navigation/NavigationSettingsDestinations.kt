@@ -82,6 +82,7 @@ internal fun NavigationBudgetCategoryOrder(
         onDone = onDone,
         modifier = contentModifier,
         onMoveCategory = reorders::category,
+        onMoveGroup = reorders::categoryGroup,
         extraBottomPadding = if (hasFab) 96.dp else 0.dp,
     )
 }

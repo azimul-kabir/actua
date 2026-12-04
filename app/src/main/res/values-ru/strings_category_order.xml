@@ -7,4 +7,6 @@
     <string name="category_order_hidden_group">Скрытая группа</string>
     <string name="category_order_hidden_category">Скрытая категория</string>
     <string name="category_order_move_to_group">Переместить «%1$s» в другую группу</string>
+    <string name="category_order_categories_tab">Категории</string>
+    <string name="category_order_groups_tab">Группы</string>
 </resources>
