@@ -22,6 +22,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Nearby payees and saving payee locations now use session-only precise location on Android 17 ([#1977](https://github.com/azimul-kabir/actua/pull/1977)).
 - Manage categories and groups directly in Budget ([#1973](https://github.com/azimul-kabir/actua/pull/1973))
 - Reorder categories and groups in Budget, and move categories between groups ([#1971](https://github.com/azimul-kabir/actua/pull/1971))
 - Returning to Actua automatically after authorizing a GoCardless or Enable Banking bank in the browser, on servers that support it ([#1943](https://github.com/azimul-kabir/actua/pull/1943))
