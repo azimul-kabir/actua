@@ -42,7 +42,6 @@ import com.azimulkabir.actua.ui.budget.BalancePill
 import com.azimulkabir.actua.ui.budget.CategoryProgressBar
 import com.azimulkabir.actua.ui.budget.LocalShowBalancePills
 import com.azimulkabir.actua.ui.budget.LocalShowGoalIcons
-import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -294,7 +293,6 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
             BalancePill(
                 category.balanceCents, hideDecimals, status = balanceGoal?.status ?: status,
                 goalFraction = balanceGoal?.unfinishedFraction,
-                colorByStatus = LocalCategoryStatusColors.current?.colorBudgetedAmounts == true,
                 textStyle = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold,
                 horizontalPadding = 8.dp, verticalPadding = 3.dp,
                 targetFunding = category.targetFunding(scheduleFunding, balanceGoal),

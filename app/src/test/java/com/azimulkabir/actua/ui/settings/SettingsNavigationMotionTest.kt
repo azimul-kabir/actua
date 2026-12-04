@@ -1,39 +1,50 @@
 package com.azimulkabir.actua.ui.settings
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsNavigationMotionTest {
     @Test
-    fun deeperDestinationsUseForwardMotion() {
-        assertTrue(isForwardSettingsNavigation(SettingsPage.Manage, SettingsPage.General))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.Transactions))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.Display))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.Privacy))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.About))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.SupporterExtras))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.SupporterExtras, SettingsPage.AppIconPicker))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.Dates))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.Dates, SettingsPage.Holidays))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.Support))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.SupporterExtras, SettingsPage.Support))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.AppIconPicker, SettingsPage.Support))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.AccentPicker, SettingsPage.Support))
-        assertTrue(isForwardSettingsNavigation(SettingsPage.WidgetStylePicker, SettingsPage.Support))
+    fun manageDestinationsOpenForwardAndReturnToManage() {
+        val pages = listOf(
+            SettingsPage.Display, SettingsPage.LanguageFormats, SettingsPage.Transactions,
+            SettingsPage.Dates, SettingsPage.Privacy,
+            SettingsPage.CreditCardsLoans, SettingsPage.Tags, SettingsPage.About,
+        )
+        for (page in pages) {
+            assertTrue(isForwardSettingsNavigation(SettingsPage.Manage, page))
+            assertEquals(SettingsPage.Manage, settingsParent(page, SettingsPage.Manage))
+            assertFalse(isForwardSettingsNavigation(page, SettingsPage.Manage))
+        }
     }
 
     @Test
-    fun parentDestinationsUseReverseMotion() {
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Transactions, SettingsPage.General))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Display, SettingsPage.General))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.SupporterExtras, SettingsPage.General))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Privacy, SettingsPage.General))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.About, SettingsPage.General))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.General, SettingsPage.Manage))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Holidays, SettingsPage.Dates))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Support, SettingsPage.General))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Support, SettingsPage.SupporterExtras))
-        assertFalse(isForwardSettingsNavigation(SettingsPage.Support, SettingsPage.AccentPicker))
+    fun appearancePickersReturnToAppearanceAndSupportReturnsToItsCaller() {
+        val pages = listOf(
+            SettingsPage.AppIconPicker, SettingsPage.AccentPicker,
+            SettingsPage.WidgetStylePicker,
+        )
+        for (page in pages) {
+            assertTrue(isForwardSettingsNavigation(SettingsPage.Display, page))
+            assertEquals(SettingsPage.Display, settingsParent(page, SettingsPage.Manage))
+            assertFalse(isForwardSettingsNavigation(page, SettingsPage.Display))
+            assertTrue(isForwardSettingsNavigation(page, SettingsPage.Support))
+            assertEquals(page, settingsParent(SettingsPage.Support, page))
+            assertFalse(isForwardSettingsNavigation(SettingsPage.Support, page))
+        }
+        assertEquals(SettingsPage.Dates, settingsParent(SettingsPage.Holidays, SettingsPage.Manage))
+        assertEquals(SettingsPage.About, settingsParent(SettingsPage.Diagnostics, SettingsPage.Manage))
+    }
+
+    @Test
+    fun legacySettingsRoutesRestoreToTheirReplacementPages() {
+        assertEquals(SettingsPage.Manage, SettingsPage.General.restoredDestination())
+        assertEquals(SettingsPage.Display, SettingsPage.SupporterExtras.restoredDestination())
+        assertEquals(SettingsPage.Display, SettingsPage.HomeStartup.restoredDestination())
+        assertEquals(SettingsPage.Display, SettingsPage.CategoryColors.restoredDestination())
+        assertEquals(SettingsPage.Manage, settingsParent(SettingsPage.Support, SettingsPage.General))
+        assertEquals(SettingsPage.Display, settingsParent(SettingsPage.Support, SettingsPage.SupporterExtras))
     }
 }

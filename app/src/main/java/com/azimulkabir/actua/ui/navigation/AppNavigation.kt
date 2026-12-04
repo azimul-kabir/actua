@@ -3633,7 +3633,6 @@ fun AppNavigation(
                     showReportsShortcut = TabItem.REPORTS !in tabBarLayout.visibleTabs,
                     showHomeShortcut = TabItem.HOME !in tabBarLayout.visibleTabs,
                     onHomeClick = settingsHomeClick,
-                    onCustomizeHomeClick = { detail = DetailDestination.CustomizeHome },
                     onCustomizeTabBarClick = { detail = DetailDestination.CustomizeTabBar },
                     conventionalAmountEntry = conventionalAmountEntry,
                     onConventionalAmountEntryChange = settingsConventionalAmountEntryChange,

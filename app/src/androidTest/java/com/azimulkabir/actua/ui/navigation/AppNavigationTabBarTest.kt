@@ -163,8 +163,7 @@ class AppNavigationTabBarTest {
         composeRule.waitForNavigation()
 
         composeRule.onNodeWithContentDescription("Manage", useUnmergedTree = true).performClick()
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings), useUnmergedTree = true).performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_display)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_tab_bar)).performScrollTo().performClick()
 
         // The default layout is already at the 5-tab maximum, so Transactions' switch (hidden by

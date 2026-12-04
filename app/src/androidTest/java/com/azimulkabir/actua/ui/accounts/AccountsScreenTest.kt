@@ -3,12 +3,16 @@ package com.azimulkabir.actua.ui.accounts
 import com.azimulkabir.actua.data.home.MonthStartRule
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -26,6 +30,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.CategoryIcon
 import com.azimulkabir.actua.model.Account
+import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
+import com.azimulkabir.actua.ui.theme.danger
+import com.azimulkabir.actua.ui.theme.success
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -41,6 +50,56 @@ class AccountsScreenTest {
     @Before fun clear() {
         context.getSharedPreferences("budget_ui_preferences", Context.MODE_PRIVATE).edit().clear().commit()
         context.getSharedPreferences("active_budget", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
+    @Test fun accountBalanceUsesSemanticColorUnlessAccentIsEnabled() {
+        val positive = Account("Checking", 12_345, "checking", id = "checking")
+        val negative = Account("Credit card", -6_789, "credit", id = "credit")
+        val empty = Account("Savings", 0, "savings", id = "savings")
+        val accent = Color(0xFF633EB3)
+        val scheme = lightColorScheme(primary = accent)
+        val state = CategoryStatusColorState(context)
+        val originalSetting = state.colorBudgetedAmounts
+        var expectedGreen = Color.Unspecified
+        var expectedRed = Color.Unspecified
+
+        try {
+            state.updateColorBudgetedAmounts(false)
+            compose.setContent {
+                MaterialTheme(colorScheme = scheme) {
+                    CompositionLocalProvider(LocalCategoryStatusColors provides state) {
+                        if (!state.colorBudgetedAmounts) {
+                            expectedGreen = scheme.success
+                            expectedRed = scheme.danger
+                        }
+                        AccountsScreen(accounts = listOf(positive, negative, empty), showMonthlySummary = false)
+                    }
+                }
+            }
+
+            fun assertBalanceColor(account: Account, expected: Color) {
+                val pixels = compose.onNodeWithText(
+                    formatMoneyCents(account.balanceCents, hideDecimalPlaces = false),
+                    useUnmergedTree = true,
+                ).captureToImage().toPixelMap()
+                val containsColor = (0 until pixels.height).any { y ->
+                    (0 until pixels.width).any { x -> pixels[x, y] == expected }
+                }
+                assertTrue("${account.name} balance should render $expected", containsColor)
+            }
+
+            assertBalanceColor(positive, expectedGreen)
+            assertBalanceColor(negative, expectedRed)
+            assertBalanceColor(empty, scheme.onSurfaceVariant)
+
+            compose.runOnIdle { state.updateColorBudgetedAmounts(true) }
+
+            assertBalanceColor(positive, accent)
+            assertBalanceColor(negative, expectedRed)
+            assertBalanceColor(empty, scheme.onSurfaceVariant)
+        } finally {
+            compose.runOnIdle { state.updateColorBudgetedAmounts(originalSetting) }
+        }
     }
 
     @Test fun favoritesSectionAppearsAndUpdatesWhenFavoriteIdsChange() {
