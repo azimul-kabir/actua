@@ -127,6 +127,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.azimulkabir.actua.ui.reports.charts.calendarBarFraction
 import com.azimulkabir.actua.ui.reports.charts.calendarSwipeStep
@@ -162,7 +163,6 @@ fun ReportsScreen(
     hideDecimalPlaces: Boolean,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
-    onSearch: () -> Unit = {},
     favoriteReportIds: Set<String> = emptySet(),
     onFavoriteReportChange: (String, Boolean) -> Unit = { _, _ -> },
     loadSavedReports: suspend (ReportViewFilter) -> List<ReportWidget> = { emptyList() },
@@ -239,8 +239,9 @@ fun ReportsScreen(
     val today = LocalDate.now()
     val period = periodMonth?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
         ?.let { DashboardPeriod(it, periodYearly) } ?: DashboardPeriod.current(today, periodYearly)
-    // Period navigation applies to dashboard pages only; the saved-reports page has its own date filter.
-    val periodEnd = period.periodEnd(today).takeIf { selected != null && selected.id != SAVED_PAGE_ID && loadDashboardPeriod != null }
+    // Saved reports have their own date filter.
+    val showDashboardPeriod = selected != null && selected.id != SAVED_PAGE_ID && loadDashboardPeriod != null
+    val periodEnd = period.periodEnd(today).takeIf { showDashboardPeriod }
     var periodFailed by remember { mutableStateOf(false) }
     val periodWidgets by produceState<List<ReportWidget>?>(null, selected?.id, periodEnd, snapshot.dashboards) {
         periodFailed = false
@@ -286,42 +287,51 @@ fun ReportsScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Reports", style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f))
-                Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = 2.dp,
+            val showManage = selected != null && selected.widgets.any { it.kind != ReportWidgetKind.UNSUPPORTED }
+            val isSavedPage = selected?.id == SAVED_PAGE_ID
+            val manageButton: @Composable () -> Unit = {
+                IconButton(
+                    onClick = { showReorderSheet = true },
+                    modifier = Modifier.testTag("dashboardReorderCardsButton"),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onSearch) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search Actua")
-                        }
-                        if (selected != null && selected.widgets.any { it.kind != ReportWidgetKind.UNSUPPORTED }) {
-                            IconButton(
-                                onClick = { showReorderSheet = true },
-                                modifier = Modifier.testTag("dashboardReorderCardsButton"),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.DashboardCustomize,
-                                    contentDescription = if (selected.id == SAVED_PAGE_ID) "Manage reports" else "Manage cards",
-                                )
-                            }
-                        }
-                        IconButton(
-                            onClick = {
-                                if (selected?.id == SAVED_PAGE_ID) isCreatingReport = true
-                                else showAddWidgetSheet = true
-                            },
-                            modifier = Modifier.testTag("reportsAddButton"),
-                        ) {
-                            Icon(
-                                Icons.Outlined.Add,
-                                contentDescription = if (selected?.id == SAVED_PAGE_ID) "Create custom report" else "Add card to dashboard",
-                            )
-                        }
+                    Icon(
+                        Icons.Outlined.DashboardCustomize,
+                        contentDescription = if (isSavedPage) "Manage reports" else "Manage cards",
+                    )
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().testTag("reportsToolbar"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (showDashboardPeriod) {
+                    // Match the Add button's width even on an empty dashboard.
+                    Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+                        if (showManage) manageButton()
                     }
+                    PeriodNavigator(
+                        period = period,
+                        isCurrent = period.isCurrent(today),
+                        onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
+                        onNext = { periodMonth = period.shifted(1, today).month.toString() },
+                        onOpenPicker = { periodPickerOpen = true },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Text("Reports", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    if (showManage) manageButton()
+                }
+                IconButton(
+                    onClick = {
+                        if (isSavedPage) isCreatingReport = true
+                        else showAddWidgetSheet = true
+                    },
+                    modifier = Modifier.testTag("reportsAddButton"),
+                ) {
+                    Icon(
+                        Icons.Outlined.Add,
+                        contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
+                    )
                 }
             }
         }
@@ -357,16 +367,15 @@ fun ReportsScreen(
                     onDeletePage = { showDeletePageDialog = true },
                 )
             }
-            if (selected.id != SAVED_PAGE_ID && loadDashboardPeriod != null) item {
-                PeriodNavigator(
-                    period = period,
-                    isCurrent = period.isCurrent(today),
-                    onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
-                    onNext = { periodMonth = period.shifted(1, today).month.toString() },
-                    onCurrent = { periodMonth = null },
-                    onOpenPicker = { periodPickerOpen = true },
-                )
-                if (periodFailed) Text("Couldn't load that period. Showing the dashboard as saved.",
+            if (showDashboardPeriod && !period.isCurrent(today)) item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TextButton(onClick = { periodMonth = null }, modifier = Modifier.testTag("dashboardPeriodCurrent")) {
+                        Text(if (period.yearly) "Back to current year" else "Back to current month")
+                    }
+                }
+            }
+            if (showDashboardPeriod && periodFailed) item {
+                Text("Couldn't load that period. Showing the dashboard as saved.",
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             val unsupported = selected.widgets.filter { it.kind == ReportWidgetKind.UNSUPPORTED }
@@ -971,24 +980,33 @@ private fun PeriodNavigator(
     isCurrent: Boolean,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
-    onCurrent: () -> Unit,
     onOpenPicker: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val unit = if (period.yearly) "year" else "month"
-    Column(Modifier.fillMaxWidth().testTag("dashboardPeriodNavigator"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            IconButton(onClick = onPrevious, modifier = Modifier.testTag("dashboardPeriodPrevious")) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous $unit")
-            }
-            TextButton(onClick = onOpenPicker, modifier = Modifier.testTag("dashboardPeriodPicker")) {
-                Text(period.label(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            }
-            IconButton(onClick = onNext, enabled = !isCurrent, modifier = Modifier.testTag("dashboardPeriodNext")) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next $unit")
-            }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    Row(
+        modifier.testTag("dashboardPeriodNavigator"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        IconButton(onClick = onPrevious, modifier = Modifier.testTag("dashboardPeriodPrevious")) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous $unit")
         }
-        if (!isCurrent) TextButton(onClick = onCurrent, modifier = Modifier.testTag("dashboardPeriodCurrent")) {
-            Text("Back to current $unit")
+        TextButton(
+            onClick = onOpenPicker,
+            modifier = Modifier.weight(1f, fill = false).testTag("dashboardPeriodPicker"),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.xs),
+        ) {
+            Text(
+                period.label(locale),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+        }
+        IconButton(onClick = onNext, enabled = !isCurrent, modifier = Modifier.testTag("dashboardPeriodNext")) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next $unit")
         }
     }
 }

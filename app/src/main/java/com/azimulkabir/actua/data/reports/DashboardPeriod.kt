@@ -2,7 +2,7 @@ package com.azimulkabir.actua.data.reports
 
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.TextStyle
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -31,7 +31,7 @@ data class DashboardPeriod(val month: YearMonth, val yearly: Boolean = false) {
 
     fun label(locale: Locale = Locale.getDefault()): String =
         if (yearly) month.year.toString()
-        else "${month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)} ${month.year}"
+        else month.format(DateTimeFormatter.ofPattern("MMM yyyy", locale))
 
     companion object {
         fun current(today: LocalDate, yearly: Boolean = false) = DashboardPeriod(YearMonth.from(today), yearly)
