@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.accounts
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.background
 import com.azimulkabir.actua.ui.theme.isFlatLayout
@@ -706,14 +707,19 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
                 )
                 // End inset matches an account row (4dp + its 24dp chevron) so the totals line up with
                 // the balances below them.
-                .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
+                .padding(start = Spacing.lg, end = if (flat) FlatHeaderEndInset else Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(section.title, style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            val chevronDescription = if (collapsed) "Expand ${section.title}" else "Collapse ${section.title}"
+            // Edge to edge the chevron follows the name, as on the Budget table's flat headers.
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(section.title, style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f, fill = !flat))
+                if (flat) FlatHeaderChevron(chevronDescription, rotation)
+            }
             MonetaryText(total, hideDecimalPlaces, color = amountColor(total))
-            Icon(Icons.Outlined.KeyboardArrowDown,
-                contentDescription = if (collapsed) "Expand ${section.title}" else "Collapse ${section.title}",
+            if (!flat) Icon(Icons.Outlined.KeyboardArrowDown,
+                contentDescription = chevronDescription,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.rotate(rotation))
         }
@@ -725,6 +731,24 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
 }
 
 private val SORTABLE_SECTIONS = setOf("On budget", "Off budget")
+
+/** Without a trailing chevron, a Flat header's total still ends where account balances do, before the rows' chevrons. */
+private val FlatHeaderEndInset = Spacing.xs + 24.dp
+
+/** The small expand/collapse chevron that follows a header's name in the Flat layout. */
+@Composable
+private fun FlatHeaderChevron(
+    contentDescription: String,
+    rotation: Float,
+    tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
+) {
+    Icon(
+        Icons.Outlined.KeyboardArrowDown,
+        contentDescription = contentDescription,
+        tint = tint,
+        modifier = Modifier.padding(start = 2.dp).size(16.dp).rotate(rotation),
+    )
+}
 
 /**
  * Collapsible label, total, and chevron for an Actual account group nested inside an on/off-budget section.
@@ -750,26 +774,30 @@ private fun AccountGroupHeader(
             )
             .clip(if (flat) RectangleShape else MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
+            .padding(start = Spacing.lg, end = if (flat) FlatHeaderEndInset else Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            groupName,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        val chevronDescription = if (collapsed) "Expand $groupName" else "Collapse $groupName"
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                groupName,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = !flat),
+            )
+            if (flat) FlatHeaderChevron(chevronDescription, rotation, MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         MonetaryText(
             totalCents,
             hideDecimalPlaces,
             modifier = Modifier.padding(start = Spacing.sm),
             color = amountColor(totalCents),
         )
-        Icon(
+        if (!flat) Icon(
             Icons.Outlined.KeyboardArrowDown,
-            contentDescription = if (collapsed) "Expand $groupName" else "Collapse $groupName",
+            contentDescription = chevronDescription,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.rotate(rotation),
         )
