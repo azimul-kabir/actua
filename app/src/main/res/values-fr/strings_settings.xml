@@ -288,6 +288,7 @@
     <string name="settings_supporter_extras_description">Icône d’application, couleur d’accent, style de widget, message d’accueil et célébrations</string>
     <string name="settings_supporter_extras_marker">Supporter</string>
     <string name="settings_app_icon">Icône de l’application</string>
+    <string name="settings_app_icon_description">Changez l’icône de l’application ou retrouvez l’originale avec Classique.</string>
     <string name="settings_app_icon_default">Par défaut</string>
     <string name="settings_app_icon_dark">Sombre</string>
     <string name="settings_app_icon_mono">Mono</string>
@@ -437,12 +438,10 @@
     <string name="settings_manage_accounts_data">Comptes et données</string>
     <string name="settings_manage_about_support">À propos et assistance</string>
     <string name="settings_page_language_formats">Langue et formats</string>
-    <string name="settings_page_home_startup">Accueil et démarrage</string>
     <string name="settings_page_privacy_security">Confidentialité et sécurité</string>
     <string name="settings_credit_cards_loans">Cartes de crédit et prêts</string>
     <string name="settings_credit_cards_loans_description">Gérez vos cartes de crédit et suivez vos remboursements</string>
     <string name="settings_appearance_description">Thème, navigation, icône et préférences visuelles</string>
-    <string name="settings_home_startup_description">Personnalisez l’accueil et choisissez la page de démarrage</string>
     <string name="settings_language_formats_description">Langue, devise et formats des nombres et des dates</string>
     <string name="settings_theme_mode">Mode du thème</string>
     <string name="settings_look_and_feel">Apparence générale</string>

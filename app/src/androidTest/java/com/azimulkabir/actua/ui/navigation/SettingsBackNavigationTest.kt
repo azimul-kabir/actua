@@ -55,6 +55,10 @@ class SettingsBackNavigationTest {
         composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).assertDoesNotExist()
         composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.budget_show_balance_pills)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.budget_show_goal_icons)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_category_status_colors)).assertDoesNotExist()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon_description)).assertExists()
         composeRule.onNodeWithText(strings.getString(R.string.settings_app_icon)).performScrollTo().performClick()
         composeRule.onNodeWithText(strings.getString(R.string.settings_theme_mode)).assertDoesNotExist()
 
@@ -64,22 +68,19 @@ class SettingsBackNavigationTest {
         composeRule.onNodeWithText(strings.getString(R.string.settings_bills_calendar)).assertExists()
     }
 
-    @Test fun backFromCustomizeHomeReturnsToHomeAndStartup() {
+    @Test fun backFromCustomizeHomeReturnsToHome() {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
         composeRule.onNodeWithContentDescription("Manage", useUnmergedTree = true).performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_home_startup)).performScrollTo().performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.home_customize)).performScrollTo().performClick()
-
-        // Customize Home's own header title confirms we actually reached it. (Its "Customize Home"
-        // content description belongs to a different icon, on the Home tab screen itself.)
-        composeRule.onNodeWithText("Customize Home").assertExists()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_manage_home)).performScrollTo().performClick()
+        val customizeHome = composeRule.onNodeWithContentDescription(strings.getString(R.string.home_customize))
+        customizeHome.performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.home_customize)).assertExists()
 
         pressBack()
 
-        composeRule.onNodeWithText(strings.getString(R.string.settings_start_page)).assertExists()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_home_startup)).assertExists()
+        customizeHome.assertExists()
     }
 
     @Test fun backFromCustomizeTabBarReturnsToAppearance() {

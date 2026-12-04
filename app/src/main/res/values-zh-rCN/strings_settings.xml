@@ -288,6 +288,7 @@
     <string name="settings_supporter_extras_description">应用图标、强调色、小组件样式、问候语和庆祝效果</string>
     <string name="settings_supporter_extras_marker">支持者</string>
     <string name="settings_app_icon">应用图标</string>
+    <string name="settings_app_icon_description">更换应用图标，或选择“经典”恢复原版图标。</string>
     <string name="settings_app_icon_default">默认</string>
     <string name="settings_app_icon_dark">深色</string>
     <string name="settings_app_icon_mono">单色</string>
@@ -437,12 +438,10 @@
     <string name="settings_manage_accounts_data">账户与数据</string>
     <string name="settings_manage_about_support">关于与支持</string>
     <string name="settings_page_language_formats">语言与格式</string>
-    <string name="settings_page_home_startup">主页与启动</string>
     <string name="settings_page_privacy_security">隐私与安全</string>
     <string name="settings_credit_cards_loans">信用卡与贷款</string>
     <string name="settings_credit_cards_loans_description">管理信用卡并跟踪贷款还款</string>
     <string name="settings_appearance_description">主题、导航、应用图标和显示偏好</string>
-    <string name="settings_home_startup_description">自定义主页并选择启动页面</string>
     <string name="settings_language_formats_description">语言、货币、数字和日期格式</string>
     <string name="settings_theme_mode">主题模式</string>
     <string name="settings_look_and_feel">整体外观</string>

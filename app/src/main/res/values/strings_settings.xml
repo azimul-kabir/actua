@@ -288,6 +288,7 @@
     <string name="settings_supporter_extras_description">App icon, accent color, widget style, greeting and celebrations</string>
     <string name="settings_supporter_extras_marker">Supporter</string>
     <string name="settings_app_icon">App icon</string>
+    <string name="settings_app_icon_description">Change your launcher icon or switch back to the original with Classic.</string>
     <string name="settings_app_icon_default">Default</string>
     <string name="settings_app_icon_dark">Dark</string>
     <string name="settings_app_icon_mono">Mono</string>
@@ -442,12 +443,10 @@
     <string name="settings_manage_accounts_data">Accounts &amp; data</string>
     <string name="settings_manage_about_support">About &amp; support</string>
     <string name="settings_page_language_formats">Language &amp; Formats</string>
-    <string name="settings_page_home_startup">Home &amp; Startup</string>
     <string name="settings_page_privacy_security">Privacy &amp; Security</string>
     <string name="settings_credit_cards_loans">Credit Cards &amp; Loans</string>
     <string name="settings_credit_cards_loans_description">Manage credit cards and track loan payments</string>
     <string name="settings_appearance_description">Theme, navigation, app icon, and visual preferences</string>
-    <string name="settings_home_startup_description">Customize Home and choose the start page</string>
     <string name="settings_language_formats_description">Language, currency, and number and date formats</string>
     <string name="settings_theme_mode">Theme mode</string>
     <string name="settings_look_and_feel">Look and feel</string>

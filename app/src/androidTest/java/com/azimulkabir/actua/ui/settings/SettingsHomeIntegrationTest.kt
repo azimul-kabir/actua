@@ -86,7 +86,7 @@ class SettingsHomeIntegrationTest {
             }
         }
 
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_home_startup)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_appearance)).performScrollTo().performClick()
         // The picker label resolves from MainDestination's labelRes (navigation_* strings).
         composeRule.onNodeWithText(strings.getString(R.string.navigation_budget)).performScrollTo().performClick()
         composeRule.onNode(hasText(strings.getString(R.string.navigation_home)) and hasAnyAncestor(isPopup()))

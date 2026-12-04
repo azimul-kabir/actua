@@ -10,7 +10,7 @@ class SettingsNavigationMotionTest {
     fun manageDestinationsOpenForwardAndReturnToManage() {
         val pages = listOf(
             SettingsPage.Display, SettingsPage.LanguageFormats, SettingsPage.Transactions,
-            SettingsPage.HomeStartup, SettingsPage.Dates, SettingsPage.Privacy,
+            SettingsPage.Dates, SettingsPage.Privacy,
             SettingsPage.CreditCardsLoans, SettingsPage.Tags, SettingsPage.About,
         )
         for (page in pages) {
@@ -24,7 +24,7 @@ class SettingsNavigationMotionTest {
     fun appearancePickersReturnToAppearanceAndSupportReturnsToItsCaller() {
         val pages = listOf(
             SettingsPage.AppIconPicker, SettingsPage.AccentPicker,
-            SettingsPage.WidgetStylePicker, SettingsPage.CategoryColors,
+            SettingsPage.WidgetStylePicker,
         )
         for (page in pages) {
             assertTrue(isForwardSettingsNavigation(SettingsPage.Display, page))
@@ -42,6 +42,8 @@ class SettingsNavigationMotionTest {
     fun legacySettingsRoutesRestoreToTheirReplacementPages() {
         assertEquals(SettingsPage.Manage, SettingsPage.General.restoredDestination())
         assertEquals(SettingsPage.Display, SettingsPage.SupporterExtras.restoredDestination())
+        assertEquals(SettingsPage.Display, SettingsPage.HomeStartup.restoredDestination())
+        assertEquals(SettingsPage.Display, SettingsPage.CategoryColors.restoredDestination())
         assertEquals(SettingsPage.Manage, settingsParent(SettingsPage.Support, SettingsPage.General))
         assertEquals(SettingsPage.Display, settingsParent(SettingsPage.Support, SettingsPage.SupporterExtras))
     }

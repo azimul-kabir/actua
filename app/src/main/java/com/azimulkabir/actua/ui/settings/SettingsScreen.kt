@@ -90,8 +90,6 @@ import com.azimulkabir.actua.billing.SupportPurchaseState
 import com.azimulkabir.actua.billing.createSupportBillingManager
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
-import com.azimulkabir.actua.data.preferences.AppIcon
-import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.EffectiveDisplayFormats
@@ -120,7 +118,7 @@ import com.azimulkabir.actua.ui.navigation.mainDestinationLabelRes
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
-import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Language
 
 internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
@@ -131,7 +129,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     Transactions(R.string.settings_page_transactions_accounts, 1),
     Display(R.string.settings_appearance, 1),
     LanguageFormats(R.string.settings_page_language_formats, 1),
-    HomeStartup(R.string.settings_page_home_startup, 1),
+    HomeStartup(R.string.settings_appearance, 1),
     CreditCardsLoans(R.string.settings_credit_cards_loans, 1),
     CategoryColors(R.string.settings_page_category_colors, 3),
     Privacy(R.string.settings_page_privacy_security, 1),
@@ -152,7 +150,7 @@ internal fun isForwardSettingsNavigation(from: SettingsPage, to: SettingsPage): 
 
 internal fun SettingsPage.restoredDestination(): SettingsPage = when (this) {
     SettingsPage.General -> SettingsPage.Manage
-    SettingsPage.SupporterExtras -> SettingsPage.Display
+    SettingsPage.SupporterExtras, SettingsPage.HomeStartup, SettingsPage.CategoryColors -> SettingsPage.Display
     else -> this
 }
 
@@ -160,8 +158,7 @@ internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): Se
     when (page.restoredDestination()) {
         SettingsPage.Support -> supportReturn.restoredDestination()
         SettingsPage.Holidays -> SettingsPage.Dates
-        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker,
-        SettingsPage.CategoryColors -> SettingsPage.Display
+        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
         SettingsPage.Diagnostics -> SettingsPage.About
         else -> SettingsPage.Manage
     }
@@ -233,7 +230,6 @@ fun SettingsScreen(
     showReportsShortcut: Boolean = true,
     showHomeShortcut: Boolean = true,
     onHomeClick: () -> Unit = {},
-    onCustomizeHomeClick: () -> Unit = {},
     onCustomizeTabBarClick: () -> Unit = {},
     conventionalAmountEntry: Boolean = true,
     onConventionalAmountEntryChange: (Boolean) -> Unit = {},
@@ -246,8 +242,6 @@ fun SettingsScreen(
     tabBarDisplay: com.azimulkabir.actua.ui.navigation.TabBarScrollState? = null,
     showCurrentBalanceSummary: Boolean = true,
     onShowCurrentBalanceSummaryChange: (Boolean) -> Unit = {},
-    budgetDisplay: BudgetDisplayOptions = BudgetDisplayOptions(),
-    onBudgetDisplayChange: (BudgetDisplayOptions) -> Unit = {},
     returnToRootRequest: Int = 0,
     /** True asks Settings to open its Support page (e.g. from the support prompt); [onSupportPageOpened] clears it. */
     openSupportPage: Boolean = false,
@@ -488,6 +482,28 @@ fun SettingsScreen(
                             }
                         }
                     }
+                    SettingsGroup(stringResource(R.string.settings_manage_accounts_data)) {
+                        SettingsRow(
+                            stringResource(R.string.settings_connection_data),
+                            stringResource(R.string.settings_connection_data_description),
+                            true,
+                            Icons.Outlined.Sync,
+                        ) { onConnectionClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_bank_sync),
+                            stringResource(R.string.settings_bank_sync_description),
+                            true,
+                            Icons.Outlined.AccountBalance,
+                        ) { onBankSyncClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_credit_cards_loans),
+                            stringResource(R.string.settings_credit_cards_loans_description),
+                            true,
+                            Icons.Outlined.CreditCard,
+                        ) { page = SettingsPage.CreditCardsLoans }
+                    }
                     SettingsGroup(stringResource(R.string.settings_section_automation)) {
                         SettingsRow(
                             stringResource(R.string.settings_bills_calendar),
@@ -540,28 +556,6 @@ fun SettingsScreen(
                             onImportTransactionsClick()
                         }
                     }
-                    SettingsGroup(stringResource(R.string.settings_manage_accounts_data)) {
-                        SettingsRow(
-                            stringResource(R.string.settings_connection_data),
-                            stringResource(R.string.settings_connection_data_description),
-                            true,
-                            Icons.Outlined.Sync,
-                        ) { onConnectionClick() }
-                        SettingsDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_bank_sync),
-                            stringResource(R.string.settings_bank_sync_description),
-                            true,
-                            Icons.Outlined.AccountBalance,
-                        ) { onBankSyncClick() }
-                        SettingsDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_credit_cards_loans),
-                            stringResource(R.string.settings_credit_cards_loans_description),
-                            true,
-                            Icons.Outlined.CreditCard,
-                        ) { page = SettingsPage.CreditCardsLoans }
-                    }
                     SettingsGroup(stringResource(R.string.settings_section_preferences)) {
                         SettingsRow(
                             stringResource(R.string.settings_appearance),
@@ -583,13 +577,6 @@ fun SettingsScreen(
                             true,
                             Icons.Outlined.AccountBalanceWallet,
                         ) { page = SettingsPage.Transactions }
-                        SettingsDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_page_home_startup),
-                            stringResource(R.string.settings_home_startup_description),
-                            true,
-                            Icons.Outlined.Home,
-                        ) { page = SettingsPage.HomeStartup }
                         SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_page_dates),
@@ -894,25 +881,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                SettingsPage.HomeStartup -> {
-                    SettingsGroup {
-                        SettingsChoice(
-                            stringResource(R.string.settings_start_page),
-                            startPage,
-                            startPageOptions.map { option ->
-                                SettingsChoiceOption(option, startPageLabel(option))
-                            },
-                            onChange = onStartPageChange,
-                        )
-                        SettingsDivider()
-                        SettingsRow(
-                            stringResource(R.string.home_customize),
-                            stringResource(R.string.settings_home_description),
-                            true,
-                            Icons.Outlined.Home,
-                        ) { onCustomizeHomeClick() }
-                    }
-                }
                 SettingsPage.Display -> {
                     SettingsGroup(stringResource(R.string.settings_look_and_feel)) {
                         SettingsChoice(
@@ -938,6 +906,15 @@ fun SettingsScreen(
                         AccentColorRow(useDynamicColor) { page = SettingsPage.AccentPicker }
                     }
                     SettingsGroup(stringResource(R.string.settings_in_app_display)) {
+                        SettingsChoice(
+                            stringResource(R.string.settings_start_page),
+                            startPage,
+                            startPageOptions.map { option ->
+                                SettingsChoiceOption(option, startPageLabel(option))
+                            },
+                            onChange = onStartPageChange,
+                        )
+                        SettingsDivider()
                         SettingsChoice(
                             stringResource(R.string.settings_bottom_navigation_labels),
                             if (tabBarDisplay?.showLabels != false) NAV_LABELS_ICONS_AND_NAMES else NAV_LABELS_ICONS_ONLY,
@@ -988,26 +965,6 @@ fun SettingsScreen(
                             onCustomizeTabBarClick()
                         }
                         SettingsDivider()
-                        SettingsToggle(
-                            stringResource(R.string.budget_show_balance_pills),
-                            null,
-                            budgetDisplay.showBalancePills,
-                            { onBudgetDisplayChange(budgetDisplay.copy(showBalancePills = it)) },
-                        )
-                        SettingsDivider()
-                        SettingsToggle(
-                            stringResource(R.string.budget_show_goal_icons),
-                            null,
-                            budgetDisplay.showGoalIcons,
-                            { onBudgetDisplayChange(budgetDisplay.copy(showGoalIcons = it)) },
-                        )
-                        SettingsDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_category_status_colors),
-                            stringResource(R.string.settings_category_status_colors_description),
-                            true,
-                        ) { page = SettingsPage.CategoryColors }
-                        SettingsDivider()
                         val statusColors = LocalCategoryStatusColors.current
                         if (statusColors != null) {
                             SettingsToggle(
@@ -1035,7 +992,6 @@ fun SettingsScreen(
                         onOpenWidgetStyle = { page = SettingsPage.WidgetStylePicker },
                     )
                 }
-                SettingsPage.CategoryColors -> CategoryStatusColorSettings()
                 SettingsPage.Privacy -> {
                     SettingsGroup {
                         SettingsChoice(
@@ -1268,7 +1224,8 @@ fun SettingsScreen(
                         )
                     }
                 }
-                SettingsPage.Tags, SettingsPage.Diagnostics, SettingsPage.General, SettingsPage.SupporterExtras -> Unit
+                SettingsPage.Tags, SettingsPage.Diagnostics, SettingsPage.General, SettingsPage.SupporterExtras,
+                SettingsPage.HomeStartup, SettingsPage.CategoryColors -> Unit
             }
             // This screen runs behind the floating tab bar, so its last row has to clear it.
             Spacer(Modifier.height(floatingBarClearance() + Spacing.xl))
@@ -1495,11 +1452,12 @@ internal fun SupporterExtras(
 ) {
     val context = LocalContext.current
     SettingsGroup(stringResource(R.string.settings_home_screen_appearance)) {
-        SupporterExtraRow(
-            icon = Icons.Outlined.FavoriteBorder,
+        SettingsRow(
             label = stringResource(R.string.settings_app_icon),
-            current = remember { AppIcons(context).current() }.let { icon -> if (isSupporter || icon == AppIcon.Classic) icon.displayLabel() else null },
-            onOpen = onOpenAppIcon,
+            detail = stringResource(R.string.settings_app_icon_description),
+            enabled = true,
+            icon = Icons.Outlined.Apps,
+            onClick = onOpenAppIcon,
         )
         SettingsDivider()
         SupporterExtraRow(
@@ -1720,13 +1678,13 @@ private fun SettingsChoice(
 @Composable
 private fun SettingsToggle(
     label: String,
-    detail: String?,
+    detail: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     ActuaListRow(
         title = { Text(label, style = MaterialTheme.typography.bodyLarge) },
-        subtitle = detail?.let { { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        subtitle = { Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
         onClick = { onCheckedChange(!checked) },
     )
