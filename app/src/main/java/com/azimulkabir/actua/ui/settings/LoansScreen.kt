@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -74,6 +75,7 @@ import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.danger
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
@@ -170,7 +172,11 @@ private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier 
         ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(loan.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text(balance, fontWeight = FontWeight.SemiBold)
+                Text(
+                    balance,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (loan.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
+                )
             }
             LinearProgressIndicator(progress = { loan.paidOffPermille / 1000f }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth()) {
