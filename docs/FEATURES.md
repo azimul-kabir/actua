@@ -11,7 +11,8 @@ Actual Budget, see [BACKEND_PARITY.md](../BACKEND_PARITY.md).
 - Password and OpenID/OIDC login
 - Standalone on-device budgets: full envelope budgeting without needing a server, with automated schedule posting, local backups, and export/import compatibility with Actual Budget archives (see [docs/STANDALONE_BUDGETS.md](STANDALONE_BUDGETS.md))
 - Offline budgets with encrypted Actual sync
-- Budgeting, categories and money movement, including one-tap cover for overspent categories, switching budget type between Envelope and Tracking, category group deletion with target reassignment, and Actual's budget actions (3/6/12-month averages, copy last month or to year end, hold income), and sorting a group's categories A to Z or Z to A from Manage Categories
+- Budgeting, categories and money movement, including one-tap cover for overspent categories, switching budget type between Envelope and Tracking, category group deletion with target reassignment, and Actual's budget actions (3/6/12-month averages, copy last month or to year end, hold income), and sorting a group's categories A to Z or Z to A in Budget → Edit order
+- Add groups from the Budget menu and manage categories and groups in Budget → Edit order, including hidden rows, manual order, and moving categories between groups
 - Budget plan and table views; the table, the default, shows budgeted, spent and balance for each category in edge-to-edge groups, with goal funding rings and the automation type on balance pills, and one-tap actions: tap Budgeted to edit, Spent for that month's transactions, Balance to move money, or the category name for details
 - Transactions, splits (including transfer lines in split transactions, and dividing a bill evenly or by percentage across the split lines), transfers, Make transfer for two existing transactions, merging duplicates and reconciliation, including "Use last synced total" for bank-synced accounts
 - Amount keypad with + − × ÷ arithmetic, a leading minus, and Paste
@@ -26,7 +27,7 @@ Actual Budget, see [BACKEND_PARITY.md](../BACKEND_PARITY.md).
 - CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notification imports (statement files can also be shared or opened from other apps), plus a [Tasker plugin and intents](TRANSACTION_IMPORTS.md#tasker-and-other-automation-apps); captured transactions wait in a review queue with per-row, remembered and default accounts, optional empty payee and notes, optional review notifications, custom capture patterns for bank alerts in other formats, a launcher shortcut, an Accounts tab badge and a Mark as cleared choice remembered per budget
 - CSV export of an account register, of the transactions a filter or search shows, and of every Global Search match, in Actual's account-export layout
 - Choose emoji for individual accounts in the Accounts tab. **Show account icons** controls both custom emoji and account type icons. Choices are saved on this device per budget.
-- Optional category emoji icons in Budget, Manage Categories, and category pickers, stored per budget on this device
+- Optional category emoji icons in Budget and category pickers, stored per budget on this device
 - Lucide icon pack for categories and accounts (Supporter extra): a searchable tab of about 240 line icons in the icon picker, tinted with the theme; everyone can browse it, supporters can choose from it, and a lapsed supporter's choices are kept but hidden until support returns
 - Payee management (rename, merge, delete, favorite, category learning), with suggested and location-aware payees
 - Global search, and transaction search that also matches amounts and dates

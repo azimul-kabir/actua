@@ -207,7 +207,7 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       <a href="artwork/screenshots/light/category-icons.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/category-icons.png">
-          <img src="artwork/screenshots/light/category-icons.png" width="200" alt="Actua Manage Categories with emoji category icons and the Lucide icon picker">
+          <img src="artwork/screenshots/light/category-icons.png" width="200" alt="Actua category icons with emoji and the Lucide icon picker">
         </picture>
       </a>
     </td>
