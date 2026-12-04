@@ -375,6 +375,8 @@
     <string name="settings_faq_description">Ответы на частые вопросы об Actua</string>
     <string name="settings_join_discord">Присоединиться к Discord</string>
     <string name="settings_join_discord_description">Обсуждайте Actua, тестируйте бета-сборки и помогайте с разработкой</string>
+    <string name="settings_rate_actua">Оценить Actua</string>
+    <string name="settings_rate_actua_description">Оцените Actua в Google Play</string>
     <string name="settings_independent_project">Независимый проект сообщества</string>
     <string name="settings_independent_project_description">Actua подключается напрямую к вашему собственному серверу Actual и сохраняет данные бюджета доступными офлайн. Она не связана с командой Actual Budget и не одобрена ею.</string>
     <string name="settings_contact">Контакты</string>

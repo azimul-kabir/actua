@@ -375,6 +375,8 @@
     <string name="settings_faq_description">Antworten auf häufige Fragen zu Actua</string>
     <string name="settings_join_discord">Discord beitreten</string>
     <string name="settings_join_discord_description">Diskutiere über Actua, teste Beta-Versionen und hilf bei der Entwicklung</string>
+    <string name="settings_rate_actua">Actua bewerten</string>
+    <string name="settings_rate_actua_description">Bewerte Actua bei Google Play</string>
     <string name="settings_independent_project">Unabhängiges Community-Projekt</string>
     <string name="settings_independent_project_description">Actua verbindet sich direkt mit deinem selbst gehosteten Actual-Server und hält Budgetdaten lokal offline verfügbar. Es ist weder mit dem Actual-Budget-Team verbunden noch von ihm unterstützt.</string>
     <string name="settings_contact">Kontakt</string>

@@ -378,6 +378,8 @@
     <string name="settings_faq_description">Answers to common questions about Actua</string>
     <string name="settings_join_discord">Join Discord</string>
     <string name="settings_join_discord_description">Discuss Actua, test beta builds and help with development</string>
+    <string name="settings_rate_actua">Rate Actua</string>
+    <string name="settings_rate_actua_description">Rate Actua on Google Play</string>
     <string name="settings_independent_project">Independent community project</string>
     <string name="settings_independent_project_description">Actua connects directly to your self-hosted Actual server and keeps budget data locally available offline. It is not affiliated with or endorsed by the Actual Budget team.</string>
     <string name="settings_contact">Contact</string>

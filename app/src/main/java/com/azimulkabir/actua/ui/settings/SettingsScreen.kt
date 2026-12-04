@@ -80,6 +80,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.BuildConfig
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.review.appReviewAvailable
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.billing.SupportOption
@@ -1174,6 +1175,12 @@ fun SettingsScreen(
                         SettingsDivider()
                         AboutRow(stringResource(R.string.settings_join_discord), stringResource(R.string.settings_join_discord_description)) {
                             uriHandler.openUri("https://discord.gg/FhedEyP97f")
+                        }
+                        if (appReviewAvailable(context)) {
+                            SettingsDivider()
+                            AboutRow(stringResource(R.string.settings_rate_actua), stringResource(R.string.settings_rate_actua_description)) {
+                                uriHandler.openUri("https://play.google.com/store/apps/details?id=${context.packageName}")
+                            }
                         }
                         SettingsDivider()
                         AboutRow(

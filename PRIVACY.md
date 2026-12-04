@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-12-04_
 
 Actua is an independent, community-built Android client for [Actual
 Budget](https://actualbudget.org/). It is not affiliated with or endorsed by
@@ -282,7 +282,9 @@ None of it is sent anywhere.
 Support Actua purchases and subscriptions are paid and managed by Google Play;
 Actua never sees your payment details.
 The rating request in the Google Play version uses Google's in-app review sheet, which
-Google Play runs; Actua is not told whether you rated or what you wrote.
+Google Play runs; Actua is not told whether you rated or what you wrote. Settings →
+About also has a Rate Actua row in the Google Play version that opens Actua's Google Play
+page, which Google Play runs; Actua records nothing when you tap it.
 
 ## Contact
 

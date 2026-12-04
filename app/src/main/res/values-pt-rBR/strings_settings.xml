@@ -378,6 +378,8 @@
     <string name="settings_faq_description">Respostas a perguntas comuns sobre o Actua</string>
     <string name="settings_join_discord">Entrar no Discord</string>
     <string name="settings_join_discord_description">Discuta o Actua, teste versões beta e ajude no desenvolvimento</string>
+    <string name="settings_rate_actua">Avaliar o Actua</string>
+    <string name="settings_rate_actua_description">Avalie o Actua no Google Play</string>
     <string name="settings_independent_project">Projeto comunitário independente</string>
     <string name="settings_independent_project_description">O Actua se conecta diretamente ao seu servidor Actual auto-hospedado e mantém os dados do orçamento disponíveis localmente offline. Não é afiliado nem endossado pela equipe do Actual Budget.</string>
     <string name="settings_contact">Contato</string>
