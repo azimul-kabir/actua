@@ -1,20 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="categories_reorder_groups">Изменить порядок групп</string>
     <string name="categories_add_group">Добавить группу</string>
     <string name="categories_new_group">Новая группа</string>
-    <string name="categories_hidden_group">Скрытая группа</string>
     <string name="categories_add_category">Добавить категорию</string>
     <string name="categories_sort_ascending">Сортировать по возрастанию</string>
     <string name="categories_sort_descending">Сортировать по убыванию</string>
     <string name="categories_delete_group">Удалить группу</string>
     <string name="categories_move_to_group">Переместить в группу</string>
-    <string name="categories_hidden_category">Скрытая категория</string>
-    <string name="categories_move_up">Переместить вверх</string>
-    <string name="categories_move_down">Переместить вниз</string>
     <string name="categories_group_options">Параметры группы «%1$s»</string>
     <string name="categories_category_options">Параметры категории «%1$s»</string>
-    <string name="categories_drag">Перетащите «%1$s» для изменения порядка</string>
     <string name="categories_no_groups">Нажмите «Добавить группу», чтобы создать первую группу категорий.</string>
     <string name="categories_no_categories">Откройте меню группы и выберите «Добавить категорию».</string>
     <string name="categories_new_category">Новая категория</string>

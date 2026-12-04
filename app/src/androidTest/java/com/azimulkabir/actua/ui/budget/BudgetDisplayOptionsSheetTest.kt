@@ -6,11 +6,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
@@ -34,7 +36,7 @@ class BudgetDisplayOptionsSheetTest {
 
     private var options by mutableStateOf(BudgetDisplayOptions())
     private var copied = 0
-    private var managed = 0
+    private val createdGroups = mutableListOf<String>()
 
     private fun setBudget(statusColors: CategoryStatusColorState? = null) {
         compose.setContent {
@@ -44,7 +46,8 @@ class BudgetDisplayOptionsSheetTest {
                         displayOptions = options,
                         onDisplayOptionsChange = { options = it },
                         onCopyPreviousMonth = { copied++ },
-                        onManageCategories = { managed++ },
+                        onCreateGroup = { createdGroups += it },
+                        categoryOrderContent = {},
                     )
                 }
             }
@@ -66,7 +69,10 @@ class BudgetDisplayOptionsSheetTest {
         compose.onNodeWithText(label(R.string.budget_plan_view)).assertExists()
         compose.onNodeWithText(label(R.string.budget_expand_all_groups)).assertExists()
         compose.onNodeWithText(label(R.string.budget_collapse_all_groups)).assertExists()
-        compose.onNodeWithText(label(R.string.budget_manage_categories)).assertExists()
+        compose.onNodeWithText(label(R.string.categories_add_group)).assertExists()
+        val plan = compose.onNodeWithText(label(R.string.budget_plan_view)).fetchSemanticsNode().boundsInRoot
+        val editOrder = compose.onNodeWithText(label(R.string.category_order_edit)).fetchSemanticsNode().boundsInRoot
+        assertTrue(editOrder.top >= plan.bottom)
         compose.onNodeWithText(label(R.string.budget_display_options_menu)).assertExists()
         compose.onNodeWithText(label(R.string.budget_show_overview)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.budget_show_balance_pills)).assertDoesNotExist()
@@ -133,13 +139,13 @@ class BudgetDisplayOptionsSheetTest {
         compose.onNodeWithText(label(R.string.budget_copy_last_month)).assertDoesNotExist()
     }
 
-    @Test fun manageCategoriesIsARowInTheMenuNotAToolbarButton() {
+    @Test fun addsAGroupFromTheBudgetMenu() {
         setBudget()
-        // The toolbar no longer has a Manage Categories button; the menu row opens it and closes the menu.
-        compose.onNodeWithContentDescription(label(R.string.budget_manage_categories)).assertDoesNotExist()
         openMenu()
-        compose.onNodeWithText(label(R.string.budget_manage_categories)).performClick()
-        assertEquals(1, managed)
-        compose.onNodeWithText(label(R.string.budget_manage_categories)).assertDoesNotExist()
+        compose.onNodeWithText(label(R.string.categories_add_group)).performClick()
+        compose.onNodeWithText(label(R.string.categories_new_group)).assertExists()
+        compose.onNode(hasSetTextAction()).performTextInput("New expenses")
+        compose.onNodeWithText(label(R.string.action_save)).performClick()
+        compose.runOnIdle { assertEquals(listOf("New expenses"), createdGroups) }
     }
 }

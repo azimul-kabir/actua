@@ -332,7 +332,7 @@ fun BudgetScreen(
     onRefresh: () -> Unit = {},
     onApplyCleanup: (CleanupPreview) -> Unit = {},
     onSearch: () -> Unit = {},
-    onManageCategories: () -> Unit = {},
+    onCreateGroup: ((String) -> Unit)? = null,
     categoryOrderContent: (@Composable (onDone: () -> Unit) -> Unit)? = null,
     /** Local budgets to switch between; the Switch budget row shows only when there is more than one. */
     budgetOptions: List<BudgetSelectionItem> = emptyList(),
@@ -389,6 +389,7 @@ fun BudgetScreen(
     var selectedCategory by remember { mutableStateOf<BudgetCategory?>(null) }
     var editingCategoryIconId by remember(storedBudgetId) { mutableStateOf<String?>(null) }
     val categoryIconEditor = LocalCategoryIconEditor.current
+    var addingGroup by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     var addingCategoryTo by rememberSaveable(storedBudgetId) { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf<BudgetGroup?>(null) }
     var showAddSheet by remember { mutableStateOf(false) }
@@ -484,7 +485,7 @@ fun BudgetScreen(
                     optionsExpanded = false
                 },
                 onSearch = onSearch,
-                onManageCategories = onManageCategories,
+                onAddGroup = onCreateGroup?.let { { addingGroup = true } },
                 onEditOrder = categoryOrderContent?.let {
                     {
                         optionsExpanded = false
@@ -852,6 +853,17 @@ fun BudgetScreen(
         )
     }
     editingCategoryIconId?.let { EditCategoryIconSheet(it) { editingCategoryIconId = null } }
+    if (addingGroup && onCreateGroup != null) {
+        RenameDialog(
+            title = stringResource(R.string.categories_new_group),
+            currentName = "",
+            onDismiss = { addingGroup = false },
+            onSave = { name ->
+                addingGroup = false
+                onCreateGroup(name)
+            },
+        )
+    }
     addingCategoryTo?.let { group ->
         NewCategoryDialog(
             groups = listOf(group),
@@ -1196,7 +1208,7 @@ private fun BudgetToolbar(
     onExpandAll: () -> Unit,
     onCollapseAll: () -> Unit,
     onSearch: () -> Unit,
-    onManageCategories: () -> Unit,
+    onAddGroup: (() -> Unit)?,
     onEditOrder: (() -> Unit)?,
     /** The selected month's note; null hides the entry (global Notes display setting is off). */
     monthNote: String?,
@@ -1259,14 +1271,16 @@ private fun BudgetToolbar(
                 expanded = optionsExpanded,
                 onDismissRequest = { onOptionsChange(false) },
             ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.budget_manage_categories)) },
-                    leadingIcon = { Icon(Icons.Outlined.Category, contentDescription = null) },
-                    onClick = {
-                        onOptionsChange(false)
-                        onManageCategories()
-                    },
-                )
+                if (onAddGroup != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.categories_add_group)) },
+                        leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                        onClick = {
+                            onOptionsChange(false)
+                            onAddGroup()
+                        },
+                    )
+                }
                 if (budgetOptions.size > 1) {
                     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
                     DropdownMenuItem(
@@ -1300,13 +1314,6 @@ private fun BudgetToolbar(
                     )
                     HorizontalDivider()
                 }
-                if (onEditOrder != null) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.category_order_edit)) },
-                        leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
-                        onClick = onEditOrder,
-                    )
-                }
                 ActuaSwitchMenuItem(
                     label = stringResource(R.string.budget_plan_view),
                     checked = budgetView == "Plan",
@@ -1316,6 +1323,13 @@ private fun BudgetToolbar(
                     },
                     icon = Icons.Outlined.ViewAgenda,
                 )
+                if (onEditOrder != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.category_order_edit)) },
+                        leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
+                        onClick = onEditOrder,
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.budget_expand_all_groups)) },
                     leadingIcon = { Icon(Icons.Outlined.UnfoldMore, contentDescription = null) },

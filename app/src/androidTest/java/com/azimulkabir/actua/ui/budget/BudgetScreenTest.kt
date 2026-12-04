@@ -65,6 +65,7 @@ class BudgetScreenTest {
         compose.onNodeWithContentDescription(label(R.string.budget_collapse_group, "Monthly bills"))
             .performSemanticsAction(SemanticsActions.OnLongClick)
         compose.onNodeWithText(label(R.string.categories_add_category)).performClick()
+        compose.onNodeWithText(label(R.string.categories_group)).assertDoesNotExist()
         compose.onNodeWithText(label(R.string.fs_name)).performTextInput("Insurance")
         compose.onNodeWithText(label(R.string.action_add)).performClick()
 

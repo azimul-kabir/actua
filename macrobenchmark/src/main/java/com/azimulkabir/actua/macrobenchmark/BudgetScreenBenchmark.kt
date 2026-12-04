@@ -82,8 +82,8 @@ class BudgetScreenBenchmark {
         setupBlock = {
             launchToBudget()
             click(By.desc("Budget options"))
-            click(By.text("Manage Categories"))
-            click(By.desc("Edit group order"))
+            click(By.text("Edit order"))
+            click(By.text("Groups"))
         },
     ) {
         // Exercises the same move-and-persist path as drag reordering (see
@@ -92,8 +92,7 @@ class BudgetScreenBenchmark {
         // instead of once at drop (#316's stated anti-pattern to avoid).
         click(By.desc("Move Essentials down"))
         click(By.desc("Move Essentials up"))
-        // Exit the inline order mode and return to Budget before the next iteration.
-        navigateBack()
+        // Exit the inline order mode before the next iteration.
         navigateBack()
     }
 

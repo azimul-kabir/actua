@@ -9,8 +9,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
 import com.azimulkabir.actua.ui.accounts.CloseAccountOptions
 import com.azimulkabir.actua.ui.accounts.CloseCategoryGroup
-import com.azimulkabir.actua.ui.categories.ManageCategoriesScreen
-import com.azimulkabir.actua.ui.categories.CategoryOrderList
+import com.azimulkabir.actua.ui.categories.BudgetCategoryEditor
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.CreditCardStatus
@@ -20,20 +19,20 @@ import com.azimulkabir.actua.data.home.MonthStartRule
 import androidx.compose.runtime.getValue
 
 @Composable
-internal fun NavigationManageCategoriesScreen(
+internal fun NavigationBudgetCategoryOrder(
     repository: ActuaRepository,
     dataVersion: Int,
     contentModifier: Modifier,
-    onBack: () -> Unit,
+    hasFab: Boolean,
+    onDone: () -> Unit,
     onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     reorders: NavigationReorders,
 ) = key(repository) {
     LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
-    val state = reorders.queue.view
-    val groups = state.snapshot.categories
-    ManageCategoriesScreen(
-        groups = groups,
-        onBack = onBack,
+    BudgetCategoryEditor(
+        groups = reorders.queue.view.snapshot.categories,
+        onDone = onDone,
+        extraBottomPadding = if (hasFab) 96.dp else 0.dp,
         onCreateGroup = { name -> onMutate(R.string.navigation_creating_group) { repository.createCategoryGroup(name) } },
         onRenameGroup = { group, name -> onMutate(R.string.navigation_renaming_group) { repository.renameCategoryGroup(group, name) } },
         onSetGroupHidden = { group, hidden ->
@@ -62,28 +61,7 @@ internal fun NavigationManageCategoriesScreen(
         },
         onMoveCategory = reorders::category,
         onMoveGroup = reorders::categoryGroup,
-        onMoveCategoryToGroup = { reorders.category(it) },
         modifier = contentModifier,
-    )
-}
-
-@Composable
-internal fun NavigationBudgetCategoryOrder(
-    repository: ActuaRepository,
-    dataVersion: Int,
-    contentModifier: Modifier,
-    hasFab: Boolean,
-    onDone: () -> Unit,
-    reorders: NavigationReorders,
-) = key(repository) {
-    LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
-    CategoryOrderList(
-        groups = reorders.queue.view.snapshot.categories,
-        onDone = onDone,
-        modifier = contentModifier,
-        onMoveCategory = reorders::category,
-        onMoveGroup = reorders::categoryGroup,
-        extraBottomPadding = if (hasFab) 96.dp else 0.dp,
     )
 }
 

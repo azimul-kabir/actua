@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -43,9 +44,13 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.CategoryDragReorder
 import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
 import com.azimulkabir.actua.data.budget.GroupDragReorder
+import com.azimulkabir.actua.data.budget.model.ActualCategory
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import com.azimulkabir.actua.ui.components.CategoryIconLabel
+import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
+import com.azimulkabir.actua.ui.components.LocalCategoryIconEditor
 import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.MoveCategoryDialog
@@ -54,7 +59,7 @@ import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
 
 /**
- * Inline ordering controls for Budget categories and groups, also used by Manage Categories. The queue provides
+ * Inline ordering controls and row actions for Budget categories and groups. The queue provides
  * the optimistic order after the drop and replaces it with the authoritative order after saving.
  */
 @Composable
@@ -65,11 +70,15 @@ internal fun CategoryOrderList(
     onMoveCategory: ((CategoryReorderPlanner.CategoryMove) -> Boolean)? = null,
     onMoveGroup: ((CategoryReorderPlanner.GroupMove) -> Boolean)? = null,
     extraBottomPadding: Dp = 0.dp,
+    onAddGroup: (() -> Unit)? = null,
+    groupActions: (@Composable (ActualCategoryGroup, Boolean) -> Unit)? = null,
+    categoryActions: (@Composable (ActualCategoryGroup, ActualCategory, Boolean, (() -> Unit)?) -> Unit)? = null,
 ) {
     val canSwitch = onMoveGroup != null && onMoveCategory != null
     var showGroups by rememberSaveable { mutableStateOf(false) }
     val groupsOnly = onMoveCategory == null || (canSwitch && showGroups)
     val listState = key(groupsOnly) { rememberLazyListState() }
+    val categoryEmojis = if (LocalCategoryIconEditor.current?.showIcons == true) LocalCategoryEmojis.current else emptyMap()
     var movingCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
     val groupsByType = remember(groups) { groups.groupBy { it.isIncome } }
     // Key the preview on the input snapshot so a sync or a rejected save cancels a stale gesture.
@@ -98,8 +107,8 @@ internal fun CategoryOrderList(
         } ?: false
     }
 
-    val orderRow: @Composable (String, String, Int, Int, Boolean, Int, Boolean) -> Unit =
-        { name, id, index, lastIndex, hidden, hiddenLabel, canChangeGroup ->
+    val orderRow: @Composable (String, String, Int, Int, Boolean, Int, String?, (@Composable () -> Unit)?) -> Unit =
+        { name, id, index, lastIndex, hidden, hiddenLabel, emoji, rowActions ->
             Row(
                 Modifier.fillMaxWidth().height(CategoryOrderRowHeight).padding(horizontal = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
@@ -124,8 +133,10 @@ internal fun CategoryOrderList(
                             .padding(12.dp),
                     )
                 }
-                Text(
+                CategoryIconLabel(
                     name,
+                    emoji = emoji,
+                    reserveSlot = emoji != null,
                     modifier = Modifier.weight(1f).padding(start = Spacing.sm),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -145,14 +156,7 @@ internal fun CategoryOrderList(
                         Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.home_move_down, name))
                     }
                 }
-                if (canChangeGroup) {
-                    IconButton(enabled = drag.key == null, onClick = { movingCategoryId = id }) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.DriveFileMove,
-                            contentDescription = stringResource(R.string.category_order_move_to_group, name),
-                        )
-                    }
-                }
+                rowActions?.invoke()
             }
         }
 
@@ -164,6 +168,11 @@ internal fun CategoryOrderList(
             ),
             onBack = onDone,
         ) {
+            if (onAddGroup != null) {
+                IconButton(enabled = drag.key == null, onClick = onAddGroup) {
+                    Icon(Icons.Outlined.Add, stringResource(R.string.categories_add_group))
+                }
+            }
             TextButton(onClick = onDone) { Text(stringResource(R.string.category_order_done)) }
         }
         if (canSwitch) {
@@ -189,29 +198,73 @@ internal fun CategoryOrderList(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = floatingBarClearance() + extraBottomPadding + Spacing.xl),
         ) {
+            if (onAddGroup != null && (ordered.isEmpty() || (!groupsOnly && ordered.all { it.categories.isEmpty() }))) {
+                item(key = "empty-categories-hint") {
+                    Text(
+                        stringResource(
+                            if (ordered.isEmpty()) R.string.categories_no_groups else R.string.categories_no_categories,
+                        ),
+                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             if (groupsOnly) {
                 val expenses = ordered.filterNot { it.isIncome }
                 itemsIndexed(expenses, key = { _, group -> group.id }) { index, group ->
                     ActuaGroupedItem(GroupPosition.of(index, expenses.size), modifier = with(drag) { itemModifier(group.id) }) {
                         orderRow(group.name, group.id, index, expenses.lastIndex, group.hidden,
-                            R.string.category_order_hidden_group, false)
+                            R.string.category_order_hidden_group, null,
+                            groupActions?.let { { it(group, drag.key == null) } })
                     }
                 }
             } else {
                 ordered.forEach { group ->
                     val canChangeGroup = groupsByType.getValue(group.isIncome).size > 1
                     item(key = "order-header:${group.id}", contentType = "group-header") {
-                        Text(
-                            group.name,
-                            modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = Spacing.screenHorizontal, end = Spacing.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                group.name,
+                                modifier = Modifier.weight(1f).padding(vertical = Spacing.md),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            if (group.hidden) {
+                                Icon(
+                                    Icons.Outlined.VisibilityOff,
+                                    stringResource(R.string.category_order_hidden_group),
+                                    Modifier.size(16.dp),
+                                )
+                            }
+                            groupActions?.invoke(group, drag.key == null)
+                        }
                     }
                     itemsIndexed(group.categories, key = { _, category -> category.id }) { index, category ->
                         ActuaGroupedItem(GroupPosition.of(index, group.categories.size), modifier = with(drag) { itemModifier(category.id) }) {
-                            orderRow(category.name, category.id, index, group.categories.lastIndex, category.hidden || group.hidden,
-                                R.string.category_order_hidden_category, canChangeGroup)
+                            val moveToGroup = if (canChangeGroup) ({ movingCategoryId = category.id }) else null
+                            val actions: (@Composable () -> Unit)? = when {
+                                categoryActions != null -> {
+                                    { categoryActions(group, category, drag.key == null, moveToGroup) }
+                                }
+                                moveToGroup != null -> {
+                                    {
+                                        IconButton(enabled = drag.key == null, onClick = moveToGroup) {
+                                            Icon(
+                                                Icons.AutoMirrored.Outlined.DriveFileMove,
+                                                stringResource(R.string.category_order_move_to_group, category.name),
+                                            )
+                                        }
+                                    }
+                                }
+                                else -> null
+                            }
+                            orderRow(
+                                category.name, category.id, index, group.categories.lastIndex, category.hidden || group.hidden,
+                                R.string.category_order_hidden_category, categoryEmojis[category.id], actions,
+                            )
                         }
                     }
                 }
