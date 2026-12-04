@@ -35,6 +35,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Showed negative schedule, bill, credit card, and loan amounts in red ([#2000](https://github.com/azimul-kabir/actua/pull/2000))
 - Muted zero Ready to budget amounts in Plan ([#1998](https://github.com/azimul-kabir/actua/pull/1998))
 - Kept the funded-past-goal color on balance pills when Use accent color is off ([#1996](https://github.com/azimul-kabir/actua/pull/1996))
 - Fixed positive amounts in Add Transaction using the accent when it is turned off ([#1995](https://github.com/azimul-kabir/actua/pull/1995))
