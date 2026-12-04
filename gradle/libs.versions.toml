@@ -1,4 +1,5 @@
 [versions]
+coreLocationButton = "1.0.0-alpha01"
 agp = "9.4.0"
 coreKtx = "1.19.1"
 junit = "4.13.2"
@@ -23,6 +24,7 @@ playReview = "2.0.2"
 mlkitTextRecognition = "16.0.1"
 
 [libraries]
+androidx-location-button-compose = { group = "androidx.core.locationbutton", name = "locationbutton-compose", version.ref = "coreLocationButton" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

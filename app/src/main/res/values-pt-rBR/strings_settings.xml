@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">Opcional e desativado por padrão. Ativar pede permissão de localização em primeiro plano. Não há rastreamento em segundo plano nem serviço de localização de terceiros.</string>
     <string name="settings_payee_locations">Locais de beneficiários</string>
     <string name="settings_payee_locations_description">Inspecione ou exclua coordenadas salvas neste orçamento</string>
+    <string name="settings_record_payee_locations_session_description">Salve o local do beneficiário ao adicionar transações se houver uma localização com precisão suficiente. Em uma transação, use “Proximidades” ou “Salvar local” para compartilhar sua localização precisa durante a sessão.</string>
     <string name="settings_location_permission_allowed">Permissão de localização: permitida enquanto o app estiver em uso</string>
     <string name="settings_location_permission_denied">Permissão de localização: não concedida</string>
 

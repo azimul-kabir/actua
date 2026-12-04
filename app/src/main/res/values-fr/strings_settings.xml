@@ -224,6 +224,7 @@
     <string name="settings_record_payee_locations_disabled_description">Cette option est facultative et désactivée par défaut. Son activation demande l’autorisation d’accéder à la position lorsque l’application est utilisée. Aucun suivi en arrière-plan ni service de localisation tiers n’est utilisé.</string>
     <string name="settings_payee_locations">Positions des bénéficiaires</string>
     <string name="settings_payee_locations_description">Consulter ou supprimer les coordonnées enregistrées dans ce budget</string>
+    <string name="settings_record_payee_locations_session_description">Enregistrez le lieu du bénéficiaire lorsque vous ajoutez une transaction si la position est suffisamment précise. Dans une transaction, utilisez « À proximité » ou « Enregistrer le lieu » pour partager votre position exacte pendant la session.</string>
     <string name="settings_location_permission_allowed">Autorisation de localisation : accordée pendant l’utilisation</string>
     <string name="settings_location_permission_denied">Autorisation de localisation : non accordée</string>
 

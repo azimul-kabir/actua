@@ -36,15 +36,43 @@ sealed interface CurrentLocationResult {
 }
 
 object ForegroundLocationPermission {
-    val permissions: Array<String> = arrayOf(
+    val legacyPermissions: Array<String> = arrayOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION,
     )
 
-    fun isGranted(context: Context): Boolean =
-        permissions.any { permission ->
-            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    val usesSessionButton: Boolean
+        get() = Build.VERSION.SDK_INT >= PayeeLocationAccessPolicy.SESSION_LOCATION_MIN_SDK
+
+    // Never persisted. Android ends the actual permission when the foreground session expires.
+    @Volatile private var preciseSessionGranted = false
+
+    private fun hasPermission(context: Context, permission: String): Boolean =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun currentFineGrant(context: Context): Boolean =
+        hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION).also { granted ->
+            if (!granted) preciseSessionGranted = false
         }
+
+    fun confirmSessionGrant(context: Context, granted: Boolean): Boolean =
+        (granted && hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)).also {
+            preciseSessionGranted = it
+        }
+
+    fun isGranted(context: Context): Boolean = PayeeLocationAccessPolicy.canUseLocation(
+        sdkInt = Build.VERSION.SDK_INT,
+        fineGranted = currentFineGrant(context),
+        coarseGranted = hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION),
+        preciseSessionGranted = preciseSessionGranted,
+    )
+
+    fun canSkipExplicitPrompt(context: Context): Boolean = PayeeLocationAccessPolicy.canSkipExplicitPrompt(
+        sdkInt = Build.VERSION.SDK_INT,
+        fineGranted = currentFineGrant(context),
+        coarseGranted = hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION),
+        preciseSessionGranted = preciseSessionGranted,
+    )
 }
 
 object LocationSamplePolicy {

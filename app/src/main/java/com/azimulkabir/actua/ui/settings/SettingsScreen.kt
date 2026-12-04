@@ -299,6 +299,7 @@ fun SettingsScreen(
     var tagVersion by remember { mutableStateOf(0L) }
     val managedTags = remember(tagVersion) { tagRepository.tags(tagVersion) }
     val tagCapabilities = remember(tagVersion) { tagRepository.capabilities(tagVersion) }
+    val usesSessionLocation = ForegroundLocationPermission.usesSessionButton
     val initialLocationPermissionGranted = remember {
         ForegroundLocationPermission.isGranted(context)
     }
@@ -307,15 +308,15 @@ fun SettingsScreen(
     }
     var recordPayeeLocations by remember {
         mutableStateOf(
-            locationPreferences.recordPayeeLocations && initialLocationPermissionGranted,
+            locationPreferences.recordPayeeLocations && (usesSessionLocation || initialLocationPermissionGranted),
         )
     }
     LaunchedEffect(initialLocationPermissionGranted) {
-        if (!initialLocationPermissionGranted && locationPreferences.recordPayeeLocations) {
+        if (!usesSessionLocation && !initialLocationPermissionGranted && locationPreferences.recordPayeeLocations) {
             locationPreferences.recordPayeeLocations = false
         }
     }
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
+    val legacyLocationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
         val granted = grants.values.any { it } || ForegroundLocationPermission.isGranted(context)
@@ -330,12 +331,17 @@ fun SettingsScreen(
             recordPayeeLocations = false
             return
         }
-        if (ForegroundLocationPermission.isGranted(context)) {
+        if (usesSessionLocation) {
+            // Opt in to recording if a usable foreground fix is already authorized.
+            // Asking for precise access belongs to the transaction editor, never Settings.
+            locationPreferences.recordPayeeLocations = true
+            recordPayeeLocations = true
+        } else if (ForegroundLocationPermission.isGranted(context)) {
             locationPermissionGranted = true
             locationPreferences.recordPayeeLocations = true
             recordPayeeLocations = true
         } else {
-            locationPermissionLauncher.launch(ForegroundLocationPermission.permissions)
+            legacyLocationPermissionLauncher.launch(ForegroundLocationPermission.legacyPermissions)
         }
     }
 
@@ -1080,10 +1086,12 @@ fun SettingsScreen(
                     SettingsGroup(stringResource(R.string.settings_section_location_payees)) {
                         SettingsToggle(
                             stringResource(R.string.settings_record_payee_locations),
-                            if (recordPayeeLocations && locationPermissionGranted) {
-                                stringResource(R.string.settings_record_payee_locations_enabled_description)
-                            } else {
-                                stringResource(R.string.settings_record_payee_locations_disabled_description)
+                            when {
+                                usesSessionLocation ->
+                                    stringResource(R.string.settings_record_payee_locations_session_description)
+                                recordPayeeLocations && locationPermissionGranted ->
+                                    stringResource(R.string.settings_record_payee_locations_enabled_description)
+                                else -> stringResource(R.string.settings_record_payee_locations_disabled_description)
                             },
                             recordPayeeLocations,
                             ::setRecordPayeeLocations,
@@ -1095,13 +1103,15 @@ fun SettingsScreen(
                             true,
                         ) { onPayeeLocationsClick() }
                     }
-                    SettingsNote(
-                        if (locationPermissionGranted) {
-                            stringResource(R.string.settings_location_permission_allowed)
-                        } else {
-                            stringResource(R.string.settings_location_permission_denied)
-                        },
-                    )
+                    if (!usesSessionLocation) {
+                        SettingsNote(
+                            if (locationPermissionGranted) {
+                                stringResource(R.string.settings_location_permission_allowed)
+                            } else {
+                                stringResource(R.string.settings_location_permission_denied)
+                            },
+                        )
+                    }
                 }
                 SettingsPage.Budget -> {
                     val categoryStatusColors = LocalCategoryStatusColors.current

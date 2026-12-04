@@ -111,7 +111,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - Actual-compatible payee-location schema migration, complete-row reads, nearby ranking,
   500-metre deduplication, CRDT create/delete mutations, Android foreground permission,
   automatic picker suggestions, inline Nearby/Save actions, transaction recording, and
-  synchronized picker/management deletion
+  synchronized picker/management deletion. Android 17+ uses session-scoped precise
+  access; the synced schema and proximity rules are unchanged.
 - Source-independent transaction-import candidates with local CSV, OFX, QFX, QIF, CAMT.053 XML, XLSX, and text-based PDF sources,
   configurable delimiter/column/date/sign mapping, reusable local profiles, bounded import
   history, review/edit/reject/bulk approval, normalized payee matching, malformed-row exclusion,
