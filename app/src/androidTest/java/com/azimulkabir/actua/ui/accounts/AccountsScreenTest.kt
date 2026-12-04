@@ -9,9 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -22,9 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -78,22 +77,26 @@ class AccountsScreenTest {
                 }
             }
 
-            fun balanceColor(account: Account): Color {
-                val layouts = mutableListOf<TextLayoutResult>()
-                compose.onNodeWithText(formatMoneyCents(account.balanceCents, hideDecimalPlaces = false))
-                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-                return layouts.single().layoutInput.style.color
+            fun assertBalanceColor(account: Account, expected: Color) {
+                val pixels = compose.onNodeWithText(
+                    formatMoneyCents(account.balanceCents, hideDecimalPlaces = false),
+                    useUnmergedTree = true,
+                ).captureToImage().toPixelMap()
+                val containsColor = (0 until pixels.height).any { y ->
+                    (0 until pixels.width).any { x -> pixels[x, y] == expected }
+                }
+                assertTrue("${account.name} balance should render $expected", containsColor)
             }
 
-            assertEquals(expectedGreen, balanceColor(positive))
-            assertEquals(expectedRed, balanceColor(negative))
-            assertEquals(scheme.onSurfaceVariant, balanceColor(empty))
+            assertBalanceColor(positive, expectedGreen)
+            assertBalanceColor(negative, expectedRed)
+            assertBalanceColor(empty, scheme.onSurfaceVariant)
 
             compose.runOnIdle { state.updateColorBudgetedAmounts(true) }
 
-            assertEquals(accent, balanceColor(positive))
-            assertEquals(expectedRed, balanceColor(negative))
-            assertEquals(scheme.onSurfaceVariant, balanceColor(empty))
+            assertBalanceColor(positive, accent)
+            assertBalanceColor(negative, expectedRed)
+            assertBalanceColor(empty, scheme.onSurfaceVariant)
         } finally {
             compose.runOnIdle { state.updateColorBudgetedAmounts(originalSetting) }
         }
