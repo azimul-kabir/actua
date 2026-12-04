@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_reorder_groups">Gruppen neu anordnen</string>
+    <string name="categories_add_group">Gruppe hinzufügen</string>
+    <string name="categories_new_group">Neue Gruppe</string>
+    <string name="categories_hidden_group">Ausgeblendete Gruppe</string>
+    <string name="categories_add_category">Kategorie hinzufügen</string>
+    <string name="categories_sort_ascending">Von A bis Z sortieren</string>
+    <string name="categories_sort_descending">Von Z bis A sortieren</string>
+    <string name="categories_delete_group">Gruppe löschen</string>
+    <string name="categories_move_to_group">In Gruppe verschieben</string>
+    <string name="categories_hidden_category">Ausgeblendete Kategorie</string>
+    <string name="categories_move_up">Nach oben verschieben</string>
+    <string name="categories_move_down">Nach unten verschieben</string>
+    <string name="categories_group_options">Gruppenoptionen für %1$s</string>
+    <string name="categories_category_options">Kategorieoptionen für %1$s</string>
+    <string name="categories_drag">Zum Verschieben von %1$s ziehen</string>
+    <string name="categories_no_groups">Tippe auf „Gruppe hinzufügen“, um deine erste Kategoriegruppe zu erstellen.</string>
+    <string name="categories_no_categories">Öffne die Optionen einer Gruppe und wähle „Kategorie hinzufügen“.</string>
+    <string name="categories_new_category">Neue Kategorie</string>
+    <string name="categories_group">Gruppe</string>
+    <string name="categories_select_group">Gruppe auswählen</string>
+    <string name="categories_move_named">„%1$s“ verschieben</string>
+</resources>

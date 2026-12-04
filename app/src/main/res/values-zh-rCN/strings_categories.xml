@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_reorder_groups">调整分组顺序</string>
+    <string name="categories_add_group">添加分组</string>
+    <string name="categories_new_group">新建分组</string>
+    <string name="categories_hidden_group">隐藏的分组</string>
+    <string name="categories_add_category">添加类别</string>
+    <string name="categories_sort_ascending">按名称升序排列</string>
+    <string name="categories_sort_descending">按名称降序排列</string>
+    <string name="categories_delete_group">删除分组</string>
+    <string name="categories_move_to_group">移至分组</string>
+    <string name="categories_hidden_category">隐藏的类别</string>
+    <string name="categories_move_up">上移</string>
+    <string name="categories_move_down">下移</string>
+    <string name="categories_group_options">分组“%1$s”的选项</string>
+    <string name="categories_category_options">类别“%1$s”的选项</string>
+    <string name="categories_drag">拖动以调整“%1$s”的顺序</string>
+    <string name="categories_no_groups">点按“添加分组”以创建第一个类别分组。</string>
+    <string name="categories_no_categories">打开分组选项，然后选择“添加类别”。</string>
+    <string name="categories_new_category">新建类别</string>
+    <string name="categories_group">分组</string>
+    <string name="categories_select_group">选择分组</string>
+    <string name="categories_move_named">移动“%1$s”</string>
+</resources>

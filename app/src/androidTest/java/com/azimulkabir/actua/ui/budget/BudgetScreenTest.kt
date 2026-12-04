@@ -10,9 +10,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +52,23 @@ class BudgetScreenTest {
         compose.runOnIdle { showScreen = true }
 
         compose.onNodeWithContentDescription(label(R.string.budget_expand_group, "Monthly bills")).assertExists()
+    }
+
+    @Test fun addsCategoryToTheGroupFromItsBudgetActions() {
+        val created = mutableListOf<Pair<String, String>>()
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(onCreateCategory = { group, name -> created += group to name })
+            }
+        }
+
+        compose.onNodeWithContentDescription(label(R.string.budget_collapse_group, "Monthly bills"))
+            .performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.onNodeWithText(label(R.string.categories_add_category)).performClick()
+        compose.onNodeWithText(label(R.string.fs_name)).performTextInput("Insurance")
+        compose.onNodeWithText(label(R.string.action_add)).performClick()
+
+        compose.runOnIdle { assertEquals(listOf("Monthly bills" to "Insurance"), created) }
     }
 
     @Test fun collapseAllPersistsAcrossRecomposition() {

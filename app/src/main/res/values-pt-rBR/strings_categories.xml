@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_reorder_groups">Reordenar grupos</string>
+    <string name="categories_add_group">Adicionar grupo</string>
+    <string name="categories_new_group">Novo grupo</string>
+    <string name="categories_hidden_group">Grupo oculto</string>
+    <string name="categories_add_category">Adicionar categoria</string>
+    <string name="categories_sort_ascending">Ordenar de A a Z</string>
+    <string name="categories_sort_descending">Ordenar de Z a A</string>
+    <string name="categories_delete_group">Excluir grupo</string>
+    <string name="categories_move_to_group">Mover para um grupo</string>
+    <string name="categories_hidden_category">Categoria oculta</string>
+    <string name="categories_move_up">Mover para cima</string>
+    <string name="categories_move_down">Mover para baixo</string>
+    <string name="categories_group_options">Opções do grupo %1$s</string>
+    <string name="categories_category_options">Opções da categoria %1$s</string>
+    <string name="categories_drag">Arraste para reordenar %1$s</string>
+    <string name="categories_no_groups">Toque em “Adicionar grupo” para criar seu primeiro grupo de categorias.</string>
+    <string name="categories_no_categories">Abra as opções de um grupo e escolha “Adicionar categoria”.</string>
+    <string name="categories_new_category">Nova categoria</string>
+    <string name="categories_group">Grupo</string>
+    <string name="categories_select_group">Selecionar grupo</string>
+    <string name="categories_move_named">Mover “%1$s”</string>
+</resources>
