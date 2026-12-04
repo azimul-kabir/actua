@@ -57,4 +57,14 @@ class AccentStatusColorTest {
         assertNull(accentStatusColor(BudgetProgressState.GOAL_OVERFUNDED, violet, gold))
         assertEquals(violet, accentStatusColor(BudgetProgressState.FUNDED, violet, gold))
     }
+
+    @Test
+    fun successFollowsTheAccentOnlyWhenOnAndOnTrack() {
+        assertEquals(violet, accentSuccess(true, violet))
+        assertEquals(forest, accentSuccess(true, forest))
+        assertNull(accentSuccess(false, violet))
+        assertNull(accentSuccess(true, rose))
+        assertNull(accentSuccess(true, gold))
+        assertNull(accentSuccess(true, Color(0xFF808080)))
+    }
 }

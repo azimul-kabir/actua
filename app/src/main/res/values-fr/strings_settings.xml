@@ -231,7 +231,7 @@
     <string name="settings_budget_type_tracking">Suivi (basé sur les rapports)</string>
     <string name="settings_category_status_dot_description">Affiche une pastille d’état à côté des noms de catégories dans Budget et Accueil</string>
     <string name="settings_color_balances">Utiliser la couleur d’accent</string>
-    <string name="settings_color_balances_description">Les barres de progression, les points d’état et les soldes suivent votre couleur d’accent. Les dépassements restent en rouge, les objectifs en cours en ambre et les catégories vides en gris ; une couleur d’accent rouge ou orange conserve les couleurs standard.</string>
+    <string name="settings_color_balances_description">Les barres de progression, les points d’état, les soldes, les revenus et les marques payé ou réglé suivent votre couleur d’accent. Les dépassements restent en rouge, les objectifs en cours en ambre et les catégories vides en gris ; une couleur d’accent rouge ou orange conserve les couleurs standard.</string>
     <string name="settings_hide_income_group">Masquer le groupe des revenus</string>
     <string name="settings_category_status_colors">Couleurs d’état des catégories</string>
     <string name="settings_category_status_colors_description">Modifier les couleurs d’état non affecté, financé, en cours de dépense, dépensé, en dépassement et objectif</string>

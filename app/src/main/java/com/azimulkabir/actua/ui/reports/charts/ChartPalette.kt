@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.azimulkabir.actua.ui.theme.accentSuccessColor
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
@@ -118,10 +119,11 @@ fun rememberChartPalette(
 ): ChartPaletteColors {
     val colors = MaterialTheme.colorScheme
     val dynamicSuccess = colors.success
+    val accentIncome = accentSuccessColor(colors.primary)
     val dynamicDanger = colors.danger
     val dynamicWarning = colors.warning
     val catppuccin = LocalCatppuccin.current
-    return remember(isDark, useDynamicColor, colors, dynamicSuccess, dynamicDanger, dynamicWarning, catppuccin) {
+    return remember(isDark, useDynamicColor, colors, accentIncome, dynamicSuccess, dynamicDanger, dynamicWarning, catppuccin) {
         val baseSemantic = if (isDark) ChartPalette.DarkSemantic else ChartPalette.LightSemantic
         if (catppuccin != null) {
             // Series come from the flavor's accents, ordered so neighbors differ in hue.
@@ -142,6 +144,8 @@ fun rememberChartPalette(
                 balance = colors.primary,
                 forecast = colors.tertiary,
             )
+        } else if (accentIncome != null) {
+            baseSemantic.copy(income = accentIncome)
         } else {
             baseSemantic
         }

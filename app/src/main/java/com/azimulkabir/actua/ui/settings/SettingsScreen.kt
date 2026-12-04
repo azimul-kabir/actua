@@ -121,6 +121,7 @@ import com.azimulkabir.actua.ui.components.MonthStartDayRow
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.navigation.mainDestinationLabelRes
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
 
 internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
@@ -992,6 +993,16 @@ fun SettingsScreen(
                             { haptics = it; DisplayPreferences(hapticsContext).hapticsEnabled = it },
                         )
                         SettingsDivider()
+                        val statusColors = LocalCategoryStatusColors.current
+                        if (statusColors != null) {
+                            SettingsToggle(
+                                stringResource(R.string.settings_color_balances),
+                                stringResource(R.string.settings_color_balances_description),
+                                statusColors.colorBudgetedAmounts,
+                                statusColors::updateColorBudgetedAmounts,
+                            )
+                            SettingsDivider()
+                        }
                         SettingsToggle(
                             stringResource(R.string.settings_notes),
                             stringResource(R.string.settings_notes_description),

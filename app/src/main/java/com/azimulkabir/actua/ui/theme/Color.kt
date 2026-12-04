@@ -315,8 +315,9 @@ val LocalCatppuccin = staticCompositionLocalOf<CatppuccinTheme?> { null }
 
 private fun ColorScheme.isLight(): Boolean = background.luminance() > 0.5f
 
+/** The "success" tone: green, or the accent when "Use accent color" is on and the accent reads as on-track. */
 val ColorScheme.success: Color
-    @Composable get() = LocalCatppuccin.current?.statusColors(!isLight())?.success
+    @Composable get() = accentSuccessColor(primary) ?: LocalCatppuccin.current?.statusColors(!isLight())?.success
         ?: if (isLight()) SuccessGreenLight else SuccessGreenDark
 
 val ColorScheme.warning: Color
