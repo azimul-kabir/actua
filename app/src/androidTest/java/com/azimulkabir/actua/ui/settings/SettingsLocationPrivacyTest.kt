@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -25,8 +24,7 @@ class SettingsLocationPrivacyTest {
             SettingsScreen()
         }
 
-        composeRule.onNodeWithContentDescription(strings.getString(R.string.settings_open_settings)).performClick()
-        composeRule.onNodeWithText(strings.getString(R.string.settings_page_privacy)).performScrollTo().performClick()
+        composeRule.onNodeWithText(strings.getString(R.string.settings_page_privacy_security)).performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(strings.getString(R.string.settings_section_location_payees)).assertExists()

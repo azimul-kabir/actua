@@ -48,7 +48,6 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
@@ -56,7 +55,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
@@ -90,11 +88,8 @@ import com.azimulkabir.actua.billing.SupportProduct
 import com.azimulkabir.actua.billing.SupportProductKind
 import com.azimulkabir.actua.billing.SupportPurchaseState
 import com.azimulkabir.actua.billing.createSupportBillingManager
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
-import com.azimulkabir.actua.data.preferences.AppIcon
-import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.EffectiveDisplayFormats
@@ -123,15 +118,22 @@ import com.azimulkabir.actua.ui.navigation.mainDestinationLabelRes
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Language
 
 internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     Manage(R.string.settings_page_manage, 0),
     Tags(R.string.settings_page_tags, 1),
-    General(R.string.settings_page_settings, 1),
-    Transactions(R.string.settings_page_transactions_accounts, 2),
-    Display(R.string.settings_page_display, 2),
-    Privacy(R.string.settings_page_privacy, 2),
-    Dates(R.string.settings_page_dates, 2),
+    // Keep legacy names so Android can deserialize saved destinations after an upgrade.
+    General(R.string.settings_page_manage, 0),
+    Transactions(R.string.settings_page_transactions_accounts, 1),
+    Display(R.string.settings_appearance, 1),
+    LanguageFormats(R.string.settings_page_language_formats, 1),
+    HomeStartup(R.string.settings_appearance, 1),
+    CreditCardsLoans(R.string.settings_credit_cards_loans, 1),
+    CategoryColors(R.string.settings_page_category_colors, 3),
+    Privacy(R.string.settings_page_privacy_security, 1),
+    Dates(R.string.settings_page_dates, 1),
     Holidays(R.string.settings_page_holidays, 3),
     // Deeper than the pickers that link to it, so opening it from one slides forward and Back slides back.
     Support(R.string.settings_page_support, 4),
@@ -139,12 +141,27 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     AppIconPicker(R.string.settings_app_icon, 3),
     AccentPicker(R.string.settings_accent_color, 3),
     WidgetStylePicker(R.string.settings_widget_style, 3),
-    About(R.string.settings_page_about, 2),
+    About(R.string.settings_about_actua, 1),
     Diagnostics(R.string.settings_page_diagnostics, 3),
 }
 
 internal fun isForwardSettingsNavigation(from: SettingsPage, to: SettingsPage): Boolean =
     to.depth > from.depth
+
+internal fun SettingsPage.restoredDestination(): SettingsPage = when (this) {
+    SettingsPage.General -> SettingsPage.Manage
+    SettingsPage.SupporterExtras, SettingsPage.HomeStartup, SettingsPage.CategoryColors -> SettingsPage.Display
+    else -> this
+}
+
+internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): SettingsPage =
+    when (page.restoredDestination()) {
+        SettingsPage.Support -> supportReturn.restoredDestination()
+        SettingsPage.Holidays -> SettingsPage.Dates
+        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
+        SettingsPage.Diagnostics -> SettingsPage.About
+        else -> SettingsPage.Manage
+    }
 
 data class BudgetSelectionItem(
     val id: String,
@@ -213,7 +230,6 @@ fun SettingsScreen(
     showReportsShortcut: Boolean = true,
     showHomeShortcut: Boolean = true,
     onHomeClick: () -> Unit = {},
-    onCustomizeHomeClick: () -> Unit = {},
     onCustomizeTabBarClick: () -> Unit = {},
     conventionalAmountEntry: Boolean = true,
     onConventionalAmountEntryChange: (Boolean) -> Unit = {},
@@ -345,50 +361,53 @@ fun SettingsScreen(
     }
 
     var page by rememberSaveable { mutableStateOf(SettingsPage.Manage) }
-    // Support is opened from the Settings list and from locked extras; Back returns to whichever opened it.
-    var supportReturn by rememberSaveable { mutableStateOf(SettingsPage.General) }
-    // The post-purchase thank-you is shown once, on the Support page only.
-    LaunchedEffect(page) { if (page != SettingsPage.Support) supportBillingManager.dismissThanks() }
-    // One state per page, so a parent page comes back where the user left it and the two pages in a
-    // transition don't drive the same scroll offset.
-    val scrollStates = SettingsPage.entries.associateWith { rememberScrollState() }
-    fun parentPage(current: SettingsPage): SettingsPage = when (current) {
-        SettingsPage.Tags -> SettingsPage.Manage
-        SettingsPage.Transactions, SettingsPage.Display, SettingsPage.Privacy, SettingsPage.Dates,
-        SettingsPage.SupporterExtras, SettingsPage.About,
-        -> SettingsPage.General
-        SettingsPage.Support -> supportReturn
-        SettingsPage.Holidays -> SettingsPage.Dates
-        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.SupporterExtras
-        SettingsPage.Diagnostics -> SettingsPage.About
-        SettingsPage.General -> SettingsPage.Manage
-        SettingsPage.Manage -> SettingsPage.Manage
+    var supportReturn by rememberSaveable { mutableStateOf(SettingsPage.Manage) }
+    var appearanceFromSupport by rememberSaveable { mutableStateOf(false) }
+    val destination = page.restoredDestination()
+    LaunchedEffect(destination) {
+        if (destination != SettingsPage.Support) supportBillingManager.dismissThanks()
+    }
+    val scrollStates = SettingsPage.entries.associateWith { entry ->
+        androidx.compose.runtime.key(entry.name) { rememberScrollState() }
     }
     fun navigateBack() {
-        page = parentPage(page)
+        page = when {
+            destination == SettingsPage.Display && appearanceFromSupport -> {
+                appearanceFromSupport = false
+                SettingsPage.Support
+            }
+            else -> settingsParent(destination, supportReturn)
+        }
     }
     fun openSupport() {
-        supportReturn = page
+        if (appearanceFromSupport) {
+            appearanceFromSupport = false
+        } else {
+            supportReturn = destination
+        }
         page = SettingsPage.Support
+    }
+    fun openAppearanceFromSupport() {
+        appearanceFromSupport = supportReturn.restoredDestination() == SettingsPage.Manage
+        page = SettingsPage.Display
     }
     LaunchedEffect(openSupportPage) {
         if (openSupportPage) {
             supportBillingManager.start()
-            supportReturn = SettingsPage.General
+            supportReturn = SettingsPage.Manage
+            appearanceFromSupport = false
             page = SettingsPage.Support
             onSupportPageOpened()
         }
     }
     RootRequestEffect(returnToRootRequest) {
-        if (page != SettingsPage.Manage) page = SettingsPage.Manage else scrollStates.getValue(page).animateScrollTo(0)
+        appearanceFromSupport = false
+        if (destination != SettingsPage.Manage) page = SettingsPage.Manage
+        else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
     }
-    BackHandler(enabled = page != SettingsPage.Manage, onBack = ::navigateBack)
-    fun openFullScreen(action: () -> Unit) {
-        page = SettingsPage.Manage
-        action()
-    }
+    BackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
     AnimatedContent(
-        targetState = page,
+        targetState = destination,
         modifier = modifier.fillMaxSize(),
         transitionSpec = {
             val opening = isForwardSettingsNavigation(initialState, targetState)
@@ -437,13 +456,7 @@ fun SettingsScreen(
             ActuaScreenHeader(
                 title = stringResource(shownPage.titleRes),
                 onBack = if (shownPage != SettingsPage.Manage) ::navigateBack else null,
-            ) {
-                if (shownPage == SettingsPage.Manage) {
-                    IconButton(onClick = { page = SettingsPage.General }) {
-                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_open_settings))
-                    }
-                }
-            }
+            )
             when (shownPage) {
                 SettingsPage.Manage -> {
                     if (showHomeShortcut || showReportsShortcut) SettingsGroup(stringResource(R.string.settings_section_insights)) {
@@ -454,7 +467,7 @@ fun SettingsScreen(
                                 true,
                                 Icons.Outlined.Home,
                             ) {
-                                openFullScreen(onHomeClick)
+                                onHomeClick()
                             }
                         }
                         if (showHomeShortcut && showReportsShortcut) ActuaCardDivider()
@@ -465,9 +478,31 @@ fun SettingsScreen(
                                 true,
                                 Icons.Outlined.BarChart,
                             ) {
-                                openFullScreen(onReportsClick)
+                                onReportsClick()
                             }
                         }
+                    }
+                    SettingsGroup(stringResource(R.string.settings_manage_accounts_data)) {
+                        SettingsRow(
+                            stringResource(R.string.settings_connection_data),
+                            stringResource(R.string.settings_connection_data_description),
+                            true,
+                            Icons.Outlined.Sync,
+                        ) { onConnectionClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_bank_sync),
+                            stringResource(R.string.settings_bank_sync_description),
+                            true,
+                            Icons.Outlined.AccountBalance,
+                        ) { onBankSyncClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_credit_cards_loans),
+                            stringResource(R.string.settings_credit_cards_loans_description),
+                            true,
+                            Icons.Outlined.CreditCard,
+                        ) { page = SettingsPage.CreditCardsLoans }
                     }
                     SettingsGroup(stringResource(R.string.settings_section_automation)) {
                         SettingsRow(
@@ -476,7 +511,7 @@ fun SettingsScreen(
                             true,
                             Icons.Outlined.CalendarMonth,
                         ) {
-                            openFullScreen(onBillsCalendarClick)
+                            onBillsCalendarClick()
                         }
                         ActuaCardDivider()
                         SettingsRow(
@@ -485,7 +520,7 @@ fun SettingsScreen(
                             true,
                             Icons.Outlined.Repeat,
                         ) {
-                            openFullScreen(onSchedulesClick)
+                            onSchedulesClick()
                         }
                         ActuaCardDivider()
                         SettingsRow(
@@ -494,154 +529,96 @@ fun SettingsScreen(
                             true,
                             Icons.Outlined.AutoAwesome,
                         ) {
-                            openFullScreen(onRulesClick)
+                            onRulesClick()
                         }
                     }
-                    SettingsGroup(stringResource(R.string.settings_section_transactions_data)) {
-                        SettingsRow(
-                            stringResource(R.string.settings_tags),
-                            stringResource(R.string.settings_tags_description),
-                            true,
-                            Icons.Outlined.Sell,
-                        ) {
-                            page = SettingsPage.Tags
-                        }
-                        ActuaCardDivider()
+                    SettingsGroup(stringResource(R.string.settings_manage_transactions)) {
                         SettingsRow(
                             stringResource(R.string.settings_payees),
                             stringResource(R.string.settings_payees_description),
                             true,
                             Icons.Outlined.Storefront,
-                        ) {
-                            openFullScreen(onManagePayeesClick)
-                        }
-                        ActuaCardDivider()
+                        ) { onManagePayeesClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_tags),
+                            stringResource(R.string.settings_tags_description),
+                            true,
+                            Icons.Outlined.Sell,
+                        ) { page = SettingsPage.Tags }
+                        SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_import_transactions),
                             stringResource(R.string.settings_import_transactions_description),
                             true,
                             Icons.AutoMirrored.Outlined.ReceiptLong,
                         ) {
-                            openFullScreen(onImportTransactionsClick)
-                        }
-                        ActuaCardDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_connection_data),
-                            stringResource(R.string.settings_connection_data_description),
-                            true,
-                            Icons.Outlined.Sync,
-                        ) {
-                            openFullScreen(onConnectionClick)
+                            onImportTransactionsClick()
                         }
                     }
-                    SettingsGroup(stringResource(R.string.settings_section_financial_setup)) {
-                        SettingsRow(
-                            stringResource(R.string.settings_bank_sync),
-                            stringResource(R.string.settings_bank_sync_description),
-                            true,
-                            Icons.Outlined.AccountBalance,
-                        ) {
-                            openFullScreen(onBankSyncClick)
-                        }
-                        ActuaCardDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_credit_cards),
-                            stringResource(R.string.settings_credit_cards_description),
-                            true,
-                            Icons.Outlined.CreditCard,
-                        ) {
-                            openFullScreen(onCreditCardsClick)
-                        }
-                        ActuaCardDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_loans),
-                            stringResource(R.string.settings_loans_description),
-                            true,
-                            Icons.Outlined.AccountBalance,
-                        ) {
-                            openFullScreen(onLoansClick)
-                        }
-                    }
-                }
-                SettingsPage.General -> {
                     SettingsGroup(stringResource(R.string.settings_section_preferences)) {
                         SettingsRow(
-                            stringResource(R.string.settings_home),
-                            stringResource(R.string.settings_home_description),
+                            stringResource(R.string.settings_appearance),
+                            stringResource(R.string.settings_appearance_description),
                             true,
-                            Icons.Outlined.Home,
-                        ) {
-                            // Unlike openFullScreen's other destinations, Customize Home is reached
-                            // from this page rather than from Manage root, so the back gesture should
-                            // return here instead of resetting all the way to Manage.
-                            onCustomizeHomeClick()
-                        }
-                        ActuaCardDivider()
+                            Icons.Outlined.Palette,
+                        ) { page = SettingsPage.Display }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_page_language_formats),
+                            stringResource(R.string.settings_language_formats_description),
+                            true,
+                            Icons.Outlined.Language,
+                        ) { page = SettingsPage.LanguageFormats }
+                        SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_page_transactions_accounts),
                             stringResource(R.string.settings_transactions_accounts_description),
                             true,
                             Icons.Outlined.AccountBalanceWallet,
-                        ) {
-                            page = SettingsPage.Transactions
-                        }
-                        ActuaCardDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_page_display),
-                            stringResource(R.string.settings_display_description),
-                            true,
-                            Icons.Outlined.Palette,
-                        ) {
-                            page = SettingsPage.Display
-                        }
-                        ActuaCardDivider()
-                        SettingsRow(
-                            stringResource(R.string.settings_page_privacy),
-                            stringResource(R.string.settings_privacy_description),
-                            true,
-                            Icons.Outlined.Lock,
-                        ) {
-                            page = SettingsPage.Privacy
-                        }
-                        ActuaCardDivider()
+                        ) { page = SettingsPage.Transactions }
+                        SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_page_dates),
                             stringResource(R.string.settings_dates_description),
                             true,
                             Icons.Outlined.Event,
-                        ) {
-                            page = SettingsPage.Dates
-                        }
-                    }
-                    // The extras stay reachable when Play can't be reached, for a supporter already confirmed.
-                    if (supportPurchaseState.isAvailable || supporterPerksAvailable()) SettingsGroup(stringResource(R.string.settings_section_support)) {
-                        if (supportPurchaseState.isAvailable) SettingsRow(
-                            stringResource(R.string.settings_support_actua),
-                            stringResource(supporterDescriptionRes(supportPurchaseState)),
+                        ) { page = SettingsPage.Dates }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_page_privacy_security),
+                            stringResource(R.string.settings_privacy_description),
                             true,
-                            Icons.Outlined.FavoriteBorder,
-                        ) {
-                            openSupport()
-                        }
-                        if (supportPurchaseState.isAvailable && supporterPerksAvailable()) SettingsDivider()
-                        if (supporterPerksAvailable()) SettingsRow(
-                            stringResource(R.string.settings_supporter_extras_section),
-                            stringResource(R.string.settings_supporter_extras_description),
-                            true,
-                            Icons.Outlined.AutoAwesome,
-                        ) {
-                            page = SettingsPage.SupporterExtras
-                        }
+                            Icons.Outlined.Lock,
+                        ) { page = SettingsPage.Privacy }
+                        SettingsDivider()
+                        var haptics by remember { mutableStateOf(DisplayPreferences(context).hapticsEnabled) }
+                        SettingsToggle(
+                            stringResource(R.string.settings_haptics),
+                            stringResource(R.string.settings_haptics_description),
+                            haptics,
+                            {
+                                haptics = it
+                                DisplayPreferences(context).hapticsEnabled = it
+                            },
+                        )
                     }
-                    SettingsGroup(stringResource(R.string.settings_section_about)) {
+                    SettingsGroup(stringResource(R.string.settings_manage_about_support)) {
+                        if (supportPurchaseState.isAvailable) {
+                            SettingsRow(
+                                stringResource(R.string.settings_support_actua),
+                                stringResource(supporterDescriptionRes(supportPurchaseState)),
+                                true,
+                                Icons.Outlined.FavoriteBorder,
+                            ) { openSupport() }
+                            SettingsDivider()
+                        }
                         SettingsRow(
                             stringResource(R.string.settings_about_actua),
                             stringResource(R.string.settings_about_actua_description),
                             true,
                             Icons.Outlined.Info,
-                        ) {
-                            page = SettingsPage.About
-                        }
+                        ) { page = SettingsPage.About }
                     }
                 }
                 SettingsPage.Transactions -> {
@@ -702,6 +679,8 @@ fun SettingsScreen(
                             ) { onReceiptAccountMappingsClick() }
                         }
                     }
+                }
+                SettingsPage.CreditCardsLoans -> {
                     SettingsGroup {
                         SettingsRow(
                             stringResource(R.string.settings_credit_cards),
@@ -722,7 +701,7 @@ fun SettingsScreen(
                         }
                     }
                 }
-                SettingsPage.Display -> {
+                SettingsPage.LanguageFormats -> {
                     SettingsGroup {
                         SettingsChoice(
                             stringResource(R.string.settings_language),
@@ -901,9 +880,11 @@ fun SettingsScreen(
                             onChange = onDecimalPlacesModeChange,
                         )
                     }
-                    SettingsGroup {
+                }
+                SettingsPage.Display -> {
+                    SettingsGroup(stringResource(R.string.settings_look_and_feel)) {
                         SettingsChoice(
-                            stringResource(R.string.settings_appearance),
+                            stringResource(R.string.settings_theme_mode),
                             appearance,
                             listOf(
                                 SettingsChoiceOption("System", stringResource(R.string.settings_appearance_system)),
@@ -921,8 +902,10 @@ fun SettingsScreen(
                                 onUseDynamicColorChange,
                             )
                         }
+                        SettingsDivider()
+                        AccentColorRow(useDynamicColor) { page = SettingsPage.AccentPicker }
                     }
-                    SettingsGroup {
+                    SettingsGroup(stringResource(R.string.settings_in_app_display)) {
                         SettingsChoice(
                             stringResource(R.string.settings_start_page),
                             startPage,
@@ -979,19 +962,8 @@ fun SettingsScreen(
                             stringResource(R.string.settings_tab_bar_description),
                             true,
                         ) {
-                            // Reached from this page (Display), so back should return here rather than
-                            // resetting all the way to Manage the way openFullScreen's other rows do.
                             onCustomizeTabBarClick()
                         }
-                        SettingsDivider()
-                        val hapticsContext = androidx.compose.ui.platform.LocalContext.current
-                        var haptics by remember { mutableStateOf(DisplayPreferences(hapticsContext).hapticsEnabled) }
-                        SettingsToggle(
-                            stringResource(R.string.settings_haptics),
-                            stringResource(R.string.settings_haptics_description),
-                            haptics,
-                            { haptics = it; DisplayPreferences(hapticsContext).hapticsEnabled = it },
-                        )
                         SettingsDivider()
                         val statusColors = LocalCategoryStatusColors.current
                         if (statusColors != null) {
@@ -1010,8 +982,6 @@ fun SettingsScreen(
                             onShowNotesChange,
                         )
                     }
-                }
-                SettingsPage.SupporterExtras -> {
                     // Trust Play once it has answered; until then use the last confirmed status.
                     val isSupporter =
                         if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter
@@ -1019,8 +989,6 @@ fun SettingsScreen(
                         isSupporter = isSupporter,
                         onOpenSupport = ::openSupport,
                         onOpenAppIcon = { page = SettingsPage.AppIconPicker },
-                        useDynamicColor = useDynamicColor,
-                        onOpenAccent = { page = SettingsPage.AccentPicker },
                         onOpenWidgetStyle = { page = SettingsPage.WidgetStylePicker },
                     )
                 }
@@ -1163,6 +1131,7 @@ fun SettingsScreen(
                                 "${SupportProduct.MonthlySupporter.productId}&package=${context.packageName}",
                         )
                     },
+                    onOpenAppearance = ::openAppearanceFromSupport,
                     onOpenGooglePlay = {
                         uriHandler.openUri("https://play.google.com/store/apps/details?id=${context.packageName}")
                     },
@@ -1255,7 +1224,8 @@ fun SettingsScreen(
                         )
                     }
                 }
-                SettingsPage.Tags, SettingsPage.Diagnostics -> Unit
+                SettingsPage.Tags, SettingsPage.Diagnostics, SettingsPage.General, SettingsPage.SupporterExtras,
+                SettingsPage.HomeStartup, SettingsPage.CategoryColors -> Unit
             }
             // This screen runs behind the floating tab bar, so its last row has to clear it.
             Spacer(Modifier.height(floatingBarClearance() + Spacing.xl))
@@ -1400,6 +1370,7 @@ private fun SupportSettings(
     onPurchase: (SupportProduct) -> Unit,
     onManageSubscription: () -> Unit,
     onOpenGooglePlay: () -> Unit,
+    onOpenAppearance: () -> Unit,
 ) {
     SettingsNote(stringResource(R.string.settings_support_intro))
     if (showGooglePlayOnlyNote(state)) {
@@ -1455,40 +1426,39 @@ private fun SupportSettings(
         SettingsNote(stringResource(R.string.settings_support_tiers_note))
     }
     SettingsNote(stringResource(R.string.settings_support_free))
+    SettingsGroup {
+        SettingsRow(
+            stringResource(R.string.settings_appearance),
+            stringResource(R.string.settings_appearance_description),
+            true,
+            Icons.Outlined.Palette,
+            onClick = onOpenAppearance,
+        )
+    }
 }
 
 /** Shown only once Play has answered that it can't sell here, so it never flashes while the options load. */
 internal fun showGooglePlayOnlyNote(state: SupportPurchaseState): Boolean = state.playUnavailable && !state.isSupporter
 
 /**
- * The Supporter extras page. A non-supporter sees each extra marked "Supporter": the icon, accent and widget
- * style rows open their pickers as previews, and the rest send them to the Support page.
+ * Home screen appearance and Supporter controls.
  */
 @Composable
 internal fun SupporterExtras(
     isSupporter: Boolean,
     onOpenSupport: () -> Unit,
     onOpenAppIcon: () -> Unit,
-    useDynamicColor: Boolean,
-    onOpenAccent: () -> Unit,
     onOpenWidgetStyle: () -> Unit,
 ) {
     val context = LocalContext.current
-    if (!isSupporter) {
-        Button(onClick = onOpenSupport, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg)) {
-            Text(stringResource(R.string.settings_support_actua))
-        }
-    }
-    SettingsGroup {
-        SupporterExtraRow(
-            icon = Icons.Outlined.FavoriteBorder,
+    SettingsGroup(stringResource(R.string.settings_home_screen_appearance)) {
+        SettingsRow(
             label = stringResource(R.string.settings_app_icon),
-            current = remember { AppIcons(context).current() }.let { icon -> if (isSupporter || icon == AppIcon.Classic) icon.displayLabel() else null },
-            onOpen = onOpenAppIcon,
+            detail = stringResource(R.string.settings_app_icon_description),
+            enabled = true,
+            icon = Icons.Outlined.Apps,
+            onClick = onOpenAppIcon,
         )
-        SettingsDivider()
-        // Material You and Violet are free for everyone, so this row opens the page for non-supporters too.
-        AccentColorRow(useDynamicColor, onOpenAccent)
         SettingsDivider()
         SupporterExtraRow(
             icon = Icons.Outlined.Widgets,
@@ -1496,7 +1466,8 @@ internal fun SupporterExtras(
             current = if (isSupporter) stringResource(widgetStyleLabelRes(remember { DisplayPreferences(context).widgetStyle })) else null,
             onOpen = onOpenWidgetStyle,
         )
-        SettingsDivider()
+    }
+    SettingsGroup(stringResource(R.string.settings_supporter_extras_section)) {
         if (isSupporter) {
             var greeting by remember { mutableStateOf(DisplayPreferences(context).greetingEnabled) }
             SettingsToggle(

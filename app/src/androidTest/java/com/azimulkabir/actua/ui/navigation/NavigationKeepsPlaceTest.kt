@@ -75,49 +75,38 @@ class NavigationKeepsPlaceTest {
 
     // Back from a full-screen destination opened from a Settings sub-page returns to that sub-page.
 
-    @Test fun backFromCreditCardsOpenedFromTransactionsSettingsReturnsThere() {
+    @Test fun backFromCreditCardsReturnsToTheSharedPageThenManage() {
         start()
-        openSettingsPage(R.string.settings_page_transactions_accounts)
-        // performScrollTo stops with the row at the viewport edge, which on a small screen is under the
-        // floating Transaction button, so a coordinate click would hit that button instead.
+        openSettingsPage(R.string.settings_credit_cards_loans)
         settingsRow(R.string.settings_credit_cards).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         composeRule.onNodeWithText(text(R.string.fs_payment_reminders)).assertExists()
 
         pressBack()
-
-        assertOnPage(R.string.settings_keep_last_transaction_date)
-    }
-
-    @Test fun backFromLoansOpenedFromTransactionsSettingsReturnsThere() {
-        start()
-        openSettingsPage(R.string.settings_page_transactions_accounts)
-        settingsRow(R.string.settings_loans).performScrollTo().performClick()
-        composeRule.onNodeWithText(text(R.string.settings_keep_last_transaction_date)).assertDoesNotExist()
+        assertOnPage(R.string.settings_loans)
 
         pressBack()
+        composeRule.onNodeWithText(text(R.string.settings_bills_calendar)).assertExists()
+    }
 
-        assertOnPage(R.string.settings_keep_last_transaction_date)
+    @Test fun backFromLoansReturnsToTheSharedPage() {
+        start()
+        openSettingsPage(R.string.settings_credit_cards_loans)
+        settingsRow(R.string.settings_loans).performScrollTo().performClick()
+        composeRule.onNodeWithText(text(R.string.settings_credit_cards)).assertDoesNotExist()
+
+        pressBack()
+        assertOnPage(R.string.settings_credit_cards)
     }
 
     @Test fun backFromPayeeLocationsOpenedFromPrivacySettingsReturnsThere() {
         start()
-        openSettingsPage(R.string.settings_page_privacy)
+        openSettingsPage(R.string.settings_page_privacy_security)
         settingsRow(R.string.settings_payee_locations).performScrollTo().performClick()
         composeRule.onNodeWithText(text(R.string.settings_hide_in_recents)).assertDoesNotExist()
 
         pressBack()
 
         assertOnPage(R.string.settings_hide_in_recents)
-    }
-
-    @Test fun backFromCreditCardsOpenedFromTheManageRootStillReturnsToTheRoot() {
-        start()
-        settingsRow(R.string.settings_credit_cards).performScrollTo().performClick()
-        composeRule.onNodeWithText(text(R.string.fs_payment_reminders)).assertExists()
-
-        pressBack()
-
-        composeRule.onNodeWithText(text(R.string.settings_bills_calendar)).assertExists()
     }
 
     // The back gesture goes where the screen's own back arrow goes.
@@ -137,6 +126,7 @@ class NavigationKeepsPlaceTest {
 
     @Test fun backFromAStatementTransactionReturnsToTheStatement() {
         start()
+        openSettingsPage(R.string.settings_credit_cards_loans)
         settingsRow(R.string.settings_credit_cards).performScrollTo().performClick()
         val statements = text(R.string.fs_view_recent_statements)
         composeRule.waitUntil(TIMEOUT) { composeRule.onAllNodesWithContentDescription(statements).fetchSemanticsNodes().isNotEmpty() }
@@ -164,7 +154,6 @@ class NavigationKeepsPlaceTest {
         }
         composeRule.waitForNavigation()
         tab("Manage").performClick()
-        composeRule.onNodeWithContentDescription(text(R.string.settings_open_settings)).performClick()
         val datesRow = settingsRow(R.string.settings_page_dates)
         datesRow.performScrollTo()
         val rowTop = datesRow.fetchSemanticsNode().boundsInRoot.top
@@ -183,12 +172,12 @@ class NavigationKeepsPlaceTest {
     @Test fun switchingTabsKeepsTheSettingsPageAfterAnEarlierRetap() {
         start()
         tab("Manage").performClick() // re-tap while on the Manage root
-        openSettingsPage(R.string.settings_page_display)
+        openSettingsPage(R.string.settings_appearance)
 
         tab("Budget").performClick()
         tab("Manage").performClick()
 
-        assertOnPage(R.string.settings_number_format)
+        assertOnPage(R.string.settings_theme_mode)
     }
 
     @Test fun switchingTabsKeepsHomesScrollAfterAnEarlierRetap() {
@@ -218,12 +207,12 @@ class NavigationKeepsPlaceTest {
 
     @Test fun retappingManageGoesToTheManageRoot() {
         start()
-        openSettingsPage(R.string.settings_page_display)
+        openSettingsPage(R.string.settings_appearance)
 
         tab("Manage").performClick()
 
         composeRule.onNodeWithText(text(R.string.settings_bills_calendar)).assertExists()
-        composeRule.onNodeWithText(text(R.string.settings_number_format)).assertDoesNotExist()
+        composeRule.onNodeWithText(text(R.string.settings_theme_mode)).assertDoesNotExist()
     }
 
     @Test fun retappingStillWorksAfterRecreation() {
@@ -233,11 +222,11 @@ class NavigationKeepsPlaceTest {
         tab("Manage").performClick()
         tab("Manage").performClick()
         tab("Manage").performClick() // two re-taps on the Manage root
-        openSettingsPage(R.string.settings_page_display)
+        openSettingsPage(R.string.settings_appearance)
 
         restoration.emulateSavedInstanceStateRestore()
         composeRule.waitForNavigation()
-        assertOnPage(R.string.settings_number_format)
+        assertOnPage(R.string.settings_theme_mode)
         tab("Manage").performClick()
 
         composeRule.onNodeWithText(text(R.string.settings_bills_calendar)).assertExists()
@@ -256,9 +245,8 @@ class NavigationKeepsPlaceTest {
     /** A row on the shown Settings page; matching inside the scrolling page keeps the tab bar's labels out. */
     private fun settingsRow(id: Int) = composeRule.onNode(hasText(text(id)) and hasAnyAncestor(hasScrollAction()))
 
-    /** From the Manage root, opens Settings and then one of its pages. */
+    /** From the Manage root, opens one of its settings pages. */
     private fun openSettingsPage(id: Int) {
-        composeRule.onNodeWithContentDescription(text(R.string.settings_open_settings)).performClick()
         settingsRow(id).performScrollTo().performClick()
     }
 
