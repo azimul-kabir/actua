@@ -21,6 +21,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Reorder categories in Budget and groups in Manage Categories ([#1971](https://github.com/azimul-kabir/actua/pull/1971))
 - Returning to Actua automatically after authorizing a GoCardless or Enable Banking bank in the browser, on servers that support it ([#1943](https://github.com/azimul-kabir/actua/pull/1943))
 - Bank Sync credential forms now say that credentials stored on the server can be used by everyone who uses that server ([#1940](https://github.com/azimul-kabir/actua/pull/1940))
 

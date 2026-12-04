@@ -329,12 +329,13 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.Rules, DetailDestination.Schedules, DetailDestination.ManagePayees,
     DetailDestination.PayeeLocations, DetailDestination.ManageCategories, DetailDestination.BankSync,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
-    DetailDestination.EditSchedule, DetailDestination.FindSchedules,
+    DetailDestination.EditSchedule, DetailDestination.FindSchedules, DetailDestination.ReorderGroups,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
 
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
+// ReorderGroups remains a saved-state value for upgrades. It opens Manage Categories.
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -2845,7 +2846,7 @@ fun AppNavigation(
                 onInitialRuleClosed = ::returnFromScheduleRule,
             )
             }
-            DetailDestination.ManageCategories -> NavigationManageCategoriesScreen(
+            DetailDestination.ManageCategories, DetailDestination.ReorderGroups -> NavigationManageCategoriesScreen(
                 repository = repository,
                 dataVersion = dataVersion,
                 contentModifier = contentModifier,

@@ -12,6 +12,7 @@ import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
 import com.azimulkabir.actua.ui.budget.BudgetScreen
 import com.azimulkabir.actua.ui.categories.CategoryOrderList
 import org.junit.Assert.assertEquals
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -162,7 +163,7 @@ class ReorderReconciliationTest {
         ActualCategory("Second", "Second", "group", false, false, 2.0),
     )))
 
-    @androidx.compose.runtime.Composable
+    @Composable
     private fun categories(
         groups: List<ActualCategoryGroup>,
         onMoveCategory: (CategoryReorderPlanner.CategoryMove) -> Boolean = { false },
