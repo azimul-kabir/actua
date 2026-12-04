@@ -1653,7 +1653,7 @@ private fun overviewLeadLabel(overview: BudgetOverview, toBudgetLabelRes: Int): 
         BudgetOverview.LeadKind.SAVED -> stringResource(R.string.budget_saved)
     }
 
-/** Ready to Budget as one slim row (caption left, amount right) in an accent-tinted container, with the amount green (or red, when negative). */
+/** Ready to Budget in an accent-tinted row with signed coloring for the amount. */
 @Composable
 private fun PlanBudgetOverview(
     overview: BudgetOverview,
@@ -1662,15 +1662,12 @@ private fun PlanBudgetOverview(
 ) {
     val leadLabel = overviewLeadLabel(overview, R.string.budget_ready_to_budget)
     val leadCents = overview.leadValue
-    val ready = leadCents ?: 0L
     val amount = leadCents?.let { formatMoneyCents(it, hideDecimalPlaces) } ?: "—"
-    // The row is always tinted with the accent. The amount reads as a category balance does: green (or the
-    // accent when "Use accent color" is on) with money to budget, red when over-budgeted.
-    val bannerFill = MaterialTheme.colorScheme.primary
+    val colors = MaterialTheme.colorScheme
+    val bannerFill = colors.primary
     val contentColor = statusTextColor(bannerFill)
-    val amountColor = statusTextColor(
-        categoryStatusColor(if (ready >= 0L) BudgetProgressState.FUNDED else BudgetProgressState.OVERSPENT),
-    )
+    val amountColor = signedBalanceColor(leadCents ?: 0L)?.let { statusTextColor(it) }
+        ?: colors.onSurfaceVariant
     Surface(
         onClick = onClick,
         color = bannerFill.copy(alpha = 0.16f),
