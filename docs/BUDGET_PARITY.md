@@ -119,7 +119,7 @@ their CRDT messages), `ActualBudgetBufferTest` (holds), `BudgetMonthParityFixtur
 | Set to zero | `setZero`: every live category including hidden ones, income only in tracking | "Set budgets to zero" preview over every category including hidden ones, income only in tracking; writes only non-zero cells | Match (same final cells) |
 | Hold / reset hold | see §4 | see §4 | see §4 |
 | Rollover toggle | `budget/set-carryover` | category details → `setCategoryCarryover` | Match |
-| 3/6/12-month averages (month and category), copy one category's last month, copy to year end, income "hold automatically" and its reset | `set3MonthAvg` … `copyUntilYearEnd`, `resetIncomeCarryover` | month-wide averages preview in **Add to budget**; per-category actions in the category's actions sheet; envelope income "Hold automatically" toggle and "Stop all automatic holds this month" on the income group | Match (fixed by [#917](https://github.com/azimul-kabir/actua/pull/917) for [#910](https://github.com/azimul-kabir/actua/issues/910)) |
+| 3/6/12-month averages (month and category), copy one category's last month, copy to year end, income "hold automatically" and its reset | `set3MonthAvg` … `copyUntilYearEnd`, `resetIncomeCarryover` | month-wide averages preview in the Budget menu's **Budget actions**; per-category actions in the category's actions sheet; envelope income "Hold automatically" toggle and "Stop all automatic holds this month" on the income group | Match (fixed by [#917](https://github.com/azimul-kabir/actua/pull/917) for [#910](https://github.com/azimul-kabir/actua/issues/910)) |
 | Templates, cleanup, goals | `goal-template.ts`, `cleanup-template.ts` | see `docs/BUDGET_AUTOMATION_PARITY.md` | – |
 
 ## Filed divergences

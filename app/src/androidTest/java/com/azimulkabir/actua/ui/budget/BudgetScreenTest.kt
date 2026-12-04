@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -140,5 +141,41 @@ class BudgetScreenTest {
 
         compose.onNodeWithContentDescription(label(R.string.budget_expand_group, "Monthly bills")).assertExists()
         compose.onNodeWithContentDescription(label(R.string.budget_expand_group, "Daily spending")).assertExists()
+    }
+
+    @Test fun hiddenCategoriesAreUnhiddenFromDisplayOptions() {
+        val unhidden = mutableListOf<Pair<String, String>>()
+        val groups = listOf(BudgetGroup("Monthly bills", listOf(
+            BudgetCategory("Rent", 0, 0, hidden = true),
+            BudgetCategory("Power", 0, 0),
+        )))
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(groups = groups, onSetCategoryHidden = { group, category, hidden, _ ->
+                    if (!hidden) unhidden += group to category
+                })
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.budget_display_options)).performClick()
+        compose.onNodeWithText(label(R.string.budget_display_options_menu)).performScrollTo().performClick()
+        compose.onNodeWithText(label(R.string.budget_hidden_categories)).performScrollTo().performClick()
+        compose.onNodeWithContentDescription(label(R.string.budget_unhide_named, "Rent")).performClick()
+        compose.runOnIdle { assertEquals(listOf("Monthly bills" to "Rent"), unhidden) }
+    }
+
+    @Test fun monthArrowsMoveOneMonthWithinTheRange() {
+        val months = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(
+                    month = "2026-03",
+                    onMonthChange = { months += it },
+                    monthRange = java.time.YearMonth.of(2026, 1)..java.time.YearMonth.of(2026, 3),
+                )
+            }
+        }
+        compose.onNodeWithContentDescription(label(R.string.budget_next_month)).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(label(R.string.budget_previous_month)).performClick()
+        compose.runOnIdle { assertEquals(listOf("2026-02"), months) }
     }
 }

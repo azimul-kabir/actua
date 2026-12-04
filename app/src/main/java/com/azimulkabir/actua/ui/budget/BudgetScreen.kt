@@ -1,5 +1,10 @@
 package com.azimulkabir.actua.ui.budget
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import com.azimulkabir.actua.data.preferences.monochromeRes
+import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import com.azimulkabir.actua.ui.navigation.detailNavigationMotion
 import androidx.activity.compose.BackHandler
@@ -97,16 +102,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.SortByAlpha
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.UnfoldLess
-import androidx.compose.material.icons.outlined.UnfoldMore
-import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -154,6 +152,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -204,7 +203,6 @@ import com.azimulkabir.actua.ui.components.ActuaNoteEditorSheet
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
-import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
 import com.azimulkabir.actua.ui.settings.BudgetSelectionItem
 import com.azimulkabir.actua.ui.components.CategoryStatusDot
 import com.azimulkabir.actua.ui.components.RenameDialog
@@ -363,6 +361,8 @@ fun BudgetScreen(
     hideIncomeGroup: Boolean = false,
     hasFab: Boolean = true,
     conventionalAmountEntry: Boolean = false,
+    /** The launcher icon the user chose; the Budget menu button shows it. */
+    appIcon: AppIcon = AppIcon.Default,
 ) {
     // A supporter extra: confetti when Ready to budget reaches exactly zero from a non-zero amount in
     // the same month. The first value seen after this screen opens only sets the baseline.
@@ -402,7 +402,6 @@ fun BudgetScreen(
     var addingGroup by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     var addingCategoryTo by rememberSaveable(storedBudgetId) { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf<BudgetGroup?>(null) }
-    var showAddSheet by remember { mutableStateOf(false) }
     var collapsedGroups by remember(storedBudgetId) {
         mutableStateOf(budgetUiPreferences.getStringSet(collapsedGroupsKey, emptySet()).orEmpty().toSet())
     }
@@ -410,7 +409,7 @@ fun BudgetScreen(
         collapsedGroups = value
         budgetUiPreferences.edit().putStringSet(collapsedGroupsKey, value).apply()
     }
-    var optionsExpanded by remember { mutableStateOf(false) }
+    var budgetMenuOpen by remember { mutableStateOf(false) }
     var editingBudget by remember { mutableStateOf<Pair<BudgetGroup, BudgetCategory>?>(null) }
     var renamingCategory by remember { mutableStateOf<Pair<BudgetGroup, BudgetCategory>?>(null) }
     var renamingGroup by remember { mutableStateOf<BudgetGroup?>(null) }
@@ -432,6 +431,21 @@ fun BudgetScreen(
     var copyToYearEnd by remember { mutableStateOf<BudgetCategory?>(null) }
     val listState = rememberLazyListState()
     var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
+    // The Budget menu's whole-month actions, each opening the same preview or running the same write as before.
+    fun runBudgetAction(action: BudgetMenuAction) {
+        when (action) {
+            is BudgetMenuAction.ApplyTemplates -> {
+                templateGroupTarget = null
+                overwriteTemplates = action.overwrite
+                onRefreshNoteTemplates()
+                templatePreviewOpen = true
+            }
+            BudgetMenuAction.MonthEndCleanup -> cleanupPreview = onPreviewCleanup()
+            BudgetMenuAction.CopyLastMonth -> onCopyPreviousMonth()
+            is BudgetMenuAction.Average -> averagePreview = onPreviewAverageBudget(action.months)?.let { action.months to it }
+            BudgetMenuAction.SetBudgetsToZero -> zeroBudgetPreviewOpen = true
+        }
+    }
     RootRequestEffect(returnToRootRequest) {
         when {
             editingOrder -> editingOrder = false
@@ -479,26 +493,27 @@ fun BudgetScreen(
                 month = month,
                 onMonthChange = onMonthChange,
                 monthRange = monthRange,
-                optionsExpanded = optionsExpanded,
+                appIcon = appIcon,
+                menuOpen = budgetMenuOpen,
+                onMenuOpenChange = { budgetMenuOpen = it },
                 budgetView = budgetView,
                 displayOptions = displayOptions,
-                onOptionsChange = { optionsExpanded = it },
-                onAdd = { showAddSheet = true },
+                onBudgetAction = ::runBudgetAction,
                 onBudgetViewChange = onBudgetViewChange,
                 onDisplayOptionsChange = onDisplayOptionsChange,
                 onExpandAll = {
                     saveCollapsedGroups(emptySet())
-                    optionsExpanded = false
+                    budgetMenuOpen = false
                 },
                 onCollapseAll = {
                     saveCollapsedGroups(groups.mapTo(mutableSetOf()) { it.name })
-                    optionsExpanded = false
+                    budgetMenuOpen = false
                 },
                 onSearch = onSearch,
                 onAddGroup = onCreateGroup?.let { { addingGroup = true } },
                 onEditOrder = categoryOrderContent?.let {
                     {
-                        optionsExpanded = false
+                        budgetMenuOpen = false
                         editingOrder = true
                     }
                 },
@@ -507,6 +522,9 @@ fun BudgetScreen(
                 budgetOptions = budgetOptions,
                 activeBudgetId = activeBudgetId,
                 onBudgetChange = onBudgetChange,
+                groups = groups,
+                onUnhideCategory = { group, category -> onSetCategoryHidden(group, category, false) {} },
+                onUnhideGroup = { group -> onSetGroupHidden(group, false) {} },
             )
             AnimatedVisibility(
                 visible = showCategoryFilters,
@@ -953,31 +971,6 @@ fun BudgetScreen(
             },
         )
     }
-    if (showAddSheet) {
-        AddBudgetSheet(onDismiss = { showAddSheet = false },
-            onApplyTemplate = { overwrite ->
-                showAddSheet = false
-                overwriteTemplates = overwrite
-                onRefreshNoteTemplates()
-                templatePreviewOpen = true
-            },
-            onPreviewCleanup = {
-                showAddSheet = false
-                cleanupPreview = onPreviewCleanup()
-            },
-            onPreviewZeroBudget = {
-                showAddSheet = false
-                zeroBudgetPreviewOpen = true
-            },
-            onCopyPreviousMonth = {
-                showAddSheet = false
-                onCopyPreviousMonth()
-            },
-            onPreviewAverage = { months ->
-                showAddSheet = false
-                averagePreview = onPreviewAverageBudget(months)?.let { months to it }
-            })
-    }
     if (zeroBudgetPreviewOpen) {
         // A tracking budget has no "To Budget" amount.
         val trackingBudget = overview.toBudgetCents == null
@@ -1246,16 +1239,26 @@ fun BudgetScreen(
     }
 }
 
+/** Width of each side of the Budget toolbar, so the month selector stays centred between them. */
+private val BudgetToolbarSide = 72.dp
+private val MonthUnderlineGap = 1.dp
+private val MonthUnderlineWidth = 1.dp
+
+/**
+ * The Budget toolbar: the chosen app icon opens the Budget menu, the month selector sits in the
+ * centre with previous/next arrows, and Search is on the right.
+ */
 @Composable
 private fun BudgetToolbar(
     month: String,
     onMonthChange: (String) -> Unit,
     monthRange: ClosedRange<java.time.YearMonth>?,
-    optionsExpanded: Boolean,
+    appIcon: AppIcon,
+    menuOpen: Boolean,
+    onMenuOpenChange: (Boolean) -> Unit,
     budgetView: String,
     displayOptions: BudgetDisplayOptions,
-    onOptionsChange: (Boolean) -> Unit,
-    onAdd: () -> Unit,
+    onBudgetAction: (BudgetMenuAction) -> Unit,
     onBudgetViewChange: (String) -> Unit,
     onDisplayOptionsChange: (BudgetDisplayOptions) -> Unit,
     onExpandAll: () -> Unit,
@@ -1269,163 +1272,126 @@ private fun BudgetToolbar(
     budgetOptions: List<BudgetSelectionItem>,
     activeBudgetId: String?,
     onBudgetChange: (String) -> Unit,
+    groups: List<BudgetGroup>,
+    onUnhideCategory: (group: String, category: String) -> Unit,
+    onUnhideGroup: (group: String) -> Unit,
 ) {
-    var switchBudgetOpen by remember { mutableStateOf(false) }
     var monthPickerOpen by remember { mutableStateOf(false) }
     var optionsSheetOpen by remember { mutableStateOf(false) }
+    var hiddenCategoriesOpen by remember { mutableStateOf(false) }
     var monthNoteOpen by remember(month) { mutableStateOf(false) }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+    val selectedMonth = remember(month) { java.time.YearMonth.parse(month) }
+    val previousMonth = selectedMonth.minusMonths(1)
+    val nextMonth = selectedMonth.plusMonths(1)
+    val menuLabel = stringResource(R.string.budget_display_options)
+    val chooseMonthLabel = stringResource(R.string.budget_choose_month)
+    val underlineColor = MaterialTheme.colorScheme.onSurface
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.clip(MaterialTheme.shapes.medium)
-                .clickable { monthPickerOpen = true }
-                .padding(horizontal = 6.dp, vertical = 8.dp),
-        ) {
-            Text(
-                formatMonth(month),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        Box(Modifier.align(Alignment.CenterStart)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .width(BudgetToolbarSide)
+                    .heightIn(min = 48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { onMenuOpenChange(true) }
+                    .semantics(mergeDescendants = true) { contentDescription = menuLabel }
+                    .padding(horizontal = 4.dp),
             ) {
+                // The monochrome layer keeps the adaptive-icon safe zone, so it is drawn larger than a plain 24dp glyph.
+                Icon(
+                    painterResource(appIcon.monochromeRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(46.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
                 Icon(
                     Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.budget_choose_month),
-                    modifier = Modifier.padding(4.dp).size(18.dp),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            BudgetMenu(
+                expanded = menuOpen,
+                budgetOptions = budgetOptions,
+                activeBudgetId = activeBudgetId,
+                onSelectBudget = {
+                    onMenuOpenChange(false)
+                    onBudgetChange(it)
+                },
+                onBudgetAction = { action ->
+                    onMenuOpenChange(false)
+                    onBudgetAction(action)
+                },
+                planView = budgetView == "Plan",
+                onPlanViewChange = {
+                    onBudgetViewChange(if (it) "Plan" else "Table")
+                    onMenuOpenChange(false)
+                },
+                onEditOrder = onEditOrder,
+                onExpandAll = onExpandAll,
+                onCollapseAll = onCollapseAll,
+                onAddGroup = onAddGroup?.let {
+                    {
+                        onMenuOpenChange(false)
+                        it()
+                    }
+                },
+                monthNote = monthNote,
+                onMonthNote = {
+                    onMenuOpenChange(false)
+                    monthNoteOpen = true
+                },
+                onDisplayOptions = {
+                    onMenuOpenChange(false)
+                    optionsSheetOpen = true
+                },
+                onDismiss = { onMenuOpenChange(false) },
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = BudgetToolbarSide),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = { onMonthChange(previousMonth.toString()) },
+                enabled = monthRange == null || previousMonth >= monthRange.start,
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.budget_previous_month))
+            }
+            Box(
+                modifier = Modifier.weight(1f, fill = false)
+                    .heightIn(min = 48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable(role = Role.Button, onClickLabel = chooseMonthLabel) { monthPickerOpen = true }
+                    .padding(horizontal = Spacing.xs),
+                contentAlignment = Alignment.Center,
+            ) {
+                ShrinkToFitText(
+                    formatMonth(month),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    // An underline with a small gap below the text marks the month as the picker.
+                    modifier = Modifier.drawBehind {
+                        val y = size.height + MonthUnderlineGap.toPx()
+                        drawLine(underlineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = MonthUnderlineWidth.toPx())
+                    },
+                )
+            }
+            IconButton(
+                onClick = { onMonthChange(nextMonth.toString()) },
+                enabled = monthRange == null || nextMonth <= monthRange.endInclusive,
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_month))
             }
         }
-        Spacer(modifier = Modifier.weight(1f))
-        Box {
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                tonalElevation = 2.dp,
-            ) {
-                Row {
-                    IconButton(onClick = onSearch) {
-                        Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.common_search_actua))
-                    }
-                    IconButton(onClick = onAdd) {
-                        Icon(Icons.Outlined.AutoAwesome, contentDescription = stringResource(R.string.budget_add_to_budget))
-                    }
-                    IconButton(onClick = { onOptionsChange(true) }) {
-                        Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.budget_display_options))
-                    }
-                }
-            }
-            DropdownMenu(
-                expanded = optionsExpanded,
-                onDismissRequest = { onOptionsChange(false) },
-            ) {
-                if (budgetOptions.size > 1) {
-                    val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(
-                                    text = activeBudgetName ?: stringResource(R.string.budget_switch_budget),
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (activeBudgetName != null) {
-                                    Text(
-                                        text = stringResource(R.string.budget_switch_budget),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.FolderOpen, contentDescription = null)
-                        },
-                        trailingIcon = {
-                            Icon(Icons.Outlined.UnfoldMore, contentDescription = null)
-                        },
-                        onClick = {
-                            onOptionsChange(false)
-                            switchBudgetOpen = true
-                        },
-                    )
-                    HorizontalDivider()
-                }
-                ActuaSwitchMenuItem(
-                    label = stringResource(R.string.budget_plan_view),
-                    checked = budgetView == "Plan",
-                    onCheckedChange = {
-                        onBudgetViewChange(if (it) "Plan" else "Table")
-                        onOptionsChange(false)
-                    },
-                    icon = Icons.Outlined.ViewAgenda,
-                )
-                if (onEditOrder != null) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.category_order_edit)) },
-                        leadingIcon = { Icon(Icons.Outlined.SwapVert, contentDescription = null) },
-                        onClick = onEditOrder,
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.budget_expand_all_groups)) },
-                    leadingIcon = { Icon(Icons.Outlined.UnfoldMore, contentDescription = null) },
-                    onClick = onExpandAll,
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.budget_collapse_all_groups)) },
-                    leadingIcon = { Icon(Icons.Outlined.UnfoldLess, contentDescription = null) },
-                    onClick = onCollapseAll,
-                )
-                if (onAddGroup != null) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.categories_add_group)) },
-                        leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                        onClick = {
-                            onOptionsChange(false)
-                            onAddGroup()
-                        },
-                    )
-                }
-                HorizontalDivider()
-                if (monthNote != null) {
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(stringResource(R.string.budget_month_note))
-                                if (monthNote.isNotBlank()) {
-                                    Text(
-                                        text = monthNote.lineSequence().first { it.isNotBlank() },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        },
-                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Notes, contentDescription = null) },
-                        onClick = {
-                            onOptionsChange(false)
-                            monthNoteOpen = true
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.budget_display_options_menu)) },
-                    leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null) },
-                    onClick = {
-                        onOptionsChange(false)
-                        optionsSheetOpen = true
-                    },
-                )
-            }
+        IconButton(onClick = onSearch, modifier = Modifier.align(Alignment.CenterEnd)) {
+            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.common_search_actua))
         }
     }
     if (monthNoteOpen && monthNote != null) {
@@ -1451,19 +1417,29 @@ private fun BudgetToolbar(
         )
     }
     if (optionsSheetOpen) {
+        val hiddenCount = remember(groups) { groups.count { it.hidden } + groups.sumOf { group -> group.categories.count { it.hidden } } }
         BudgetDisplayOptionsSheet(
             options = displayOptions,
             onOptionsChange = onDisplayOptionsChange,
             planView = budgetView == "Plan",
             onDismiss = { optionsSheetOpen = false },
+            hiddenCount = hiddenCount,
+            onOpenHiddenCategories = {
+                optionsSheetOpen = false
+                hiddenCategoriesOpen = true
+            },
         )
     }
-    if (switchBudgetOpen) {
-        SwitchBudgetSheet(
-            options = budgetOptions,
-            activeBudgetId = activeBudgetId,
-            onSelect = onBudgetChange,
-            onDismiss = { switchBudgetOpen = false },
+    if (hiddenCategoriesOpen) {
+        HiddenCategoriesSheet(
+            groups = groups,
+            onUnhideCategory = onUnhideCategory,
+            onUnhideGroup = onUnhideGroup,
+            // Back from the list returns to Display options, where it was opened.
+            onDismiss = {
+                hiddenCategoriesOpen = false
+                optionsSheetOpen = true
+            },
         )
     }
 }
@@ -4229,41 +4205,6 @@ enum class CategoryBudgetAction(@StringRes val labelRes: Int, val icon: androidx
 private fun averageBudgetTitle(months: Int) =
     if (months == 12) stringResource(R.string.budget_set_yearly_average)
     else stringResource(R.string.budget_set_month_average, months)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AddBudgetSheet(onDismiss: () -> Unit,
-    onApplyTemplate: (Boolean) -> Unit, onPreviewCleanup: () -> Unit, onPreviewZeroBudget: () -> Unit,
-    onCopyPreviousMonth: () -> Unit = {},
-    onPreviewAverage: (Int) -> Unit = {}) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        ActuaSheetContent {
-            ActuaSheetTitle(stringResource(R.string.budget_add_to_budget))
-            ActuaSheetCard {
-                ActuaSheetAction(stringResource(R.string.budget_apply_templates), icon = Icons.Outlined.AutoAwesome,
-                    onClick = { onApplyTemplate(false) })
-                ActuaCardDivider()
-                ActuaSheetAction(stringResource(R.string.budget_overwrite_templates), icon = Icons.Outlined.RestartAlt,
-                    onClick = { onApplyTemplate(true) })
-                ActuaCardDivider()
-                ActuaSheetAction(stringResource(R.string.budget_month_end_cleanup), icon = Icons.Outlined.CleaningServices, onClick = onPreviewCleanup)
-            }
-            ActuaSheetCard {
-                ActuaSheetAction(stringResource(R.string.budget_copy_last_month), icon = Icons.Outlined.Replay,
-                    onClick = onCopyPreviousMonth)
-                listOf(3, 6, 12).forEach { months ->
-                    ActuaCardDivider()
-                    ActuaSheetAction(averageBudgetTitle(months), icon = Icons.Outlined.Calculate,
-                        onClick = { onPreviewAverage(months) })
-                }
-            }
-            ActuaSheetCard {
-                ActuaSheetAction(stringResource(R.string.budget_set_budgets_zero), icon = Icons.Outlined.DeleteSweep, destructive = true,
-                    onClick = onPreviewZeroBudget)
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

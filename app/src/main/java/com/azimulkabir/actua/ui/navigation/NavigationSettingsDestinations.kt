@@ -25,7 +25,6 @@ internal fun NavigationBudgetCategoryOrder(
     contentModifier: Modifier,
     hasFab: Boolean,
     onDone: () -> Unit,
-    onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     reorders: NavigationReorders,
 ) = key(repository) {
     LaunchedEffect(repository, dataVersion) { reorders.queue.refresh() }
@@ -33,11 +32,6 @@ internal fun NavigationBudgetCategoryOrder(
         groups = reorders.queue.view.snapshot.categories,
         onDone = onDone,
         extraBottomPadding = if (hasFab) 96.dp else 0.dp,
-        onUnhideCategory = { group, category ->
-            onMutate(R.string.navigation_showing_category) {
-                repository.setCategoryHidden(group, category, false)
-            }
-        },
         onMoveCategory = reorders::category,
         onMoveGroup = reorders::categoryGroup,
         modifier = contentModifier,

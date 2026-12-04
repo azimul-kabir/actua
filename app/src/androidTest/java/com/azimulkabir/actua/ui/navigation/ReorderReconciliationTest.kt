@@ -242,26 +242,18 @@ class ReorderReconciliationTest {
         }
     }
 
-    @Test fun editOrderOffersUnhideForHiddenCategories() {
+    @Test fun editOrderNoLongerOffersUnhide() {
         val source = categoryGroups().single().let { group ->
             group.copy(categories = group.categories.map { it.copy(hidden = it.name == "First") })
         }
-        val unhidden = mutableListOf<Pair<String, String>>()
         compose.setContent {
             MaterialTheme {
-                BudgetScreen(categoryOrderContent = { onDone ->
-                    CategoryOrderList(
-                        listOf(source),
-                        onDone,
-                        onMoveCategory = { false },
-                        onUnhideCategory = { group, category -> unhidden += group to category },
-                    )
-                })
+                BudgetScreen(categoryOrderContent = { onDone -> CategoryOrderList(listOf(source), onDone, onMoveCategory = { false }) })
             }
         }
         openBudgetEditor()
-        compose.onNodeWithContentDescription(label(R.string.budget_unhide_category)).performClick()
-        compose.runOnIdle { assertEquals(listOf(source.name to "First"), unhidden) }
+        compose.onNodeWithContentDescription(label(R.string.category_order_drag, "First")).assertExists()
+        compose.onNodeWithContentDescription(label(R.string.budget_unhide_category)).assertDoesNotExist()
     }
 
     private fun openBudgetEditor() {

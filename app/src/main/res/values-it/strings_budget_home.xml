@@ -234,7 +234,6 @@
     <string name="automation_weight_summary">Peso %1$d</string>
 
     <!-- Add-to-budget sheet and the template/cleanup/zero/average previews. -->
-    <string name="budget_add_to_budget">Aggiungi al budget</string>
     <string name="budget_apply_templates">Applica modelli di budget</string>
     <string name="budget_overwrite_templates">Sovrascrivi con i modelli di budget</string>
     <string name="budget_month_end_cleanup">Pulizia di fine mese</string>
@@ -425,4 +424,13 @@
     <string name="home_greeting_dismiss">Chiudi il saluto</string>
     <string name="account_icon">Icona del conto</string>
     <string name="account_show_icons">Mostra le icone dei conti</string>
+    <string name="budget_menu_title">Budget</string>
+    <string name="budget_actions">Azioni del budget</string>
+    <string name="budget_previous_month">Mese precedente</string>
+    <string name="budget_next_month">Mese successivo</string>
+    <string name="budget_hidden_categories">Categorie nascoste</string>
+    <string name="budget_hidden_categories_none">Nessuna categoria o gruppo nascosto</string>
+    <string name="budget_hidden_groups">Gruppi nascosti</string>
+    <string name="budget_unhide">Mostra</string>
+    <string name="budget_unhide_named">Mostra %1$s</string>
 </resources>

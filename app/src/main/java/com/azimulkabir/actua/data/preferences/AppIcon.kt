@@ -49,8 +49,16 @@ enum class AppIcon(
     ClassicPaper("LauncherClassicPaper", R.string.settings_app_icon_paper, R.mipmap.actua_launcher_classic_paper, classic = true),
 }
 
+/** The icon's single-colour glyph (its adaptive `monochrome` layer), drawn like a status bar icon. */
+@get:DrawableRes
+val AppIcon.monochromeRes: Int
+    get() = if (classic) R.drawable.actua_launcher_classic_monochrome else R.drawable.actua_launcher_monochrome
+
 /** Only the default and Classic icons are free; the others are Supporter extras. */
 fun AppIcon.lockedFor(isSupporter: Boolean): Boolean = !isSupporter && this != AppIcon.Default && this != AppIcon.Classic
+
+/** The icon the launcher shows for this choice: a locked Supporter icon falls back to [AppIcon.Default]. */
+fun AppIcon.shownFor(isSupporter: Boolean): AppIcon = if (lockedFor(isSupporter)) AppIcon.Default else this
 
 private const val NAMESPACE = "com.azimulkabir.actua"
 private const val PENDING = "pending"
