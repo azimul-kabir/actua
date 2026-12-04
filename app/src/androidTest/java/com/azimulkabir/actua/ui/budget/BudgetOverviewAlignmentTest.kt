@@ -3,10 +3,13 @@ package com.azimulkabir.actua.ui.budget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -39,6 +42,28 @@ class BudgetOverviewAlignmentTest {
 
     /** Column labels come from resources, so assertions follow the app language. */
     private fun label(resId: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(resId)
+
+    @Test fun zeroReadyToBudgetInPlanUsesMutedText() {
+        val colors = lightColorScheme()
+        compose.setContent {
+            MaterialTheme(colorScheme = colors) {
+                BudgetScreen(
+                    groups = emptyList(),
+                    overview = BudgetOverview(0L, 40_000L, -10_000L, 30_000L),
+                    budgetView = "Plan",
+                    displayOptions = BudgetDisplayOptions(showBudgetStatusBanners = false),
+                )
+            }
+        }
+
+        val pixels = compose.onNodeWithText(formatMoneyCents(0L, false), useUnmergedTree = true)
+            .captureToImage().toPixelMap()
+        assertTrue("Ready to budget should render its zero amount in muted text",
+            (0 until pixels.height).any { y ->
+                (0 until pixels.width).any { x -> pixels[x, y] == colors.onSurfaceVariant }
+            },
+        )
+    }
 
     @Test fun overviewLabelsShareOneLineInTheColumnsLayout() {
         compose.setContent {
