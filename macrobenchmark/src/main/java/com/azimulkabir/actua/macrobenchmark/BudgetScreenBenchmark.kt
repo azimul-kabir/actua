@@ -81,7 +81,7 @@ class BudgetScreenBenchmark {
         iterations = 5,
         setupBlock = {
             launchToBudget()
-            click(By.desc("Budget display options"))
+            click(By.desc("Budget options"))
             click(By.text("Manage Categories"))
             click(By.desc("Edit group order"))
         },

@@ -218,6 +218,7 @@ import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetAction
 import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.CategoryIconLabel
+import com.azimulkabir.actua.ui.components.NewCategoryDialog
 import com.azimulkabir.actua.ui.components.EditCategoryDialog
 import com.azimulkabir.actua.ui.components.EditCategoryIconSheet
 import com.azimulkabir.actua.ui.components.LocalCategoryIconEditor
@@ -291,6 +292,7 @@ fun BudgetScreen(
     onSetCategoryHidden: (String, String, Boolean, onChanged: () -> Unit) -> Unit = { _, _, _, _ -> },
     onSetGroupHidden: (String, Boolean, onChanged: () -> Unit) -> Unit = { _, _, _ -> },
     onRenameCategory: (String, String, String) -> Unit = { _, _, _ -> },
+    onCreateCategory: (String, String) -> Unit = { _, _ -> },
     onRenameGroup: (String, String) -> Unit = { _, _ -> },
     onShowCategoryTransactions: (BudgetCategory, Boolean, Boolean) -> Unit = { _, _, _ -> },
     onTransferBudget: (String?, String?, String?, String?, Long) -> Unit = { _, _, _, _, _ -> },
@@ -387,6 +389,7 @@ fun BudgetScreen(
     var selectedCategory by remember { mutableStateOf<BudgetCategory?>(null) }
     var editingCategoryIconId by remember(storedBudgetId) { mutableStateOf<String?>(null) }
     val categoryIconEditor = LocalCategoryIconEditor.current
+    var addingCategoryTo by rememberSaveable(storedBudgetId) { mutableStateOf<String?>(null) }
     var selectedGroup by remember { mutableStateOf<BudgetGroup?>(null) }
     var showAddSheet by remember { mutableStateOf(false) }
     var collapsedGroups by remember(storedBudgetId) {
@@ -849,11 +852,25 @@ fun BudgetScreen(
         )
     }
     editingCategoryIconId?.let { EditCategoryIconSheet(it) { editingCategoryIconId = null } }
+    addingCategoryTo?.let { group ->
+        NewCategoryDialog(
+            groups = listOf(group),
+            onDismiss = { addingCategoryTo = null },
+            onSave = { groupName, name ->
+                addingCategoryTo = null
+                onCreateCategory(groupName, name)
+            },
+        )
+    }
     selectedGroup?.let { group ->
         GroupActionsSheet(
             group = group,
             onDismiss = { selectedGroup = null },
             onRename = { selectedGroup = null; renamingGroup = group },
+            onAddCategory = {
+                selectedGroup = null
+                addingCategoryTo = group.name
+            },
             hidden = group.hidden,
             onSetHidden = { hidden ->
                 onSetGroupHidden(group.name, hidden) { selectedGroup = null }
@@ -1242,6 +1259,14 @@ private fun BudgetToolbar(
                 expanded = optionsExpanded,
                 onDismissRequest = { onOptionsChange(false) },
             ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.budget_manage_categories)) },
+                    leadingIcon = { Icon(Icons.Outlined.Category, contentDescription = null) },
+                    onClick = {
+                        onOptionsChange(false)
+                        onManageCategories()
+                    },
+                )
                 if (budgetOptions.size > 1) {
                     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
                     DropdownMenuItem(
@@ -1325,14 +1350,6 @@ private fun BudgetToolbar(
                         },
                     )
                 }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.budget_manage_categories)) },
-                    leadingIcon = { Icon(Icons.Outlined.Category, contentDescription = null) },
-                    onClick = {
-                        onOptionsChange(false)
-                        onManageCategories()
-                    },
-                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.budget_display_options_menu)) },
                     leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null) },
@@ -4063,11 +4080,15 @@ private fun FundingActionsSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GroupActionsSheet(group: BudgetGroup, onDismiss: () -> Unit, onRename: () -> Unit,
+    onAddCategory: () -> Unit,
     hidden: Boolean, onSetHidden: (Boolean) -> Unit, onApplyTemplate: (Boolean) -> Unit,
     onResetIncomeHold: (() -> Unit)? = null) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
             ActuaSheetTitle(group.name)
+            ActuaSheetCard {
+                ActuaSheetAction(stringResource(R.string.categories_add_category), icon = Icons.Outlined.Add, onClick = onAddCategory)
+            }
             onResetIncomeHold?.let { reset ->
                 ActuaSheetCard {
                     ActuaSheetAction(stringResource(R.string.budget_stop_all_automatic_holds), icon = Icons.Outlined.RestartAlt, onClick = reset)

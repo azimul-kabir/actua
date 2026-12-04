@@ -139,17 +139,30 @@ fun ManageCategoriesScreen(
     }
 
     Column(modifier.fillMaxSize()) {
-        ActuaScreenHeader(title = "Manage Categories", onBack = onBack) {
+        ActuaScreenHeader(title = stringResource(R.string.budget_manage_categories), onBack = onBack) {
             IconButton(onClick = { editingGroupOrder = true }) {
                 Icon(Icons.Outlined.SwapVert, contentDescription = stringResource(R.string.category_order_groups))
             }
-            IconButton(onClick = { addingGroup = true }) { Icon(Icons.Outlined.Add, contentDescription = "Add group") }
+            IconButton(onClick = { addingGroup = true }) {
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.categories_add_group))
+            }
         }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl),
         ) {
+            if (localGroups.isEmpty() || localGroups.all { it.categories.isEmpty() }) {
+                item(key = "empty-categories-hint") {
+                    Text(
+                        stringResource(
+                            if (localGroups.isEmpty()) R.string.categories_no_groups else R.string.categories_no_categories,
+                        ),
+                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             items(rows.size, key = { index ->
                 when (val row = rows[index]) {
                     is ManageRow.GroupHeader -> "group:${row.group.id}"
@@ -205,7 +218,7 @@ fun ManageCategoriesScreen(
     editingCategoryIconId?.let { EditCategoryIconSheet(it) { editingCategoryIconId = null } }
     renamingGroup?.let { group ->
         RenameDialog(
-            title = "Rename group",
+            title = stringResource(R.string.budget_rename_group),
             currentName = group.name,
             onDismiss = { renamingGroup = null },
             onSave = { name -> onRenameGroup(group.name, name); renamingGroup = null },
@@ -213,7 +226,7 @@ fun ManageCategoriesScreen(
     }
     renamingCategory?.let { (group, category) ->
         EditCategoryDialog(
-            title = "Rename category",
+            title = stringResource(R.string.budget_rename_category),
             categoryId = category.id,
             currentName = category.name,
             onDismiss = { renamingCategory = null },
@@ -229,7 +242,7 @@ fun ManageCategoriesScreen(
     }
     if (addingGroup) {
         RenameDialog(
-            title = "New group",
+            title = stringResource(R.string.categories_new_group),
             currentName = "",
             onDismiss = { addingGroup = false },
             onSave = { name -> onCreateGroup(name); addingGroup = false },
@@ -300,28 +313,28 @@ private fun GroupManageRow(
                 modifier = Modifier.weight(1f, fill = false),
             )
             if (group.hidden) {
-                Icon(Icons.Outlined.VisibilityOff, "Hidden group",
+                Icon(Icons.Outlined.VisibilityOff, stringResource(R.string.categories_hidden_group),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Spacing.sm).size(16.dp))
             }
         }
         Box {
-            IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = "${group.name} group options") }
+            IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.categories_group_options, group.name)) }
             DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                DropdownMenuItem(text = { Text("Rename") }, onClick = { menuExpanded = false; onRename() })
-                DropdownMenuItem(text = { Text("Add category") }, onClick = { menuExpanded = false; onAddCategory() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.fs_rename)) }, onClick = { menuExpanded = false; onRename() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.categories_add_category)) }, onClick = { menuExpanded = false; onAddCategory() })
                 if (group.categories.size > 1) {
-                    DropdownMenuItem(text = { Text("Sort A to Z") }, onClick = { menuExpanded = false; onSort(false) })
-                    DropdownMenuItem(text = { Text("Sort Z to A") }, onClick = { menuExpanded = false; onSort(true) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.categories_sort_ascending)) }, onClick = { menuExpanded = false; onSort(false) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.categories_sort_descending)) }, onClick = { menuExpanded = false; onSort(true) })
                 }
                 if (!group.isIncome) {
                     DropdownMenuItem(
-                        text = { Text(if (group.hidden) "Unhide group" else "Hide group") },
+                        text = { Text(stringResource(if (group.hidden) R.string.budget_unhide_group else R.string.budget_hide_group)) },
                         onClick = { menuExpanded = false; onToggleHidden() },
                     )
                     HorizontalDivider()
                     DropdownMenuItem(
-                        text = { Text("Delete group") },
+                        text = { Text(stringResource(R.string.categories_delete_group)) },
                         leadingIcon = { Icon(Icons.Outlined.Delete, null) },
                         onClick = { menuExpanded = false; onDelete() },
                     )
@@ -355,7 +368,7 @@ private fun CategoryManageRow(
     Row(modifier.padding(start = Spacing.xs, end = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Icon(
             Icons.Outlined.DragHandle,
-            contentDescription = "Drag to reorder ${category.name}",
+            contentDescription = stringResource(R.string.categories_drag, category.name),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .size(48.dp)
@@ -380,11 +393,11 @@ private fun CategoryManageRow(
                 .padding(start = 8.dp),
         )
         if (category.hidden) {
-            Icon(Icons.Outlined.VisibilityOff, "Hidden category",
+            Icon(Icons.Outlined.VisibilityOff, stringResource(R.string.categories_hidden_category),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         }
         Box {
-            IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = "${category.name} category options") }
+            IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.categories_category_options, category.name)) }
             DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                 if (onEditIcon != null) {
                     DropdownMenuItem(
@@ -392,26 +405,26 @@ private fun CategoryManageRow(
                         onClick = { menuExpanded = false; onEditIcon() },
                     )
                 }
-                DropdownMenuItem(text = { Text("Rename") }, onClick = { menuExpanded = false; onRename() })
-                DropdownMenuItem(text = { Text("Move to group") }, onClick = { menuExpanded = false; onMoveToGroup() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.fs_rename)) }, onClick = { menuExpanded = false; onRename() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.categories_move_to_group)) }, onClick = { menuExpanded = false; onMoveToGroup() })
                 DropdownMenuItem(
-                    text = { Text("Move up") },
+                    text = { Text(stringResource(R.string.categories_move_up)) },
                     enabled = !isFirstInGroup,
                     onClick = { menuExpanded = false; onMoveUp() },
                 )
                 DropdownMenuItem(
-                    text = { Text("Move down") },
+                    text = { Text(stringResource(R.string.categories_move_down)) },
                     enabled = !isLastInGroup,
                     onClick = { menuExpanded = false; onMoveDown() },
                 )
                 DropdownMenuItem(
-                    text = { Text(if (category.hidden) "Unhide" else "Hide") },
+                    text = { Text(stringResource(if (category.hidden) R.string.budget_unhide_category else R.string.budget_hide_category)) },
                     leadingIcon = { Icon(if (category.hidden) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, null) },
                     onClick = { menuExpanded = false; onToggleHidden() },
                 )
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Delete") },
+                    text = { Text(stringResource(R.string.action_delete)) },
                     leadingIcon = { Icon(Icons.Outlined.Delete, null) },
                     onClick = { menuExpanded = false; onDelete() },
                 )

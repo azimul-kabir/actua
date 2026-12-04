@@ -3110,6 +3110,9 @@ fun AppNavigation(
                     onRenameCategory = { group, category, name ->
                         mutate(R.string.navigation_renaming_category) { repository.renameCategory(group, category, name) }
                     },
+                    onCreateCategory = { group, name ->
+                        mutate(R.string.navigation_creating_category) { repository.createCategory(group, name) }
+                    },
                     onRenameGroup = { group, name ->
                         mutate(R.string.navigation_renaming_group) { repository.renameCategoryGroup(group, name) }
                     },

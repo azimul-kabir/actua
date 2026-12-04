@@ -8,7 +8,7 @@
     <!-- Budget toolbar, month picker and display options. -->
     <string name="budget_choose_month">Elegir mes</string>
     <string name="budget_manage_categories">Gestionar categorías</string>
-    <string name="budget_display_options">Opciones de visualización del presupuesto</string>
+    <string name="budget_display_options">Opciones del presupuesto</string>
     <string name="budget_plan_view">Vista de planificación</string>
     <string name="budget_show_overview">Mostrar resumen</string>
     <string name="budget_show_warnings">Mostrar advertencias</string>
