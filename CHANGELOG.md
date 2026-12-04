@@ -34,6 +34,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Aligned amounts and due labels in Bills Calendar rows ([#2002](https://github.com/azimul-kabir/actua/pull/2002))
 - Fixed empty groups still showing in the Budget category filters ([#1984](https://github.com/azimul-kabir/actua/pull/1984))
 - Fixed saved month ranges and expanded month presets in Spent Sankey to follow the custom month start ([#1964](https://github.com/azimul-kabir/actua/pull/1964))
 - Fixed notifications showing the original app icon after choosing another one in Settings ([#1957](https://github.com/azimul-kabir/actua/pull/1957))
