@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added a Rate Actua row to Settings → About on Google Play installs ([#1982](https://github.com/azimul-kabir/actua/pull/1982))
 - Added category creation from Budget group actions ([#1970](https://github.com/azimul-kabir/actua/pull/1970))
 - Added native Income Breakdown for Actual Budget Tweaks dashboards, with custom pay periods ([#1965](https://github.com/azimul-kabir/actua/pull/1965))
 - Added a settings backup under Backups that saves this phone's Actua settings to a password-protected file and restores them on another phone, with an optional server login ([#1963](https://github.com/azimul-kabir/actua/pull/1963))

@@ -375,6 +375,8 @@
     <string name="settings_faq_description">Actuaについてのよくある質問への回答</string>
     <string name="settings_join_discord">Discordに参加</string>
     <string name="settings_join_discord_description">Actuaについて話し合い、ベータ版を試し、開発に協力しましょう</string>
+    <string name="settings_rate_actua">Actuaを評価</string>
+    <string name="settings_rate_actua_description">Google PlayでActuaを評価します</string>
     <string name="settings_independent_project">独立したコミュニティプロジェクト</string>
     <string name="settings_independent_project_description">Actuaはセルフホストのご自身のActualサーバーに直接接続し、予算データをローカルに保持してオフラインでも使えるようにします。Actual Budgetチームとは提携しておらず、承認も受けていません。</string>
     <string name="settings_contact">お問い合わせ</string>

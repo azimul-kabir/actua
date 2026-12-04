@@ -70,6 +70,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -80,6 +81,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.BuildConfig
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.review.appReviewAvailable
+import com.azimulkabir.actua.review.launchAppReview
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.billing.SupportOption
@@ -105,6 +108,7 @@ import com.azimulkabir.actua.data.security.AppLockPreferences
 import com.azimulkabir.actua.widget.WidgetUpdater
 import com.azimulkabir.actua.data.security.AppLockTimeout
 import com.azimulkabir.actua.ui.lock.AppLock
+import kotlinx.coroutines.launch
 import com.azimulkabir.actua.ui.lock.AppLockAuthenticator
 import com.azimulkabir.actua.ui.lock.findFragmentActivity
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
@@ -228,6 +232,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val ratingScope = rememberCoroutineScope()
     // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
     val supportBillingManager = remember { createSupportBillingManager(context) }
     val supportPurchaseState by supportBillingManager.state.collectAsState()
@@ -1174,6 +1179,12 @@ fun SettingsScreen(
                         SettingsDivider()
                         AboutRow(stringResource(R.string.settings_join_discord), stringResource(R.string.settings_join_discord_description)) {
                             uriHandler.openUri("https://discord.gg/FhedEyP97f")
+                        }
+                        if (appReviewAvailable(context)) {
+                            SettingsDivider()
+                            AboutRow(stringResource(R.string.settings_rate_actua), stringResource(R.string.settings_rate_actua_description)) {
+                                (context as? Activity)?.let { activity -> ratingScope.launch { launchAppReview(activity) } }
+                            }
                         }
                         SettingsDivider()
                         AboutRow(

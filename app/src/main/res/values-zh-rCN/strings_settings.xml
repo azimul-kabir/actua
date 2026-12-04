@@ -375,6 +375,8 @@
     <string name="settings_faq_description">有关 Actua 的常见问题解答</string>
     <string name="settings_join_discord">加入 Discord</string>
     <string name="settings_join_discord_description">讨论 Actua、测试测试版并协助开发</string>
+    <string name="settings_rate_actua">为 Actua 评分</string>
+    <string name="settings_rate_actua_description">在 Google Play 上为 Actua 评分</string>
     <string name="settings_independent_project">独立的社区项目</string>
     <string name="settings_independent_project_description">Actua 直接连接到您自托管的 Actual 服务器，并将预算数据保留在本地以便离线使用。它与 Actual Budget 团队无关联，也未获其认可。</string>
     <string name="settings_contact">联系</string>
