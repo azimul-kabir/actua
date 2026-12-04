@@ -643,7 +643,7 @@ private fun SummaryStat(label: String, amount: Long, alignment: Alignment.Horizo
     Column(horizontalAlignment = alignment, modifier = modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MonetaryText(amount, hideDecimalPlaces, color = amountColor(amount))
+        MonetaryText(amount, hideDecimalPlaces)
     }
 }
 
