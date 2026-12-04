@@ -14,10 +14,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,7 +45,6 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.CategoryDragReorder
 import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
 import com.azimulkabir.actua.data.budget.GroupDragReorder
-import com.azimulkabir.actua.data.budget.model.ActualCategory
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -71,9 +70,7 @@ internal fun CategoryOrderList(
     onMoveCategory: ((CategoryReorderPlanner.CategoryMove) -> Boolean)? = null,
     onMoveGroup: ((CategoryReorderPlanner.GroupMove) -> Boolean)? = null,
     extraBottomPadding: Dp = 0.dp,
-    onAddGroup: (() -> Unit)? = null,
-    groupActions: (@Composable (ActualCategoryGroup, Boolean) -> Unit)? = null,
-    categoryActions: (@Composable (ActualCategoryGroup, ActualCategory, Boolean, (() -> Unit)?) -> Unit)? = null,
+    onUnhideCategory: ((group: String, category: String) -> Unit)? = null,
 ) {
     val canSwitch = onMoveGroup != null && onMoveCategory != null
     var showGroups by rememberSaveable { mutableStateOf(false) }
@@ -170,11 +167,6 @@ internal fun CategoryOrderList(
             ),
             onBack = onDone,
         ) {
-            if (onAddGroup != null) {
-                IconButton(enabled = drag.key == null, onClick = onAddGroup) {
-                    Icon(Icons.Outlined.Add, stringResource(R.string.categories_add_group))
-                }
-            }
             TextButton(onClick = onDone) { Text(stringResource(R.string.category_order_done)) }
         }
         if (canSwitch) {
@@ -200,24 +192,12 @@ internal fun CategoryOrderList(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = floatingBarClearance() + extraBottomPadding + Spacing.xl),
         ) {
-            if (onAddGroup != null && (ordered.isEmpty() || (!groupsOnly && ordered.all { it.categories.isEmpty() }))) {
-                item(key = "empty-categories-hint") {
-                    Text(
-                        stringResource(
-                            if (ordered.isEmpty()) R.string.categories_no_groups else R.string.categories_no_categories,
-                        ),
-                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
             if (groupsOnly) {
                 val expenses = ordered.filterNot { it.isIncome }
                 itemsIndexed(expenses, key = { _, group -> group.id }) { index, group ->
                     ActuaGroupedItem(GroupPosition.of(index, expenses.size), modifier = with(drag) { itemModifier(group.id) }) {
                         orderRow(group.name, group.id, index, expenses.lastIndex, group.hidden,
-                            R.string.category_order_hidden_group, null,
-                            groupActions?.let { { it(group, drag.key == null) } })
+                            R.string.category_order_hidden_group, null, null)
                     }
                 }
             } else {
@@ -241,32 +221,37 @@ internal fun CategoryOrderList(
                                     Modifier.size(16.dp),
                                 )
                             }
-                            groupActions?.invoke(group, drag.key == null)
                         }
                     }
                     itemsIndexed(group.categories, key = { _, category -> category.id }) { index, category ->
                         ActuaGroupedItem(GroupPosition.of(index, group.categories.size), modifier = with(drag) { itemModifier(category.id) }) {
-                            val moveToGroup = if (canChangeGroup) ({ movingCategoryId = category.id }) else null
-                            val actions: (@Composable () -> Unit)? = when {
-                                categoryActions != null -> {
-                                    { categoryActions(group, category, drag.key == null, moveToGroup) }
-                                }
-                                moveToGroup != null -> {
-                                    {
-                                        IconButton(enabled = drag.key == null, onClick = moveToGroup) {
-                                            Icon(
-                                                Icons.AutoMirrored.Outlined.DriveFileMove,
-                                                stringResource(R.string.category_order_move_to_group, category.name),
-                                            )
-                                        }
+                            val canUnhide = category.hidden && onUnhideCategory != null
+                            orderRow(
+                                category.name,
+                                category.id,
+                                index,
+                                group.categories.lastIndex,
+                                group.hidden || (category.hidden && !canUnhide),
+                                R.string.category_order_hidden_category,
+                                categoryEmojis[category.id],
+                            ) {
+                                if (canChangeGroup) {
+                                    IconButton(enabled = drag.key == null, onClick = { movingCategoryId = category.id }) {
+                                        Icon(
+                                            Icons.AutoMirrored.Outlined.DriveFileMove,
+                                            stringResource(R.string.category_order_move_to_group, category.name),
+                                        )
                                     }
                                 }
-                                else -> null
+                                if (canUnhide) {
+                                    IconButton(
+                                        enabled = drag.key == null,
+                                        onClick = { onUnhideCategory(group.name, category.name) },
+                                    ) {
+                                        Icon(Icons.Outlined.Visibility, stringResource(R.string.budget_unhide_category))
+                                    }
+                                }
                             }
-                            orderRow(
-                                category.name, category.id, index, group.categories.lastIndex, category.hidden || group.hidden,
-                                R.string.category_order_hidden_category, categoryEmojis[category.id], actions,
-                            )
                         }
                     }
                 }

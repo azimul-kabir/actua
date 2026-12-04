@@ -3115,6 +3115,20 @@ fun AppNavigation(
                     onRenameGroup = { group, name ->
                         mutate(R.string.navigation_renaming_group) { repository.renameCategoryGroup(group, name) }
                     },
+                    onSortCategories = { group, descending ->
+                        mutate(R.string.navigation_sorting_categories) {
+                            val id = repository.categoryGroupsForReorder().firstOrNull { it.name == group }?.id
+                            id != null && repository.sortCategories(id, descending)
+                        }
+                    },
+                    loadCategoryGroupsForDelete = {
+                        repository.withBackgroundOperation {
+                            runCatching { repository.categoryGroupsForReorder() }.getOrDefault(emptyList())
+                        }
+                    },
+                    onDeleteGroup = { groupId, targetId ->
+                        mutate(R.string.navigation_deleting_group) { repository.deleteCategoryGroup(groupId, targetId) }
+                    },
                     onShowCategoryTransactions = { category, thisMonth, returnToDetails ->
                         activeBudgetCategory = null
                         transactionsReturnCategory = category.categoryKey.takeIf { returnToDetails }
