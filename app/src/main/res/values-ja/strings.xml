@@ -34,4 +34,8 @@
     <string name="settings_language_chinese_simplified">简体中文</string>
     <string name="tile_add_transaction">取引</string>
     <string name="tile_add_transaction_description">取引を追加</string>
+    <plurals name="transactions_deleted">
+        <item quantity="other">%d 件の取引を削除しました</item>
+    </plurals>
+    <string name="transaction_undo_conflict">削除後にこれらの取引が変更されたため、元に戻せません。</string>
 </resources>

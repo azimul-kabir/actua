@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.budget
 
 import android.content.ContentValues
+import android.database.Cursor
 import android.database.DatabaseErrorHandler
 import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteConstraintException
@@ -1597,6 +1598,12 @@ class ActualBudgetDatabase private constructor(
         transactionSelect + " AND t.id = ?", arrayOf(id),
     ).use { cursor -> if (cursor.moveToFirst()) cursor.toActualTransaction() else null }
 
+    @Synchronized
+    internal fun hasLiveTransactionRow(id: String): Boolean = database.rawQuery(
+        "SELECT 1 FROM transactions WHERE id = ? AND COALESCE(tombstone, 0) = 0",
+        arrayOf(id),
+    ).use { it.moveToFirst() }
+
     /** A live row by id, split children included (loot-core's `db.getTransaction`). */
     @Synchronized
     fun fetchTransactionRow(id: String): ActualTransaction? = database.rawQuery(
@@ -2436,6 +2443,43 @@ class ActualBudgetDatabase private constructor(
     fun applyLocalMessages(messages: List<CrdtMessage>): List<CrdtMessage> = transaction {
         applyMessageRows(messages, syncableSchema())
         insertMessageRows(messages)
+    }
+
+    /** Capture raw ids and nulls rather than the mapped transaction read model. */
+    internal fun captureTransactionCells(messages: List<CrdtMessage>): List<CrdtMessage> =
+        messages.groupBy(CrdtMessage::row).flatMap { (id, rowMessages) ->
+            val cells = rowMessages.distinctBy(CrdtMessage::column)
+            val columns = cells.map { quoteIdentifier(it.column) }.toTypedArray()
+            database.query("transactions", columns, "id = ?", arrayOf(id), null, null, null).use { cursor ->
+                check(cursor.moveToFirst())
+                cells.mapIndexed { index, cell ->
+                    val value = when (cursor.getType(index)) {
+                        Cursor.FIELD_TYPE_NULL -> null
+                        Cursor.FIELD_TYPE_INTEGER -> cursor.getLong(index)
+                        Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(index)
+                        Cursor.FIELD_TYPE_STRING -> cursor.getString(index)
+                        else -> error("Unsupported transaction cell type")
+                    }
+                    cell.copy(value = CrdtValue.serialize(value))
+                }
+            }
+        }
+
+    internal fun transactionDeletionLogBoundary(): Long =
+        DatabaseUtils.longForQuery(database, "SELECT COALESCE(MAX(rowid), 0) FROM messages_crdt", null)
+
+    /** Use insertion order because a newly received winner can predate the delete's HLC. */
+    internal fun transactionsChangedAfter(boundary: Long, deletion: List<CrdtMessage>): Boolean {
+        val ids = deletion.mapTo(hashSetOf(), CrdtMessage::row)
+        return database.rawQuery(
+            "SELECT row FROM messages_crdt WHERE rowid > ? AND dataset = 'transactions'",
+            arrayOf(boundary.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                if (cursor.getString(0) in ids) return@use true
+            }
+            false
+        }
     }
 
     /**

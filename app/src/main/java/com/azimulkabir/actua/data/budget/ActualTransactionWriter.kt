@@ -322,14 +322,54 @@ class ActualTransactionWriter(
      */
     @Synchronized
     fun deleteTransactions(transactions: List<ActualTransaction>) {
+        val plan = planDeletion(transactions)
+        if (plan.tombstoneIds.isEmpty()) return
+        mutate(updates = plan.updates, tombstoneIds = plan.tombstoneIds)
+    }
+
+    internal class DeletedTransactions(
+        val count: Int,
+        val tombstoneIds: List<String>,
+        internal val inverse: List<CrdtMessage>,
+        internal val logBoundary: Long,
+    )
+
+    @Synchronized
+    internal fun deleteWithUndo(ids: Collection<String>): DeletedTransactions? {
+        val deleted = database.localWrite {
+            val transactions = ids.distinct().mapNotNull(database::fetchTransaction)
+            if (transactions.isEmpty()) return@localWrite null
+            val plan = planDeletion(transactions)
+            val messages = plan.updates.flatMap { (original, updated) ->
+                fields("transactions", updated.id, transactionFields(updated, changedFields(original, updated)))
+            } + plan.tombstoneIds.map { message("transactions", it, "tombstone", 1) }
+            val inverse = database.captureTransactionCells(messages)
+            database.applyLocalMessages(messages)
+            DeletedTransactions(transactions.size, plan.tombstoneIds, inverse, database.transactionDeletionLogBoundary())
+        }
+        if (deleted != null) onWrite()
+        return deleted
+    }
+
+    @Synchronized
+    internal fun undoDeletion(deleted: DeletedTransactions): Boolean {
+        val restored = database.localWrite {
+            if (database.transactionsChangedAfter(deleted.logBoundary, deleted.inverse)) return@localWrite false
+            database.applyLocalMessages(deleted.inverse.map { it.copy(timestamp = clock.send()) })
+            true
+        }
+        if (restored) onWrite()
+        return restored
+    }
+
+    private fun planDeletion(transactions: List<ActualTransaction>): TransferDetach {
         val rows = transactions.flatMap { transaction ->
             if (transaction.isParent) listOf(transaction) + database.fetchChildTransactions(transaction.id)
             else listOf(transaction)
         }.distinctBy(ActualTransaction::id)
-        if (rows.isEmpty()) return
         val deletedIds = rows.mapTo(linkedSetOf(), ActualTransaction::id)
         val detached = detachTransfers(rows, deletedIds)
-        mutate(updates = detached.updates, tombstoneIds = deletedIds.toList() + detached.tombstoneIds)
+        return detached.copy(tombstoneIds = deletedIds.toList() + detached.tombstoneIds)
     }
 
     /**

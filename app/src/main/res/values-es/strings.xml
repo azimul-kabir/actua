@@ -36,4 +36,10 @@
     <string name="settings_language_chinese_simplified">简体中文</string>
     <string name="tile_add_transaction">Transacción</string>
     <string name="tile_add_transaction_description">Añadir transacción</string>
+    <plurals name="transactions_deleted">
+        <item quantity="one">Se eliminó %d transacción</item>
+        <item quantity="many">Se eliminaron %d transacciones</item>
+        <item quantity="other">Se eliminaron %d transacciones</item>
+    </plurals>
+    <string name="transaction_undo_conflict">Estas transacciones cambiaron después de eliminarse. Ya no se puede deshacer la eliminación.</string>
 </resources>
