@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -155,6 +156,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
@@ -624,7 +627,10 @@ fun BudgetScreen(
                             showProgressBar = showProgressBars,
                             position = GroupPosition.of(index, count),
                             hideDecimalPlaces = hideDecimalPlaces,
-                            onClick = { editingBudget = group to category },
+                            onOpenDetails = { categoryDetails = group to category },
+                            onEditBudget = { editingBudget = group to category },
+                            onOpenSpending = { onShowCategoryTransactions(category, true, false) },
+                            onMoveMoney = { movingBudget = group to category },
                             onLongClick = { selectedCategory = category },
                             scheduleFunding = scheduleFunding,
                         )
@@ -1879,6 +1885,11 @@ private fun PlanBudgetGroupHeader(
     }
 }
 
+/**
+ * A Plan view category row with the Table view's tap targets: the name line opens details, the Balance pill moves
+ * money, and the line below the bar splits in two, Budgeted on the left (edit) and Spent on the right
+ * (transactions). Each half is tappable across its whole width. Long press anywhere opens the category actions.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PlanBudgetCategoryRow(
@@ -1889,82 +1900,165 @@ private fun PlanBudgetCategoryRow(
     showProgressBar: Boolean,
     position: GroupPosition,
     hideDecimalPlaces: Boolean,
-    onClick: () -> Unit,
+    onOpenDetails: () -> Unit,
+    onEditBudget: () -> Unit,
+    onOpenSpending: () -> Unit,
+    onMoveMoney: () -> Unit,
     onLongClick: () -> Unit,
     scheduleFunding: List<BudgetScheduleFunding> = emptyList(),
 ) {
     val balanceGoal = category.balanceGoalProgress(scheduleFunding)
+    val actionsLabel = stringResource(R.string.budget_category_options)
+    val detailsLabel = stringResource(R.string.budget_budget_details)
+    val editLabel = stringResource(R.string.budget_edit_budgeted)
+    val spentLabel = stringResource(R.string.budget_transactions_month)
+    val balanceLabel = stringResource(
+        if (category.balanceCents < 0L) R.string.budget_cover_overspending else R.string.budget_move_money_plain,
+    )
+    val detailStyle = MaterialTheme.typography.bodySmall
+    val detailColor = MaterialTheme.colorScheme.onSurfaceVariant
     ActuaGroupedItem(position = position, dividerInset = Spacing.lg) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-                .heightIn(min = Sizes.compactRowMinHeight)
-                .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-                .padding(start = Spacing.lg, end = Spacing.md, top = Spacing.md, bottom = Spacing.md),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        Column(Modifier.fillMaxWidth().semantics {
+            // TalkBack can reach every action from the row as well as from each target.
+            customActions = listOf(
+                CustomAccessibilityAction(detailsLabel) { onOpenDetails(); true },
+                CustomAccessibilityAction(editLabel) { onEditBudget(); true },
+                CustomAccessibilityAction(spentLabel) { onOpenSpending(); true },
+                CustomAccessibilityAction(balanceLabel) { onMoveMoney(); true },
+            )
+        }) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .combinedClickable(role = Role.Button, onClickLabel = detailsLabel, onLongClickLabel = actionsLabel,
+                        onClick = onOpenDetails, onLongClick = onLongClick)
+                    .padding(start = Spacing.lg, end = Spacing.md, top = Spacing.sm, bottom = 2.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CategoryStatusDot(category.statusState(scheduleFunding), modifier = Modifier.padding(end = 8.dp))
-                    CategoryIconLabel(
-                        if (category.hidden) "${category.name} · Hidden" else category.name,
-                        emoji = emoji,
-                        reserveSlot = reserveIconSlot,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                category.target?.let {
-                    Text(stringResource(it.type.labelRes), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis)
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CategoryStatusDot(category.statusState(scheduleFunding), modifier = Modifier.padding(end = 8.dp))
+                            CategoryIconLabel(
+                                if (category.hidden) stringResource(R.string.budget_hidden_name, category.name) else category.name,
+                                emoji = emoji,
+                                reserveSlot = reserveIconSlot,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        category.target?.let {
+                            Text(stringResource(it.type.labelRes), style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    PlanAmountTarget(balanceLabel, actionsLabel, onMoveMoney, onLongClick, Alignment.Center,
+                        Modifier.testTag("planBalanceTarget")) {
+                        BalancePill(
+                            category.balanceCents,
+                            hideDecimalPlaces,
+                            status = balanceGoal?.status ?: category.statusState(scheduleFunding),
+                            goalFraction = balanceGoal?.unfinishedFraction,
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            horizontalPadding = 10.dp,
+                            verticalPadding = 3.dp,
+                            targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
+                            targetType = category.target?.type,
+                        )
+                    }
                 }
             }
-            BalancePill(
-                category.balanceCents,
-                hideDecimalPlaces,
-                status = balanceGoal?.status ?: category.statusState(scheduleFunding),
-                goalFraction = balanceGoal?.unfinishedFraction,
-                textStyle = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                horizontalPadding = 10.dp,
-                verticalPadding = 3.dp,
-                targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
-                targetType = category.target?.type,
-            )
-        }
-        if (showProgressBar && category.showsProgressBar) {
-            CategoryProgressBar(category, scheduleFunding,
-                Modifier.fillMaxWidth().padding(top = 9.dp).height(5.dp))
-        }
-            if (showSpendingDetails) {
-                Row(
-                    modifier = Modifier.padding(top = if (showProgressBar && category.showsProgressBar) 2.dp else 1.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.budget_budgeted_amount, formatMoneyCents(category.assignedCents, hideDecimalPlaces)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-                Text(
-                    " · ",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimalPlaces)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
+            val showBar = showProgressBar && category.showsProgressBar
+            // The halves reach up under the bar, so its band is tappable too; with no bar they start right below.
+            val lineTop = if (showBar) PlanBarTop + PlanBarHeight + PlanAmountLineGap else PlanAmountLineGap
+            Box(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(end = Spacing.md)) {
+                PlanAmountTarget(editLabel, actionsLabel, onEditBudget, onLongClick, Alignment.BottomStart,
+                    Modifier.weight(1f).testTag("planBudgetedTarget"), rowRipple = true) {
+                    PlanAmountLine(lineTop, Modifier.padding(start = Spacing.lg)) {
+                    Text(
+                        stringResource(R.string.budget_budgeted_amount, formatMoneyCents(category.assignedCents, hideDecimalPlaces)),
+                        style = detailStyle, fontWeight = FontWeight.Medium, color = detailColor,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    }
                 }
+                if (showSpendingDetails) {
+                    PlanAmountTarget(spentLabel, actionsLabel, onOpenSpending, onLongClick, Alignment.BottomEnd,
+                        Modifier.weight(1f).testTag("planSpentTarget"), rowRipple = true) {
+                        PlanAmountLine(lineTop) {
+                            Text(
+                                stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimalPlaces)),
+                                style = detailStyle, fontWeight = FontWeight.Medium, color = detailColor,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null,
+                                tint = detailColor, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
+            if (showBar) {
+                CategoryProgressBar(category, scheduleFunding,
+                    Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.md, top = PlanBarTop).height(PlanBarHeight))
+            }
             }
         }
     }
 }
+
+/**
+ * One tap target of a Plan row, as tall as its content. A [rowRipple] target is a Budgeted or Spent half and
+ * ripples across its whole area; otherwise it wraps the Balance pill and the ripple stays inside the pill.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PlanAmountTarget(
+    clickLabel: String,
+    longClickLabel: String,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    alignment: Alignment,
+    modifier: Modifier = Modifier,
+    rowRipple: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier.combinedClickable(
+            interactionSource = interactionSource,
+            indication = if (rowRipple) LocalIndication.current else null,
+            role = Role.Button,
+            onClickLabel = clickLabel,
+            onLongClickLabel = longClickLabel,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        ),
+        contentAlignment = alignment,
+    ) {
+        // The pill's touch area reaches a little above and below it; the name column is taller, so the row doesn't grow.
+        if (rowRipple) content()
+        else Box(Modifier.padding(vertical = 4.dp)) {
+            Box(Modifier.clip(CircleShape).indication(interactionSource, ripple())) { content() }
+        }
+    }
+}
+
+/** Space above the Budgeted and Spent line (below the bar when there is one) and below it, closing the row. */
+private val PlanAmountLineGap = 6.dp
+private val PlanRowBottom = 10.dp
+
+/** The Budgeted or Spent line, as tall as its text: [top] above it and the row's bottom padding below. */
+@Composable
+private fun PlanAmountLine(top: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    // Both lines share a minimum height (the chevron's), so Budgeted and Spent centre on the same baseline.
+    Row(modifier.padding(top = top, bottom = PlanRowBottom).heightIn(min = 20.dp), verticalAlignment = Alignment.CenterVertically,
+        content = content)
+}
+private val PlanBarTop = 4.dp
+private val PlanBarHeight = 5.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
