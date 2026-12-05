@@ -70,6 +70,7 @@ class CustomizeHomeScreenTest {
         compose.onNodeWithText(sectionTitle(HomeSection.GREETING)).assertDoesNotExist()
     }
 
+    // A section near the top, so its switch is on screen even on a short emulator window.
     @Test fun toggling_a_switch_hides_the_section_and_reports_the_change() {
         var latest: HomeLayout? = null
         compose.setContent {
@@ -78,10 +79,10 @@ class CustomizeHomeScreenTest {
             }
         }
 
-        compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.REPORTS))).performClick()
+        compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.UPCOMING))).performClick()
 
-        assertTrue(HomeSection.REPORTS in requireNotNull(latest).hidden)
-        compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.REPORTS))).assertExists()
+        assertTrue(HomeSection.UPCOMING in requireNotNull(latest).hidden)
+        compose.onNodeWithContentDescription(label(R.string.home_show_section, sectionTitle(HomeSection.UPCOMING))).assertExists()
     }
 
     @Test fun ready_to_budget_has_no_switch_and_is_labeled_required() {
