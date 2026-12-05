@@ -148,9 +148,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -805,7 +807,6 @@ fun BudgetScreen(
                                 showSpent = showSpent,
                                 showTotals = showGroupTotals,
                                 stacked = tableStacked,
-                                showProgressBars = showProgressBars,
                                 hideDecimalPlaces = hideDecimalPlaces,
                                 onClick = onGroupClick,
                                 onLongClick = { selectedGroup = group },
@@ -1856,7 +1857,7 @@ private fun PlanBudgetGroupHeader(
         Row(
             modifier = Modifier.fillMaxWidth()
                 .budgetGroupHeaderSurface(flat)
-                .budgetGroupHeaderClick(collapsed, group.name, onClick, onLongClick)
+                .budgetGroupHeaderClick(flat = false, collapsed, group.name, onClick, onLongClick)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1982,9 +1983,8 @@ private fun IncomeBudgetGroupHeader(
             modifier = Modifier.fillMaxWidth()
                 // The Plan view keeps its own header layout; the Flat layout only makes it a band.
                 .budgetGroupHeaderSurface(flat || isFlatLayout())
-                .budgetGroupHeaderClick(collapsed, group.name, onClick, onLongClick)
-                .then(if (flat) Modifier.heightIn(min = TableRowMinHeight) else Modifier)
-                .padding(horizontal = Spacing.lg, vertical = if (flat) Spacing.md else Spacing.sm),
+                .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BudgetGroupName(group, collapsed, Modifier.weight(1f))
@@ -2361,10 +2361,9 @@ private val TableAmountFontSize = 13.sp
 private fun androidx.compose.ui.text.TextStyle.asTableAmount() =
     copy(fontSize = TableAmountFontSize, fontFeatureSettings = "tnum")
 
-/** A category row's progress bar and the gap above it, which add [TableProgressBarSpace] to the row. */
+/** A category row's progress bar and the gap above it. */
 private val TableProgressBarGap = 8.dp
 private val TableProgressBarHeight = 4.dp
-private val TableProgressBarSpace = TableProgressBarGap + TableProgressBarHeight
 
 /** A table row's minimum height: denser than the 56 dp [Sizes.compactRowMinHeight] used elsewhere. */
 private val TableRowMinHeight = 48.dp
@@ -2393,6 +2392,7 @@ private fun budgetSurfacesFlat(): Boolean = LocalTableStyle.current == TableStyl
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Modifier.budgetGroupHeaderClick(
+    flat: Boolean,
     collapsed: Boolean,
     groupName: String,
     onClick: () -> Unit,
@@ -2402,9 +2402,10 @@ private fun Modifier.budgetGroupHeaderClick(
     val actionLabel = stringResource(if (collapsed) R.string.budget_expand_group else R.string.budget_collapse_group, groupName)
     return semantics {
         stateDescription = description
-        contentDescription = actionLabel
+        if (!flat) contentDescription = actionLabel
     }.combinedClickable(
         role = Role.Button,
+        onClickLabel = actionLabel.takeIf { flat },
         onClick = onClick,
         onLongClick = onLongClick,
     )
@@ -2564,8 +2565,6 @@ private fun BudgetGroupHeader(
     showTotals: Boolean,
     /** The table is too narrow for its columns: totals go under the name; see [rememberTableLayout]. */
     stacked: Boolean,
-    /** Rows then carry a progress bar, so an edge-to-edge header grows by the same to match them. */
-    showProgressBars: Boolean,
     hideDecimalPlaces: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -2579,15 +2578,13 @@ private fun BudgetGroupHeader(
         Box(
             modifier = Modifier.fillMaxWidth()
                 .budgetGroupHeaderSurface(flat)
-                .budgetGroupHeaderClick(collapsed, group.name, onClick, onLongClick)
-                // Edge to edge, a header is a category row's height: tighter padding fits its labels and totals in it.
-                .then(if (flat) Modifier.heightIn(min = TableRowMinHeight + if (showProgressBars) TableProgressBarSpace else 0.dp) else Modifier)
-                .padding(horizontal = TableRowPadding, vertical = if (flat) Spacing.xs else Spacing.sm),
+                .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
+                .padding(horizontal = TableRowPadding, vertical = Spacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (!showTotals) {
                 // No totals to line up with the columns: the name takes the whole row.
-                BudgetGroupName(group, collapsed, Modifier.fillMaxWidth())
+                BudgetGroupName(group, collapsed, Modifier.fillMaxWidth(), maxLines = if (flat) 1 else 2)
                 return@Box
             }
             val layout = LocalTableLayout.current
@@ -2606,10 +2603,13 @@ private fun BudgetGroupHeader(
                 return@Box
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp))
+                BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp), maxLines = if (flat) 1 else 2)
                 AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = !flat)
                 if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = !flat)
-                AmountColumn(stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces, balance = true, showLabel = !flat)
+                AmountColumn(
+                    stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces,
+                    balance = true, showLabel = !flat, reserveLabelSpace = flat,
+                )
             }
         }
     }
@@ -2624,6 +2624,7 @@ private fun AmountColumn(
     balance: Boolean = false,
     muted: Boolean = false,
     showLabel: Boolean = true,
+    reserveLabelSpace: Boolean = false,
 ) {
     Column(
         modifier = if (showLabel) modifier else modifier.semantics(mergeDescendants = true) {
@@ -2631,7 +2632,14 @@ private fun AmountColumn(
         },
         horizontalAlignment = Alignment.End,
     ) {
-        if (showLabel) ColumnLabel(label, MaterialTheme.typography.labelSmall)
+        if (showLabel || reserveLabelSpace) {
+            // Match the Plan header's height at the current font scale while the table's labels stay above the groups.
+            ColumnLabel(
+                label,
+                MaterialTheme.typography.labelSmall,
+                if (showLabel) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+            )
+        }
         TableAmountText(formatMoneyCents(amount, hideDecimalPlaces),
             fontWeight = if (balance) FontWeight.Bold else FontWeight.SemiBold,
             color = when {
