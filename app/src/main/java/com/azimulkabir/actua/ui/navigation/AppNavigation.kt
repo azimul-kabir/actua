@@ -1011,7 +1011,7 @@ fun AppNavigation(
     fun deleteTransactionsWithUndo(transactions: List<Transaction>, onDeleted: () -> Unit = {}) {
         val categories = transactions.flatMapTo(mutableSetOf(), ::budgetCategoriesOf)
         val ids = transactions.map { it.id }
-        val label = context.getString(
+        val label = resources.getString(
             if (ids.size == 1) R.string.navigation_deleting_transaction else R.string.navigation_deleting_transactions,
         )
         val previousDeletion = deletionJob
