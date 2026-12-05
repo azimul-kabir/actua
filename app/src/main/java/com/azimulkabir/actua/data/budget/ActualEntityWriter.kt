@@ -220,11 +220,29 @@ class ActualEntityWriter(
      * the category and then its own row are forwarded to the target, and the category is tombstoned.
      */
     @Synchronized
-    fun deleteCategory(id: String, transferId: String? = null) {
-        if (transferId == null) {
-            update("categories", id, mapOf("tombstone" to 1))
-            return
+    fun deleteCategory(id: String, transferId: String? = null) = persist(categoryDeletionMessages(id, transferId))
+
+    @Synchronized
+    internal fun deleteCategoryWithUndo(id: String, transferId: String?) = persistUndoable {
+        val groups = database.fetchCategoryGroups()
+        val group = groups.firstOrNull { it.categories.any { category -> category.id == id } }
+            ?: error("Category no longer exists")
+        require(transferId != null || !database.categoryDeleteRequiresTransfer(id)) {
+            "This category is used by transactions or budget amounts. Choose a category to transfer them to."
         }
+        // A group can be deleted independently of its categories.
+        val dependencies = buildSet {
+            add("category_groups" to group.id)
+            if (transferId != null) {
+                add("categories" to transferId)
+                add("category_mapping" to transferId)
+            }
+        }
+        database.applyUndoableMessages(categoryDeletionMessages(id, transferId), dependencies)
+    }
+
+    private fun categoryDeletionMessages(id: String, transferId: String?): List<CrdtMessage> {
+        if (transferId == null) return fields("categories", id, mapOf("tombstone" to 1))
         val categories = database.fetchCategoryGroups().flatMap { it.categories }
         val category = categories.firstOrNull { it.id == id } ?: error("Category no longer exists")
         val target = categories.firstOrNull { it.id == transferId } ?: error("The transfer category no longer exists")
@@ -248,7 +266,7 @@ class ActualEntityWriter(
         }
         messages += fields("category_mapping", id, mapOf("transferId" to transferId))
         messages += fields("categories", id, mapOf("tombstone" to 1))
-        persist(messages)
+        return messages
     }
     /** Rejects a name another live group has, as Actual's `updateCategoryGroup` does. */
     @Synchronized
@@ -277,13 +295,20 @@ class ActualEntityWriter(
      * belong to their account and are refused.
      */
     @Synchronized
-    fun deletePayees(ids: Collection<String>) {
+    fun deletePayees(ids: Collection<String>) = persist(payeeDeletionMessages(ids))
+
+    @Synchronized
+    internal fun deletePayeesWithUndo(ids: Collection<String>) = persistUndoable {
+        database.applyUndoableMessages(payeeDeletionMessages(ids))
+    }
+
+    private fun payeeDeletionMessages(ids: Collection<String>): List<CrdtMessage> {
         val targets = ids.toSet()
         require(targets.isNotEmpty()) { "Select at least one payee" }
         val payees = database.fetchPayees().filter { it.id in targets }
         require(payees.size == targets.size) { "One or more payees no longer exist" }
         require(payees.all { it.transferAccountId == null }) { "Transfer payees cannot be deleted independently" }
-        persist(targets.sorted().flatMap { id -> fields("payees", id, mapOf("tombstone" to 1)) })
+        return targets.sorted().flatMap { id -> fields("payees", id, mapOf("tombstone" to 1)) }
     }
 
     /** Payee `favorite` / `learn_categories` (integer booleans), as the Payees page writes them. */
@@ -306,7 +331,17 @@ class ActualEntityWriter(
      * it) are re-pointed too, because mapping reads are a single hop.
      */
     @Synchronized
-    fun mergePayees(targetId: String, mergeIds: Collection<String>) {
+    fun mergePayees(targetId: String, mergeIds: Collection<String>) = persist(payeeMergeMessages(targetId, mergeIds))
+
+    @Synchronized
+    internal fun mergePayeesWithUndo(targetId: String, mergeIds: Collection<String>) = persistUndoable {
+        database.applyUndoableMessages(
+            payeeMergeMessages(targetId, mergeIds),
+            dependencies = setOf("payees" to targetId, "payee_mapping" to targetId),
+        )
+    }
+
+    private fun payeeMergeMessages(targetId: String, mergeIds: Collection<String>): List<CrdtMessage> {
         val payees = database.fetchPayees()
         val target = payees.firstOrNull { it.id == targetId } ?: error("Target payee no longer exists")
         require(target.transferAccountId == null) { "Transfer payees cannot be merge targets" }
@@ -320,7 +355,7 @@ class ActualEntityWriter(
             messages += fields("payee_mapping", id, mapOf("targetId" to targetId))
         }
         sources.sorted().forEach { id -> messages += fields("payees", id, mapOf("tombstone" to 1)) }
-        persist(messages)
+        return messages
     }
 
     enum class CloseOutcome { DELETED, FORCE_DELETED, CLOSED }
@@ -822,6 +857,13 @@ class ActualEntityWriter(
         database.localWrite { database.applyLocalMessages(messages) }
         onWrite()
     }
+
+    private fun persistUndoable(action: () -> ActualBudgetDatabase.Undo): ActualBudgetDatabase.Undo =
+        database.localWrite(action).also { onWrite() }
+
+    @Synchronized
+    internal fun undo(undo: ActualBudgetDatabase.Undo): Boolean =
+        database.restoreUndo(undo, clock::send).also { if (it) onWrite() }
 
     private fun requiredName(value: String) = value.trim().also { require(it.isNotEmpty()) { "Name cannot be empty" } }
     private fun duplicateCategoryMessage(name: String) = "Category \"$name\" already exists in group (it may be hidden)"

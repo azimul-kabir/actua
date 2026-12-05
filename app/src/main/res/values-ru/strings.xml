@@ -40,5 +40,8 @@
         <item quantity="many">Удалено %d транзакций</item>
         <item quantity="other">Удалено %d транзакции</item>
     </plurals>
-    <string name="transaction_undo_conflict">Эти транзакции были изменены после удаления. Отменить удаление больше нельзя.</string>
+    <string name="undo_conflict">Затронутые данные изменились. Отменить действие больше нельзя.</string>
+    <string name="payees_deleted">Получатели удалены</string>
+    <string name="payees_merged">Получатели объединены</string>
+    <string name="category_deleted">Категория удалена</string>
 </resources>

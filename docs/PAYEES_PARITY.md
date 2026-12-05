@@ -75,7 +75,7 @@ Actua: `ActualEntityWriter.renamePayee` / `deletePayees` / `mergePayees` / `setP
 | Merge: re-point every mapping whose `targetId` is a merged id, then `payee_mapping[id] = target` and tombstone each merged payee, one batch | `mergePayees` | re-points every mapping targeting a merged payee, then maps and tombstones the merged payees, one batch | Match (fixed by [#902](https://github.com/azimul-kabir/actua/pull/902) for [#895](https://github.com/azimul-kabir/actua/issues/895)) |
 | Merge never touches rules; rules follow merges by id mapping at load time | `migrateIds` | `fetchRules` maps ids through `payee_mapping`/`category_mapping` | Match (fixed by [#900](https://github.com/azimul-kabir/actua/pull/900) for [#893](https://github.com/azimul-kabir/actua/issues/893)), see §6 |
 | Transfer target or transfer sources | target: no-op; sources: filtered out | `require` fails | **Intentional** (refuses instead of partially applying) |
-| Undo | `undoable` handlers | Actua has no undo | N/A |
+| Undo | `undoable` handlers | Single session-scoped Undo for merge and deletion, using guarded inverse CRDT writes | Partial ([#1356](https://github.com/azimul-kabir/actua/issues/1356)) |
 
 ## 4. Transfer payees
 

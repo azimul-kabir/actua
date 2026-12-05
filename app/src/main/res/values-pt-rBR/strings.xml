@@ -40,5 +40,8 @@
         <item quantity="many">%d transações excluídas</item>
         <item quantity="other">%d transações excluídas</item>
     </plurals>
-    <string name="transaction_undo_conflict">Essas transações foram alteradas após a exclusão. Não é mais possível desfazer a exclusão.</string>
+    <string name="undo_conflict">Os dados afetados foram alterados. Não é mais possível desfazer a ação.</string>
+    <string name="payees_deleted">Beneficiários excluídos</string>
+    <string name="payees_merged">Beneficiários mesclados</string>
+    <string name="category_deleted">Categoria excluída</string>
 </resources>

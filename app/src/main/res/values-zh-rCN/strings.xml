@@ -37,5 +37,8 @@
     <plurals name="transactions_deleted">
         <item quantity="other">已删除 %d 笔交易</item>
     </plurals>
-    <string name="transaction_undo_conflict">这些交易在删除后已被修改，无法再撤销。</string>
+    <string name="undo_conflict">受影响的数据已更改，无法再撤销。</string>
+    <string name="payees_deleted">收款方已删除</string>
+    <string name="payees_merged">收款方已合并</string>
+    <string name="category_deleted">类别已删除</string>
 </resources>

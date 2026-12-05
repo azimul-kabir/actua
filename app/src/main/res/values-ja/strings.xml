@@ -37,5 +37,8 @@
     <plurals name="transactions_deleted">
         <item quantity="other">%d 件の取引を削除しました</item>
     </plurals>
-    <string name="transaction_undo_conflict">削除後にこれらの取引が変更されたため、元に戻せません。</string>
+    <string name="undo_conflict">対象のデータが変更されたため、元に戻せません。</string>
+    <string name="payees_deleted">支払先を削除しました</string>
+    <string name="payees_merged">支払先を統合しました</string>
+    <string name="category_deleted">カテゴリを削除しました</string>
 </resources>

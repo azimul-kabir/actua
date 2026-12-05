@@ -49,6 +49,8 @@ internal fun NavigationScheduleScreens(
     scheduleReminderPermissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
     contentModifier: Modifier,
     onMutate: (labelRes: Int, onChanged: () -> Unit, action: () -> Boolean) -> Unit,
+    onDeletePayees: (List<String>) -> Unit,
+    onMergePayees: (String, List<String>) -> Unit,
     detail: DetailDestination,
     onDetailChange: (DetailDestination) -> Unit,
     editingScheduleId: String?,
@@ -170,10 +172,8 @@ internal fun NavigationScheduleScreens(
             onSetLearnCategories = { payee, learn ->
                 onMutate(R.string.navigation_changing_category_learning, {}) { repository.setPayeeLearnCategories(payee.id, learn) }
             },
-            onDelete = { targets -> onMutate(R.string.navigation_deleting_payees, {}) { repository.deletePayees(targets.map { it.id }) } },
-            onMerge = { target, merged ->
-                onMutate(R.string.navigation_merging_payees, {}) { repository.mergePayees(target.id, merged.map { it.id }) }
-            },
+            onDelete = { targets -> onDeletePayees(targets.map { it.id }) },
+            onMerge = { target, merged -> onMergePayees(target.id, merged.map { it.id }) },
             modifier = contentModifier,
         )
         }

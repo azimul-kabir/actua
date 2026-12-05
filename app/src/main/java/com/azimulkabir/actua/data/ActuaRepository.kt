@@ -354,8 +354,11 @@ class ActuaRepository(context: Context) {
 
     fun setLearnCategoriesEnabled(enabled: Boolean): Boolean = payeeWrite { it.setLearnCategoriesEnabled(enabled) }
     fun renamePayee(id: String, name: String): Boolean = payeeWrite { it.renamePayee(id, name) }
-    fun deletePayees(ids: Collection<String>): Boolean = payeeWrite { it.deletePayees(ids) }
-    fun mergePayees(targetId: String, mergeIds: Collection<String>): Boolean = payeeWrite { it.mergePayees(targetId, mergeIds) }
+    internal fun deletePayeesWithUndo(ids: Collection<String>) = actualEntities?.deletePayeesWithUndo(ids)
+    internal fun mergePayeesWithUndo(targetId: String, mergeIds: Collection<String>) =
+        actualEntities?.mergePayeesWithUndo(targetId, mergeIds)
+
+    internal fun undoEntityChange(undo: ActualBudgetDatabase.Undo): Boolean = actualEntities?.undo(undo) == true
     fun setPayeeFavorite(id: String, favorite: Boolean): Boolean = payeeWrite { it.setPayeeFavorite(id, favorite) }
     fun setPayeeLearnCategories(id: String, learn: Boolean): Boolean = payeeWrite { it.setPayeeLearnCategories(id, learn) }
 
@@ -2459,15 +2462,12 @@ class ActuaRepository(context: Context) {
      * category first, as Actual's delete with a transfer does. A category that needs a transfer
      * ([categoryDeletePlan]) is never deleted without one.
      */
-    fun deleteCategory(groupName: String, categoryName: String, transferToId: String? = null): Boolean {
-        val db = actualDatabase ?: return false
-        val group = db.fetchCategoryGroups().firstOrNull { it.name == groupName } ?: return false
-        val category = group.categories.firstOrNull { it.name == categoryName } ?: return false
-        require(transferToId != null || !db.categoryDeleteRequiresTransfer(category.id)) {
-            "${category.name} is used by transactions or budget amounts. Choose a category to transfer them to."
-        }
-        actualEntities!!.deleteCategory(category.id, transferToId)
-        return true
+    internal fun deleteCategoryWithUndo(
+        groupName: String, categoryName: String, transferToId: String?,
+    ): ActualBudgetDatabase.Undo? {
+        val group = actualDatabase?.fetchCategoryGroups()?.firstOrNull { it.name == groupName } ?: return null
+        val category = group.categories.firstOrNull { it.name == categoryName } ?: return null
+        return actualEntities?.deleteCategoryWithUndo(category.id, transferToId)
     }
 
     fun setCategoryGroupHidden(groupName: String, hidden: Boolean): Boolean {

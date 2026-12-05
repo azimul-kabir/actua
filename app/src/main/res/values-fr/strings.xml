@@ -39,5 +39,8 @@
         <item quantity="many">%d transactions supprimées</item>
         <item quantity="other">%d transactions supprimées</item>
     </plurals>
-    <string name="transaction_undo_conflict">Ces transactions ont été modifiées après leur suppression. La suppression ne peut plus être annulée.</string>
+    <string name="undo_conflict">Les données concernées ont changé. Cette opération ne peut plus être annulée.</string>
+    <string name="payees_deleted">Bénéficiaires supprimés</string>
+    <string name="payees_merged">Bénéficiaires fusionnés</string>
+    <string name="category_deleted">Catégorie supprimée</string>
 </resources>
