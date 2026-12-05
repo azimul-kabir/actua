@@ -85,6 +85,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import androidx.compose.runtime.LaunchedEffect
@@ -120,6 +121,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -141,7 +145,11 @@ import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatStoredDate
 import com.azimulkabir.actua.ui.components.CalculatorAmountState
 import com.azimulkabir.actua.ui.components.CompactCalculatorPad
+import com.azimulkabir.actua.ui.components.TagNoteSegment
 import com.azimulkabir.actua.ui.components.coloredTagText
+import com.azimulkabir.actua.ui.components.tagChipBackground
+import com.azimulkabir.actua.ui.components.tagChipForeground
+import com.azimulkabir.actua.ui.components.tagSegments
 import com.azimulkabir.actua.ui.components.rememberActualTagColors
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
@@ -1728,11 +1736,18 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                     Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
                 } ?: Spacer(Modifier.height(7.dp))
-                presentation.categoryLabel?.let { CategoryChip(it, transaction.type == Type.TRANSFER) }
             }
+            val category = presentation.categoryLabel.takeUnless { upcoming }
             if (transaction.notes.isNotBlank()) {
-                Text(coloredTagText(transaction.notes, effectiveTagColors), style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 7.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                TransactionCategoryAndNote(
+                    category = category,
+                    notes = transaction.notes,
+                    transfer = transaction.type == Type.TRANSFER,
+                    tagColors = effectiveTagColors,
+                    modifier = Modifier.padding(top = if (upcoming || presentation.transferContext != null) 7.dp else 0.dp),
+                )
+            } else if (category != null) {
+                CategoryChip(category, transaction.type == Type.TRANSFER)
             }
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -1879,6 +1894,48 @@ internal fun categoryRunningBalances(transactions: List<Transaction>, category: 
         balances[transaction.id] = total
     }
     return balances
+}
+
+/** One paragraph lets the note wrap through the space remaining beside the register columns. */
+@Composable
+private fun TransactionCategoryAndNote(
+    category: String?,
+    notes: String,
+    transfer: Boolean,
+    tagColors: Map<String, String>,
+    modifier: Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val categoryColor = if (transfer) colors.onSecondaryContainer else colors.onSurfaceVariant
+    val dark = isSystemInDarkTheme()
+    val text = remember(category, notes, tagColors, categoryColor, colors.primary, dark) {
+        buildAnnotatedString {
+            if (category != null) {
+                withStyle(SpanStyle(color = categoryColor, fontWeight = FontWeight.SemiBold)) { append(category) }
+                withStyle(SpanStyle(color = categoryColor)) { append(" •\u00A0") }
+            }
+            tagSegments(notes, tagColors).forEach { segment ->
+                when (segment) {
+                    is TagNoteSegment.Plain -> append(segment.text)
+                    is TagNoteSegment.Tag -> {
+                        val color = segment.color ?: colors.primary
+                        withStyle(SpanStyle(
+                            color = tagChipForeground(color, dark),
+                            background = tagChipBackground(color, dark),
+                            fontWeight = FontWeight.SemiBold,
+                        )) { append(segment.text) }
+                    }
+                }
+            }
+        }
+    }
+    Text(
+        text,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
