@@ -410,4 +410,15 @@
     <string name="budget_unhide_named">%1$sを再表示</string>
     <string name="budget_menu_categories">カテゴリとグループ</string>
     <string name="budget_flat_table_layout_style">外観でフラットのレイアウトスタイルを選んでいる間はオンです。</string>
+    <string name="home_top_spending">支出の多いカテゴリ</string>
+    <string name="home_spending_pace">支出ペース</string>
+    <string name="home_no_spending">今月の支出はまだありません</string>
+    <string name="home_share_of_spending">支出の%1$d%%</string>
+    <string name="home_pace_so_far">これまで</string>
+    <string name="home_pace_last_month">先月の同日まで</string>
+    <string name="home_pace_more">先月の同時点より%1$s多い</string>
+    <string name="home_pace_less">先月の同時点より%1$s少ない</string>
+    <string name="home_pace_same">先月の同時点と同じ</string>
+    <string name="home_pace_chart_description">これまでの支出: %1$s。先月の同日まで: %2$s。</string>
+    <string name="home_view_all_categories">すべてのカテゴリを表示</string>
 </resources>

@@ -55,7 +55,6 @@ class TransactionRowNotesTest {
         val withoutBalance = textLayout(line)
         assertEquals(2, withoutBalance.lineCount)
         assertTrue(withoutBalance.getLineEnd(0) > "Groceries •\u00A0".length)
-        assertTrue(withoutBalance.layoutInput.text.spanStyles.any { it.start == line.indexOf("#food") })
 
         compose.runOnIdle { runningBalance = 98_765_432_109_876L }
         val withBalance = textLayout(line)
@@ -80,6 +79,22 @@ class TransactionRowNotesTest {
         val pixels = compose.onNodeWithText(label, useUnmergedTree = true).captureToImage().toPixelMap()
         val y = placeholder.center.y.toInt().coerceIn(0, pixels.height - 1)
         assertEquals(pill, pixels[(placeholder.left.toInt() + 5).coerceIn(0, pixels.width - 1), y])
+    }
+
+    @Test fun aTagIsAPillPaddedLikeTheCategoryPill() {
+        val tagged = transaction.copy(notes = "Weekly #food")
+        compose.setContent {
+            MaterialTheme {
+                TransactionRow(
+                    tagged, hideDecimalPlaces = false, showDate = false, showAccount = false,
+                    onClick = {}, onLongClick = {}, tagColors = mapOf("food" to "#357A38"),
+                )
+            }
+        }
+
+        val pills = textLayout("Groceries •\u00A0Weekly #food").placeholderRects.filterNotNull()
+        assertEquals(2, pills.size)
+        assertEquals(pills[0].height, pills[1].height, 0.5f)
     }
 
     @Test fun aNoteWithNoCategoryHasNoLeadingBullet() {

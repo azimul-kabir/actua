@@ -28,7 +28,9 @@ class ReportsScreenLoadingTest {
             }
         }
 
-        compose.onNodeWithText("Reports").assertExists()
+        // No title or add button until a dashboard is there to act on.
+        compose.onNodeWithText("Reports").assertDoesNotExist()
+        compose.onNodeWithTag("reportsAddButton").assertDoesNotExist()
         compose.onNodeWithTag("reportsLoadingIndicator").assertExists()
         compose.onNodeWithText("No dashboard widgets").assertDoesNotExist()
     }

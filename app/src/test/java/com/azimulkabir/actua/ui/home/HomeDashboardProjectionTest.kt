@@ -13,6 +13,7 @@ import com.azimulkabir.actua.model.Type
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class HomeDashboardProjectionTest {
     @Test fun keeps_authoritative_models_and_filters_only_local_favorites() {
@@ -178,10 +179,77 @@ class HomeDashboardProjectionTest {
     // default a fresh install (or a restored layout) starts from.
     @Test fun keeps_the_agreed_default_home_section_order() {
         assertEquals(
-            listOf("Ready to Budget", "Greeting", "Favorite Categories", "Favorite Accounts", "Upcoming", "This Month", "Reports", "Recent Activity"),
+            listOf("Ready to Budget", "Greeting", "Favorite Categories", "Favorite Accounts", "Upcoming", "This Month", "Top Spending", "Spending Pace", "Reports", "Recent Activity"),
             HomeSection.entries.map { it.title },
         )
         assertTrue(HomeSection.entries.map { it.name }.toSet().size == HomeSection.entries.size)
+    }
+
+    @Test fun top_spending_ranks_expense_categories_and_sums_every_spend() {
+        fun category(id: String, spentCents: Long, hidden: Boolean = false, income: Boolean = false) =
+            BudgetCategory(id, 0, 0, id = id, spentCents = spentCents, hidden = hidden, isIncome = income)
+        val groups = listOf(
+            BudgetGroup("Everyday", listOf(category("food", 30_000), category("fuel", 12_000), category("refund", -500),
+                category("unused", 0), category("secret", 50_000, hidden = true))),
+            BudgetGroup("Bills", (1..5).map { category("bill$it", it * 1_000L) }),
+            BudgetGroup("Income", listOf(category("salary", 400_000, income = true)), isIncome = true),
+        )
+
+        val top = HomeDashboardProjection.topSpending(groups, showHidden = false)
+
+        assertEquals(listOf("food", "fuel", "bill5", "bill4", "bill3"), top.categories.map { it.id })
+        assertEquals(30_000L + 12_000 + 15_000, top.totalCents)
+        assertEquals("secret", HomeDashboardProjection.topSpending(groups, showHidden = true).categories.first().id)
+    }
+
+    @Test fun spending_pace_accumulates_daily_spending_through_today_and_last_month() {
+        val transactions = listOf(
+            transaction("a", -1_000, false).copy(date = "20260901"),
+            transaction("b", -2_500, false).copy(date = "20260903"),
+            transaction("c", 9_000, true).copy(date = "20260903"),
+            transaction("d", -4_000, false).copy(date = "20260920"),
+            transaction("e", -700, false).copy(date = "20260905", isUpcoming = true),
+            transaction("f", -3_000, false).copy(date = "20260802"),
+            transaction("g", -1_000, false).copy(date = "20260831"),
+        )
+
+        val (september, august) = HomeDashboardProjection.calendarPeriods(java.time.YearMonth.of(2026, 9))
+        val pace = HomeDashboardProjection.spendingPace(transactions, september, august, LocalDate.of(2026, 9, 4))
+
+        assertEquals(30, pace.daysInPeriod)
+        assertEquals(listOf(1_000L, 1_000, 3_500, 3_500), pace.current)
+        assertEquals(31, pace.previous.size)
+        assertEquals(3_500L, pace.soFarCents)
+        assertEquals(3_000L, pace.previousByNowCents)
+        assertEquals(4_000L, pace.previous.last())
+    }
+
+    @Test fun spending_pace_shows_an_ended_period_in_full_and_a_future_one_empty() {
+        val (september, august) = HomeDashboardProjection.calendarPeriods(java.time.YearMonth.of(2026, 9))
+        assertEquals(30, HomeDashboardProjection.spendingPace(emptyList(), september, august, LocalDate.of(2026, 11, 2)).current.size)
+        assertEquals(0, HomeDashboardProjection.spendingPace(emptyList(), september, august, LocalDate.of(2026, 8, 2)).current.size)
+    }
+
+    @Test fun spending_pace_follows_a_custom_pay_period() {
+        val transactions = listOf(
+            transaction("a", -1_000, false).copy(date = "20261124"),
+            transaction("b", -2_000, false).copy(date = "20261125"),
+            transaction("c", -500, false).copy(date = "20261201"),
+            transaction("d", -700, false).copy(date = "20261030"),
+        )
+        val projection = HomeDashboardProjection.from(
+            budgetOverview = BudgetOverview(null, 0, 0, 0), budgetGroups = emptyList(), accounts = emptyList(),
+            reportDashboards = emptyList(), schedules = emptyList(), transactions = transactions,
+            favoriteCategoryIds = emptySet(), favoriteAccountIds = emptySet(), favoriteReportIds = emptySet(),
+            month = "2026-12", monthStart = MonthStartRule(25), today = LocalDate.of(2026, 12, 6),
+        )
+
+        val pace = requireNotNull(projection.spendingPace)
+        // 25 Nov to 6 Dec is twelve days; the period before runs 25 Oct to 24 Nov.
+        assertEquals(12, pace.current.size)
+        assertEquals(2_500L, pace.soFarCents)
+        assertEquals(700L, pace.previousByNowCents)
+        assertEquals(1_700L, pace.previous.last())
     }
 
     private fun transaction(id: String, amountCents: Long, categoryIsIncome: Boolean?,

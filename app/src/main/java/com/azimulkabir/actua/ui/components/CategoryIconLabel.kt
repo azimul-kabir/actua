@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -40,10 +41,9 @@ internal fun CategoryIconLabel(
         Text(text, modifier, color = color, style = style, maxLines = maxLines, overflow = overflow)
         return
     }
-    val nameSize = style.fontSize.takeIf { it.isSpecified } ?: MaterialTheme.typography.bodyLarge.fontSize
+    val nameSize = style.nameFontSize()
     val fontSize = nameSize * 1.15f
-    // Color emoji glyphs can have a wider advance than their nominal font size.
-    val (width, gap) = with(LocalDensity.current) { (fontSize * 1.3f).toDp() to (nameSize * 0.3f).toDp() }
+    val (width, gap) = iconSlot(style)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(width).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             val lucide = lucideIconFor(emoji)
@@ -61,3 +61,18 @@ internal fun CategoryIconLabel(
         Text(text, color = color, style = style, maxLines = maxLines, overflow = overflow)
     }
 }
+
+@Composable
+private fun TextStyle.nameFontSize(): TextUnit = fontSize.takeIf { it.isSpecified } ?: MaterialTheme.typography.bodyLarge.fontSize
+
+/** The icon slot's width and the gap after it, for a name drawn in [style]. */
+@Composable
+private fun iconSlot(style: TextStyle): Pair<Dp, Dp> {
+    val nameSize = style.nameFontSize()
+    // Color emoji glyphs can have a wider advance than their nominal font size.
+    return with(LocalDensity.current) { (nameSize * 1.15f * 1.3f).toDp() to (nameSize * 0.3f).toDp() }
+}
+
+/** How far a reserved icon slot pushes the name in [CategoryIconLabel], so lines below can start with it. */
+@Composable
+internal fun categoryIconSlotWidth(style: TextStyle): Dp = iconSlot(style).let { (width, gap) -> width + gap }

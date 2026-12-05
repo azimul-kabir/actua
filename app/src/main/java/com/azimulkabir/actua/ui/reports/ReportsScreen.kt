@@ -301,6 +301,11 @@ fun ReportsScreen(
                     )
                 }
             }
+            // Until the first dashboard loads, a title and + would stand in for a page that isn't there yet.
+            if (isLoading && selected == null) {
+                Spacer(Modifier.fillMaxWidth().height(48.dp).testTag("reportsToolbarPlaceholder"))
+                return@item
+            }
             Row(
                 Modifier.fillMaxWidth().testTag("reportsToolbar"),
                 verticalAlignment = Alignment.CenterVertically,

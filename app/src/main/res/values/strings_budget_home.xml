@@ -423,4 +423,15 @@
     <string name="budget_unhide_named">Unhide %1$s</string>
     <string name="budget_menu_categories">Categories &amp; groups</string>
     <string name="budget_flat_table_layout_style">On while the Flat layout style is selected in Appearance.</string>
+    <string name="home_top_spending">Top Spending</string>
+    <string name="home_spending_pace">Spending Pace</string>
+    <string name="home_no_spending">No spending yet this month</string>
+    <string name="home_share_of_spending">%1$d%% of spending</string>
+    <string name="home_pace_so_far">So far</string>
+    <string name="home_pace_last_month">Last month by now</string>
+    <string name="home_pace_more">%1$s more than last month at this point</string>
+    <string name="home_pace_less">%1$s less than last month at this point</string>
+    <string name="home_pace_same">Same as last month at this point</string>
+    <string name="home_pace_chart_description">Spending so far: %1$s. Last month by the same day: %2$s.</string>
+    <string name="home_view_all_categories">View all categories</string>
 </resources>

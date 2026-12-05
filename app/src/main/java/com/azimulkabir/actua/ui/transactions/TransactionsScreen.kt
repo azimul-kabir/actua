@@ -135,6 +135,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.size
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
@@ -1693,6 +1698,7 @@ internal fun hiddenAsReconciled(
 
 /** Card divider inset lining up with a transaction row's text, after its cleared indicator. */
 private val TRANSACTION_DIVIDER_INSET = Spacing.screenHorizontal + 18.dp + 10.dp
+private val TransactionRowVerticalPadding = 10.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1710,7 +1716,7 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
         .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f))
             .semantics { stateDescription = highlightDescription; liveRegion = LiveRegionMode.Polite } else Modifier)
         .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-        .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md), verticalAlignment = Alignment.Top) {
+        .padding(horizontal = Spacing.screenHorizontal, vertical = TransactionRowVerticalPadding), verticalAlignment = Alignment.Top) {
         if (selectionMode && !upcoming) {
             Checkbox(checked = selected, onCheckedChange = null, modifier = Modifier.padding(end = 4.dp))
         }
@@ -1905,10 +1911,16 @@ internal fun categoryRunningBalances(transactions: List<Transaction>, category: 
 }
 
 private const val InlineTransactionCategory = "transaction-category"
-private val CategoryChipHorizontalPadding = 10.dp
-private val CategoryChipVerticalPadding = 4.dp
+// The Budget tab's balance pill padding, so every pill in the app reads the same.
+private val CategoryChipHorizontalPadding = 8.dp
+private val CategoryChipVerticalPadding = 2.dp
+/** Space between two lines of pills, so a pill never touches the one below it. */
+private val PillLineGap = 4.dp
 
-/** One paragraph lets the note wrap beside the category pill and continue underneath it. */
+/**
+ * One paragraph lets the note wrap beside the category pill and continue underneath it. Tags are inline pills
+ * with the category pill's padding and shape, so both read as the same kind of chip.
+ */
 @Composable
 private fun TransactionCategoryAndNote(
     category: String?,
@@ -1920,52 +1932,76 @@ private fun TransactionCategoryAndNote(
     val colors = MaterialTheme.colorScheme
     val categoryColor = if (transfer) colors.onSecondaryContainer else colors.onSurfaceVariant
     val dark = isSystemInDarkTheme()
-    val text = remember(category, notes, tagColors, categoryColor, colors.primary, dark) {
+    val segments = remember(notes, tagColors) { tagSegments(notes, tagColors) }
+    val text = remember(category, segments, categoryColor) {
         buildAnnotatedString {
             if (category != null) {
                 appendInlineContent(InlineTransactionCategory, category)
                 withStyle(SpanStyle(color = categoryColor)) { append(" •\u00A0") }
             }
-            tagSegments(notes, tagColors).forEach { segment ->
+            segments.forEachIndexed { index, segment ->
                 when (segment) {
                     is TagNoteSegment.Plain -> append(segment.text)
-                    is TagNoteSegment.Tag -> {
-                        val color = segment.color ?: colors.primary
-                        withStyle(SpanStyle(
-                            color = tagChipForeground(color, dark),
-                            background = tagChipBackground(color, dark),
-                            fontWeight = FontWeight.SemiBold,
-                        )) { append(segment.text) }
-                    }
+                    is TagNoteSegment.Tag -> appendInlineContent(inlineTagId(index), segment.text)
                 }
             }
         }
-    }
-    if (category == null) {
-        TransactionNoteParagraph(text, modifier)
-        return
     }
 
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.bodyMedium
+    val tagStyle = style.copy(fontWeight = FontWeight.SemiBold)
     val categorySize = remember(category, style, measurer) {
-        measurer.measure(category, style, maxLines = 1, softWrap = false).size
+        category?.let { measurer.measure(it, style, maxLines = 1, softWrap = false).size }
+    }
+    val tagSizes = remember(segments, tagStyle, measurer) {
+        segments.mapIndexedNotNull { index, segment ->
+            (segment as? TagNoteSegment.Tag)?.let {
+                index to measurer.measure(it.text, tagStyle, maxLines = 1, softWrap = false).size
+            }
+        }
     }
     BoxWithConstraints(modifier) {
-        val placeholder = with(density) {
-            val pillWidth = categorySize.width.toDp() + CategoryChipHorizontalPadding * 2
-            // Long category names still leave room for the note on the first line.
+        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp) = with(density) {
+            val pillWidth = size.width.toDp() + CategoryChipHorizontalPadding * 2
             Placeholder(
-                width = minOf(pillWidth, maxWidth * 0.65f).toSp(),
-                height = (categorySize.height.toDp() + CategoryChipVerticalPadding * 2).toSp(),
+                width = minOf(pillWidth, maxPillWidth).toSp(),
+                height = (size.height.toDp() + CategoryChipVerticalPadding * 2).toSp(),
                 placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
             )
         }
-        val contents = mapOf(InlineTransactionCategory to InlineTextContent(placeholder) {
-            CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true)
-        })
-        TransactionNoteParagraph(text, Modifier, contents)
+        val contents = buildMap {
+            if (category != null && categorySize != null) {
+                // Long category names still leave room for the note on the first line.
+                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f)) {
+                    CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true)
+                })
+            }
+            tagSizes.forEach { (index, size) ->
+                val tag = segments[index] as TagNoteSegment.Tag
+                val color = tag.color ?: colors.primary
+                put(inlineTagId(index), InlineTextContent(chipPlaceholder(size, maxWidth)) {
+                    TagChip(tag.text, tagChipForeground(color, dark), tagChipBackground(color, dark), tagStyle)
+                })
+            }
+        }
+        // A line holding pills is as tall as a pill plus a small gap, so stacked pills don't overlap.
+        val pillHeight = (categorySize ?: tagSizes.firstOrNull()?.second)
+            ?.let { with(density) { it.height.toDp() } + CategoryChipVerticalPadding * 2 }
+        val lineHeight = pillHeight?.let { with(density) { (it + PillLineGap).toSp() } }
+        TransactionNoteParagraph(text, Modifier, contents, lineHeight)
+    }
+}
+
+private fun inlineTagId(index: Int) = "transaction-tag-$index"
+
+/** A note's #tag, drawn with the same padding and pill shape as [CategoryChip]. */
+@Composable
+private fun TagChip(label: String, foreground: Color, background: Color, style: TextStyle) {
+    Surface(Modifier.fillMaxSize().clearAndSetSemantics {}, color = background, shape = actuaPillShape()) {
+        Text(label, style = style, color = foreground, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = CategoryChipHorizontalPadding, vertical = CategoryChipVerticalPadding))
     }
 }
 
@@ -1974,12 +2010,14 @@ private fun TransactionNoteParagraph(
     text: AnnotatedString,
     modifier: Modifier,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
+    lineHeight: TextUnit? = null,
 ) {
+    val style = MaterialTheme.typography.bodyMedium
     Text(
         text,
         modifier = modifier,
         inlineContent = inlineContent,
-        style = MaterialTheme.typography.bodyMedium,
+        style = if (lineHeight != null && lineHeight > style.lineHeight) style.copy(lineHeight = lineHeight) else style,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )

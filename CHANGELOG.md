@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added Top Spending and Spending Pace charts to Home ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Aligned Budget and Reports headers and made Home favorites follow Budget and Accounts display settings ([#2013](https://github.com/azimul-kabir/actua/pull/2013))
 
 - Added Undo for payee merges and payee or category deletion ([#2010](https://github.com/azimul-kabir/actua/pull/2010))
@@ -30,6 +31,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Made transaction rows more compact, drew note tags as pills like the category, showed budgeted and spent under favorite categories on Home, slimmed Ready to Budget and dropped the circle behind Home account icons ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Show transaction notes beside the category and wrap long notes onto a second line ([#2014](https://github.com/azimul-kabir/actua/pull/2014))
 
 - Made reordering accounts easier: long-press to drag, smoother dragging between groups, and Sort by name or balance per section or group (also by long-pressing On budget or Off budget) with Undo ([#2007](https://github.com/azimul-kabir/actua/pull/2007))
@@ -47,6 +49,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the Reports tab briefly showing a title and + button before its dashboard loads ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Aligned amounts and due labels in Bills Calendar rows ([#2002](https://github.com/azimul-kabir/actua/pull/2002))
 - Showed negative schedule, bill, credit card, and loan amounts in red ([#2000](https://github.com/azimul-kabir/actua/pull/2000))
 - Muted zero Ready to budget amounts in Plan ([#1998](https://github.com/azimul-kabir/actua/pull/1998))

@@ -436,4 +436,15 @@
     <string name="budget_unhide_named">Mostra %1$s</string>
     <string name="budget_menu_categories">Categorie e gruppi</string>
     <string name="budget_flat_table_layout_style">Attivo finché in Aspetto è selezionato lo stile di layout Piatto.</string>
+    <string name="home_top_spending">Spese principali</string>
+    <string name="home_spending_pace">Ritmo di spesa</string>
+    <string name="home_no_spending">Nessuna spesa questo mese</string>
+    <string name="home_share_of_spending">%1$d%% della spesa</string>
+    <string name="home_pace_so_far">Finora</string>
+    <string name="home_pace_last_month">Mese scorso a oggi</string>
+    <string name="home_pace_more">%1$s in più rispetto al mese scorso a questo punto</string>
+    <string name="home_pace_less">%1$s in meno rispetto al mese scorso a questo punto</string>
+    <string name="home_pace_same">Come il mese scorso a questo punto</string>
+    <string name="home_pace_chart_description">Spesa finora: %1$s. Mese scorso allo stesso giorno: %2$s.</string>
+    <string name="home_view_all_categories">Mostra tutte le categorie</string>
 </resources>
