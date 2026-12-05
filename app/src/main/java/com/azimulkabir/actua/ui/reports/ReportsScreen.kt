@@ -1002,6 +1002,7 @@ private fun PeriodNavigator(
             Text(
                 period.label(locale),
                 modifier = Modifier.monthPickerUnderline(MaterialTheme.colorScheme.onSurface),
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
