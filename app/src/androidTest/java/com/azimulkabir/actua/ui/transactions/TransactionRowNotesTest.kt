@@ -3,11 +3,15 @@ package com.azimulkabir.actua.ui.transactions
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
@@ -57,6 +61,25 @@ class TransactionRowNotesTest {
         val withBalance = textLayout(line)
         assertEquals(2, withBalance.lineCount)
         assertTrue(withBalance.layoutInput.constraints.maxWidth < withoutBalance.layoutInput.constraints.maxWidth)
+    }
+
+    @Test fun theCategoryPillKeepsItsBackgroundWhenANoteIsPresent() {
+        val pill = Color(0xFFA5D6A7)
+        val withNote = transaction.copy(notes = "Short note")
+        compose.setContent {
+            MaterialTheme(colorScheme = lightColorScheme(surfaceContainerHighest = pill)) {
+                TransactionRow(
+                    withNote, hideDecimalPlaces = false, showDate = false, showAccount = false,
+                    onClick = {}, onLongClick = {}, tagColors = emptyMap(),
+                )
+            }
+        }
+
+        val label = "Groceries •\u00A0Short note"
+        val placeholder = requireNotNull(textLayout(label).placeholderRects.single())
+        val pixels = compose.onNodeWithText(label, useUnmergedTree = true).captureToImage().toPixelMap()
+        val y = placeholder.center.y.toInt().coerceIn(0, pixels.height - 1)
+        assertEquals(pill, pixels[(placeholder.left.toInt() + 5).coerceIn(0, pixels.width - 1), y])
     }
 
     @Test fun aNoteWithNoCategoryHasNoLeadingBullet() {

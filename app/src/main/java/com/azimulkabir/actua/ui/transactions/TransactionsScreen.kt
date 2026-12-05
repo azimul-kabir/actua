@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -87,6 +88,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
@@ -116,12 +119,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -1896,7 +1904,11 @@ internal fun categoryRunningBalances(transactions: List<Transaction>, category: 
     return balances
 }
 
-/** One paragraph lets the note wrap through the space remaining beside the register columns. */
+private const val InlineTransactionCategory = "transaction-category"
+private val CategoryChipHorizontalPadding = 10.dp
+private val CategoryChipVerticalPadding = 4.dp
+
+/** One paragraph lets the note wrap beside the category pill and continue underneath it. */
 @Composable
 private fun TransactionCategoryAndNote(
     category: String?,
@@ -1911,7 +1923,7 @@ private fun TransactionCategoryAndNote(
     val text = remember(category, notes, tagColors, categoryColor, colors.primary, dark) {
         buildAnnotatedString {
             if (category != null) {
-                withStyle(SpanStyle(color = categoryColor, fontWeight = FontWeight.SemiBold)) { append(category) }
+                appendInlineContent(InlineTransactionCategory, category)
                 withStyle(SpanStyle(color = categoryColor)) { append(" •\u00A0") }
             }
             tagSegments(notes, tagColors).forEach { segment ->
@@ -1929,9 +1941,44 @@ private fun TransactionCategoryAndNote(
             }
         }
     }
+    if (category == null) {
+        TransactionNoteParagraph(text, modifier)
+        return
+    }
+
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyMedium
+    val categorySize = remember(category, style, measurer) {
+        measurer.measure(category, style, maxLines = 1, softWrap = false).size
+    }
+    BoxWithConstraints(modifier) {
+        val placeholder = with(density) {
+            val pillWidth = categorySize.width.toDp() + CategoryChipHorizontalPadding * 2
+            // Long category names still leave room for the note on the first line.
+            Placeholder(
+                width = minOf(pillWidth, maxWidth * 0.65f).toSp(),
+                height = (categorySize.height.toDp() + CategoryChipVerticalPadding * 2).toSp(),
+                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+            )
+        }
+        val contents = mapOf(InlineTransactionCategory to InlineTextContent(placeholder) {
+            CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true)
+        })
+        TransactionNoteParagraph(text, Modifier, contents)
+    }
+}
+
+@Composable
+private fun TransactionNoteParagraph(
+    text: AnnotatedString,
+    modifier: Modifier,
+    inlineContent: Map<String, InlineTextContent> = emptyMap(),
+) {
     Text(
         text,
         modifier = modifier,
+        inlineContent = inlineContent,
         style = MaterialTheme.typography.bodyMedium,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
@@ -1939,8 +1986,9 @@ private fun TransactionCategoryAndNote(
 }
 
 @Composable
-private fun CategoryChip(label: String, transfer: Boolean) {
+private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false) {
     Surface(
+        modifier = modifier,
         // Rows now sit on surfaceContainer cards, so the category pill uses the next tone up.
         color = if (transfer) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -1949,7 +1997,9 @@ private fun CategoryChip(label: String, transfer: Boolean) {
         Text(label, style = MaterialTheme.typography.bodyMedium,
             color = if (transfer) MaterialTheme.colorScheme.onSecondaryContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+            maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+            overflow = if (singleLine) TextOverflow.Ellipsis else TextOverflow.Clip,
+            modifier = Modifier.padding(horizontal = CategoryChipHorizontalPadding, vertical = CategoryChipVerticalPadding))
     }
 }
 
