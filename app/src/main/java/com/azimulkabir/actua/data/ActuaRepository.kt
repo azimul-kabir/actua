@@ -2870,20 +2870,24 @@ class ActuaRepository(context: Context) {
         return true
     }
 
-    fun deleteTransaction(id: String): Boolean {
-        val transaction = actualDatabase?.fetchTransaction(id) ?: return false
-        actualWriter!!.deleteTransaction(transaction)
-        forgetReceiptPhotos(listOf(id))
-        return true
-    }
+    internal fun deleteTransactionsWithUndo(ids: Collection<String>) =
+        actualWriter?.deleteWithUndo(ids)
 
-    fun deleteTransactions(ids: Collection<String>): Int {
-        val db = actualDatabase ?: return 0
-        val writer = actualWriter ?: return 0
-        val transactions = ids.mapNotNull(db::fetchTransaction)
-        writer.deleteTransactions(transactions)
-        forgetReceiptPhotos(transactions.map { it.id })
-        return transactions.size
+    internal fun undoTransactionDeletion(deleted: ActualTransactionWriter.DeletedTransactions): Boolean =
+        actualWriter?.undoDeletion(deleted) == true
+
+    internal fun finalizeTransactionDeletion(deleted: ActualTransactionWriter.DeletedTransactions) {
+        // A sync may already have restored a row. Keep its attachment in that case.
+        try {
+            withRetainedAccess {
+                val database = actualDatabase ?: return@withRetainedAccess
+                database.atomically {
+                    forgetReceiptPhotos(deleted.tombstoneIds.filterNot(database::hasLiveTransactionRow))
+                }
+            }
+        } catch (_: CancellationException) {
+            // A closed budget may have been replaced. Leave its files alone.
+        }
     }
 
     private val receiptPhotos = ReceiptPhotoStore(appContext)

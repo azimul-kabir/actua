@@ -121,6 +121,7 @@ import com.azimulkabir.actua.util.suspendRunCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -187,6 +188,7 @@ import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.asDuplicate
 import com.azimulkabir.actua.model.asTransferDraft
 import com.azimulkabir.actua.data.ActuaRepository
+import com.azimulkabir.actua.data.budget.ActualTransactionWriter
 import com.azimulkabir.actua.data.location.AndroidLocationProvider
 import com.azimulkabir.actua.data.location.CurrentLocationResult
 import com.azimulkabir.actua.data.location.LocationUtils
@@ -997,6 +999,70 @@ fun AppNavigation(
                 DiagnosticsLog.actionFailed("Export CSV", error)
                 runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
                 snackbarHostState.showSnackbar(failureMessage)
+            }
+        }
+    }
+
+    var deletionJob by remember(repository) { mutableStateOf<Job?>(null) }
+    DisposableEffect(repository) {
+        onDispose { deletionJob?.cancel() }
+    }
+
+    fun deleteTransactionsWithUndo(transactions: List<Transaction>, onDeleted: () -> Unit = {}) {
+        val categories = transactions.flatMapTo(mutableSetOf(), ::budgetCategoriesOf)
+        val ids = transactions.map { it.id }
+        val label = resources.getString(
+            if (ids.size == 1) R.string.navigation_deleting_transaction else R.string.navigation_deleting_transactions,
+        )
+        val previousDeletion = deletionJob
+        deletionJob = coroutineScope.launch {
+            previousDeletion?.cancel()
+            var deleted: ActualTransactionWriter.DeletedTransactions? = null
+            var restored = false
+            var actionLabel = label
+            try {
+                val before = repository.withBackgroundOperation { categoryAvailableCents(categories) }
+                val deletion = repository.withBackgroundOperation {
+                    repository.deleteTransactionsWithUndo(ids).also { deleted = it }
+                }
+                if (deletion == null) {
+                    mutationFeedback.error.value = navStrings.mutationIncompleteFormat.format(label)
+                    return@launch
+                }
+                dataVersion += 1
+                onDeleted()
+                val after = repository.withBackgroundOperation { categoryAvailableCents(categories) }
+                mutationFeedback.impactCues.value = mutations.impactCues(before, after)
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val undoLabel = resources.getString(R.string.account_order_undo)
+                val result = snackbarHostState.showSnackbar(
+                    resources.getQuantityString(R.plurals.transactions_deleted, deletion.count, deletion.count),
+                    actionLabel = undoLabel,
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    actionLabel = undoLabel
+                    repository.withBackgroundOperation {
+                        restored = repository.undoTransactionDeletion(deletion)
+                    }
+                    if (restored) {
+                        dataVersion += 1
+                        mutationFeedback.impactCues.value = mutations.impactCues(after, before)
+                    } else {
+                        snackbarHostState.showSnackbar(resources.getString(R.string.transaction_undo_conflict))
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                DiagnosticsLog.actionFailed(actionLabel, error)
+                mutationFeedback.error.value = navStrings.mutationFailedFormat.format(actionLabel)
+            } finally {
+                val deletion = deleted
+                if (deletion != null && !restored) withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching { repository.finalizeTransactionDeletion(deletion) }
+                        .onFailure { DiagnosticsLog.actionFailed(label, it) }
+                }
             }
         }
     }
@@ -2164,15 +2230,10 @@ fun AppNavigation(
                     }
                 },
                 onDelete = { transaction ->
-                    mutateWithImpactCue(R.string.navigation_deleting_transaction, budgetCategoriesOf(transaction)) {
-                        repository.deleteTransaction(transaction.id)
-                    }
+                    deleteTransactionsWithUndo(listOf(transaction))
                 },
                 onDeleteMultiple = { transactionsToDelete ->
-                    val categories = transactionsToDelete.flatMapTo(mutableSetOf()) { budgetCategoriesOf(it) }
-                    mutateWithImpactCue(R.string.navigation_deleting_transactions, categories) {
-                        repository.deleteTransactions(transactionsToDelete.map { it.id }) > 0
-                    }
+                    deleteTransactionsWithUndo(transactionsToDelete)
                 },
                 onDuplicate = { transaction ->
                     val duplicate = transaction.asDuplicate().asTransferDraft()
@@ -2473,12 +2534,7 @@ fun AppNavigation(
                     }
                 },
                 onDelete = { transaction ->
-                    mutateAsyncWithImpactCue(
-                        R.string.navigation_deleting_transaction,
-                        budgetCategoriesOf(transaction),
-                        { repository.deleteTransaction(transaction.id) },
-                        onChanged = leaveEditorAfterRemoval,
-                    )
+                    deleteTransactionsWithUndo(listOf(transaction), onDeleted = leaveEditorAfterRemoval)
                 },
                 oneTimeScheduleInfo = { transaction ->
                     OneTimeScheduleInfo(
@@ -2655,9 +2711,7 @@ fun AppNavigation(
                     detail = DetailDestination.EditTransaction
                 },
                 onTransactionDelete = { transaction ->
-                    mutateWithImpactCue(R.string.navigation_deleting_transaction, budgetCategoriesOf(transaction)) {
-                        repository.deleteTransaction(transaction.id)
-                    }
+                    deleteTransactionsWithUndo(listOf(transaction))
                 },
                 onTransactionClearedChange = { transaction, cleared ->
                     mutate(R.string.navigation_updating_transaction) { repository.setTransactionCleared(transaction.id, cleared) }
@@ -3271,9 +3325,7 @@ fun AppNavigation(
                         detail = DetailDestination.EditTransaction
                     },
                     onDeleteTransaction = { transaction ->
-                        mutateWithImpactCue(R.string.navigation_deleting_transaction, budgetCategoriesOf(transaction)) {
-                            repository.deleteTransaction(transaction.id)
-                        }
+                        deleteTransactionsWithUndo(listOf(transaction))
                     },
                     requestedCategoryDetails = reopenBudgetCategory,
                     onCategoryDetailsChange = { category ->
@@ -3394,15 +3446,10 @@ fun AppNavigation(
                         }
                     },
                     onDelete = { transaction ->
-                        mutateWithImpactCue(R.string.navigation_deleting_transaction, budgetCategoriesOf(transaction)) {
-                            repository.deleteTransaction(transaction.id)
-                        }
+                        deleteTransactionsWithUndo(listOf(transaction))
                     },
                     onDeleteMultiple = { transactionsToDelete ->
-                        val categories = transactionsToDelete.flatMapTo(mutableSetOf()) { budgetCategoriesOf(it) }
-                        mutateWithImpactCue(R.string.navigation_deleting_transactions, categories) {
-                            repository.deleteTransactions(transactionsToDelete.map { it.id }) > 0
-                        }
+                        deleteTransactionsWithUndo(transactionsToDelete)
                     },
                     onDuplicate = { transaction ->
                         val duplicate = transaction.asDuplicate().asTransferDraft()

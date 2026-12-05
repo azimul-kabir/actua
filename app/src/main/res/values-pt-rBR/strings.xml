@@ -35,4 +35,10 @@
     <string name="settings_language_chinese_simplified">简体中文</string>
     <string name="tile_add_transaction">Transação</string>
     <string name="tile_add_transaction_description">Adicionar transação</string>
+    <plurals name="transactions_deleted">
+        <item quantity="one">%d transação excluída</item>
+        <item quantity="many">%d transações excluídas</item>
+        <item quantity="other">%d transações excluídas</item>
+    </plurals>
+    <string name="transaction_undo_conflict">Essas transações foram alteradas após a exclusão. Não é mais possível desfazer a exclusão.</string>
 </resources>

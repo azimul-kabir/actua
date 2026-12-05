@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.sync.CrdtMessage
 import com.azimulkabir.actua.data.sync.HlcTimestamp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +18,71 @@ import java.util.UUID
  * dropped split lines and split collapse.
  */
 class TransferRemovalTest {
+    @Test
+    fun undoSingleDeletionRestoresTheOriginalRowOnBothClients() = withDatabase { local ->
+        withDatabase { peer ->
+            val writer = ActualTransactionWriter(local)
+            val original = requireNotNull(local.fetchTransaction("ordinary"))
+            val deletion = requireNotNull(writer.deleteWithUndo(listOf(original.id)))
+            val deleteMessages = messages(local)
+            peer.receiveMessages(deleteMessages)
+
+            assertEquals(1, deletion.count)
+            assertNull(local.fetchTransaction(original.id))
+            assertNull(peer.fetchTransaction(original.id))
+            assertTrue(writer.undoDeletion(deletion))
+            val log = messages(local)
+            assertEquals(deleteMessages, log.take(deleteMessages.size))
+            val undoMessages = log.drop(deleteMessages.size)
+            assertEquals(listOf("N:0"), undoMessages.map { it.value })
+            assertTrue(undoMessages.single().timestamp > deleteMessages.single().timestamp)
+            peer.receiveMessages(undoMessages)
+            assertEquals(original, local.fetchTransaction(original.id))
+            assertEquals(original, peer.fetchTransaction(original.id))
+            assertFalse(writer.undoDeletion(deletion))
+        }
+    }
+
+    @Test
+    fun bulkUndoRestoresSplitChildrenAndTransferCounterparts() = withDatabase { database ->
+        val writer = ActualTransactionWriter(database)
+        val ids = listOf("ordinary", "split-parent", "transfer-out")
+        val original = database.fetchAllAliveTransactions().associateBy { it.id }
+
+        val deletion = requireNotNull(writer.deleteWithUndo(ids))
+
+        assertEquals(ids.size, deletion.count)
+        assertTrue(database.fetchAllAliveTransactions().isEmpty())
+        assertTrue(writer.undoDeletion(deletion))
+        assertEquals(original, database.fetchAllAliveTransactions().associateBy { it.id })
+    }
+
+    @Test
+    fun undoRestoresThePayeeAndLinkOfAnUnlinkedSplitChild() = withDatabase { database ->
+        val writer = ActualTransactionWriter(database)
+        val original = database.fetchAllAliveTransactions().associateBy { it.id }
+        val deletion = requireNotNull(writer.deleteWithUndo(listOf("savings-leg")))
+        assertNull(database.fetchTransactionRow("split-transfer")?.transferId)
+
+        assertTrue(writer.undoDeletion(deletion))
+        assertEquals(original, database.fetchAllAliveTransactions().associateBy { it.id })
+    }
+
+    @Test
+    fun olderTimestampReceivedAfterDeletionBlocksUndoOfTheWholeBatch() = withDatabase { database ->
+        val writer = ActualTransactionWriter(database, nowMillis = { 2000 })
+        val deletion = requireNotNull(writer.deleteWithUndo(listOf("ordinary", "transfer-out")))
+        val remote = CrdtMessage(HlcTimestamp(1000, 0, "peer"), "transactions", "transfer-in", "notes", "S:edited")
+        database.receiveMessages(listOf(remote))
+        val beforeUndo = messages(database)
+
+        assertFalse(writer.undoDeletion(deletion))
+        assertNull(database.fetchTransaction("ordinary"))
+        assertNull(database.fetchTransaction("transfer-out"))
+        assertNull(database.fetchTransaction("transfer-in"))
+        assertEquals(beforeUndo, messages(database))
+    }
+
     @Test
     fun deletingATransferLegTombstonesTheOtherLegInOneBatch() = withDatabase { database ->
         val writer = ActualTransactionWriter(database)

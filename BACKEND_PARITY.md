@@ -618,6 +618,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   backups or exports, and are excluded from Android backup and device transfer. A suggested account is
   only a form value; nothing is saved until the user taps Save, and no account is created.
 
+- **Transaction deletion undo** ([#1355](https://github.com/azimul-kabir/actua/issues/1355))
+  is a single session-scoped action. It restores the original cells, including split and transfer
+  changes, in a new atomic CRDT batch. If another write to an affected transaction row has entered
+  the local log since deletion, the entire undo is refused. Receipt files stay available during
+  the undo window. Undo history stays in memory and expires when the snackbar closes or the budget
+  session ends.
+
 - **Receipt photos** (scanning in every build: Google Play and the GitHub APK): kept photos live outside
   `db.sqlite` under `files/ReceiptPhotos/<budget id>/<transaction id>.jpg`, or in the optional
   user-selected `Actua receipts/<budget id>/<transaction id>.jpg` folder. Actual has no attachment
