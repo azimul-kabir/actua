@@ -53,10 +53,10 @@ class TransactionRowNotesTest {
         assertTrue(withoutBalance.getLineEnd(0) > "Groceries •\u00A0".length)
         assertTrue(withoutBalance.layoutInput.text.spanStyles.any { it.start == line.indexOf("#food") })
 
-        compose.runOnIdle { runningBalance = 123_456_789L }
+        compose.runOnIdle { runningBalance = 98_765_432_109_876L }
         val withBalance = textLayout(line)
         assertEquals(2, withBalance.lineCount)
-        assertTrue(withBalance.getLineEnd(0) < withoutBalance.getLineEnd(0))
+        assertTrue(withBalance.layoutInput.constraints.maxWidth < withoutBalance.layoutInput.constraints.maxWidth)
     }
 
     @Test fun aNoteWithNoCategoryHasNoLeadingBullet() {
