@@ -7,6 +7,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -46,6 +49,45 @@ class BudgetFlatTableTest {
     @Test fun lightTableWithoutProgressBars() = checkFlatTable(dark = false, stacked = false, progress = false)
 
     @Test fun darkStackedTableWithProgressBars() = checkFlatTable(dark = true, stacked = true, progress = true)
+
+    @Test fun flatGroupHeadersMatchPlanHeightWithProgressBarsOnOrOff() {
+        val expense = BudgetGroup("Household", listOf(BudgetCategory("Groceries", 100, 50)))
+        val income = BudgetGroup("Income sources", listOf(BudgetCategory("Salary", 0, 0, isIncome = true)), isIncome = true)
+        var view by mutableStateOf("Plan")
+        var progress by mutableStateOf(true)
+        var totals by mutableStateOf(true)
+        compose.setContent {
+            MaterialTheme {
+                BudgetScreen(
+                    groups = listOf(expense, income),
+                    overview = BudgetOverview(0L, 0L, 0L, 0L),
+                    budgetView = view,
+                    displayOptions = BudgetDisplayOptions(
+                        flatTable = true,
+                        showOverview = false,
+                        showCategoryFilters = false,
+                        showBudgetStatusBanners = false,
+                        showGroupTotals = totals,
+                        showProgressBars = progress,
+                    ),
+                )
+            }
+        }
+        fun height(group: BudgetGroup) =
+            compose.onNode(hasText(group.name) and hasClickAction()).fetchSemanticsNode().boundsInRoot.height
+
+        val planHeight = height(expense)
+        val planIncomeHeight = height(income)
+        compose.runOnIdle { view = "Table" }
+        assertEquals(planHeight, height(expense), 0.5f)
+        assertEquals(planIncomeHeight, height(income), 0.5f)
+        compose.runOnIdle { progress = false }
+        assertEquals(planHeight, height(expense), 0.5f)
+        compose.runOnIdle { view = "Plan"; totals = false }
+        val planWithoutTotals = height(expense)
+        compose.runOnIdle { view = "Table" }
+        assertEquals(planWithoutTotals, height(expense), 0.5f)
+    }
 
     private fun checkFlatTable(dark: Boolean, stacked: Boolean, progress: Boolean) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

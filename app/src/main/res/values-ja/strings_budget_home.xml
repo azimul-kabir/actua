@@ -398,6 +398,7 @@
     <string name="home_greeting_dismiss">あいさつを閉じる</string>
     <string name="account_icon">口座アイコン</string>
     <string name="account_show_icons">口座アイコンを表示</string>
+    <string name="account_show_type_labels">口座の種類を表示</string>
     <string name="budget_menu_title">予算</string>
     <string name="budget_actions">予算のアクション</string>
     <string name="budget_previous_month">前の月</string>

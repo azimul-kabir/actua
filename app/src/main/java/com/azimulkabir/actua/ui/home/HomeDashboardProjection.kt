@@ -57,6 +57,9 @@ data class HomeDashboardProjection(
             month: String,
             monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
             today: LocalDate = LocalDate.now(),
+            showHiddenCategories: Boolean = false,
+            hideFullySpentCategories: Boolean = false,
+            hideIncomeGroup: Boolean = false,
         ): HomeDashboardProjection {
             val budgetMonth = YearMonth.parse(month)
             val monthDigits = month.replace("-", "")
@@ -65,10 +68,16 @@ data class HomeDashboardProjection(
                 budgetOverview = budgetOverview,
                 favoriteCategories = budgetGroups
                     .asSequence()
-                    .filterNot { it.hidden }
-                    .flatMap { it.categories.asSequence() }
-                    .filterNot { it.hidden }
-                    .filter { it.id in favoriteCategoryIds }
+                    .filter { (showHiddenCategories || !it.hidden) && (!it.isIncome || !hideIncomeGroup && !hideFullySpentCategories) }
+                    .flatMap { group ->
+                        group.categories.asSequence().map { category ->
+                            if (group.hidden && !category.hidden) category.copy(hidden = true) else category
+                        }
+                    }
+                    .filter {
+                        it.id in favoriteCategoryIds && (showHiddenCategories || !it.hidden) &&
+                            (!hideFullySpentCategories || it.available != 0)
+                    }
                     .toList(),
                 favoriteAccounts = accounts.filter { !it.closed && it.id in favoriteAccountIds },
                 favoriteReports = reportDashboards.filter { it.id in favoriteReportIds },

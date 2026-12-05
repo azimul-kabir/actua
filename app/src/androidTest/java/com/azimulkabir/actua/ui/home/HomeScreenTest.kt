@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -41,12 +42,14 @@ import com.azimulkabir.actua.data.schedules.ActualScheduleSummary
 import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
+import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.components.BalanceVisibility
+import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatDate
 import java.time.LocalDate
@@ -224,6 +227,40 @@ class HomeScreenTest {
         compose.onAllNodesWithTag("favoriteCategoryRow").assertCountEquals(2)
         compose.onNodeWithText("Groceries").assertExists()
         compose.onNodeWithText("Transport").assertExists()
+    }
+
+    @Test fun favoriteRowsFollowBudgetAndAccountDisplayOptions() {
+        var showDetails by mutableStateOf(true)
+        val projection = HomeDashboardProjection.empty().copy(
+            favoriteCategories = listOf(BudgetCategory("Groceries", 100, 4, id = "groceries")),
+            favoriteAccounts = listOf(Account("Daily account", 0, "savings", id = "daily")),
+        )
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalCategoryEmojis provides mapOf("groceries" to "🥕")) {
+                    HomeScreen(
+                        sections = listOf(HomeSection.FAVORITE_CATEGORIES, HomeSection.FAVORITE_ACCOUNTS),
+                        projection = projection,
+                        budgetDisplay = BudgetDisplayOptions(showSpent = showDetails, showCategoryIcons = showDetails),
+                        showAccountTypeLabels = showDetails,
+                    )
+                }
+            }
+        }
+
+        val groceries = compose.onNodeWithText("Groceries", useUnmergedTree = true)
+        val withIcon = groceries.getUnclippedBoundsInRoot().left
+        val spent = InstrumentationRegistry.getInstrumentation().targetContext
+            .getString(R.string.budget_spent_amount, formatMoneyCents(400, hideDecimalPlaces = false))
+        compose.onNodeWithText(spent, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Savings", useUnmergedTree = true).assertExists()
+
+        compose.runOnIdle { showDetails = false }
+
+        assertTrue(groceries.getUnclippedBoundsInRoot().left < withIcon)
+        compose.onNodeWithText(spent, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Savings", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Daily account", useUnmergedTree = true).assertExists()
     }
 
     @Test fun favoriteCategoriesShowFiveRowsAndScrollTheRest() {

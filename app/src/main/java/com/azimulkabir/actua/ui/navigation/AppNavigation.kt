@@ -863,6 +863,7 @@ fun AppNavigation(
     var defaultAccount by settingsPreferenceState.defaultAccount
     var groupTransactionsByDate by settingsPreferenceState.groupTransactionsByDate
     var showAccountsMonthlySummary by settingsPreferenceState.showAccountsMonthlySummary
+    var showAccountTypeLabels by settingsPreferenceState.showAccountTypeLabels
     var showAccountTypeIcons by settingsPreferenceState.showAccountTypeIcons
     var accountIconKeys by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(iconPreferences::accounts).orEmpty())
@@ -3102,6 +3103,9 @@ fun AppNavigation(
                         reportSnapshot,
                         homeToday,
                         homeMonthStart,
+                        budgetDisplay.showHidden,
+                        budgetDisplay.hideFullySpent,
+                        hideIncomeGroupInBudget,
                     ) {
                         HomeDashboardProjection.from(
                             budgetOverview = budgetOverview,
@@ -3116,9 +3120,13 @@ fun AppNavigation(
                             month = shownBudgetMonth,
                             monthStart = homeMonthStart,
                             today = homeToday,
+                            showHiddenCategories = budgetDisplay.showHidden,
+                            hideFullySpentCategories = budgetDisplay.hideFullySpent,
+                            hideIncomeGroup = hideIncomeGroupInBudget,
                         )
                     },
                     budgetDisplay = budgetDisplay,
+                    showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
                     scheduleFunding = budgetScheduleFunding,
                     collapsedSections = homeCollapsed,
@@ -3386,7 +3394,12 @@ fun AppNavigation(
                         displayPreferences.showAccountsMonthlySummary = it
                         showAccountsMonthlySummary = it
                     },
+                    showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
+                    onShowAccountTypeLabelsChange = {
+                        displayPreferences.showAccountTypeLabels = it
+                        showAccountTypeLabels = it
+                    },
                     onShowAccountTypeIconsChange = {
                         displayPreferences.showAccountTypeIcons = it
                         showAccountTypeIcons = it
