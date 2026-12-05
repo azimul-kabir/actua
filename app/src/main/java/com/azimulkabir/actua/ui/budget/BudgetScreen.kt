@@ -3,7 +3,6 @@ package com.azimulkabir.actua.ui.budget
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import com.azimulkabir.actua.data.preferences.monochromeRes
@@ -150,6 +149,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -1274,8 +1274,6 @@ fun BudgetScreen(
 
 /** Width of each side of the Budget toolbar, so the month selector stays centred between them. */
 private val BudgetToolbarSide = 72.dp
-private val MonthUnderlineGap = 1.dp
-private val MonthUnderlineWidth = 1.dp
 
 /**
  * The Budget toolbar: the chosen app icon opens the Budget menu, the month selector sits in the
@@ -1429,11 +1427,7 @@ private fun BudgetToolbar(
                     formatMonth(month),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
-                    // An underline with a small gap below the text marks the month as the picker.
-                    modifier = Modifier.drawBehind {
-                        val y = size.height + MonthUnderlineGap.toPx()
-                        drawLine(underlineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = MonthUnderlineWidth.toPx())
-                    },
+                    modifier = Modifier.monthPickerUnderline(underlineColor),
                 )
             }
             IconButton(
@@ -1854,11 +1848,6 @@ private fun PlanBudgetGroupHeader(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val rotation by animateFloatAsState(
-        targetValue = if (collapsed) -90f else 0f,
-        animationSpec = tween(220),
-        label = "plan group chevron",
-    )
     val assigned = group.categories.sumOf { it.assignedCents }
     val available = group.categories.sumOf { it.balanceCents }
     val compactHeader = LocalConfiguration.current.screenWidthDp < 400 || LocalDensity.current.fontScale >= 1.5f
@@ -1867,26 +1856,11 @@ private fun PlanBudgetGroupHeader(
         Row(
             modifier = Modifier.fillMaxWidth()
                 .budgetGroupHeaderSurface(flat)
-                .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+                .budgetGroupHeaderClick(collapsed, group.name, onClick, onLongClick)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Outlined.KeyboardArrowDown,
-                contentDescription = if (collapsed) stringResource(R.string.budget_expand_group, group.name)
-                else stringResource(R.string.budget_collapse_group, group.name),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.width(24.dp).rotate(rotation),
-            )
-            Text(
-                if (group.hidden) stringResource(R.string.budget_hidden_name, group.name) else group.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (group.hidden) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(start = 4.dp),
-            )
+            BudgetGroupName(group, collapsed, Modifier.weight(1f), maxLines = 1)
             if (showTotals) {
                 // Budgeted only fits beside Balance on wider screens at normal font sizes.
                 if (collapsed && !compactHeader) {
@@ -2008,32 +1982,12 @@ private fun IncomeBudgetGroupHeader(
             modifier = Modifier.fillMaxWidth()
                 // The Plan view keeps its own header layout; the Flat layout only makes it a band.
                 .budgetGroupHeaderSurface(flat || isFlatLayout())
-                .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
+                .budgetGroupHeaderClick(collapsed, group.name, onClick, onLongClick)
                 .then(if (flat) Modifier.heightIn(min = TableRowMinHeight) else Modifier)
                 .padding(horizontal = Spacing.lg, vertical = if (flat) Spacing.md else Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!flat) {
-                val rotation by animateFloatAsState(
-                    targetValue = if (collapsed) -90f else 0f,
-                    animationSpec = tween(220),
-                    label = "group chevron",
-                )
-                Icon(
-                    Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (collapsed) stringResource(R.string.budget_expand_group, group.name)
-                    else stringResource(R.string.budget_collapse_group, group.name),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.width(24.dp).rotate(rotation),
-                )
-            }
-            Text(
-                if (group.hidden) stringResource(R.string.budget_hidden_name, group.name) else group.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (group.hidden) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f).padding(start = if (flat) 0.dp else 4.dp),
-            )
+            BudgetGroupName(group, collapsed, Modifier.weight(1f))
             Text(
                 stringResource(R.string.budget_received_amount, formatMoneyCents(received, hideDecimalPlaces)),
                 style = MaterialTheme.typography.bodySmall,
@@ -2439,28 +2393,47 @@ private fun budgetSurfacesFlat(): Boolean = LocalTableStyle.current == TableStyl
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Modifier.budgetGroupHeaderClick(
-    flat: Boolean,
     collapsed: Boolean,
     groupName: String,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ): Modifier {
-    val state = if (flat) {
-        val description = stringResource(if (collapsed) R.string.budget_group_collapsed else R.string.budget_group_expanded)
-        semantics { stateDescription = description }
-    } else {
-        this
-    }
-    return state.combinedClickable(
+    val description = stringResource(if (collapsed) R.string.budget_group_collapsed else R.string.budget_group_expanded)
+    val actionLabel = stringResource(if (collapsed) R.string.budget_expand_group else R.string.budget_collapse_group, groupName)
+    return semantics {
+        stateDescription = description
+        contentDescription = actionLabel
+    }.combinedClickable(
         role = Role.Button,
-        onClickLabel = if (flat) {
-            stringResource(if (collapsed) R.string.budget_expand_group else R.string.budget_collapse_group, groupName)
-        } else {
-            null
-        },
         onClick = onClick,
         onLongClick = onLongClick,
     )
+}
+
+@Composable
+private fun BudgetGroupName(group: BudgetGroup, collapsed: Boolean, modifier: Modifier, maxLines: Int = 2) {
+    val rotation by animateFloatAsState(
+        targetValue = if (collapsed) -90f else 0f,
+        animationSpec = tween(220),
+        label = "group chevron",
+    )
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (group.hidden) stringResource(R.string.budget_hidden_name, group.name) else group.name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (group.hidden) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Icon(
+            Icons.Outlined.KeyboardArrowDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 2.dp).size(16.dp).rotate(rotation),
+        )
+    }
 }
 
 /** Flat rows sit on the screen background and retain the dividers within each group. */
@@ -2606,56 +2579,22 @@ private fun BudgetGroupHeader(
         Box(
             modifier = Modifier.fillMaxWidth()
                 .budgetGroupHeaderSurface(flat)
-                .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
+                .budgetGroupHeaderClick(collapsed, group.name, onClick, onLongClick)
                 // Edge to edge, a header is a category row's height: tighter padding fits its labels and totals in it.
                 .then(if (flat) Modifier.heightIn(min = TableRowMinHeight + if (showProgressBars) TableProgressBarSpace else 0.dp) else Modifier)
                 .padding(horizontal = TableRowPadding, vertical = if (flat) Spacing.xs else Spacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
-            val nameRow = @Composable { modifier: Modifier ->
-                Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-                    val rotation by animateFloatAsState(
-                        targetValue = if (collapsed) -90f else 0f,
-                        animationSpec = tween(220),
-                        label = "group chevron",
-                    )
-                    if (!flat) {
-                        Icon(
-                            Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = if (collapsed) stringResource(R.string.budget_expand_group, group.name)
-                            else stringResource(R.string.budget_collapse_group, group.name),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.width(24.dp).rotate(rotation),
-                        )
-                    }
-                    Text(if (group.hidden) stringResource(R.string.budget_hidden_name, group.name) else group.name,
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                        color = if (group.hidden) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false))
-                    if (flat) {
-                        // Edge to edge the name stays flush with the category names below it, so the
-                        // expand/collapse hint goes after it. The click label and state description
-                        // on the header already announce the state, so the icon itself is decorative.
-                        Icon(
-                            Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 2.dp).size(16.dp).rotate(rotation),
-                        )
-                    }
-                }
-            }
             if (!showTotals) {
                 // No totals to line up with the columns: the name takes the whole row.
-                nameRow(Modifier.fillMaxWidth())
+                BudgetGroupName(group, collapsed, Modifier.fillMaxWidth())
                 return@Box
             }
             val layout = LocalTableLayout.current
             if (stacked || layout == null) {
                 // Too narrow for the table's columns: totals go under the name and share the full width.
                 Column {
-                    nameRow(Modifier.fillMaxWidth())
+                    BudgetGroupName(group, collapsed, Modifier.fillMaxWidth())
                     StackedTableAmounts {
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.weight(1f), hideDecimalPlaces)
@@ -2667,7 +2606,7 @@ private fun BudgetGroupHeader(
                 return@Box
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                nameRow(Modifier.weight(1f).padding(end = 4.dp))
+                BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp))
                 AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = !flat)
                 if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = !flat)
                 AmountColumn(stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces, balance = true, showLabel = !flat)

@@ -437,6 +437,7 @@
     <string name="home_greeting_dismiss">Закрыть приветствие</string>
     <string name="account_icon">Значок счёта</string>
     <string name="account_show_icons">Показывать значки счетов</string>
+    <string name="account_show_type_labels">Показывать типы счетов</string>
     <string name="budget_menu_title">Бюджет</string>
     <string name="budget_actions">Действия с бюджетом</string>
     <string name="budget_previous_month">Предыдущий месяц</string>

@@ -863,6 +863,7 @@ fun AppNavigation(
     var defaultAccount by settingsPreferenceState.defaultAccount
     var groupTransactionsByDate by settingsPreferenceState.groupTransactionsByDate
     var showAccountsMonthlySummary by settingsPreferenceState.showAccountsMonthlySummary
+    var showAccountTypeLabels by settingsPreferenceState.showAccountTypeLabels
     var showAccountTypeIcons by settingsPreferenceState.showAccountTypeIcons
     var accountIconKeys by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(iconPreferences::accounts).orEmpty())
@@ -3119,6 +3120,7 @@ fun AppNavigation(
                         )
                     },
                     budgetDisplay = budgetDisplay,
+                    showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
                     scheduleFunding = budgetScheduleFunding,
                     collapsedSections = homeCollapsed,
@@ -3386,7 +3388,12 @@ fun AppNavigation(
                         displayPreferences.showAccountsMonthlySummary = it
                         showAccountsMonthlySummary = it
                     },
+                    showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
+                    onShowAccountTypeLabelsChange = {
+                        displayPreferences.showAccountTypeLabels = it
+                        showAccountTypeLabels = it
+                    },
                     onShowAccountTypeIconsChange = {
                         displayPreferences.showAccountTypeIcons = it
                         showAccountTypeIcons = it

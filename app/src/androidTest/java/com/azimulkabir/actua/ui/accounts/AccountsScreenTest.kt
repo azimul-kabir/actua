@@ -224,6 +224,28 @@ class AccountsScreenTest {
         assertEquals(hiddenNameStart, savingsName.getUnclippedBoundsInRoot().left)
     }
 
+    @Test fun accountTypeSubtitleCanBeHiddenIndependentlyOfTheIcon() {
+        var showLabels by mutableStateOf(true)
+        compose.setContent {
+            MaterialTheme {
+                AccountsScreen(
+                    accounts = listOf(Account("Daily spending", 10_000, "checking", id = "checking")),
+                    showMonthlySummary = false,
+                    showAccountTypeLabels = showLabels,
+                    onShowAccountTypeLabelsChange = { showLabels = it },
+                )
+            }
+        }
+
+        compose.onNodeWithText("checking", useUnmergedTree = true).assertExists()
+        compose.onNodeWithContentDescription("Account display options").performClick()
+        compose.onNodeWithText(context.getString(R.string.account_show_type_labels)).performClick()
+
+        compose.onNodeWithText("checking", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Daily spending", useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithTag(ACCOUNT_TYPE_ICON_TAG, useUnmergedTree = true).assertCountEquals(1)
+    }
+
     @Test fun longPressChangesTheIconAndDefaultRestoresTheAccountType() {
         val checking = Account("Checking", 10_000, "checking", id = "checking")
         var emojis by mutableStateOf(emptyMap<String, String>())

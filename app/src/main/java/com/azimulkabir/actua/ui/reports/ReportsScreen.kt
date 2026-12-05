@@ -90,6 +90,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
@@ -1000,6 +1001,7 @@ private fun PeriodNavigator(
         ) {
             Text(
                 period.label(locale),
+                modifier = Modifier.monthPickerUnderline(MaterialTheme.colorScheme.onSurface),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,

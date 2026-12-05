@@ -424,6 +424,7 @@
     <string name="home_greeting_dismiss">Masquer le message d’accueil</string>
     <string name="account_icon">Icône de compte</string>
     <string name="account_show_icons">Afficher les icônes de compte</string>
+    <string name="account_show_type_labels">Afficher les types de compte</string>
     <string name="budget_menu_title">Budget</string>
     <string name="budget_actions">Actions du budget</string>
     <string name="budget_previous_month">Mois précédent</string>

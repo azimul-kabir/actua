@@ -336,6 +336,10 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(SHOW_ACCOUNT_TYPE_ICONS, true)
         set(value) { preferences.edit().putBoolean(SHOW_ACCOUNT_TYPE_ICONS, value).apply() }
 
+    var showAccountTypeLabels: Boolean
+        get() = preferences.getBoolean(SHOW_ACCOUNT_TYPE_LABELS, true)
+        set(value) { preferences.edit().putBoolean(SHOW_ACCOUNT_TYPE_LABELS, value).apply() }
+
     /** Whether a new transaction starts with the date of the last one added; off starts at today. */
     var keepLastTransactionDate: Boolean
         get() = preferences.getBoolean(KEEP_LAST_TRANSACTION_DATE, false)
@@ -453,6 +457,7 @@ class DisplayPreferences(context: Context) {
         const val DEFAULT_ACCOUNT = "default_account"
         const val GROUP_TRANSACTIONS_BY_DATE = "group_transactions_by_date"
         const val SHOW_ACCOUNTS_MONTHLY_SUMMARY = "show_accounts_monthly_summary"
+        const val SHOW_ACCOUNT_TYPE_LABELS = "show_account_type_labels"
         const val SHOW_ACCOUNT_TYPE_ICONS = "show_account_type_icons"
         const val CONVENTIONAL_AMOUNT_ENTRY = "conventional_amount_entry"
         const val KEEP_LAST_TRANSACTION_DATE = "keep_last_transaction_date"

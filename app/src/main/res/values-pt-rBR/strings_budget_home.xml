@@ -424,6 +424,7 @@
     <string name="home_greeting_dismiss">Fechar saudação</string>
     <string name="account_icon">Ícone da conta</string>
     <string name="account_show_icons">Mostrar ícones das contas</string>
+    <string name="account_show_type_labels">Mostrar tipos de conta</string>
     <string name="budget_menu_title">Orçamento</string>
     <string name="budget_actions">Ações do orçamento</string>
     <string name="budget_previous_month">Mês anterior</string>

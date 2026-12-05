@@ -187,6 +187,8 @@ fun AccountsScreen(
     hideDecimalPlaces: Boolean = false,
     showMonthlySummary: Boolean = true,
     onShowMonthlySummaryChange: (Boolean) -> Unit = {},
+    showAccountTypeLabels: Boolean = true,
+    onShowAccountTypeLabelsChange: (Boolean) -> Unit = {},
     showAccountTypeIcons: Boolean = true,
     onShowAccountTypeIconsChange: (Boolean) -> Unit = {},
     creditCards: List<CreditCardStatus> = emptyList(),
@@ -366,6 +368,12 @@ fun AccountsScreen(
                                     onCheckedChange = onShowAccountTypeIconsChange,
                                     icon = Icons.Outlined.Category,
                                 )
+                                ActuaSwitchMenuItem(
+                                    label = stringResource(R.string.account_show_type_labels),
+                                    checked = showAccountTypeLabels,
+                                    onCheckedChange = onShowAccountTypeLabelsChange,
+                                    icon = Icons.Outlined.AccountBalance,
+                                )
                                 HorizontalDivider()
                                 ActuaExpandableMenuItem(
                                     label = stringResource(R.string.account_order_menu_section),
@@ -502,6 +510,7 @@ fun AccountsScreen(
                                         hideDecimalPlaces = hideDecimalPlaces,
                                         newTransactions = newTransactionCounts[account.id] ?: 0,
                                         showTypeIcon = showAccountTypeIcons,
+                                        showTypeLabel = showAccountTypeLabels,
                                     )
                                 }
                             }
@@ -805,6 +814,7 @@ private fun AccountRow(
     hideDecimalPlaces: Boolean,
     newTransactions: Int = 0,
     showTypeIcon: Boolean = true,
+    showTypeLabel: Boolean = true,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val nameStyle = MaterialTheme.typography.bodyLarge
@@ -832,8 +842,9 @@ private fun AccountRow(
                 Text(account.name, style = nameStyle)
                 if (newTransactions > 0) Text(newBankTransactionsLabel(newTransactions),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text(creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · Spend ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
-                    ?: account.type, style = MaterialTheme.typography.bodySmall, color = muted)
+                val subtitle = creditCard?.let { "${it.cycle.dueShortSummary(dueDate = it.pendingStatementDue()?.dueDate)} · Spend ${formatMoneyCents(it.cycleSpendCents, hideDecimalPlaces)}" }
+                    ?: account.type.takeIf { showTypeLabel }
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = muted)
             }
             MonetaryText(
                 account.balanceCents,
