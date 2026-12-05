@@ -2602,13 +2602,21 @@ private fun BudgetGroupHeader(
                 }
                 return@Box
             }
+            if (flat) {
+                // Reserve the height of the Plan balance stack, keeping all visible table totals centered.
+                AmountColumn(
+                    stringResource(R.string.budget_balance), balance,
+                    Modifier.width(layout.balance).alpha(0f).clearAndSetSemantics {},
+                    hideDecimalPlaces, balance = true,
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp), maxLines = if (flat) 1 else 2)
                 AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = !flat)
                 if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = !flat)
                 AmountColumn(
                     stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces,
-                    balance = true, showLabel = !flat, reserveLabelSpace = flat,
+                    balance = true, showLabel = !flat,
                 )
             }
         }
@@ -2624,7 +2632,6 @@ private fun AmountColumn(
     balance: Boolean = false,
     muted: Boolean = false,
     showLabel: Boolean = true,
-    reserveLabelSpace: Boolean = false,
 ) {
     Column(
         modifier = if (showLabel) modifier else modifier.semantics(mergeDescendants = true) {
@@ -2632,14 +2639,7 @@ private fun AmountColumn(
         },
         horizontalAlignment = Alignment.End,
     ) {
-        if (showLabel || reserveLabelSpace) {
-            // Match the Plan header's height at the current font scale while the table's labels stay above the groups.
-            ColumnLabel(
-                label,
-                MaterialTheme.typography.labelSmall,
-                if (showLabel) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
-            )
-        }
+        if (showLabel) ColumnLabel(label, MaterialTheme.typography.labelSmall)
         TableAmountText(formatMoneyCents(amount, hideDecimalPlaces),
             fontWeight = if (balance) FontWeight.Bold else FontWeight.SemiBold,
             color = when {
