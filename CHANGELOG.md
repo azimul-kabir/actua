@@ -30,6 +30,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Show transaction notes beside the category and wrap long notes onto a second line ([#2014](https://github.com/azimul-kabir/actua/pull/2014))
+
 - Made reordering accounts easier: long-press to drag, smoother dragging between groups, and Sort by name or balance per section or group (also by long-pressing On budget or Off budget) with Undo ([#2007](https://github.com/azimul-kabir/actua/pull/2007))
 - Restyled the Accounts tab and account ⋮ menus like the Budget menu, with icons and fold-out Accounts & groups and Display sections ([#2007](https://github.com/azimul-kabir/actua/pull/2007))
 - Moved the Reports month selector to the centre of the toolbar with a shorter month name, and removed Search from Reports ([#2004](https://github.com/azimul-kabir/actua/pull/2004))
