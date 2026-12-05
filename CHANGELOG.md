@@ -31,7 +31,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
-- Plan view rows now open details, the budget editor, Move money or the month's transactions depending on where you tap, like Table view ([#](https://github.com/azimul-kabir/actua/pull/))
+- Plan view rows now open details, the budget editor, Move money or the month's transactions depending on where you tap, like Table view ([#2018](https://github.com/azimul-kabir/actua/pull/2018))
 - Made transaction rows more compact, drew note tags as pills like the category, showed budgeted and spent under favorite categories on Home, slimmed Ready to Budget and dropped the circle behind Home account icons ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Show transaction notes beside the category and wrap long notes onto a second line ([#2014](https://github.com/azimul-kabir/actua/pull/2014))
 
