@@ -625,6 +625,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   the undo window. Undo history stays in memory and expires when the snackbar closes or the budget
   session ends.
 
+- **Payee and category undo** ([#1356](https://github.com/azimul-kabir/actua/issues/1356))
+  shares the transaction undo window. Restoring mappings recovers the original transaction and rule
+  references. Category transfers restore previous destination budget amounts and zero new destination
+  amounts, as [Actual's undo does](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/undo.ts#L161-L203).
+  The guard also watches related entities, such as the surviving payee in a merge.
+
 - **Receipt photos** (scanning in every build: Google Play and the GitHub APK): kept photos live outside
   `db.sqlite` under `files/ReceiptPhotos/<budget id>/<transaction id>.jpg`, or in the optional
   user-selected `Actua receipts/<budget id>/<transaction id>.jpg` folder. Actual has no attachment

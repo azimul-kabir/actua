@@ -38,5 +38,8 @@
         <item quantity="one">%d Buchung gelöscht</item>
         <item quantity="other">%d Buchungen gelöscht</item>
     </plurals>
-    <string name="transaction_undo_conflict">Diese Buchungen wurden nach dem Löschen geändert. Sie können die Löschung nicht mehr rückgängig machen.</string>
+    <string name="undo_conflict">Die betroffenen Daten wurden geändert. Rückgängig ist nicht mehr verfügbar.</string>
+    <string name="payees_deleted">Zahlungsempfänger gelöscht</string>
+    <string name="payees_merged">Zahlungsempfänger zusammengeführt</string>
+    <string name="category_deleted">Kategorie gelöscht</string>
 </resources>

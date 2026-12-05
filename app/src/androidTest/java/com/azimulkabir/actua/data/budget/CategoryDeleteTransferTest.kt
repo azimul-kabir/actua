@@ -61,6 +61,85 @@ class CategoryDeleteTransferTest {
         assertTrue(database.fetchCategoryGroups().flatMap { it.categories }.any { it.id == "grocery" })
     }
 
+    @Test
+    fun undoCategoryTransferRestoresMappingsActivityAndBudgetAmounts() = withDatabase { database, writer ->
+        val before = database.fetchAllAliveTransactions().associateBy { it.id }
+        val categories = database.fetchCategoryGroups()
+        val undo = writer.deleteCategoryWithUndo("grocery", "rent")
+        assertEquals(2_000L, database.budgetCell("2026-08", "rent")!!.amountCents)
+        val log = database.getMessagesSince(com.azimulkabir.actua.data.sync.HlcTimestamp.ZERO.toString())
+
+        assertTrue(writer.undo(undo))
+
+        assertEquals(categories, database.fetchCategoryGroups())
+        assertEquals(before, database.fetchAllAliveTransactions().associateBy { it.id })
+        assertEquals(listOf("dining", "grocery"), database.categoryMappingsTo("grocery"))
+        assertEquals(1_000L, database.budgetCell("2026-09", "rent")!!.amountCents)
+        assertEquals(0L, database.budgetCell("2026-08", "rent")!!.amountCents)
+        assertEquals(2_000L, database.budgetCell("2026-08", "grocery")!!.amountCents)
+        val restoredLog = database.getMessagesSince(com.azimulkabir.actua.data.sync.HlcTimestamp.ZERO.toString())
+        assertEquals(log, restoredLog.take(log.size))
+        assertTrue(restoredLog.drop(log.size).all { it.timestamp > log.last().timestamp })
+        assertFalse(writer.undo(undo))
+    }
+
+    @Test
+    fun undoCategoryTransferRefusesWhenAnotherWriteTouchesItsBudgetRows() = withDatabase { database, writer ->
+        val undo = writer.deleteCategoryWithUndo("grocery", "rent")
+        ActualBudgetWriter(database).setAmount("2026-09", "rent", 8_000L)
+
+        assertFalse(writer.undo(undo))
+        assertEquals(8_000L, database.budgetCell("2026-09", "rent")!!.amountCents)
+        assertEquals("rent", database.fetchTransaction("in-grocery")!!.categoryId)
+    }
+
+    @Test
+    fun undoCategoryDeletionWithoutTransferRestoresCategory() = withDatabase { database, writer ->
+        val before = database.fetchCategoryGroups()
+        val undo = writer.deleteCategoryWithUndo("spare", null)
+        assertFalse(database.fetchCategoryGroups().flatMap { it.categories }.any { it.id == "spare" })
+        assertTrue(writer.undo(undo))
+        assertEquals(before, database.fetchCategoryGroups())
+    }
+
+    @Test
+    fun undoPayeeMergeRestoresOriginalPayeesMappingsTransactionsAndRules() = withDatabase { database, writer ->
+        val payees = database.fetchPayees()
+        val transactions = database.fetchAllAliveTransactions()
+        val rules = database.fetchRules()
+        assertEquals("store", rules.single().conditions.single().value.text)
+        val undo = writer.mergePayeesWithUndo("target", listOf("store"))
+        assertEquals("target", database.fetchTransaction("in-grocery")!!.payeeId)
+        assertEquals("target", database.fetchRules().single().conditions.single().value.text)
+        assertEquals(listOf("old-store", "store", "target"), database.payeeMappingsTargeting(listOf("target")).sorted())
+
+        assertTrue(writer.undo(undo))
+
+        assertEquals(payees, database.fetchPayees())
+        assertEquals(transactions, database.fetchAllAliveTransactions())
+        assertEquals(rules, database.fetchRules())
+        assertEquals(listOf("old-store", "store"), database.payeeMappingsTargeting(listOf("store")).sorted())
+    }
+
+    @Test
+    fun undoBulkPayeeDeletionRestoresAllPayees() = withDatabase { database, writer ->
+        val before = database.fetchPayees()
+        val undo = writer.deletePayeesWithUndo(listOf("store", "target"))
+        assertTrue(database.fetchPayees().isEmpty())
+
+        assertTrue(writer.undo(undo))
+
+        assertEquals(before, database.fetchPayees())
+    }
+
+    @Test
+    fun undoPayeeMergeRefusesWhenTheSurvivingPayeeIsDeleted() = withDatabase { database, writer ->
+        val undo = writer.mergePayeesWithUndo("target", listOf("store"))
+        writer.deletePayees(listOf("target"))
+        assertFalse(writer.undo(undo))
+        assertTrue(database.fetchPayees().isEmpty())
+    }
+
     private fun withDatabase(block: (ActualBudgetDatabase, ActualEntityWriter) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = File(context.cacheDir, "category-delete-${UUID.randomUUID()}.sqlite")
@@ -76,6 +155,7 @@ class CategoryDeleteTransferTest {
             db.execSQL("CREATE TABLE messages_clock (id INTEGER PRIMARY KEY, clock TEXT)")
             db.execSQL("CREATE TABLE messages_crdt (id INTEGER PRIMARY KEY, timestamp TEXT NOT NULL UNIQUE, dataset TEXT NOT NULL, row TEXT NOT NULL, `column` TEXT NOT NULL, value BLOB NOT NULL)")
             db.execSQL("CREATE TABLE preferences (id TEXT PRIMARY KEY, value TEXT)")
+            db.execSQL("CREATE TABLE rules (id TEXT PRIMARY KEY, stage TEXT, conditions_op TEXT, conditions TEXT, actions TEXT, tombstone INTEGER)")
 
             db.execSQL("INSERT INTO accounts VALUES ('checking','Checking','checking',0,0,0,1)")
             db.execSQL("INSERT INTO category_groups VALUES ('essential','Essentials',0,0,0,1), ('income','Income',1,0,0,2)")
@@ -89,8 +169,11 @@ class CategoryDeleteTransferTest {
                 """INSERT INTO category_mapping VALUES ('grocery','grocery'), ('rent','rent'), ('budgeted','budgeted'),
                     ('salary','salary'), ('bonus','bonus'), ('dining','grocery'), ('spare','spare')""",
             )
-            db.execSQL("INSERT INTO payees VALUES ('store','Store',NULL,0)")
-            db.execSQL("INSERT INTO payee_mapping VALUES ('store','store')")
+            db.execSQL("INSERT INTO payees VALUES ('store','Store',NULL,0), ('target','Target',NULL,0), ('old-store','Old Store',NULL,1)")
+            db.execSQL("INSERT INTO payee_mapping VALUES ('store','store'), ('target','target'), ('old-store','store')")
+            db.execSQL("""INSERT INTO rules VALUES ('store-rule',NULL,'and',
+                '[{"op":"is","field":"description","value":"old-store","type":"id"}]',
+                '[{"op":"set","field":"category","value":"grocery","type":"id"}]',0)""")
             db.execSQL(
                 """INSERT INTO zero_budgets VALUES ('202609-grocery',202609,'grocery',5000,0), ('202609-rent',202609,'rent',1000,0),
                     ('202608-grocery',202608,'grocery',2000,0), ('202609-budgeted',202609,'budgeted',700,0),

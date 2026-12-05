@@ -2445,41 +2445,65 @@ class ActualBudgetDatabase private constructor(
         insertMessageRows(messages)
     }
 
-    /** Capture raw ids and nulls rather than the mapped transaction read model. */
-    internal fun captureTransactionCells(messages: List<CrdtMessage>): List<CrdtMessage> =
-        messages.groupBy(CrdtMessage::row).flatMap { (id, rowMessages) ->
+    internal data class Undo(
+        val inverse: List<CrdtMessage>,
+        val logBoundary: Long,
+        val watchedRows: Set<Pair<String, String>>,
+    )
+
+    /** Called within localWrite so capture, application and the log boundary commit together. */
+    internal fun applyUndoableMessages(
+        messages: List<CrdtMessage>,
+        dependencies: Set<Pair<String, String>> = emptySet(),
+    ): Undo {
+        val rows = messages.groupBy { it.dataset to it.row }
+        val inverse = rows.flatMap { (key, rowMessages) ->
+            val (dataset, id) = key
             val cells = rowMessages.distinctBy(CrdtMessage::column)
             val columns = cells.map { quoteIdentifier(it.column) }.toTypedArray()
-            database.query("transactions", columns, "id = ?", arrayOf(id), null, null, null).use { cursor ->
-                check(cursor.moveToFirst())
-                cells.mapIndexed { index, cell ->
-                    val value = when (cursor.getType(index)) {
-                        Cursor.FIELD_TYPE_NULL -> null
-                        Cursor.FIELD_TYPE_INTEGER -> cursor.getLong(index)
-                        Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(index)
-                        Cursor.FIELD_TYPE_STRING -> cursor.getString(index)
-                        else -> error("Unsupported transaction cell type")
+            database.query(quoteIdentifier(dataset), columns, "id = ?", arrayOf(id), null, null, null).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    cells.mapIndexed { index, cell ->
+                        val value = when (cursor.getType(index)) {
+                            Cursor.FIELD_TYPE_NULL -> null
+                            Cursor.FIELD_TYPE_INTEGER -> cursor.getLong(index)
+                            Cursor.FIELD_TYPE_FLOAT -> cursor.getDouble(index)
+                            Cursor.FIELD_TYPE_STRING -> cursor.getString(index)
+                            else -> error("Unsupported undo cell type")
+                        }
+                        cell.copy(value = CrdtValue.serialize(value))
                     }
-                    cell.copy(value = CrdtValue.serialize(value))
+                } else {
+                    // Actual zeros amounts in newly created budget rows. For an absent mapping,
+                    // NULL restores the identity fallback used by the transaction read views.
+                    when (dataset) {
+                        "zero_budgets", "reflect_budgets" -> cells.filter { it.column == "amount" }
+                            .map { it.copy(value = CrdtValue.serialize(0L)) }
+                        "payee_mapping", "category_mapping" -> cells.map { it.copy(value = CrdtValue.serialize(null)) }
+                        else -> error("Cannot undo a new row in $dataset")
+                    }
                 }
             }
         }
+        applyLocalMessages(messages)
+        val boundary = DatabaseUtils.longForQuery(database, "SELECT COALESCE(MAX(rowid), 0) FROM messages_crdt", null)
+        return Undo(inverse, boundary, rows.keys + dependencies)
+    }
 
-    internal fun transactionDeletionLogBoundary(): Long =
-        DatabaseUtils.longForQuery(database, "SELECT COALESCE(MAX(rowid), 0) FROM messages_crdt", null)
-
-    /** Use insertion order because a newly received winner can predate the delete's HLC. */
-    internal fun transactionsChangedAfter(boundary: Long, deletion: List<CrdtMessage>): Boolean {
-        val ids = deletion.mapTo(hashSetOf(), CrdtMessage::row)
-        return database.rawQuery(
-            "SELECT row FROM messages_crdt WHERE rowid > ? AND dataset = 'transactions'",
-            arrayOf(boundary.toString()),
+    internal fun restoreUndo(undo: Undo, timestamp: () -> HlcTimestamp): Boolean = localWrite {
+        // Insertion order catches a newly received winner whose HLC predates the original mutation.
+        val conflict = database.rawQuery(
+            "SELECT dataset, row FROM messages_crdt WHERE rowid > ?",
+            arrayOf(undo.logBoundary.toString()),
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                if (cursor.getString(0) in ids) return@use true
+                if ((cursor.getString(0) to cursor.getString(1)) in undo.watchedRows) return@use true
             }
             false
         }
+        if (conflict) return@localWrite false
+        applyLocalMessages(undo.inverse.map { it.copy(timestamp = timestamp()) })
+        true
     }
 
     /**

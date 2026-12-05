@@ -330,8 +330,7 @@ class ActualTransactionWriter(
     internal class DeletedTransactions(
         val count: Int,
         val tombstoneIds: List<String>,
-        internal val inverse: List<CrdtMessage>,
-        internal val logBoundary: Long,
+        internal val undo: ActualBudgetDatabase.Undo,
     )
 
     @Synchronized
@@ -343,24 +342,15 @@ class ActualTransactionWriter(
             val messages = plan.updates.flatMap { (original, updated) ->
                 fields("transactions", updated.id, transactionFields(updated, changedFields(original, updated)))
             } + plan.tombstoneIds.map { message("transactions", it, "tombstone", 1) }
-            val inverse = database.captureTransactionCells(messages)
-            database.applyLocalMessages(messages)
-            DeletedTransactions(transactions.size, plan.tombstoneIds, inverse, database.transactionDeletionLogBoundary())
+            DeletedTransactions(transactions.size, plan.tombstoneIds, database.applyUndoableMessages(messages))
         }
         if (deleted != null) onWrite()
         return deleted
     }
 
     @Synchronized
-    internal fun undoDeletion(deleted: DeletedTransactions): Boolean {
-        val restored = database.localWrite {
-            if (database.transactionsChangedAfter(deleted.logBoundary, deleted.inverse)) return@localWrite false
-            database.applyLocalMessages(deleted.inverse.map { it.copy(timestamp = clock.send()) })
-            true
-        }
-        if (restored) onWrite()
-        return restored
-    }
+    internal fun undoDeletion(deleted: DeletedTransactions): Boolean =
+        database.restoreUndo(deleted.undo, clock::send).also { if (it) onWrite() }
 
     private fun planDeletion(transactions: List<ActualTransaction>): TransferDetach {
         val rows = transactions.flatMap { transaction ->

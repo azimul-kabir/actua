@@ -188,7 +188,7 @@ import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.asDuplicate
 import com.azimulkabir.actua.model.asTransferDraft
 import com.azimulkabir.actua.data.ActuaRepository
-import com.azimulkabir.actua.data.budget.ActualTransactionWriter
+import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.location.AndroidLocationProvider
 import com.azimulkabir.actua.data.location.CurrentLocationResult
 import com.azimulkabir.actua.data.location.LocationUtils
@@ -1003,53 +1003,53 @@ fun AppNavigation(
         }
     }
 
-    var deletionJob by remember(repository) { mutableStateOf<Job?>(null) }
+    var undoJob by remember(repository) { mutableStateOf<Job?>(null) }
     DisposableEffect(repository) {
-        onDispose { deletionJob?.cancel() }
+        onDispose { undoJob?.cancel() }
     }
 
-    fun deleteTransactionsWithUndo(transactions: List<Transaction>, onDeleted: () -> Unit = {}) {
-        val categories = transactions.flatMapTo(mutableSetOf(), ::budgetCategoriesOf)
-        val ids = transactions.map { it.id }
-        val label = resources.getString(
-            if (ids.size == 1) R.string.navigation_deleting_transaction else R.string.navigation_deleting_transactions,
-        )
-        val previousDeletion = deletionJob
-        deletionJob = coroutineScope.launch {
-            previousDeletion?.cancel()
-            var deleted: ActualTransactionWriter.DeletedTransactions? = null
+    fun <T : Any> mutateWithUndo(
+        @StringRes labelRes: Int,
+        message: (T) -> String,
+        categories: Set<String> = emptySet(),
+        onChanged: () -> Unit = {},
+        finalize: ((T) -> Unit)? = null,
+        undo: (T) -> Boolean,
+        action: () -> T?,
+    ) {
+        val label = resources.getString(labelRes)
+        val previousUndo = undoJob
+        undoJob = coroutineScope.launch {
+            previousUndo?.cancel()
+            var pending: T? = null
             var restored = false
             var actionLabel = label
             try {
                 val before = repository.withBackgroundOperation { categoryAvailableCents(categories) }
-                val deletion = repository.withBackgroundOperation {
-                    repository.deleteTransactionsWithUndo(ids).also { deleted = it }
-                }
-                if (deletion == null) {
+                val change = repository.withBackgroundOperation { action().also { pending = it } }
+                if (change == null) {
                     mutationFeedback.error.value = navStrings.mutationIncompleteFormat.format(label)
                     return@launch
                 }
                 dataVersion += 1
-                onDeleted()
+                onChanged()
                 val after = repository.withBackgroundOperation { categoryAvailableCents(categories) }
-                mutationFeedback.impactCues.value = mutations.impactCues(before, after)
+                if (categories.isNotEmpty()) mutationFeedback.impactCues.value = mutations.impactCues(before, after)
                 snackbarHostState.currentSnackbarData?.dismiss()
                 val undoLabel = resources.getString(R.string.account_order_undo)
                 val result = snackbarHostState.showSnackbar(
-                    resources.getQuantityString(R.plurals.transactions_deleted, deletion.count, deletion.count),
+                    message(change),
                     actionLabel = undoLabel,
                     duration = SnackbarDuration.Long,
                 )
                 if (result == SnackbarResult.ActionPerformed) {
                     actionLabel = undoLabel
-                    repository.withBackgroundOperation {
-                        restored = repository.undoTransactionDeletion(deletion)
-                    }
+                    repository.withBackgroundOperation { restored = undo(change) }
                     if (restored) {
                         dataVersion += 1
-                        mutationFeedback.impactCues.value = mutations.impactCues(after, before)
+                        if (categories.isNotEmpty()) mutationFeedback.impactCues.value = mutations.impactCues(after, before)
                     } else {
-                        snackbarHostState.showSnackbar(resources.getString(R.string.transaction_undo_conflict))
+                        snackbarHostState.showSnackbar(resources.getString(R.string.undo_conflict))
                     }
                 }
             } catch (error: CancellationException) {
@@ -1058,14 +1058,39 @@ fun AppNavigation(
                 DiagnosticsLog.actionFailed(actionLabel, error)
                 mutationFeedback.error.value = navStrings.mutationFailedFormat.format(actionLabel)
             } finally {
-                val deletion = deleted
-                if (deletion != null && !restored) withContext(NonCancellable + Dispatchers.IO) {
-                    runCatching { repository.finalizeTransactionDeletion(deletion) }
-                        .onFailure { DiagnosticsLog.actionFailed(label, it) }
+                val change = pending
+                if (change != null && !restored && finalize != null) withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching { finalize(change) }.onFailure { DiagnosticsLog.actionFailed(label, it) }
                 }
             }
         }
     }
+
+    fun deleteTransactionsWithUndo(transactions: List<Transaction>, onDeleted: () -> Unit = {}) {
+        val categories = transactions.flatMapTo(mutableSetOf(), ::budgetCategoriesOf)
+        val ids = transactions.map { it.id }
+        mutateWithUndo(
+            labelRes = if (ids.size == 1) R.string.navigation_deleting_transaction else R.string.navigation_deleting_transactions,
+            message = { resources.getQuantityString(R.plurals.transactions_deleted, it.count, it.count) },
+            categories = categories,
+            onChanged = onDeleted,
+            finalize = repository::finalizeTransactionDeletion,
+            undo = repository::undoTransactionDeletion,
+        ) { repository.deleteTransactionsWithUndo(ids) }
+    }
+
+    fun mutateEntityWithUndo(
+        @StringRes labelRes: Int,
+        @StringRes successRes: Int,
+        onChanged: () -> Unit = {},
+        action: () -> ActualBudgetDatabase.Undo?,
+    ) = mutateWithUndo(
+        labelRes = labelRes,
+        message = { resources.getString(successRes) },
+        onChanged = onChanged,
+        undo = repository::undoEntityChange,
+        action = action,
+    )
 
     val transactionLoanAccount = accounts.firstOrNull { it.name == transactionAccount }
     val transactionLoanActions = remember(repository, transactionLoanAccount) {
@@ -3012,6 +3037,16 @@ fun AppNavigation(
                 scheduleReminderPermissionLauncher = scheduleReminderPermissionLauncher,
                 contentModifier = contentModifier,
                 onMutate = { labelRes, onChanged, action -> mutate(labelRes, onChanged = onChanged, action = action) },
+                onDeletePayees = { ids ->
+                    mutateEntityWithUndo(R.string.navigation_deleting_payees, R.string.payees_deleted) {
+                        repository.deletePayeesWithUndo(ids)
+                    }
+                },
+                onMergePayees = { target, ids ->
+                    mutateEntityWithUndo(R.string.navigation_merging_payees, R.string.payees_merged) {
+                        repository.mergePayeesWithUndo(target, ids)
+                    }
+                },
                 detail = detail,
                 onDetailChange = { detail = it },
                 editingScheduleId = editingScheduleId,
@@ -3307,8 +3342,8 @@ fun AppNavigation(
                         detail = DetailDestination.Transactions
                     },
                     onDeleteCategory = { group, category, transferToId, onChanged ->
-                        mutate(R.string.navigation_deleting_category, onChanged = onChanged) {
-                            repository.deleteCategory(group, category, transferToId)
+                        mutateEntityWithUndo(R.string.navigation_deleting_category, R.string.category_deleted, onChanged) {
+                            repository.deleteCategoryWithUndo(group, category, transferToId)
                         }
                     },
                     loadCategoryDeletePlan = { group, category ->

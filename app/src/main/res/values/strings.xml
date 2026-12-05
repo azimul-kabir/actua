@@ -39,5 +39,8 @@
         <item quantity="one">Deleted %d transaction</item>
         <item quantity="other">Deleted %d transactions</item>
     </plurals>
-    <string name="transaction_undo_conflict">These transactions changed after deletion. Undo is no longer available.</string>
+    <string name="undo_conflict">The affected data changed. Undo is no longer available.</string>
+    <string name="payees_deleted">Payees deleted</string>
+    <string name="payees_merged">Payees merged</string>
+    <string name="category_deleted">Category deleted</string>
 </resources>

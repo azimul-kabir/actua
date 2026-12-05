@@ -39,5 +39,8 @@
         <item quantity="many">%d movimenti eliminati</item>
         <item quantity="other">%d movimenti eliminati</item>
     </plurals>
-    <string name="transaction_undo_conflict">Questi movimenti sono cambiati dopo la cancellazione. Non è più possibile annullarla.</string>
+    <string name="undo_conflict">I dati interessati sono cambiati. Non è più possibile annullare la modifica.</string>
+    <string name="payees_deleted">Beneficiari eliminati</string>
+    <string name="payees_merged">Beneficiari uniti</string>
+    <string name="category_deleted">Categoria eliminata</string>
 </resources>

@@ -41,5 +41,8 @@
         <item quantity="many">Se eliminaron %d transacciones</item>
         <item quantity="other">Se eliminaron %d transacciones</item>
     </plurals>
-    <string name="transaction_undo_conflict">Estas transacciones cambiaron después de eliminarse. Ya no se puede deshacer la eliminación.</string>
+    <string name="undo_conflict">Los datos afectados cambiaron. Ya no se puede deshacer la operación.</string>
+    <string name="payees_deleted">Beneficiarios eliminados</string>
+    <string name="payees_merged">Beneficiarios combinados</string>
+    <string name="category_deleted">Categoría eliminada</string>
 </resources>
