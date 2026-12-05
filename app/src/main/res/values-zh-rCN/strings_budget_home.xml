@@ -410,4 +410,15 @@
     <string name="budget_unhide_named">取消隐藏“%1$s”</string>
     <string name="budget_menu_categories">类别与分组</string>
     <string name="budget_flat_table_layout_style">在外观中选择扁平布局样式时始终开启。</string>
+    <string name="home_top_spending">主要支出</string>
+    <string name="home_spending_pace">支出进度</string>
+    <string name="home_no_spending">本月暂无支出</string>
+    <string name="home_share_of_spending">占支出的 %1$d%%</string>
+    <string name="home_pace_so_far">目前</string>
+    <string name="home_pace_last_month">上月同期</string>
+    <string name="home_pace_more">比上月同期多 %1$s</string>
+    <string name="home_pace_less">比上月同期少 %1$s</string>
+    <string name="home_pace_same">与上月同期持平</string>
+    <string name="home_pace_chart_description">目前支出：%1$s。上月同日：%2$s。</string>
+    <string name="home_view_all_categories">查看所有类别</string>
 </resources>

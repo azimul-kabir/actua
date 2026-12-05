@@ -250,9 +250,15 @@ class HomeScreenTest {
 
         val groceries = compose.onNodeWithText("Groceries", useUnmergedTree = true)
         val withIcon = groceries.getUnclippedBoundsInRoot().left
-        val spent = InstrumentationRegistry.getInstrumentation().targetContext
-            .getString(R.string.budget_spent_amount, formatMoneyCents(400, hideDecimalPlaces = false))
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val spent = context.getString(R.string.budget_budgeted_amount, formatMoneyCents(10_000, hideDecimalPlaces = false)) +
+            " · " + context.getString(R.string.budget_spent_amount, formatMoneyCents(400, hideDecimalPlaces = false))
         compose.onNodeWithText(spent, useUnmergedTree = true).assertExists()
+        // The detail line starts with the name, past the status dot and the icon.
+        val detailLeft = compose.onNodeWithTag("favoriteCategoryDetail", useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        assertEquals(withIcon.value, detailLeft.value, 1f)
+        val barLeft = compose.onNodeWithTag("favoriteCategoryProgress", useUnmergedTree = true).getUnclippedBoundsInRoot().left
+        assertEquals(withIcon.value, barLeft.value, 1f)
         compose.onNodeWithText("Savings", useUnmergedTree = true).assertExists()
 
         compose.runOnIdle { showDetails = false }
@@ -387,6 +393,53 @@ class HomeScreenTest {
 
         compose.onNodeWithText(label(R.string.home_activity)).performClick()
 
+        assertTrue(transactionsClicked)
+    }
+
+    @Test fun topSpendingRanksCategoriesAndRoutesToTheCategory() {
+        var clicked: String? = null
+        val projection = HomeDashboardProjection.empty().copy(
+            topSpending = TopSpending(
+                listOf(
+                    BudgetCategory("Rent", 0, 0, id = "rent", spentCents = 90_000),
+                    BudgetCategory("Food", 0, 0, id = "food", spentCents = 10_000),
+                ),
+                totalCents = 100_000,
+            ),
+        )
+        compose.setContent {
+            MaterialTheme {
+                HomeScreen(sections = listOf(HomeSection.TOP_SPENDING), projection = projection,
+                    onCategoryClick = { clicked = it })
+            }
+        }
+
+        compose.onAllNodesWithTag("topSpendingRow").assertCountEquals(2)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithContentDescription(context.getString(R.string.home_share_of_spending, 90), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Food", useUnmergedTree = true).performClick()
+        assertEquals("food", clicked)
+    }
+
+    @Test fun spendingPaceDescribesTheChartAndRoutesToTransactions() {
+        var transactionsClicked = false
+        val projection = HomeDashboardProjection.empty().copy(
+            spendingPace = SpendingPace(daysInPeriod = 30, current = listOf(1_000L, 2_500L),
+                previous = List(31) { (it + 1) * 500L }),
+        )
+        compose.setContent {
+            MaterialTheme {
+                HomeScreen(sections = listOf(HomeSection.SPENDING_PACE), projection = projection,
+                    onTransactionsClick = { transactionsClicked = true })
+            }
+        }
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val description = context.getString(R.string.home_pace_chart_description,
+            formatMoneyCents(2_500, false), formatMoneyCents(1_000, false))
+        compose.onNodeWithContentDescription(description).assertExists()
+        compose.onNodeWithText(context.getString(R.string.home_pace_more, formatMoneyCents(1_500, false))).assertExists()
+        compose.onNodeWithTag("spendingPaceCard").performClick()
         assertTrue(transactionsClicked)
     }
 

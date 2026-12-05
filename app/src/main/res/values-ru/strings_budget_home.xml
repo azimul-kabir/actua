@@ -449,4 +449,15 @@
     <string name="budget_unhide_named">Показать «%1$s»</string>
     <string name="budget_menu_categories">Категории и группы</string>
     <string name="budget_flat_table_layout_style">Включено, пока в разделе «Оформление» выбран плоский стиль.</string>
+    <string name="home_top_spending">Основные расходы</string>
+    <string name="home_spending_pace">Темп расходов</string>
+    <string name="home_no_spending">В этом месяце расходов пока нет</string>
+    <string name="home_share_of_spending">%1$d%% расходов</string>
+    <string name="home_pace_so_far">Пока</string>
+    <string name="home_pace_last_month">Прошлый месяц к этой дате</string>
+    <string name="home_pace_more">На %1$s больше, чем в прошлом месяце к этому дню</string>
+    <string name="home_pace_less">На %1$s меньше, чем в прошлом месяце к этому дню</string>
+    <string name="home_pace_same">Столько же, сколько в прошлом месяце к этому дню</string>
+    <string name="home_pace_chart_description">Расходы на сегодня: %1$s. Прошлый месяц к тому же дню: %2$s.</string>
+    <string name="home_view_all_categories">Все категории</string>
 </resources>

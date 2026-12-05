@@ -4,6 +4,13 @@ import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,13 +119,17 @@ import com.azimulkabir.actua.ui.components.ActuaHeroSize
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.CategoryStatusDot
+import com.azimulkabir.actua.ui.components.categoryIconSlotWidth
+import com.azimulkabir.actua.ui.components.categoryStatusDotsShown
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
+import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.round
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 
@@ -207,6 +218,11 @@ fun HomeScreen(
                         projection.monthTransactions, hideDecimalPlaces, onTransactionsClick, projection.summaryPeriod,
                         monthLabel.takeIf { projection.isOffCurrentMonth },
                     )
+                    HomeSection.TOP_SPENDING -> TopSpendingSection(
+                        projection.topSpending, hideDecimalPlaces, budgetDisplay.showCategoryIcons,
+                        onBudgetClick, onCategoryClick)
+                    HomeSection.SPENDING_PACE -> SpendingPaceSection(
+                        projection.spendingPace, hideDecimalPlaces, onTransactionsClick)
                     HomeSection.REPORTS -> ReportsSection(
                         projection.favoriteReports, onReportClick, onReportsClick)
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
@@ -234,7 +250,7 @@ private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, o
         ) {
             ActuaHeroAmount(
                 amount = formatMoneyCents(overview.toBudgetCents ?: 0L, hideDecimals),
-                modifier = Modifier.padding(vertical = Spacing.md),
+                modifier = Modifier.padding(vertical = Spacing.xs),
                 caption = stringResource(R.string.home_available_to_assign),
                 amountColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 captionColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
@@ -271,7 +287,7 @@ private fun FavoriteCategoriesSection(categories: List<BudgetCategory>, hideDeci
             val icons = if (display.showCategoryIcons) LocalCategoryEmojis.current else emptyMap()
             val reserveIconSlot = remember(categories, icons) { categories.any { it.id in icons } }
             DashboardSurface {
-                FiveRowScroller(categories.size, "favoriteCategoriesList", rowHeightSp = if (display.showSpent) 72 else ROW_HEIGHT_SP) { index, rowHeight ->
+                FiveRowScroller(categories.size, "favoriteCategoriesList", rowHeightSp = if (display.showSpent) 84 else ROW_HEIGHT_SP) { index, rowHeight ->
                     val category = categories[index]
                     FavoriteCategoryRow(
                         category, hideDecimals, display, scheduleFunding, rowHeight, icons[category.id], reserveIconSlot,
@@ -289,26 +305,22 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
     onClick: () -> Unit) {
     val status = category.statusState(scheduleFunding)
     val balanceGoal = category.balanceGoalProgress(scheduleFunding)
+    val nameStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+    // The bar and the detail line start where the name does, past the status dot and the icon slot.
+    val detailIndent = (if (categoryStatusDotsShown()) CategoryDotSize + CategoryDotGap else 0.dp) +
+        if (reserveIconSlot) categoryIconSlotWidth(nameStyle) else 0.dp
     Column(Modifier.fillMaxWidth().height(rowHeight).clickable(onClick = onClick)
         .padding(horizontal = Spacing.lg, vertical = Spacing.md).testTag("favoriteCategoryRow"),
         verticalArrangement = Arrangement.Center) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CategoryStatusDot(status, modifier = Modifier.padding(end = 6.dp))
+                    CategoryStatusDot(status, modifier = Modifier.padding(end = CategoryDotGap), size = CategoryDotSize)
                     CategoryIconLabel(
                         if (category.hidden) stringResource(R.string.budget_hidden_name, category.name) else category.name,
                         emoji = icon,
                         reserveSlot = reserveIconSlot,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (display.showSpent) {
-                    Text(
-                        stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimals)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = nameStyle,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -324,7 +336,19 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
             )
         }
         if (display.showProgressBars && category.showsProgressBar) {
-            CategoryProgressBar(category, scheduleFunding, Modifier.fillMaxWidth().padding(top = 8.dp).height(4.dp))
+            CategoryProgressBar(category, scheduleFunding,
+                Modifier.fillMaxWidth().padding(start = detailIndent, top = 8.dp).height(4.dp).testTag("favoriteCategoryProgress"))
+        }
+        if (display.showSpent) {
+            // Budgeted and spent below the bar, as in the Budget tab's Plan view.
+            Text(
+                stringResource(R.string.budget_budgeted_amount, formatMoneyCents(category.assignedCents, hideDecimals)) +
+                    " · " + stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimals)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = detailIndent, top = 4.dp).testTag("favoriteCategoryDetail"),
+            )
         }
     }
 }
@@ -355,11 +379,10 @@ private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Bo
     val icon = resolveAccountIcon(showTypeIcon, LocalAccountEmojis.current[account.id], account.type, isCreditCard = false)
     DashboardRow(onClick, Modifier.height(rowHeight)) {
         if (icon != null) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
-                AccountIconGlyph(icon, nameStyle, accountIconSize(nameStyle, 20.dp), Modifier.padding(Spacing.sm))
-            }
-            Spacer(Modifier.width(Spacing.md))
+            // A bare glyph, as on the Accounts tab.
+            AccountIconGlyph(icon, nameStyle, accountIconSize(nameStyle), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("homeAccountIcon"))
+            Spacer(Modifier.width(Spacing.lg))
         }
         Column(Modifier.weight(1f)) {
             Text(account.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
@@ -395,6 +418,8 @@ private fun FiveRowScroller(count: Int, tag: String, rowHeightSp: Int = ROW_HEIG
 }
 
 private const val ROW_HEIGHT_SP = 64
+private val CategoryDotSize = 8.dp
+private val CategoryDotGap = 6.dp
 private const val VISIBLE_ROWS = 5
 
 @Composable
@@ -511,6 +536,131 @@ private fun MonthBar(label: String, fraction: Float, color: Color) {
             modifier = Modifier.weight(1f).height(6.dp).clip(actuaPillShape()), color = color,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp,
             drawStopIndicator = {})
+    }
+}
+
+/** The budget month's biggest spending categories as bars scaled to the largest, each with its share of spending. */
+@Composable
+private fun TopSpendingSection(spending: TopSpending, hideDecimals: Boolean, showIcons: Boolean,
+    onViewBudgetClick: () -> Unit, onCategoryClick: (String) -> Unit) {
+    DashboardSectionHeader(stringResource(HomeSection.TOP_SPENDING.titleRes))
+    CollapsibleBody {
+        if (spending.categories.isEmpty()) {
+            DashboardEmptyCard(stringResource(R.string.home_no_spending), onViewBudgetClick)
+            return@CollapsibleBody
+        }
+        val icons = if (showIcons) LocalCategoryEmojis.current else emptyMap()
+        val reserveIconSlot = remember(spending, icons) { spending.categories.any { it.id in icons } }
+        val largest = spending.categories.first().spentCents
+        DashboardSurface {
+            spending.categories.forEachIndexed { index, category ->
+                TopSpendingRow(category, category.spentCents, largest, spending.totalCents, hideDecimals,
+                    icons[category.id], reserveIconSlot) { onCategoryClick(category.categoryKey) }
+                if (index != spending.categories.lastIndex) DashboardDivider()
+            }
+            DashboardFooter(stringResource(R.string.home_view_all_categories), Icons.Outlined.BarChart, onViewBudgetClick)
+        }
+    }
+}
+
+@Composable
+private fun TopSpendingRow(category: BudgetCategory, spentCents: Long, largestCents: Long, totalCents: Long,
+    hideDecimals: Boolean, icon: String?, reserveIconSlot: Boolean, onClick: () -> Unit) {
+    val nameStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+    val share = if (totalCents > 0) (spentCents * 100 / totalCents).toInt() else 0
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick)
+        .padding(horizontal = Spacing.lg, vertical = Spacing.md).testTag("topSpendingRow")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CategoryIconLabel(category.name, emoji = icon, reserveSlot = reserveIconSlot, style = nameStyle,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(Spacing.sm))
+            Text(formatMoneyCents(spentCents, hideDecimals), style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LinearProgressIndicator(progress = { (spentCents.toFloat() / largestCents.coerceAtLeast(1L)).coerceIn(0f, 1f) },
+                modifier = Modifier.weight(1f).height(6.dp).clip(actuaPillShape()),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp, drawStopIndicator = {})
+            val shareLabel = stringResource(R.string.home_share_of_spending, share)
+            Text(remember(share) { NumberFormat.getPercentInstance().format(share / 100.0) },
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, textAlign = TextAlign.End,
+                modifier = Modifier.width(48.dp).semantics { contentDescription = shareLabel })
+        }
+    }
+}
+
+/**
+ * Cumulative spending through the This Month period as a line over the previous period's, so it is clear at a
+ * glance whether this month is running ahead.
+ */
+@Composable
+private fun SpendingPaceSection(pace: SpendingPace?, hideDecimals: Boolean, onClick: () -> Unit) {
+    DashboardSectionHeader(stringResource(HomeSection.SPENDING_PACE.titleRes))
+    CollapsibleBody {
+        if (pace == null || !pace.hasData) {
+            DashboardEmptyCard(stringResource(R.string.home_no_spending), onClick)
+            return@CollapsibleBody
+        }
+        val current = MaterialTheme.colorScheme.primary
+        val previous = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        val difference = pace.soFarCents - pace.previousByNowCents
+        Surface(modifier = Modifier.padding(horizontal = Spacing.screenHorizontal).fillMaxWidth()
+            .clip(MaterialTheme.shapes.large).clickable(onClick = onClick).testTag("spendingPaceCard"),
+            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.padding(Spacing.lg)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    MonthMetric(stringResource(R.string.home_pace_so_far), pace.soFarCents, hideDecimals, current, Modifier.weight(1f))
+                    MonthMetric(stringResource(R.string.home_pace_last_month), pace.previousByNowCents, hideDecimals,
+                        MaterialTheme.colorScheme.onSurfaceVariant, Modifier.weight(1f))
+                }
+                Text(
+                    when {
+                        difference > 0 -> stringResource(R.string.home_pace_more, formatMoneyCents(difference, hideDecimals))
+                        difference < 0 -> stringResource(R.string.home_pace_less, formatMoneyCents(-difference, hideDecimals))
+                        else -> stringResource(R.string.home_pace_same)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (difference > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.success,
+                    modifier = Modifier.padding(top = Spacing.xs).testTag("spendingPaceDifference"),
+                )
+                Spacer(Modifier.height(Spacing.md))
+                val description = stringResource(R.string.home_pace_chart_description,
+                    formatMoneyCents(pace.soFarCents, hideDecimals), formatMoneyCents(pace.previousByNowCents, hideDecimals))
+                SpendingPaceChart(pace, current, previous,
+                    Modifier.fillMaxWidth().height(96.dp).semantics { contentDescription = description }
+                        .testTag("spendingPaceChart"))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpendingPaceChart(pace: SpendingPace, currentColor: Color, previousColor: Color, modifier: Modifier = Modifier) {
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    Canvas(modifier) {
+        val days = maxOf(pace.daysInPeriod, pace.previous.size, 2)
+        val top = maxOf(pace.current.maxOrNull() ?: 0L, pace.previous.maxOrNull() ?: 0L, 1L) * 1.08f
+        fun x(dayIndex: Int) = size.width * dayIndex / (days - 1)
+        fun y(cents: Long) = size.height - size.height * (cents / top)
+        val stroke = 2.dp.toPx()
+        drawLine(gridColor, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+        fun series(values: List<Long>, color: Color, width: Float, dashed: Boolean) {
+            if (values.isEmpty()) return
+            val path = Path().apply {
+                moveTo(x(0), y(values[0]))
+                values.forEachIndexed { index, cents -> if (index > 0) lineTo(x(index), y(cents)) }
+            }
+            drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round,
+                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())) else null))
+        }
+        series(pace.previous, previousColor, stroke, dashed = true)
+        series(pace.current, currentColor, stroke * 1.5f, dashed = false)
+        pace.current.lastOrNull()?.let { last ->
+            drawCircle(currentColor, radius = stroke * 2, center = Offset(x(pace.current.lastIndex), y(last)))
+        }
     }
 }
 

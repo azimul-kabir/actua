@@ -423,4 +423,15 @@
     <string name="budget_unhide_named">%1$s einblenden</string>
     <string name="budget_menu_categories">Kategorien &amp; Gruppen</string>
     <string name="budget_flat_table_layout_style">Aktiv, solange in „Erscheinungsbild“ der flache Layout-Stil gewählt ist.</string>
+    <string name="home_top_spending">Top-Ausgaben</string>
+    <string name="home_spending_pace">Ausgabentempo</string>
+    <string name="home_no_spending">Diesen Monat noch keine Ausgaben</string>
+    <string name="home_share_of_spending">%1$d %% der Ausgaben</string>
+    <string name="home_pace_so_far">Bisher</string>
+    <string name="home_pace_last_month">Vormonat bis heute</string>
+    <string name="home_pace_more">%1$s mehr als im Vormonat zum selben Zeitpunkt</string>
+    <string name="home_pace_less">%1$s weniger als im Vormonat zum selben Zeitpunkt</string>
+    <string name="home_pace_same">Gleich viel wie im Vormonat zum selben Zeitpunkt</string>
+    <string name="home_pace_chart_description">Bisherige Ausgaben: %1$s. Vormonat bis zum selben Tag: %2$s.</string>
+    <string name="home_view_all_categories">Alle Kategorien anzeigen</string>
 </resources>

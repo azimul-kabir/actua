@@ -30,6 +30,8 @@ class HomePreferencesTest {
                 HomeSection.FAVORITE_ACCOUNTS,
                 HomeSection.UPCOMING,
                 HomeSection.THIS_MONTH,
+                HomeSection.TOP_SPENDING,
+                HomeSection.SPENDING_PACE,
                 HomeSection.REPORTS,
             ),
             hidden = setOf(HomeSection.REPORTS),

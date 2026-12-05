@@ -17,6 +17,8 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
     FAVORITE_ACCOUNTS("Favorite Accounts", R.string.home_favorite_accounts),
     UPCOMING("Upcoming", R.string.home_upcoming),
     THIS_MONTH("This Month", R.string.home_this_month),
+    TOP_SPENDING("Top Spending", R.string.home_top_spending),
+    SPENDING_PACE("Spending Pace", R.string.home_spending_pace),
     REPORTS("Reports", R.string.home_reports),
     RECENT_ACTIVITY("Recent Activity", R.string.home_recent_activity),
 }

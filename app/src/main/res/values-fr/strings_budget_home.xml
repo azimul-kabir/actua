@@ -436,4 +436,15 @@
     <string name="budget_unhide_named">Afficher %1$s</string>
     <string name="budget_menu_categories">Catégories et groupes</string>
     <string name="budget_flat_table_layout_style">Activé tant que le style de mise en page Plat est choisi dans Apparence.</string>
+    <string name="home_top_spending">Principales dépenses</string>
+    <string name="home_spending_pace">Rythme des dépenses</string>
+    <string name="home_no_spending">Aucune dépense ce mois-ci</string>
+    <string name="home_share_of_spending">%1$d %% des dépenses</string>
+    <string name="home_pace_so_far">Jusqu’ici</string>
+    <string name="home_pace_last_month">Mois dernier à date</string>
+    <string name="home_pace_more">%1$s de plus que le mois dernier à la même date</string>
+    <string name="home_pace_less">%1$s de moins que le mois dernier à la même date</string>
+    <string name="home_pace_same">Autant que le mois dernier à la même date</string>
+    <string name="home_pace_chart_description">Dépenses jusqu’ici : %1$s. Mois dernier au même jour : %2$s.</string>
+    <string name="home_view_all_categories">Voir toutes les catégories</string>
 </resources>

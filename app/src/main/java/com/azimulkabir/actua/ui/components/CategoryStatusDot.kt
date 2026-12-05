@@ -30,7 +30,7 @@ fun CategoryStatusDot(
     color: Color = categoryStatusColor(status),
     size: Dp = 8.dp,
 ) {
-    val visible = LocalCategoryStatusColors.current?.showDots ?: true
+    val visible = categoryStatusDotsShown()
     if (!visible) return
     Box(
         modifier = modifier
@@ -40,3 +40,7 @@ fun CategoryStatusDot(
             .semantics { contentDescription = status.label },
     )
 }
+
+/** Whether [CategoryStatusDot] draws anything under the current display settings. */
+@Composable
+internal fun categoryStatusDotsShown(): Boolean = LocalCategoryStatusColors.current?.showDots ?: true
