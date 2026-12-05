@@ -635,7 +635,7 @@ private fun AccountsSummary(
             amount = totalText,
             caption = "All accounts",
             captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            amountColor = amountColor(total),
+            amountColor = accountBalanceColor(total),
             size = ActuaHeroSize.Medium,
             contentDescription = "All accounts, $totalText",
             onClickLabel = "View all transactions",
@@ -670,7 +670,7 @@ private fun AccountsSummary(
 }
 
 @Composable
-private fun amountColor(cents: Long) = when {
+internal fun accountBalanceColor(cents: Long) = when {
     cents > 0 -> MaterialTheme.colorScheme.success
     cents < 0 -> MaterialTheme.colorScheme.danger
     else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -721,7 +721,7 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
         ) {
             Text(section.title, style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            MonetaryText(total, hideDecimalPlaces, color = amountColor(total))
+            MonetaryText(total, hideDecimalPlaces, color = accountBalanceColor(total))
             Icon(Icons.Outlined.KeyboardArrowDown,
                 contentDescription = if (collapsed) "Expand ${section.title}" else "Collapse ${section.title}",
                 tint = MaterialTheme.colorScheme.primary,
@@ -775,7 +775,7 @@ private fun AccountGroupHeader(
             totalCents,
             hideDecimalPlaces,
             modifier = Modifier.padding(start = Spacing.sm),
-            color = amountColor(totalCents),
+            color = accountBalanceColor(totalCents),
         )
         Icon(
             Icons.Outlined.KeyboardArrowDown,
@@ -850,7 +850,7 @@ private fun AccountRow(
                 account.balanceCents,
                 hideDecimalPlaces,
                 modifier = Modifier.padding(start = Spacing.sm),
-                color = amountColor(account.balanceCents),
+                color = accountBalanceColor(account.balanceCents),
             )
             Icon(Icons.Outlined.ChevronRight, contentDescription = "Open ${account.name}", tint = muted)
         }

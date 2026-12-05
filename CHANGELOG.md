@@ -6,7 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added an account type display toggle and aligned Budget group chevrons and the Reports month underline ([#2013](https://github.com/azimul-kabir/actua/pull/2013))
+- Aligned Budget and Reports headers and made Home favorites follow Budget and Accounts display settings ([#2013](https://github.com/azimul-kabir/actua/pull/2013))
 
 - Added Undo for payee merges and payee or category deletion ([#2010](https://github.com/azimul-kabir/actua/pull/2010))
 

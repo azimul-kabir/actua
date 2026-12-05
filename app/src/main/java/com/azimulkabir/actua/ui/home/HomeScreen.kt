@@ -99,6 +99,9 @@ import com.azimulkabir.actua.model.categoryKey
 import com.azimulkabir.actua.ui.accounts.AccountMonthlySummaryCalculator
 import com.azimulkabir.actua.ui.accounts.AccountIconGlyph
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
+import com.azimulkabir.actua.ui.accounts.accountBalanceColor
+import com.azimulkabir.actua.ui.components.CategoryIconLabel
+import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.accountIconSize
 import com.azimulkabir.actua.ui.accounts.resolveAccountIcon
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
@@ -265,10 +268,14 @@ private fun FavoriteCategoriesSection(categories: List<BudgetCategory>, hideDeci
             return@CollapsibleBody
         }
         CompositionLocalProvider(LocalShowBalancePills provides display.showBalancePills, LocalShowGoalIcons provides display.showGoalIcons) {
+            val icons = if (display.showCategoryIcons) LocalCategoryEmojis.current else emptyMap()
+            val reserveIconSlot = remember(categories, icons) { categories.any { it.id in icons } }
             DashboardSurface {
-                FiveRowScroller(categories.size, "favoriteCategoriesList") { index, rowHeight ->
+                FiveRowScroller(categories.size, "favoriteCategoriesList", rowHeightSp = if (display.showSpent) 72 else ROW_HEIGHT_SP) { index, rowHeight ->
                     val category = categories[index]
-                    FavoriteCategoryRow(category, hideDecimals, display, scheduleFunding, rowHeight) { onCategoryClick(category.categoryKey) }
+                    FavoriteCategoryRow(
+                        category, hideDecimals, display, scheduleFunding, rowHeight, icons[category.id], reserveIconSlot,
+                    ) { onCategoryClick(category.categoryKey) }
                     if (index != categories.lastIndex) DashboardDivider()
                 }
             }
@@ -278,17 +285,33 @@ private fun FavoriteCategoriesSection(categories: List<BudgetCategory>, hideDeci
 
 @Composable
 private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean, display: BudgetDisplayOptions,
-    scheduleFunding: List<BudgetScheduleFunding>, rowHeight: Dp, onClick: () -> Unit) {
+    scheduleFunding: List<BudgetScheduleFunding>, rowHeight: Dp, icon: String?, reserveIconSlot: Boolean,
+    onClick: () -> Unit) {
     val status = category.statusState(scheduleFunding)
     val balanceGoal = category.balanceGoalProgress(scheduleFunding)
     Column(Modifier.fillMaxWidth().height(rowHeight).clickable(onClick = onClick)
         .padding(horizontal = Spacing.lg, vertical = Spacing.md).testTag("favoriteCategoryRow"),
         verticalArrangement = Arrangement.Center) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                CategoryStatusDot(status, modifier = Modifier.padding(end = 6.dp))
-                Text(category.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CategoryStatusDot(status, modifier = Modifier.padding(end = 6.dp))
+                    CategoryIconLabel(
+                        if (category.hidden) stringResource(R.string.budget_hidden_name, category.name) else category.name,
+                        emoji = icon,
+                        reserveSlot = reserveIconSlot,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (display.showSpent) {
+                    Text(
+                        stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimals)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Spacer(Modifier.width(Spacing.sm))
             BalancePill(
@@ -346,7 +369,7 @@ private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Bo
         }
         Spacer(Modifier.width(Spacing.sm))
         Text(formatMoneyCents(account.balanceCents, hideDecimals), style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold, maxLines = 1)
+            color = accountBalanceColor(account.balanceCents), fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -357,11 +380,11 @@ private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Bo
  * simply wraps its rows and doesn't scroll.
  */
 @Composable
-private fun FiveRowScroller(count: Int, tag: String, row: @Composable (Int, Dp) -> Unit) {
+private fun FiveRowScroller(count: Int, tag: String, rowHeightSp: Int = ROW_HEIGHT_SP, row: @Composable (Int, Dp) -> Unit) {
     val scroll = rememberScrollState()
     // Who owns a drag over the card, the card or the page, is decided once per gesture.
     val owner = remember(scroll) { ScrollOwnerConnection({ scroll.canScrollBackward }, { scroll.canScrollForward }) }
-    val rowHeight = with(LocalDensity.current) { ROW_HEIGHT_SP.sp.toDp() }
+    val rowHeight = with(LocalDensity.current) { rowHeightSp.sp.toDp() }
     val scrolls = count > VISIBLE_ROWS
     // The dividers between rows are 1dp each.
     val viewport = rowHeight * VISIBLE_ROWS + rowHeight / 2 + VISIBLE_ROWS.dp

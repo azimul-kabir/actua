@@ -3103,6 +3103,9 @@ fun AppNavigation(
                         reportSnapshot,
                         homeToday,
                         homeMonthStart,
+                        budgetDisplay.showHidden,
+                        budgetDisplay.hideFullySpent,
+                        hideIncomeGroupInBudget,
                     ) {
                         HomeDashboardProjection.from(
                             budgetOverview = budgetOverview,
@@ -3117,6 +3120,9 @@ fun AppNavigation(
                             month = shownBudgetMonth,
                             monthStart = homeMonthStart,
                             today = homeToday,
+                            showHiddenCategories = budgetDisplay.showHidden,
+                            hideFullySpentCategories = budgetDisplay.hideFullySpent,
+                            hideIncomeGroup = hideIncomeGroupInBudget,
                         )
                     },
                     budgetDisplay = budgetDisplay,

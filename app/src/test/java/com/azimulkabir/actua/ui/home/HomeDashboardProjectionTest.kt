@@ -49,6 +49,33 @@ class HomeDashboardProjectionTest {
         assertEquals(listOf(september, august), projection.recentTransactions)
     }
 
+    @Test fun favorite_categories_respect_budget_visibility_settings() {
+        val hidden = BudgetCategory("Hidden group favorite", 100, 0, id = "hidden")
+        val spent = BudgetCategory("Spent favorite", 100, 100, id = "spent")
+        val income = BudgetCategory("Income favorite", 100, 0, id = "income")
+        val projection = HomeDashboardProjection.from(
+            budgetOverview = BudgetOverview(null, 0, 0, 0),
+            budgetGroups = listOf(
+                BudgetGroup("Hidden", listOf(hidden), hidden = true),
+                BudgetGroup("Everyday", listOf(spent)),
+                BudgetGroup("Income", listOf(income), isIncome = true),
+            ),
+            accounts = emptyList(),
+            reportDashboards = emptyList(),
+            schedules = emptyList(),
+            transactions = emptyList(),
+            favoriteCategoryIds = setOf("hidden", "spent", "income"),
+            favoriteAccountIds = emptySet(),
+            favoriteReportIds = emptySet(),
+            month = "2026-09",
+            showHiddenCategories = true,
+            hideFullySpentCategories = true,
+            hideIncomeGroup = true,
+        )
+
+        assertEquals(listOf(hidden.copy(hidden = true)), projection.favoriteCategories)
+    }
+
     @Test fun bounds_recent_activity_to_ten_transactions() {
         val transactions = (1..12).map { day ->
             Transaction("id-$day", "2026-09-${day.toString().padStart(2, '0')}", "Payee", "", "Checking", -1, false)
