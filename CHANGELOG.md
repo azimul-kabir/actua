@@ -6,6 +6,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added Undo for payee merges and payee or category deletion ([#2010](https://github.com/azimul-kabir/actua/pull/2010))
+
 - Added Undo after deleting transactions ([#2009](https://github.com/azimul-kabir/actua/pull/2009))
 
 - Added a Layout style under Manage → Appearance: Card keeps the rounded look, and Flat makes the whole app flat, with edge-to-edge sections, divided rows and square corners ([#2008](https://github.com/azimul-kabir/actua/pull/2008))
