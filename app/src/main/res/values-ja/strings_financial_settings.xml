@@ -420,6 +420,14 @@
     <string name="fs_payee_category_learning_off">カテゴリの学習オフ</string>
     <string name="fs_no_payees_yet">支払先はまだありません</string>
     <string name="fs_no_payees_match">検索に一致する支払先はありません</string>
+    <plurals name="fs_payee_rule_count">
+        <item quantity="other">ルール%d件</item>
+    </plurals>
+    <string name="fs_payees_filter_all">すべて</string>
+    <string name="fs_payees_filter_unused">未使用</string>
+    <string name="fs_no_unused_payees">未使用の支払先はありません</string>
+    <string name="fs_rules_payee_filter">支払先: %1$s</string>
+    <string name="fs_clear_payee_filter">支払先フィルターを解除</string>
     <string name="fs_unnamed_payee">名前のない支払先</string>
     <string name="fs_favorite">お気に入り</string>
     <string name="fs_payee_actions">%1$sの操作</string>

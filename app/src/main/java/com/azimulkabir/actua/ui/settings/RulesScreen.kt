@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Tune
@@ -90,6 +91,9 @@ fun RulesScreen(
     onInitialRuleClosed: () -> Unit = {},
     onApplyRule: ((Rule, onApplied: (count: Int) -> Unit) -> Unit)? = null,
     onPreviewRuleMatches: ((Rule) -> List<ActualTransaction>)? = null,
+    /** Show only rules naming this payee (opened from Manage payees). */
+    payeeFilterId: String? = null,
+    onClearPayeeFilter: () -> Unit = {},
 ) {
     var search by remember { mutableStateOf("") }
     var editing by remember(initialRuleId) {
@@ -177,7 +181,18 @@ fun RulesScreen(
         OutlinedTextField(search, { search = it }, label = { Text(stringResource(R.string.fs_search_rules)) }, singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
         val names = editorData.names
-        val filtered = rules.filter { ruleSummary(it, names).contains(search, true) }
+        if (payeeFilterId != null) {
+            androidx.compose.material3.FilterChip(
+                selected = true,
+                onClick = onClearPayeeFilter,
+                label = { Text(stringResource(R.string.fs_rules_payee_filter, names[payeeFilterId].orEmpty())) },
+                trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.fs_clear_payee_filter)) },
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        val filtered = rules.filter {
+            (payeeFilterId == null || payeeFilterId in it.referencedPayeeIds()) && ruleSummary(it, names).contains(search, true)
+        }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, bottom = floatingBarClearance()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {

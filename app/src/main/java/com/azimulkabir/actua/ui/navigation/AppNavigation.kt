@@ -795,6 +795,8 @@ fun AppNavigation(
     var billsCalendarReturnsToSchedules by scheduleNavigationState.billsCalendarReturnsToSchedules
     // Set while Rules is open on a schedule's own rule via "Edit as rule"; closing it returns to the schedule.
     var scheduleRuleId by scheduleNavigationState.scheduleRuleId
+    // Set while Rules is open from a payee's rule count in Manage payees; Back returns there.
+    var rulesPayeeFilter by rememberSaveable { mutableStateOf<String?>(null) }
     val accountDetailNavigationState = rememberAccountDetailNavigationState()
     var creditCardsReturnToBills by accountDetailNavigationState.creditCardsReturnToBills
     var statementsAccountId by accountDetailNavigationState.statementsAccountId
@@ -1686,6 +1688,10 @@ fun AppNavigation(
             detail == DetailDestination.EditTransaction -> leaveEditor()
             detail == DetailDestination.CreditCards -> leaveCreditCards()
             detail == DetailDestination.Rules && scheduleRuleId != null -> returnFromScheduleRule()
+            detail == DetailDestination.Rules && rulesPayeeFilter != null -> {
+                rulesPayeeFilter = null
+                detail = DetailDestination.ManagePayees
+            }
             detail == DetailDestination.BillsCalendar && billsCalendarReturnsToSchedules -> {
                 billsCalendarReturnsToSchedules = false
                 detail = DetailDestination.Schedules
@@ -2125,6 +2131,7 @@ fun AppNavigation(
             detail = DetailDestination.BankSync
         }
         val settingsRulesClick: () -> Unit = {                        scheduleRuleId = null
+            rulesPayeeFilter = null
             detail = DetailDestination.Rules
         }
         val settingsHomeClick: () -> Unit = {                        detail = DetailDestination.Main
@@ -2981,7 +2988,14 @@ fun AppNavigation(
                 scheduleOwnedRuleIds = rulesData.scheduleOwnedRuleIds,
                 editorData = rulesData.editorData,
                 onBack = {
-                    if (scheduleRuleId != null) returnFromScheduleRule() else detail = DetailDestination.Main
+                    when {
+                        scheduleRuleId != null -> returnFromScheduleRule()
+                        rulesPayeeFilter != null -> {
+                            rulesPayeeFilter = null
+                            detail = DetailDestination.ManagePayees
+                        }
+                        else -> detail = DetailDestination.Main
+                    }
                 },
                 onSave = { rule, onSaved -> mutate(R.string.navigation_saving_rule, onChanged = onSaved) { repository.saveRule(rule) } },
                 onDelete = { ruleId, onDeleted -> mutate(R.string.navigation_deleting_rule, onChanged = onDeleted) { repository.deleteRule(ruleId) } },
@@ -2996,6 +3010,8 @@ fun AppNavigation(
                 modifier = contentModifier,
                 initialRuleId = scheduleRuleId,
                 onInitialRuleClosed = ::returnFromScheduleRule,
+                payeeFilterId = rulesPayeeFilter,
+                onClearPayeeFilter = { rulesPayeeFilter = null },
             )
             }
             DetailDestination.ManageCategories, DetailDestination.ReorderGroups -> Unit
@@ -3113,6 +3129,11 @@ fun AppNavigation(
                 onCreditCardsReturnToBillsChange = { creditCardsReturnToBills = it },
                 scheduleRuleId = scheduleRuleId,
                 onScheduleRuleIdChange = { scheduleRuleId = it },
+                onOpenPayeeRules = { payeeId ->
+                    scheduleRuleId = null
+                    rulesPayeeFilter = payeeId
+                    detail = DetailDestination.Rules
+                },
                 sharedImportText = sharedImportText,
                 onSharedTextConsumed = { sharedImportText = null },
                 sharedImportFile = sharedImportFile,

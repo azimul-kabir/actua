@@ -29,7 +29,7 @@ Actual Budget, see [BACKEND_PARITY.md](../BACKEND_PARITY.md).
 - Choose emoji for individual accounts in the Accounts tab. **Show account icons** controls both custom emoji and account type icons. Choices are saved on this device per budget.
 - Optional category emoji icons in Budget and category pickers, stored per budget on this device
 - Lucide icon pack for categories and accounts (Supporter extra): a searchable tab of about 240 line icons in the icon picker, tinted with the theme; everyone can browse it, supporters can choose from it, and a lapsed supporter's choices are kept but hidden until support returns
-- Payee management (rename, merge, delete, favorite, category learning), with suggested and location-aware payees
+- Payee management (rename, merge, delete, favorite, category learning, rule counts and an Unused filter), with suggested and location-aware payees
 - Global search, and transaction search that also matches amounts and dates
 - Saved filters on the Transactions tab: name the current search and status filter and reapply it from a chip, kept on the device per budget and never synced
 - Optional app lock (biometrics or the device PIN, with a relock timeout) and a setting that hides Actua in the recents screen and blocks screenshots (see [docs/APP_LOCK.md](APP_LOCK.md))

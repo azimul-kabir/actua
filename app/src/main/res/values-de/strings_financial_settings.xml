@@ -440,6 +440,15 @@
     <string name="fs_payee_category_learning_off">Kategorielernen aus</string>
     <string name="fs_no_payees_yet">Noch keine Zahlungsempfänger</string>
     <string name="fs_no_payees_match">Keine Zahlungsempfänger entsprechen deiner Suche</string>
+    <plurals name="fs_payee_rule_count">
+        <item quantity="one">%d Regel</item>
+        <item quantity="other">%d Regeln</item>
+    </plurals>
+    <string name="fs_payees_filter_all">Alle</string>
+    <string name="fs_payees_filter_unused">Unbenutzt</string>
+    <string name="fs_no_unused_payees">Keine unbenutzten Zahlungsempfänger</string>
+    <string name="fs_rules_payee_filter">Zahlungsempfänger: %1$s</string>
+    <string name="fs_clear_payee_filter">Empfängerfilter entfernen</string>
     <string name="fs_unnamed_payee">Unbenannter Zahlungsempfänger</string>
     <string name="fs_favorite">Favorit</string>
     <string name="fs_payee_actions">Aktionen für %1$s</string>

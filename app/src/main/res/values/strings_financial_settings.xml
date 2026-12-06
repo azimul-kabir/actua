@@ -380,6 +380,15 @@
     <string name="fs_payee_category_learning_off">Category learning off</string>
     <string name="fs_no_payees_yet">No payees yet</string>
     <string name="fs_no_payees_match">No payees match your search</string>
+    <plurals name="fs_payee_rule_count">
+        <item quantity="one">%d rule</item>
+        <item quantity="other">%d rules</item>
+    </plurals>
+    <string name="fs_payees_filter_all">All</string>
+    <string name="fs_payees_filter_unused">Unused</string>
+    <string name="fs_no_unused_payees">No unused payees</string>
+    <string name="fs_rules_payee_filter">Payee: %1$s</string>
+    <string name="fs_clear_payee_filter">Clear payee filter</string>
     <string name="fs_unnamed_payee">Unnamed payee</string>
     <string name="fs_favorite">Favorite</string>
     <string name="fs_payee_actions">Actions for %1$s</string>
