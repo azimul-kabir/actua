@@ -337,6 +337,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getString(TRANSACTION_SWIPE_LEFT, "delete") ?: "delete"
         set(value) { preferences.edit().putString(TRANSACTION_SWIPE_LEFT, value).apply() }
 
+    /** Stored [com.azimulkabir.actua.ui.budget.BudgetSwipeAction] key for swiping a budget category row. */
+    var budgetCategorySwipe: String
+        get() = preferences.getString(BUDGET_CATEGORY_SWIPE, "move_money") ?: "move_money"
+        set(value) { preferences.edit().putString(BUDGET_CATEGORY_SWIPE, value).apply() }
+
     var showAccountsMonthlySummary: Boolean
         get() = preferences.getBoolean(SHOW_ACCOUNTS_MONTHLY_SUMMARY, true)
         set(value) { preferences.edit().putBoolean(SHOW_ACCOUNTS_MONTHLY_SUMMARY, value).apply() }
@@ -468,6 +473,7 @@ class DisplayPreferences(context: Context) {
         const val GROUP_TRANSACTIONS_BY_DATE = "group_transactions_by_date"
         const val TRANSACTION_SWIPE_RIGHT = "transaction_swipe_right"
         const val TRANSACTION_SWIPE_LEFT = "transaction_swipe_left"
+        const val BUDGET_CATEGORY_SWIPE = "budget_category_swipe"
         const val SHOW_ACCOUNTS_MONTHLY_SUMMARY = "show_accounts_monthly_summary"
         const val SHOW_ACCOUNT_TYPE_LABELS = "show_account_type_labels"
         const val SHOW_ACCOUNT_TYPE_ICONS = "show_account_type_icons"

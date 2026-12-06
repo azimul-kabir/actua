@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
@@ -220,6 +221,8 @@ fun SettingsScreen(
     onTransactionSwipeRightChange: (String) -> Unit = {},
     transactionSwipeLeft: String = TransactionSwipeAction.DELETE.key,
     onTransactionSwipeLeftChange: (String) -> Unit = {},
+    budgetCategorySwipe: String = BudgetSwipeAction.MOVE_MONEY.key,
+    onBudgetCategorySwipeChange: (String) -> Unit = {},
     showAccountsMonthlySummary: Boolean = true,
     onShowAccountsMonthlySummaryChange: (Boolean) -> Unit = {},
     onCreditCardsClick: () -> Unit = {},
@@ -671,6 +674,12 @@ fun SettingsScreen(
                         SettingsChoice(stringResource(R.string.settings_swipe_left), transactionSwipeLeft, swipeOptions) {
                             onTransactionSwipeLeftChange(it)
                         }
+                        SettingsDivider()
+                        SettingsChoice(
+                            stringResource(R.string.settings_swipe_budget_category),
+                            budgetCategorySwipe,
+                            BudgetSwipeAction.entries.map { SettingsChoiceOption(it.key, stringResource(it.labelRes)) },
+                        ) { onBudgetCategorySwipeChange(it) }
                         SettingsDivider()
                         SettingsToggle(
                             stringResource(R.string.settings_conventional_amount_entry),

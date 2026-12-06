@@ -157,6 +157,8 @@ import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
+import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
+import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeAction
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeOption
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeSearchResult
@@ -876,6 +878,7 @@ fun AppNavigation(
     var groupTransactionsByDate by settingsPreferenceState.groupTransactionsByDate
     var transactionSwipeRight by settingsPreferenceState.transactionSwipeRight
     var transactionSwipeLeft by settingsPreferenceState.transactionSwipeLeft
+    var budgetCategorySwipe by settingsPreferenceState.budgetCategorySwipe
     var showAccountsMonthlySummary by settingsPreferenceState.showAccountsMonthlySummary
     var showAccountTypeLabels by settingsPreferenceState.showAccountTypeLabels
     var showAccountTypeIcons by settingsPreferenceState.showAccountTypeIcons
@@ -2129,6 +2132,10 @@ fun AppNavigation(
         val settingsTransactionSwipeLeftChange: (String) -> Unit = { value ->
             displayPreferences.transactionSwipeLeft = value
             transactionSwipeLeft = value
+        }
+        val settingsBudgetCategorySwipeChange: (String) -> Unit = { value ->
+            displayPreferences.budgetCategorySwipe = value
+            budgetCategorySwipe = value
         }
         val settingsShowAccountsMonthlySummaryChange: (Boolean) -> Unit = { value ->
             displayPreferences.showAccountsMonthlySummary = value
@@ -3464,6 +3471,7 @@ fun AppNavigation(
                     returnToRootRequest = rootRequests[MainDestination.Budget] ?: 0,
                     showNotes = showNotes,
                     hideIncomeGroup = hideIncomeGroupInBudget,
+                    categorySwipeAction = BudgetSwipeAction.fromKey(budgetCategorySwipe, DefaultBudgetSwipeAction),
                     hasFab = hasFab,
                     conventionalAmountEntry = conventionalAmountEntry,
                 ) }
@@ -3827,6 +3835,8 @@ fun AppNavigation(
                     onTransactionSwipeRightChange = settingsTransactionSwipeRightChange,
                     transactionSwipeLeft = transactionSwipeLeft,
                     onTransactionSwipeLeftChange = settingsTransactionSwipeLeftChange,
+                    budgetCategorySwipe = budgetCategorySwipe,
+                    onBudgetCategorySwipeChange = settingsBudgetCategorySwipeChange,
                     showAccountsMonthlySummary = showAccountsMonthlySummary,
                     onShowAccountsMonthlySummaryChange = settingsShowAccountsMonthlySummaryChange,
                     onBillsCalendarClick = settingsBillsCalendarClick,

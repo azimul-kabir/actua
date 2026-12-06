@@ -368,6 +368,7 @@ fun BudgetScreen(
     returnToRootRequest: Int = 0,
     showNotes: Boolean = true,
     hideIncomeGroup: Boolean = false,
+    categorySwipeAction: BudgetSwipeAction = DefaultBudgetSwipeAction,
     hasFab: Boolean = true,
     conventionalAmountEntry: Boolean = false,
     /** The launcher icon the user chose; the Budget menu button shows it. */
@@ -619,6 +620,7 @@ fun BudgetScreen(
                             onLongClick = { selectedCategory = category },
                         )
                     } else if (budgetView == "Plan") {
+                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category }) {
                         PlanBudgetCategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -634,7 +636,9 @@ fun BudgetScreen(
                             onLongClick = { selectedCategory = category },
                             scheduleFunding = scheduleFunding,
                         )
+                        }
                     } else {
+                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category }) {
                         CategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -651,6 +655,7 @@ fun BudgetScreen(
                             hideDecimalPlaces = hideDecimalPlaces,
                             scheduleFunding = scheduleFunding,
                         )
+                        }
                     }
                 }
             }
