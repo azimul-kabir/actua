@@ -123,6 +123,27 @@ class ChinesePaymentReceiptTest {
         assertEquals(listOf("示例银行信用卡 尾号5678"), receipt.paymentMethods)
     }
 
+    @Test fun aBankCardUnderAPaymentChannelIsThePaymentMethod() {
+        assertEquals(
+            listOf("示例银行信用卡"),
+            parse("实付: ¥16.13", "支付方式 多多支付", "示例银行信用卡(****)支付¥16.13", "支付时间 2026-11-26 09:00").paymentMethods,
+        )
+        assertEquals(
+            listOf("示例银行储蓄卡(1234)"),
+            parse("支付方式", "云闪付", "示例银行储蓄卡(1234)", "订单编号 123456").paymentMethods,
+        )
+    }
+
+    @Test fun aPaymentChannelIsKeptWhenNoCardFollowsInTheSameBlock() {
+        assertEquals(listOf("云闪付"), parse("支付方式 云闪付", "付款时间 2026-11-19 10:00").paymentMethods)
+        assertEquals(listOf("云闪付"), parse("支付方式 云闪付", "订单编号 示例银行1234").paymentMethods)
+        assertEquals(listOf("微信支付"), parse("支付方式 微信支付", "示例商品", "示例银行活动", "满减").paymentMethods)
+    }
+
+    @Test fun aCardInThePaymentMethodValueIsNotReplaced() {
+        assertEquals(listOf("示例银行储蓄卡(1234)"), parse("支付方式 示例银行储蓄卡(1234)", "示例其他银行信用卡").paymentMethods)
+    }
+
     @Test fun aCombinedPaymentListsEachFundingSource() {
         assertEquals(listOf("零钱", "示例银行(1234)"), parse("支付方式 零钱+示例银行(1234)").paymentMethods)
     }

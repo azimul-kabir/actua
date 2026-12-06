@@ -168,14 +168,45 @@ internal object ChinesePaymentText {
 
     fun payer(rows: List<String>): String? = preferred(rows, payerLabels)?.takeIf { value -> value.any(Char::isLetterOrDigit) }
 
+    /** Payment channels and wallets: they say how the money moved, not which card or account funded it. */
+    private val channelNames = listOf("多多支付", "云闪付", "支付宝", "微信支付", "京东支付", "美团支付", "抖音支付", "快手支付")
+
+    /** A bank card such as "民生银行信用卡(****)": a bank name followed by a card type or digits, so "示例银行活动" is not one. */
+    private val bankCard = run {
+        val digits = """[(（]\s*[\d*＊xX\s]{0,4}\s*[)）]"""
+        Regex("""[\u4e00-\u9fffA-Za-z]*?银行(?:(?:信用卡|储蓄卡|借记卡|银行卡)(?:$digits)?|$digits)""")
+    }
+
+    /** How many rows under a payment method label are searched for a card. */
+    private const val CARD_LOOKAHEAD = 2
+
+    /** The bank card named in the rows under the payment method value at [valueIndex], if any, without masked digits. */
+    private fun cardBelow(rows: List<String>, valueIndex: Int): String? {
+        for (index in valueIndex + 1..valueIndex + CARD_LOOKAHEAD) {
+            val row = rows.getOrNull(index)?.trim() ?: return null
+            if (labelOf(row) != null) return null
+            val card = bankCard.find(row)?.value?.replace(Regex("""[(（][^\d)）]*[)）]"""), "")?.trim()
+            if (!card.isNullOrEmpty()) return card
+        }
+        return null
+    }
+
     /**
      * Each funding source: one per labelled row, and a combined payment such as "零钱+示例银行" splits into its
      * parts. "组合支付" (combined payment) without the parts stays one entry that names no single source.
+     * A channel such as "多多支付" or "云闪付" is only a fallback: when a bank card is named on the rows under it
+     * ("民生银行信用卡(****)支付¥16.13"), that card is the payment method instead.
      */
     fun paymentMethods(rows: List<String>): List<String> =
-        values(rows, methodLabels).flatMap { (_, value) -> value.split('+', '＋', '、').map(String::trim) }
-            .filter { it.isNotEmpty() }
-            .distinct()
+        rows.indices.flatMap { index ->
+            val label = labelOf(rows[index])?.takeIf { it in methodLabels } ?: return@flatMap emptyList()
+            val inline = rows[index].substring(label.length).trim(*labelSeparators)
+            val valueIndex = if (inline.isNotEmpty()) index else index + 1
+            val value = inline.ifEmpty { rows.getOrNull(valueIndex)?.takeIf { labelOf(it) == null }?.trim().orEmpty() }
+            val parts = value.split('+', '＋', '、').map(String::trim).filter { it.isNotEmpty() }
+            val card = cardBelow(rows, valueIndex).takeIf { parts.isNotEmpty() && parts.all { part -> part in channelNames } }
+            if (card != null) listOf(card) else parts
+        }.distinct()
 
     /** The card's last four digits in a payment method such as "示例银行储蓄卡(1234)" or "尾号1234". */
     fun cardLast4(method: String): String? =
