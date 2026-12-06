@@ -761,6 +761,8 @@ class ActualBudgetDatabase private constructor(
         val payeeColumns = columns("payees")
         val favorite = if ("favorite" in payeeColumns) "COALESCE(p.favorite, 0)" else "0"
         val learn = if ("learn_categories" in payeeColumns) "COALESCE(p.learn_categories, 1)" else "1"
+        val (ruleCounts, ruledIds) = payeeRuleUsage()
+        val usedByTransactions = payeeIdsWithLiveTransactions()
         return database.rawQuery(
             """SELECT p.id, COALESCE(a.name, p.name), p.transfer_acct, $favorite, $learn
                 FROM payees p
@@ -770,14 +772,53 @@ class ActualBudgetDatabase private constructor(
                 ORDER BY p.transfer_acct IS NULL DESC, COALESCE(a.name, p.name) COLLATE NOCASE""",
             null,
         ).use { cursor -> buildList {
-            while (cursor.moveToNext()) add(ActualManagedPayee(
-                id = cursor.getString(0),
-                name = cursor.stringOrNull(1).orEmpty(),
-                transferAccountId = cursor.stringOrNull(2),
-                favorite = cursor.intOrZero(3) == 1,
-                learnCategories = cursor.intOrZero(4) != 0,
-            ))
+            while (cursor.moveToNext()) {
+                val id = cursor.getString(0)
+                val transferAccountId = cursor.stringOrNull(2)
+                add(ActualManagedPayee(
+                    id = id,
+                    name = cursor.stringOrNull(1).orEmpty(),
+                    transferAccountId = transferAccountId,
+                    favorite = cursor.intOrZero(3) == 1,
+                    learnCategories = cursor.intOrZero(4) != 0,
+                    ruleCount = ruleCounts[id] ?: 0,
+                    unused = transferAccountId == null && id !in usedByTransactions && id !in ruledIds,
+                ))
+            }
         } }
+    }
+
+    /**
+     * Rules per payee id, as upstream `payees-get-rule-counts` counts them (one per rule naming the
+     * payee in a condition or `set` action, ids followed through `payee_mapping`, completed schedules'
+     * rules skipped), plus every payee id any live rule names, completed or not, for the unused filter.
+     */
+    private fun payeeRuleUsage(): Pair<Map<String, Int>, Set<String>> {
+        val completed = completedScheduleRuleIds()
+        val counts = mutableMapOf<String, Int>()
+        val named = mutableSetOf<String>()
+        fetchRules().forEach { rule ->
+            val ids = rule.referencedPayeeIds()
+            named += ids
+            if (rule.id !in completed) ids.forEach { counts[it] = (counts[it] ?: 0) + 1 }
+        }
+        return counts to named
+    }
+
+    /** Payee ids (through `payee_mapping`) with at least one alive transaction, as `v_transactions_internal_alive` counts. */
+    private fun payeeIdsWithLiveTransactions(): Set<String> {
+        if (!hasTable("payee_mapping")) return emptySet()
+        return database.rawQuery(
+            """SELECT DISTINCT pm.targetId
+                FROM transactions t
+                LEFT JOIN transactions parent ON t.isChild = 1 AND parent.id = t.parent_id
+                JOIN payee_mapping pm ON pm.id = t.description
+                WHERE (t.tombstone = 0 OR t.tombstone IS NULL)
+                  AND t.date IS NOT NULL AND t.acct IS NOT NULL
+                  AND (t.isChild = 0 OR t.isChild IS NULL OR
+                       (t.parent_id IS NOT NULL AND parent.tombstone = 0))""",
+            null,
+        ).use { cursor -> buildSet { while (cursor.moveToNext()) cursor.stringOrNull(0)?.let(::add) } }
     }
 
     /**

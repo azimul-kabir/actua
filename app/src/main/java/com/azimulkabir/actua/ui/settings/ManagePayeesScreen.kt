@@ -24,6 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,9 +64,15 @@ internal data class ManagedPayeeSections(
     val transfers: List<ActualManagedPayee>,
 )
 
-internal fun managedPayeeSections(payees: List<ActualManagedPayee>, query: String): ManagedPayeeSections {
+internal fun managedPayeeSections(
+    payees: List<ActualManagedPayee>,
+    query: String,
+    unusedOnly: Boolean = false,
+): ManagedPayeeSections {
     val term = query.trim()
-    val matching = payees.filter { term.isEmpty() || it.name.contains(term, ignoreCase = true) }
+    val matching = payees.filter {
+        (term.isEmpty() || it.name.contains(term, ignoreCase = true)) && (!unusedOnly || it.unused)
+    }
     return ManagedPayeeSections(
         ordinary = matching.filter { it.transferAccountId == null },
         transfers = matching.filter { it.transferAccountId != null },
@@ -75,7 +82,8 @@ internal fun managedPayeeSections(payees: List<ActualManagedPayee>, query: Strin
 /**
  * Actual's Payees page on Android: rename, favorite, per-payee category learning, delete, and merge
  * or delete several payees after a long press. Transfer payees belong to their account and are
- * listed read-only.
+ * listed read-only. Each payee shows how many rules name it (tap to see them), and the Unused
+ * filter lists payees with no live transactions and no rules.
  */
 @Composable
 fun ManagePayeesScreen(
@@ -89,6 +97,7 @@ fun ManagePayeesScreen(
     onDelete: (List<ActualManagedPayee>) -> Unit,
     onMerge: (target: ActualManagedPayee, merged: List<ActualManagedPayee>) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPayeeRules: (ActualManagedPayee) -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var selectedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -96,7 +105,8 @@ fun ManagePayeesScreen(
     var renaming by remember { mutableStateOf<ActualManagedPayee?>(null) }
     var deleting by remember { mutableStateOf<List<ActualManagedPayee>?>(null) }
     var merging by remember { mutableStateOf<List<ActualManagedPayee>?>(null) }
-    val sections = remember(payees, query) { managedPayeeSections(payees, query) }
+    var unusedOnly by rememberSaveable { mutableStateOf(false) }
+    val sections = remember(payees, query, unusedOnly) { managedPayeeSections(payees, query, unusedOnly) }
     val byId = remember(payees) { payees.associateBy(ActualManagedPayee::id) }
     // Drop selections that disappeared after a sync or a write.
     val selected = selectedIds.mapNotNull(byId::get).filter { it.transferAccountId == null }
@@ -128,6 +138,13 @@ fun ManagePayeesScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
         )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            FilterChip(selected = !unusedOnly, onClick = { unusedOnly = false }, label = { Text(stringResource(R.string.fs_payees_filter_all)) })
+            FilterChip(selected = unusedOnly, onClick = { unusedOnly = true }, label = { Text(stringResource(R.string.fs_payees_filter_unused)) })
+        }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl)) {
             item(key = "learning") {
                 ActuaGroupedItem(GroupPosition.of(0, 1)) {
@@ -157,6 +174,7 @@ fun ManagePayeesScreen(
                     Text(
                         stringResource(
                             if (payees.none { it.transferAccountId == null }) R.string.fs_no_payees_yet
+                            else if (unusedOnly && query.isBlank()) R.string.fs_no_unused_payees
                             else R.string.fs_no_payees_match,
                         ),
                         style = MaterialTheme.typography.bodyLarge,
@@ -191,6 +209,16 @@ fun ManagePayeesScreen(
                         } else null,
                         trailing = if (selecting) null else {
                             {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (payee.ruleCount > 0) {
+                                    val ruleCountText = pluralStringResource(R.plurals.fs_payee_rule_count, payee.ruleCount, payee.ruleCount)
+                                    TextButton(
+                                        onClick = { onOpenPayeeRules(payee) },
+                                        modifier = Modifier.semantics {
+                                            contentDescription = "$ruleCountText: ${payee.name}"
+                                        },
+                                    ) { Text(ruleCountText, style = MaterialTheme.typography.labelMedium) }
+                                }
                                 Box {
                                     IconButton(onClick = { actionsFor = payee.id }) {
                                         Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.fs_payee_actions, payee.name))
@@ -223,6 +251,7 @@ fun ManagePayeesScreen(
                                         DropdownMenuItem(text = { Text(stringResource(R.string.fs_select)) }, onClick = { actionsFor = null; toggle(payee) })
                                         DropdownMenuItem(text = { Text(stringResource(R.string.fs_delete)) }, onClick = { actionsFor = null; deleting = listOf(payee) })
                                     }
+                                }
                                 }
                             }
                         },

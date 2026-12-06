@@ -54,6 +54,10 @@ data class ActualManagedPayee(
     val transferAccountId: String?,
     val favorite: Boolean,
     val learnCategories: Boolean,
+    /** Live rules naming this payee, excluding completed schedules' rules (upstream `payees-get-rule-counts`). */
+    val ruleCount: Int = 0,
+    /** No live transactions and no rules (upstream `payees-get-orphaned`); never set on transfer payees. */
+    val unused: Boolean = false,
 )
 
 data class ActualCategory(

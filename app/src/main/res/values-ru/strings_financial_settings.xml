@@ -480,6 +480,17 @@
     <string name="fs_payee_category_learning_off">Обучение категориям отключено</string>
     <string name="fs_no_payees_yet">Получателей пока нет</string>
     <string name="fs_no_payees_match">Нет получателей, подходящих под ваш запрос</string>
+    <plurals name="fs_payee_rule_count">
+        <item quantity="one">%d правило</item>
+        <item quantity="few">%d правила</item>
+        <item quantity="many">%d правил</item>
+        <item quantity="other">%d правила</item>
+    </plurals>
+    <string name="fs_payees_filter_all">Все</string>
+    <string name="fs_payees_filter_unused">Неиспользуемые</string>
+    <string name="fs_no_unused_payees">Нет неиспользуемых получателей</string>
+    <string name="fs_rules_payee_filter">Получатель: %1$s</string>
+    <string name="fs_clear_payee_filter">Сбросить фильтр по получателю</string>
     <string name="fs_unnamed_payee">Получатель без названия</string>
     <string name="fs_favorite">Избранное</string>
     <string name="fs_payee_actions">Действия для «%1$s»</string>

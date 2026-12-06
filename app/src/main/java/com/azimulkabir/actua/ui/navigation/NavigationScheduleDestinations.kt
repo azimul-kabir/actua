@@ -67,6 +67,7 @@ internal fun NavigationScheduleScreens(
     onCreditCardsReturnToBillsChange: (Boolean) -> Unit,
     scheduleRuleId: String?,
     onScheduleRuleIdChange: (String?) -> Unit,
+    onOpenPayeeRules: (payeeId: String) -> Unit,
     sharedImportText: String?,
     onSharedTextConsumed: () -> Unit,
     sharedImportFile: Uri?,
@@ -175,6 +176,7 @@ internal fun NavigationScheduleScreens(
             onDelete = { targets -> onDeletePayees(targets.map { it.id }) },
             onMerge = { target, merged -> onMergePayees(target.id, merged.map { it.id }) },
             modifier = contentModifier,
+            onOpenPayeeRules = { payee -> onOpenPayeeRules(payee.id) },
         )
         }
         DetailDestination.ImportTransactions -> ImportTransactionsScreen(

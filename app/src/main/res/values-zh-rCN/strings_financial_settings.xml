@@ -420,6 +420,14 @@
     <string name="fs_payee_category_learning_off">类别学习已关闭</string>
     <string name="fs_no_payees_yet">还没有收款人</string>
     <string name="fs_no_payees_match">没有符合搜索的收款人</string>
+    <plurals name="fs_payee_rule_count">
+        <item quantity="other">%d 条规则</item>
+    </plurals>
+    <string name="fs_payees_filter_all">全部</string>
+    <string name="fs_payees_filter_unused">未使用</string>
+    <string name="fs_no_unused_payees">没有未使用的收款人</string>
+    <string name="fs_rules_payee_filter">收款人：%1$s</string>
+    <string name="fs_clear_payee_filter">清除收款人筛选</string>
     <string name="fs_unnamed_payee">未命名的收款人</string>
     <string name="fs_favorite">收藏</string>
     <string name="fs_payee_actions">%1$s 的操作</string>

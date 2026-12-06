@@ -82,6 +82,20 @@ data class Rule(
     } }.toString()
 
     /**
+     * Upstream `iterateIds(rules, 'payee', ...)`: payee ids in `is`/`isNot`/`oneOf`/`notOneOf`
+     * conditions on the payee field and in `set` actions on it.
+     */
+    fun referencedPayeeIds(): Set<String> = buildSet {
+        conditions.filter { it.field == "payee" }.forEach { condition ->
+            when (condition.op) {
+                "is", "isNot" -> condition.value.text?.let(::add)
+                "oneOf", "notOneOf" -> condition.value.list?.forEach { value -> value.text?.let(::add) }
+            }
+        }
+        actions.filter { it.op == "set" && it.field == "payee" }.forEach { action -> action.value.text?.let(::add) }
+    }
+
+    /**
      * Upstream `migrateIds`: id-typed `is`/`isNot`/`oneOf`/`notOneOf` condition values and `set`
      * action values follow `payee_mapping`/`category_mapping`, so rules keep working after a
      * payee or category merge. Lists are de-duplicated after mapping, as upstream does.

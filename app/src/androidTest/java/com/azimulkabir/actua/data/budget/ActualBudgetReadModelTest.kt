@@ -1631,6 +1631,47 @@ class ActualBudgetReadModelTest {
     }
 
     @Test
+    fun managedPayeesCarryRuleCountsAndTheUnusedFlag() {
+        // Upstream payees-get-rule-counts / payees-get-orphaned (actua#1365).
+        val file = createDatabaseFile()
+        try {
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL("INSERT INTO payees VALUES ('idle','Idle',NULL,0), ('old-store','Old Store',NULL,1), ('by-action','By Action',NULL,0), ('by-list','By List',NULL,0), ('done-only','Done Only',NULL,0), ('deleted-tx','Deleted Tx',NULL,0)")
+                db.execSQL("INSERT INTO payee_mapping VALUES ('idle','idle'), ('old-store','store'), ('by-action','by-action'), ('by-list','by-list'), ('done-only','done-only'), ('deleted-tx','deleted-tx')")
+                db.execSQL("""INSERT INTO rules VALUES ('action-rule',NULL,'and',
+                    '[{"op":"contains","field":"imported_description","value":"x"}]',
+                    '[{"op":"set","field":"description","value":"by-action","type":"id"}]',0)""")
+                db.execSQL("""INSERT INTO rules VALUES ('list-rule',NULL,'and',
+                    '[{"op":"oneOf","field":"description","value":["by-list","old-store"],"type":"id"}]',
+                    '[{"op":"set","field":"category","value":"grocery","type":"id"}]',0)""")
+                db.execSQL("""INSERT INTO rules VALUES ('done-rule',NULL,'and',
+                    '[{"op":"is","field":"description","value":"done-only","type":"id"}]',
+                    '[{"op":"set","field":"category","value":"rent","type":"id"}]',0)""")
+                db.execSQL("""INSERT INTO rules VALUES ('dead-rule',NULL,'and',
+                    '[{"op":"is","field":"description","value":"idle","type":"id"}]',
+                    '[{"op":"set","field":"category","value":"rent","type":"id"}]',1)""")
+                db.execSQL("INSERT INTO schedules VALUES ('done-schedule','done-rule','Done',0,1,NULL,0)")
+                insertTransaction(db, "gone-tx", 0, 0, "checking", null, -100, "deleted-tx", 20260801, 9.0)
+                db.execSQL("UPDATE transactions SET tombstone = 1 WHERE id = 'gone-tx'")
+            }
+            ActualBudgetDatabase.open(file).use { database ->
+                val byId = database.fetchManagedPayees().associateBy { it.id }
+                // rent-rule names `store` in a condition; list-rule names it through the old-store mapping.
+                assertEquals(2, byId.getValue("store").ruleCount)
+                assertEquals(1, byId.getValue("by-action").ruleCount)
+                assertEquals(1, byId.getValue("by-list").ruleCount)
+                // A completed schedule's rule isn't counted but still keeps the payee from being unused.
+                assertEquals(0, byId.getValue("done-only").ruleCount)
+                assertEquals(0, byId.getValue("idle").ruleCount)
+                assertEquals(setOf("idle", "deleted-tx"), byId.values.filter { it.unused }.map { it.id }.toSet())
+                assertTrue(byId.getValue("transfer-savings").let { !it.unused && it.ruleCount == 0 })
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun commonPayeesCountRecentAliveTransactionsThroughTheMapping() {
         // Upstream getCommonPayees (actua#897).
         val file = createDatabaseFile()

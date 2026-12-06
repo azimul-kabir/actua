@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -25,7 +26,8 @@ class ManagePayeesScreenTest {
 
     private val payees = listOf(
         ActualManagedPayee("cafe", "Cafe", null, favorite = true, learnCategories = true),
-        ActualManagedPayee("grocer", "Grocer", null, favorite = false, learnCategories = false),
+        ActualManagedPayee("grocer", "Grocer", null, favorite = false, learnCategories = false, ruleCount = 2, unused = false),
+        ActualManagedPayee("idle", "Idle", null, favorite = false, learnCategories = true, unused = true),
         ActualManagedPayee("t-savings", "Savings", "savings", favorite = false, learnCategories = true),
     )
 
@@ -34,13 +36,14 @@ class ManagePayeesScreenTest {
         onDelete: (List<ActualManagedPayee>) -> Unit = {},
         onMerge: (ActualManagedPayee, List<ActualManagedPayee>) -> Unit = { _, _ -> },
         onSetLearnEnabled: (Boolean) -> Unit = {},
+        onOpenPayeeRules: (ActualManagedPayee) -> Unit = {},
     ) = compose.setContent {
         MaterialTheme {
             ManagePayeesScreen(
                 payees = payees, learnCategoriesEnabled = true, onBack = {},
                 onSetLearnCategoriesEnabled = onSetLearnEnabled, onRename = onRename,
                 onSetFavorite = { _, _ -> }, onSetLearnCategories = { _, _ -> },
-                onDelete = onDelete, onMerge = onMerge,
+                onDelete = onDelete, onMerge = onMerge, onOpenPayeeRules = onOpenPayeeRules,
             )
         }
     }
@@ -50,6 +53,24 @@ class ManagePayeesScreenTest {
         compose.onNodeWithText("Savings").assertExists()
         compose.onNodeWithText("Category learning off").assertExists()
         compose.onAllNodesWithContentDescription("Actions for Savings").assertCountEquals(0)
+    }
+
+    @Test fun ruleCountOpensTheRulesForThatPayee() {
+        var opened: String? = null
+        show(onOpenPayeeRules = { opened = it.id })
+
+        compose.onNodeWithText("2 rules").performClick()
+        assertEquals("grocer", opened)
+    }
+
+    @Test fun unusedFilterListsOnlyPayeesWithoutTransactionsOrRules() {
+        show()
+        compose.onNodeWithText("Unused").performClick()
+
+        compose.onNodeWithText("Idle").assertExists()
+        compose.onAllNodesWithContentDescription("Actions for Cafe").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Actions for Grocer").assertCountEquals(0)
+        compose.onNodeWithText("Savings").assertDoesNotExist()
     }
 
     @Test fun renameUsesTheTrimmedName() {

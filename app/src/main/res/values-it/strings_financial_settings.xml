@@ -460,6 +460,16 @@
     <string name="fs_payee_category_learning_off">Apprendimento delle categorie disattivato</string>
     <string name="fs_no_payees_yet">Ancora nessun beneficiario</string>
     <string name="fs_no_payees_match">Nessun beneficiario corrisponde alla ricerca</string>
+    <plurals name="fs_payee_rule_count">
+        <item quantity="one">%d regola</item>
+        <item quantity="many">%d regole</item>
+        <item quantity="other">%d regole</item>
+    </plurals>
+    <string name="fs_payees_filter_all">Tutti</string>
+    <string name="fs_payees_filter_unused">Non usati</string>
+    <string name="fs_no_unused_payees">Nessun beneficiario inutilizzato</string>
+    <string name="fs_rules_payee_filter">Beneficiario: %1$s</string>
+    <string name="fs_clear_payee_filter">Rimuovi filtro beneficiario</string>
     <string name="fs_unnamed_payee">Beneficiario senza nome</string>
     <string name="fs_favorite">Preferito</string>
     <string name="fs_payee_actions">Azioni per %1$s</string>
