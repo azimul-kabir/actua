@@ -463,6 +463,10 @@ fun SettingsScreen(
                     runCatching { tagRepository.setHidden(tags, hidden) }
                         .onSuccess { if (it) tagVersion += 1 }
                 },
+                onFindInNotes = {
+                    runCatching { tagRepository.discoverFromNotes() }.getOrNull()
+                        ?.also { if (it > 0) tagVersion += 1 }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         } else Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollStates.getValue(shownPage))) {

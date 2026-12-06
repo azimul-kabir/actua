@@ -534,4 +534,7 @@
         <item quantity="other">删除 %d 个标签？</item>
     </plurals>
     <string name="fs_delete_tags_message">这会删除受管理标签的元数据。历史交易备注中已有的话题标签将保留为不受管理的话题标签。</string>
+    <string name="fs_find_tags_in_notes">在备注中查找标签</string>
+    <plurals name="fs_find_tags_result"><item quantity="other">已从备注中添加 %d 个标签</item></plurals>
+    <string name="fs_find_tags_none">备注中没有未管理的标签</string>
 </resources>

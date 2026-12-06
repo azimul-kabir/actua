@@ -49,6 +49,17 @@ class TagParityCorpusTest {
         case.tags?.let { assertEquals(case.notes, it, findTagOccurrences(case.notes).map { tag -> tag.name }) }
     }
 
+    /** `discoverTags` matches every tag in each note with `(?<!#)#([^#\\s]+)`; the matcher must agree on all of them. */
+    @Test fun discoverMatcherMatchesActual() = corpus.forEach { case ->
+        case.tags?.let { assertEquals(case.notes, it, TagSyntax.names(case.notes)) }
+    }
+
+    @Test fun discoverMatcherKeepsRepeatsAndCase() {
+        assertEquals(listOf("food", "Food", "food"), TagSyntax.names("#food #Food\n#food"))
+        assertEquals(listOf("a", "b"), TagSyntax.names("x#a##c#b"))
+        assertEquals(emptyList<String>(), TagSyntax.names(""))
+    }
+
     @Test fun renameMatchesActual() = corpus.forEach { case ->
         case.renamed?.let { assertEquals(case.notes, it, renameTagInNotes(case.notes, "food", "meal")) }
     }

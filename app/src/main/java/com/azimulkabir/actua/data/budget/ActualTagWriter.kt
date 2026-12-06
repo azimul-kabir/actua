@@ -87,6 +87,31 @@ class ActualTagWriter(
         persist(fields(id, mapOf("tag" to name)) + noteMessages)
     }
 
+    /**
+     * Actual's `tags-discover`: a tag with no color for every `#tag` in live transaction notes (split lines
+     * included) that has no live managed tag, matched case-sensitively, all in one batch. Like `createTag`, a
+     * deleted tag of the same name is brought back on its own row, since `tags.tag` is UNIQUE. Returns the
+     * names that were added, in the order they were first found.
+     */
+    @Synchronized
+    fun discover(): List<String> {
+        val found = database.fetchNotesWithHashes()
+            .flatMap { (_, notes) -> TagSyntax.names(notes) }
+            .distinct()
+        val added = mutableListOf<String>()
+        val messages = mutableListOf<CrdtMessage>()
+        for (name in found) {
+            val row = database.fetchTagRowByName(name)
+            if (row != null && !row.deleted) continue
+            added += name
+            messages += fields(row?.id ?: idFactory(), linkedMapOf(
+                "tag" to name, "color" to null, "description" to null, "tombstone" to 0,
+            ))
+        }
+        if (messages.isNotEmpty()) persist(messages)
+        return added
+    }
+
     /** Actual deletes managed metadata by tombstoning the tag; note text is left intact. */
     fun delete(id: String) {
         require(id.isNotBlank())

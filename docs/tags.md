@@ -14,6 +14,8 @@ Open **Manage → Tags** to create, edit, recolor, describe, hide/show, rename, 
 
 To change several tags at once, long-press a tag (or choose **Select** from its actions menu), then tap more tags to add or remove them. The header shows how many are selected and offers **Hide**, **Show** and **Delete**; each is written as one batch, like Actual's bulk actions, and Delete asks to confirm first. Back, or the header's back arrow, leaves selection without changing anything. With TalkBack, each tag reads as selected or not selected while selecting.
 
+To manage hashtags already typed in notes, tap the tag icon in the Manage Tags header (**Find tags in notes**). Actua scans live transaction notes, split lines included, and adds a tag with no color for each `#tag` that has no managed tag, in one batch, then reports how many it added. Existing tags are never changed or duplicated; a deleted tag with the same name is brought back on its own row, as in Actual. Names are matched case-sensitively, so `#Food` and `#food` are separate tags.
+
 Tap a managed tag, or use its actions menu and choose **View transactions**, to see transactions containing that exact tag. The active tag is shown as a removable filter chip. Parent and split notes are both considered.
 
 ## Sync and offline behavior
@@ -24,7 +26,7 @@ Changes made by another Actual client become visible after the next successful s
 
 ## Compatibility notes
 
-Tag names cannot contain whitespace or `#`. Managed and unmanaged hashtags can coexist in notes. Filtering does not require a hashtag to have managed metadata, but Manage Tags exposes discovery from canonical managed tags. Long tag collections can be searched from Manage Tags before opening transaction discovery.
+Tag names cannot contain whitespace or `#`. Managed and unmanaged hashtags can coexist in notes. Filtering does not require a hashtag to have managed metadata, but Manage Tags can add managed tags for unmanaged hashtags with **Find tags in notes**. Long tag collections can be searched from Manage Tags before opening transaction discovery.
 
 ## Parity with Actual
 
@@ -92,7 +94,7 @@ follows another `#` never starts a tag. All of the following come from the corpu
 | Rule runs: `hasTags` (all), `hasAnyTag` (any) | case-insensitive (`Condition.eval` lowercases both) | case-insensitive (`TagFilter.contains`) | Match |
 | Report and dashboard filters with `hasTags`/`hasAnyTag` | AQL `REGEXP`, case-sensitive | case-sensitive when not a rule run | Match ([#985](https://github.com/azimul-kabir/actua/issues/985)) |
 | A tag's transactions | Manage Tags opens the register filtered by `notes hasTags #tag` (case-sensitive) | **View transactions**: exact token, parent and split notes, case-sensitive (`ui/transactions/TransactionTagFilter.kt`) | Match ([#985](https://github.com/azimul-kabir/actua/issues/985)) |
-| Find tags in notes (`tags-discover`) | creates a tag, with no color, for each unmanaged `#tag` in notes | not offered; unmanaged hashtags still match filters | **N/A** |
+| Find tags in notes (`tags-discover`) | creates a tag, with no color, for each unmanaged `#tag` in notes | **Find tags in notes** in the Manage Tags header: same matcher, case-sensitive, one `applyLocalMessages` batch (`ActualTagWriter.discover`) | Match ([#1363](https://github.com/azimul-kabir/actua/issues/1363)) |
 | `show-hidden-tags` synced preference | Manage Tags shows hidden tags | not read; Manage Tags always lists hidden tags | Intentional |
 
 ### Divergences
