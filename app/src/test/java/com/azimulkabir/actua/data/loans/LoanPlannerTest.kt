@@ -118,4 +118,68 @@ class LoanPlannerTest {
         assertEquals(6 to 0, LoanPlanner.years(72))
         assertEquals(0 to 7, LoanPlanner.years(7))
     }
+
+    @Test
+    fun whatIfWithAllAdjustmentsAtZeroEqualsTheBaseline() {
+        val plan = LoanPlanner.plan(
+            loan, balance, 36_500, 0, start, extraMonthlyCents = 0, lumpSumMonth = 7, alternativeRatePercent = 6.0,
+        )
+        assertTrue(plan.isAtMinimum)
+        assertNull(plan.alternativeRatePercent)
+        assertEquals(plan.minimum, plan.chosen)
+        assertNull(plan.savings)
+        assertEquals(424_573L, plan.chosen!!.totalInterest)
+    }
+
+    @Test
+    fun extraMonthlyPaymentAddsToEveryPayment() {
+        val plan = LoanPlanner.plan(loan, balance, 36_500, 0, start, extraMonthlyCents = 10_000)
+        val direct = LoanAmortization.schedule(2_200_000, 6.0, 46_500, start)
+        assertEquals(direct, plan.chosen)
+        assertEquals(424_573L, plan.minimum!!.totalInterest)
+        assertTrue(plan.savings!!.interestCents > 0 && plan.savings!!.months > 0)
+    }
+
+    @Test
+    fun lumpSumLandsOnTheChosenMonthOnly() {
+        val plan = LoanPlanner.plan(loan, balance, 36_500, 500_000, start, lumpSumMonth = 13)
+        val chosen = plan.chosen!!
+        assertEquals(36_500L, chosen.entries[11].payment)
+        assertEquals(536_500L, chosen.entries[12].payment)
+        assertEquals(36_500L, chosen.entries[13].payment)
+        // Same result as the date-keyed extra for 2023-12.
+        val byDate = LoanAmortization.schedule(2_200_000, 6.0, 36_500, start, 0, mapOf(DayDate(2023, 12, 1) to 500_000L))
+        assertEquals(byDate, chosen)
+        // Before month 13 nothing differs from the baseline.
+        assertEquals(plan.minimum!!.entries.take(12), chosen.entries.take(12))
+        assertTrue(plan.savings!!.interestCents > 0)
+    }
+
+    @Test
+    fun lumpSumPeriodScalesWithPaymentFrequency() {
+        assertEquals(0, LoanPlanner.lumpSumPeriod(1, LoanPaymentFrequency.MONTHLY))
+        assertEquals(5, LoanPlanner.lumpSumPeriod(6, LoanPaymentFrequency.MONTHLY))
+        assertEquals(0, LoanPlanner.lumpSumPeriod(0, LoanPaymentFrequency.MONTHLY))
+        assertEquals(26, LoanPlanner.lumpSumPeriod(13, LoanPaymentFrequency.BIWEEKLY))
+        assertEquals(24, LoanPlanner.lumpSumPeriod(13, LoanPaymentFrequency.SEMI_MONTHLY))
+    }
+
+    @Test
+    fun alternativeRateChangesOnlyTheChosenSchedule() {
+        val plan = LoanPlanner.plan(loan, balance, 36_500, 0, start, alternativeRatePercent = 4.0)
+        assertFalse(plan.isAtMinimum)
+        assertEquals(4.0, plan.alternativeRatePercent!!, 0.0)
+        assertEquals(LoanAmortization.schedule(2_200_000, 6.0, 36_500, start), plan.minimum)
+        assertEquals(LoanAmortization.schedule(2_200_000, 4.0, 36_500, start), plan.chosen)
+        // 22,000.00 x 4% / 12 = 73.33 -> 7,333 cents, rounded HALF_UP once per period.
+        assertEquals(7_333L, plan.chosen!!.entries.first().interest)
+        assertTrue(plan.savings!!.interestCents > 0)
+    }
+
+    @Test
+    fun aHigherAlternativeRateNeverReportsNegativeSavings() {
+        val plan = LoanPlanner.plan(loan, balance, 36_500, 0, start, alternativeRatePercent = 9.0)
+        assertTrue(plan.chosen!!.totalInterest > plan.minimum!!.totalInterest)
+        assertNull(plan.savings)
+    }
 }

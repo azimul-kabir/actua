@@ -19,6 +19,8 @@ object LoanPlanner {
         val frequency: LoanPaymentFrequency = LoanPaymentFrequency.MONTHLY,
         val paymentDay: Int? = null,
         val secondPaymentDay: Int? = null,
+        /** Alternative annual rate (a refinance) the chosen schedule uses, or null for the loan's own rate. */
+        val alternativeRatePercent: Double? = null,
     ) {
         val interestRemainingCents: Long? get() = chosen?.totalInterest
         val totalRemainingCents: Long? get() = chosen?.let { owedCents + it.totalInterest }
@@ -33,30 +35,52 @@ object LoanPlanner {
             }
     }
 
-    /** Both schedules start at [start]; [extraCents] is a one-off paid on top of the payment in that period. */
+    /**
+     * Payment number (zero-based) a lump sum lands on when it is paid in [month] (1 = the first payment,
+     * counted in calendar months from the start, so a biweekly loan reaches it after about 26 / 12 payments
+     * a month, rounded down).
+     */
+    fun lumpSumPeriod(month: Int, frequency: LoanPaymentFrequency): Int =
+        ((month.coerceAtLeast(1) - 1) * frequency.periodsPerYear) / 12
+
+    /**
+     * Both schedules start at [start]. The baseline is always the loan's own rate at its minimum payment.
+     * The chosen schedule pays [paymentCents] plus [extraMonthlyCents] every period, plus a one-off
+     * [extraCents] on the payment that falls in [lumpSumMonth] (1 = first), and charges
+     * [alternativeRatePercent] instead of the loan's rate when it is set. Every period's interest is
+     * rounded HALF_UP to the cent, as in [LoanAmortization.schedule], so with every adjustment at zero the
+     * chosen schedule equals the baseline.
+     */
     fun plan(
         config: LoanConfig,
         accountBalanceCents: Long,
         paymentCents: Long,
         extraCents: Long,
         start: DayDate,
+        extraMonthlyCents: Long = 0,
+        lumpSumMonth: Int = 1,
+        alternativeRatePercent: Double? = null,
     ): Plan {
         val owed = LoanConfig.owedCents(accountBalanceCents)
-        fun schedule(payment: Long, extra: Long) = LoanAmortization.schedule(
-            owed, config.annualRatePercent, payment, start, config.escrowOrFeesCents ?: 0,
-            if (extra > 0) mapOf(start to extra) else emptyMap(),
+        val lumpPeriod = lumpSumPeriod(lumpSumMonth, config.paymentFrequency)
+        fun schedule(payment: Long, extra: Long, rate: Double) = LoanAmortization.schedule(
+            owed, rate, payment, start, config.escrowOrFeesCents ?: 0,
             frequency = config.paymentFrequency,
             paymentDay = config.paymentDay,
             secondPaymentDay = config.secondPaymentDay,
+            extraByPeriod = if (extra > 0) mapOf(lumpPeriod to extra) else emptyMap(),
         )
+        val rate = alternativeRatePercent?.takeIf { it != config.annualRatePercent }
         return Plan(
             owedCents = owed,
-            minimum = schedule(config.minimumPaymentCents, 0),
-            chosen = schedule(paymentCents, extraCents),
-            isAtMinimum = paymentCents == config.minimumPaymentCents && extraCents == 0L,
+            minimum = schedule(config.minimumPaymentCents, 0, config.annualRatePercent),
+            chosen = schedule(paymentCents + extraMonthlyCents, extraCents, rate ?: config.annualRatePercent),
+            isAtMinimum = paymentCents == config.minimumPaymentCents && extraCents == 0L &&
+                extraMonthlyCents == 0L && rate == null,
             frequency = config.paymentFrequency,
             paymentDay = config.paymentDay,
             secondPaymentDay = config.secondPaymentDay,
+            alternativeRatePercent = rate,
         )
     }
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Percent
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.loans.LoanPlanner
 import com.azimulkabir.actua.model.LoanStatus
 import com.azimulkabir.actua.model.parsePositiveCents
+import com.azimulkabir.actua.model.parseRatePercent
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaFormTextField
@@ -75,11 +77,22 @@ internal fun LoanPlannerSheet(loan: LoanStatus, hideDecimals: Boolean, onDismiss
     var payment by remember { mutableStateOf(centsText(config.minimumPaymentCents)) }
     var targetMonths by remember { mutableStateOf("") }
     var extra by remember { mutableStateOf("") }
+    var extraMonthly by remember { mutableStateOf("") }
+    var lumpMonth by remember { mutableStateOf("") }
+    var altRate by remember { mutableStateOf("") }
     // A blank or invalid field falls back to the minimum payment / no extra, as in Actuali.
     val paymentCents = parsePositiveCents(payment, decimals) ?: config.minimumPaymentCents
     val extraCents = parsePositiveCents(extra, decimals) ?: 0L
-    val plan = remember(loan.balanceCents, config, paymentCents, extraCents, start) {
-        LoanPlanner.plan(config, loan.balanceCents, paymentCents, extraCents, start)
+    val extraMonthlyCents = parsePositiveCents(extraMonthly, decimals) ?: 0L
+    val lumpSumMonth = lumpMonth.toIntOrNull()?.coerceAtLeast(1) ?: 1
+    val alternativeRate = parseRatePercent(altRate)
+    val plan = remember(
+        loan.balanceCents, config, paymentCents, extraCents, extraMonthlyCents, lumpSumMonth, alternativeRate, start,
+    ) {
+        LoanPlanner.plan(
+            config, loan.balanceCents, paymentCents, extraCents, start,
+            extraMonthlyCents = extraMonthlyCents, lumpSumMonth = lumpSumMonth, alternativeRatePercent = alternativeRate,
+        )
     }
     val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)
     val filter: (String) -> String = { value -> value.filter { it.isDigit() || it == '.' || it == ',' } }
@@ -109,13 +122,22 @@ internal fun LoanPlannerSheet(loan: LoanStatus, hideDecimals: Boolean, onDismiss
                         targetMonths = value.filter(Char::isDigit).take(3)
                         targetMonths.toIntOrNull()?.let { months ->
                             LoanPlanner.paymentForMonths(config, loan.balanceCents, months, start)?.let {
-                                payment = centsText(it); extra = ""
+                                payment = centsText(it); extra = ""; extraMonthly = ""; altRate = ""
                             }
                         }
                     }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 ActuaCardDivider()
+                ActuaFormTextField(Icons.Outlined.Savings, stringResource(R.string.loan_planner_extra_monthly), extraMonthly,
+                    { extraMonthly = filter(it); targetMonths = "" }, keyboardOptions = decimal)
+                ActuaCardDivider()
                 ActuaFormTextField(Icons.Outlined.Savings, stringResource(R.string.loan_planner_extra), extra,
                     { extra = filter(it); targetMonths = "" }, keyboardOptions = decimal)
+                ActuaCardDivider()
+                ActuaFormTextField(Icons.Outlined.Schedule, stringResource(R.string.loan_planner_lump_month), lumpMonth,
+                    { lumpMonth = it.filter(Char::isDigit).take(3) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                ActuaCardDivider()
+                ActuaFormTextField(Icons.Outlined.Percent, stringResource(R.string.loan_planner_alt_apr), altRate,
+                    { altRate = filter(it); targetMonths = "" }, keyboardOptions = decimal)
             }
             Text(stringResource(R.string.loan_planner_note), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Spacing.xs))
@@ -179,7 +201,13 @@ private fun LoanBurndownChart(
         add(LineChartSeries(stringResource(R.string.loan_planner_your_series), MaterialTheme.colorScheme.primary, padded(chosenPoints), fill = true))
     }
     val monthsChosen = (chosen.paymentCount * 12 + plan.frequency.periodsPerYear - 1) / plan.frequency.periodsPerYear
-    val description = stringResource(R.string.loan_planner_chart_description, loanDurationText(monthsChosen))
+    val savings = plan.savings
+    val description = if (savings != null) {
+        stringResource(R.string.loan_planner_chart_summary, loanDurationText(monthsChosen),
+            formatMoneyCents(savings.interestCents, hideDecimals))
+    } else {
+        stringResource(R.string.loan_planner_chart_description, loanDurationText(monthsChosen))
+    }
     LineChart(
         periods = LoanPlanner.periods(start, count, plan.frequency, plan.paymentDay, plan.secondPaymentDay),
         series = series,

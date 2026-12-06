@@ -63,7 +63,10 @@
     <string name="loan_planner_title">返済シミュレーター</string>
     <string name="loan_planner_minimum">必要な最低返済額</string>
     <string name="loan_planner_target_months">完済までの期間（か月）</string>
-    <string name="loan_planner_extra">今月の追加返済</string>
+    <string name="loan_planner_extra">一括の追加返済</string>
+    <string name="loan_planner_extra_monthly">毎回の追加返済</string>
+    <string name="loan_planner_lump_month">一括返済する月</string>
+    <string name="loan_planner_alt_apr">代替の年利</string>
     <string name="loan_planner_note">返済額を増やしたり、一度だけ追加で返済したりすると、返済期間が短くなり利息が減ります。ここでの内容は保存されません。実行した場合にどうなるかを示すだけです。</string>
     <string name="loan_planner_principal">元本</string>
     <string name="loan_planner_interest">残りの利息</string>
@@ -73,6 +76,7 @@
     <string name="loan_planner_minimum_series">最低返済額</string>
     <string name="loan_planner_your_series">あなたの返済額</string>
     <string name="loan_planner_chart_description">ローン残高の推移、%1$sで完済</string>
+    <string name="loan_planner_chart_summary">ローン残高の推移、%1$sで完済、利息%2$sの節約</string>
     <string name="loans_frequency">返済の頻度</string>
     <string name="loans_frequency_monthly">毎月</string>
     <string name="loans_frequency_semi_monthly">月2回</string>
