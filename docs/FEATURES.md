@@ -31,6 +31,7 @@ Actual Budget, see [BACKEND_PARITY.md](../BACKEND_PARITY.md).
 - Lucide icon pack for categories and accounts (Supporter extra): a searchable tab of about 240 line icons in the icon picker, tinted with the theme; everyone can browse it, supporters can choose from it, and a lapsed supporter's choices are kept but hidden until support returns
 - Payee management (rename, merge, delete, favorite, category learning), with suggested and location-aware payees
 - Global search, and transaction search that also matches amounts and dates
+- Saved filters on the Transactions tab: name the current search and status filter and reapply it from a chip, kept on the device per budget and never synced
 - Optional app lock (biometrics or the device PIN, with a relock timeout) and a setting that hides Actua in the recents screen and blocks screenshots (see [docs/APP_LOCK.md](APP_LOCK.md))
 - Automatic local backups and restore, with recovery options (try again, re-download, restore a backup or delete) for a budget that can't be opened, plus optional Google Drive backup and restore with client-side authenticated AES-256-GCM encryption
 - Settings backup: save this phone's Actua settings (not the budget) to a separate password-protected `.actuaset` file and restore them on another phone, with an optional encrypted server login (see [docs/SETTINGS_BACKUP.md](SETTINGS_BACKUP.md))
