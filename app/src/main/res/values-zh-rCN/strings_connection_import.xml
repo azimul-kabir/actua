@@ -306,6 +306,9 @@
     <string name="leave_unknown_payee_empty_caption">通知中没有商户名称时，将收款人留空，而不是使用应用名称。</string>
     <string name="leave_notes_empty">备注留空</string>
     <string name="leave_notes_empty_caption">不在备注中添加“Imported from …”。</string>
+    <string name="import_note_text">导入备注文本</string>
+    <string name="import_note_text_placeholder">Imported from {app}</string>
+    <string name="import_note_text_caption">用于此设备上导入交易的备注。{app} 会替换为来源名称。留空则使用默认文本。</string>
     <string name="automation_apps">自动化应用</string>
     <string name="accept_from_automation_apps">接收来自自动化应用的交易</string>
     <string name="token_label">令牌</string>

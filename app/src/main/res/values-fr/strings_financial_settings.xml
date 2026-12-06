@@ -528,4 +528,7 @@
         <item quantity="other">Supprimer %d étiquettes ?</item>
     </plurals>
     <string name="fs_delete_tags_message">Cette action supprime les métadonnées des étiquettes gérées. Les hashtags existants dans les notes des opérations passées resteront comme des hashtags non gérés.</string>
+    <string name="fs_find_tags_in_notes">Trouver les tags dans les notes</string>
+    <plurals name="fs_find_tags_result"><item quantity="one">%d tag ajouté depuis les notes</item><item quantity="many">%d tags ajoutés depuis les notes</item><item quantity="other">%d tags ajoutés depuis les notes</item></plurals>
+    <string name="fs_find_tags_none">Aucun tag non géré trouvé dans les notes</string>
 </resources>

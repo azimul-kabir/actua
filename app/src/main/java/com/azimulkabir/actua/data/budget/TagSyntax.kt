@@ -27,4 +27,28 @@ internal object TagSyntax {
         while (end < text.length && text[end] == '#') end++
         return end - index
     }
+
+    /**
+     * Every tag name in [notes], in order and repeats included: Actual's `discoverTags` matcher
+     * `(?<!#)#([^#\s]+)`. A run of two or more `#` never starts a tag.
+     */
+    fun names(notes: String): List<String> {
+        val result = mutableListOf<String>()
+        var index = 0
+        while (index < notes.length) {
+            if (notes[index] != '#') {
+                index++
+                continue
+            }
+            val run = hashRun(notes, index)
+            if (run > 1) {
+                index += run
+                continue
+            }
+            val end = nameEnd(notes, index + 1)
+            if (end > index + 1) result += notes.substring(index + 1, end)
+            index = end
+        }
+        return result
+    }
 }

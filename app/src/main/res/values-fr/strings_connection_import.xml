@@ -306,6 +306,9 @@
     <string name="leave_unknown_payee_empty_caption">Si une alerte n’indique pas de commerçant, laisser le bénéficiaire vide au lieu d’utiliser le nom de l’application.</string>
     <string name="leave_notes_empty">Laisser les notes vides</string>
     <string name="leave_notes_empty_caption">Ne pas ajouter « Imported from … » aux notes.</string>
+    <string name="import_note_text">Texte de note à l’import</string>
+    <string name="import_note_text_placeholder">Imported from {app}</string>
+    <string name="import_note_text_caption">Utilisé pour les notes des transactions importées sur cet appareil. {app} est remplacé par le nom de la source. Laissez vide pour la valeur par défaut.</string>
     <string name="automation_apps">Applications d’automatisation</string>
     <string name="accept_from_automation_apps">Accepter les opérations des applications d’automatisation</string>
     <string name="token_label">Jeton</string>

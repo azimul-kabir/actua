@@ -306,6 +306,9 @@
     <string name="leave_unknown_payee_empty_caption">Se um alerta não informar o estabelecimento, deixa o beneficiário vazio em vez de usar o nome do app.</string>
     <string name="leave_notes_empty">Deixar as notas vazias</string>
     <string name="leave_notes_empty_caption">Não adicionar “Imported from …” às notas.</string>
+    <string name="import_note_text">Texto da nota ao importar</string>
+    <string name="import_note_text_placeholder">Imported from {app}</string>
+    <string name="import_note_text_caption">Usado nas notas das transações importadas neste dispositivo. {app} é substituído pelo nome da origem. Deixe vazio para usar o padrão.</string>
     <string name="automation_apps">Apps de automação</string>
     <string name="accept_from_automation_apps">Aceitar transações de apps de automação</string>
     <string name="token_label">Token</string>

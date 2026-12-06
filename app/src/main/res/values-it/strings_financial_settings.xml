@@ -580,4 +580,7 @@
         <item quantity="other">Eliminare %d tag?</item>
     </plurals>
     <string name="fs_delete_tags_message">Questo elimina i metadati dei tag gestiti. Gli hashtag già presenti nelle note delle transazioni passate resteranno come hashtag non gestiti.</string>
+    <string name="fs_find_tags_in_notes">Trova tag nelle note</string>
+    <plurals name="fs_find_tags_result"><item quantity="one">%d tag aggiunto dalle note</item><item quantity="many">%d tag aggiunti dalle note</item><item quantity="other">%d tag aggiunti dalle note</item></plurals>
+    <string name="fs_find_tags_none">Nessun tag non gestito trovato nelle note</string>
 </resources>
