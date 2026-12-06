@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added `actua://uncategorized` and `actua://tag/<name>` links that open the Uncategorized list or a tag's transactions from Tasker, shortcuts and notifications ([#2022](https://github.com/azimul-kabir/actua/pull/2022))
 - Added Top Spending and Spending Pace charts to Home ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Aligned Budget and Reports headers and made Home favorites follow Budget and Accounts display settings ([#2013](https://github.com/azimul-kabir/actua/pull/2013))
 

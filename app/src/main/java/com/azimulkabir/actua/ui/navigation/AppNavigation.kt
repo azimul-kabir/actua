@@ -223,6 +223,8 @@ import com.azimulkabir.actua.data.receipts.createReceiptScanner
 import com.azimulkabir.actua.data.preferences.HomePreferences
 import com.azimulkabir.actua.data.preferences.TabBarPreferences
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
+import com.azimulkabir.actua.data.budget.ActiveTagRepository
+import com.azimulkabir.actua.data.navigation.DeepLink
 import com.azimulkabir.actua.data.budget.BudgetMetadata
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.budget.BudgetFileManager
@@ -704,6 +706,8 @@ fun AppNavigation(
     }
     // Set by the support prompt's "See options"; Settings opens its Support page and clears it.
     var openSupportPage by settingsPreferenceState.openSupportPage
+    // Set by an actua://tag/<name> link; Settings opens that tag's transactions and clears it.
+    var openTagRequest by rememberSaveable { mutableStateOf<String?>(null) }
     fun openCapturedReview(fromImport: Boolean = false) {
         importNavigationState.openReview(fromImport) { detail = it }
     }
@@ -1501,6 +1505,31 @@ fun AppNavigation(
                 transactionStatusFilter = TransactionStatusFilter.ALL
                 registerLaunchNonce = request.nonce
                 detail = DetailDestination.Transactions
+            }
+            DeepLink.ACTION -> when (val link = DeepLink.parse(request.target)) {
+                DeepLink.Target.Uncategorized -> {
+                    destination = MainDestination.Accounts
+                    transactionAccount = null
+                    transactionCategory = null
+                    transactionMonth = null
+                    transactionSearch = ""
+                    transactionsReturnCategory = null
+                    transactionStatusFilter = TransactionStatusFilter.UNCATEGORIZED
+                    registerLaunchNonce = request.nonce
+                    detail = DetailDestination.Transactions
+                }
+                is DeepLink.Target.Tag -> {
+                    // An unknown tag changes nothing, so a link that finds no match never replaces what is open.
+                    val stored = withContext(Dispatchers.IO) {
+                        runCatching { ActiveTagRepository(appContext).tags().map { it.tag } }.getOrDefault(emptyList())
+                    }
+                    DeepLink.resolveTag(link.name, stored)?.let { tag ->
+                        destination = MainDestination.Manage
+                        detail = DetailDestination.Main
+                        openTagRequest = tag
+                    }
+                }
+                null -> Unit
             }
             WidgetActions.BUDGET -> {
                 destination = MainDestination.Budget
@@ -3752,6 +3781,8 @@ fun AppNavigation(
                     returnToRootRequest = rootRequests[MainDestination.Manage] ?: 0,
                     openSupportPage = openSupportPage,
                     onSupportPageOpened = { openSupportPage = false },
+                    openTagRequest = openTagRequest,
+                    onTagRequestHandled = { openTagRequest = null },
                 ) }
             }
         }
