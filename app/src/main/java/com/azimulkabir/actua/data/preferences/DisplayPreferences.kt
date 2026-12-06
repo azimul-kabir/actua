@@ -327,6 +327,16 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(GROUP_TRANSACTIONS_BY_DATE, true)
         set(value) { preferences.edit().putBoolean(GROUP_TRANSACTIONS_BY_DATE, value).apply() }
 
+    /** Stored [com.azimulkabir.actua.ui.transactions.TransactionSwipeAction] key for swiping a transaction row right. */
+    var transactionSwipeRight: String
+        get() = preferences.getString(TRANSACTION_SWIPE_RIGHT, "edit") ?: "edit"
+        set(value) { preferences.edit().putString(TRANSACTION_SWIPE_RIGHT, value).apply() }
+
+    /** Stored action key for swiping a transaction row left. */
+    var transactionSwipeLeft: String
+        get() = preferences.getString(TRANSACTION_SWIPE_LEFT, "delete") ?: "delete"
+        set(value) { preferences.edit().putString(TRANSACTION_SWIPE_LEFT, value).apply() }
+
     var showAccountsMonthlySummary: Boolean
         get() = preferences.getBoolean(SHOW_ACCOUNTS_MONTHLY_SUMMARY, true)
         set(value) { preferences.edit().putBoolean(SHOW_ACCOUNTS_MONTHLY_SUMMARY, value).apply() }
@@ -456,6 +466,8 @@ class DisplayPreferences(context: Context) {
         const val HOME_PAGE = "Home"
         const val DEFAULT_ACCOUNT = "default_account"
         const val GROUP_TRANSACTIONS_BY_DATE = "group_transactions_by_date"
+        const val TRANSACTION_SWIPE_RIGHT = "transaction_swipe_right"
+        const val TRANSACTION_SWIPE_LEFT = "transaction_swipe_left"
         const val SHOW_ACCOUNTS_MONTHLY_SUMMARY = "show_accounts_monthly_summary"
         const val SHOW_ACCOUNT_TYPE_LABELS = "show_account_type_labels"
         const val SHOW_ACCOUNT_TYPE_ICONS = "show_account_type_icons"

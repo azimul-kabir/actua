@@ -451,4 +451,8 @@
     <string name="settings_layout_style_description">Actua 中各部分和列表的外观</string>
     <string name="settings_layout_style_card">卡片</string>
     <string name="settings_layout_style_flat">扁平</string>
+
+    <string name="settings_swipe_right">向右滑动交易</string>
+    <string name="settings_swipe_left">向左滑动交易</string>
+    <string name="settings_swipe_toggle_cleared">切换已清算</string>
 </resources>

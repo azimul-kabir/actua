@@ -451,4 +451,8 @@
     <string name="settings_layout_style_description">L’apparence des sections et des listes dans Actua</string>
     <string name="settings_layout_style_card">Cartes</string>
     <string name="settings_layout_style_flat">Plat</string>
+
+    <string name="settings_swipe_right">Balayer une transaction vers la droite</string>
+    <string name="settings_swipe_left">Balayer une transaction vers la gauche</string>
+    <string name="settings_swipe_toggle_cleared">Basculer pointée</string>
 </resources>

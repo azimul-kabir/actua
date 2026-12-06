@@ -439,4 +439,8 @@
     <string name="settings_layout_style_description">Cómo se ven las secciones y listas en Actua</string>
     <string name="settings_layout_style_card">Tarjetas</string>
     <string name="settings_layout_style_flat">Plano</string>
+
+    <string name="settings_swipe_right">Deslizar una transacción a la derecha</string>
+    <string name="settings_swipe_left">Deslizar una transacción a la izquierda</string>
+    <string name="settings_swipe_toggle_cleared">Alternar confirmada</string>
 </resources>

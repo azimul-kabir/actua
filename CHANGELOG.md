@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added optional swipe actions on transaction rows: Edit, Delete, Toggle cleared or Duplicate, chosen per direction in Settings → Transactions (PR_LINK)
 - Added rule counts and an Unused filter to Manage → Payees; tapping a count opens the rules for that payee ([#2032](https://github.com/azimul-kabir/actua/pull/2032))
 - Added saved filters on the Transactions tab: name a search and status filter and reapply it from a chip ([#2031](https://github.com/azimul-kabir/actua/pull/2031))
 - Added a "Note text for imports" setting so imported notifications can carry your own note instead of "Imported from …" ([#2030](https://github.com/azimul-kabir/actua/pull/2030))
