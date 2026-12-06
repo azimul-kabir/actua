@@ -33,6 +33,14 @@ class StackedBarScaleTest {
     }
 
     @Test
+    fun allNegativeStacksGrowUpFromTheBottomEdge() {
+        val scale = StackedBarScale.of(listOf(point(-1_000, -3_000)))
+        assertEquals(1f, scale.zeroFraction, 0f)
+        assertEquals(true, scale.growsUp(-1_000))
+        assertEquals(0.25f, scale.fraction(-1_000), 1e-6f)
+    }
+
+    @Test
     fun emptyDataDoesNotDivideByZero() {
         val scale = StackedBarScale.of(listOf(point(0)))
         assertEquals(0f, scale.fraction(0), 0f)

@@ -1560,7 +1560,10 @@ internal data class StackedBarScale(val positiveMax: Long, val negativeMax: Long
     private val span get() = (positiveMax + negativeMax).coerceAtLeast(1L)
 
     /** Distance of the zero line from the top, as a fraction of the chart height. */
-    val zeroFraction: Float get() = positiveMax.toFloat() / span
+    val zeroFraction: Float get() = if (positiveMax == 0L) 1f else positiveMax.toFloat() / span
+
+    /** Whether a segment stacks up from the zero line; an all-negative report grows up from the bottom, as before. */
+    fun growsUp(cents: Long): Boolean = cents >= 0 || positiveMax == 0L
 
     /** Height of [cents] as a fraction of the chart height. */
     fun fraction(cents: Long): Float = cents.absoluteValue.toFloat() / span
@@ -1610,7 +1613,7 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
                     var hit: ReportCategory? = null
                     for (segment in point.segments) {
                         val h = scale.fraction(segment.spentCents) * size.height
-                        if (segment.spentCents >= 0) {
+                        if (scale.growsUp(segment.spentCents)) {
                             if (tap.y in (up - h)..up) { hit = segment; break }
                             up -= h
                         } else {
@@ -1630,13 +1633,13 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
             var down = up
             point.segments.forEach { segment ->
                 val h = scale.fraction(segment.spentCents) * size.height
-                val top = if (segment.spentCents >= 0) up - h else down
+                val top = if (scale.growsUp(segment.spentCents)) up - h else down
                 if (h > 0f) {
                     val color = colorByName[segment.name] ?: fallbackColor
                     drawRect(color.copy(alpha = alpha), Offset(slot * i + (slot - barWidth) / 2, top),
                         androidx.compose.ui.geometry.Size(barWidth, h))
                 }
-                if (segment.spentCents >= 0) up -= h else down += h
+                if (scale.growsUp(segment.spentCents)) up -= h else down += h
             }
         }
     }
