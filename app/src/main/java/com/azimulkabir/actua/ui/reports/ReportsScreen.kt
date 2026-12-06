@@ -100,6 +100,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.model.ForecastBreakdown
+import com.azimulkabir.actua.model.ForecastContributor
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.ReportSnapshot
@@ -1348,6 +1350,7 @@ internal fun WidgetBody(
                 widget.subtitle?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                widget.forecastBreakdown?.let { ForecastBreakdownSection(it, hideDecimals) }
             }
             ReportWidgetKind.MONTE_CARLO -> {
                 MonteCarlo(widget.points, hideDecimals)
@@ -1355,6 +1358,78 @@ internal fun WidgetBody(
             ReportWidgetKind.MISSING_REPORT -> Text(widget.markdown.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             ReportWidgetKind.UNSUPPORTED -> Unit
         }
+    }
+}
+
+/** What drives a Balance Forecast: the balance bridge, then the largest scheduled inflows and outflows. */
+@Composable
+private fun ForecastBreakdownSection(breakdown: ForecastBreakdown, hideDecimals: Boolean) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Text("What drives this forecast?", style = MaterialTheme.typography.titleSmall)
+        listOf(
+            "Opening balance" to breakdown.openingCents,
+            "Recorded transactions (net)" to breakdown.recordedNetCents,
+            "Scheduled changes (net)" to breakdown.scheduledNetCents,
+            "Ending balance" to breakdown.endingCents,
+        ).forEach { (label, cents) ->
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        ForecastContributorList("Scheduled inflows", breakdown.inflows, hideDecimals)
+        ForecastContributorList("Scheduled outflows", breakdown.outflows, hideDecimals)
+        if (breakdown.internalTransferCount > 0) {
+            Text(
+                "${breakdown.internalTransferCount} internal transfer occurrences have no net effect.",
+                Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The five largest schedules in one direction, with the rest rolled into one row and a total. */
+@Composable
+private fun ForecastContributorList(title: String, contributors: List<ForecastContributor>, hideDecimals: Boolean) {
+    var showAll by rememberSaveable(title) { mutableStateOf(false) }
+    val visible = if (showAll) contributors else contributors.take(5)
+    val rest = contributors.drop(visible.size)
+    Text(title, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelLarge)
+    if (contributors.isEmpty()) {
+        Text("No scheduled contributions in this direction.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    visible.forEach { contributor ->
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(contributor.scheduleName.ifBlank { "Unnamed schedule" }, style = MaterialTheme.typography.bodyMedium)
+                val notes = listOfNotNull(
+                    "${contributor.count} occurrence${if (contributor.count == 1) "" else "s"}",
+                    "Transfer".takeIf { contributor.isTransfer },
+                    "No account assigned".takeIf { contributor.isAccountless },
+                )
+                Text(notes.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(formatMoneyCents(contributor.amountCents, hideDecimals), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    if (rest.isNotEmpty()) {
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text("Other ${rest.size} schedules", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(formatMoneyCents(rest.sumOf { it.amountCents }, hideDecimals), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text("Total", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+        Text(formatMoneyCents(contributors.sumOf { it.amountCents }, hideDecimals), style = MaterialTheme.typography.labelMedium)
+    }
+    if (contributors.size > 5) {
+        TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Show top five" else "Show all") }
     }
 }
 
