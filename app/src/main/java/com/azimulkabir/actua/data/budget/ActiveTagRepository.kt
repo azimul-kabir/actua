@@ -81,6 +81,17 @@ class ActiveTagRepository(context: Context) {
         } ?: false
     }
 
+    /**
+     * Adds a tag for every unmanaged `#tag` in transaction notes (Actual's `tags-discover`) in one batch. Returns
+     * how many were added, or null when no budget is open.
+     */
+    @Synchronized
+    fun discoverFromNotes(): Int? = withDatabase { database ->
+        val added = tagWriter(database).discover()
+        if (added.isNotEmpty()) invalidate()
+        added.size
+    }
+
     private fun tagWriter(database: ActualBudgetDatabase) = ActualTagWriter(database, onWrite = ::scheduleMutation)
 
     private fun scheduleMutation() {

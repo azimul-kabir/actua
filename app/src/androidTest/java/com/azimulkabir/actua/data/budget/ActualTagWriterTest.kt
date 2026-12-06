@@ -109,6 +109,42 @@ class ActualTagWriterTest {
     }
 
     @Test
+    fun discoverAddsOnlyUnmanagedTagsInOneBatchLikeActual() {
+        withDatabase(seed = { db ->
+            db.execSQL("INSERT INTO transactions (id, notes) VALUES ('t1', 'Trip #work #Work #new')")
+            db.execSQL("INSERT INTO transactions (id, notes, isChild, parent_id) VALUES ('t2', 'Taxi #split ##no #new', 1, 't1')")
+            db.execSQL("INSERT INTO transactions (id, notes, tombstone) VALUES ('t3', '#gone', 1)")
+            db.execSQL("INSERT INTO transactions (id, notes) VALUES ('t4', '#back')")
+        }) { database, file ->
+            var next = 0
+            var pushes = 0
+            val writer = ActualTagWriter(database, nodeId = "ffffffffffffffff", idFactory = { "tag-${++next}" }, onWrite = { pushes++ })
+            val work = writer.create("work", "#123456", "Mine")
+            writer.update(work, hidden = true)
+            writer.delete(writer.create("back"))
+            pushes = 0
+
+            val added = writer.discover()
+
+            assertEquals(listOf("Work", "new", "split", "back"), added)
+            assertEquals(1, pushes)
+            assertTagNamed(file, "work", "#123456", "Mine", hidden = true, tombstone = false)
+            assertTagNamed(file, "Work", null, null, hidden = false, tombstone = false)
+            assertTagNamed(file, "back", null, null, hidden = false, tombstone = false)
+            SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                db.rawQuery("SELECT tag FROM tags WHERE tombstone = 0 ORDER BY tag", null).use {
+                    val names = buildList { while (it.moveToNext()) add(it.getString(0)) }
+                    assertEquals(listOf("Work", "back", "new", "split", "work"), names)
+                }
+                db.rawQuery("SELECT COUNT(*) FROM tags", null).use { assertTrue(it.moveToFirst()); assertEquals(5, it.getInt(0)) }
+            }
+
+            assertEquals(emptyList<String>(), writer.discover())
+            assertEquals(1, pushes)
+        }
+    }
+
+    @Test
     fun tagNamesFollowActualValidation() {
         withDatabase { database, _ ->
             val writer = ActualTagWriter(database, nodeId = "bbbbbbbbbbbbbbbb")
@@ -180,6 +216,15 @@ class ActualTagWriterTest {
         assertTrue(failed)
     }
 
+    private fun assertTagNamed(
+        file: File,
+        name: String,
+        color: String?,
+        description: String?,
+        hidden: Boolean,
+        tombstone: Boolean,
+    ) = assertTagRow(file, "tag = ?", name, color, description, hidden, tombstone)
+
     private fun assertTag(
         file: File,
         name: String,
@@ -187,11 +232,23 @@ class ActualTagWriterTest {
         description: String?,
         hidden: Boolean,
         tombstone: Boolean,
+    ) = assertTagRow(file, "id = ?", "tag-1", color, description, hidden, tombstone, expectedName = name)
+
+    private fun assertTagRow(
+        file: File,
+        where: String,
+        arg: String,
+        color: String?,
+        description: String?,
+        hidden: Boolean,
+        tombstone: Boolean,
+        expectedName: String = arg,
     ) {
+        val name = expectedName
         SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery(
-                "SELECT tag, color, description, hidden, tombstone FROM tags WHERE id='tag-1'",
-                null,
+                "SELECT tag, color, description, hidden, tombstone FROM tags WHERE $where",
+                arrayOf(arg),
             ).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(name, cursor.getString(0))

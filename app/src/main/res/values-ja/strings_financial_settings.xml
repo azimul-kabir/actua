@@ -534,4 +534,7 @@
         <item quantity="other">タグ%d件を削除しますか？</item>
     </plurals>
     <string name="fs_delete_tags_message">管理対象のタグのメタデータが削除されます。過去の取引のメモにあるハッシュタグは、管理対象外のハッシュタグとして残ります。</string>
+    <string name="fs_find_tags_in_notes">メモからタグを探す</string>
+    <plurals name="fs_find_tags_result"><item quantity="other">メモから%d件のタグを追加しました</item></plurals>
+    <string name="fs_find_tags_none">メモに未管理のタグはありませんでした</string>
 </resources>

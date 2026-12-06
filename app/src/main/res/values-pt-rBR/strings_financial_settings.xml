@@ -494,4 +494,7 @@
     <string name="fs_not_selected_tag">Não selecionada #%1$s</string>
     <plurals name="fs_delete_tags_question"><item quantity="one">Excluir %d tag?</item><item quantity="many">Excluir %d tags?</item><item quantity="other">Excluir %d tags?</item></plurals>
     <string name="fs_delete_tags_message">Isso exclui os metadados das tags gerenciadas. As hashtags existentes em notas de transações antigas permanecerão como hashtags não gerenciadas.</string>
+    <string name="fs_find_tags_in_notes">Encontrar tags nas notas</string>
+    <plurals name="fs_find_tags_result"><item quantity="one">%d tag adicionada das notas</item><item quantity="many">%d tags adicionadas das notas</item><item quantity="other">%d tags adicionadas das notas</item></plurals>
+    <string name="fs_find_tags_none">Nenhuma tag não gerenciada encontrada nas notas</string>
 </resources>
