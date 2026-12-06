@@ -17,6 +17,8 @@ import com.azimulkabir.actua.data.schedules.ScheduleRecurrence
 import com.azimulkabir.actua.data.schedules.ScheduleStatusCalculator
 import com.azimulkabir.actua.model.DrillDownDirection
 import com.azimulkabir.actua.model.DrillDownQuery
+import com.azimulkabir.actua.model.ForecastBreakdown
+import com.azimulkabir.actua.model.ForecastContributor
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.ReportLine
@@ -29,6 +31,7 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.roundToLong
@@ -927,6 +930,9 @@ object CoreReportEngine {
 
         val scheduleDeltasByDate = mutableMapOf<Int, Long>()
         val scheduleCountByDate = mutableMapOf<Int, MutableSet<String>>()
+        // Net change per scheduled occurrence after the filters, so a transfer's two legs count once
+        // (upstream `summarizeForecastContributors`, #9208).
+        val occurrences = mutableMapOf<Pair<String, Int>, ForecastContributor>()
         schedules.forEach schedule@{ schedule ->
             if (schedule.completed) return@schedule
             val accountId = schedule.accountId
@@ -969,6 +975,11 @@ object CoreReportEngine {
                     // Keyed by schedule like upstream's `countForecastScheduledOccurrences`, so a
                     // transfer's two legs count as one scheduled transaction.
                     scheduleCountByDate.getOrPut(ymd, ::mutableSetOf).add(schedule.id)
+                    val occurrence = occurrences[schedule.id to ymd]
+                    occurrences[schedule.id to ymd] = ForecastContributor(
+                        schedule.id, schedule.name.orEmpty(), (occurrence?.amountCents ?: 0L) + legAmount, 1,
+                        isTransfer = transferAccountId != null, isAccountless = accountId == null,
+                    )
                 }
             }
         }
@@ -1012,6 +1023,46 @@ object CoreReportEngine {
             id, ReportWidgetKind.BALANCE_FORECAST, name,
             valueCents = points.last().primaryCents, comparisonCents = lowestBalance,
             points = points, subtitle = subtitle,
+            forecastBreakdown = forecastBreakdown(
+                startingBalance, postedByDate.values.sum(), runningBalance, occurrences.values,
+            ),
+        )
+    }
+
+    /**
+     * Upstream `summarizeForecastContributors` (#9208): scheduled occurrences grouped by schedule and
+     * direction, largest first. An occurrence that nets to zero (a transfer between forecast accounts)
+     * is counted separately and left out of the lists.
+     */
+    internal fun forecastBreakdown(
+        openingCents: Long, recordedNetCents: Long, endingCents: Long, occurrences: Collection<ForecastContributor>,
+    ): ForecastBreakdown {
+        val groups = mutableMapOf<Pair<String, Boolean>, ForecastContributor>()
+        var internalTransfers = 0
+        occurrences.forEach { occurrence ->
+            if (occurrence.amountCents == 0L) {
+                if (occurrence.isTransfer) internalTransfers++
+                return@forEach
+            }
+            // A schedule can change direction after rules run, so both sides stay visible.
+            val key = occurrence.scheduleId to (occurrence.amountCents > 0)
+            groups[key] = groups[key]?.let {
+                it.copy(
+                    amountCents = it.amountCents + occurrence.amountCents, count = it.count + 1,
+                    isTransfer = it.isTransfer || occurrence.isTransfer,
+                    isAccountless = it.isAccountless || occurrence.isAccountless,
+                )
+            } ?: occurrence
+        }
+        val contributors = groups.values.sortedWith(
+            compareByDescending<ForecastContributor> { abs(it.amountCents) }
+                .thenBy { it.scheduleName }.thenBy { it.scheduleId },
+        )
+        return ForecastBreakdown(
+            openingCents = openingCents, recordedNetCents = recordedNetCents,
+            scheduledNetCents = contributors.sumOf { it.amountCents }, endingCents = endingCents,
+            inflows = contributors.filter { it.amountCents > 0 }, outflows = contributors.filter { it.amountCents < 0 },
+            internalTransferCount = internalTransfers,
         )
     }
 

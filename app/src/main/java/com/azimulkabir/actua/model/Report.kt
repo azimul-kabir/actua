@@ -101,6 +101,29 @@ data class ReportWidget(
      * with its own accounts and conditions. Empty for a single-line forecast, which uses [points].
      */
     val lines: List<ReportLine> = emptyList(),
+    /** Balance Forecast's largest scheduled inflows and outflows (upstream #9208); null for other widgets. */
+    val forecastBreakdown: ForecastBreakdown? = null,
+)
+
+/** One schedule's net scheduled change in a Balance Forecast, summed over [count] occurrences. */
+data class ForecastContributor(
+    val scheduleId: String,
+    val scheduleName: String,
+    val amountCents: Long,
+    val count: Int,
+    val isTransfer: Boolean,
+    val isAccountless: Boolean,
+)
+
+/** What drives a Balance Forecast: the opening balance, recorded and scheduled changes, and the largest schedules. */
+data class ForecastBreakdown(
+    val openingCents: Long,
+    val recordedNetCents: Long,
+    val scheduledNetCents: Long,
+    val endingCents: Long,
+    val inflows: List<ForecastContributor>,
+    val outflows: List<ForecastContributor>,
+    val internalTransferCount: Int,
 )
 
 /** One named line of a Balance Forecast comparison. [endingCents] is its final balance, [lowCents] its lowest. */

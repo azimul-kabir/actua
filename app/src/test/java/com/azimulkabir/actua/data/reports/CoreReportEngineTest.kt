@@ -14,6 +14,7 @@ import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
 import com.azimulkabir.actua.data.schedules.ScheduleDateCondition
 import com.azimulkabir.actua.data.schedules.ScheduledAmount
+import com.azimulkabir.actua.model.ForecastContributor
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
 import com.azimulkabir.actua.model.SankeyLayer
@@ -691,6 +692,55 @@ class BalanceForecastTest {
             transferAccountByPayee = mapOf("to-savings" to "savings"),
         )
         assertEquals(-20_000L, widget.valueCents)
+    }
+
+    @Test fun `the breakdown ranks scheduled inflows and outflows and reconciles with the balance`() {
+        // Upstream #9208: schedules grouped by direction, largest first, over the visible range.
+        val today = LocalDate.of(2026, 9, 1)
+        val schedules = listOf(
+            schedule("rent", DayDate(2026, 9, 5), -80_000).copy(name = "Rent"),
+            schedule("pay", DayDate(2026, 9, 10), 300_000).copy(name = "Pay"),
+            schedule("gym", DayDate(2026, 9, 12), -4_000),
+        )
+        val widget = CoreReportEngine.compute(
+            row("""{"timeFrame":{"mode":"static","start":"2026-09","end":"2026-09"}}"""),
+            listOf(tx("t", 20260903, -1_000)), context, today = today,
+            accountBalances = mapOf("checking" to 50_000L), schedules = schedules,
+        )
+        val breakdown = widget.forecastBreakdown!!
+        assertEquals(listOf("Pay"), breakdown.inflows.map { it.scheduleName })
+        assertEquals(listOf("Rent", ""), breakdown.outflows.map { it.scheduleName })
+        assertEquals(-1_000L, breakdown.recordedNetCents)
+        assertEquals(216_000L, breakdown.scheduledNetCents)
+        assertEquals(breakdown.openingCents + breakdown.recordedNetCents + breakdown.scheduledNetCents, breakdown.endingCents)
+        assertEquals(widget.valueCents, breakdown.endingCents)
+    }
+
+    @Test fun `a transfer between forecast accounts is counted as an internal transfer, not a contributor`() {
+        val widget = CoreReportEngine.compute(
+            row("""{"timeFrame":{"mode":"static","start":"2026-09","end":"2026-09"}}"""),
+            emptyList(), context, today = LocalDate.of(2026, 9, 1),
+            accountBalances = mapOf("checking" to 0L, "savings" to 0L),
+            schedules = listOf(transferSchedule(DayDate(2026, 9, 5), -20_000)),
+            transferAccountByPayee = mapOf("to-savings" to "savings", "to-checking" to "checking"),
+        )
+        val breakdown = widget.forecastBreakdown!!
+        assertEquals(1, breakdown.internalTransferCount)
+        assertEquals(emptyList<Any>(), breakdown.inflows + breakdown.outflows)
+    }
+
+    @Test fun `a schedule that changes direction keeps an inflow and an outflow row`() {
+        val breakdown = CoreReportEngine.forecastBreakdown(
+            0, 0, 0,
+            listOf(
+                ForecastContributor("s", "S", 5_000, 1, isTransfer = false, isAccountless = false),
+                ForecastContributor("s", "S", -2_000, 1, isTransfer = false, isAccountless = false),
+                ForecastContributor("s", "S", 1_000, 1, isTransfer = false, isAccountless = false),
+            ),
+        )
+        assertEquals(6_000L, breakdown.inflows.single().amountCents)
+        assertEquals(2, breakdown.inflows.single().count)
+        assertEquals(-2_000L, breakdown.outflows.single().amountCents)
     }
 
     @Test fun `a rolling range starts today, carries the opening balance and ends the day before its anniversary`() {

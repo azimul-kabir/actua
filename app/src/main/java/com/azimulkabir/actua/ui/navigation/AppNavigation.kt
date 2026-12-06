@@ -789,6 +789,7 @@ fun AppNavigation(
     var schedulePrefill by rememberSaveable(stateSaver = SchedulePrefillSaver) { mutableStateOf<SchedulePrefill?>(null) }
     var scheduleReturnsToTransactions by scheduleNavigationState.scheduleReturnsToTransactions
     var scheduleReturnsToTransactionsTab by scheduleNavigationState.scheduleReturnsToTransactionsTab
+    var scheduleReturnsToReports by scheduleNavigationState.scheduleReturnsToReports
     var billsCalendarReturnsToSchedules by scheduleNavigationState.billsCalendarReturnsToSchedules
     // Set while Rules is open on a schedule's own rule via "Edit as rule"; closing it returns to the schedule.
     var scheduleRuleId by scheduleNavigationState.scheduleRuleId
@@ -2009,6 +2010,14 @@ fun AppNavigation(
             editorReturnsToReportsDetail = detail
             detail = DetailDestination.EditTransaction
         }
+        val onOpenReportSchedule: (String) -> Unit = { scheduleId ->
+            editingScheduleId = scheduleId
+            scheduleReturnsToBills = false
+            scheduleReturnsToTransactions = false
+            scheduleReturnsToTransactionsTab = false
+            scheduleReturnsToReports = detail.name
+            detail = DetailDestination.EditSchedule
+        }
         val onOpenReportInTransactions: (DrillDownQuery?, ReportCategory) -> Unit = { query, segment ->
             transactionAccount = null
             transactionCategory = query?.categoryName ?: segment.name.takeUnless { it in setOf("Income", "Expenses", "Remaining", "This month", "Comparison", "Total") || it.matches(Regex("\\d{4}-\\d{2}|\\d{4}-\\d{2}-\\d{2}")) }
@@ -2187,6 +2196,7 @@ fun AppNavigation(
                 loadDrillDownTransactions = loadDrillDownTransactions,
                 onEditTransaction = onEditReportTransaction,
                 onOpenInTransactions = onOpenReportInTransactions,
+                onOpenSchedule = onOpenReportSchedule,
                 activeDrillDown = activeDrillDown,
                 onDrillDownChange = { activeDrillDown = it },
                 showReportSummary = showReportSummary,
@@ -3682,6 +3692,7 @@ fun AppNavigation(
                     loadDrillDownTransactions = loadDrillDownTransactions,
                     onEditTransaction = onEditReportTransaction,
                     onOpenInTransactions = onOpenReportInTransactions,
+                    onOpenSchedule = onOpenReportSchedule,
                     activeDrillDown = activeDrillDown,
                     onDrillDownChange = { activeDrillDown = it },
                     showReportSummary = showReportSummary,
@@ -3829,6 +3840,7 @@ private fun NavigationReportsScreen(
     loadDrillDownTransactions: suspend (DrillDownQuery) -> List<Transaction>,
     onEditTransaction: (Transaction) -> Unit,
     onOpenInTransactions: (DrillDownQuery?, ReportCategory) -> Unit,
+    onOpenSchedule: (String) -> Unit,
     activeDrillDown: Pair<ReportCategory, String>?,
     onDrillDownChange: (Pair<ReportCategory, String>?) -> Unit,
     showReportSummary: Boolean,
@@ -3857,6 +3869,7 @@ private fun NavigationReportsScreen(
         loadDrillDownTransactions = loadDrillDownTransactions,
         onEditTransaction = onEditTransaction,
         onOpenInTransactions = onOpenInTransactions,
+        onOpenSchedule = onOpenSchedule,
         activeDrillDown = activeDrillDown,
         onDrillDownChange = onDrillDownChange,
         showReportSummary = showReportSummary,
