@@ -50,7 +50,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
-- Fixed stacked bar charts in custom reports growing taller than the chart when a bar mixes income and expenses ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+- Fixed stacked bar charts in custom reports growing taller than the chart when a bar mixes income and expenses ([#2020](https://github.com/azimul-kabir/actua/pull/2020))
 - Fixed the Reports tab briefly showing a title and + button before its dashboard loads ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Aligned amounts and due labels in Bills Calendar rows ([#2002](https://github.com/azimul-kabir/actua/pull/2002))
 - Showed negative schedule, bill, credit card, and loan amounts in red ([#2000](https://github.com/azimul-kabir/actua/pull/2000))
