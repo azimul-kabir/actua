@@ -145,6 +145,11 @@
     <string name="transactions_filter_uncleared">Non pointées</string>
     <string name="transactions_filter_cleared">Pointées</string>
     <string name="transactions_filter_reconciled">Rapprochées</string>
+    <string name="transactions_saved_filter_save">Enregistrer le filtre</string>
+    <string name="transactions_saved_filter_name">Nom du filtre</string>
+    <string name="transactions_saved_filter_apply">Appliquer le filtre enregistré</string>
+    <string name="transactions_saved_filter_manage">Renommer ou supprimer le filtre enregistré</string>
+    <string name="transactions_saved_filter_rename">Renommer</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d opération</item>
         <item quantity="many">%1$d opérations</item>

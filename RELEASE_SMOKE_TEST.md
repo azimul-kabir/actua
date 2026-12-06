@@ -158,6 +158,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Delete one saved location, then clear all for a payee, sync, and verify the tombstones are reflected in Actual.
 - [ ] Global search finds transactions, accounts, payees, categories, notes and transfers.
 - [ ] In Transactions search, enter an amount with cents (`42.50`) and a whole number (`42`) and verify they match the absolute amount (including expenses and split lines), and enter a date in the budget's date format (full, short year and day-month) and verify that day's transactions appear.
+- [ ] On the main Transactions tab, filter by a search or status chip and tap **Save filter**; the named chip reapplies both, long-press renames or deletes it, and a different budget does not show it.
 - [ ] `#tag` renders with its configured Actual color consistently across the main Transactions tab, account lists, transaction detail, search results and category recent-activity.
 - [ ] Typing `#` in a transaction note offers matching/creatable tag suggestions; selecting one inserts it correctly and syncs.
 - [ ] Type a recognized `#tag` directly into a transaction's notes field (without using the suggestion list) and verify it highlights with the same pill background used by saved tag chips, not just colored text, before the transaction is saved.

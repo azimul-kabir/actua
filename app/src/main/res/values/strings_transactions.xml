@@ -143,6 +143,11 @@
     <string name="transactions_filter_uncleared">Uncleared</string>
     <string name="transactions_filter_cleared">Cleared</string>
     <string name="transactions_filter_reconciled">Reconciled</string>
+    <string name="transactions_saved_filter_save">Save filter</string>
+    <string name="transactions_saved_filter_name">Filter name</string>
+    <string name="transactions_saved_filter_apply">Apply saved filter</string>
+    <string name="transactions_saved_filter_manage">Rename or delete saved filter</string>
+    <string name="transactions_saved_filter_rename">Rename</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d transaction</item>
         <item quantity="other">%1$d transactions</item>
