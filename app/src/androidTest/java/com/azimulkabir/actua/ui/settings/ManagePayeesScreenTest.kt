@@ -24,9 +24,8 @@ class ManagePayeesScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val payees = listOf(
-        ActualManagedPayee("cafe", "Cafe", null, favorite = true, learnCategories = true),
+        ActualManagedPayee("cafe", "Cafe", null, favorite = true, learnCategories = true, unused = true),
         ActualManagedPayee("grocer", "Grocer", null, favorite = false, learnCategories = false, ruleCount = 2, unused = false),
-        ActualManagedPayee("idle", "Idle", null, favorite = false, learnCategories = true, unused = true),
         ActualManagedPayee("t-savings", "Savings", "savings", favorite = false, learnCategories = true),
     )
 
@@ -66,8 +65,7 @@ class ManagePayeesScreenTest {
         show()
         compose.onNodeWithText("Unused").performClick()
 
-        compose.onNodeWithText("Idle").assertExists()
-        compose.onAllNodesWithContentDescription("Actions for Cafe").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Actions for Cafe").assertCountEquals(1)
         compose.onAllNodesWithContentDescription("Actions for Grocer").assertCountEquals(0)
         compose.onNodeWithText("Savings").assertDoesNotExist()
     }
