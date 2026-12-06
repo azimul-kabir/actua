@@ -306,6 +306,9 @@
     <string name="leave_unknown_payee_empty_caption">When an alert names no merchant, leave the payee empty instead of using the app’s name.</string>
     <string name="leave_notes_empty">Leave notes empty</string>
     <string name="leave_notes_empty_caption">Don’t add “Imported from …” to the notes.</string>
+    <string name="import_note_text">Note text for imports</string>
+    <string name="import_note_text_placeholder">Imported from {app}</string>
+    <string name="import_note_text_caption">Used for the notes of imported transactions on this device. {app} is replaced by the source name. Leave empty for the default.</string>
     <string name="automation_apps">Automation apps</string>
     <string name="accept_from_automation_apps">Accept transactions from automation apps</string>
     <string name="token_label">Token</string>

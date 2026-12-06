@@ -306,6 +306,9 @@
     <string name="leave_unknown_payee_empty_caption">通知に店舗名がない場合、アプリ名を使わずに支払先を空欄にします。</string>
     <string name="leave_notes_empty">メモを空欄にする</string>
     <string name="leave_notes_empty_caption">メモに「Imported from …」を追加しません。</string>
+    <string name="import_note_text">インポート時のメモ文</string>
+    <string name="import_note_text_placeholder">Imported from {app}</string>
+    <string name="import_note_text_caption">このデバイスでインポートした取引のメモに使われます。{app} は取り込み元の名前に置き換わります。空欄の場合は既定の文言になります。</string>
     <string name="automation_apps">自動化アプリ</string>
     <string name="accept_from_automation_apps">自動化アプリからの取引を受け付ける</string>
     <string name="token_label">トークン</string>
