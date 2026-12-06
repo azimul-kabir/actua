@@ -161,6 +161,9 @@ import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeOption
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeSearchResult
 import com.azimulkabir.actua.ui.transactions.PayeeLocationSaveResult
+import com.azimulkabir.actua.ui.transactions.DefaultSwipeLeftAction
+import com.azimulkabir.actua.ui.transactions.DefaultSwipeRightAction
+import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
 import com.azimulkabir.actua.ui.transactions.recurringScheduleIds
 import com.azimulkabir.actua.ui.transactions.UpcomingTransactionAction
@@ -871,6 +874,8 @@ fun AppNavigation(
     var startPage by settingsPreferenceState.startPage
     var defaultAccount by settingsPreferenceState.defaultAccount
     var groupTransactionsByDate by settingsPreferenceState.groupTransactionsByDate
+    var transactionSwipeRight by settingsPreferenceState.transactionSwipeRight
+    var transactionSwipeLeft by settingsPreferenceState.transactionSwipeLeft
     var showAccountsMonthlySummary by settingsPreferenceState.showAccountsMonthlySummary
     var showAccountTypeLabels by settingsPreferenceState.showAccountTypeLabels
     var showAccountTypeIcons by settingsPreferenceState.showAccountTypeIcons
@@ -2117,6 +2122,14 @@ fun AppNavigation(
             displayPreferences.groupTransactionsByDate = value
             groupTransactionsByDate = value
         }
+        val settingsTransactionSwipeRightChange: (String) -> Unit = { value ->
+            displayPreferences.transactionSwipeRight = value
+            transactionSwipeRight = value
+        }
+        val settingsTransactionSwipeLeftChange: (String) -> Unit = { value ->
+            displayPreferences.transactionSwipeLeft = value
+            transactionSwipeLeft = value
+        }
         val settingsShowAccountsMonthlySummaryChange: (Boolean) -> Unit = { value ->
             displayPreferences.showAccountsMonthlySummary = value
             showAccountsMonthlySummary = value
@@ -2271,6 +2284,8 @@ fun AppNavigation(
                 onTransactionStatusFilterChange = { transactionStatusFilter = it },
                 hideDecimalPlaces = hideDecimalPlaces,
                 conventionalAmountEntry = conventionalAmountEntry,
+                swipeRightAction = TransactionSwipeAction.fromKey(transactionSwipeRight, DefaultSwipeRightAction),
+                swipeLeftAction = TransactionSwipeAction.fromKey(transactionSwipeLeft, DefaultSwipeLeftAction),
                 groupTransactionsByDate = groupTransactionsByDate,
                 onGroupTransactionsByDateChange = {
                     displayPreferences.groupTransactionsByDate = it
@@ -3546,6 +3561,8 @@ fun AppNavigation(
                     },
                     hideDecimalPlaces = hideDecimalPlaces,
                     conventionalAmountEntry = conventionalAmountEntry,
+                    swipeRightAction = TransactionSwipeAction.fromKey(transactionSwipeRight, DefaultSwipeRightAction),
+                    swipeLeftAction = TransactionSwipeAction.fromKey(transactionSwipeLeft, DefaultSwipeLeftAction),
                     groupTransactionsByDate = groupTransactionsByDate,
                     onGroupTransactionsByDateChange = {
                         displayPreferences.groupTransactionsByDate = it
@@ -3806,6 +3823,10 @@ fun AppNavigation(
                     onDefaultAccountChange = settingsDefaultAccountChange,
                     groupTransactionsByDate = groupTransactionsByDate,
                     onGroupTransactionsByDateChange = settingsGroupTransactionsByDateChange,
+                    transactionSwipeRight = transactionSwipeRight,
+                    onTransactionSwipeRightChange = settingsTransactionSwipeRightChange,
+                    transactionSwipeLeft = transactionSwipeLeft,
+                    onTransactionSwipeLeftChange = settingsTransactionSwipeLeftChange,
                     showAccountsMonthlySummary = showAccountsMonthlySummary,
                     onShowAccountsMonthlySummaryChange = settingsShowAccountsMonthlySummaryChange,
                     onBillsCalendarClick = settingsBillsCalendarClick,

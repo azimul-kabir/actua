@@ -451,4 +451,8 @@
     <string name="settings_layout_style_description">Как выглядят разделы и списки в Actua</string>
     <string name="settings_layout_style_card">Карточки</string>
     <string name="settings_layout_style_flat">Плоский</string>
+
+    <string name="settings_swipe_right">Смахнуть транзакцию вправо</string>
+    <string name="settings_swipe_left">Смахнуть транзакцию влево</string>
+    <string name="settings_swipe_toggle_cleared">Переключить «Проведена»</string>
 </resources>

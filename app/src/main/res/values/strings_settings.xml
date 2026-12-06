@@ -456,4 +456,8 @@
     <string name="settings_layout_style_description">How sections and lists look across Actua</string>
     <string name="settings_layout_style_card">Card</string>
     <string name="settings_layout_style_flat">Flat</string>
+
+    <string name="settings_swipe_right">Swipe a transaction right</string>
+    <string name="settings_swipe_left">Swipe a transaction left</string>
+    <string name="settings_swipe_toggle_cleared">Toggle cleared</string>
 </resources>

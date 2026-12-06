@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -215,6 +216,10 @@ fun SettingsScreen(
     onDefaultAccountChange: (String?) -> Unit = {},
     groupTransactionsByDate: Boolean = true,
     onGroupTransactionsByDateChange: (Boolean) -> Unit = {},
+    transactionSwipeRight: String = TransactionSwipeAction.EDIT.key,
+    onTransactionSwipeRightChange: (String) -> Unit = {},
+    transactionSwipeLeft: String = TransactionSwipeAction.DELETE.key,
+    onTransactionSwipeLeftChange: (String) -> Unit = {},
     showAccountsMonthlySummary: Boolean = true,
     onShowAccountsMonthlySummaryChange: (Boolean) -> Unit = {},
     onCreditCardsClick: () -> Unit = {},
@@ -655,6 +660,17 @@ fun SettingsScreen(
                             groupTransactionsByDate,
                             onGroupTransactionsByDateChange,
                         )
+                        SettingsDivider()
+                        val swipeOptions = TransactionSwipeAction.entries.map {
+                            SettingsChoiceOption(it.key, stringResource(it.labelRes))
+                        }
+                        SettingsChoice(stringResource(R.string.settings_swipe_right), transactionSwipeRight, swipeOptions) {
+                            onTransactionSwipeRightChange(it)
+                        }
+                        SettingsDivider()
+                        SettingsChoice(stringResource(R.string.settings_swipe_left), transactionSwipeLeft, swipeOptions) {
+                            onTransactionSwipeLeftChange(it)
+                        }
                         SettingsDivider()
                         SettingsToggle(
                             stringResource(R.string.settings_conventional_amount_entry),

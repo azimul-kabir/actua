@@ -34,6 +34,8 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -237,6 +239,8 @@ fun TransactionsScreen(
     onCreateReconciliationAdjustment: (Account, Long, onCreated: () -> Unit) -> Unit = { _, _, _ -> },
     onDelete: (Transaction) -> Unit = {},
     onDuplicate: (Transaction) -> Unit = {},
+    swipeRightAction: TransactionSwipeAction = DefaultSwipeRightAction,
+    swipeLeftAction: TransactionSwipeAction = DefaultSwipeLeftAction,
     onDuplicateMultiple: (List<Transaction>) -> Unit = {},
     account: Account? = null,
     creditCard: CreditCardStatus? = null,
@@ -320,6 +324,28 @@ fun TransactionsScreen(
         if (warning == null) edit() else pendingReconciledEdit = warning to edit
     }
     val toggleCleared = rememberClearedToggle(onSetCleared, onUnlockTransaction)
+    var swipeDeleteConfirm by remember { mutableStateOf<Transaction?>(null) }
+    val runSwipeAction: (Transaction, TransactionSwipeAction) -> Unit = { transaction, action ->
+        when (action) {
+            TransactionSwipeAction.NONE -> Unit
+            TransactionSwipeAction.EDIT -> onEdit(transaction)
+            // A reconciled row (or transfer leg) keeps the confirmation the editor shows before deleting.
+            TransactionSwipeAction.DELETE ->
+                if (reconciledWarningRes(listOf(transaction), ReconciledAction.DELETE) != null) swipeDeleteConfirm = transaction
+                else onDelete(transaction)
+            TransactionSwipeAction.TOGGLE_CLEARED -> toggleCleared(transaction)
+            TransactionSwipeAction.DUPLICATE -> onDuplicate(transaction)
+        }
+    }
+    swipeDeleteConfirm?.let { transaction ->
+        reconciledWarningRes(listOf(transaction), ReconciledAction.DELETE)?.let { messageRes ->
+            ReconciledConfirmDialog(
+                messageRes = messageRes,
+                onConfirm = { swipeDeleteConfirm = null; onDelete(transaction) },
+                onDismiss = { swipeDeleteConfirm = null },
+            )
+        }
+    }
     if (savingFilter && onSaveFilter != null) {
         AlertDialog(
             onDismissRequest = { savingFilter = false },
@@ -958,7 +984,8 @@ fun TransactionsScreen(
                             // recomposes) the row(s) whose membership actually flipped.
                             val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
                             ActuaGroupedItem(GroupPosition.of(index, transactions.size), dividerInset = TRANSACTION_DIVIDER_INSET) {
-                                TransactionRow(transaction, hideDecimalPlaces, showDate = false,
+                                SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
+                                TransactionRow(transaction, hideDecimalPlaces, showDate = false, swipeActions = swipeActions,
                                     onClick = {
                                         if (transaction.isUpcoming) {
                                             if (!selectionModeOn) upcomingMenuFor = transaction
@@ -980,6 +1007,7 @@ fun TransactionsScreen(
                                     selectionMode = selectionModeOn, selected = isSelected,
                                     isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
                                     runningBalanceCents = runningBalances[transaction.id], showDivider = false)
+                                }
                             }
                         }
                     }
@@ -987,7 +1015,8 @@ fun TransactionsScreen(
                     itemsIndexed(visible, key = { _, transaction -> transaction.id }) { index, transaction ->
                         val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
                         ActuaGroupedItem(GroupPosition.of(index, visible.size), dividerInset = TRANSACTION_DIVIDER_INSET) {
-                            TransactionRow(transaction, hideDecimalPlaces, showDate = true,
+                            SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
+                            TransactionRow(transaction, hideDecimalPlaces, showDate = true, swipeActions = swipeActions,
                                 onClick = {
                                     if (transaction.isUpcoming) {
                                         if (!selectionModeOn) upcomingMenuFor = transaction
@@ -1009,6 +1038,7 @@ fun TransactionsScreen(
                                 selectionMode = selectionModeOn, selected = isSelected,
                                 isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
                                     runningBalanceCents = runningBalances[transaction.id], showDivider = false)
+                            }
                         }
                     }
                 }
@@ -1818,7 +1848,8 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
     showDate: Boolean, showAccount: Boolean, onClick: () -> Unit, onLongClick: () -> Unit,
     onClearedClick: (() -> Unit)? = null, tagColors: Map<String, String>? = null,
     selectionMode: Boolean = false, selected: Boolean = false, runningBalanceCents: Long? = null,
-    showDivider: Boolean = true, isNew: Boolean = false, highlighted: Boolean = false) {
+    showDivider: Boolean = true, isNew: Boolean = false, highlighted: Boolean = false,
+    swipeActions: List<CustomAccessibilityAction> = emptyList()) {
     val presentation = transactionRowPresentation(transaction, showAccount, transactionRowLabels())
     val effectiveTagColors = tagColors ?: rememberActualTagColors(transaction)
     val upcoming = transaction.isUpcoming
@@ -1827,6 +1858,7 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
         .then(if (isNew) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)) else Modifier)
         .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f))
             .semantics { stateDescription = highlightDescription; liveRegion = LiveRegionMode.Polite } else Modifier)
+        .then(if (swipeActions.isNotEmpty()) Modifier.semantics { customActions = swipeActions } else Modifier)
         .combinedClickable(onClick = onClick, onLongClick = onLongClick)
         .padding(horizontal = Spacing.screenHorizontal, vertical = TransactionRowVerticalPadding), verticalAlignment = Alignment.Top) {
         if (selectionMode && !upcoming) {

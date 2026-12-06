@@ -451,4 +451,8 @@
     <string name="settings_layout_style_description">Wie Abschnitte und Listen in Actua aussehen</string>
     <string name="settings_layout_style_card">Karten</string>
     <string name="settings_layout_style_flat">Flach</string>
+
+    <string name="settings_swipe_right">Transaktion nach rechts wischen</string>
+    <string name="settings_swipe_left">Transaktion nach links wischen</string>
+    <string name="settings_swipe_toggle_cleared">Verbucht umschalten</string>
 </resources>

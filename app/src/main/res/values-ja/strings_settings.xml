@@ -451,4 +451,8 @@
     <string name="settings_layout_style_description">Actua 全体のセクションとリストの見た目</string>
     <string name="settings_layout_style_card">カード</string>
     <string name="settings_layout_style_flat">フラット</string>
+
+    <string name="settings_swipe_right">取引を右にスワイプ</string>
+    <string name="settings_swipe_left">取引を左にスワイプ</string>
+    <string name="settings_swipe_toggle_cleared">処理済みを切り替え</string>
 </resources>

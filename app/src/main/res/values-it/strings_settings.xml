@@ -451,4 +451,8 @@
     <string name="settings_layout_style_description">Aspetto di sezioni ed elenchi in Actua</string>
     <string name="settings_layout_style_card">Schede</string>
     <string name="settings_layout_style_flat">Piatto</string>
+
+    <string name="settings_swipe_right">Scorri una transazione a destra</string>
+    <string name="settings_swipe_left">Scorri una transazione a sinistra</string>
+    <string name="settings_swipe_toggle_cleared">Attiva/disattiva contabilizzata</string>
 </resources>
