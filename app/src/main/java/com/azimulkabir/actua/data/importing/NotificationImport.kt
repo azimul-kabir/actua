@@ -110,6 +110,8 @@ data class FinancialMessageProfile(
     val blankUnknownPayee: Boolean = false,
     /** Leave notes empty instead of "Imported from <source>" (#1761). */
     val blankNotes: Boolean = false,
+    /** Custom note for imported transactions; blank keeps "Imported from <source>". `{app}` is the source name (#1823). */
+    val notesTemplate: String = "",
     val substringKeywords: Boolean = false,
     val patterns: List<FinancialCapturePattern> = emptyList(),
 ) {
@@ -129,7 +131,16 @@ data class FinancialMessageProfile(
 
 
     fun fallbackPayee(source: String): String = if (blankUnknownPayee) "" else source
-    fun importedNotes(source: String): String = if (blankNotes) "" else "Imported from $source"
+    fun importedNotes(source: String): String = when {
+        blankNotes -> ""
+        notesTemplate.isBlank() -> "Imported from $source"
+        else -> notesTemplate.trim().replace(NOTES_SOURCE_TOKEN, source).take(MAX_NOTES_TEMPLATE_LENGTH * 2)
+    }
+
+    companion object {
+        const val NOTES_SOURCE_TOKEN = "{app}"
+        const val MAX_NOTES_TEMPLATE_LENGTH = 100
+    }
 }
 
 data class AutomationRejection(val reason: String, val atMillis: Long)
@@ -216,6 +227,7 @@ class NotificationImportPreferences(context: Context) {
             ?: FinancialMessageParser.defaultProfile.creditKeywords,
         blankUnknownPayee = blankUnknownPayee,
         blankNotes = blankNotes,
+        notesTemplate = notesTemplate,
         substringKeywords = substringKeywords,
         patterns = capturePatterns(),
     )
@@ -227,6 +239,14 @@ class NotificationImportPreferences(context: Context) {
     var blankNotes: Boolean
         get() = preferences.getBoolean("blankNotes", false)
         set(value) { preferences.edit().putBoolean("blankNotes", value).apply() }
+
+    /** Per-device note text for imports; blank means the default. Trimmed and capped when saved. */
+    var notesTemplate: String
+        get() = preferences.getString("notesTemplate", "").orEmpty()
+        set(value) {
+            val clean = value.replace(Regex("[\\r\\n]+"), " ").trim().take(FinancialMessageProfile.MAX_NOTES_TEMPLATE_LENGTH)
+            preferences.edit().putString("notesTemplate", clean).apply()
+        }
 
     fun saveProfile(profile: FinancialMessageProfile) {
         preferences.edit().putStringSet("debitKeywords", profile.debitKeywords)

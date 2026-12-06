@@ -139,6 +139,16 @@ class FinancialMessageParserTest {
     }
 
     @Test
+    fun `a custom note replaces the default and fills in the source`() {
+        val text = "You paid $12.34"
+        fun notes(profile: FinancialMessageProfile) =
+            FinancialMessageParser.parse(text, "Mensajes", profile = profile).candidates.single().notes
+        assertEquals("Sam: Mensajes", notes(FinancialMessageProfile(notesTemplate = "  Sam: {app} ")))
+        assertEquals("Imported from Mensajes", notes(FinancialMessageProfile(notesTemplate = "   ")))
+        assertEquals("", notes(FinancialMessageProfile(blankNotes = true, notesTemplate = "Sam")))
+    }
+
+    @Test
     fun `a recognized merchant is kept when unknown payees are left empty`() {
         val blank = FinancialMessageProfile(blankUnknownPayee = true)
         val candidate = FinancialMessageParser.parse(

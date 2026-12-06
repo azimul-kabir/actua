@@ -117,6 +117,9 @@ source as its payee. Under Bank notifications, **Leave payee empty when unknown*
 empty instead (a recognized merchant is still used), and **Leave notes empty** drops the notes. Both
 are off by default and apply to captured notifications, shared or pasted alert text, and automation
 broadcasts, including the Tasker plugin; `payee` and `notes` sent by an automation app always win.
+**Note text for imports** (shown while notes are on) replaces "Imported from <source>" with your own
+text, up to 100 characters; `{app}` is replaced by the source name, so two people sharing a budget can
+each use "Sam: {app}". It is saved on this device only, not synced, and left empty it keeps the default.
 Rows already waiting in review keep their values. A row with no payee imports without one, as in
 Actual. Statement files are not affected.
 
@@ -182,7 +185,7 @@ Target *Broadcast Receiver*) with:
 | `type` | no | `debit` or `credit`; overrides the sign of `amount` |
 | `payee` | no | Defaults to the source label, or empty with **Leave payee empty when unknown** |
 | `date` | no | `YYYY-MM-DD`; defaults to today |
-| `notes` | no | Transaction notes; defaults to "Imported from <source>", or empty with **Leave notes empty** |
+| `notes` | no | Transaction notes; defaults to the **Note text for imports** setting ("Imported from <source>" by default), or empty with **Leave notes empty** |
 | `reference` | no | Bank reference or transaction ID |
 | `account` | no | Account to select on review: an exact account name (case-insensitive), or digits such as the last card digits that appear in exactly one account's name |
 | `source` | no | Label shown during review; defaults to `Automation` (`Tasker` for the Tasker plugin) |

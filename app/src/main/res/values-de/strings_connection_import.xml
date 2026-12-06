@@ -306,6 +306,9 @@
     <string name="leave_unknown_payee_empty_caption">Nennt eine Benachrichtigung keinen Händler, bleibt der Empfänger leer statt des App-Namens.</string>
     <string name="leave_notes_empty">Notizen leer lassen</string>
     <string name="leave_notes_empty_caption">„Imported from …“ nicht zu den Notizen hinzufügen.</string>
+    <string name="import_note_text">Notiztext beim Import</string>
+    <string name="import_note_text_placeholder">Imported from {app}</string>
+    <string name="import_note_text_caption">Wird für die Notizen importierter Transaktionen auf diesem Gerät verwendet. {app} wird durch den Namen der Quelle ersetzt. Leer lassen für den Standard.</string>
     <string name="automation_apps">Automatisierungs-Apps</string>
     <string name="accept_from_automation_apps">Transaktionen von Automatisierungs-Apps annehmen</string>
     <string name="token_label">Token</string>

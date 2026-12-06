@@ -214,6 +214,7 @@ fun ImportTransactionsScreen(
     var allowedPackages by remember { mutableStateOf(notificationPreferences.allowedPackages) }
     var blankUnknownPayee by remember { mutableStateOf(notificationPreferences.blankUnknownPayee) }
     var blankNotes by remember { mutableStateOf(notificationPreferences.blankNotes) }
+    var notesTemplate by remember { mutableStateOf(notificationPreferences.notesTemplate) }
     var substringKeywords by remember { mutableStateOf(notificationPreferences.substringKeywords) }
     var capturePatterns by remember { mutableStateOf(notificationPreferences.capturePatterns()) }
     var captureTestPackage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -520,6 +521,22 @@ fun ImportTransactionsScreen(
                                 notificationPreferences.blankNotes = blankNotes
                             },
                         )
+                        if (!blankNotes) {
+                            ActuaCardDivider()
+                            ActuaFormTextField(
+                                icon = Icons.Outlined.Edit,
+                                label = stringResource(R.string.import_note_text),
+                                value = notesTemplate,
+                                placeholder = stringResource(R.string.import_note_text_placeholder),
+                                onValueChange = {
+                                    notesTemplate = it.take(FinancialMessageProfile.MAX_NOTES_TEMPLATE_LENGTH)
+                                    notificationPreferences.notesTemplate = notesTemplate
+                                },
+                            )
+                            Text(stringResource(R.string.import_note_text_caption),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs))
+                        }
                         ActuaCardDivider()
                         ActuaFormRow(
                             icon = Icons.Outlined.Edit,
@@ -556,7 +573,7 @@ fun ImportTransactionsScreen(
                             CapturedTransactionNotifications.cancel(context, notificationPreferences.queued().mapNotNull { it.queueId })
                             notificationPreferences.clearAll(); captureEnabled = false; confirmNotifications = false; queued = emptyList()
                             automationEnabled = false; automationToken = null
-                            blankUnknownPayee = false; blankNotes = false
+                            blankUnknownPayee = false; blankNotes = false; notesTemplate = ""
                             substringKeywords = false; capturePatterns = emptyList(); captureTestPackage = null
                             allowedPackages = emptySet()
                             debitKeywords = notificationPreferences.profile().debitKeywords.joinToString(", ")
