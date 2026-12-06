@@ -5,14 +5,18 @@ import androidx.core.content.edit
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 
-/** A named Transactions filter: the search text and status chip it restores. */
+/** A named Transactions filter: the search text, status chip and date range it restores. */
 data class SavedTransactionFilter(
     val id: String,
     val name: String,
     val search: String,
     val status: TransactionStatusFilter,
+    val dateRange: TransactionDateRange = TransactionDateRange(),
 )
+
+private fun String.toLocalDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
 
 /** JSON encoding for a budget's saved filters, stored as a single SharedPreferences string. */
 object SavedTransactionFilterCodec {
@@ -30,12 +34,16 @@ object SavedTransactionFilterCodec {
                             .put("name", it.name)
                             .put("search", it.search)
                             .put("status", it.status.name)
+                            .apply {
+                                it.dateRange.start?.let { start -> put("start", start.toString()) }
+                                it.dateRange.end?.let { end -> put("end", end.toString()) }
+                            }
                     },
                 ),
             )
             .toString()
 
-    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL. */
+    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL and an unreadable date to open-ended. */
     fun decode(raw: String?): List<SavedTransactionFilter> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
@@ -51,6 +59,10 @@ object SavedTransactionFilterCodec {
                     search = item.optString("search"),
                     status = runCatching { TransactionStatusFilter.valueOf(item.optString("status")) }
                         .getOrDefault(TransactionStatusFilter.ALL),
+                    dateRange = TransactionDateRange(
+                        start = item.optString("start").toLocalDateOrNull(),
+                        end = item.optString("end").toLocalDateOrNull(),
+                    ),
                 )
             }
         }.getOrDefault(emptyList())

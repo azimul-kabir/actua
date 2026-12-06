@@ -146,6 +146,11 @@
     <string name="transactions_saved_filter_apply">应用已保存的筛选</string>
     <string name="transactions_saved_filter_manage">重命名或删除已保存的筛选</string>
     <string name="transactions_saved_filter_rename">重命名</string>
+    <string name="transactions_filter_date_range">日期范围</string>
+    <string name="transactions_filter_date_range_clear">清除日期范围</string>
+    <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
+    <string name="transactions_filter_date_range_from">自 %1$s 起</string>
+    <string name="transactions_filter_date_range_until">截至 %1$s</string>
     <plurals name="transactions_count">
         <item quantity="other">%1$d 笔交易</item>
     </plurals>

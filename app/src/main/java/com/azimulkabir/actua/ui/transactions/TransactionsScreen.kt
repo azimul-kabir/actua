@@ -32,6 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -85,6 +87,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
@@ -94,6 +99,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
+import com.azimulkabir.actua.data.transactions.TransactionDateRange
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.CancellationException
@@ -151,6 +157,9 @@ import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.LoanStatus
 import com.azimulkabir.actua.model.PickerChoices
 import java.math.BigDecimal
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import com.azimulkabir.actua.ui.settings.payoffMonthText
 import com.azimulkabir.actua.ui.settings.paidOffPercentText
 import com.azimulkabir.actua.data.loans.schedule
@@ -224,7 +233,7 @@ fun TransactionsScreen(
     onTransactionStatusFilterChange: (TransactionStatusFilter) -> Unit = {},
     /** Saved filters shown as chips above the status chips; [onSaveFilter] null (account and category views) hides them. */
     savedFilters: List<SavedTransactionFilter> = emptyList(),
-    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter) -> Unit)? = null,
+    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange) -> Unit)? = null,
     onRenameFilter: (SavedTransactionFilter, String) -> Unit = { _, _ -> },
     onDeleteFilter: (SavedTransactionFilter) -> Unit = {},
     hideDecimalPlaces: Boolean = false,
@@ -304,6 +313,8 @@ fun TransactionsScreen(
     var handledFocusId by remember { mutableStateOf<String?>(null) }
     var search by remember(initialSearch) { mutableStateOf(initialSearch) }
     var showSearch by remember { mutableStateOf(false) }
+    var dateRange by remember { mutableStateOf(TransactionDateRange()) }
+    var pickingDateRange by remember { mutableStateOf(false) }
     var savingFilter by remember { mutableStateOf(false) }
     var newFilterName by remember { mutableStateOf("") }
     var managingFilter by remember { mutableStateOf<SavedTransactionFilter?>(null) }
@@ -346,6 +357,13 @@ fun TransactionsScreen(
             )
         }
     }
+    if (pickingDateRange) {
+        DateRangeFilterDialog(
+            initial = dateRange,
+            onDismiss = { pickingDateRange = false },
+            onConfirm = { dateRange = it; pickingDateRange = false },
+        )
+    }
     if (savingFilter && onSaveFilter != null) {
         AlertDialog(
             onDismissRequest = { savingFilter = false },
@@ -362,7 +380,7 @@ fun TransactionsScreen(
                 TextButton(
                     enabled = newFilterName.isNotBlank(),
                     onClick = {
-                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter)
+                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter, dateRange)
                         savingFilter = false
                     },
                 ) { Text(stringResource(R.string.action_save)) }
@@ -483,11 +501,12 @@ fun TransactionsScreen(
     // `candidatesWithUpcoming`/filters change far less often than this composable recomposes
     // (e.g. every row tap in selection mode), so this needs its own remember rather than
     // recomputing the filter over the whole transaction list on every recomposition.
-    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search) {
+    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange) {
         candidatesWithUpcoming.filter {
             (accountName == null || it.account == accountName) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
                 (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
+                dateRange.containsStored(it.date) &&
                 !hiddenAsReconciled(it, transactionStatusFilter, hideReconciledTransactions && !revealHiddenReconciled) &&
                 (searchingDatabase || search.isBlank() ||
                     (listOf(it.payee, it.category, it.account, it.notes, it.transferAccount.orEmpty()) +
@@ -503,7 +522,7 @@ fun TransactionsScreen(
     // A single account's whole register already has "Export to CSV"; this entry is for what a
     // filter or search narrowed down, and for views that span accounts or a category.
     val filtersActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL ||
-        hideReconciledTransactions || categoryName != null || month != null
+        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
     val groupedByDate = remember(visible) { visible.groupBy { it.date } }
@@ -831,8 +850,8 @@ fun TransactionsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (onSaveFilter != null) {
-            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL
-            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter }
+            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL || dateRange.isActive
+            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter && it.dateRange == dateRange }
             if (savedFilters.isNotEmpty() || currentFilterActive) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -840,7 +859,7 @@ fun TransactionsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     savedFilters.forEach { saved ->
-                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter
+                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter && saved.dateRange == dateRange
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
@@ -852,6 +871,7 @@ fun TransactionsScreen(
                                 onClick = {
                                     search = saved.search
                                     onTransactionStatusFilterChange(saved.status)
+                                    dateRange = saved.dateRange
                                 },
                                 onLongClick = { managingFilter = saved },
                             ),
@@ -899,6 +919,22 @@ fun TransactionsScreen(
                 selected = transactionStatusFilter == TransactionStatusFilter.RECONCILED,
                 onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.RECONCILED) },
                 label = { Text(stringResource(R.string.transactions_filter_reconciled)) }
+            )
+            val rangeLabel = dateRangeLabel(dateRange)
+            FilterChip(
+                selected = dateRange.isActive,
+                onClick = { pickingDateRange = true },
+                label = { Text(rangeLabel ?: stringResource(R.string.transactions_filter_date_range)) },
+                leadingIcon = { Icon(Icons.Outlined.DateRange, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                trailingIcon = if (dateRange.isActive) {
+                    {
+                        Icon(
+                            Icons.Outlined.Close,
+                            contentDescription = stringResource(R.string.transactions_filter_date_range_clear),
+                            modifier = Modifier.size(18.dp).clickable(role = Role.Button) { dateRange = TransactionDateRange() },
+                        )
+                    }
+                } else null,
             )
         }
         val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
@@ -2292,6 +2328,42 @@ private fun TransactionTagDetail(label: String, value: String, tagColors: Map<St
     Row(Modifier.fillMaxWidth()) {
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
         Text(coloredTagText(value, tagColors), modifier = Modifier.weight(0.6f), textAlign = TextAlign.End)
+    }
+}
+
+/** "1 Mar – 31 Mar", "From 1 Mar" or "Until 31 Mar" in the budget's date format; null when no range is set. */
+@Composable
+private fun dateRangeLabel(range: TransactionDateRange): String? = when {
+    range.start != null && range.end != null ->
+        stringResource(R.string.transactions_filter_date_range_between, formatDate(range.start), formatDate(range.end))
+    range.start != null -> stringResource(R.string.transactions_filter_date_range_from, formatDate(range.start))
+    range.end != null -> stringResource(R.string.transactions_filter_date_range_until, formatDate(range.end))
+    else -> null
+}
+
+/** Picks the start and end day; leaving the end empty means "from that day on", leaving the start empty "up to" it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateRangeFilterDialog(initial: TransactionDateRange, onDismiss: () -> Unit, onConfirm: (TransactionDateRange) -> Unit) {
+    fun LocalDate.toUtcMillis() = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val picker = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = initial.start?.toUtcMillis(),
+        initialSelectedEndDateMillis = initial.end?.toUtcMillis(),
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                enabled = picker.selectedStartDateMillis != null,
+                onClick = {
+                    fun Long.toDay() = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+                    onConfirm(TransactionDateRange(picker.selectedStartDateMillis?.toDay(), picker.selectedEndDateMillis?.toDay()))
+                },
+            ) { Text(stringResource(R.string.action_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    ) {
+        DateRangePicker(picker, modifier = Modifier.weight(1f, fill = false))
     }
 }
 

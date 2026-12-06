@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.transactions
 
 import com.azimulkabir.actua.model.TransactionStatusFilter
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +10,8 @@ class SavedTransactionFilterCodecTest {
     private val filters = listOf(
         SavedTransactionFilter("a", "Tax 2026", "#tax2026", TransactionStatusFilter.CLEARED),
         SavedTransactionFilter("b", "To sort", "", TransactionStatusFilter.UNCATEGORIZED),
+        SavedTransactionFilter("c", "Q1", "", TransactionStatusFilter.ALL, TransactionDateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31))),
+        SavedTransactionFilter("d", "Since June", "", TransactionStatusFilter.ALL, TransactionDateRange(start = LocalDate.of(2026, 6, 1))),
     )
 
     @Test fun round_trips_in_order() {
@@ -29,6 +32,19 @@ class SavedTransactionFilterCodecTest {
             {"id":"c","name":"  ","search":"","status":"ALL"}]}"""
         assertEquals(
             listOf(SavedTransactionFilter("a", "Old", "x", TransactionStatusFilter.ALL)),
+            SavedTransactionFilterCodec.decode(raw),
+        )
+    }
+
+    @Test fun filters_saved_without_a_date_range_decode_with_no_range_and_bad_dates_are_ignored() {
+        val raw = """{"version":1,"filters":[
+            {"id":"a","name":"Old","search":"x","status":"ALL"},
+            {"id":"b","name":"Bad","search":"","status":"ALL","start":"yesterday","end":"2026-02-30"}]}"""
+        assertEquals(
+            listOf(
+                SavedTransactionFilter("a", "Old", "x", TransactionStatusFilter.ALL),
+                SavedTransactionFilter("b", "Bad", "", TransactionStatusFilter.ALL),
+            ),
             SavedTransactionFilterCodec.decode(raw),
         )
     }
