@@ -40,6 +40,9 @@ class PickerChoices(val choices: List<PickerChoice>) {
 
     fun choice(label: String): PickerChoice? = byLabel[label]
 
+    /** The choice with [id], offered or not; null once that row no longer exists. */
+    fun choiceById(id: String): PickerChoice? = byId[id]
+
     /** The label for a row: by id when known, else the first choice with [name] (offered first), else [name]. */
     fun labelOf(id: String?, name: String): String =
         id?.let(byId::get)?.label

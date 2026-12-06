@@ -157,6 +157,12 @@
     <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
     <string name="transactions_filter_date_range_from">С %1$s</string>
     <string name="transactions_filter_date_range_until">До %1$s</string>
+    <string name="transactions_filter_category">Категория</string>
+    <string name="transactions_filter_account">Счёт</string>
+    <string name="transactions_filter_any">Любой</string>
+    <string name="transactions_filter_clear_named">Сбросить фильтр: %1$s</string>
+    <string name="transactions_saved_filter_missing">Этот фильтр использует категорию или счёт, которых больше нет, поэтому его нельзя применить. Переименуйте или удалите его.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, использует несуществующую категорию или счёт</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d транзакция</item>
         <item quantity="few">%1$d транзакции</item>

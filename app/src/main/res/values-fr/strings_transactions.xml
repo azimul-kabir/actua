@@ -155,6 +155,12 @@
     <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
     <string name="transactions_filter_date_range_from">Depuis le %1$s</string>
     <string name="transactions_filter_date_range_until">Jusqu’au %1$s</string>
+    <string name="transactions_filter_category">Catégorie</string>
+    <string name="transactions_filter_account">Compte</string>
+    <string name="transactions_filter_any">Tous</string>
+    <string name="transactions_filter_clear_named">Effacer le filtre %1$s</string>
+    <string name="transactions_saved_filter_missing">Ce filtre utilise une catégorie ou un compte qui n\'existe plus ; il ne peut donc pas être appliqué. Renommez-le ou supprimez-le.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, utilise une catégorie ou un compte qui n\'existe plus</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d opération</item>
         <item quantity="many">%1$d opérations</item>
