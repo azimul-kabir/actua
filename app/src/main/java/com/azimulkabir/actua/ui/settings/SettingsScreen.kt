@@ -248,6 +248,9 @@ fun SettingsScreen(
     /** True asks Settings to open its Support page (e.g. from the support prompt); [onSupportPageOpened] clears it. */
     openSupportPage: Boolean = false,
     onSupportPageOpened: () -> Unit = {},
+    /** A tag name from an `actua://tag/<name>` link: Settings opens that tag's transactions, then calls [onTagRequestHandled]. */
+    openTagRequest: String? = null,
+    onTagRequestHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -402,6 +405,12 @@ fun SettingsScreen(
             onSupportPageOpened()
         }
     }
+    LaunchedEffect(openTagRequest) {
+        if (openTagRequest != null) {
+            appearanceFromSupport = false
+            page = SettingsPage.Tags
+        }
+    }
     RootRequestEffect(returnToRootRequest) {
         appearanceFromSupport = false
         if (destination != SettingsPage.Manage) page = SettingsPage.Manage
@@ -432,6 +441,8 @@ fun SettingsScreen(
                 tags = managedTags,
                 hiddenSupported = tagCapabilities.hidden,
                 onBack = ::navigateBack,
+                openTag = openTagRequest,
+                onOpenTagHandled = onTagRequestHandled,
                 onCreate = { name, color, description, hidden ->
                     runCatching { tagRepository.create(name, color, description, hidden) }
                         .onSuccess { tagVersion += 1 }

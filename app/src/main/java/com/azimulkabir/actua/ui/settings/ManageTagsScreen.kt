@@ -42,6 +42,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +80,9 @@ internal fun isValidManagedTagName(name: String): Boolean = name.isNotBlank() &&
 @Composable
 fun ManageTagsScreen(
     tags: List<ActualTag>, hiddenSupported: Boolean, onBack: () -> Unit,
+    /** A tag name to open straight onto its transactions (a deep link); [onOpenTagHandled] is called once it has. */
+    openTag: String? = null,
+    onOpenTagHandled: () -> Unit = {},
     onCreate: (String, String?, String?, Boolean) -> Unit,
     onUpdate: (ActualTag, String, String?, String?, Boolean) -> Unit,
     onDelete: (ActualTag) -> Unit,
@@ -88,7 +92,7 @@ fun ManageTagsScreen(
 ) {
     var query by remember { mutableStateOf("") }; var editing by remember { mutableStateOf<ActualTag?>(null) }
     var creating by remember { mutableStateOf(false) }; var deleting by remember { mutableStateOf<ActualTag?>(null) }
-    var viewing by remember { mutableStateOf<ActualTag?>(null) }; var actionsFor by remember { mutableStateOf<ActualTag?>(null) }
+    var viewing by remember { mutableStateOf<ActualTag?>(openTag?.let { name -> tags.firstOrNull { it.tag == name } }) }; var actionsFor by remember { mutableStateOf<ActualTag?>(null) }
     val filtered = remember(tags, query) { tags.filter { query.isBlank() || it.tag.contains(query, true) || it.description.orEmpty().contains(query, true) } }
     // Multi-select for the bulk actions (Actual's tags-delete-all / tags-hide-all / tags-unhide-all). Ids survive
     // rotation; tags that disappear after a sync or a write drop out of the selection.
@@ -97,6 +101,12 @@ fun ManageTagsScreen(
     val selected = remember(tags, selectedIds) { tags.filter { it.id in selectedIds } }
     val selecting = selected.isNotEmpty()
     fun toggle(tag: ActualTag) { selectedIds = if (tag.id in selectedIds) selectedIds - tag.id else selectedIds + tag.id }
+    LaunchedEffect(openTag) {
+        if (openTag != null) {
+            tags.firstOrNull { it.tag == openTag }?.let { viewing = it }
+            onOpenTagHandled()
+        }
+    }
     // Back leaves selection mode before it leaves the screen.
     BackHandler(enabled = selecting && viewing == null) { selectedIds = emptyList() }
 

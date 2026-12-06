@@ -160,6 +160,16 @@
                     android:host="localhost"
                     android:scheme="actualbudget" />
             </intent-filter>
+            <!-- Deep links that only open a list: actua://uncategorized and actua://tag/<name>. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="actua" android:host="uncategorized" />
+                <data android:scheme="actua" android:host="tag" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

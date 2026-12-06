@@ -272,6 +272,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Periodic/background sync is scheduled and does not create duplicate schedule postings.
 - [ ] Backup WorkManager job remains configured after relaunch.
 - [ ] Credit-card reminder permission flow behaves correctly and reminders can be enabled/disabled.
+- [ ] Deep links: `adb shell am start -a android.intent.action.VIEW -d "actua://uncategorized"` opens the Uncategorized list from a cold start and while the app is open; `actua://tag/%23<tag>` and `actua://tag/<TAG in other case>` open that tag's transactions; an unknown tag only opens the app and leaves an open screen alone; with the app lock on, the list opens after unlocking; `actua://oidc-complete` and the bank sync return still work.
 - [ ] Launcher long-press shortcuts open Expense, Income, Transfer and Search in the correct destination.
 - [ ] Turn on "Accept transactions from automation apps" on the import screen, send a `com.azimulkabir.actua.action.QUEUE_TRANSACTION` broadcast with the token and an amount from Tasker (or `adb shell am broadcast`), and verify it appears in the import review queue and nothing is written until imported; verify a wrong token, a replaced token or the switch turned off is ignored; verify a broadcast without `source` is labeled `Automation` and starts with the account last chosen for older `Tasker` rows.
 - [ ] Launcher long-press offers Review captured; it opens the review page (empty state when nothing waits) and Back returns to the main screen.

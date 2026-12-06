@@ -3,6 +3,7 @@ package com.azimulkabir.actua
 import com.azimulkabir.actua.billing.refreshSupporterPerksIfDue
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.bank.BankAuthReturn
+import com.azimulkabir.actua.data.navigation.DeepLink
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.billing.registerSupporterExtras
 import com.azimulkabir.actua.data.preferences.ScreenPrivacyPreferences
@@ -173,6 +174,8 @@ class MainActivity : AppCompatActivity() {
         }?.let { AppLaunchRequest(it, null) }
         ?: takeIf { action == Intent.ACTION_VIEW && BankAuthReturn.isReturnLink(data) }
             ?.let { AppLaunchRequest(BankAuthReturn.ACTION, null) }
+        ?: takeIf { action == Intent.ACTION_VIEW }?.dataString?.takeIf { DeepLink.parse(it) != null }
+            ?.let { AppLaunchRequest(DeepLink.ACTION, it) }
         ?: takeIf { action == Intent.ACTION_SEND && type?.startsWith("text/") == true }
             ?.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank)
             ?.let { AppLaunchRequest(SHARED_IMPORT_ACTION, it) }
