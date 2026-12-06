@@ -259,6 +259,8 @@ import com.azimulkabir.actua.SHARED_IMPORT_FILE_ACTION
 import com.azimulkabir.actua.SHARED_RECEIPT_IMAGE_ACTION
 import com.azimulkabir.actua.data.receipts.MatchableAccount
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMappings
+import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
+import com.azimulkabir.actua.data.transactions.SavedTransactionFilters
 import com.azimulkabir.actua.ui.settings.ReceiptAccountMappingsScreen
 import com.azimulkabir.actua.widget.WidgetActions
 import com.azimulkabir.actua.widget.WidgetUpdater
@@ -899,6 +901,14 @@ fun AppNavigation(
     val receiptScanner = remember { createReceiptScanner(context) }
     // A receipt or payment screenshot shared from another app, read when the new transaction form opens (#1861).
     var sharedReceiptImage by remember { mutableStateOf<Uri?>(null) }
+    val savedTransactionFilterStore = remember(context) { SavedTransactionFilters(context) }
+    var savedTransactionFilters by remember(activeBudgetId) {
+        mutableStateOf(activeBudgetId?.let(savedTransactionFilterStore::list).orEmpty())
+    }
+    fun updateSavedFilters(budgetId: String, filters: List<SavedTransactionFilter>) {
+        savedTransactionFilterStore.save(budgetId, filters)
+        savedTransactionFilters = filters
+    }
     val receiptAccountMappingStore = remember(context) { ReceiptAccountMappings(context) }
     var receiptAccountMappings by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(receiptAccountMappingStore::list).orEmpty())
@@ -3522,6 +3532,18 @@ fun AppNavigation(
                     transactions = filteredTransactions,
                     transactionStatusFilter = transactionStatusFilter,
                     onTransactionStatusFilterChange = { transactionStatusFilter = it },
+                    savedFilters = savedTransactionFilters,
+                    onSaveFilter = activeBudgetId?.let { id ->
+                        { name, search, status ->
+                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status))
+                        }
+                    },
+                    onRenameFilter = { filter, name ->
+                        activeBudgetId?.let { id -> updateSavedFilters(id, savedTransactionFilters.map { if (it.id == filter.id) it.copy(name = name) else it }) }
+                    },
+                    onDeleteFilter = { filter ->
+                        activeBudgetId?.let { id -> updateSavedFilters(id, savedTransactionFilters.filterNot { it.id == filter.id }) }
+                    },
                     hideDecimalPlaces = hideDecimalPlaces,
                     conventionalAmountEntry = conventionalAmountEntry,
                     groupTransactionsByDate = groupTransactionsByDate,

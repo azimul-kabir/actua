@@ -91,6 +91,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import com.azimulkabir.actua.model.TransactionStatusFilter
+import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.CancellationException
@@ -219,6 +220,11 @@ fun TransactionsScreen(
     transactions: List<Transaction> = sampleTransactions,
     transactionStatusFilter: TransactionStatusFilter = TransactionStatusFilter.ALL,
     onTransactionStatusFilterChange: (TransactionStatusFilter) -> Unit = {},
+    /** Saved filters shown as chips above the status chips; [onSaveFilter] null (account and category views) hides them. */
+    savedFilters: List<SavedTransactionFilter> = emptyList(),
+    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter) -> Unit)? = null,
+    onRenameFilter: (SavedTransactionFilter, String) -> Unit = { _, _ -> },
+    onDeleteFilter: (SavedTransactionFilter) -> Unit = {},
     hideDecimalPlaces: Boolean = false,
     conventionalAmountEntry: Boolean = true,
     groupTransactionsByDate: Boolean = true,
@@ -294,6 +300,10 @@ fun TransactionsScreen(
     var handledFocusId by remember { mutableStateOf<String?>(null) }
     var search by remember(initialSearch) { mutableStateOf(initialSearch) }
     var showSearch by remember { mutableStateOf(false) }
+    var savingFilter by remember { mutableStateOf(false) }
+    var newFilterName by remember { mutableStateOf("") }
+    var managingFilter by remember { mutableStateOf<SavedTransactionFilter?>(null) }
+    var renamingFilter by remember { mutableStateOf<SavedTransactionFilter?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var viewed by remember { mutableStateOf<Transaction?>(null) }
     var upcomingMenuFor by remember { mutableStateOf<Transaction?>(null) }
@@ -310,6 +320,67 @@ fun TransactionsScreen(
         if (warning == null) edit() else pendingReconciledEdit = warning to edit
     }
     val toggleCleared = rememberClearedToggle(onSetCleared, onUnlockTransaction)
+    if (savingFilter && onSaveFilter != null) {
+        AlertDialog(
+            onDismissRequest = { savingFilter = false },
+            title = { Text(stringResource(R.string.transactions_saved_filter_save)) },
+            text = {
+                OutlinedTextField(
+                    value = newFilterName,
+                    onValueChange = { newFilterName = it },
+                    label = { Text(stringResource(R.string.transactions_saved_filter_name)) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newFilterName.isNotBlank(),
+                    onClick = {
+                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter)
+                        savingFilter = false
+                    },
+                ) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = { TextButton(onClick = { savingFilter = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+    managingFilter?.let { saved ->
+        AlertDialog(
+            onDismissRequest = { managingFilter = null },
+            title = { Text(saved.name) },
+            confirmButton = {
+                TextButton(onClick = { newFilterName = saved.name; renamingFilter = saved; managingFilter = null }) {
+                    Text(stringResource(R.string.transactions_saved_filter_rename))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDeleteFilter(saved); managingFilter = null }) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+        )
+    }
+    renamingFilter?.let { saved ->
+        AlertDialog(
+            onDismissRequest = { renamingFilter = null },
+            title = { Text(stringResource(R.string.transactions_saved_filter_rename)) },
+            text = {
+                OutlinedTextField(
+                    value = newFilterName,
+                    onValueChange = { newFilterName = it },
+                    label = { Text(stringResource(R.string.transactions_saved_filter_name)) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newFilterName.isNotBlank(),
+                    onClick = { onRenameFilter(saved, newFilterName.trim()); renamingFilter = null },
+                ) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = { TextButton(onClick = { renamingFilter = null }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
     var showCategorizePicker by remember { mutableStateOf(false) }
     var showMovePicker by remember { mutableStateOf(false) }
     var showLabelPicker by remember { mutableStateOf(false) }
@@ -732,6 +803,47 @@ fun TransactionsScreen(
         if (searchingDatabase && completedQuery != search) {
             Text(if (searchError) stringResource(R.string.search_failed) else stringResource(R.string.search_searching),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+        if (onSaveFilter != null) {
+            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL
+            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter }
+            if (savedFilters.isNotEmpty() || currentFilterActive) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    savedFilters.forEach { saved ->
+                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                            border = if (selected) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.combinedClickable(
+                                role = Role.Button,
+                                onClickLabel = stringResource(R.string.transactions_saved_filter_apply),
+                                onLongClickLabel = stringResource(R.string.transactions_saved_filter_manage),
+                                onClick = {
+                                    search = saved.search
+                                    onTransactionStatusFilterChange(saved.status)
+                                },
+                                onLongClick = { managingFilter = saved },
+                            ),
+                        ) {
+                            Text(
+                                saved.name,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                    if (currentFilterActive && !currentSaved) {
+                        TextButton(onClick = { newFilterName = ""; savingFilter = true }) {
+                            Text(stringResource(R.string.transactions_saved_filter_save))
+                        }
+                    }
+                }
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
