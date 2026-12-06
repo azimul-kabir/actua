@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added Find tags in notes to Manage Tags, which creates a tag for each hashtag used in notes that has none ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
 - Added what-if payoff comparisons to the loan planner: an extra payment, a one-time lump sum in a chosen month and an alternative APR, with interest and time saved ([#2025](https://github.com/azimul-kabir/actua/pull/2025))
 - Added `actua://uncategorized` and `actua://tag/<name>` links that open the Uncategorized list or a tag's transactions from Tasker, shortcuts and notifications ([#2022](https://github.com/azimul-kabir/actua/pull/2022))
 - Added Top Spending and Spending Pace charts to Home ([#2016](https://github.com/azimul-kabir/actua/pull/2016))

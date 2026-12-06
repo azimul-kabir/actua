@@ -493,4 +493,7 @@
     <string name="fs_not_selected_tag">Not selected #%1$s</string>
     <plurals name="fs_delete_tags_question"><item quantity="one">Delete %d tag?</item><item quantity="other">Delete %d tags?</item></plurals>
     <string name="fs_delete_tags_message">This deletes the managed tag metadata. Existing hashtags in historical transaction notes will remain as unmanaged hashtags.</string>
+    <string name="fs_find_tags_in_notes">Find tags in notes</string>
+    <plurals name="fs_find_tags_result"><item quantity="one">Added %d tag from notes</item><item quantity="other">Added %d tags from notes</item></plurals>
+    <string name="fs_find_tags_none">No unmanaged tags found in notes</string>
 </resources>

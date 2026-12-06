@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -88,6 +89,8 @@ fun ManageTagsScreen(
     onDelete: (ActualTag) -> Unit,
     onDeleteAll: (List<ActualTag>) -> Unit = {},
     onSetHidden: (List<ActualTag>, Boolean) -> Unit = { _, _ -> },
+    /** Adds a tag for every unmanaged `#tag` in transaction notes; returns how many were added, or null on failure. */
+    onFindInNotes: () -> Int? = { null },
     modifier: Modifier = Modifier,
 ) {
     var query by remember { mutableStateOf("") }; var editing by remember { mutableStateOf<ActualTag?>(null) }
@@ -98,6 +101,7 @@ fun ManageTagsScreen(
     // rotation; tags that disappear after a sync or a write drop out of the selection.
     var selectedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var deletingAll by remember { mutableStateOf<List<ActualTag>?>(null) }
+    var foundCount by remember { mutableStateOf<Int?>(null) }
     val selected = remember(tags, selectedIds) { tags.filter { it.id in selectedIds } }
     val selecting = selected.isNotEmpty()
     fun toggle(tag: ActualTag) { selectedIds = if (tag.id in selectedIds) selectedIds - tag.id else selectedIds + tag.id }
@@ -133,7 +137,11 @@ fun ManageTagsScreen(
                 },
             )
         } else {
-            ActuaScreenHeader(title = stringResource(R.string.fs_manage_tags), onBack = onBack)
+            ActuaScreenHeader(title = stringResource(R.string.fs_manage_tags), onBack = onBack, actions = {
+                IconButton(onClick = { foundCount = onFindInNotes() }) {
+                    Icon(Icons.Outlined.Sell, stringResource(R.string.fs_find_tags_in_notes))
+                }
+            })
         }
     }, floatingActionButton = {
         if (!selecting) FloatingActionButton(onClick = { creating = true }, modifier = Modifier.padding(bottom = floatingBarClearance())) { Icon(Icons.Outlined.Add, stringResource(R.string.fs_create_tag)) }
@@ -183,6 +191,14 @@ fun ManageTagsScreen(
     }
     if (creating) TagEditorDialog(stringResource(R.string.fs_create_tag_title), null, hiddenSupported, { creating = false }) { n,c,d,h -> onCreate(n,c,d,h); creating = false }
     editing?.let { tag -> TagEditorDialog(stringResource(R.string.fs_edit_tag_title, tag.tag), tag, hiddenSupported, { editing = null }) { n,c,d,h -> onUpdate(tag,n,c,d,h); editing = null } }
+    foundCount?.let { count ->
+        AlertDialog(
+            onDismissRequest = { foundCount = null },
+            title = { Text(stringResource(R.string.fs_find_tags_in_notes)) },
+            text = { Text(if (count == 0) stringResource(R.string.fs_find_tags_none) else pluralStringResource(R.plurals.fs_find_tags_result, count, count)) },
+            confirmButton = { TextButton(onClick = { foundCount = null }) { Text(stringResource(R.string.fs_ok)) } },
+        )
+    }
     deletingAll?.let { targets ->
         AlertDialog(
             onDismissRequest = { deletingAll = null },

@@ -603,4 +603,7 @@
         <item quantity="other">Удалить %d тега?</item>
     </plurals>
     <string name="fs_delete_tags_message">Это удалит метаданные управляемых тегов. Существующие хештеги в заметках к прошлым транзакциям останутся как неуправляемые хештеги.</string>
+    <string name="fs_find_tags_in_notes">Найти теги в заметках</string>
+    <plurals name="fs_find_tags_result"><item quantity="one">Добавлен %d тег из заметок</item><item quantity="few">Добавлено %d тега из заметок</item><item quantity="many">Добавлено %d тегов из заметок</item><item quantity="other">Добавлено %d тега из заметок</item></plurals>
+    <string name="fs_find_tags_none">В заметках нет неуправляемых тегов</string>
 </resources>

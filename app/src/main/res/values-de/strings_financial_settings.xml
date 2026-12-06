@@ -557,4 +557,7 @@
         <item quantity="other">%d Tags löschen?</item>
     </plurals>
     <string name="fs_delete_tags_message">Dadurch werden die Metadaten der verwalteten Tags gelöscht. Vorhandene Hashtags in den Notizen früherer Transaktionen bleiben als nicht verwaltete Hashtags bestehen.</string>
+    <string name="fs_find_tags_in_notes">Tags in Notizen finden</string>
+    <plurals name="fs_find_tags_result"><item quantity="one">%d Tag aus Notizen hinzugefügt</item><item quantity="other">%d Tags aus Notizen hinzugefügt</item></plurals>
+    <string name="fs_find_tags_none">Keine nicht verwalteten Tags in den Notizen gefunden</string>
 </resources>
