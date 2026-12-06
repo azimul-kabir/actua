@@ -128,9 +128,9 @@ class ActualTagWriterTest {
 
             assertEquals(listOf("Work", "new", "split", "back"), added)
             assertEquals(1, pushes)
-            assertTag(file, "work", "#123456", "Mine", hidden = true, tombstone = false)
-            assertTag(file, "Work", null, null, hidden = false, tombstone = false)
-            assertTag(file, "back", null, null, hidden = false, tombstone = false)
+            assertTagNamed(file, "work", "#123456", "Mine", hidden = true, tombstone = false)
+            assertTagNamed(file, "Work", null, null, hidden = false, tombstone = false)
+            assertTagNamed(file, "back", null, null, hidden = false, tombstone = false)
             SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
                 db.rawQuery("SELECT tag FROM tags WHERE tombstone = 0 ORDER BY tag", null).use {
                     val names = buildList { while (it.moveToNext()) add(it.getString(0)) }
@@ -216,6 +216,15 @@ class ActualTagWriterTest {
         assertTrue(failed)
     }
 
+    private fun assertTagNamed(
+        file: File,
+        name: String,
+        color: String?,
+        description: String?,
+        hidden: Boolean,
+        tombstone: Boolean,
+    ) = assertTagRow(file, "tag = ?", name, color, description, hidden, tombstone)
+
     private fun assertTag(
         file: File,
         name: String,
@@ -223,11 +232,23 @@ class ActualTagWriterTest {
         description: String?,
         hidden: Boolean,
         tombstone: Boolean,
+    ) = assertTagRow(file, "id = ?", "tag-1", color, description, hidden, tombstone, expectedName = name)
+
+    private fun assertTagRow(
+        file: File,
+        where: String,
+        arg: String,
+        color: String?,
+        description: String?,
+        hidden: Boolean,
+        tombstone: Boolean,
+        expectedName: String = arg,
     ) {
+        val name = expectedName
         SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery(
-                "SELECT tag, color, description, hidden, tombstone FROM tags WHERE id='tag-1'",
-                null,
+                "SELECT tag, color, description, hidden, tombstone FROM tags WHERE $where",
+                arrayOf(arg),
             ).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(name, cursor.getString(0))
