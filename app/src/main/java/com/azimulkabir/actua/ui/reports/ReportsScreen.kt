@@ -92,6 +92,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -1551,6 +1552,27 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
     }
 }
 
+/**
+ * Vertical extent of a stacked interval chart. Positive segments stack up from a zero line and
+ * negative ones stack down from it, so a bar mixing income and expenses stays inside the chart.
+ */
+internal data class StackedBarScale(val positiveMax: Long, val negativeMax: Long) {
+    private val span get() = (positiveMax + negativeMax).coerceAtLeast(1L)
+
+    /** Distance of the zero line from the top, as a fraction of the chart height. */
+    val zeroFraction: Float get() = positiveMax.toFloat() / span
+
+    /** Height of [cents] as a fraction of the chart height. */
+    fun fraction(cents: Long): Float = cents.absoluteValue.toFloat() / span
+
+    companion object {
+        fun of(points: List<ReportPoint>) = StackedBarScale(
+            positiveMax = points.maxOfOrNull { p -> p.segments.sumOf { it.spentCents.coerceAtLeast(0L) } } ?: 0L,
+            negativeMax = points.maxOfOrNull { p -> p.segments.sumOf { (-it.spentCents).coerceAtLeast(0L) } } ?: 0L,
+        )
+    }
+}
+
 @Composable
 private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean, onDrillDown: (ReportCategory) -> Unit) {
     val palette = rememberChartPalette()
@@ -1559,7 +1581,7 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
     val fallbackColor = MaterialTheme.colorScheme.outlineVariant
     var selected by rememberSaveable(points.size) { mutableStateOf<Int?>(null) }
     val active = selected?.takeIf { it in points.indices }
-    val maximum = points.maxOf { it.primaryCents.absoluteValue }.coerceAtLeast(1)
+    val scale = remember(points) { StackedBarScale.of(points) }
 
     active?.let { i ->
         val point = points[i]
@@ -1576,18 +1598,25 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     Canvas(
-        Modifier.fillMaxWidth().height(160.dp)
+        Modifier.fillMaxWidth().height(160.dp).clipToBounds()
             .semantics { contentDescription = "Stacked bar chart with ${points.size} periods. Tap a bar for its breakdown, or a segment to view its transactions." }
             .pointerInput(points) {
                 detectTapGestures { tap ->
                     val i = (tap.x / size.width * points.size).toInt().coerceIn(0, points.size - 1)
                     val point = points[i]
-                    var y = size.height.toFloat()
+                    val zeroY = size.height * scale.zeroFraction
+                    var up = zeroY
+                    var down = zeroY
                     var hit: ReportCategory? = null
                     for (segment in point.segments) {
-                        val h = segment.spentCents.absoluteValue.toFloat() / maximum * size.height
-                        if (tap.y in (y - h)..y) { hit = segment; break }
-                        y -= h
+                        val h = scale.fraction(segment.spentCents) * size.height
+                        if (segment.spentCents >= 0) {
+                            if (tap.y in (up - h)..up) { hit = segment; break }
+                            up -= h
+                        } else {
+                            if (tap.y in down..(down + h)) { hit = segment; break }
+                            down += h
+                        }
                     }
                     if (hit != null && (hit.drillDownQuery != null || hit.transactionIds.isNotEmpty())) onDrillDown(hit) else selected = i.takeIf { it != selected }
                 }
@@ -1597,15 +1626,17 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
         val barWidth = (slot * 0.7f).coerceAtLeast(1f)
         points.forEachIndexed { i, point ->
             val alpha = if (active == null || active == i) 1f else 0.45f
-            var y = size.height
+            var up = size.height * scale.zeroFraction
+            var down = up
             point.segments.forEach { segment ->
-                val h = segment.spentCents.absoluteValue.toFloat() / maximum * size.height
+                val h = scale.fraction(segment.spentCents) * size.height
+                val top = if (segment.spentCents >= 0) up - h else down
                 if (h > 0f) {
                     val color = colorByName[segment.name] ?: fallbackColor
-                    drawRect(color.copy(alpha = alpha), Offset(slot * i + (slot - barWidth) / 2, y - h),
+                    drawRect(color.copy(alpha = alpha), Offset(slot * i + (slot - barWidth) / 2, top),
                         androidx.compose.ui.geometry.Size(barWidth, h))
                 }
-                y -= h
+                if (segment.spentCents >= 0) up -= h else down += h
             }
         }
     }
