@@ -63,7 +63,10 @@
     <string name="loan_planner_title">Симулятор погашения</string>
     <string name="loan_planner_minimum">Обязательный минимальный платёж</string>
     <string name="loan_planner_target_months">Погасить за (месяцев)</string>
-    <string name="loan_planner_extra">Дополнительный платёж в этом месяце</string>
+    <string name="loan_planner_extra">Разовый дополнительный платёж</string>
+    <string name="loan_planner_extra_monthly">Добавка к каждому платежу</string>
+    <string name="loan_planner_lump_month">Месяц разового платежа</string>
+    <string name="loan_planner_alt_apr">Альтернативная ставка</string>
     <string name="loan_planner_note">Увеличение платежа или разовый дополнительный платёж сокращает срок кредита и уменьшает проценты. Здесь ничего не сохраняется; это лишь показывает, что произойдёт.</string>
     <string name="loan_planner_principal">Основной долг</string>
     <string name="loan_planner_interest">Оставшиеся проценты</string>
@@ -73,6 +76,7 @@
     <string name="loan_planner_minimum_series">Минимальный платёж</string>
     <string name="loan_planner_your_series">Ваш платёж</string>
     <string name="loan_planner_chart_description">Остаток кредита с течением времени, погашение за %1$s</string>
+    <string name="loan_planner_chart_summary">Остаток кредита с течением времени, погашение за %1$s, экономия на процентах %2$s</string>
     <string name="loans_frequency">Периодичность платежей</string>
     <string name="loans_frequency_monthly">Ежемесячно</string>
     <string name="loans_frequency_semi_monthly">Дважды в месяц</string>

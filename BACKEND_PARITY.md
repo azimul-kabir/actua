@@ -523,7 +523,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   `LoanAmortization` and `LoanPayoffPlannerView` (periodic interest rate rounded to the
   cent; escrow covered before principal). "Record payment" writes the interest/escrow
   charge rows and the funding-account transfer (carrying the paired category on its
-  on-budget leg) as one atomic insert.
+  on-budget leg) as one atomic insert. The simulator's extra payment on every payment,
+  one-time lump sum in a chosen month and alternative APR are Actua additions: read-only
+  projections that are never saved or synced.
   The paired category's monthly target is read from the automations dry run (no new writer);
   a per-month snooze (`targetSnoozedMonth`) makes the budget template preview skip that
   category for the month, as in Actuali

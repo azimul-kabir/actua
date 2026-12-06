@@ -94,7 +94,8 @@ object LoanAmortization {
 
     /**
      * Projects the loan to payoff, or null when [paymentCents] cannot clear it within 50 years
-     * (what a payment below the periodic interest looks like). [extraPayments] are one-off amounts.
+     * (what a payment below the periodic interest looks like). [extraPayments] are one-off amounts keyed by
+     * date; [extraByPeriod] are one-off amounts keyed by zero-based payment number.
      */
     fun schedule(
         balanceCents: Long,
@@ -106,6 +107,7 @@ object LoanAmortization {
         frequency: LoanPaymentFrequency = LoanPaymentFrequency.MONTHLY,
         paymentDay: Int? = null,
         secondPaymentDay: Int? = null,
+        extraByPeriod: Map<Int, Long> = emptyMap(),
     ): Schedule? {
         if (balanceCents <= 0) return Schedule(emptyList())
         val extrasByMonth = extraPayments.entries.groupingBy { it.key.year * 100 + it.key.month }
@@ -129,7 +131,8 @@ object LoanAmortization {
             } else {
                 extraPayments[date] ?: if (entries.isEmpty()) (extrasByMonth[date.year * 100 + date.month] ?: 0L) else 0L
             }
-            val due = paymentCents + extra
+            // [extraByPeriod] is keyed by zero-based payment number, so it needs no calendar matching.
+            val due = paymentCents + extra + (extraByPeriod[entries.size] ?: 0L)
             // Capping at what is left makes the final period a part payment that clears the loan.
             val paid = minOf(due, remaining + interest + escrowOrFeesCents)
             val principal = paid - interest - escrowOrFeesCents

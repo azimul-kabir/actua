@@ -63,7 +63,10 @@
     <string name="loan_planner_title">Simulador de quitação</string>
     <string name="loan_planner_minimum">Pagamento mínimo exigido</string>
     <string name="loan_planner_target_months">Quitar em (meses)</string>
-    <string name="loan_planner_extra">Pagamento extra neste mês</string>
+    <string name="loan_planner_extra">Pagamento único extra</string>
+    <string name="loan_planner_extra_monthly">Extra em cada pagamento</string>
+    <string name="loan_planner_lump_month">Mês do pagamento extra</string>
+    <string name="loan_planner_alt_apr">Taxa anual alternativa</string>
     <string name="loan_planner_note">Aumentar o pagamento ou adicionar um valor extra encurta o empréstimo e reduz os juros. Nada aqui é salvo; apenas mostra o que aconteceria.</string>
     <string name="loan_planner_principal">Principal</string>
     <string name="loan_planner_interest">Juros restantes</string>
@@ -73,6 +76,7 @@
     <string name="loan_planner_minimum_series">Pagamento mínimo</string>
     <string name="loan_planner_your_series">Seu pagamento</string>
     <string name="loan_planner_chart_description">Saldo do empréstimo ao longo do tempo, quitado em %1$s</string>
+    <string name="loan_planner_chart_summary">Saldo do empréstimo ao longo do tempo, quitado em %1$s, economizando %2$s em juros</string>
     <string name="loans_frequency">Frequência de pagamento</string>
     <string name="loans_frequency_monthly">Mensal</string>
     <string name="loans_frequency_semi_monthly">Semimensal (duas vezes ao mês)</string>

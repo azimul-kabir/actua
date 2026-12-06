@@ -63,7 +63,10 @@
     <string name="loan_planner_title">Payoff simulator</string>
     <string name="loan_planner_minimum">Required minimum payment</string>
     <string name="loan_planner_target_months">Pay off in (months)</string>
-    <string name="loan_planner_extra">Extra payment this month</string>
+    <string name="loan_planner_extra">One-time lump sum</string>
+    <string name="loan_planner_extra_monthly">Extra on every payment</string>
+    <string name="loan_planner_lump_month">Lump sum paid in month</string>
+    <string name="loan_planner_alt_apr">Alternative APR</string>
     <string name="loan_planner_note">Raising the payment or adding a one-off shortens the loan and cuts the interest. Nothing here is saved; it only shows what would happen.</string>
     <string name="loan_planner_principal">Principal</string>
     <string name="loan_planner_interest">Interest remaining</string>
@@ -73,6 +76,7 @@
     <string name="loan_planner_minimum_series">Minimum payment</string>
     <string name="loan_planner_your_series">Your payment</string>
     <string name="loan_planner_chart_description">Loan balance over time, paid off in %1$s</string>
+    <string name="loan_planner_chart_summary">Loan balance over time, paid off in %1$s, saving %2$s in interest</string>
     <string name="loans_frequency">Payment frequency</string>
     <string name="loans_frequency_monthly">Monthly</string>
     <string name="loans_frequency_semi_monthly">Semi-monthly (twice a month)</string>

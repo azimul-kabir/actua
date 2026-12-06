@@ -63,7 +63,10 @@
     <string name="loan_planner_title">还款模拟器</string>
     <string name="loan_planner_minimum">最低应还款额</string>
     <string name="loan_planner_target_months">还清期限（月）</string>
-    <string name="loan_planner_extra">本月额外还款</string>
+    <string name="loan_planner_extra">一次性额外还款</string>
+    <string name="loan_planner_extra_monthly">每期额外还款</string>
+    <string name="loan_planner_lump_month">一次性还款所在月份</string>
+    <string name="loan_planner_alt_apr">备选年利率</string>
     <string name="loan_planner_note">提高还款额或增加一次性还款会缩短贷款期限并减少利息。此处的任何内容都不会保存；它只显示会发生什么。</string>
     <string name="loan_planner_principal">本金</string>
     <string name="loan_planner_interest">剩余利息</string>
@@ -73,6 +76,7 @@
     <string name="loan_planner_minimum_series">最低还款额</string>
     <string name="loan_planner_your_series">您的还款额</string>
     <string name="loan_planner_chart_description">贷款余额随时间变化，%1$s 后还清</string>
+    <string name="loan_planner_chart_summary">贷款余额变化，%1$s还清，节省利息%2$s</string>
     <string name="loans_frequency">还款频率</string>
     <string name="loans_frequency_monthly">每月</string>
     <string name="loans_frequency_semi_monthly">每月两次</string>

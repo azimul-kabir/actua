@@ -63,7 +63,10 @@
     <string name="loan_planner_title">Simulateur de remboursement</string>
     <string name="loan_planner_minimum">Paiement minimum requis</string>
     <string name="loan_planner_target_months">Rembourser en (mois)</string>
-    <string name="loan_planner_extra">Paiement supplémentaire ce mois-ci</string>
+    <string name="loan_planner_extra">Versement exceptionnel unique</string>
+    <string name="loan_planner_extra_monthly">Supplément à chaque paiement</string>
+    <string name="loan_planner_lump_month">Mois du versement exceptionnel</string>
+    <string name="loan_planner_alt_apr">TAEG alternatif</string>
     <string name="loan_planner_note">Augmenter le paiement ou ajouter un versement exceptionnel raccourcit le prêt et réduit les intérêts. Rien n’est enregistré ici : cela montre seulement ce qui se passerait.</string>
     <string name="loan_planner_principal">Capital</string>
     <string name="loan_planner_interest">Intérêts restants</string>
@@ -73,6 +76,7 @@
     <string name="loan_planner_minimum_series">Paiement minimum</string>
     <string name="loan_planner_your_series">Votre paiement</string>
     <string name="loan_planner_chart_description">Solde du prêt dans le temps, remboursé en %1$s</string>
+    <string name="loan_planner_chart_summary">Solde du prêt dans le temps, remboursé en %1$s, avec %2$s d’intérêts économisés</string>
     <string name="loans_frequency">Fréquence de paiement</string>
     <string name="loans_frequency_monthly">Mensuelle</string>
     <string name="loans_frequency_semi_monthly">Bimensuelle (deux fois par mois)</string>

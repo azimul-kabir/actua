@@ -507,3 +507,4 @@ Use this checklist for release candidates before promoting a beta or stable buil
 Record the release candidate, commit SHA, device/Android version, Actual server version, tester, date, failures found, and whether each failure blocks release.
 
 A release should not be promoted to stable while any safety/data-integrity item is unresolved. Beta releases may carry known non-critical UI issues only when they are documented and do not risk budget data.
+- [ ] Loans what-if: in the payoff simulator add an extra payment, a one-time lump sum with its month, and an alternative APR; interest and time saved update against the minimum-payment line, the chart keeps both lines, clearing every field returns to the baseline, and nothing is saved.
