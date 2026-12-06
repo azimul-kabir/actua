@@ -150,6 +150,11 @@
     <string name="transactions_saved_filter_apply">Appliquer le filtre enregistré</string>
     <string name="transactions_saved_filter_manage">Renommer ou supprimer le filtre enregistré</string>
     <string name="transactions_saved_filter_rename">Renommer</string>
+    <string name="transactions_filter_date_range">Période</string>
+    <string name="transactions_filter_date_range_clear">Effacer la période</string>
+    <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
+    <string name="transactions_filter_date_range_from">Depuis le %1$s</string>
+    <string name="transactions_filter_date_range_until">Jusqu’au %1$s</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d opération</item>
         <item quantity="many">%1$d opérations</item>
