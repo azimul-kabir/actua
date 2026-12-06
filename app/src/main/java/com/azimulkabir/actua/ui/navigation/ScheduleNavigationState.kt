@@ -15,6 +15,8 @@ internal class ScheduleNavigationState(
     val scheduleReturnsToTransactionsTab: MutableState<Boolean>,
     val billsCalendarReturnsToSchedules: MutableState<Boolean>,
     val scheduleRuleId: MutableState<String?>,
+    /** Name of the [DetailDestination] a Reports card opened the schedule editor from; null when it didn't. */
+    val scheduleReturnsToReports: MutableState<String?> = mutableStateOf(null),
 ) {
     fun returnFromRule(onDetailChange: (DetailDestination) -> Unit) {
         scheduleRuleId.value = null
@@ -27,6 +29,10 @@ internal class ScheduleNavigationState(
         onDetailChange: (DetailDestination) -> Unit,
     ) {
         when {
+            scheduleReturnsToReports.value != null -> {
+                onDestinationChange(MainDestination.Reports)
+                onDetailChange(DetailDestination.valueOf(scheduleReturnsToReports.value!!))
+            }
             scheduleReturnsToTransactionsTab.value -> {
                 onDestinationChange(MainDestination.Transactions)
                 onDetailChange(DetailDestination.Main)
@@ -40,6 +46,7 @@ internal class ScheduleNavigationState(
         scheduleReturnsToBills.value = false
         scheduleReturnsToTransactions.value = false
         scheduleReturnsToTransactionsTab.value = false
+        scheduleReturnsToReports.value = null
     }
 }
 
@@ -52,6 +59,7 @@ internal fun rememberScheduleNavigationState(): ScheduleNavigationState =
         scheduleReturnsToTransactionsTab = rememberSaveable { mutableStateOf(false) },
         billsCalendarReturnsToSchedules = rememberSaveable { mutableStateOf(false) },
         scheduleRuleId = rememberSaveable { mutableStateOf<String?>(null) },
+        scheduleReturnsToReports = rememberSaveable { mutableStateOf<String?>(null) },
     )
 
 /** Keeps the transaction-derived schedule draft across rotation and process death. */

@@ -89,6 +89,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.geometry.Offset
@@ -174,6 +178,7 @@ fun ReportsScreen(
     loadDrillDownTransactions: (suspend (DrillDownQuery) -> List<Transaction>)? = null,
     onEditTransaction: ((Transaction) -> Unit)? = null,
     onOpenInTransactions: ((DrillDownQuery?, ReportCategory) -> Unit)? = null,
+    onOpenSchedule: ((String) -> Unit)? = null,
     activeDrillDown: Pair<ReportCategory, String>? = null,
     onDrillDownChange: ((Pair<ReportCategory, String>?) -> Unit)? = null,
     showReportSummary: Boolean = false,
@@ -433,6 +438,7 @@ fun ReportsScreen(
                     showSummary = showReportSummary,
                     onShowSummaryChange = onShowReportSummaryChange,
                     onDrillDown = { updateDrill(it to widget.name) },
+                    onOpenSchedule = onOpenSchedule,
                     onExpand = if (canExpand(widget.kind)) ({ expandedWidgetId = widget.id; expandedRange = null; expandedTab = 0 }) else null,
                 )
             }
@@ -1289,6 +1295,7 @@ private fun WidgetCard(
     showSummary: Boolean,
     onShowSummaryChange: (Boolean) -> Unit,
     onDrillDown: (ReportCategory) -> Unit,
+    onOpenSchedule: ((String) -> Unit)? = null,
     onExpand: (() -> Unit)? = null,
 ) {
     val header = calculateWidgetHeader(widget, hideDecimals)
@@ -1299,7 +1306,7 @@ private fun WidgetCard(
         trend = header.trend,
         onExpand = onExpand,
     ) {
-        WidgetBody(widget, hideDecimals, showSummary, onShowSummaryChange, onDrillDown)
+        WidgetBody(widget, hideDecimals, showSummary, onShowSummaryChange, onDrillDown, onOpenSchedule)
     }
 }
 
@@ -1310,6 +1317,7 @@ internal fun WidgetBody(
     showSummary: Boolean,
     onShowSummaryChange: (Boolean) -> Unit,
     onDrillDown: (ReportCategory) -> Unit,
+    onOpenSchedule: ((String) -> Unit)? = null,
 ) {
     run {
         when (widget.kind) {
@@ -1350,7 +1358,7 @@ internal fun WidgetBody(
                 widget.subtitle?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                widget.forecastBreakdown?.let { ForecastBreakdownSection(it, hideDecimals) }
+                widget.forecastBreakdown?.let { ForecastBreakdownSection(it, hideDecimals, onOpenSchedule) }
             }
             ReportWidgetKind.MONTE_CARLO -> {
                 MonteCarlo(widget.points, hideDecimals)
@@ -1363,7 +1371,7 @@ internal fun WidgetBody(
 
 /** What drives a Balance Forecast: the balance bridge, then the largest scheduled inflows and outflows. */
 @Composable
-private fun ForecastBreakdownSection(breakdown: ForecastBreakdown, hideDecimals: Boolean) {
+private fun ForecastBreakdownSection(breakdown: ForecastBreakdown, hideDecimals: Boolean, onOpenSchedule: ((String) -> Unit)?) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Text("What drives this forecast?", style = MaterialTheme.typography.titleSmall)
         listOf(
@@ -1378,8 +1386,8 @@ private fun ForecastBreakdownSection(breakdown: ForecastBreakdown, hideDecimals:
                 Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.bodyMedium)
             }
         }
-        ForecastContributorList("Scheduled inflows", breakdown.inflows, hideDecimals)
-        ForecastContributorList("Scheduled outflows", breakdown.outflows, hideDecimals)
+        ForecastContributorList("Scheduled inflows", breakdown.inflows, hideDecimals, onOpenSchedule)
+        ForecastContributorList("Scheduled outflows", breakdown.outflows, hideDecimals, onOpenSchedule)
         if (breakdown.internalTransferCount > 0) {
             Text(
                 "${breakdown.internalTransferCount} internal transfer occurrences have no net effect.",
@@ -1392,7 +1400,9 @@ private fun ForecastBreakdownSection(breakdown: ForecastBreakdown, hideDecimals:
 
 /** The five largest schedules in one direction, with the rest rolled into one row and a total. */
 @Composable
-private fun ForecastContributorList(title: String, contributors: List<ForecastContributor>, hideDecimals: Boolean) {
+private fun ForecastContributorList(
+    title: String, contributors: List<ForecastContributor>, hideDecimals: Boolean, onOpenSchedule: ((String) -> Unit)?,
+) {
     var showAll by rememberSaveable(title) { mutableStateOf(false) }
     val visible = if (showAll) contributors else contributors.take(5)
     val rest = contributors.drop(visible.size)
@@ -1405,7 +1415,14 @@ private fun ForecastContributorList(title: String, contributors: List<ForecastCo
     visible.forEach { contributor ->
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(contributor.scheduleName.ifBlank { "Unnamed schedule" }, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    contributor.scheduleName.ifBlank { "Unnamed schedule" },
+                    modifier = if (onOpenSchedule == null) Modifier else Modifier.clickable(
+                        onClickLabel = "Open schedule", role = Role.Button,
+                    ) { onOpenSchedule(contributor.scheduleId) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (onOpenSchedule == null) Color.Unspecified else MaterialTheme.colorScheme.primary,
+                )
                 val notes = listOfNotNull(
                     "${contributor.count} occurrence${if (contributor.count == 1) "" else "s"}",
                     "Transfer".takeIf { contributor.isTransfer },
