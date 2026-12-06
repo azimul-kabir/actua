@@ -143,6 +143,11 @@
     <string name="transactions_filter_uncleared">Nicht verbucht</string>
     <string name="transactions_filter_cleared">Verbucht</string>
     <string name="transactions_filter_reconciled">Abgeglichen</string>
+    <string name="transactions_saved_filter_save">Filter speichern</string>
+    <string name="transactions_saved_filter_name">Filtername</string>
+    <string name="transactions_saved_filter_apply">Gespeicherten Filter anwenden</string>
+    <string name="transactions_saved_filter_manage">Gespeicherten Filter umbenennen oder löschen</string>
+    <string name="transactions_saved_filter_rename">Umbenennen</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d Transaktion</item>
         <item quantity="other">%1$d Transaktionen</item>

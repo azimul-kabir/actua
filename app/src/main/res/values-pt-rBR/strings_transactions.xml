@@ -145,6 +145,11 @@
     <string name="transactions_filter_uncleared">Não confirmadas</string>
     <string name="transactions_filter_cleared">Confirmadas</string>
     <string name="transactions_filter_reconciled">Reconciliadas</string>
+    <string name="transactions_saved_filter_save">Salvar filtro</string>
+    <string name="transactions_saved_filter_name">Nome do filtro</string>
+    <string name="transactions_saved_filter_apply">Aplicar filtro salvo</string>
+    <string name="transactions_saved_filter_manage">Renomear ou excluir filtro salvo</string>
+    <string name="transactions_saved_filter_rename">Renomear</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d transação</item>
         <item quantity="many">%1$d transações</item>

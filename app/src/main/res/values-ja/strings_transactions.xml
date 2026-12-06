@@ -141,6 +141,11 @@
     <string name="transactions_filter_uncleared">未処理</string>
     <string name="transactions_filter_cleared">処理済み</string>
     <string name="transactions_filter_reconciled">照合済み</string>
+    <string name="transactions_saved_filter_save">フィルターを保存</string>
+    <string name="transactions_saved_filter_name">フィルター名</string>
+    <string name="transactions_saved_filter_apply">保存したフィルターを適用</string>
+    <string name="transactions_saved_filter_manage">保存したフィルターの名前変更または削除</string>
+    <string name="transactions_saved_filter_rename">名前を変更</string>
     <plurals name="transactions_count">
         <item quantity="other">%1$d件の取引</item>
     </plurals>

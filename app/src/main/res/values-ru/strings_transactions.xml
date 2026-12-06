@@ -147,6 +147,11 @@
     <string name="transactions_filter_uncleared">Непроведённые</string>
     <string name="transactions_filter_cleared">Проведённые</string>
     <string name="transactions_filter_reconciled">Сверенные</string>
+    <string name="transactions_saved_filter_save">Сохранить фильтр</string>
+    <string name="transactions_saved_filter_name">Название фильтра</string>
+    <string name="transactions_saved_filter_apply">Применить сохранённый фильтр</string>
+    <string name="transactions_saved_filter_manage">Переименовать или удалить сохранённый фильтр</string>
+    <string name="transactions_saved_filter_rename">Переименовать</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d транзакция</item>
         <item quantity="few">%1$d транзакции</item>
