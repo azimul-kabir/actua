@@ -51,6 +51,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed payment screenshot scanning returning the wallet or channel, such as 多多支付, instead of the bank card shown below it ([#2024](https://github.com/azimul-kabir/actua/pull/2024))
 - Fixed stacked bar charts in custom reports growing taller than the chart when a bar mixes income and expenses ([#2020](https://github.com/azimul-kabir/actua/pull/2020))
 - Fixed the Reports tab briefly showing a title and + button before its dashboard loads ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
 - Aligned amounts and due labels in Bills Calendar rows ([#2002](https://github.com/azimul-kabir/actua/pull/2002))
