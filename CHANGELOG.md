@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Fixed the Support Actua page pointing to the old location of Supporter extras ([#2044](https://github.com/azimul-kabir/actua/pull/2044))
+
 ### Added
 
 - Added Category and Account filters to Transactions that can be saved with a filter, and saved searches in Global Search; a saved filter whose category or account was deleted is marked and can't be applied ([#2036](https://github.com/azimul-kabir/actua/pull/2036))
