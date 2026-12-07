@@ -14,6 +14,8 @@ data class SavedTransactionFilter(
     val search: String,
     val status: TransactionStatusFilter,
     val dateRange: TransactionDateRange = TransactionDateRange(),
+    /** Category and account the filter restores, stored as ids so a rename never breaks it. */
+    val refs: TransactionRefFilter = TransactionRefFilter(),
 )
 
 private fun String.toLocalDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
@@ -37,13 +39,15 @@ object SavedTransactionFilterCodec {
                             .apply {
                                 it.dateRange.start?.let { start -> put("start", start.toString()) }
                                 it.dateRange.end?.let { end -> put("end", end.toString()) }
+                                it.refs.categoryId?.let { id -> put("categoryId", id) }
+                                it.refs.accountId?.let { id -> put("accountId", id) }
                             }
                     },
                 ),
             )
             .toString()
 
-    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL and an unreadable date to open-ended. */
+    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL, an unreadable date to open-ended and a blank category or account id to no filter. */
     fun decode(raw: String?): List<SavedTransactionFilter> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
@@ -62,6 +66,10 @@ object SavedTransactionFilterCodec {
                     dateRange = TransactionDateRange(
                         start = item.optString("start").toLocalDateOrNull(),
                         end = item.optString("end").toLocalDateOrNull(),
+                    ),
+                    refs = TransactionRefFilter(
+                        categoryId = item.optString("categoryId").ifBlank { null },
+                        accountId = item.optString("accountId").ifBlank { null },
                     ),
                 )
             }

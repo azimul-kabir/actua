@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -99,7 +100,9 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
+import com.azimulkabir.actua.data.transactions.MissingRefs
 import com.azimulkabir.actua.data.transactions.TransactionDateRange
+import com.azimulkabir.actua.data.transactions.TransactionRefFilter
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.CancellationException
@@ -233,7 +236,7 @@ fun TransactionsScreen(
     onTransactionStatusFilterChange: (TransactionStatusFilter) -> Unit = {},
     /** Saved filters shown as chips above the status chips; [onSaveFilter] null (account and category views) hides them. */
     savedFilters: List<SavedTransactionFilter> = emptyList(),
-    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange) -> Unit)? = null,
+    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange, refs: TransactionRefFilter) -> Unit)? = null,
     onRenameFilter: (SavedTransactionFilter, String) -> Unit = { _, _ -> },
     onDeleteFilter: (SavedTransactionFilter) -> Unit = {},
     hideDecimalPlaces: Boolean = false,
@@ -297,6 +300,8 @@ fun TransactionsScreen(
     categorizeChoices: PickerChoices = PickerChoices.EMPTY,
     onCategorizeMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     accountOptions: List<String> = emptyList(),
+    /** Account rows behind [accountOptions]; with [categorizeChoices] they back the category and account filters on the main Transactions tab. */
+    accountChoices: PickerChoices = PickerChoices.EMPTY,
     onMoveMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     onLabelMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     onMergeTransactions: (Transaction, Transaction) -> Unit = { _, _ -> },
@@ -315,6 +320,16 @@ fun TransactionsScreen(
     var showSearch by remember { mutableStateOf(false) }
     var dateRange by remember { mutableStateOf(TransactionDateRange()) }
     var pickingDateRange by remember { mutableStateOf(false) }
+    var refFilter by remember { mutableStateOf(TransactionRefFilter()) }
+    var pickingCategoryFilter by remember { mutableStateOf(false) }
+    var pickingAccountFilter by remember { mutableStateOf(false) }
+    // While the category and account lists are still loading, nothing counts as missing.
+    val savedFilterMissing: (SavedTransactionFilter) -> MissingRefs = { saved ->
+        saved.refs.missing(
+            hasCategory = { categorizeChoices.choices.isEmpty() || categorizeChoices.choiceById(it) != null },
+            hasAccount = { accountChoices.choices.isEmpty() || accountChoices.choiceById(it) != null },
+        )
+    }
     var savingFilter by remember { mutableStateOf(false) }
     var newFilterName by remember { mutableStateOf("") }
     var managingFilter by remember { mutableStateOf<SavedTransactionFilter?>(null) }
@@ -364,6 +379,24 @@ fun TransactionsScreen(
             onConfirm = { dateRange = it; pickingDateRange = false },
         )
     }
+    if (pickingCategoryFilter) {
+        RefFilterPickerDialog(
+            title = stringResource(R.string.transactions_filter_category),
+            choices = categorizeChoices,
+            selectedId = refFilter.categoryId,
+            onPick = { refFilter = refFilter.copy(categoryId = it); pickingCategoryFilter = false },
+            onDismiss = { pickingCategoryFilter = false },
+        )
+    }
+    if (pickingAccountFilter) {
+        RefFilterPickerDialog(
+            title = stringResource(R.string.transactions_filter_account),
+            choices = accountChoices,
+            selectedId = refFilter.accountId,
+            onPick = { refFilter = refFilter.copy(accountId = it); pickingAccountFilter = false },
+            onDismiss = { pickingAccountFilter = false },
+        )
+    }
     if (savingFilter && onSaveFilter != null) {
         AlertDialog(
             onDismissRequest = { savingFilter = false },
@@ -380,7 +413,7 @@ fun TransactionsScreen(
                 TextButton(
                     enabled = newFilterName.isNotBlank(),
                     onClick = {
-                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter, dateRange)
+                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter, dateRange, refFilter)
                         savingFilter = false
                     },
                 ) { Text(stringResource(R.string.action_save)) }
@@ -392,6 +425,9 @@ fun TransactionsScreen(
         AlertDialog(
             onDismissRequest = { managingFilter = null },
             title = { Text(saved.name) },
+            text = if (savedFilterMissing(saved).any) {
+                { Text(stringResource(R.string.transactions_saved_filter_missing)) }
+            } else null,
             confirmButton = {
                 TextButton(onClick = { newFilterName = saved.name; renamingFilter = saved; managingFilter = null }) {
                     Text(stringResource(R.string.transactions_saved_filter_rename))
@@ -501,12 +537,13 @@ fun TransactionsScreen(
     // `candidatesWithUpcoming`/filters change far less often than this composable recomposes
     // (e.g. every row tap in selection mode), so this needs its own remember rather than
     // recomputing the filter over the whole transaction list on every recomposition.
-    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange) {
+    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange, refFilter) {
         candidatesWithUpcoming.filter {
             (accountName == null || it.account == accountName) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
                 (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
                 dateRange.containsStored(it.date) &&
+                refFilter.matches(it) &&
                 !hiddenAsReconciled(it, transactionStatusFilter, hideReconciledTransactions && !revealHiddenReconciled) &&
                 (searchingDatabase || search.isBlank() ||
                     (listOf(it.payee, it.category, it.account, it.notes, it.transferAccount.orEmpty()) +
@@ -522,7 +559,7 @@ fun TransactionsScreen(
     // A single account's whole register already has "Export to CSV"; this entry is for what a
     // filter or search narrowed down, and for views that span accounts or a category.
     val filtersActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL ||
-        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive
+        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive || refFilter.isActive
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
     val groupedByDate = remember(visible) { visible.groupBy { it.date } }
@@ -850,8 +887,8 @@ fun TransactionsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (onSaveFilter != null) {
-            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL || dateRange.isActive
-            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter && it.dateRange == dateRange }
+            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL || dateRange.isActive || refFilter.isActive
+            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter && it.dateRange == dateRange && it.refs == refFilter }
             if (savedFilters.isNotEmpty() || currentFilterActive) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -859,28 +896,54 @@ fun TransactionsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     savedFilters.forEach { saved ->
-                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter && saved.dateRange == dateRange
+                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter && saved.dateRange == dateRange && saved.refs == refFilter
+                        val missing = savedFilterMissing(saved)
+                        val missingDescription = stringResource(R.string.transactions_saved_filter_missing_description, saved.name)
                         Surface(
                             shape = MaterialTheme.shapes.small,
                             color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                            border = if (selected) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            border = when {
+                                missing.any -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error)
+                                selected -> null
+                                else -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            },
                             modifier = Modifier.combinedClickable(
                                 role = Role.Button,
                                 onClickLabel = stringResource(R.string.transactions_saved_filter_apply),
                                 onLongClickLabel = stringResource(R.string.transactions_saved_filter_manage),
                                 onClick = {
-                                    search = saved.search
-                                    onTransactionStatusFilterChange(saved.status)
-                                    dateRange = saved.dateRange
+                                    // A filter whose category or account was deleted can't reproduce its results, so it
+                                    // opens the rename/delete dialog (which says why) instead of applying a partial filter.
+                                    if (missing.any) managingFilter = saved
+                                    else {
+                                        search = saved.search
+                                        onTransactionStatusFilterChange(saved.status)
+                                        dateRange = saved.dateRange
+                                        refFilter = saved.refs
+                                    }
                                 },
                                 onLongClick = { managingFilter = saved },
-                            ),
+                            ).then(if (missing.any) Modifier.semantics { contentDescription = missingDescription } else Modifier),
                         ) {
-                            Text(
-                                saved.name,
-                                style = MaterialTheme.typography.labelLarge,
+                            Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (missing.any) {
+                                    Icon(
+                                        Icons.Outlined.ErrorOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                                Text(
+                                    saved.name,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (missing.any) MaterialTheme.colorScheme.error else Color.Unspecified,
+                                )
+                            }
                         }
                     }
                     if (currentFilterActive && !currentSaved) {
@@ -936,6 +999,22 @@ fun TransactionsScreen(
                     }
                 } else null,
             )
+            if (onSaveFilter != null) {
+                RefFilterChip(
+                    label = stringResource(R.string.transactions_filter_category),
+                    selectedLabel = refFilter.categoryId?.let { categorizeChoices.choiceById(it)?.label },
+                    active = refFilter.categoryId != null,
+                    onClick = { pickingCategoryFilter = true },
+                    onClear = { refFilter = refFilter.copy(categoryId = null) },
+                )
+                RefFilterChip(
+                    label = stringResource(R.string.transactions_filter_account),
+                    selectedLabel = refFilter.accountId?.let { accountChoices.choiceById(it)?.label },
+                    active = refFilter.accountId != null,
+                    onClick = { pickingAccountFilter = true },
+                    onClear = { refFilter = refFilter.copy(accountId = null) },
+                )
+            }
         }
         val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
         val flatLayout = isFlatLayout()
@@ -2342,6 +2421,62 @@ private fun dateRangeLabel(range: TransactionDateRange): String? = when {
 }
 
 /** Picks the start and end day; leaving the end empty means "from that day on", leaving the start empty "up to" it. */
+@Composable
+private fun RefFilterChip(label: String, selectedLabel: String?, active: Boolean, onClick: () -> Unit, onClear: () -> Unit) {
+    FilterChip(
+        selected = active,
+        onClick = onClick,
+        label = { Text(selectedLabel ?: label) },
+        trailingIcon = if (active) {
+            {
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.transactions_filter_clear_named, label),
+                    modifier = Modifier.size(18.dp).clickable(role = Role.Button, onClick = onClear),
+                )
+            }
+        } else null,
+    )
+}
+
+/** Lists the offered rows of [choices] (plus the current pick, even if hidden) so one can become the filter; "Any" clears it. */
+@Composable
+private fun RefFilterPickerDialog(
+    title: String,
+    choices: PickerChoices,
+    selectedId: String?,
+    onPick: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val options = remember(choices, selectedId) { choices.choices.filter { it.offered || it.id == selectedId } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                item {
+                    Text(
+                        stringResource(R.string.transactions_filter_any),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (selectedId == null) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(null) }.padding(vertical = 12.dp),
+                    )
+                }
+                items(options, key = { it.id }) { choice ->
+                    Text(
+                        choice.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (choice.id == selectedId) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(choice.id) }.padding(vertical = 12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateRangeFilterDialog(initial: TransactionDateRange, onDismiss: () -> Unit, onConfirm: (TransactionDateRange) -> Unit) {

@@ -12,6 +12,8 @@ class SavedTransactionFilterCodecTest {
         SavedTransactionFilter("b", "To sort", "", TransactionStatusFilter.UNCATEGORIZED),
         SavedTransactionFilter("c", "Q1", "", TransactionStatusFilter.ALL, TransactionDateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 3, 31))),
         SavedTransactionFilter("d", "Since June", "", TransactionStatusFilter.ALL, TransactionDateRange(start = LocalDate.of(2026, 6, 1))),
+        SavedTransactionFilter("e", "Tax groceries", "#tax2026", TransactionStatusFilter.CLEARED, TransactionDateRange(LocalDate.of(2026, 1, 1), null), TransactionRefFilter("cat-1", "acc-1")),
+        SavedTransactionFilter("f", "Account only", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(accountId = "acc-2")),
     )
 
     @Test fun round_trips_in_order() {
@@ -45,6 +47,14 @@ class SavedTransactionFilterCodecTest {
                 SavedTransactionFilter("a", "Old", "x", TransactionStatusFilter.ALL),
                 SavedTransactionFilter("b", "Bad", "", TransactionStatusFilter.ALL),
             ),
+            SavedTransactionFilterCodec.decode(raw),
+        )
+    }
+
+    @Test fun blank_category_and_account_ids_decode_to_no_filter() {
+        val raw = """{"version":1,"filters":[{"id":"a","name":"Old","search":"","status":"ALL","categoryId":"","accountId":"acc-1"}]}"""
+        assertEquals(
+            listOf(SavedTransactionFilter("a", "Old", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(accountId = "acc-1"))),
             SavedTransactionFilterCodec.decode(raw),
         )
     }

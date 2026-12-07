@@ -151,6 +151,12 @@
     <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
     <string name="transactions_filter_date_range_from">自 %1$s 起</string>
     <string name="transactions_filter_date_range_until">截至 %1$s</string>
+    <string name="transactions_filter_category">类别</string>
+    <string name="transactions_filter_account">账户</string>
+    <string name="transactions_filter_any">不限</string>
+    <string name="transactions_filter_clear_named">清除%1$s筛选</string>
+    <string name="transactions_saved_filter_missing">此筛选使用的类别或账户已不存在，因此无法应用。请重命名或删除它。</string>
+    <string name="transactions_saved_filter_missing_description">%1$s，使用了已不存在的类别或账户</string>
     <plurals name="transactions_count">
         <item quantity="other">%1$d 笔交易</item>
     </plurals>

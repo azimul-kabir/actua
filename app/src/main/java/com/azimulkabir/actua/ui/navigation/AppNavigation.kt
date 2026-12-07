@@ -262,6 +262,8 @@ import com.azimulkabir.actua.SHARED_IMPORT_FILE_ACTION
 import com.azimulkabir.actua.SHARED_RECEIPT_IMAGE_ACTION
 import com.azimulkabir.actua.data.receipts.MatchableAccount
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMappings
+import com.azimulkabir.actua.data.search.SavedGlobalSearch
+import com.azimulkabir.actua.data.search.SavedGlobalSearches
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilters
 import com.azimulkabir.actua.ui.settings.ReceiptAccountMappingsScreen
@@ -913,6 +915,14 @@ fun AppNavigation(
     fun updateSavedFilters(budgetId: String, filters: List<SavedTransactionFilter>) {
         savedTransactionFilterStore.save(budgetId, filters)
         savedTransactionFilters = filters
+    }
+    val savedGlobalSearchStore = remember(context) { SavedGlobalSearches(context) }
+    var savedGlobalSearches by remember(activeBudgetId) {
+        mutableStateOf(activeBudgetId?.let(savedGlobalSearchStore::list).orEmpty())
+    }
+    fun updateSavedSearches(budgetId: String, searches: List<SavedGlobalSearch>) {
+        savedGlobalSearchStore.save(budgetId, searches)
+        savedGlobalSearches = searches
     }
     val receiptAccountMappingStore = remember(context) { ReceiptAccountMappings(context) }
     var receiptAccountMappings by remember(activeBudgetId) {
@@ -2792,6 +2802,18 @@ fun AppNavigation(
                 payees = payeeNames,
                 categories = categoryNames,
                 hideDecimalPlaces = hideDecimalPlaces,
+                savedSearches = savedGlobalSearches,
+                onSaveSearch = activeBudgetId?.let { id ->
+                    { name, query, scope ->
+                        updateSavedSearches(id, savedGlobalSearches + SavedGlobalSearch(java.util.UUID.randomUUID().toString(), name, query, scope))
+                    }
+                },
+                onRenameSearch = { search, name ->
+                    activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.map { if (it.id == search.id) it.copy(name = name) else it }) }
+                },
+                onDeleteSearch = { search ->
+                    activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.filterNot { it.id == search.id }) }
+                },
                 onBack = {
                     detail = if (searchReturnsToReports) DetailDestination.Reports else DetailDestination.Main
                     searchReturnsToReports = false
@@ -3549,8 +3571,8 @@ fun AppNavigation(
                     onTransactionStatusFilterChange = { transactionStatusFilter = it },
                     savedFilters = savedTransactionFilters,
                     onSaveFilter = activeBudgetId?.let { id ->
-                        { name, search, status, dateRange ->
-                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status, dateRange))
+                        { name, search, status, dateRange, refs ->
+                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status, dateRange, refs))
                         }
                     },
                     onRenameFilter = { filter, name ->
@@ -3656,6 +3678,7 @@ fun AppNavigation(
                         }
                     },
                     accountOptions = accountChoices.labels,
+                    accountChoices = accountChoices,
                     onMoveMultiple = { transactionsToMove, accountName ->
                         val picked = accountChoices.choice(accountName)
                         val updated = transactionsToMove.map {

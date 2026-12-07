@@ -38,6 +38,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.Role
+import com.azimulkabir.actua.data.search.SavedGlobalSearch
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
@@ -46,6 +56,7 @@ import com.azimulkabir.actua.ui.transactions.rememberClearedToggle
 
 private enum class SearchFilter(val label: String) { ALL("All"), TRANSACTIONS("Transactions"), ACCOUNTS("Accounts"), PAYEES("Payees"), CATEGORIES("Categories") }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GlobalSearchScreen(
     transactions: List<Transaction>,
@@ -65,10 +76,19 @@ fun GlobalSearchScreen(
     modifier: Modifier = Modifier,
     /** Writes every transaction matching the given search term (not just the loaded pages) as CSV to the chosen document. */
     onExportCsv: ((String, Uri) -> Unit)? = null,
+    /** Saved searches shown as chips under the type chips; [onSaveSearch] null hides saving. */
+    savedSearches: List<SavedGlobalSearch> = emptyList(),
+    onSaveSearch: ((name: String, query: String, scope: String) -> Unit)? = null,
+    onRenameSearch: (SavedGlobalSearch, String) -> Unit = { _, _ -> },
+    onDeleteSearch: (SavedGlobalSearch) -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(SearchFilter.ALL) }
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
+    var savingSearch by remember { mutableStateOf(false) }
+    var managingSearch by remember { mutableStateOf<SavedGlobalSearch?>(null) }
+    var renamingSearch by remember { mutableStateOf<SavedGlobalSearch?>(null) }
+    var searchName by remember { mutableStateOf("") }
     val toggleCleared = rememberClearedToggle(onTransactionClearedChange, onTransactionUnlock)
     val term = query.trim()
     var page by remember(term, transactions) { mutableStateOf(0) }
@@ -122,6 +142,46 @@ fun GlobalSearchScreen(
                 FilterChip(selected = filter == item, onClick = { filter = item }, label = { Text(item.label) })
             }
         }
+        if (onSaveSearch != null) {
+            val currentSaved = savedSearches.any { it.query == term && it.scope == filter.name }
+            if (savedSearches.isNotEmpty() || term.isNotBlank()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    savedSearches.forEach { saved ->
+                        val selected = saved.query == term && saved.scope == filter.name
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                            border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.combinedClickable(
+                                role = Role.Button,
+                                onClickLabel = stringResource(R.string.transactions_saved_filter_apply),
+                                onLongClickLabel = stringResource(R.string.transactions_saved_filter_manage),
+                                onClick = {
+                                    query = saved.query
+                                    filter = SearchFilter.entries.firstOrNull { it.name == saved.scope } ?: SearchFilter.ALL
+                                },
+                                onLongClick = { managingSearch = saved },
+                            ),
+                        ) {
+                            Text(
+                                saved.name,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                    if (term.isNotBlank() && !currentSaved) {
+                        TextButton(onClick = { searchName = ""; savingSearch = true }) {
+                            Text(stringResource(R.string.transactions_saved_filter_save))
+                        }
+                    }
+                }
+            }
+        }
         if (term.isBlank()) {
             Text("Search transactions, accounts, payees and categories",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -172,6 +232,38 @@ fun GlobalSearchScreen(
             }
         }
     }
+    if (savingSearch && onSaveSearch != null) {
+        SearchNameDialog(
+            title = stringResource(R.string.transactions_saved_filter_save),
+            name = searchName,
+            onNameChange = { searchName = it },
+            onConfirm = { onSaveSearch(searchName.trim(), term, filter.name); savingSearch = false },
+            onDismiss = { savingSearch = false },
+        )
+    }
+    managingSearch?.let { saved ->
+        AlertDialog(
+            onDismissRequest = { managingSearch = null },
+            title = { Text(saved.name) },
+            confirmButton = {
+                TextButton(onClick = { searchName = saved.name; renamingSearch = saved; managingSearch = null }) {
+                    Text(stringResource(R.string.transactions_saved_filter_rename))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDeleteSearch(saved); managingSearch = null }) { Text(stringResource(R.string.action_delete)) }
+            },
+        )
+    }
+    renamingSearch?.let { saved ->
+        SearchNameDialog(
+            title = stringResource(R.string.transactions_saved_filter_rename),
+            name = searchName,
+            onNameChange = { searchName = it },
+            onConfirm = { onRenameSearch(saved, searchName.trim()); renamingSearch = null },
+            onDismiss = { renamingSearch = null },
+        )
+    }
     selectedTransaction?.let { transaction ->
         TransactionDetailsSheet(
             transaction = transaction,
@@ -208,4 +300,22 @@ private fun SearchRow(title: String, subtitle: String = "", trailing: String? = 
         trailing?.let { Text(it, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp)) }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+}
+
+@Composable
+private fun SearchNameDialog(title: String, name: String, onNameChange: (String) -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = onNameChange,
+                label = { Text(stringResource(R.string.transactions_saved_filter_name)) },
+                singleLine = true,
+            )
+        },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = onConfirm) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
