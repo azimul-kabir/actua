@@ -2,11 +2,11 @@ Gestisci il tuo Actual Budget su Android. Guarda cosa resta da assegnare, tieni 
 
 FAI DEL BUDGET IL TUO
 
-Personalizza la Home per vedere a colpo d’occhio quanto resta da assegnare, le categorie preferite, le scadenze in arrivo e l’attività recente. Segui l’avanzamento delle categorie, imposta obiettivi, usa i modelli di budget e organizza conti e categorie con icone emoji.
+Personalizza la Home per vedere a colpo d’occhio quanto resta da assegnare, le categorie preferite, scadenze, grafici delle spese e attività recente. Segui l’avanzamento delle categorie, imposta obiettivi, usa i modelli di budget e organizza conti e categorie con icone emoji.
 
 TIENI IN ORDINE LE TRANSAZIONI
 
-▶ Aggiungi, modifica, cerca e filtra le transazioni.
+▶ Cerca e filtra le transazioni, salva i filtri, scorri e annulla le eliminazioni.
 ▶ Scansiona le ricevute o condividi uno screenshot di un pagamento per compilare la transazione, e conserva le foto sul tuo telefono.
 ▶ Suddividi le transazioni in parti uguali o in percentuale, inserisci importi in valuta estera, fai trasferimenti e riconcilia i conti.
 ▶ Categorizza le transazioni automaticamente con le regole di Actual Budget, oppure mettile in coda da Tasker e da altre app di automazione.
@@ -28,7 +28,7 @@ IMPORTA, ESPORTA E SINCRONIZZA
 
 PENSATA PER ANDROID
 
-Actua è un’app Android nativa con interfaccia Material 3, navigazione personalizzabile e impostazioni di aspetto flessibili. Aggiungi widget alla schermata Home per il tuo budget, le categorie preferite, i saldi, le scadenze, l’andamento delle spese e i report, oppure parti subito con le scorciatoie del launcher. Disponibile in inglese, francese, tedesco, italiano, giapponese, russo, cinese semplificato, portoghese brasiliano e spagnolo.
+Actua è un’app Android nativa con interfaccia Material 3, navigazione personalizzabile e layout a schede o piatto. Aggiungi widget alla schermata Home per il tuo budget, le categorie preferite, i saldi, le scadenze, l’andamento delle spese e i report, oppure parti subito con le scorciatoie del launcher. Disponibile in inglese, francese, tedesco, italiano, giapponese, russo, cinese semplificato, portoghese brasiliano e spagnolo.
 
 I TUOI DATI, IL TUO SERVER
 

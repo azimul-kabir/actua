@@ -2,11 +2,11 @@ Gestiona tu Actual Budget en Android. Mira lo que te queda por presupuestar, con
 
 HAZ TU PRESUPUESTO A TU MEDIDA
 
-Personaliza Inicio para ver de un vistazo lo que queda por presupuestar, tus categorías favoritas, las próximas facturas y la actividad reciente. Sigue el progreso de tus categorías, fija objetivos, usa plantillas de presupuesto y organiza tus cuentas y categorías con iconos emoji.
+Personaliza Inicio para ver de un vistazo lo que queda por presupuestar, tus categorías favoritas, facturas, gráficos de gasto y actividad reciente. Sigue el progreso de tus categorías, fija objetivos, usa plantillas de presupuesto y organiza tus cuentas y categorías con iconos emoji.
 
 MANTÉN ORDENADAS TUS TRANSACCIONES
 
-▶ Añade, edita, busca y filtra transacciones.
+▶ Busca y filtra transacciones, guarda filtros, desliza y deshaz borrados.
 ▶ Escanea recibos o comparte una captura de un pago para rellenar los datos de una transacción y guarda las fotos en tu teléfono.
 ▶ Divide transacciones a partes iguales o por porcentaje, introduce importes en moneda extranjera, haz transferencias y concilia cuentas.
 ▶ Categoriza transacciones automáticamente con las reglas de Actual Budget, o ponlas en cola desde Tasker y otras aplicaciones de automatización.
@@ -28,7 +28,7 @@ IMPORTA, EXPORTA Y SINCRONIZA
 
 HECHA PARA ANDROID
 
-Actua es una aplicación nativa de Android con interfaz Material 3, navegación personalizable y ajustes de apariencia flexibles. Añade widgets de pantalla de inicio para tu presupuesto, categorías favoritas, saldos, facturas, tendencias de gasto e informes, o entra directamente con los accesos directos del lanzador. Disponible en inglés, francés, alemán, italiano, japonés, ruso, chino simplificado, portugués de Brasil y español.
+Actua es una aplicación nativa de Android con interfaz Material 3, navegación personalizable y diseño en tarjetas o plano. Añade widgets de pantalla de inicio para tu presupuesto, categorías favoritas, saldos, facturas, tendencias de gasto e informes, o entra directamente con los accesos directos del lanzador. Disponible en inglés, francés, alemán, italiano, japonés, ruso, chino simplificado, portugués de Brasil y español.
 
 TUS DATOS, TU SERVIDOR
 
