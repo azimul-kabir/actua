@@ -72,6 +72,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed negative bill, schedule, card and loan amounts not showing in red ([#2000](https://github.com/azimul-kabir/actua/pull/2000))
 - Fixed Bills Calendar alignment and zero Ready to Budget styling in Plan ([#1998](https://github.com/azimul-kabir/actua/pull/1998), [#2002](https://github.com/azimul-kabir/actua/pull/2002))
 - Fixed the Reports tab flashing a title before its dashboard loads ([#2016](https://github.com/azimul-kabir/actua/pull/2016))
+- Fixed the Support Actua page pointing to the old location of Supporter extras ([#2044](https://github.com/azimul-kabir/actua/pull/2044))
 
 ## [3.0.0] - 2026-12-01
 
