@@ -41,6 +41,6 @@ carry calls to action). Run the **Google Play Listing Images** workflow after ch
 
 # Promo images
 
-`promo/` holds social and announcement images, each in a 16:9 and a square version at two sizes:
-`supporter-extras-*` for the Supporter extras, and `release-<version>-*` for each release (2.8.0, 2.9.0, 3.0.0; 3.0.0 also has a dark 16:9 version). `layout-style-card-vs-flat-1920.png` (1920 × 1720) compares the Card and Flat layout styles on six demo-budget screens. They are not used by the
+`promo/` holds social and announcement images, mostly in 16:9 and square versions at two sizes:
+`supporter-extras-*` for the Supporter extras, and `release-<version>-*` for each release (2.8.0, 2.9.0, 3.0.0, 3.1.0; 3.0.0 also has a dark 16:9 version). The 3.1.0 set is a 16:9 at two sizes, a square, a 1200 × 630 link preview, a 1080 × 1920 story and a seven-slide 1080 × 1350 Instagram carousel, with demo-budget screens and a drawn swipe and Undo illustration. `layout-style-card-vs-flat-1920.png` (1920 × 1720) compares the Card and Flat layout styles on six demo-budget screens. They are not used by the
 app or the Play listing. The release images use the demo budget's icons and drawn illustrations, never real data.
