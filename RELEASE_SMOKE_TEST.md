@@ -109,6 +109,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Verify the month picker only offers months inside Actual's budget range and that a budget row older than the range doesn't change To Budget.
 - [ ] Budget an amount in a month more than 12 months ahead (for example 18 months out) in Envelope and Tracking budgets and verify the picker then reaches 3 months past it, up to five years ahead, and that To Budget and carryover stay correct.
 - [ ] Delete a category with transactions or a budget amount and verify Actua asks for a target category, then moves its transactions and budget there; rename or move a category, or rename a group, to a name already used and verify it's rejected; move a category into a hidden group and verify its own hidden flag is unchanged.
+- [ ] 3.1.0 Pull down on the Budget tab with a server budget: it syncs and stays on the same month.
 
 ## Transactions and accounts
 
@@ -190,6 +191,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Bank sync: link an account and verify the first sync adds a starting balance from the bank; turn off importing pending transactions for it in Actual, sync in Actua and verify pending rows are skipped; a pending row the bank later books is cleared rather than duplicated; unlink and verify the synced balance is cleared and Actual still syncs.
 - [ ] Import a CSV with lower-case payees and a row matching a transaction entered by hand within the last week: verify payees are title-cased, rows arrive cleared, and the matching transaction is updated rather than duplicated; verify the whole import appears at once in the bank's order.
 - [ ] Tags: delete a tag and create it again and verify one row comes back and Actual keeps syncing; rename a tag used in a split line's note and verify the split note changes; verify `###tag` is not a tag and tag views are case-sensitive.
+- [ ] 3.1.0 Undo: delete one transaction, a selection, a split and a transfer and tap Undo; then do the same for a payee deletion, a payee merge and a category deletion. Everything returns with its category, payee and cleared state, and stays correct after sync.
 
 ## Rules, schedules and reports
 
@@ -271,6 +273,8 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Add a transfer between an on-budget account and an off-budget account and verify the Accounts tab's "All accounts" monthly summary counts the on-budget leg as an expense or income (by direction) without double-counting the off-budget leg; verify a transfer between two on-budget accounts, and one between two off-budget accounts, remain excluded as before.
 - [ ] Schedules: post a transfer schedule and verify both accounts get a leg; mark a recurring schedule paid and verify it moves to its next date (a one-off completes); verify upcoming transactions list every occurrence in the window, using the budget-wide upcoming length when the schedule has none; rename a schedule to another schedule's name and verify it's rejected.
 - [ ] Reports: set the budget's first day of the week in Actual and verify weekly reports and the calendar start on it; verify a Markdown widget renders formatted text, a widget for a deleted custom report says so, and the Age of Money chart follows its daily/weekly/monthly setting.
+- [ ] 3.1.0 Open an Actual Budget Tweaks dashboard with an Income Breakdown card, with and without custom pay periods, and compare its totals with Actual.
+- [ ] 3.1.0 Custom report stacked bars with both income and expenses in one interval stay inside the chart.
 
 ## Android integrations
 
@@ -336,6 +340,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] At 200% font size, no widget on 2x2 or larger shows clipped or overlapping text: names shorten before amounts, and the budget figures shrink to fit.
 - [ ] With a custom month start day set, verify the Spending trend and Income and spending widgets bucket by that pay period, not the calendar month.
 - [ ] Send an automation transaction with both `text` and `account` extras and verify the transaction lands in the named account instead of the default.
+- [ ] 3.1.0 Scan a synthetic payment screenshot that names both a wallet or payment channel and a bank card; the card is used as the payment method.
 
 ## UI and navigation
 
