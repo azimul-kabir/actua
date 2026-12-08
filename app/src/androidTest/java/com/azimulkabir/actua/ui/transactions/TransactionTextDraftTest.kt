@@ -3,6 +3,7 @@ package com.azimulkabir.actua.ui.transactions
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -62,7 +63,7 @@ class TransactionTextDraftTest {
 
                 pressBack()
                 compose.onNodeWithText(compose.activity.getString(R.string.transaction_ai_draft_title)).performScrollTo().performClick()
-                val field = compose.onNode(hasSetTextAction())
+                val field = compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog()))
                 field.performTextInput(input)
                 val send = compose.onNodeWithText(compose.activity.getString(R.string.transaction_ai_draft_send))
                 compose.waitUntilAtLeastOneExists(hasText(server.url("/v1/chat/completions").toString(), substring = true), 10_000)
