@@ -239,6 +239,7 @@ fun AddTransactionScreen(
                 ?: accountOptions.firstOrNull { it != prefill?.transferAccount }.orEmpty(),
         )
     }
+    var pickedAccount by remember(editing, accountOptions, prefill) { mutableStateOf<String?>(null) }
     var date by remember(editing) { mutableStateOf(editing?.date?.let(::parseStoredDate) ?: newTransactionDate()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var notes by remember(editing) { mutableStateOf(editing?.notes ?: "") }
@@ -315,7 +316,8 @@ fun AddTransactionScreen(
     val canSave = amountCents >= 0 && account.isNotBlank() && transferTarget != account && splitIsValid
     val categoryApplies = if (isTransfer) transferTakesCategory else !isSplit && !isOffBudget
     // Steps whose field is already decided are skipped; the fields stay editable by tapping them.
-    val accountDecided = accountFromContext && account.isNotBlank()
+    val accountDecided = account.isNotBlank() && account != transferTarget &&
+        (accountFromContext || account == pickedAccount)
     val walkStep = resolveAddStep(autoStep, categoryApplies, category.isNotBlank(), accountDecided)
     LaunchedEffect(walkStep) {
         if (walkStep != autoStep) autoStep = walkStep
@@ -600,6 +602,7 @@ fun AddTransactionScreen(
                     pickerEmojis = accountOptionEmojis,
                     onValueChange = {
                         account = it
+                        pickedAccount = it
                         if (it in offBudgetAccountOptions && !isTransfer) {
                             category = ""
                             splitLines = splitLines.map { line -> line.copy(category = "") }
@@ -1118,8 +1121,8 @@ internal enum class AddStep { Payee, Category, Account }
 /**
  * The step of the automatic walk (payee, then category, then account) to open for [step], skipping a step
  * whose field is already decided: the category when it does not apply (off budget, split, transfer) or was
- * already filled in (a payee's usual category or a rule), the account when it came from the account being
- * viewed. Null when the walk has ended.
+ * already filled in (a payee's usual category or a rule), the account when it was picked or came from
+ * the account being viewed. Null when the walk has ended.
  */
 internal fun resolveAddStep(
     step: AddStep?,

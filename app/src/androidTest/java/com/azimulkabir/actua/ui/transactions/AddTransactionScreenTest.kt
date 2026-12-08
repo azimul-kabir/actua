@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -132,6 +133,37 @@ class AddTransactionScreenTest {
 
         compose.onNodeWithText("Groceries").assertExists()
         compose.onNodeWithText("$42.00").assertExists()
+    }
+
+    @Test fun changingCategoryAfterTheGuidedAccountPickKeepsTheAccount() {
+        var saved: Transaction? = null
+        compose.setContent {
+            MaterialTheme {
+                AddTransactionScreen(
+                    editing = null,
+                    onBack = {},
+                    onSave = { saved = it },
+                    accountOptions = listOf("Checking", "Savings"),
+                    categoryOptions = listOf("Dining", "Groceries"),
+                    payeeOptions = listOf("Market"),
+                    onPreviewRules = { it.copy(category = "Dining") },
+                )
+            }
+        }
+
+        compose.onNodeWithText("1").performClick()
+        compose.onNodeWithText("✓").performClick()
+        compose.onNodeWithText("Market").performClick()
+        compose.onNodeWithText("Savings").performClick()
+
+        compose.onNodeWithText("Dining").performScrollTo().performClick()
+        compose.onNodeWithText("Groceries").performClick()
+
+        compose.onNode(isDialog()).assertDoesNotExist()
+        compose.onNodeWithText("Savings").assertExists()
+        compose.onNodeWithText(strings.getString(R.string.action_save)).performClick()
+        assertEquals("Savings", saved?.account)
+        assertEquals("Groceries", saved?.category)
     }
 
     @Test fun editingACategorizedTransactionCanClearItsCategory() {
