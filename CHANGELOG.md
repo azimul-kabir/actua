@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Added optional AI receipt scanning with user API keys and compatible local servers ([#2046](https://github.com/azimul-kabir/actua/pull/2046))
+
 ## [3.1.0] - 2026-12-07
 
 ### Added
