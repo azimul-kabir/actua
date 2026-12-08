@@ -8,6 +8,8 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.azimulkabir.actua.DisconnectResetActivity
+import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
+import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import org.json.JSONObject
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -81,6 +83,40 @@ class CredentialStore(context: Context) {
         decrypt(preferences.getString("token", null)!!, preferences.getString("token_iv", null)!!)
     }.getOrNull()
 
+    private val receiptAiPreferences by lazy {
+        appContext.getSharedPreferences("receipt_ai", Context.MODE_PRIVATE)
+    }
+
+    internal val receiptAiEnabled: Boolean get() = receiptAiPreferences.getBoolean(RECEIPT_AI_ENABLED, false)
+
+    internal fun receiptAiConfig(): ReceiptAiConfig? = runCatching {
+        val values = receiptAiPreferences.all
+        val encrypted = values[RECEIPT_AI_CONFIG] as? String ?: return null
+        val iv = values[RECEIPT_AI_IV] as? String ?: return null
+        val json = JSONObject(decrypt(encrypted, iv, RECEIPT_AI_KEY_ALIAS))
+        ReceiptAiConfig(
+            ReceiptAiProvider.valueOf(json.getString("provider")), json.getString("baseUrl"),
+            json.getString("model"), json.getString("apiKey"), json.getBoolean("textOnly"),
+        )
+    }.getOrNull()
+
+    internal fun enableReceiptAi(config: ReceiptAiConfig) {
+        config.endpoint()
+        val json = JSONObject().put("provider", config.provider.name).put("baseUrl", config.baseUrl)
+            .put("model", config.model).put("apiKey", config.apiKey).put("textOnly", config.textOnly)
+        val (encrypted, iv) = encrypt(json.toString(), RECEIPT_AI_KEY_ALIAS)
+        receiptAiPreferences.edit().putString(RECEIPT_AI_CONFIG, encrypted).putString(RECEIPT_AI_IV, iv)
+            .putBoolean(RECEIPT_AI_ENABLED, true).apply()
+    }
+
+    internal fun disableReceiptAi() {
+        receiptAiPreferences.edit().remove(RECEIPT_AI_ENABLED).apply()
+    }
+
+    internal fun removeReceiptAi() {
+        receiptAiPreferences.edit().remove(RECEIPT_AI_CONFIG).remove(RECEIPT_AI_IV).remove(RECEIPT_AI_ENABLED).apply()
+    }
+
     /** Manual disconnect is protected by a final-sync/reset confirmation flow. */
     fun clear() {
         appContext.startActivity(Intent(appContext, DisconnectResetActivity::class.java).apply {
@@ -107,24 +143,24 @@ class CredentialStore(context: Context) {
     }
 
     /** Returns the Base64 ciphertext and IV. */
-    private fun encrypt(plaintext: String): Pair<String, String> {
-        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, secretKey()) }
+    private fun encrypt(plaintext: String, alias: String = KEY_ALIAS): Pair<String, String> {
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, secretKey(alias)) }
         val encrypted = cipher.doFinal(plaintext.toByteArray())
         return Base64.encodeToString(encrypted, Base64.NO_WRAP) to Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
     }
 
-    private fun decrypt(encrypted: String, iv: String): String {
+    private fun decrypt(encrypted: String, iv: String, alias: String = KEY_ALIAS): String {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
+            init(Cipher.DECRYPT_MODE, secretKey(alias), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
         }
         return cipher.doFinal(Base64.decode(encrypted, Base64.NO_WRAP)).toString(Charsets.UTF_8)
     }
 
-    private fun secretKey(): SecretKey {
+    private fun secretKey(alias: String): SecretKey = synchronized(keyLock) {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
-        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
-            init(KeyGenParameterSpec.Builder(KEY_ALIAS,
+        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+            init(KeyGenParameterSpec.Builder(alias,
                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
@@ -134,6 +170,11 @@ class CredentialStore(context: Context) {
     }
 
     companion object {
+        private const val RECEIPT_AI_CONFIG = "receipt_ai_config"
+        private const val RECEIPT_AI_IV = "receipt_ai_iv"
+        private const val RECEIPT_AI_ENABLED = "receipt_ai_enabled"
+        private val keyLock = Any()
+        private const val RECEIPT_AI_KEY_ALIAS = "actua_receipt_ai"
         private const val KEY_ALIAS = "actua_server_token"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val SESSION_EXPIRED = "session_expired"

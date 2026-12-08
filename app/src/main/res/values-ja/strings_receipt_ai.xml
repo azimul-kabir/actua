@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_ai_title">AI レシート読み取り</string>
+    <string name="receipt_ai_settings_description">ご自身の API キーまたは互換性のあるローカルサーバーを使用</string>
+    <string name="receipt_ai_settings_summary">Actua はレシートを送信するたびに確認します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
+    <string name="receipt_ai_active">AI 読み取りが有効です</string>
+    <string name="receipt_ai_inactive">デバイス内でのみ読み取る</string>
+    <string name="receipt_ai_provider_value">プロバイダ：%1$s</string>
+    <string name="receipt_ai_base_url">API のベース URL</string>
+    <string name="receipt_ai_base_url_hint">例：http://192.168.1.10:11434/v1。公開サーバーには HTTPS を使用してください。ローカル HTTP ではデータは暗号化されません。</string>
+    <string name="receipt_ai_model">モデル ID</string>
+    <string name="receipt_ai_key">API キー</string>
+    <string name="receipt_ai_key_optional">API キー（任意）</string>
+    <string name="receipt_ai_key_saved">保存済みのキーを使用するには空欄のままにしてください</string>
+    <string name="receipt_ai_text_only">OCR テキストだけを送信</string>
+    <string name="receipt_ai_text_only_hint">このデバイス上で画像を読み取り、認識されたテキストだけを送信します。</string>
+    <string name="receipt_ai_testing">接続をテスト中…</string>
+    <string name="receipt_ai_test">接続をテスト</string>
+    <string name="receipt_ai_test_success">モデルから応答がありました。</string>
+    <string name="receipt_ai_test_failure">モデルに接続できませんでした。エンドポイント、モデル ID、API キー、プロバイダへのアクセス権を確認してください。</string>
+    <string name="receipt_ai_local_permission">このローカルサーバーに接続するには、付近のデバイスへのアクセスを許可してください。</string>
+    <string name="receipt_ai_save_enable">保存して有効にする</string>
+    <string name="receipt_ai_saved">AI 読み取りの設定を保存しました。</string>
+    <string name="receipt_ai_invalid">保存できませんでした。URL、モデル ID、API キーを確認してください。</string>
+    <string name="receipt_ai_disable">AI 読み取りをオフにする</string>
+    <string name="receipt_ai_remove">AI 設定を削除</string>
+    <string name="receipt_ai_send_title">この読み取りに AI を使用しますか？</string>
+    <string name="receipt_ai_send_image">このレシート画像を %1$s（%2$s）に送信しますか？個人情報や支払い情報が含まれる場合があります。</string>
+    <string name="receipt_ai_send_text">このレシートから認識したテキストを %1$s（%2$s）に送信しますか？個人情報や支払い情報が含まれる場合があります。</string>
+    <string name="receipt_ai_send">プロバイダに送信</string>
+    <string name="receipt_ai_use_device">デバイス上で読み取る</string>
+    <string name="receipt_ai_fallback">AI 読み取りに失敗したため、デバイス上で読み取りました。</string>
+    <string name="receipt_ai_reading">AI プロバイダからの応答を待っています…</string>
+    <string name="receipt_ai_scan_privacy">このデバイス上で読み取るか、レシートを AI プロバイダに送信できます。</string>
+</resources>

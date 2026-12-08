@@ -130,6 +130,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     // Keep legacy names so Android can deserialize saved destinations after an upgrade.
     General(R.string.settings_page_manage, 0),
     Transactions(R.string.settings_page_transactions_accounts, 1),
+    ReceiptAi(R.string.receipt_ai_title, 2),
     Display(R.string.settings_appearance, 1),
     LanguageFormats(R.string.settings_page_language_formats, 1),
     HomeStartup(R.string.settings_appearance, 1),
@@ -163,6 +164,7 @@ internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): Se
         SettingsPage.Holidays -> SettingsPage.Dates
         SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
         SettingsPage.Diagnostics -> SettingsPage.About
+        SettingsPage.ReceiptAi -> SettingsPage.Transactions
         else -> SettingsPage.Manage
     }
 
@@ -710,9 +712,17 @@ fun SettingsScreen(
                                 true,
                                 Icons.Outlined.AccountBalanceWallet,
                             ) { onReceiptAccountMappingsClick() }
+                            SettingsDivider()
+                            SettingsRow(
+                                stringResource(R.string.receipt_ai_title),
+                                stringResource(R.string.receipt_ai_settings_description),
+                                true,
+                                Icons.Outlined.AutoAwesome,
+                            ) { page = SettingsPage.ReceiptAi }
                         }
                     }
                 }
+                SettingsPage.ReceiptAi -> ReceiptAiSettings()
                 SettingsPage.CreditCardsLoans -> {
                     SettingsGroup {
                         SettingsRow(
