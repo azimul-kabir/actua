@@ -609,6 +609,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 ## Actua-only features (not in Actual)
 
+- **AI transaction drafting** ([#2050](https://github.com/azimul-kabir/actua/issues/2050))
+  uses the configured receipt AI provider to extract fields from a user-entered description.
+  Account and category hints are matched locally. The response prefills the standard editable
+  form, with its existing transaction save and sync behavior.
+
 - **Optional AI receipt scanning** ([#1862](https://github.com/azimul-kabir/actua/issues/1862))
   can read a captured, picked or shared receipt with OpenAI, Claude, Gemini or a configured
   OpenAI-compatible endpoint. On-device OCR is the default and the fallback. Each upload
