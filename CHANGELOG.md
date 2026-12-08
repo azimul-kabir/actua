@@ -8,6 +8,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 - Added optional AI receipt scanning with user API keys and compatible local servers ([#2046](https://github.com/azimul-kabir/actua/pull/2046))
 
+### Fixed
+
+- Fixed the account picker reopening after a category change on a new transaction ([#2052](https://github.com/azimul-kabir/actua/pull/2052))
+
 ## [3.1.0] - 2026-12-07
 
 ### Added
