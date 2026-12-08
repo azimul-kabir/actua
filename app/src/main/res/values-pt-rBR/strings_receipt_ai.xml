@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_ai_title">Digitalização de recibos com IA</string>
+    <string name="receipt_ai_settings_description">Use sua própria chave de API ou um servidor local compatível</string>
+    <string name="receipt_ai_settings_summary">O Actua pede confirmação antes de enviar cada recibo. Seu provedor pode cobrar pelo uso da API. O teste envia apenas uma solicitação de exemplo.</string>
+    <string name="receipt_ai_active">A digitalização com IA está ativada</string>
+    <string name="receipt_ai_inactive">Digitalização apenas no dispositivo</string>
+    <string name="receipt_ai_provider_value">Provedor: %1$s</string>
+    <string name="receipt_ai_base_url">URL base da API</string>
+    <string name="receipt_ai_base_url_hint">Por exemplo, http://192.168.1.10:11434/v1. Use HTTPS para servidores públicos. O HTTP local envia dados sem criptografia.</string>
+    <string name="receipt_ai_model">ID do modelo</string>
+    <string name="receipt_ai_key">Chave de API</string>
+    <string name="receipt_ai_key_optional">Chave de API (opcional)</string>
+    <string name="receipt_ai_key_saved">Deixe em branco para manter a chave salva</string>
+    <string name="receipt_ai_text_only">Enviar apenas o texto do OCR</string>
+    <string name="receipt_ai_text_only_hint">Leia a imagem neste dispositivo e envie apenas o texto reconhecido.</string>
+    <string name="receipt_ai_testing">Testando a conexão…</string>
+    <string name="receipt_ai_test">Testar conexão</string>
+    <string name="receipt_ai_test_success">O modelo respondeu.</string>
+    <string name="receipt_ai_test_failure">Não foi possível acessar o modelo. Verifique o endpoint, o ID do modelo, a chave de API e o acesso ao provedor.</string>
+    <string name="receipt_ai_local_permission">Permita o acesso a dispositivos por perto para se conectar a este servidor local.</string>
+    <string name="receipt_ai_save_enable">Salvar e ativar</string>
+    <string name="receipt_ai_saved">Configurações de digitalização com IA salvas.</string>
+    <string name="receipt_ai_invalid">Não foi possível salvar. Verifique a URL, o ID do modelo e a chave de API.</string>
+    <string name="receipt_ai_disable">Desativar a digitalização com IA</string>
+    <string name="receipt_ai_remove">Remover a configuração de IA</string>
+    <string name="receipt_ai_send_title">Usar IA nesta digitalização?</string>
+    <string name="receipt_ai_send_image">Enviar a imagem deste recibo para %1$s (%2$s)? Ela pode conter dados pessoais ou de pagamento.</string>
+    <string name="receipt_ai_send_text">Enviar o texto reconhecido neste recibo para %1$s (%2$s)? Ele pode conter dados pessoais ou de pagamento.</string>
+    <string name="receipt_ai_send">Enviar ao provedor</string>
+    <string name="receipt_ai_use_device">Digitalizar no dispositivo</string>
+    <string name="receipt_ai_fallback">A digitalização com IA falhou. Foi usada a digitalização no dispositivo.</string>
+    <string name="receipt_ai_reading">Aguardando o provedor de IA…</string>
+    <string name="receipt_ai_scan_privacy">Você pode digitalizar neste dispositivo ou enviar o recibo ao seu provedor de IA.</string>
+</resources>

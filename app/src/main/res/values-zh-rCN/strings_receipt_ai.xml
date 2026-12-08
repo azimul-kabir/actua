@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_ai_title">AI 扫描票据</string>
+    <string name="receipt_ai_settings_description">使用自己的 API 密钥或兼容的本地服务器</string>
+    <string name="receipt_ai_settings_summary">Actua 每次发送票据前都会询问。服务提供商可能收取 API 使用费。测试连接时只发送示例提示词。</string>
+    <string name="receipt_ai_active">AI 扫描已开启</string>
+    <string name="receipt_ai_inactive">仅在设备上扫描</string>
+    <string name="receipt_ai_provider_value">服务提供商：%1$s</string>
+    <string name="receipt_ai_base_url">API 基础网址</string>
+    <string name="receipt_ai_base_url_hint">例如 http://192.168.1.10:11434/v1。公共服务器须使用 HTTPS。本地 HTTP 不加密传输数据。</string>
+    <string name="receipt_ai_model">模型 ID</string>
+    <string name="receipt_ai_key">API 密钥</string>
+    <string name="receipt_ai_key_optional">API 密钥（可选）</string>
+    <string name="receipt_ai_key_saved">留空以保留已保存的密钥</string>
+    <string name="receipt_ai_text_only">仅发送 OCR 文本</string>
+    <string name="receipt_ai_text_only_hint">在此设备上读取图片，仅发送识别出的文本。</string>
+    <string name="receipt_ai_testing">正在测试连接…</string>
+    <string name="receipt_ai_test">测试连接</string>
+    <string name="receipt_ai_test_success">模型已响应。</string>
+    <string name="receipt_ai_test_failure">无法连接到模型。请检查端点、模型 ID、API 密钥和服务访问权限。</string>
+    <string name="receipt_ai_local_permission">请允许访问附近设备以连接此本地服务器。</string>
+    <string name="receipt_ai_save_enable">保存并开启</string>
+    <string name="receipt_ai_saved">已保存 AI 扫描设置。</string>
+    <string name="receipt_ai_invalid">无法保存。请检查网址、模型 ID 和 API 密钥。</string>
+    <string name="receipt_ai_disable">关闭 AI 扫描</string>
+    <string name="receipt_ai_remove">移除 AI 配置</string>
+    <string name="receipt_ai_send_title">对此票据使用 AI？</string>
+    <string name="receipt_ai_send_image">要将此票据图片发送给 %1$s（%2$s）吗？图片可能包含个人或付款信息。</string>
+    <string name="receipt_ai_send_text">要将从此票据识别的文本发送给 %1$s（%2$s）吗？文本可能包含个人或付款信息。</string>
+    <string name="receipt_ai_send">发送给服务提供商</string>
+    <string name="receipt_ai_use_device">在设备上扫描</string>
+    <string name="receipt_ai_fallback">AI 扫描失败，已改用设备扫描。</string>
+    <string name="receipt_ai_reading">正在等待 AI 服务提供商响应…</string>
+    <string name="receipt_ai_scan_privacy">你可以在设备上扫描，也可以选择将票据发送给 AI 服务提供商。</string>
+</resources>

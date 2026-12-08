@@ -395,7 +395,7 @@ fun AddTransactionScreen(
 
     var showReceiptScan by remember { mutableStateOf(false) }
     // A scan of an existing transaction waits here until the user picks what it may change.
-    var pendingEditScan by remember { mutableStateOf<Pair<List<String>, File?>?>(null) }
+    var pendingEditScan by remember { mutableStateOf<ReceiptScan?>(null) }
     var receiptSplitOffer by remember { mutableStateOf<ParsedReceipt?>(null) }
     val scanContext = LocalContext.current
     val scanLocale = LocalConfiguration.current.locales[0]
@@ -410,20 +410,30 @@ fun AddTransactionScreen(
     // The scanned photo is only a cache file until a save moves it into the receipt photo folder (before this
     // form goes away); anything left when the form closes is deleted.
     DisposableEffect(Unit) {
-        onDispose { scannedPhoto?.delete() }
+        onDispose {
+            scannedPhoto?.delete()
+            pendingEditScan?.photo?.delete()
+        }
     }
-    val applyReceipt: (List<String>, File?) -> Unit = { rows, photo ->
+    val applyReceipt: (ReceiptScan) -> Unit = { (rows, photo, ai) ->
         scannedPhoto?.delete()
         scannedPhoto = photo
         keepScannedPhoto = false
-        val parsed = ReceiptTextParser.parse(
+        val local = ReceiptTextParser.parse(
             rows = rows,
             decimalPlaces = CurrencyDisplay.decimalPlaces,
             today = LocalDate.now(),
             knownPayees = payeeOptions,
             dayFirst = localeIsDayFirst(scanLocale),
         )
+        val parsed = if (ai == null) local else local.copy(
+            payee = ai.payee?.takeUnless { transferTargetOf(it) != null } ?: local.payee,
+            date = ai.date ?: local.date,
+            totalCents = ai.totalCents,
+            paymentMethods = ai.paymentMethod?.let { listOf(it) } ?: local.paymentMethods,
+        )
         // The photo only suggests values; every field stays editable and nothing is saved here.
+        receiptSplitOffer = null
         showCalculator = false
         amountExpression = null
         autoStep = null
@@ -440,12 +450,23 @@ fun AddTransactionScreen(
         val total = parsed.totalCents
         if (total != null) {
             amountCents = total
-            incoming = false
+            incoming = ai?.incoming ?: false
             // Tax and items are only offered as split lines; the user decides.
             val hasTax = parsed.taxCents != null
-            if ((hasTax || parsed.items.size >= 2) && transferTargetOf(payee) == null) receiptSplitOffer = parsed
+            if (!incoming && (hasTax || parsed.items.size >= 2) && transferTargetOf(payee) == null &&
+                (ai == null || local.totalCents == ai.totalCents)
+            ) receiptSplitOffer = parsed
         } else {
             Toast.makeText(scanContext, R.string.scan_receipt_no_total, Toast.LENGTH_LONG).show()
+        }
+        if (notes.isBlank()) ai?.itemName?.let { notes = it }
+        if (category.isBlank() && categoryApplies && account !in offBudgetAccountOptions && transferTargetOf(payee) == null) {
+            ai?.categoryHint?.let { hint ->
+                categoryOptions.singleOrNull { it.equals(hint, ignoreCase = true) }?.let {
+                    category = it
+                    categoryIsExplicit = true
+                }
+            }
         }
     }
 
@@ -894,9 +915,10 @@ fun AddTransactionScreen(
             scanner = receiptScanner,
             show = showReceiptScan,
             onDismiss = { showReceiptScan = false },
-            onScanned = { rows, photo ->
-                if (editing != null) pendingEditScan = rows to photo else applyReceipt(rows, photo)
+            onScanned = { scan ->
+                if (editing != null) pendingEditScan = scan else applyReceipt(scan)
             },
+            decimalPlaces = CurrencyDisplay.decimalPlaces,
             sharedImage = sharedReceiptImage.takeIf { editing == null },
             onSharedImageRead = onSharedReceiptImageRead,
         )
@@ -907,7 +929,8 @@ fun AddTransactionScreen(
             onSharedReceiptImageRead()
         }
     }
-    pendingEditScan?.let { (rows, photo) ->
+    pendingEditScan?.let { scan ->
+        val photo = scan.photo
         ReceiptEditChoiceDialog(
             canAttachPhoto = photo != null,
             onAttachOnly = {
@@ -918,7 +941,7 @@ fun AddTransactionScreen(
             },
             onReplaceDetails = {
                 pendingEditScan = null
-                applyReceipt(rows, photo)
+                applyReceipt(scan)
                 keepScannedPhoto = photo != null
             },
             onDismiss = {

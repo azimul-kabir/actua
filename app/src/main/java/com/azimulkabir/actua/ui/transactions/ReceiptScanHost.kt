@@ -4,6 +4,7 @@ import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import android.content.ActivityNotFoundException
 import android.net.Uri
+import android.util.Base64
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -54,36 +55,54 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
+import com.azimulkabir.actua.data.receipts.ReceiptAiClient
+import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
+import com.azimulkabir.actua.data.receipts.ReceiptAiFields
+import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.receipts.ReceiptLayout
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
 import com.azimulkabir.actua.data.receipts.ReceiptScanner
+import com.azimulkabir.actua.data.security.CredentialStore
+import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal data class ReceiptScan(val rows: List<String>, val photo: File?, val ai: ReceiptAiFields?)
+
+private class ReceiptUploadConsent(val config: ReceiptAiConfig, val destination: String) {
+    val accepted = CompletableDeferred<Boolean>()
+}
+
 /**
- * Takes a photo of a receipt, or lets the user pick an image, reads its text on the device and hands the
- * rows of text to [onScanned] together with a compressed copy of the image in the cache (null if it could
- * not be made). Nothing is uploaded, and nothing is kept unless the caller keeps that copy: a photo taken
- * here is deleted as soon as it has been read. Always composed when a [scanner] exists; the chooser shows
- * while [show] is true. [sharedImage], an image another app shared with Actua, is read once as it arrives
- * ([onSharedImageRead] is called as reading starts) without the chooser.
+ * Reads a captured, picked or shared receipt and prepares a compressed cache copy for the form.
+ * With AI enabled, opting in on this scan can also send the photo or OCR text to the chosen provider.
  */
 @Composable
-fun ReceiptScanHost(
+internal fun ReceiptScanHost(
     scanner: ReceiptScanner,
     show: Boolean,
     onDismiss: () -> Unit,
-    onScanned: (rows: List<String>, photo: File?) -> Unit,
+    onScanned: (ReceiptScan) -> Unit,
+    decimalPlaces: Int,
     sharedImage: Uri? = null,
     onSharedImageRead: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val localNetwork = rememberLocalNetworkGate()
+    val credentials = remember(context) { CredentialStore(context) }
     var busy by remember { mutableStateOf(false) }
+    var activeScan by remember { mutableStateOf<Job?>(null) }
+    var waitingForAi by remember { mutableStateOf(false) }
+    var consent by remember { mutableStateOf<ReceiptUploadConsent?>(null) }
     var pendingCapture by rememberSaveable { mutableStateOf<Uri?>(null) }
     // A read outlives the composition it started in (a shared image is read while the form's lists are still
     // loading), so it reports to the latest callback, which sees the current accounts and payees.
@@ -95,41 +114,84 @@ fun ReceiptScanHost(
     fun toast(messageRes: Int) = Toast.makeText(context, messageRes, Toast.LENGTH_LONG).show()
 
     fun read(image: Uri, discardAfter: Boolean) {
-        busy = true
-        scope.launch {
+        val previous = activeScan
+        activeScan = scope.launch {
             var photo: File? = null
-            var failure: Throwable? = null
-            val lines = try {
-                scanner.recognize(image).also { recognized ->
-                    if (recognized.isNotEmpty()) {
-                        photo = withContext(Dispatchers.IO) { ReceiptPhotoStore.createPending(context, image) }
-                    }
+            var delivered = false
+            var started = false
+            try {
+                previous?.cancelAndJoin()
+                started = true
+                busy = true
+                val aiEnabled = credentials.receiptAiEnabled
+                val config = if (aiEnabled) withContext(Dispatchers.IO) { credentials.receiptAiConfig() } else null
+                val endpoint = config?.let { runCatching { it.endpoint() }.getOrNull() }
+                val useAi = if (config != null && endpoint != null) {
+                    val decision = ReceiptUploadConsent(config, endpoint.toString())
+                    consent = decision
+                    decision.accepted.await().also { consent = null }
+                } else false
+
+                var failure: Throwable? = null
+                val lines = try {
+                    scanner.recognize(image)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    failure = error
+                    emptyList()
+                } catch (error: OutOfMemoryError) {
+                    failure = error
+                    emptyList()
+                } catch (error: LinkageError) {
+                    failure = error
+                    emptyList()
                 }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                failure = error
-                null
-            } catch (error: OutOfMemoryError) {
-                failure = error
-                null
-            } catch (error: LinkageError) {
-                // The text recognizer's native code could not be loaded on this device.
-                failure = error
-                null
+                val rows = ReceiptLayout.rows(lines)
+                if (rows.isNotEmpty() || (useAi && config?.textOnly == false)) {
+                    withContext(Dispatchers.IO) { photo = ReceiptPhotoStore.createPending(context, image) }
+                }
+
+                val ai = if (useAi && config != null && endpoint != null) {
+                    waitingForAi = true
+                    val allowed = if (config.provider == ReceiptAiProvider.CUSTOM) {
+                        val permission = CompletableDeferred<Boolean>()
+                        localNetwork.check(endpoint.toString(), { permission.complete(true) }, { permission.complete(false) })
+                        permission.await()
+                    } else true
+                    if (allowed) withContext(Dispatchers.IO) {
+                        if (!credentials.receiptAiEnabled) return@withContext null
+                        val jpeg = if (config.textOnly) null else try {
+                            photo?.takeIf { it.length() in 1..4_000_000 }
+                                ?.let { Base64.encodeToString(it.readBytes(), Base64.NO_WRAP) }
+                        } catch (_: IOException) {
+                            null
+                        }
+                        if (!config.textOnly && jpeg == null) null
+                        else ReceiptAiClient.parse(config, rows.joinToString("\n").takeIf { config.textOnly }, jpeg, decimalPlaces)
+                    } else null
+                } else null
+
+                if ((useAi || aiEnabled && endpoint == null) && ai == null) toast(R.string.receipt_ai_fallback)
+                if (ai != null || rows.isNotEmpty()) {
+                    currentOnScanned(ReceiptScan(rows, photo, ai))
+                    delivered = true
+                } else if (failure != null) {
+                    DiagnosticsLog.actionFailed("Scan receipt", failure)
+                    Toast.makeText(
+                        context, failedMessage.replace(REASON_TOKEN, DiagnosticsLog.errorType(failure)), Toast.LENGTH_LONG,
+                    ).show()
+                } else {
+                    toast(R.string.scan_receipt_no_text)
+                }
             } finally {
+                if (!delivered) photo?.delete()
                 if (discardAfter) scanner.discard(image)
-                busy = false
-            }
-            failure?.let { DiagnosticsLog.actionFailed("Scan receipt", it) }
-            when {
-                lines == null -> Toast.makeText(
-                    context,
-                    failedMessage.replace(REASON_TOKEN, DiagnosticsLog.errorType(failure)),
-                    Toast.LENGTH_LONG,
-                ).show()
-                lines.isEmpty() -> toast(R.string.scan_receipt_no_text)
-                else -> currentOnScanned(ReceiptLayout.rows(lines), photo)
+                if (started) {
+                    consent = null
+                    waitingForAi = false
+                    busy = false
+                }
             }
         }
     }
@@ -165,7 +227,10 @@ fun ReceiptScanHost(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        stringResource(R.string.scan_receipt_privacy),
+                        stringResource(
+                            if (credentials.receiptAiEnabled) R.string.receipt_ai_scan_privacy
+                            else R.string.scan_receipt_privacy,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -211,7 +276,26 @@ fun ReceiptScanHost(
             }
         }
     }
-    if (busy) {
+    val upload = consent
+    if (upload != null) {
+        AlertDialog(
+            onDismissRequest = { upload.accepted.complete(false) },
+            title = { Text(stringResource(R.string.receipt_ai_send_title)) },
+            text = {
+                Text(stringResource(
+                    if (upload.config.textOnly) R.string.receipt_ai_send_text else R.string.receipt_ai_send_image,
+                    upload.config.provider.label,
+                    upload.destination,
+                ))
+            },
+            confirmButton = {
+                TextButton(onClick = { upload.accepted.complete(true) }) { Text(stringResource(R.string.receipt_ai_send)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { upload.accepted.complete(false) }) { Text(stringResource(R.string.receipt_ai_use_device)) }
+            },
+        )
+    } else if (busy) {
         AlertDialog(
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
@@ -219,7 +303,7 @@ fun ReceiptScanHost(
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator(modifier = Modifier.padding(4.dp))
-                    Text(stringResource(R.string.scan_receipt_reading))
+                    Text(stringResource(if (waitingForAi) R.string.receipt_ai_reading else R.string.scan_receipt_reading))
                 }
             },
         )

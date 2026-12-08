@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_ai_title">Escaneo de recibos con IA</string>
+    <string name="receipt_ai_settings_description">Usa tu propia clave de API o un servidor local compatible</string>
+    <string name="receipt_ai_settings_summary">Actua te pregunta antes de enviar cada recibo. Tu proveedor puede cobrar por el uso de la API. La prueba solo envía una solicitud de ejemplo.</string>
+    <string name="receipt_ai_active">El escaneo con IA está activado</string>
+    <string name="receipt_ai_inactive">Escaneo solo en el dispositivo</string>
+    <string name="receipt_ai_provider_value">Proveedor: %1$s</string>
+    <string name="receipt_ai_base_url">URL base de la API</string>
+    <string name="receipt_ai_base_url_hint">Por ejemplo, http://192.168.1.10:11434/v1. Usa HTTPS para servidores públicos. El HTTP local envía los datos sin cifrar.</string>
+    <string name="receipt_ai_model">ID del modelo</string>
+    <string name="receipt_ai_key">Clave de API</string>
+    <string name="receipt_ai_key_optional">Clave de API (opcional)</string>
+    <string name="receipt_ai_key_saved">Déjalo en blanco para conservar la clave guardada</string>
+    <string name="receipt_ai_text_only">Enviar solo el texto del OCR</string>
+    <string name="receipt_ai_text_only_hint">Lee la imagen en este dispositivo y envía únicamente el texto reconocido.</string>
+    <string name="receipt_ai_testing">Probando la conexión…</string>
+    <string name="receipt_ai_test">Probar conexión</string>
+    <string name="receipt_ai_test_success">El modelo ha respondido.</string>
+    <string name="receipt_ai_test_failure">No se pudo acceder al modelo. Comprueba el punto de conexión, el ID del modelo, la clave de API y el acceso al proveedor.</string>
+    <string name="receipt_ai_local_permission">Permite el acceso a dispositivos cercanos para conectar con este servidor local.</string>
+    <string name="receipt_ai_save_enable">Guardar y activar</string>
+    <string name="receipt_ai_saved">Se ha guardado la configuración del escaneo con IA.</string>
+    <string name="receipt_ai_invalid">No se pudo guardar. Comprueba la URL, el ID del modelo y la clave de API.</string>
+    <string name="receipt_ai_disable">Desactivar el escaneo con IA</string>
+    <string name="receipt_ai_remove">Eliminar la configuración de IA</string>
+    <string name="receipt_ai_send_title">¿Usar IA para este escaneo?</string>
+    <string name="receipt_ai_send_image">¿Enviar esta imagen del recibo a %1$s (%2$s)? Puede contener información personal o de pago.</string>
+    <string name="receipt_ai_send_text">¿Enviar el texto reconocido de este recibo a %1$s (%2$s)? Puede contener información personal o de pago.</string>
+    <string name="receipt_ai_send">Enviar al proveedor</string>
+    <string name="receipt_ai_use_device">Escanear en el dispositivo</string>
+    <string name="receipt_ai_fallback">El escaneo con IA falló. Se usó el escaneo en el dispositivo.</string>
+    <string name="receipt_ai_reading">Esperando al proveedor de IA…</string>
+    <string name="receipt_ai_scan_privacy">Puedes escanear en este dispositivo o enviar el recibo a tu proveedor de IA.</string>
+</resources>
