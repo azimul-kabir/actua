@@ -99,6 +99,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import com.azimulkabir.actua.model.TransactionStatusFilter
+import com.azimulkabir.actua.data.ai.CategorySuggestions
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import com.azimulkabir.actua.data.transactions.MissingRefs
 import com.azimulkabir.actua.data.transactions.TransactionDateRange
@@ -299,6 +300,7 @@ fun TransactionsScreen(
     categoryOptions: List<String> = emptyList(),
     categorizeChoices: PickerChoices = PickerChoices.EMPTY,
     onCategorizeMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
+    onSuggestCategories: ((List<String>, onApplied: () -> Unit) -> Unit)? = null,
     accountOptions: List<String> = emptyList(),
     /** Account rows behind [accountOptions]; with [categorizeChoices] they back the category and account filters on the main Transactions tab. */
     accountChoices: PickerChoices = PickerChoices.EMPTY,
@@ -770,6 +772,15 @@ fun TransactionsScreen(
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.transactions_more_actions))
                         }
                         ActuaRaisedDropdownMenu(expanded = bulkMenuOpen, onDismissRequest = { bulkMenuOpen = false }) {
+                            if (onSuggestCategories != null && transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED) {
+                                val eligible = selectedTransactions.filter(CategorySuggestions::canSelect)
+                                if (eligible.isNotEmpty()) {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.category_ai_title)) }, onClick = {
+                                        bulkMenuOpen = false
+                                        onSuggestCategories(eligible.map { it.id }) { selectionModeOn = false }
+                                    })
+                                }
+                            }
                             if (selectedTransactions.size == 1) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, onClick = {
                                     bulkMenuOpen = false

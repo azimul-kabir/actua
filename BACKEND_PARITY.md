@@ -609,6 +609,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 ## Actua-only features (not in Actual)
 
+- **AI category suggestions** ([#2047](https://github.com/azimul-kabir/actua/issues/2047))
+  use the configured provider after consent to suggest visible categories for selected
+  uncategorized transactions. Approved suggestions write category cells through the
+  regular transaction writer after checking that the rows are still eligible.
+
 - **AI spending explanations** ([#2049](https://github.com/azimul-kabir/actua/issues/2049))
   can highlight category changes when a Spending card compares two actual periods. The
   provider selects references from Actua-calculated aggregates after consent. Actua

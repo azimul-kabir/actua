@@ -265,6 +265,17 @@ labelled with temporary numeric references. Category names, transaction details,
 budget IDs stay on your device. Actua displays and links to the contributing transactions
 locally using the report's filters.
 
+### Optional AI category suggestions
+
+From the Uncategorized transaction list, select up to 20 eligible transactions and
+ask the configured AI provider for categories. The confirmation shows the destination,
+selected payee names and transaction directions, and the active budget's visible
+category names, group names and category types. These names can contain personal
+information. The request uses temporary numeric references. Amounts, dates, notes,
+account information and budget records stay on the device. Approve suggestions to
+save them through the regular transaction update flow. Transactions that have
+already been categorized stay as they are.
+
 ### Keeping a receipt photo
 
 After a scan you can turn on "Keep the receipt photo" before saving the transaction:

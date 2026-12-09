@@ -10,6 +10,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added optional AI drafting from a transaction description ([#2055](https://github.com/azimul-kabir/actua/pull/2055))
 - Added optional AI explanations for changes between spending periods ([#2056](https://github.com/azimul-kabir/actua/pull/2056))
 - Added English (Canada) as an app language ([#2057](https://github.com/azimul-kabir/actua/pull/2057))
+- Added optional AI category suggestions for selected uncategorized transactions ([#2058](https://github.com/azimul-kabir/actua/pull/2058))
 
 ### Fixed
 

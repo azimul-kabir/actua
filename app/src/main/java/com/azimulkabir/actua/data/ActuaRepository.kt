@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data
 
 import android.content.Context
 import android.util.Log
+import com.azimulkabir.actua.data.ai.CategorySuggestions
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.budget.heldAfterHold
@@ -2171,6 +2172,65 @@ class ActuaRepository(context: Context) {
             ids
         }
     }
+
+    /** Reads only selected, currently eligible transactions from this budget for the consent preview. */
+    internal fun categorySuggestionRequest(ids: List<String>): CategorySuggestions.Request? {
+        val db = actualDatabase ?: return null
+        val budgetId = activeMetadata?.id ?: return null
+        val selected = ids.distinct()
+        if (selected.size !in 1..CategorySuggestions.MAX_TRANSACTIONS ||
+            ActiveBudgetStore(appContext).budgetId != budgetId
+        ) return null
+        val accounts = openOnBudgetAccountIds(db)
+        val entries = db.fetchTransactionsByIds(selected).mapNotNull { CategorySuggestions.candidate(it, accounts) }
+        val categories = suggestionCategories(db)
+        return if (entries.isEmpty() || categories.isEmpty()) null
+        else CategorySuggestions.Request(budgetId, entries, categories)
+    }
+
+    /** Updates only the category cell, with the same CRDT mutation and learning as a register edit. */
+    internal fun applyCategorySuggestions(
+        budgetId: String,
+        approved: List<CategorySuggestions.Suggestion>,
+    ): Int {
+        val db = actualDatabase ?: return 0
+        val writer = actualWriter ?: return 0
+        if (approved.size !in 1..CategorySuggestions.MAX_TRANSACTIONS || budgetId != activeMetadata?.id) return 0
+        return deferringSync {
+            var before: String? = null
+            val applied = writer.batch {
+                if (ActiveBudgetStore(appContext).budgetId != budgetId) return@batch 0
+                val accounts = openOnBudgetAccountIds(db)
+                val categories = suggestionCategories(db).associateBy { it.id }
+                val byId = approved.groupBy { it.entry.id }.mapValues { (_, matches) -> matches.singleOrNull() }
+                val updates = db.fetchTransactionsByIds(byId.keys.toList()).mapNotNull { row ->
+                    val suggestion = byId[row.id] ?: return@mapNotNull null
+                    val category = categories[suggestion.category.id] ?: return@mapNotNull null
+                    if (category != suggestion.category || CategorySuggestions.candidate(row, accounts) != suggestion.entry) {
+                        return@mapNotNull null
+                    }
+                    row to row.copy(categoryId = category.id)
+                }
+                if (updates.isNotEmpty()) {
+                    before = db.maxMessageTimestamp()
+                    writer.mutate(updates = updates)
+                }
+                updates.size
+            }
+            if (applied > 0) learnCategoriesFromSave(db, before)
+            applied
+        }
+    }
+
+    private fun suggestionCategories(db: ActualBudgetDatabase): List<CategorySuggestions.Category> =
+        db.fetchCategoryGroups().filterNot { it.hidden }.flatMap { group ->
+            group.categories.filterNot { it.hidden }.map {
+                CategorySuggestions.Category(it.id, it.name, group.name, it.isIncome)
+            }
+        }
+
+    private fun openOnBudgetAccountIds(db: ActualBudgetDatabase): Set<String> =
+        db.fetchAccounts().filter { !it.closed && !it.offBudget }.mapTo(mutableSetOf()) { it.id }
 
     /** Saves one row; returns the database, the log position before the save, and the created id. */
     private fun saveTransactionRow(transaction: Transaction): Triple<ActualBudgetDatabase?, String?, String?> {
