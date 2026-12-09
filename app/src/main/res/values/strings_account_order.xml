@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="account_order_hint">Drag a handle or long-press an account to reorder, or use the up/down arrows.</string>
     <string name="account_order_sort_by_name">Sort by name</string>
     <string name="account_order_sort_by_balance">Sort by balance</string>

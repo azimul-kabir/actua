@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="settings_backup_section">Settings backup</string>
     <string name="settings_backup_description">Saves this phone\'s Actua settings, not your budget, in a password-protected file you can restore on another phone.</string>
     <string name="settings_backup_export">Back up settings</string>

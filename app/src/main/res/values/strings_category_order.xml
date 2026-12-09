@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="category_order_edit">Edit order</string>
     <string name="category_order_groups">Edit group order</string>
     <string name="category_order_done">Done</string>

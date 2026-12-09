@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="receipt_ai_title">AI receipt scanning</string>
     <string name="receipt_ai_settings_description">Use your own API key or a compatible local server</string>
     <string name="receipt_ai_settings_summary">Actua asks before sending each receipt to your provider. Your provider may charge for API usage. Testing sends only a sample prompt.</string>
