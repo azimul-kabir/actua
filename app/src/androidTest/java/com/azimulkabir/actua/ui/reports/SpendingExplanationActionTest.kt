@@ -19,6 +19,7 @@ import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
 import com.azimulkabir.actua.model.SpendingCategoryChange
+import com.azimulkabir.actua.ui.components.BalanceVisibility
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
@@ -35,6 +36,7 @@ class SpendingExplanationActionTest {
         val credentials = CredentialStore(compose.activity)
         val previous = credentials.receiptAiConfig()
         val previouslyEnabled = credentials.receiptAiEnabled
+        val balancesWereHidden = BalanceVisibility.hidden
         val current = ReportCategory("Groceries", 4500, listOf("selected"))
         val widget = ReportWidget(
             id = "widget", kind = ReportWidgetKind.SPENDING, name = "Spending",
@@ -48,6 +50,7 @@ class SpendingExplanationActionTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"content":"[1]"}}]}"""))
             try {
+                BalanceVisibility.hidden = false
                 credentials.enableReceiptAi(ReceiptAiConfig(
                     ReceiptAiProvider.CUSTOM, server.url("/v1").toString(), "test-model", "", true,
                 ))
@@ -67,6 +70,7 @@ class SpendingExplanationActionTest {
                 assertEquals(4500L, drill?.spentCents)
                 assertEquals(1, server.requestCount)
             } finally {
+                BalanceVisibility.hidden = balancesWereHidden
                 if (previous == null) credentials.removeReceiptAi()
                 else {
                     credentials.enableReceiptAi(previous)
