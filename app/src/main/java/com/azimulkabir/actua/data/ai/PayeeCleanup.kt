@@ -108,7 +108,7 @@ internal object PayeeCleanup {
         val inside = proposal.members.firstOrNull { it.name.trim().equals(clean, ignoreCase = true) }
         val target = outside ?: inside ?: proposal.members.maxBy { it.transactions }
         val merged = proposal.members.filter { it.id != target.id }
-        val newName = clean.takeIf { it != target.name }
+        val newName = clean.takeIf { target !== outside && it != target.name }
         return if (merged.isEmpty() && newName == null) null else Plan(target, merged, newName)
     }
 }
