@@ -26,6 +26,7 @@ import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.ReportRange
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
+import com.azimulkabir.actua.model.SpendingCategoryChange
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -1544,9 +1545,9 @@ object CoreReportEngine {
             }
         }
         fun spent(month: YearMonth, throughDay: Int? = null): Long = spentInMonth(matching, month, throughDay)
-        val current = spent(compare, currentCutoff)
-        val currentIds = spentRows(compare, currentCutoff).map { it.id }
-        var comparisonIds = emptyList<String>()
+        val currentRows = spentRows(compare, currentCutoff)
+        val current = -currentRows.sumOf { it.amountCents }
+        var comparisonRows = emptyList<ActualTransaction>()
         val comparison = when (meta?.optString("mode", "single-month")) {
             "budget" -> {
                 val categoryConditions = conditions.first.filter { it.field == "category" || it.field == "category_group" }
@@ -1574,8 +1575,8 @@ object CoreReportEngine {
                     spent(compare.minusMonths(it.toLong()), comparisonCutoff)
                 }.average().roundToLong()
             }
-            else -> spent(compareTo, comparisonCutoff).also {
-                comparisonIds = spentRows(compareTo, comparisonCutoff).map { it.id }
+            else -> {
+                comparisonRows = spentRows(compareTo, comparisonCutoff)
                 comparisonQuery = DrillDownQuery(
                     startDate = compareTo.atDay(1).toYmd(),
                     endDate = comparisonEndDay.toYmd(),
@@ -1585,11 +1586,37 @@ object CoreReportEngine {
                     excludeIncomeCategories = true,
                     month = compareTo.toString(),
                 )
+                -comparisonRows.sumOf { it.amountCents }
             }
         }
         return ReportWidget(id, ReportWidgetKind.SPENDING, name, valueCents = current, comparisonCents = comparison,
-            valueTransactionIds = currentIds, comparisonTransactionIds = comparisonIds,
-            valueDrillDownQuery = currentQuery, comparisonDrillDownQuery = comparisonQuery)
+            valueTransactionIds = currentRows.map { it.id }, comparisonTransactionIds = comparisonRows.map { it.id },
+            valueDrillDownQuery = currentQuery, comparisonDrillDownQuery = comparisonQuery,
+            spendingChanges = if (comparisonQuery == null) emptyList()
+            else spendingCategoryChanges(currentRows, comparisonRows, context.categoryNames))
+    }
+
+    private fun spendingCategoryChanges(
+        currentRows: List<ActualTransaction>,
+        comparisonRows: List<ActualTransaction>,
+        categoryNames: Map<String, String>,
+    ): List<SpendingCategoryChange> {
+        val current = currentRows.groupBy { it.categoryId }
+        val comparison = comparisonRows.groupBy { it.categoryId }
+        return (current.keys + comparison.keys).mapNotNull { id ->
+            val currentCents = -current[id].orEmpty().sumOf { it.amountCents }
+            val comparisonCents = -comparison[id].orEmpty().sumOf { it.amountCents }
+            if (currentCents == comparisonCents) null else Triple(id, currentCents, comparisonCents)
+        }.sortedByDescending { (_, currentCents, comparisonCents) -> abs(currentCents - comparisonCents) }
+            .take(8)
+            .map { (id, currentCents, comparisonCents) ->
+                val name = id?.let(categoryNames::get)
+                SpendingCategoryChange(
+                    name,
+                    ReportCategory(name.orEmpty(), currentCents, current[id].orEmpty().map { it.id }),
+                    ReportCategory(name.orEmpty(), comparisonCents, comparison[id].orEmpty().map { it.id }),
+                )
+            }
     }
 
     private fun parseConditions(meta: JSONObject?): Pair<List<Rule.Condition>, Rule.ConditionsOp> {

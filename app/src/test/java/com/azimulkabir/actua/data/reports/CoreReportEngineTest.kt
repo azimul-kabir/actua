@@ -21,6 +21,7 @@ import com.azimulkabir.actua.model.SankeyLayer
 import com.azimulkabir.actua.model.SankeyNodeRole
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.YearMonth
@@ -308,6 +309,37 @@ class SpendingTest {
         assertEquals(50000L, widget.valueCents)
     }
 
+    @Test fun `spending changes use the same filtered rows and partial months as the card`() {
+        val rows = listOf(
+            tx("current", "checking", 20260402, -5000, categoryId = "food"),
+            tx("refund", "checking", 20260409, 1000, categoryId = "food"),
+            tx("previous", "checking", 20260305, -2000, categoryId = "food"),
+            tx("comparison-only", "checking", 20260308, -1500, categoryId = "travel"),
+            tx("outside-current", "checking", 20260411, -1000, categoryId = "food"),
+            tx("outside-comparison", "checking", 20260311, -1000, categoryId = "food"),
+            tx("other-account", "savings", 20260404, -9000, categoryId = "food"),
+            tx("income", "checking", 20260404, 40000, categoryId = "income"),
+        )
+        val widget = CoreReportEngine.compute(
+            row("""{"compare":"2026-04","compareTo":"2026-03",
+                |"conditions":[{"field":"account","op":"is","value":"checking"}]}""".trimMargin()),
+            rows, context.copy(categoryNames = mapOf("food" to "Groceries", "travel" to "Travel")),
+            incomeCategoryIds = setOf("income"), today = LocalDate.of(2026, 4, 10),
+        )
+        assertEquals(4000L, widget.valueCents)
+        assertEquals(3500L, widget.comparisonCents)
+        assertEquals(20260410, widget.valueDrillDownQuery?.endDate)
+        assertEquals(20260310, widget.comparisonDrillDownQuery?.endDate)
+        val (food, travel) = widget.spendingChanges
+        assertEquals("Groceries", food.categoryName)
+        assertEquals(2000L, food.changeCents)
+        assertEquals(listOf("current", "refund"), food.current.transactionIds)
+        assertEquals(listOf("previous"), food.comparison.transactionIds)
+        assertEquals(-1500L, travel.changeCents)
+        assertEquals(listOf("comparison-only"), travel.comparison.transactionIds)
+        assertTrue(travel.current.transactionIds.isEmpty())
+    }
+
     @Test fun `all-time average range starts from the budget's earliest transaction, not the scoped one`() {
         // Earliest transaction overall is a 2024-01 off-budget opening balance, excluded from the
         // spending scope; on-budget spending only starts 2024-03. All-time average must still divide
@@ -326,6 +358,7 @@ class SpendingTest {
         // 4 months elapsed from 2024-01 to 2024-05 (exclusive of compare month); spend only in Mar/Apr,
         // averaged over all 4 months: (600 + 1200) / 4 = 450.
         assertEquals(450L, widget.comparisonCents)
+        assertTrue(widget.spendingChanges.isEmpty())
     }
 }
 

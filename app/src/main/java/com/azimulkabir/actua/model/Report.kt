@@ -103,7 +103,17 @@ data class ReportWidget(
     val lines: List<ReportLine> = emptyList(),
     /** Balance Forecast's largest scheduled inflows and outflows (upstream #9208); null for other widgets. */
     val forecastBreakdown: ForecastBreakdown? = null,
+    /** Largest category changes for a Spending card that compares two actual periods. */
+    val spendingChanges: List<SpendingCategoryChange> = emptyList(),
 )
+
+data class SpendingCategoryChange(
+    val categoryName: String?,
+    val current: ReportCategory,
+    val comparison: ReportCategory,
+) {
+    val changeCents: Long get() = current.spentCents - comparison.spentCents
+}
 
 /** One schedule's net scheduled change in a Balance Forecast, summed over [count] occurrences. */
 data class ForecastContributor(
