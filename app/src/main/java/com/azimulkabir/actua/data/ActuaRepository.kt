@@ -879,6 +879,14 @@ class ActuaRepository(context: Context) {
         return db.weeklySpendingHistory(weeksByCategory.map { it.first }, widest.start.yyyymmdd(), widest.end.yyyymmdd())
     }
 
+    /** Each category's budgeted cents in [month], keyed by category id, hidden and income categories included. */
+    fun budgetedCentsByCategoryId(month: java.time.YearMonth): Map<String, Long> {
+        val db = actualDatabase ?: return emptyMap()
+        val budget = runCatching { db.fetchBudgetMonth(month.toString()) }.getOrNull() ?: return emptyMap()
+        return (budget.categories + budget.hiddenCategories).associate { it.categoryId to it.budgetedCents } +
+            (budget.incomeCategories + budget.hiddenIncomeCategories).associate { it.categoryId to it.budgetedCents }
+    }
+
     fun budgetGroups(month: String = currentMonth()): List<BudgetGroup> {
         actualDatabase?.let { db ->
             val budget = db.fetchBudgetMonth(month)

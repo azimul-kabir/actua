@@ -2669,6 +2669,11 @@ fun AppNavigation(
                     offBudgetAccountOptions = offBudgetAccountOptions,
                     accountBalanceLabels = accountBalanceLabels,
                     categoryBalanceLabels = categoryBalanceLabels,
+                    budgetedCentsByCategory = { month ->
+                        repository.budgetedCentsByCategoryId(month).entries.mapNotNull { (id, cents) ->
+                            categoryChoices.choiceById(id)?.let { it.label to cents }
+                        }.toMap()
+                    },
                     categoryOptions = categoryChoices.labels,
                     accountChoices = accountChoices,
                     categoryChoices = categoryChoices,

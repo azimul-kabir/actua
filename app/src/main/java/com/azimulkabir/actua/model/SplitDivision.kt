@@ -44,6 +44,22 @@ object SplitDivision {
         return floors.mapIndexed { index, floor -> floor + if (index in bonus) 1 else 0 }
     }
 
+    /**
+     * The amounts for split lines after "Use budgeted amounts": each line takes its category's budgeted
+     * amount from [budgetedByCategory] (keyed by the line's category), and a line with no category or no
+     * positive budget keeps its current amount from [currentCents]. Null when no line has a budget to apply.
+     */
+    fun budgeted(categories: List<String>, currentCents: List<Long>, budgetedByCategory: Map<String, Long>): List<Long>? {
+        require(categories.size == currentCents.size) { "one current amount per line" }
+        var applied = false
+        val amounts = categories.mapIndexed { index, category ->
+            val budgeted = budgetedByCategory[category]?.takeIf { category.isNotBlank() && it > 0 }
+            if (budgeted != null) applied = true
+            budgeted ?: currentCents[index]
+        }
+        return amounts.takeIf { applied }
+    }
+
     /** Equal percentages for [lines] lines, to two decimals and adding up to exactly 100, e.g. 33.34, 33.33, 33.33. */
     fun evenPercentages(lines: Int): List<BigDecimal> =
         evenly(10_000, lines).map { BigDecimal.valueOf(it, 2) }

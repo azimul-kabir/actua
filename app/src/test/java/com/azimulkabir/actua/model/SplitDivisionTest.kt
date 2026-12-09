@@ -77,4 +77,24 @@ class SplitDivisionTest {
         assertNull(SplitDivision.parsePercent("-5"))
         assertNull(SplitDivision.parsePercent("1e2"))
     }
+
+    @Test fun `budgeted amounts replace each line with its category budget`() {
+        val budgets = mapOf("Interest" to 12_000L, "Taxes" to 1_200L, "Principal" to 23_320L)
+        assertEquals(
+            listOf(23_320L, 12_000L, 1_200L),
+            SplitDivision.budgeted(listOf("Principal", "Interest", "Taxes"), listOf(1L, 2L, 3L), budgets),
+        )
+    }
+
+    @Test fun `budgeted amounts keep lines without a positive budget`() {
+        val budgets = mapOf("Interest" to 12_000L, "Zero" to 0L)
+        assertEquals(
+            listOf(12_000L, 500L, 700L, 900L),
+            SplitDivision.budgeted(listOf("Interest", "Zero", "Unknown", ""), listOf(1L, 500L, 700L, 900L), budgets),
+        )
+    }
+
+    @Test fun `budgeted amounts are null when no line has a budget`() {
+        assertNull(SplitDivision.budgeted(listOf("A", ""), listOf(1L, 2L), mapOf("B" to 5L)))
+    }
 }
