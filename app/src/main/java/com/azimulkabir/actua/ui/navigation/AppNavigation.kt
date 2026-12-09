@@ -166,6 +166,7 @@ import com.azimulkabir.actua.ui.transactions.DefaultSwipeRightAction
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
 import com.azimulkabir.actua.ui.transactions.rememberCategorySuggestionAction
+import com.azimulkabir.actua.ui.transactions.rememberRuleDraftAction
 import com.azimulkabir.actua.ui.transactions.recurringScheduleIds
 import com.azimulkabir.actua.ui.transactions.UpcomingTransactionAction
 import com.azimulkabir.actua.data.export.ReportCsv
@@ -803,6 +804,8 @@ fun AppNavigation(
     var scheduleRuleId by scheduleNavigationState.scheduleRuleId
     // Set while Rules is open from a payee's rule count in Manage payees; Back returns there.
     var rulesPayeeFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    // An AI-drafted rule waiting to open in the Rules editor for review; never saved until the user saves it.
+    var draftRule by remember { mutableStateOf<com.azimulkabir.actua.data.rules.Rule?>(null) }
     val accountDetailNavigationState = rememberAccountDetailNavigationState()
     var creditCardsReturnToBills by accountDetailNavigationState.creditCardsReturnToBills
     var statementsAccountId by accountDetailNavigationState.statementsAccountId
@@ -2295,6 +2298,9 @@ fun AppNavigation(
                 onSuggestCategories = if (transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED && !repositoryLoading) {
                     rememberCategorySuggestionAction(repository, hideDecimalPlaces) { dataVersion += 1 }
                 } else null,
+                onDraftRule = if (!repositoryLoading) {
+                    rememberRuleDraftAction(repository) { draftRule = it; scheduleRuleId = null; rulesPayeeFilter = null; detail = DetailDestination.Rules }
+                } else null,
                 onTransactionStatusFilterChange = { transactionStatusFilter = it },
                 hideDecimalPlaces = hideDecimalPlaces,
                 conventionalAmountEntry = conventionalAmountEntry,
@@ -3056,6 +3062,8 @@ fun AppNavigation(
                 modifier = contentModifier,
                 initialRuleId = scheduleRuleId,
                 onInitialRuleClosed = ::returnFromScheduleRule,
+                draftRule = draftRule,
+                onDraftRuleClosed = { draftRule = null },
                 payeeFilterId = rulesPayeeFilter,
                 onClearPayeeFilter = { rulesPayeeFilter = null },
             )
@@ -3579,6 +3587,9 @@ fun AppNavigation(
                     transactionStatusFilter = transactionStatusFilter,
                     onSuggestCategories = if (transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED && !repositoryLoading) {
                         rememberCategorySuggestionAction(repository, hideDecimalPlaces) { dataVersion += 1 }
+                    } else null,
+                    onDraftRule = if (!repositoryLoading) {
+                        rememberRuleDraftAction(repository) { draftRule = it; scheduleRuleId = null; rulesPayeeFilter = null; detail = DetailDestination.Rules }
                     } else null,
                     onTransactionStatusFilterChange = { transactionStatusFilter = it },
                     savedFilters = savedTransactionFilters,

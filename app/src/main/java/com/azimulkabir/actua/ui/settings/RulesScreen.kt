@@ -89,6 +89,9 @@ fun RulesScreen(
     modifier: Modifier = Modifier,
     initialRuleId: String? = null,
     onInitialRuleClosed: () -> Unit = {},
+    /** A drafted rule (for example from AI) opened for review as a new rule; closing the editor reports it. */
+    draftRule: Rule? = null,
+    onDraftRuleClosed: () -> Unit = {},
     onApplyRule: ((Rule, onApplied: (count: Int) -> Unit) -> Unit)? = null,
     onPreviewRuleMatches: ((Rule) -> List<ActualTransaction>)? = null,
     /** Show only rules naming this payee (opened from Manage payees). */
@@ -96,8 +99,8 @@ fun RulesScreen(
     onClearPayeeFilter: () -> Unit = {},
 ) {
     var search by remember { mutableStateOf("") }
-    var editing by remember(initialRuleId) {
-        mutableStateOf(initialRuleId?.let { id -> rules.firstOrNull { it.id == id } })
+    var editing by remember(initialRuleId, draftRule?.id) {
+        mutableStateOf(draftRule?.takeIf { supported } ?: initialRuleId?.let { id -> rules.firstOrNull { it.id == id } })
     }
     var ruleToApply by remember { mutableStateOf<Rule?>(null) }
     var applyResultCount by remember { mutableStateOf<Int?>(null) }
@@ -106,8 +109,10 @@ fun RulesScreen(
     // Opened straight into one rule (e.g. a schedule's "Edit as rule"): closing it returns to the caller.
     fun closeEditor() {
         val closedInitial = initialRuleId != null && editing?.id == initialRuleId
+        val closedDraft = draftRule != null && editing?.id == draftRule.id
         editing = null
         if (closedInitial) onInitialRuleClosed()
+        if (closedDraft) onDraftRuleClosed()
     }
 
     ruleToApply?.let { rule ->

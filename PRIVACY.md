@@ -288,6 +288,18 @@ validates the response, matches names to your categories and accounts on the dev
 shows the conditions for you to review before applying them. Nothing is saved to your
 budget.
 
+### Optional AI rule drafts
+
+From the Transactions selection menu, you can ask the configured provider to draft a
+rule from the selected transactions. Each request starts when you press Send, after
+Actua shows the destination and the data to be sent: the payee names of the selected
+transactions (up to 20 different payees) and the names of the budget's visible
+categories. These names can contain personal information. Amounts, notes, dates, other
+transactions and budget records stay on the device. Actua validates the response against
+the selected payees and your categories on the device and opens the standard rule editor
+for you to review, change and save. Nothing is saved to your budget until you save the
+rule.
+
 ### Keeping a receipt photo
 
 After a scan you can turn on "Keep the receipt photo" before saving the transaction:
