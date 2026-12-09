@@ -27,8 +27,8 @@ internal object TransactionFilterSearch {
         val categories: List<PickerChoice>,
         val accounts: List<PickerChoice>,
     ) {
-        val categoryNames: List<String> get() = categories.map { it.name }.distinct()
-        val accountNames: List<String> get() = accounts.map { it.name }.distinct()
+        val categoryNames: List<String> get() = categories.filter { it.offered }.map { it.name }.distinct()
+        val accountNames: List<String> get() = accounts.filter { it.offered }.map { it.name }.distinct()
     }
 
     /**
