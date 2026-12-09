@@ -305,6 +305,7 @@ fun TransactionsScreen(
     categorizeChoices: PickerChoices = PickerChoices.EMPTY,
     onCategorizeMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     onSuggestCategories: ((List<String>, onApplied: () -> Unit) -> Unit)? = null,
+    onDraftRule: ((List<String>) -> Unit)? = null,
     accountOptions: List<String> = emptyList(),
     /** Account rows behind [accountOptions]; with [categorizeChoices] they back the category and account filters on the main Transactions tab. */
     accountChoices: PickerChoices = PickerChoices.EMPTY,
@@ -804,6 +805,12 @@ fun TransactionsScreen(
                                         onSuggestCategories(eligible.map { it.id }) { selectionModeOn = false }
                                     })
                                 }
+                            }
+                            if (onDraftRule != null) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.rule_ai_action)) }, onClick = {
+                                    bulkMenuOpen = false
+                                    onDraftRule(selectedTransactions.map { it.id })
+                                })
                             }
                             if (selectedTransactions.size == 1) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, onClick = {

@@ -3,6 +3,7 @@ package com.azimulkabir.actua.data
 import android.content.Context
 import android.util.Log
 import com.azimulkabir.actua.data.ai.CategorySuggestions
+import com.azimulkabir.actua.data.ai.RuleDraft
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.budget.heldAfterHold
@@ -2194,6 +2195,17 @@ class ActuaRepository(context: Context) {
         val categories = suggestionCategories(db)
         return if (entries.isEmpty() || categories.isEmpty()) null
         else CategorySuggestions.Request(budgetId, entries, categories)
+    }
+
+    /** Reads only the payee names of the selected rows and the category names for the consent preview. */
+    internal fun ruleDraftRequest(ids: List<String>): RuleDraft.Request? {
+        val db = actualDatabase ?: return null
+        val budgetId = activeMetadata?.id ?: return null
+        if (ActiveBudgetStore(appContext).budgetId != budgetId) return null
+        val payees = RuleDraft.payees(db.fetchTransactionsByIds(ids.distinct()))
+        val categories = suggestionCategories(db).map { RuleDraft.Category(it.id, it.name, it.group) }
+        return if (payees.isEmpty() || payees.size > RuleDraft.MAX_PAYEES || categories.isEmpty()) null
+        else RuleDraft.Request(budgetId, payees, categories)
     }
 
     /** Updates only the category cell, with the same CRDT mutation and learning as a register edit. */

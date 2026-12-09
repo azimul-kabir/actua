@@ -620,6 +620,13 @@ lists what was ported, what was only checked by reading, and what is not ported.
   local rows, and applies the reviewed conditions to the on-device filter. Nothing is
   written to the budget; saved filters stay device-local.
 
+- **AI rule drafts** ([#2054](https://github.com/azimul-kabir/actua/issues/2054))
+  propose a payee-matching rule and category for selected transactions using the
+  configured provider after consent. Only the selected payees' names and category names
+  are sent. Actua resolves the provider's references to local payee and category ids and
+  opens the standard rule editor prefilled; the rule is saved only through the existing
+  rule flow, so nothing is written to the budget until the user saves it.
+
 - **AI spending explanations** ([#2049](https://github.com/azimul-kabir/actua/issues/2049))
   can highlight category changes when a Spending card compares two actual periods. The
   provider selects references from Actua-calculated aggregates after consent. Actua
