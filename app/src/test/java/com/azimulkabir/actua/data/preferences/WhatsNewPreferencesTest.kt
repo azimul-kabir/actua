@@ -36,7 +36,9 @@ class WhatsNewPreferencesTest {
 
     @Test
     fun assetNamePrefersLanguageAndCountryThenLanguageThenEnglish() {
-        val available = setOf("en.txt", "pt-BR.txt", "zh-CN.txt", "fr.txt")
+        val available = setOf("en.txt", "en-CA.txt", "pt-BR.txt", "zh-CN.txt", "fr.txt")
+        assertEquals("en-CA.txt", WhatsNewNotes.assetName("en", "CA", available))
+        assertEquals("en.txt", WhatsNewNotes.assetName("en", "US", available))
         assertEquals("pt-BR.txt", WhatsNewNotes.assetName("pt", "BR", available))
         assertEquals("zh-CN.txt", WhatsNewNotes.assetName("zh", "CN", available))
         assertEquals("fr.txt", WhatsNewNotes.assetName("fr", "CA", available))

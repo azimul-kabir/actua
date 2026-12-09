@@ -84,7 +84,7 @@ android {
     // Ship only the locales Actua translates (see docs/LOCALIZATION.md); dependency-library
     // locales for other languages would otherwise appear in the system picker without app strings.
     androidResources {
-        localeFilters += listOf("en", "pt-rBR", "es", "fr", "de", "it", "ja", "ru", "zh-rCN")
+        localeFilters += listOf("en", "en-rCA", "pt-rBR", "es", "fr", "de", "it", "ja", "ru", "zh-rCN")
     }
     bundle {
         language {
@@ -107,7 +107,7 @@ abstract class BundleWhatsNewTask : DefaultTask() {
         out.deleteRecursively()
         out.mkdirs()
         val languages = mapOf(
-            "en-US" to "en", "pt-BR" to "pt-BR", "es-ES" to "es", "fr-FR" to "fr", "de-DE" to "de",
+            "en-US" to "en", "en-CA" to "en-CA", "pt-BR" to "pt-BR", "es-ES" to "es", "fr-FR" to "fr", "de-DE" to "de",
             "it-IT" to "it", "ja-JP" to "ja", "ru-RU" to "ru", "zh-CN" to "zh-CN",
         )
         languages.forEach { (playLanguage, appLanguage) ->

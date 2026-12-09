@@ -28,7 +28,7 @@ IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
 CONÇUE POUR ANDROID
 
-Actua est une application Android native avec une interface Material 3, une navigation personnalisable et un style cartes ou à plat. Ajoutez des widgets d’écran d’accueil pour votre budget, vos catégories favorites, vos soldes, factures, tendances de dépenses et rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais, français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
+Actua est une application Android native avec une interface Material 3, une navigation personnalisable et un style cartes ou à plat. Ajoutez des widgets pour votre budget, vos favoris, vos soldes, factures, dépenses et rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais (États-Unis et Canada), français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
 
 VOS DONNÉES, VOTRE SERVEUR
 
