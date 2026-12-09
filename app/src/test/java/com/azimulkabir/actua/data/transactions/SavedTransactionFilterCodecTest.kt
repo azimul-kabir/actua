@@ -14,6 +14,8 @@ class SavedTransactionFilterCodecTest {
         SavedTransactionFilter("d", "Since June", "", TransactionStatusFilter.ALL, TransactionDateRange(start = LocalDate.of(2026, 6, 1))),
         SavedTransactionFilter("e", "Tax groceries", "#tax2026", TransactionStatusFilter.CLEARED, TransactionDateRange(LocalDate.of(2026, 1, 1), null), TransactionRefFilter("cat-1", "acc-1")),
         SavedTransactionFilter("f", "Account only", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(accountId = "acc-2")),
+        SavedTransactionFilter("g", "Big spends", "", TransactionStatusFilter.ALL, amount = TransactionAmountFilter(minCents = 5000, maxCents = 25000)),
+        SavedTransactionFilter("h", "Under ten", "", TransactionStatusFilter.ALL, amount = TransactionAmountFilter(maxCents = 1000)),
     )
 
     @Test fun round_trips_in_order() {
@@ -57,5 +59,10 @@ class SavedTransactionFilterCodecTest {
             listOf(SavedTransactionFilter("a", "Old", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(accountId = "acc-1"))),
             SavedTransactionFilterCodec.decode(raw),
         )
+    }
+
+    @Test fun negative_or_missing_amount_bounds_decode_to_no_bound() {
+        val raw = """{"version":1,"filters":[{"id":"a","name":"A","search":"","status":"ALL","minCents":-5,"maxCents":700}]}"""
+        assertEquals(TransactionAmountFilter(null, 700), SavedTransactionFilterCodec.decode(raw).single().amount)
     }
 }

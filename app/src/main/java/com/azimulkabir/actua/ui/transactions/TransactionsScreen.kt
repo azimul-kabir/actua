@@ -103,7 +103,11 @@ import com.azimulkabir.actua.data.ai.CategorySuggestions
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import com.azimulkabir.actua.data.transactions.MissingRefs
 import com.azimulkabir.actua.data.transactions.TransactionDateRange
+import com.azimulkabir.actua.data.transactions.TransactionAmountFilter
 import com.azimulkabir.actua.data.transactions.TransactionRefFilter
+import com.azimulkabir.actua.data.security.CredentialStore
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material3.AssistChip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.CancellationException
@@ -237,7 +241,7 @@ fun TransactionsScreen(
     onTransactionStatusFilterChange: (TransactionStatusFilter) -> Unit = {},
     /** Saved filters shown as chips above the status chips; [onSaveFilter] null (account and category views) hides them. */
     savedFilters: List<SavedTransactionFilter> = emptyList(),
-    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange, refs: TransactionRefFilter) -> Unit)? = null,
+    onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange, refs: TransactionRefFilter, amount: TransactionAmountFilter) -> Unit)? = null,
     onRenameFilter: (SavedTransactionFilter, String) -> Unit = { _, _ -> },
     onDeleteFilter: (SavedTransactionFilter) -> Unit = {},
     hideDecimalPlaces: Boolean = false,
@@ -323,6 +327,8 @@ fun TransactionsScreen(
     var dateRange by remember { mutableStateOf(TransactionDateRange()) }
     var pickingDateRange by remember { mutableStateOf(false) }
     var refFilter by remember { mutableStateOf(TransactionRefFilter()) }
+    var amountFilter by remember { mutableStateOf(TransactionAmountFilter()) }
+    var describingFilter by remember { mutableStateOf(false) }
     var pickingCategoryFilter by remember { mutableStateOf(false) }
     var pickingAccountFilter by remember { mutableStateOf(false) }
     // While the category and account lists are still loading, nothing counts as missing.
@@ -399,6 +405,23 @@ fun TransactionsScreen(
             onDismiss = { pickingAccountFilter = false },
         )
     }
+    if (describingFilter && onSaveFilter != null) {
+        NaturalLanguageFilterDialog(
+            categories = categorizeChoices,
+            accounts = accountChoices,
+            hideDecimalPlaces = hideDecimalPlaces,
+            onDismiss = { describingFilter = false },
+            onApply = {
+                search = it.search
+                onTransactionStatusFilterChange(it.status)
+                dateRange = it.dateRange
+                amountFilter = it.amount
+                refFilter = TransactionRefFilter(it.categoryId, it.accountId)
+                if (it.search.isNotBlank()) showSearch = true
+                describingFilter = false
+            },
+        )
+    }
     if (savingFilter && onSaveFilter != null) {
         AlertDialog(
             onDismissRequest = { savingFilter = false },
@@ -415,7 +438,7 @@ fun TransactionsScreen(
                 TextButton(
                     enabled = newFilterName.isNotBlank(),
                     onClick = {
-                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter, dateRange, refFilter)
+                        onSaveFilter(newFilterName.trim(), search.trim(), transactionStatusFilter, dateRange, refFilter, amountFilter)
                         savingFilter = false
                     },
                 ) { Text(stringResource(R.string.action_save)) }
@@ -539,13 +562,14 @@ fun TransactionsScreen(
     // `candidatesWithUpcoming`/filters change far less often than this composable recomposes
     // (e.g. every row tap in selection mode), so this needs its own remember rather than
     // recomputing the filter over the whole transaction list on every recomposition.
-    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange, refFilter) {
+    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange, refFilter, amountFilter) {
         candidatesWithUpcoming.filter {
             (accountName == null || it.account == accountName) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
                 (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
                 dateRange.containsStored(it.date) &&
                 refFilter.matches(it) &&
+                amountFilter.matches(it) &&
                 !hiddenAsReconciled(it, transactionStatusFilter, hideReconciledTransactions && !revealHiddenReconciled) &&
                 (searchingDatabase || search.isBlank() ||
                     (listOf(it.payee, it.category, it.account, it.notes, it.transferAccount.orEmpty()) +
@@ -561,7 +585,7 @@ fun TransactionsScreen(
     // A single account's whole register already has "Export to CSV"; this entry is for what a
     // filter or search narrowed down, and for views that span accounts or a category.
     val filtersActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL ||
-        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive || refFilter.isActive
+        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive || refFilter.isActive || amountFilter.isActive
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
     val groupedByDate = remember(visible) { visible.groupBy { it.date } }
@@ -898,8 +922,8 @@ fun TransactionsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (onSaveFilter != null) {
-            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL || dateRange.isActive || refFilter.isActive
-            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter && it.dateRange == dateRange && it.refs == refFilter }
+            val currentFilterActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL || dateRange.isActive || refFilter.isActive || amountFilter.isActive
+            val currentSaved = savedFilters.any { it.search == search.trim() && it.status == transactionStatusFilter && it.dateRange == dateRange && it.refs == refFilter && it.amount == amountFilter }
             if (savedFilters.isNotEmpty() || currentFilterActive) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -907,7 +931,7 @@ fun TransactionsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     savedFilters.forEach { saved ->
-                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter && saved.dateRange == dateRange && saved.refs == refFilter
+                        val selected = saved.search == search.trim() && saved.status == transactionStatusFilter && saved.dateRange == dateRange && saved.refs == refFilter && saved.amount == amountFilter
                         val missing = savedFilterMissing(saved)
                         val missingDescription = stringResource(R.string.transactions_saved_filter_missing_description, saved.name)
                         Surface(
@@ -931,6 +955,7 @@ fun TransactionsScreen(
                                         onTransactionStatusFilterChange(saved.status)
                                         dateRange = saved.dateRange
                                         refFilter = saved.refs
+                                        amountFilter = saved.amount
                                     }
                                 },
                                 onLongClick = { managingFilter = saved },
@@ -1025,6 +1050,24 @@ fun TransactionsScreen(
                     onClick = { pickingAccountFilter = true },
                     onClear = { refFilter = refFilter.copy(accountId = null) },
                 )
+                if (amountFilter.isActive) {
+                    val amountLabel = amountFilterLabel(amountFilter, hideDecimalPlaces)
+                    RefFilterChip(
+                        label = stringResource(R.string.filter_amount),
+                        selectedLabel = amountLabel,
+                        active = true,
+                        onClick = {},
+                        onClear = { amountFilter = TransactionAmountFilter() },
+                    )
+                }
+                val aiContext = LocalContext.current
+                if (remember(aiContext) { CredentialStore(aiContext) }.receiptAiEnabled) {
+                    AssistChip(
+                        onClick = { describingFilter = true },
+                        label = { Text(stringResource(R.string.filter_ai_action)) },
+                        leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    )
+                }
             }
         }
         val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
@@ -2421,9 +2464,21 @@ private fun TransactionTagDetail(label: String, value: String, tagColors: Map<St
     }
 }
 
+@Composable
+private fun amountFilterLabel(filter: TransactionAmountFilter, hideDecimalPlaces: Boolean): String? {
+    val min = filter.minCents?.let { formatMoneyCents(it, hideDecimalPlaces) }
+    val max = filter.maxCents?.let { formatMoneyCents(it, hideDecimalPlaces) }
+    return when {
+        min != null && max != null -> stringResource(R.string.filter_ai_amount_between, min, max)
+        min != null -> stringResource(R.string.filter_ai_amount_min, min)
+        max != null -> stringResource(R.string.filter_ai_amount_max, max)
+        else -> null
+    }
+}
+
 /** "1 Mar – 31 Mar", "From 1 Mar" or "Until 31 Mar" in the budget's date format; null when no range is set. */
 @Composable
-private fun dateRangeLabel(range: TransactionDateRange): String? = when {
+internal fun dateRangeLabel(range: TransactionDateRange): String? = when {
     range.start != null && range.end != null ->
         stringResource(R.string.transactions_filter_date_range_between, formatDate(range.start), formatDate(range.end))
     range.start != null -> stringResource(R.string.transactions_filter_date_range_from, formatDate(range.start))

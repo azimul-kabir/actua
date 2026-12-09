@@ -3578,8 +3578,8 @@ fun AppNavigation(
                     onTransactionStatusFilterChange = { transactionStatusFilter = it },
                     savedFilters = savedTransactionFilters,
                     onSaveFilter = activeBudgetId?.let { id ->
-                        { name, search, status, dateRange, refs ->
-                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status, dateRange, refs))
+                        { name, search, status, dateRange, refs, amount ->
+                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status, dateRange, refs, amount))
                         }
                     },
                     onRenameFilter = { filter, name ->
