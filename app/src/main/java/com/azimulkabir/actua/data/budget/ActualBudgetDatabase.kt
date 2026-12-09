@@ -821,6 +821,24 @@ class ActualBudgetDatabase private constructor(
         ).use { cursor -> buildSet { while (cursor.moveToNext()) cursor.stringOrNull(0)?.let(::add) } }
     }
 
+    /** Live transactions per payee id (merged payees followed through `payee_mapping`), for cleanup impact previews. */
+    @Synchronized
+    fun payeeTransactionCounts(): Map<String, Int> {
+        if (!hasTable("payee_mapping")) return emptyMap()
+        return database.rawQuery(
+            """SELECT pm.targetId, COUNT(*)
+                FROM transactions t
+                LEFT JOIN transactions parent ON t.isChild = 1 AND parent.id = t.parent_id
+                JOIN payee_mapping pm ON pm.id = t.description
+                WHERE (t.tombstone = 0 OR t.tombstone IS NULL)
+                  AND t.date IS NOT NULL AND t.acct IS NOT NULL
+                  AND (t.isChild = 0 OR t.isChild IS NULL OR
+                       (t.parent_id IS NOT NULL AND parent.tombstone = 0))
+                GROUP BY pm.targetId""",
+            null,
+        ).use { cursor -> buildMap { while (cursor.moveToNext()) cursor.stringOrNull(0)?.let { put(it, cursor.getInt(1)) } } }
+    }
+
     /**
      * Upstream `getCommonPayees`: named live payees by how many alive transactions (split children
      * with a live parent) dated after [afterDate] use them, most used first, at most [limit].
