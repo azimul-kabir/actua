@@ -90,7 +90,7 @@ internal fun managedPayeeSections(
  * filter lists payees with no live transactions and no rules.
  */
 @Composable
-fun ManagePayeesScreen(
+internal fun ManagePayeesScreen(
     payees: List<ActualManagedPayee>,
     learnCategoriesEnabled: Boolean,
     onBack: () -> Unit,
