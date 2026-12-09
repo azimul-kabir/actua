@@ -165,6 +165,7 @@ import com.azimulkabir.actua.ui.transactions.DefaultSwipeLeftAction
 import com.azimulkabir.actua.ui.transactions.DefaultSwipeRightAction
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
+import com.azimulkabir.actua.ui.transactions.rememberCategorySuggestionAction
 import com.azimulkabir.actua.ui.transactions.recurringScheduleIds
 import com.azimulkabir.actua.ui.transactions.UpcomingTransactionAction
 import com.azimulkabir.actua.data.export.ReportCsv
@@ -645,7 +646,7 @@ fun AppNavigation(
         enabled = transactionStatusFilter != TransactionStatusFilter.ALL,
     ) { repository.transactions(statusFilter = transactionStatusFilter) }
     val filteredTransactions = transactionsForStatusFilter(transactionStatusFilter, transactions, narrowedTransactions)
-    val searchTransactions: suspend (String) -> List<Transaction> = remember(repository, transactionStatusFilter) {
+    val searchTransactions: suspend (String) -> List<Transaction> = remember(repository, transactionStatusFilter, dataVersion) {
         { query -> repository.withBackgroundOperation {
             repository.transactions(query, statusFilter = transactionStatusFilter)
         } }
@@ -2291,6 +2292,9 @@ fun AppNavigation(
                 allTransactions = transactions,
                 searchTransactions = searchTransactions,
                 transactionStatusFilter = transactionStatusFilter,
+                onSuggestCategories = if (transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED && !repositoryLoading) {
+                    rememberCategorySuggestionAction(repository, hideDecimalPlaces) { dataVersion += 1 }
+                } else null,
                 onTransactionStatusFilterChange = { transactionStatusFilter = it },
                 hideDecimalPlaces = hideDecimalPlaces,
                 conventionalAmountEntry = conventionalAmountEntry,
@@ -3568,6 +3572,9 @@ fun AppNavigation(
                     modifier = contentModifier,
                     transactions = filteredTransactions,
                     transactionStatusFilter = transactionStatusFilter,
+                    onSuggestCategories = if (transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED && !repositoryLoading) {
+                        rememberCategorySuggestionAction(repository, hideDecimalPlaces) { dataVersion += 1 }
+                    } else null,
                     onTransactionStatusFilterChange = { transactionStatusFilter = it },
                     savedFilters = savedTransactionFilters,
                     onSaveFilter = activeBudgetId?.let { id ->
