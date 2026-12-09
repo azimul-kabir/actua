@@ -162,7 +162,8 @@ class AddTransactionScreenTest {
         compose.onNode(hasText("Savings") and inPicker and !hasSetTextAction()).performClick()
 
         compose.onNodeWithText("Dining").performScrollTo().performClick()
-        compose.onNode(hasText("Groceries") and inPicker).performClick()
+        compose.onNode(hasSetTextAction() and inPicker).performTextInput("Groceries")
+        compose.onNode(hasText("Groceries") and inPicker and !hasSetTextAction()).performClick()
 
         compose.onNode(isDialog()).assertDoesNotExist()
         compose.onNodeWithText("Savings").assertExists()
