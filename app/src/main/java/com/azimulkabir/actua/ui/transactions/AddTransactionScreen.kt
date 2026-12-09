@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Percent
 import androidx.compose.material.icons.outlined.Balance
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
@@ -97,6 +98,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.data.security.CredentialStore
+import com.azimulkabir.actua.data.ai.resolveTransactionDraftChoice
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
@@ -395,6 +398,53 @@ fun AddTransactionScreen(
         }
     }
 
+    val aiCredentials = remember(context) { CredentialStore(context) }
+    var showTextDraft by remember(editing, prefill) { mutableStateOf(false) }
+    var transactionDescription by remember(editing, prefill) { mutableStateOf("") }
+    if (showTextDraft) {
+        TransactionTextDraftDialog(
+            credentials = aiCredentials,
+            text = transactionDescription,
+            onTextChange = { transactionDescription = it },
+            currencyCode = CurrencyDisplay.code,
+            onDraft = apply@{ draft ->
+                val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
+                val resolvedCategory = if ((resolvedAccount ?: account) in offBudgetAccountOptions) null
+                else resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+                if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
+                    draft.payee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
+                ) return@apply false
+                draft.amountCents?.let {
+                    foreignActive = false
+                    recordForeignNote()
+                    amountCents = it
+                    keypadCents = it
+                }
+                draft.incoming?.let { incoming = it }
+                draft.date?.let { date = it }
+                draft.payee?.let {
+                    if (payee != it) rulesApplied = false
+                    payee = it
+                }
+                draft.notes?.let { notes = it }
+                resolvedAccount?.let {
+                    account = it
+                    pickedAccount = it
+                }
+                resolvedCategory?.let {
+                    category = it
+                    categoryIsExplicit = true
+                }
+                amountExpression = null
+                autoStep = null
+                showTextDraft = false
+                transactionDescription = ""
+                true
+            },
+            onDismiss = { showTextDraft = false },
+        )
+    }
+
     var showReceiptScan by remember { mutableStateOf(false) }
     // A scan of an existing transaction waits here until the user picks what it may change.
     var pendingEditScan by remember { mutableStateOf<ReceiptScan?>(null) }
@@ -502,6 +552,17 @@ fun AddTransactionScreen(
                     text = stringResource(R.string.scan_receipt),
                     onClick = { showReceiptScan = true },
                     icon = Icons.Outlined.CameraAlt,
+                )
+            }
+            if (editing == null && prefill == null && !isSplit && !isTransfer && aiCredentials.receiptAiEnabled) {
+                ActuaSecondaryButton(
+                    text = stringResource(R.string.transaction_ai_draft_title),
+                    onClick = {
+                        showCalculator = false
+                        autoStep = null
+                        showTextDraft = true
+                    },
+                    icon = Icons.Outlined.AutoAwesome,
                 )
             }
             receiptAccountNotice?.let { notice -> ReceiptAccountNotice(notice) { receiptAccountNotice = null } }

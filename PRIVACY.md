@@ -246,6 +246,15 @@ encryption and leaves them out of backups and diagnostics. You can turn the feat
 off or remove the configuration in Manage → Transactions & Accounts → Receipt photos
 → AI receipt scanning.
 
+### Optional AI transaction drafting
+
+The Add Transaction editor can use the same optional AI provider to draft an expense
+or income from a description. Actua shows the destination and reference date before
+sending the text you entered and that date. Account and category lists stay on your
+device, where Actua matches any names the provider returns. The description stays in
+the open form on failure so you can retry or continue manually. Suggestions use the
+regular transaction editor and are saved only when you tap Save.
+
 ### Keeping a receipt photo
 
 After a scan you can turn on "Keep the receipt photo" before saving the transaction:

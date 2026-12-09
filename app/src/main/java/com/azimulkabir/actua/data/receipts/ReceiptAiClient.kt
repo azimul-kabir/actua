@@ -65,7 +65,7 @@ internal data class ReceiptAiFields(
 )
 
 internal object ReceiptAiClient {
-    // Provider credentials and receipts must never be forwarded to a redirect target.
+    // Provider credentials and inputs must never be forwarded to a redirect target.
     private val http = OkHttpClient.Builder()
         .followRedirects(false)
         .followSslRedirects(false)
@@ -163,7 +163,7 @@ internal object ReceiptAiClient {
         return request.post(body.toString().toRequestBody("application/json".toMediaType())).build()
     }
 
-    private suspend fun generate(config: ReceiptAiConfig, prompt: String, jpeg: String?): String? {
+    internal suspend fun generate(config: ReceiptAiConfig, prompt: String, jpeg: String?): String? {
         val request = runCatching { request(config, prompt, jpeg) }.getOrNull() ?: return null
         return suspendCancellableCoroutine { continuation ->
             val call = http.newCall(request)
