@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">Добавить ещё одну часть</string>
     <string name="transaction_split_divide_evenly">Поровну</string>
     <string name="transaction_split_divide_percent">По процентам</string>
+    <string name="transaction_split_use_budgeted">Использовать бюджетные суммы</string>
     <string name="transaction_split_percent_title">Разделить по процентам</string>
     <string name="transaction_split_percent_total">Итого: %1$s %%</string>
     <string name="transaction_split_percent_must_total">Итого: %1$s %%. Сумма процентов должна быть 100 %%.</string>

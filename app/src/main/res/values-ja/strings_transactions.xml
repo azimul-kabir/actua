@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">分割を追加</string>
     <string name="transaction_split_divide_evenly">均等に分割</string>
     <string name="transaction_split_divide_percent">割合で分割</string>
+    <string name="transaction_split_use_budgeted">予算額を使う</string>
     <string name="transaction_split_percent_title">割合で分割</string>
     <string name="transaction_split_percent_total">合計: %1$s%%</string>
     <string name="transaction_split_percent_must_total">合計: %1$s%%。割合の合計は 100%% にしてください。</string>

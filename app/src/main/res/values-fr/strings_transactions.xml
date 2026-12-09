@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">Ajouter une fraction</string>
     <string name="transaction_split_divide_evenly">Parts égales</string>
     <string name="transaction_split_divide_percent">Par pourcentage</string>
+    <string name="transaction_split_use_budgeted">Utiliser les montants budgétés</string>
     <string name="transaction_split_percent_title">Répartir par pourcentage</string>
     <string name="transaction_split_percent_total">Total : %1$s %%</string>
     <string name="transaction_split_percent_must_total">Total : %1$s %%. Les pourcentages doivent totaliser 100 %%.</string>

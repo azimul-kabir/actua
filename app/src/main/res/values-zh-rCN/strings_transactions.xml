@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">再添加一个拆分</string>
     <string name="transaction_split_divide_evenly">平均分配</string>
     <string name="transaction_split_divide_percent">按百分比</string>
+    <string name="transaction_split_use_budgeted">使用预算金额</string>
     <string name="transaction_split_percent_title">按百分比分配</string>
     <string name="transaction_split_percent_total">合计：%1$s%%</string>
     <string name="transaction_split_percent_must_total">合计：%1$s%%。百分比之和必须为 100%%。</string>

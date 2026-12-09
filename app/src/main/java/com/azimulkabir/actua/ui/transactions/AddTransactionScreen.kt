@@ -196,6 +196,8 @@ fun AddTransactionScreen(
     onSharedReceiptImageRead: () -> Unit = {},
     /** The user's payment screenshot mappings for this budget, checked before account names. */
     receiptAccountMappings: List<ReceiptAccountMapping> = emptyList(),
+    /** Each category's budgeted cents for a month, keyed by category picker label; null hides "Use budgeted amounts". */
+    budgetedCentsByCategory: ((java.time.YearMonth) -> Map<String, Long>)? = null,
 ) {
     // The form works in picker labels, which stay unique when Actual names repeat.
     val accountEmojis = LocalAccountEmojis.current
@@ -847,6 +849,22 @@ fun AddTransactionScreen(
                             enabled = amountCents > 0,
                             onClick = { showSplitPercent = true },
                             modifier = Modifier.weight(1f).testTag("splitDividePercent"),
+                        )
+                    }
+                    if (budgetedCentsByCategory != null) {
+                        val budgetedAmounts = remember(splitLines.map { it.category }, date, budgetedCentsByCategory) {
+                            SplitDivision.budgeted(
+                                splitLines.map { it.category },
+                                splitLines.map { it.amountCents },
+                                budgetedCentsByCategory(java.time.YearMonth.from(date)),
+                            )
+                        }
+                        SplitDivideButton(
+                            text = stringResource(R.string.transaction_split_use_budgeted),
+                            icon = Icons.Outlined.AccountBalanceWallet,
+                            enabled = budgetedAmounts != null,
+                            onClick = { budgetedAmounts?.let(::divideSplit) },
+                            modifier = Modifier.fillMaxWidth().testTag("splitUseBudgeted"),
                         )
                     }
                     Text(
