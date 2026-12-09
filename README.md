@@ -37,7 +37,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 
 ## Features
 
-- Native Material You interface in English, French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese and Spanish
+- Native Material You interface in English (US and Canada), French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese and Spanish
 - Connect to your Actual server (password or OpenID) with offline budgets and encrypted sync, or use standalone on-device budgets with no server
 - Envelope and tracking budgets in plan and table views, with targets, `#template` automations, one-tap cover for overspent categories and Actual's budget actions
 - Optional category and account emoji icons, plus a Lucide icon pack for supporters, stored on this device for each budget

@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="app_name" translatable="false">Actua</string>
     <string name="widget_budget_snapshot">Budget snapshot</string>
     <string name="widget_favourite_categories">Favourite categories</string>
@@ -25,6 +25,7 @@
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_language_english">English</string>
+    <string name="settings_language_english_canada">English (Canada)</string>
     <string name="settings_language_portuguese_brazil">Português (Brasil)</string>
     <string name="settings_language_spanish">Español</string>
     <string name="settings_language_french">Français</string>

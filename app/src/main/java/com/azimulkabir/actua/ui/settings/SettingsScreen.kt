@@ -752,6 +752,7 @@ fun SettingsScreen(
                             listOf(
                                 SettingsChoiceOption("", stringResource(R.string.settings_language_system)),
                                 SettingsChoiceOption("en", stringResource(R.string.settings_language_english)),
+                                SettingsChoiceOption("en-CA", stringResource(R.string.settings_language_english_canada)),
                                 SettingsChoiceOption("pt-BR", stringResource(R.string.settings_language_portuguese_brazil)),
                                 SettingsChoiceOption("es", stringResource(R.string.settings_language_spanish)),
                                 SettingsChoiceOption("fr", stringResource(R.string.settings_language_french)),

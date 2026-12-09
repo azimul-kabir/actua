@@ -4,7 +4,7 @@
      cover demo payees, saved reports and dashboard cards added after #424.
      Seeded IDs (account/category/payee rows) stay locale-neutral; only display
      names localize, resolved at seed time via DemoBudgetLabels. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="demo_budget_name">Actua Demo Budget</string>
 
     <string name="demo_account_checking">Everyday Checking</string>

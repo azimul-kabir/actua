@@ -2,7 +2,7 @@
 <!-- Financial settings family: rules, scheduled transactions, bills calendar, credit cards,
      statements, tags, payees and bank sync. English mirrors #424's strings_financial_settings.xml
      for crosswalked keys; new Actua-only screens follow the same fs_ family style. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <!-- Rules. -->
     <string name="fs_rules_title">Rules</string>
     <string name="fs_add_rule">Add rule</string>

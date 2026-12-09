@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="settings_loans">Loans</string>
     <string name="settings_loans_description">Balance owed, interest rate and payoff progress</string>
     <string name="loans_title">Loans</string>

@@ -24,6 +24,7 @@
     <string name="settings_language">言語</string>
     <string name="settings_language_system">システムのデフォルト</string>
     <string name="settings_language_english">英語</string>
+    <string name="settings_language_english_canada">英語（カナダ）</string>
     <string name="settings_language_portuguese_brazil">Português (Brasil)</string>
     <string name="settings_language_spanish">Español</string>
     <string name="settings_language_french">Français</string>

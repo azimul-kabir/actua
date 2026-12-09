@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="action_add">Add</string>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
