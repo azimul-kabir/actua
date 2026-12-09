@@ -1588,6 +1588,7 @@ private fun Spending(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: (
         Spacer(Modifier.weight(1f - currentFraction).height(9.dp)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, actuaPillShape()))
     }
+    SpendingExplanationAction(widget, onDrillDown)
 }
 
 @Composable

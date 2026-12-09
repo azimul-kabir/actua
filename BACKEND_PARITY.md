@@ -609,6 +609,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 ## Actua-only features (not in Actual)
 
+- **AI spending explanations** ([#2049](https://github.com/azimul-kabir/actua/issues/2049))
+  can highlight category changes when a Spending card compares two actual periods. The
+  provider selects references from Actua-calculated aggregates after consent. Actua
+  renders the amounts and opens contributing transactions locally.
+
 - **AI transaction drafting** ([#2050](https://github.com/azimul-kabir/actua/issues/2050))
   uses the configured receipt AI provider to extract fields from a user-entered description.
   Account and category hints are matched locally. The response prefills the standard editable

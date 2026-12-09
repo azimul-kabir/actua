@@ -87,6 +87,7 @@ internal fun ReceiptAiSettings() {
     ) {
         Text(stringResource(R.string.receipt_ai_settings_summary))
         Text(stringResource(R.string.transaction_ai_draft_settings))
+        Text(stringResource(R.string.spending_ai_settings))
         Text(stringResource(if (enabled) R.string.receipt_ai_active else R.string.receipt_ai_inactive))
         Box {
             OutlinedButton(onClick = { menu = true }, enabled = canEdit) {

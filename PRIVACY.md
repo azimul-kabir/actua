@@ -255,6 +255,16 @@ device, where Actua matches any names the provider returns. The description stay
 the open form on failure so you can retry or continue manually. Suggestions use the
 regular transaction editor and are saved only when you tap Save.
 
+### Optional AI spending explanations
+
+When the Spending report compares two actual periods, you can ask the optional AI
+provider to identify which category changes contributed most. Actua shows the destination
+and the exact aggregate amounts before you send. The provider receives the currency,
+the two spending totals, and up to eight category amount pairs and their changes,
+labelled with temporary numeric references. Category names, transaction details, and
+budget IDs stay on your device. Actua displays and links to the contributing transactions
+locally using the report's filters.
+
 ### Keeping a receipt photo
 
 After a scan you can turn on "Keep the receipt photo" before saving the transaction:
