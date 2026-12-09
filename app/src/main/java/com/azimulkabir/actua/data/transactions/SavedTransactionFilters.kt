@@ -16,6 +16,8 @@ data class SavedTransactionFilter(
     val dateRange: TransactionDateRange = TransactionDateRange(),
     /** Category and account the filter restores, stored as ids so a rename never breaks it. */
     val refs: TransactionRefFilter = TransactionRefFilter(),
+    /** Minimum and maximum transaction size in cents. */
+    val amount: TransactionAmountFilter = TransactionAmountFilter(),
 )
 
 private fun String.toLocalDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
@@ -41,13 +43,15 @@ object SavedTransactionFilterCodec {
                                 it.dateRange.end?.let { end -> put("end", end.toString()) }
                                 it.refs.categoryId?.let { id -> put("categoryId", id) }
                                 it.refs.accountId?.let { id -> put("accountId", id) }
+                                it.amount.minCents?.let { cents -> put("minCents", cents) }
+                                it.amount.maxCents?.let { cents -> put("maxCents", cents) }
                             }
                     },
                 ),
             )
             .toString()
 
-    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL, an unreadable date to open-ended and a blank category or account id to no filter. */
+    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL, an unreadable date to open-ended and a blank category or account id or a missing or negative amount bound to no filter. */
     fun decode(raw: String?): List<SavedTransactionFilter> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
@@ -70,6 +74,10 @@ object SavedTransactionFilterCodec {
                     refs = TransactionRefFilter(
                         categoryId = item.optString("categoryId").ifBlank { null },
                         accountId = item.optString("accountId").ifBlank { null },
+                    ),
+                    amount = TransactionAmountFilter(
+                        minCents = item.optLong("minCents", -1L).takeIf { it >= 0L },
+                        maxCents = item.optLong("maxCents", -1L).takeIf { it >= 0L },
                     ),
                 )
             }

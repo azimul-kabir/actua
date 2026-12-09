@@ -614,6 +614,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   uncategorized transactions. Approved suggestions write category cells through the
   regular transaction writer after checking that the rows are still eligible.
 
+- **AI transaction filters** ([#2053](https://github.com/azimul-kabir/actua/issues/2053))
+  turn a typed request into Transactions filter conditions using the configured provider
+  after consent. Actua validates the response, resolves category and account names to
+  local rows, and applies the reviewed conditions to the on-device filter. Nothing is
+  written to the budget; saved filters stay device-local.
+
 - **AI spending explanations** ([#2049](https://github.com/azimul-kabir/actua/issues/2049))
   can highlight category changes when a Spending card compares two actual periods. The
   provider selects references from Actua-calculated aggregates after consent. Actua
