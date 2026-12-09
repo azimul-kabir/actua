@@ -627,6 +627,14 @@ lists what was ported, what was only checked by reading, and what is not ported.
   opens the standard rule editor prefilled; the rule is saved only through the existing
   rule flow, so nothing is written to the budget until the user saves it.
 
+- **AI payee cleanup** ([#2048](https://github.com/azimul-kabir/actua/issues/2048))
+  suggests which selected payees in Manage Payees are the same merchant and a clean name
+  for each group, after consent. Only the selected payees' names are sent; transaction
+  counts, rules and the other payees stay local and are used only to resolve and preview
+  each proposal. Each proposal is applied, edited or dismissed on its own through the
+  existing payee merge (undoable) and rename, so nothing is written until the user
+  applies it. Transfer payees are never included.
+
 - **AI spending explanations** ([#2049](https://github.com/azimul-kabir/actua/issues/2049))
   can highlight category changes when a Spending card compares two actual periods. The
   provider selects references from Actua-calculated aggregates after consent. Actua

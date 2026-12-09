@@ -300,6 +300,17 @@ the selected payees and your categories on the device and opens the standard rul
 for you to review, change and save. Nothing is saved to your budget until you save the
 rule.
 
+### Optional AI payee cleanup
+
+In Manage payees, you can select payees and ask the configured provider which of them
+look like the same merchant. Each request starts when you press Send, after Actua shows
+the destination and the data to be sent: the names of the selected payees (up to 20).
+These names can contain personal information. Transaction counts, amounts, notes,
+accounts, rules, other payees and transfer payees stay on the device. Actua validates the
+response against the selected payees on the device and shows each suggestion with the
+transactions and rules it would affect. Nothing changes until you apply a suggestion,
+and you can edit its name or dismiss it.
+
 ### Keeping a receipt photo
 
 After a scan you can turn on "Keep the receipt photo" before saving the transaction:

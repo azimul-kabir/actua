@@ -35,12 +35,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,7 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.ai.PayeeCleanup
 import com.azimulkabir.actua.data.budget.model.ActualManagedPayee
+import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -98,7 +102,14 @@ fun ManagePayeesScreen(
     onMerge: (target: ActualManagedPayee, merged: List<ActualManagedPayee>) -> Unit,
     modifier: Modifier = Modifier,
     onOpenPayeeRules: (ActualManagedPayee) -> Unit = {},
+    loadCleanupRequest: (suspend (List<String>) -> PayeeCleanup.Request?)? = null,
+    onApplyCleanup: (PayeeCleanup.Plan) -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val credentials = remember(context) { CredentialStore(context) }
+    val cleanupAvailable = loadCleanupRequest != null && credentials.receiptAiEnabled
+    var cleaning by remember { mutableStateOf<List<String>?>(null) }
+    var selectionMenu by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var selectedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var actionsFor by remember { mutableStateOf<String?>(null) }
@@ -126,6 +137,17 @@ fun ManagePayeesScreen(
                 actions = {
                     TextButton(onClick = { merging = selected }, enabled = selected.size >= 2) { Text(stringResource(R.string.fs_merge)) }
                     TextButton(onClick = { deleting = selected }) { Text(stringResource(R.string.fs_delete)) }
+                    if (cleanupAvailable) Box {
+                        IconButton(onClick = { selectionMenu = true }) {
+                            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.payee_ai_more_actions))
+                        }
+                        DropdownMenu(expanded = selectionMenu, onDismissRequest = { selectionMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.payee_ai_action)) },
+                                onClick = { selectionMenu = false; cleaning = selected.map { it.id } },
+                            )
+                        }
+                    }
                 },
             )
         } else {
@@ -279,6 +301,16 @@ fun ManagePayeesScreen(
                     }
                 }
             }
+        }
+    }
+
+    cleaning?.let { ids ->
+        if (loadCleanupRequest != null) key(ids) {
+            PayeeCleanupDialog(
+                load = { loadCleanupRequest(ids) },
+                onApply = onApplyCleanup,
+                onDismiss = { cleaning = null; selectedIds = emptyList() },
+            )
         }
     }
 

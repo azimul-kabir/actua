@@ -3,6 +3,7 @@ package com.azimulkabir.actua.data
 import android.content.Context
 import android.util.Log
 import com.azimulkabir.actua.data.ai.CategorySuggestions
+import com.azimulkabir.actua.data.ai.PayeeCleanup
 import com.azimulkabir.actua.data.ai.RuleDraft
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
@@ -359,6 +360,29 @@ class ActuaRepository(context: Context) {
     internal fun deletePayeesWithUndo(ids: Collection<String>) = actualEntities?.deletePayeesWithUndo(ids)
     internal fun mergePayeesWithUndo(targetId: String, mergeIds: Collection<String>) =
         actualEntities?.mergePayeesWithUndo(targetId, mergeIds)
+
+    /**
+     * Reads the selected ordinary payees (names plus local impact figures) and every ordinary payee for resolving
+     * names on the device. Transfer payees are never included. Only the selected names are ever sent.
+     */
+    internal fun payeeCleanupRequest(ids: List<String>): PayeeCleanup.Request? {
+        val db = actualDatabase ?: return null
+        val budgetId = activeMetadata?.id ?: return null
+        if (ActiveBudgetStore(appContext).budgetId != budgetId) return null
+        val counts = db.payeeTransactionCounts()
+        val all = db.fetchManagedPayees().filter { it.transferAccountId == null }
+            .map { PayeeCleanup.Payee(it.id, it.name, counts[it.id] ?: 0, it.ruleCount) }
+        val wanted = ids.toSet()
+        return PayeeCleanup.request(budgetId, all.filter { it.id in wanted }, all)
+    }
+
+    /** Merges through the undoable payee merge, then renames the kept payee when the plan asks for it. */
+    internal fun applyPayeeCleanup(plan: PayeeCleanup.Plan): ActualBudgetDatabase.Undo? {
+        val undo = if (plan.merged.isEmpty()) null
+        else mergePayeesWithUndo(plan.target.id, plan.merged.map { it.id })
+        plan.newName?.let { renamePayee(plan.target.id, it) }
+        return undo
+    }
 
     internal fun undoEntityChange(undo: ActualBudgetDatabase.Undo): Boolean = actualEntities?.undo(undo) == true
     fun setPayeeFavorite(id: String, favorite: Boolean): Boolean = payeeWrite { it.setPayeeFavorite(id, favorite) }

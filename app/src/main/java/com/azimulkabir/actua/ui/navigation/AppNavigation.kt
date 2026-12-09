@@ -3167,6 +3167,14 @@ fun AppNavigation(
                         repository.mergePayeesWithUndo(target, ids)
                     }
                 },
+                onCleanupPayees = { plan ->
+                    // A rename alone has no undo (same as the manual rename); anything that merges is undoable.
+                    if (plan.merged.isEmpty()) mutate(R.string.navigation_renaming_payee) {
+                        repository.renamePayee(plan.target.id, plan.newName.orEmpty())
+                    } else mutateEntityWithUndo(R.string.navigation_merging_payees, R.string.payees_merged) {
+                        repository.applyPayeeCleanup(plan)
+                    }
+                },
                 detail = detail,
                 onDetailChange = { detail = it },
                 editingScheduleId = editingScheduleId,

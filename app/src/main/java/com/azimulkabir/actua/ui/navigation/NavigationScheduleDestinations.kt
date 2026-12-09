@@ -51,6 +51,7 @@ internal fun NavigationScheduleScreens(
     onMutate: (labelRes: Int, onChanged: () -> Unit, action: () -> Boolean) -> Unit,
     onDeletePayees: (List<String>) -> Unit,
     onMergePayees: (String, List<String>) -> Unit,
+    onCleanupPayees: (com.azimulkabir.actua.data.ai.PayeeCleanup.Plan) -> Unit,
     detail: DetailDestination,
     onDetailChange: (DetailDestination) -> Unit,
     editingScheduleId: String?,
@@ -175,6 +176,10 @@ internal fun NavigationScheduleScreens(
             },
             onDelete = { targets -> onDeletePayees(targets.map { it.id }) },
             onMerge = { target, merged -> onMergePayees(target.id, merged.map { it.id }) },
+            loadCleanupRequest = if (repository.isUsingActualBudget) { ids ->
+                repository.withBackgroundOperation { repository.payeeCleanupRequest(ids) }
+            } else null,
+            onApplyCleanup = onCleanupPayees,
             modifier = contentModifier,
             onOpenPayeeRules = { payee -> onOpenPayeeRules(payee.id) },
         )
