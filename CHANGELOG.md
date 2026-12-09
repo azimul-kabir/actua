@@ -11,7 +11,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added optional AI explanations for changes between spending periods ([#2056](https://github.com/azimul-kabir/actua/pull/2056))
 - Added English (Canada) as an app language ([#2057](https://github.com/azimul-kabir/actua/pull/2057))
 - Added optional AI category suggestions for selected uncategorized transactions ([#2058](https://github.com/azimul-kabir/actua/pull/2058))
-- Added optional AI natural-language filters for Transactions and an amount filter that saved filters keep (PR_PLACEHOLDER)
+- Added optional AI natural-language filters for Transactions and an amount filter that saved filters keep ([#2059](https://github.com/azimul-kabir/actua/pull/2059))
 
 ### Fixed
 
