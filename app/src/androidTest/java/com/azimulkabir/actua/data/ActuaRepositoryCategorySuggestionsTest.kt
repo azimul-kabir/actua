@@ -20,6 +20,7 @@ class ActuaRepositoryCategorySuggestionsTest {
         try {
             SQLiteDatabase.openDatabase(files.databaseFile(budget.id).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
                 db.execSQL("INSERT INTO accounts (id, name, offbudget, closed, tombstone) VALUES ('checking', 'Checking', 0, 0, 0)")
+                db.execSQL("UPDATE category_groups SET hidden = 1")
                 db.execSQL("INSERT INTO category_groups (id, name, hidden, tombstone) VALUES ('group', 'Essentials', 0, 0)")
                 db.execSQL("""
                     INSERT INTO categories (id, name, cat_group, hidden, tombstone)
