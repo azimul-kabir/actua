@@ -48,11 +48,11 @@ class CategorySuggestionsTest {
             val payload = JSONObject(prompt.substringAfterLast("\n\n"))
             val transaction = payload.getJSONArray("transactions").getJSONObject(0)
             val category = payload.getJSONArray("categories").getJSONObject(0)
-            assertEquals(setOf("transactions", "categories"), payload.keySet())
-            assertEquals(setOf("reference", "payee", "direction"), transaction.keySet())
+            assertEquals(setOf("transactions", "categories"), payload.keys().asSequence().toSet())
+            assertEquals(setOf("reference", "payee", "direction"), transaction.keys().asSequence().toSet())
             assertEquals("Fresh Market", transaction.getString("payee"))
             assertEquals("outflow", transaction.getString("direction"))
-            assertEquals(setOf("reference", "name", "group", "type"), category.keySet())
+            assertEquals(setOf("reference", "name", "group", "type"), category.keys().asSequence().toSet())
             listOf("private-budget", "transaction-1", "category-1", "20261209", "-1400").forEach {
                 assertFalse(prompt.contains(it))
             }
