@@ -126,6 +126,7 @@
     <string name="fs_split_method_percent">剩余金额的百分比</string>
     <string name="fs_split_method_remainder">剩余金额</string>
     <string name="fs_split_method_formula">公式</string>
+    <string name="fs_split_formula_help">以 = 开头，并按货币单位输入金额。要计算余额为负、年利率为百分之六的贷款的每月利息，请使用 =BALANCE_OF(\"贷款\") * 0.06 / 12。</string>
     <string name="fs_percent">百分比</string>
     <string name="fs_values">值</string>
     <string name="fs_split_suffix">（拆分 %1$d）</string>

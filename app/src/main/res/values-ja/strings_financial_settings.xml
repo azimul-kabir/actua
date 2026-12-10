@@ -126,6 +126,7 @@
     <string name="fs_split_method_percent">残額に対する割合</string>
     <string name="fs_split_method_remainder">残額</string>
     <string name="fs_split_method_formula">数式</string>
+    <string name="fs_split_formula_help">先頭に = を付け、金額は通貨単位で入力します。残高がマイナスで年利 6 パーセントのローンの月々の利息を計算するには、=BALANCE_OF(\"ローン\") * 0.06 / 12 を使用します。</string>
     <string name="fs_percent">割合</string>
     <string name="fs_values">値</string>
     <string name="fs_split_suffix"> (分割 %1$d)</string>
