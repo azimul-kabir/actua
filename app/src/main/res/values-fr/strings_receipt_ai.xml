@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">La numérisation avec l’IA a échoué. La numérisation a été effectuée sur l’appareil.</string>
     <string name="receipt_ai_reading">En attente du fournisseur d’IA…</string>
     <string name="receipt_ai_scan_privacy">Vous pouvez numériser sur cet appareil ou choisir d’envoyer le reçu à votre fournisseur d’IA.</string>
+    <string name="receipt_ai_cost_estimate">Environ %1$s par scan (%2$s pour 100 scans)</string>
+    <string name="receipt_ai_cost_unknown">Aucune estimation de coût pour ce modèle. Consultez les tarifs de votre fournisseur.</string>
+    <string name="receipt_ai_cost_title">Coût estimé par scan</string>
+    <string name="receipt_ai_cost_note">Les estimations utilisent les prix catalogue américains de chaque fournisseur en décembre 2026 et un reçu type, envoyé en photo ou en texte selon le réglage ci-dessus. La facture de votre fournisseur peut différer. Touchez un modèle pour l’utiliser.</string>
 </resources>

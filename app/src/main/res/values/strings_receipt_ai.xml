@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">AI scanning failed. Used on-device scanning.</string>
     <string name="receipt_ai_reading">Waiting for the AI provider…</string>
     <string name="receipt_ai_scan_privacy">You can scan on this device or choose to send the receipt to your AI provider.</string>
+    <string name="receipt_ai_cost_estimate">About %1$s per scan (%2$s per 100 scans)</string>
+    <string name="receipt_ai_cost_unknown">No cost estimate for this model. Check your provider\'s pricing.</string>
+    <string name="receipt_ai_cost_title">Estimated cost per scan</string>
+    <string name="receipt_ai_cost_note">Estimates use each provider\'s US list prices as of December 2026 and a typical receipt, sent as a photo or as text according to the setting above. Your provider\'s bill may differ. Tap a model to use it.</string>
 </resources>

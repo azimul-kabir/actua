@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">AI 扫描失败，已改用设备扫描。</string>
     <string name="receipt_ai_reading">正在等待 AI 服务提供商响应…</string>
     <string name="receipt_ai_scan_privacy">你可以在设备上扫描，也可以选择将票据发送给 AI 服务提供商。</string>
+    <string name="receipt_ai_cost_estimate">每次扫描约 %1$s（每 100 次 %2$s）</string>
+    <string name="receipt_ai_cost_unknown">此模型没有费用估算。请查看提供商的价格。</string>
+    <string name="receipt_ai_cost_title">每次扫描的估算费用</string>
+    <string name="receipt_ai_cost_note">估算基于各提供商 2026 年 12 月的美国标价，以及按上方设置以照片或文本发送的一张典型收据。实际账单可能不同。点按某个模型即可使用。</string>
 </resources>

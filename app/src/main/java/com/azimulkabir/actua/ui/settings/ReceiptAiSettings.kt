@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.receipts.ReceiptAiClient
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
+import com.azimulkabir.actua.data.receipts.ReceiptAiCost
 import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
@@ -49,7 +53,7 @@ internal fun ReceiptAiSettings() {
     var loading by remember { mutableStateOf(true) }
     var enabled by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf<ReceiptAiConfig?>(null) }
-    var provider by remember { mutableStateOf(ReceiptAiProvider.OPENAI) }
+    var provider by remember { mutableStateOf(ReceiptAiProvider.ANTHROPIC) }
     var baseUrl by remember { mutableStateOf("") }
     var model by remember { mutableStateOf(provider.defaultModel) }
     var apiKey by remember { mutableStateOf("") }
@@ -75,6 +79,13 @@ internal fun ReceiptAiSettings() {
     val savedKey = saved?.takeIf { it.provider == provider && (!custom || it.baseUrl == baseUrl.trim()) }
         ?.apiKey.orEmpty()
     val canEdit = !loading && !busy
+    fun choose(choice: ReceiptAiProvider, choiceModel: String) {
+        if (provider != choice) apiKey = ""
+        provider = choice
+        model = choiceModel
+        status = null
+    }
+    val locale = LocalConfiguration.current.locales[0]
     fun draft() = ReceiptAiConfig(
         provider, if (custom) baseUrl.trim() else "", model.trim(), apiKey.trim().ifEmpty { savedKey }, textOnly,
     )
@@ -103,10 +114,7 @@ internal fun ReceiptAiSettings() {
                         text = { Text(choice.label) },
                         onClick = {
                             if (provider != choice) {
-                                provider = choice
-                                model = saved?.takeIf { it.provider == choice }?.model ?: choice.defaultModel
-                                apiKey = ""
-                                status = null
+                                choose(choice, saved?.takeIf { it.provider == choice }?.model ?: choice.defaultModel)
                             }
                             menu = false
                         },
@@ -130,6 +138,19 @@ internal fun ReceiptAiSettings() {
             value = model,
             onValueChange = { model = it; status = null },
             label = { Text(stringResource(R.string.receipt_ai_model)) },
+            supportingText = {
+                val price = ReceiptAiCost.priceFor(provider, model)
+                Text(
+                    if (price == null) stringResource(R.string.receipt_ai_cost_unknown)
+                    else ReceiptAiCost.perScanMicroCents(price, textOnly).let {
+                        stringResource(
+                            R.string.receipt_ai_cost_estimate,
+                            ReceiptAiCost.formatUsd(it, locale),
+                            ReceiptAiCost.formatUsd(it * 100, locale),
+                        )
+                    },
+                )
+            },
             singleLine = true,
             enabled = canEdit,
             modifier = Modifier.fillMaxWidth(),
@@ -160,6 +181,20 @@ internal fun ReceiptAiSettings() {
                 )
             },
         )
+        Text(stringResource(R.string.receipt_ai_cost_title), style = MaterialTheme.typography.titleSmall)
+        Column {
+            ReceiptAiCost.listed.forEach { price ->
+                ListItem(
+                    headlineContent = { Text(price.model) },
+                    supportingContent = { Text(price.provider.label) },
+                    trailingContent = {
+                        Text(ReceiptAiCost.formatUsd(ReceiptAiCost.perScanMicroCents(price, textOnly), locale))
+                    },
+                    modifier = Modifier.clickable(enabled = canEdit) { choose(price.provider, price.model) },
+                )
+            }
+        }
+        Text(stringResource(R.string.receipt_ai_cost_note), style = MaterialTheme.typography.bodySmall)
         Button(enabled = canEdit, onClick = {
             val config = draft()
             busy = true

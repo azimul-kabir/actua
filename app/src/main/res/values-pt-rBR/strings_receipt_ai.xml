@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">A digitalização com IA falhou. Foi usada a digitalização no dispositivo.</string>
     <string name="receipt_ai_reading">Aguardando o provedor de IA…</string>
     <string name="receipt_ai_scan_privacy">Você pode digitalizar neste dispositivo ou enviar o recibo ao seu provedor de IA.</string>
+    <string name="receipt_ai_cost_estimate">Cerca de %1$s por leitura (%2$s a cada 100 leituras)</string>
+    <string name="receipt_ai_cost_unknown">Não há estimativa de custo para este modelo. Confira os preços do seu provedor.</string>
+    <string name="receipt_ai_cost_title">Custo estimado por leitura</string>
+    <string name="receipt_ai_cost_note">As estimativas usam os preços de tabela nos EUA de cada provedor em dezembro de 2026 e um recibo típico, enviado como foto ou como texto conforme o ajuste acima. A cobrança do seu provedor pode ser diferente. Toque em um modelo para usá-lo.</string>
 </resources>

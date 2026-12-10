@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">Scansione con IA non riuscita. È stata usata la scansione sul dispositivo.</string>
     <string name="receipt_ai_reading">In attesa del fornitore di IA…</string>
     <string name="receipt_ai_scan_privacy">Puoi eseguire la scansione su questo dispositivo o inviare la ricevuta al tuo fornitore di IA.</string>
+    <string name="receipt_ai_cost_estimate">Circa %1$s per scansione (%2$s ogni 100 scansioni)</string>
+    <string name="receipt_ai_cost_unknown">Nessuna stima dei costi per questo modello. Controlla i prezzi del tuo fornitore.</string>
+    <string name="receipt_ai_cost_title">Costo stimato per scansione</string>
+    <string name="receipt_ai_cost_note">Le stime usano i prezzi di listino USA di ogni fornitore a dicembre 2026 e una ricevuta tipica, inviata come foto o come testo in base all’impostazione sopra. La fattura del fornitore può variare. Tocca un modello per usarlo.</string>
 </resources>
