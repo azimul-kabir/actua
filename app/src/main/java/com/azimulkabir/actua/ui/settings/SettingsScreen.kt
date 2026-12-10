@@ -35,6 +35,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -130,7 +131,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     // Keep legacy names so Android can deserialize saved destinations after an upgrade.
     General(R.string.settings_page_manage, 0),
     Transactions(R.string.settings_page_transactions_accounts, 1),
-    ReceiptAi(R.string.receipt_ai_title, 2),
+    ReceiptAi(R.string.receipt_ai_title, 1),
     Display(R.string.settings_appearance, 1),
     LanguageFormats(R.string.settings_page_language_formats, 1),
     HomeStartup(R.string.settings_appearance, 1),
@@ -164,7 +165,6 @@ internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): Se
         SettingsPage.Holidays -> SettingsPage.Dates
         SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
         SettingsPage.Diagnostics -> SettingsPage.About
-        SettingsPage.ReceiptAi -> SettingsPage.Transactions
         else -> SettingsPage.Manage
     }
 
@@ -555,6 +555,13 @@ fun SettingsScreen(
                         ) {
                             onRulesClick()
                         }
+                        ActuaCardDivider()
+                        SettingsRow(
+                            stringResource(R.string.receipt_ai_title),
+                            stringResource(R.string.receipt_ai_settings_description),
+                            true,
+                            Icons.Outlined.Psychology,
+                        ) { page = SettingsPage.ReceiptAi }
                     }
                     SettingsGroup(stringResource(R.string.settings_manage_transactions)) {
                         SettingsRow(
@@ -712,13 +719,6 @@ fun SettingsScreen(
                                 true,
                                 Icons.Outlined.AccountBalanceWallet,
                             ) { onReceiptAccountMappingsClick() }
-                            SettingsDivider()
-                            SettingsRow(
-                                stringResource(R.string.receipt_ai_title),
-                                stringResource(R.string.receipt_ai_settings_description),
-                                true,
-                                Icons.Outlined.AutoAwesome,
-                            ) { page = SettingsPage.ReceiptAi }
                         }
                     }
                 }
