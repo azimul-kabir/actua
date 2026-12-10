@@ -120,6 +120,33 @@ class RulesEngineTest {
         assertEquals(100000L, result.splitChildren.sumOf { it.transaction.amountCents })
     }
 
+    @Test fun storedLoanInterestFormulaUsesTheBalanceBeforeEachPayment() {
+        val actions = """[
+            {"op":"set-split-amount","value":null,"options":{"splitIndex":1,"method":"formula",
+                "formula":"=BALANCE_OF(\"Loan\") * 0.06 / 12"}},
+            {"op":"set","field":"category","value":"interest","options":{"splitIndex":1}},
+            {"op":"set-split-amount","value":null,"options":{"splitIndex":2,"method":"remainder"}},
+            {"op":"set","field":"payee","value":"loan-transfer","options":{"splitIndex":2}}
+        ]"""
+        val rule = Rule.parse("loan-payment", null, "and", """[{"op":"is","field":"account","value":"a"}]""", actions)
+        val reloaded = Rule.parse(rule.id, rule.storedStage, "and", rule.conditionsJson, rule.actionsJson)
+        val context = RuleContext(balanceOfCents = { payment, account ->
+            assertEquals("Loan", account)
+            if (payment.date == 20261201) -1_000_000L else -980_000L
+        })
+        val results = listOf(20261201, 20270101).map { date ->
+            RulesEngine.apply(transaction(amount = -25_000).copy(date = date), listOf(reloaded), context)
+                .splitChildren.map { it.transaction }
+        }
+        assertEquals(listOf(-5_000L, -20_000L), results[0].map { it.amountCents })
+        assertEquals(listOf(-4_900L, -20_100L), results[1].map { it.amountCents })
+        results.forEach { lines ->
+            assertEquals("interest", lines.first().categoryId)
+            assertEquals("loan-transfer", lines.last().payeeId)
+            assertEquals(-25_000L, lines.sumOf { it.amountCents })
+        }
+    }
+
     @Test fun splitAmountFormulaAndSingleRemainderFollowActualCents() {
         val rule = Rule("split-formula", Rule.Stage.DEFAULT, Rule.ConditionsOp.AND,
             listOf(Rule.Condition("is", "account", RuleValue.Text("a"))), listOf(
