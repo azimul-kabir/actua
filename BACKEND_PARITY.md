@@ -59,11 +59,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - Demo seed coverage for checking, savings, credit-card and off-budget investment accounts;
   six months of transactions; paired card-payment transfers; cleared/uncleared/reconciled
   states; category targets; rules; scheduled transactions; notes; and dashboard report data
-- Editable primary/fallback server addresses with explicitly scoped private-LAN HTTP support and automatic failover without replacing local budgets; HTTPS connections trust manually installed user CAs (not just the system store), so a self-signed/private-CA certificate on a self-hosted server works without rooting the device; alternatively a single server certificate can be explicitly trusted per host in Actua after fingerprint review, with hostname verification still enforced
+- Editable primary/fallback server addresses with explicitly scoped private-LAN HTTP support and automatic failover without replacing local budgets; HTTPS connections trust manually installed user CAs (not just the system store), so a self-signed/private-CA certificate on a self-hosted server works without rooting the device; alternatively a single server certificate can be explicitly trusted per host in Actua after fingerprint review, with hostname verification still enforced; a PKCS#12 client certificate can be imported for servers that require mutual TLS (mTLS) and is presented on every Actual server request (not yet for WebDAV backups or Google Drive)
 - User-defined custom HTTP headers (e.g. `CF-Access-Client-Id`/`Secret`) sent with every
   request to the Actual server, configurable from the Connection screen for servers behind
   an auth proxy; values are encrypted with the session token's Keystore key, and the server
-  connection, budget encryption keys and trusted certificates are excluded from cloud backup and
+  connection, budget encryption keys, trusted certificates and the client certificate are excluded from cloud backup and
   device-to-device transfer
 - HLC, CRDT values/messages, protobuf sync protocol, Merkle tree, encryption; itemized with
   upstream links, test evidence and filed divergences in [docs/SYNC_PARITY.md](docs/SYNC_PARITY.md)

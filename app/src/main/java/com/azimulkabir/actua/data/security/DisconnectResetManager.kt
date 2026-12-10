@@ -43,7 +43,7 @@ class DisconnectResetManager(context: Context) {
         runCatching {
             val credentials = CredentialStore(app)
             val token = credentials.token() ?: return
-            val client = ActualServerClient(UrlConnectionTransport(TrustedCertificateStore(app)))
+            val client = ActualServerClient(UrlConnectionTransport(TrustedCertificateStore(app), ClientCertificateStore(app)))
                 .apply { customHeaders = credentials.customHeaders }
             // The first address that answers is the server that issued the session.
             listOf(credentials.serverUrl, credentials.fallbackServerUrl).filter(String::isNotBlank).distinct()
@@ -86,6 +86,7 @@ class DisconnectResetManager(context: Context) {
         workNames.forEach(workManager::cancelUniqueWork)
         notificationPrefs.edit().remove("scheduled_work").commit()
 
+        ClientCertificateStore(app).remove()
         CredentialStore(app).clearCredentialsNow()
     }
 

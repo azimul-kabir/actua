@@ -45,6 +45,7 @@ import com.azimulkabir.actua.data.network.ProviderAccountsResult
 import com.azimulkabir.actua.data.network.SimpleFinAccountsResult
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
+import com.azimulkabir.actua.data.security.ClientCertificateStore
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
 import com.azimulkabir.actua.data.budget.AccountReorderPlanner
@@ -1183,7 +1184,7 @@ class ActuaRepository(context: Context) {
         val serverUrl = credentials.serverUrl.takeIf(String::isNotBlank)
             ?: error("Connect to your Actual server before configuring bank sync.")
         val server = ActualServerClient(
-            UrlConnectionTransport(TrustedCertificateStore(appContext)),
+            UrlConnectionTransport(TrustedCertificateStore(appContext), ClientCertificateStore(appContext)),
         ).apply { customHeaders = credentials.customHeaders }
         return BankSyncClient(server, serverUrl, token)
     }

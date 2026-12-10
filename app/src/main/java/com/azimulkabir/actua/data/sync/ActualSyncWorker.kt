@@ -31,6 +31,7 @@ import com.azimulkabir.actua.data.notifications.ScheduleReminderScheduler
 import com.azimulkabir.actua.data.schedules.ActualScheduleWriter
 import com.azimulkabir.actua.data.schedules.SchedulePoster
 import com.azimulkabir.actua.data.security.BudgetEncryptionKeyStore
+import com.azimulkabir.actua.data.security.ClientCertificateStore
 import com.azimulkabir.actua.data.security.CredentialStore
 import java.util.concurrent.TimeUnit
 import com.azimulkabir.actua.widget.WidgetUpdater
@@ -186,7 +187,7 @@ object ActualSyncRunner {
             var sentThrough: String? = null
             val result = ActualBudgetDatabase.open(files.databaseFile(budgetId)).use { database ->
                 sentThrough = database.maxMessageTimestamp()
-                val server = ActualServerClient(UrlConnectionTransport(TrustedCertificateStore(context))).apply { customHeaders = credentials.customHeaders }
+                val server = ActualServerClient(UrlConnectionTransport(TrustedCertificateStore(context), ClientCertificateStore(context))).apply { customHeaders = credentials.customHeaders }
                 fun syncAt(url: String) = ActualSyncClient(url, token, server, database, fileId, groupId,
                     loadedKey?.keyId, loadedKey?.let { ActualMessageCipher(it.key) }).sync()
                 fun syncWithFallback() = try { syncAt(serverUrl) } catch (primary: Exception) {
