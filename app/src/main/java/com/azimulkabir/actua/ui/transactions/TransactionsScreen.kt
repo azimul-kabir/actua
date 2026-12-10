@@ -137,6 +137,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -1182,7 +1183,10 @@ fun TransactionsScreen(
                                     onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
                                     selectionMode = selectionModeOn, selected = isSelected,
                                     isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
-                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false)
+                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false,
+                                    onGoToOtherSide = onGoToTransferPartner?.takeIf { transaction.transferTransactionId != null }?.let { go ->
+                                        { transferPartner(transaction, allTransactions)?.let { partner -> go(transaction, partner) }; Unit }
+                                    })
                                 }
                             }
                         }
@@ -1213,7 +1217,10 @@ fun TransactionsScreen(
                                 onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
                                 selectionMode = selectionModeOn, selected = isSelected,
                                 isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
-                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false)
+                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false,
+                                    onGoToOtherSide = onGoToTransferPartner?.takeIf { transaction.transferTransactionId != null }?.let { go ->
+                                        { transferPartner(transaction, allTransactions)?.let { partner -> go(transaction, partner) }; Unit }
+                                    })
                             }
                         }
                     }
@@ -2025,16 +2032,21 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
     onClearedClick: (() -> Unit)? = null, tagColors: Map<String, String>? = null,
     selectionMode: Boolean = false, selected: Boolean = false, runningBalanceCents: Long? = null,
     showDivider: Boolean = true, isNew: Boolean = false, highlighted: Boolean = false,
-    swipeActions: List<CustomAccessibilityAction> = emptyList()) {
+    swipeActions: List<CustomAccessibilityAction> = emptyList(),
+    /** Opens the other side of a transfer when its pill is tapped; null leaves the pill inert. */
+    onGoToOtherSide: (() -> Unit)? = null) {
     val presentation = transactionRowPresentation(transaction, showAccount, transactionRowLabels())
     val effectiveTagColors = tagColors ?: rememberActualTagColors(transaction)
     val upcoming = transaction.isUpcoming
     val highlightDescription = stringResource(R.string.transaction_other_side_of_transfer)
+    val goToOtherSideLabel = stringResource(R.string.transaction_go_to_other_side)
+    val pillClick = onGoToOtherSide?.takeIf { transaction.type == Type.TRANSFER && !upcoming && !selectionMode }
+    val pillAction = pillClick?.let { go -> CustomAccessibilityAction(goToOtherSideLabel) { go(); true } }
     Row(modifier = Modifier.fillMaxWidth()
         .then(if (isNew) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)) else Modifier)
         .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f))
             .semantics { stateDescription = highlightDescription; liveRegion = LiveRegionMode.Polite } else Modifier)
-        .then(if (swipeActions.isNotEmpty()) Modifier.semantics { customActions = swipeActions } else Modifier)
+        .then(if (swipeActions.isNotEmpty() || pillAction != null) Modifier.semantics { customActions = swipeActions + listOfNotNull(pillAction) } else Modifier)
         .combinedClickable(onClick = onClick, onLongClick = onLongClick)
         .padding(horizontal = Spacing.screenHorizontal, vertical = TransactionRowVerticalPadding), verticalAlignment = Alignment.Top) {
         if (selectionMode && !upcoming) {
@@ -2077,11 +2089,12 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                     category = category,
                     notes = transaction.notes,
                     transfer = transaction.type == Type.TRANSFER,
+                    onCategoryClick = pillClick,
                     tagColors = effectiveTagColors,
                     modifier = Modifier.padding(top = if (upcoming || presentation.transferContext != null) 7.dp else 0.dp),
                 )
             } else if (category != null) {
-                CategoryChip(category, transaction.type == Type.TRANSFER)
+                CategoryChip(category, transaction.type == Type.TRANSFER, onClick = pillClick)
             }
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -2248,6 +2261,7 @@ private fun TransactionCategoryAndNote(
     transfer: Boolean,
     tagColors: Map<String, String>,
     modifier: Modifier,
+    onCategoryClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val categoryColor = if (transfer) colors.onSecondaryContainer else colors.onSurfaceVariant
@@ -2295,7 +2309,7 @@ private fun TransactionCategoryAndNote(
             if (category != null && categorySize != null) {
                 // Long category names still leave room for the note on the first line.
                 put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f)) {
-                    CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true)
+                    CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true, onClick = onCategoryClick)
                 })
             }
             tagSizes.forEach { (index, size) ->
@@ -2344,9 +2358,11 @@ private fun TransactionNoteParagraph(
 }
 
 @Composable
-private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false) {
+private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false,
+    onClick: (() -> Unit)? = null) {
     Surface(
-        modifier = modifier,
+        // A transfer's pill opens the other side of the transfer, as Actual's transfer arrow does.
+        modifier = if (onClick != null) modifier.clip(actuaPillShape()).clickable(onClick = onClick) else modifier,
         // Rows now sit on surfaceContainer cards, so the category pill uses the next tone up.
         color = if (transfer) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceContainerHighest,

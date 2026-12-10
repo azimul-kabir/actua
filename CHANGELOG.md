@@ -54,6 +54,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Tapping a transfer's pill in a register now opens the other side of the transfer ([#2072](https://github.com/azimul-kabir/actua/pull/2072))
 - Moved app settings and tools into Manage, with a new Appearance page ([#1988](https://github.com/azimul-kabir/actua/pull/1988))
 - Moved budget settings to the Budget tab and Manage → Dates & schedules ([#1980](https://github.com/azimul-kabir/actua/pull/1980))
 - Redesigned the Budget toolbar with a centred month selector and a single Budget menu ([#1978](https://github.com/azimul-kabir/actua/pull/1978))
