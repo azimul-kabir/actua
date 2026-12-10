@@ -275,6 +275,10 @@ private fun RuleEditor(
 ) {
     var draft by remember(rule.id) { mutableStateOf(rule) }
     var showPreviewList by remember { mutableStateOf(false) }
+    val canSave = draft.conditions.isNotEmpty() && draft.actions.isNotEmpty() && draft.actions.all { action ->
+        if (action.op != "set-split-amount" || action.options[SPLIT_METHOD]?.text != "formula") true
+        else action.options[SPLIT_FORMULA]?.text?.let { it.startsWith("=") && it.drop(1).isNotBlank() } == true
+    }
     val previewMatches = remember(draft.conditions, draft.conditionsOp) {
         if (draft.conditions.isNotEmpty()) onPreviewMatches?.invoke(draft) ?: emptyList()
         else emptyList()
@@ -403,7 +407,7 @@ private fun RuleEditor(
                         }
                     }
                 }
-                if (onApply != null && draft.conditions.isNotEmpty() && draft.actions.isNotEmpty()) {
+                if (onApply != null && canSave) {
                     TextButton(onClick = { onApply(draft) }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Outlined.Bolt, null, tint = MaterialTheme.colorScheme.primary)
                         Text(stringResource(R.string.fs_apply_rule_now), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = Spacing.sm))
@@ -418,7 +422,7 @@ private fun RuleEditor(
             ActuaPrimaryActionBar(
                 text = stringResource(R.string.fs_save_rule),
                 onClick = { onSave(draft) },
-                enabled = draft.conditions.isNotEmpty() && draft.actions.isNotEmpty(),
+                enabled = canSave,
                 icon = Icons.Outlined.Check,
             )
         }
@@ -509,7 +513,10 @@ private fun ActionEditor(index: Int, action: Rule.Action, data: RuleEditorData,
                 onChange(action.copy(field = it, value = defaultValue(it, "is"), options = action.options.filterKeys { key -> key == SPLIT_INDEX }))
             }
             ActuaCardDivider()
-            RuleValueEditor(field, "is", action.value, action.options, data) { value, options ->
+            val actionData = if (field == "payee" && action.options[SPLIT_INDEX]?.number != null) {
+                data.copy(payees = data.payees + data.transferPayees)
+            } else data
+            RuleValueEditor(field, "is", action.value, action.options, actionData) { value, options ->
                 onChange(action.copy(value = value, options = options))
             }
             ActuaCardDivider()
@@ -532,6 +539,7 @@ private fun ActionEditor(index: Int, action: Rule.Action, data: RuleEditorData,
 
 private const val SPLIT_INDEX = "splitIndex"
 private const val SPLIT_METHOD = "method"
+private const val SPLIT_FORMULA = "formula"
 private const val MAX_SPLIT_LINES = 10
 
 private fun splitOptions(index: Double, method: String) =
@@ -561,6 +569,7 @@ private fun SplitAmountEditor(action: Rule.Action, onChange: (Rule.Action) -> Un
         "fixed-amount" to stringResource(R.string.fs_split_method_fixed_amount),
         "fixed-percent" to stringResource(R.string.fs_split_method_percent),
         "remainder" to stringResource(R.string.fs_split_method_remainder),
+        "formula" to stringResource(R.string.fs_split_method_formula),
     )
     ActuaCardDivider()
     SplitLineRow(action.options[SPLIT_INDEX]?.number ?: 1.0, allowNone = false) { index ->
@@ -571,15 +580,33 @@ private fun SplitAmountEditor(action: Rule.Action, onChange: (Rule.Action) -> Un
         icon = Icons.Outlined.Tune,
         label = stringResource(R.string.fs_method),
         value = methods.firstOrNull { it.first == method }?.second ?: method,
-        choices = (methods + if (method == "formula") listOf("formula" to stringResource(R.string.fs_split_method_formula)) else emptyList())
-            .map { it.second to it.first },
+        choices = methods.map { it.second to it.first },
     ) { chosen ->
-        onChange(action.copy(
-            value = if (chosen == "remainder") RuleValue.Null else RuleValue.Number(0.0),
-            options = action.options + (SPLIT_METHOD to RuleValue.Text(chosen)),
+        if (chosen != method) onChange(action.copy(
+            value = if (chosen == "remainder" || chosen == "formula") RuleValue.Null else RuleValue.Number(0.0),
+            options = action.options - SPLIT_FORMULA + (SPLIT_METHOD to RuleValue.Text(chosen)),
         ))
     }
     when (method) {
+        "formula" -> {
+            ActuaCardDivider()
+            ActuaFormTextField(
+                icon = Icons.Outlined.Calculate,
+                label = stringResource(R.string.fs_split_method_formula),
+                value = action.options[SPLIT_FORMULA]?.text.orEmpty(),
+                placeholder = "=parent_amount / 2",
+                onValueChange = { text ->
+                    onChange(action.copy(options = action.options + (SPLIT_FORMULA to RuleValue.Text(text))))
+                },
+            )
+            Text(
+                stringResource(R.string.fs_split_formula_help),
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         "fixed-amount" -> {
             ActuaCardDivider()
             NumberInput(stringResource(R.string.fs_amount), action.value.number) { onChange(action.copy(value = RuleValue.Number(it))) }

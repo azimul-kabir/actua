@@ -134,6 +134,7 @@
     <string name="fs_split_method_percent">Pourcentage du reste</string>
     <string name="fs_split_method_remainder">Reste</string>
     <string name="fs_split_method_formula">Formule</string>
+    <string name="fs_split_formula_help">Commencez par = et saisissez les montants en unités monétaires. Pour calculer les intérêts mensuels d’un prêt dont le solde est négatif, à un taux annuel de 6 pour cent, utilisez =BALANCE_OF(\"Prêt\") * 0.06 / 12.</string>
     <string name="fs_percent">Pourcentage</string>
     <string name="fs_values">Valeurs</string>
     <string name="fs_split_suffix"> (ventilation %1$d)</string>

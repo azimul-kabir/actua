@@ -794,6 +794,10 @@ class ActuaRepository(context: Context) {
                 .map { RuleChoice(it.id, it.name) },
             categoryGroups = groups.filterNot { it.hidden }.map { RuleChoice(it.id, it.name) },
             names = allNames,
+            transferPayees = allPayees.mapNotNull { payee ->
+                val account = allAccounts.firstOrNull { it.id == payee.transferAccountId && !it.closed }
+                account?.let { RuleChoice(payee.id, allNames.getValue(payee.id)) }
+            },
         )
     }
 

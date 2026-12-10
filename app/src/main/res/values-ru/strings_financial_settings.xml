@@ -144,6 +144,7 @@
     <string name="fs_split_method_percent">Процент от остатка</string>
     <string name="fs_split_method_remainder">Остаток</string>
     <string name="fs_split_method_formula">Формула</string>
+    <string name="fs_split_formula_help">Начните с = и вводите суммы в денежных единицах. Чтобы рассчитать ежемесячные проценты по кредиту с отрицательным остатком и годовой ставкой 6 процентов, используйте =BALANCE_OF(\"Кредит\") * 0.06 / 12.</string>
     <string name="fs_percent">Процент</string>
     <string name="fs_values">Значения</string>
     <string name="fs_split_suffix"> (часть %1$d)</string>

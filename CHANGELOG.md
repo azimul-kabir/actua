@@ -7,6 +7,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Added
 
 - Added a Use budgeted amounts button to split transactions that fills each line from its category's budget for the month ([#2060](https://github.com/azimul-kabir/actua/pull/2060))
+- Added rule formulas for split amounts, including balance-based loan interest ([#2068](https://github.com/azimul-kabir/actua/pull/2068))
 - Added optional AI receipt scanning with user API keys and compatible local servers ([#2046](https://github.com/azimul-kabir/actua/pull/2046))
 - Added optional AI drafting from a transaction description ([#2055](https://github.com/azimul-kabir/actua/pull/2055))
 - Added optional AI explanations for changes between spending periods ([#2056](https://github.com/azimul-kabir/actua/pull/2056))

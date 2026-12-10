@@ -132,6 +132,7 @@
     <string name="fs_split_method_percent">Prozent des Rests</string>
     <string name="fs_split_method_remainder">Rest</string>
     <string name="fs_split_method_formula">Formel</string>
+    <string name="fs_split_formula_help">Beginne mit = und gib Beträge in Währungseinheiten ein. Für die monatlichen Zinsen eines Darlehens mit negativem Saldo und einem Jahreszins von 6 Prozent verwende =BALANCE_OF(\"Darlehen\") * 0.06 / 12.</string>
     <string name="fs_percent">Prozent</string>
     <string name="fs_values">Werte</string>
     <string name="fs_split_suffix"> (Teilbetrag %1$d)</string>
