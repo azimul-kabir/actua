@@ -148,7 +148,7 @@ choices and similar) to a file you choose. The file is encrypted on the phone
 with a password you enter, using the same client-side encryption as other
 backups, and Actua does not send it anywhere: you decide where to keep it. It
 does not contain your budget. Backup passwords, Google Drive and WebDAV sign-in,
-trusted certificates, the receipt photo folder permission, widgets and
+trusted certificates, client certificates, the receipt photo folder permission, widgets and
 notification access are never included. If you turn on "Include server login",
 the file also holds your server sign-in token, any custom headers and the
 budget encryption keys, only inside the encrypted file; anyone with the file

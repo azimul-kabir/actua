@@ -3,11 +3,13 @@ package com.azimulkabir.actua.data.network
 import com.azimulkabir.actua.data.sync.ServerKeyInfo
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import org.json.JSONObject
+import com.azimulkabir.actua.data.security.ClientCertificateStore
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
 
 data class LoginMethod(val method: String, val displayName: String, val active: Boolean)
 data class RemoteBudgetFile(val fileId: String, val groupId: String?, val name: String, val encryptedKeyId: String?)
@@ -155,18 +157,26 @@ fun interface ActualHttpTransport { fun execute(request: ActualHttpRequest): Act
 
 class UrlConnectionTransport(
     private val certificateStore: TrustedCertificateStore? = null,
+    private val clientCertificates: ClientCertificateStore? = null,
 ) : ActualHttpTransport {
     override fun execute(request: ActualHttpRequest): ActualHttpResponse {
         val connection = request.url.openConnection() as HttpURLConnection
         if (connection is HttpsURLConnection) {
-            certificateStore?.fingerprint(request.url.host)?.let { fingerprint ->
-                val trustManager = PinnedCertificateTrustManager(
-                    system = systemTrustManager(),
-                    host = request.url.host,
-                    expectedFingerprint = fingerprint,
-                )
+            val pinnedFingerprint = certificateStore?.fingerprint(request.url.host)
+            // The user's client certificate, if any, for servers that require mutual TLS.
+            val keyManagers = clientCertificates?.keyManagers()
+            if (pinnedFingerprint != null || keyManagers != null) {
+                val trustManagers = pinnedFingerprint?.let { fingerprint ->
+                    arrayOf<TrustManager>(
+                        PinnedCertificateTrustManager(
+                            system = systemTrustManager(),
+                            host = request.url.host,
+                            expectedFingerprint = fingerprint,
+                        ),
+                    )
+                }
                 val sslContext = SSLContext.getInstance("TLS").apply {
-                    init(null, arrayOf(trustManager), null)
+                    init(keyManagers, trustManagers, null)
                 }
                 connection.sslSocketFactory = sslContext.socketFactory
                 // Keep HttpsURLConnection's default hostname verifier. The pin only supplements

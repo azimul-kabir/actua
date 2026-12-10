@@ -94,7 +94,11 @@ import com.azimulkabir.actua.data.network.ServerCertificateExpiredException
 import com.azimulkabir.actua.data.network.ServerCertificateHostMismatchException
 import com.azimulkabir.actua.data.network.ServerCertificateInfo
 import com.azimulkabir.actua.data.network.ServerCertificateNotYetValidException
+import com.azimulkabir.actua.data.network.ClientCertificateException
+import com.azimulkabir.actua.data.network.ClientCertificateProblem
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
+import com.azimulkabir.actua.data.network.commonNameFromRfc2253
+import java.text.DateFormat
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
 import com.azimulkabir.actua.data.network.inspectServerCertificate
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
@@ -113,6 +117,7 @@ import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveBackupManager
 import com.azimulkabir.actua.data.budget.gdrive.InvalidPassphraseException
 import com.azimulkabir.actua.data.budget.gdrive.PassphraseRequiredException
 import com.azimulkabir.actua.data.security.BudgetEncryptionKeyStore
+import com.azimulkabir.actua.data.security.ClientCertificateStore
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.sync.ActualSyncRunner
 import com.azimulkabir.actua.data.sync.ActualSyncScheduler
@@ -314,8 +319,9 @@ fun ConnectionScreen(
     val resources = LocalResources.current
     val credentials = remember { CredentialStore(context) }
     val certificateStore = remember { TrustedCertificateStore(context) }
+    val clientCertificates = remember { ClientCertificateStore(context) }
     val client = remember {
-        ActualServerClient(UrlConnectionTransport(certificateStore)).apply {
+        ActualServerClient(UrlConnectionTransport(certificateStore, clientCertificates)).apply {
             customHeaders = credentials.customHeaders
         }
     }
@@ -333,6 +339,10 @@ fun ConnectionScreen(
     var activeServerUrl by remember { mutableStateOf(credentials.serverUrl) }
     var headerEntries by remember { mutableStateOf(credentials.customHeaders.toList()) }
     var showAddHeader by remember { mutableStateOf(false) }
+    var clientCertificate by remember { mutableStateOf(clientCertificates.info()) }
+    var pendingCertificate by remember { mutableStateOf<ByteArray?>(null) }
+    var certificatePassword by remember { mutableStateOf("") }
+    var certificatePasswordError by remember { mutableStateOf<String?>(null) }
     var headerNameInput by remember { mutableStateOf("") }
     var headerValueInput by remember { mutableStateOf("") }
     var editingConnection by remember { mutableStateOf(false) }
@@ -669,6 +679,34 @@ fun ConnectionScreen(
         if (granted) connectWithOpenId()
         else message = resources.getString(R.string.local_network_required)
     }
+    val clientCertificateLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            // A PKCS#12 identity is a few kilobytes; refuse anything wildly larger than that.
+            val bytes = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        val buffer = ByteArray(MAX_CLIENT_CERTIFICATE_BYTES + 1)
+                        var length = 0
+                        while (length < buffer.size) {
+                            val read = stream.read(buffer, length, buffer.size - length)
+                            if (read < 0) break
+                            length += read
+                        }
+                        buffer.copyOf(length)
+                    }
+                }.getOrNull()
+            }
+            if (bytes == null || bytes.isEmpty() || bytes.size > MAX_CLIENT_CERTIFICATE_BYTES) {
+                message = resources.getString(R.string.client_certificate_unreadable)
+            } else {
+                certificatePassword = ""
+                certificatePasswordError = null
+                pendingCertificate = bytes
+            }
+        }
+    }
     val importLocalBudgetLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
@@ -921,6 +959,55 @@ fun ConnectionScreen(
         ) { Text(stringResource(R.string.add)) } },
         dismissButton = { TextButton(onClick = { showAddHeader = false; headerNameInput = ""; headerValueInput = "" }) { Text(stringResource(R.string.cancel)) } },
     )
+
+    pendingCertificate?.let { archive ->
+        AlertDialog(
+            onDismissRequest = { pendingCertificate = null; certificatePassword = "" },
+            title = { Text(stringResource(R.string.import_client_certificate)) },
+            text = {
+                OutlinedTextField(
+                    value = certificatePassword,
+                    onValueChange = { certificatePassword = it; certificatePasswordError = null },
+                    label = { Text(stringResource(R.string.client_certificate_password)) },
+                    isError = certificatePasswordError != null,
+                    supportingText = certificatePasswordError?.let { error -> { Text(error) } },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                )
+            },
+            confirmButton = { TextButton(
+                onClick = {
+                    val password = certificatePassword.toCharArray()
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) { runCatching { clientCertificates.import(archive, password) } }
+                        result.onSuccess { info ->
+                            clientCertificate = info
+                            pendingCertificate = null
+                            certificatePassword = ""
+                            message = resources.getString(R.string.client_certificate_imported)
+                        }.onFailure { failure ->
+                            val text = resources.getString(when ((failure as? ClientCertificateException)?.problem) {
+                                ClientCertificateProblem.WrongPassword -> R.string.client_certificate_wrong_password
+                                ClientCertificateProblem.NoPrivateKey -> R.string.client_certificate_no_key
+                                ClientCertificateProblem.Expired -> R.string.client_certificate_expired
+                                ClientCertificateProblem.NotYetValid -> R.string.client_certificate_not_yet_valid
+                                else -> R.string.client_certificate_unreadable
+                            })
+                            if ((failure as? ClientCertificateException)?.problem == ClientCertificateProblem.WrongPassword) {
+                                certificatePasswordError = text
+                            } else {
+                                pendingCertificate = null
+                                certificatePassword = ""
+                                message = text
+                            }
+                        }
+                    }
+                },
+            ) { Text(stringResource(R.string.client_certificate_import)) } },
+            dismissButton = { TextButton(onClick = { pendingCertificate = null; certificatePassword = "" }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 
     if (showCreateBudget) AlertDialog(
         onDismissRequest = { if (!loading) showCreateBudget = false },
@@ -1701,6 +1788,40 @@ fun ConnectionScreen(
                     stringResource(R.string.custom_headers_description),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                ActuaGroupLabel(stringResource(R.string.client_certificate))
+                ActuaFormCard {
+                    val installed = clientCertificate
+                    if (installed != null) {
+                        Row(Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(commonNameFromRfc2253(installed.subject) ?: installed.subject,
+                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.client_certificate_valid_until,
+                                    DateFormat.getDateInstance(DateFormat.MEDIUM).format(installed.validUntil)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            IconButton(
+                                enabled = !loading,
+                                onClick = { clientCertificates.remove(); clientCertificate = null },
+                            ) { Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove_client_certificate)) }
+                        }
+                    } else {
+                        ActuaFormRow(
+                            icon = Icons.Outlined.Key,
+                            label = stringResource(R.string.import_client_certificate),
+                            value = null,
+                            enabled = !loading,
+                            onClick = { clientCertificateLauncher.launch(arrayOf("*/*")) },
+                        )
+                    }
+                }
+                Text(
+                    stringResource(R.string.client_certificate_description),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (!connected) {
                 ConnectionAction(
@@ -2144,3 +2265,6 @@ private fun ConnectionAction(
 
 /** What the re-download confirmation shows; [unsyncedChanges] is null when this device can't tell. */
 private class ResetRecoveryPrompt(val unsyncedChanges: Int?, val needsNewPassword: Boolean = false)
+
+/** A PKCS#12 client identity is a few kilobytes; larger files are not client certificates. */
+private const val MAX_CLIENT_CERTIFICATE_BYTES = 256 * 1024
