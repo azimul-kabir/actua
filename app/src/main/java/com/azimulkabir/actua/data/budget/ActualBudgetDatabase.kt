@@ -1930,12 +1930,16 @@ class ActualBudgetDatabase private constructor(
         }
         val args = if (hasPage && pageId != null) arrayOf(pageId) else null
         val order = listOf("y", "x").filter(columns::contains).plus("rowid").joinToString()
+        fun dimension(name: String, default: Int) = if (name in columns) "COALESCE($name, $default)" else "$default"
         val rows = mutableListOf<DashboardWidgetRow>()
         database.rawQuery(
-            "SELECT id, COALESCE(type, ''), meta FROM dashboard WHERE (tombstone = 0 OR tombstone IS NULL)$where ORDER BY $order",
+            "SELECT id, COALESCE(type, ''), meta, ${dimension("width", 12)}, ${dimension("height", 2)}, " +
+                "${dimension("x", 0)}, ${dimension("y", 0)} FROM dashboard " +
+                "WHERE (tombstone = 0 OR tombstone IS NULL)$where ORDER BY $order",
             args,
         ).use { cursor -> while (cursor.moveToNext()) rows += DashboardWidgetRow(
             cursor.getString(0), cursor.getString(1), cursor.stringOrNull(2),
+            cursor.getInt(3), cursor.getInt(4), cursor.getInt(5), cursor.getInt(6),
         ) }
         return rows
     }

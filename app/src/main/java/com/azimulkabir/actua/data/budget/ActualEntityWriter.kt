@@ -9,6 +9,7 @@ import com.azimulkabir.actua.data.sync.CrdtMessage
 import com.azimulkabir.actua.data.sync.CrdtValue
 import com.azimulkabir.actua.data.sync.HlcTimestamp
 import com.azimulkabir.actua.data.sync.HybridLogicalClock
+import com.azimulkabir.actua.data.reports.DashboardTemplate
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import java.util.UUID
 
@@ -741,10 +742,14 @@ class ActualEntityWriter(
 
     @Synchronized
     fun saveCustomReport(report: SavedReportRow): String {
-        val cleanName = report.name.trim().ifEmpty { "Untitled report" }
         val id = report.id.ifBlank { idFactory() }
+        persist(customReportFields(id, report))
+        return id
+    }
+
+    private fun customReportFields(id: String, report: SavedReportRow, includePresentation: Boolean = false): List<CrdtMessage> {
         val values = linkedMapOf<String, Any?>(
-            "name" to cleanName,
+            "name" to report.name.trim().ifEmpty { "Untitled report" },
             "start_date" to report.startDate,
             "end_date" to report.endDate,
             "date_static" to flag(report.dateStatic),
@@ -766,8 +771,11 @@ class ActualEntityWriter(
             "sort_by" to report.sortBy,
             "trim_intervals" to flag(report.trimIntervals),
         )
-        persist(fields("custom_reports", id, values))
-        return id
+        if (includePresentation) {
+            report.metadata?.let { values["metadata"] = it }
+            if (report.showTrendLines) values["show_trend_lines"] = 1
+        }
+        return fields("custom_reports", id, values)
     }
 
     @Synchronized
@@ -814,13 +822,40 @@ class ActualEntityWriter(
 
     @Synchronized
     fun createDashboardPage(name: String): String {
-        val clean = requiredName(name)
         val id = idFactory()
-        val values = linkedMapOf<String, Any?>("name" to clean, "tombstone" to 0)
+        persist(dashboardPageFields(id, name))
+        return id
+    }
+
+    private fun dashboardPageFields(id: String, name: String): List<CrdtMessage> {
+        val values = linkedMapOf<String, Any?>("name" to requiredName(name), "tombstone" to 0)
         // Without it a page sorts last, and ahead of the seeded page on a client that predates the column.
         database.nextDashboardPageSortOrder()?.let { values["sort_order"] = it }
-        persist(fields("dashboard_pages", id, values))
-        return id
+        return fields("dashboard_pages", id, values)
+    }
+
+    @Synchronized
+    internal fun importDashboardTemplate(template: DashboardTemplate): String {
+        val pageId = idFactory()
+        val reportIds = template.reports.associate { it.id to idFactory() }
+        val messages = dashboardPageFields(pageId, template.name).toMutableList()
+        template.reports.forEach { report ->
+            messages += customReportFields(reportIds.getValue(report.id), report, includePresentation = true)
+        }
+        template.widgets.forEach { widget ->
+            val meta = if (widget.type == "custom-report") {
+                org.json.JSONObject(requireNotNull(widget.metaJson)).apply {
+                    put("id", reportIds.getValue(getString("id")))
+                }.toString()
+            } else widget.metaJson
+            messages += fields("dashboard", idFactory(), linkedMapOf(
+                "type" to widget.type, "width" to widget.width, "height" to widget.height,
+                "x" to widget.x, "y" to widget.y, "meta" to meta, "tombstone" to 0,
+                "dashboard_page_id" to pageId,
+            ))
+        }
+        persist(messages)
+        return pageId
     }
 
     @Synchronized

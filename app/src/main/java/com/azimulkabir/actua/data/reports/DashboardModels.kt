@@ -1,7 +1,15 @@
 package com.azimulkabir.actua.data.reports
 
 data class DashboardPageRow(val id: String, val name: String)
-data class DashboardWidgetRow(val id: String, val type: String, val metaJson: String?)
+data class DashboardWidgetRow(
+    val id: String,
+    val type: String,
+    val metaJson: String?,
+    val width: Int = 12,
+    val height: Int = 2,
+    val x: Int = 0,
+    val y: Int = 0,
+)
 
 /** Row of Actual's `custom_reports` table (a saved report); read-only in Actua. */
 data class SavedReportRow(
