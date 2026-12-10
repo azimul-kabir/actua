@@ -20,5 +20,4 @@
     <string name="category_ai_applying">Applying categories…</string>
     <string name="category_ai_apply_failed">Could not apply the suggestions. Try again or categorize manually.</string>
     <string name="category_ai_outcome">%1$d applied, %2$d skipped.</string>
-    <string name="category_ai_settings">The same provider can suggest categories for selected transactions in Uncategorized.</string>
 </resources>

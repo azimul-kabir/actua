@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">下書きを作成できませんでした。説明を編集して再試行するか、取引を手入力してください。</string>
     <string name="transaction_ai_draft_send">送信して下書きを作成</string>
     <string name="transaction_ai_draft_manual">手入力する</string>
-    <string name="transaction_ai_draft_settings">このプロバイダは、取引追加画面でテキストから下書きを作成するときにも利用できます。</string>
 </resources>

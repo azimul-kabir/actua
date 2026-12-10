@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Marcar como não compensada</string>
     <string name="rule_ai_open_editor">Abrir no editor de regras</string>
     <string name="rule_ai_unavailable">Selecione transações com beneficiário (até %1$d beneficiários diferentes) para rascunhar uma regra.</string>
-    <string name="rule_ai_settings">O mesmo provedor pode rascunhar uma regra a partir dos beneficiários das transações selecionadas.</string>
 </resources>

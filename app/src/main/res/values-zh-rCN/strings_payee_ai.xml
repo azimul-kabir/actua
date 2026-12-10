@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">忽略</string>
     <string name="payee_ai_apply">应用</string>
     <string name="payee_ai_unavailable">请选择 1 至 %1$d 个有名称的收款人以获取清理建议。</string>
-    <string name="payee_ai_settings">同一提供商可以建议合并或重命名所选收款人中的哪些。只会发送所选收款人的名称。</string>
 </resources>

@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">No se pudo crear el borrador. Edita la descripción, vuelve a intentarlo o introduce la transacción manualmente.</string>
     <string name="transaction_ai_draft_send">Enviar y crear borrador</string>
     <string name="transaction_ai_draft_manual">Introducir manualmente</string>
-    <string name="transaction_ai_draft_settings">Este proveedor también está disponible para crear borradores desde texto al añadir una transacción.</string>
 </resources>

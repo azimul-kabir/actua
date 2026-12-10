@@ -21,6 +21,5 @@
     <string name="filter_ai_account">Счёт: %1$s</string>
     <string name="filter_ai_choose">Выберите совпадение для «%1$s»</string>
     <string name="filter_ai_apply">Применить фильтр</string>
-    <string name="filter_ai_settings">Тот же поставщик может преобразовать введённый запрос в фильтр транзакций.</string>
     <string name="filter_amount">Сумма</string>
 </resources>

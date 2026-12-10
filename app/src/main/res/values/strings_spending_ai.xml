@@ -9,7 +9,6 @@
     <string name="spending_ai_waiting">Reviewing spending changes…</string>
     <string name="spending_ai_failure">Could not explain the change. You can retry or return to the report.</string>
     <string name="spending_ai_send">Send and explain</string>
-    <string name="spending_ai_settings">This provider can also explain changes in the Spending report.</string>
     <string name="spending_ai_contributors">Main contributors</string>
     <string name="spending_ai_delta">Net change · %1$s %2$s</string>
 </resources>

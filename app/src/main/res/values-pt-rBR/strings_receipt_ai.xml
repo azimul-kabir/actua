@@ -5,7 +5,6 @@
     <string name="receipt_ai_settings_summary">O Actua pede confirmação antes de enviar cada recibo. Seu provedor pode cobrar pelo uso da API. O teste envia apenas uma solicitação de exemplo.</string>
     <string name="receipt_ai_active">A digitalização com IA está ativada</string>
     <string name="receipt_ai_inactive">Digitalização apenas no dispositivo</string>
-    <string name="receipt_ai_provider_value">Provedor: %1$s</string>
     <string name="receipt_ai_base_url">URL base da API</string>
     <string name="receipt_ai_base_url_hint">Por exemplo, http://192.168.1.10:11434/v1. Use HTTPS para servidores públicos. O HTTP local envia dados sem criptografia.</string>
     <string name="receipt_ai_model">ID do modelo</string>
@@ -36,4 +35,13 @@
     <string name="receipt_ai_cost_unknown">Não há estimativa de custo para este modelo. Confira os preços do seu provedor.</string>
     <string name="receipt_ai_cost_title">Custo estimado por leitura</string>
     <string name="receipt_ai_cost_note">As estimativas usam os preços de tabela nos EUA de cada provedor em dezembro de 2026 e um recibo típico, enviado como foto ou como texto conforme o ajuste acima. A cobrança do seu provedor pode ser diferente. Toque em um modelo para usá-lo.</string>
+    <string name="receipt_ai_connection_title">Conexão</string>
+    <string name="receipt_ai_provider">Provedor</string>
+    <string name="receipt_ai_used_for">Também usado para</string>
+    <string name="receipt_ai_use_drafts">Rascunhos de transações</string>
+    <string name="receipt_ai_use_spending">Análise de gastos</string>
+    <string name="receipt_ai_use_categories">Sugestões de categorias</string>
+    <string name="receipt_ai_use_filters">Filtros de transações</string>
+    <string name="receipt_ai_use_rules">Rascunhos de regras</string>
+    <string name="receipt_ai_use_payees">Limpeza de beneficiários</string>
 </resources>

@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Marquer comme non pointée</string>
     <string name="rule_ai_open_editor">Ouvrir dans l’éditeur de règles</string>
     <string name="rule_ai_unavailable">Sélectionnez des transactions avec un bénéficiaire nommé (jusqu’à %1$d bénéficiaires différents) pour rédiger une règle.</string>
-    <string name="rule_ai_settings">Le même fournisseur peut rédiger une règle à partir des bénéficiaires des transactions sélectionnées.</string>
 </resources>

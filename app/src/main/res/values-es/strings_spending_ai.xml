@@ -9,7 +9,6 @@
     <string name="spending_ai_waiting">Analizando los cambios en los gastos…</string>
     <string name="spending_ai_failure">No se pudo explicar el cambio. Puedes intentarlo de nuevo o volver al informe.</string>
     <string name="spending_ai_send">Enviar y explicar</string>
-    <string name="spending_ai_settings">Este proveedor también puede explicar cambios en el informe de gastos.</string>
     <string name="spending_ai_contributors">Principales factores</string>
     <string name="spending_ai_delta">Cambio neto · %1$s %2$s</string>
 </resources>

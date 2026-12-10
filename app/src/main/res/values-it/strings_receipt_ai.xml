@@ -5,7 +5,6 @@
     <string name="receipt_ai_settings_summary">Actua chiede conferma prima di inviare ogni ricevuta. Il fornitore potrebbe addebitare il costo di utilizzo dell’API. Il test invia solo una richiesta di esempio.</string>
     <string name="receipt_ai_active">La scansione con IA è attiva</string>
     <string name="receipt_ai_inactive">Scansione solo sul dispositivo</string>
-    <string name="receipt_ai_provider_value">Fornitore: %1$s</string>
     <string name="receipt_ai_base_url">URL di base dell’API</string>
     <string name="receipt_ai_base_url_hint">Ad esempio http://192.168.1.10:11434/v1. Usa HTTPS per i server pubblici. L’HTTP locale invia i dati senza cifratura.</string>
     <string name="receipt_ai_model">ID del modello</string>
@@ -36,4 +35,13 @@
     <string name="receipt_ai_cost_unknown">Nessuna stima dei costi per questo modello. Controlla i prezzi del tuo fornitore.</string>
     <string name="receipt_ai_cost_title">Costo stimato per scansione</string>
     <string name="receipt_ai_cost_note">Le stime usano i prezzi di listino USA di ogni fornitore a dicembre 2026 e una ricevuta tipica, inviata come foto o come testo in base all’impostazione sopra. La fattura del fornitore può variare. Tocca un modello per usarlo.</string>
+    <string name="receipt_ai_connection_title">Connessione</string>
+    <string name="receipt_ai_provider">Fornitore</string>
+    <string name="receipt_ai_used_for">Usato anche per</string>
+    <string name="receipt_ai_use_drafts">Bozze di transazioni</string>
+    <string name="receipt_ai_use_spending">Analisi delle spese</string>
+    <string name="receipt_ai_use_categories">Suggerimenti di categorie</string>
+    <string name="receipt_ai_use_filters">Filtri delle transazioni</string>
+    <string name="receipt_ai_use_rules">Bozze di regole</string>
+    <string name="receipt_ai_use_payees">Pulizia dei beneficiari</string>
 </resources>

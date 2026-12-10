@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">Impossible de créer le brouillon. Modifiez la description, réessayez ou saisissez la transaction manuellement.</string>
     <string name="transaction_ai_draft_send">Envoyer et créer un brouillon</string>
     <string name="transaction_ai_draft_manual">Saisir manuellement</string>
-    <string name="transaction_ai_draft_settings">Ce fournisseur permet aussi de créer un brouillon à partir de texte dans Ajouter une transaction.</string>
 </resources>

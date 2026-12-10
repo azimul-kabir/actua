@@ -9,7 +9,6 @@
     <string name="spending_ai_waiting">Analisi delle variazioni delle spese…</string>
     <string name="spending_ai_failure">Impossibile spiegare la variazione. Puoi riprovare o tornare al rapporto.</string>
     <string name="spending_ai_send">Invia e spiega</string>
-    <string name="spending_ai_settings">Questo fornitore può anche spiegare le variazioni nel rapporto delle spese.</string>
     <string name="spending_ai_contributors">Contributi principali</string>
     <string name="spending_ai_delta">Variazione netta · %1$s %2$s</string>
 </resources>

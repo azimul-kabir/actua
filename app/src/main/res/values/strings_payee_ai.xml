@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">Dismiss</string>
     <string name="payee_ai_apply">Apply</string>
     <string name="payee_ai_unavailable">Select between one and %1$d named payees to get cleanup suggestions.</string>
-    <string name="payee_ai_settings">The same provider can suggest which selected payees to merge or rename. Only the selected payee names are sent.</string>
 </resources>

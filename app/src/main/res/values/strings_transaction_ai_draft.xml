@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">Could not create a draft. Edit the description, try again, or enter the transaction manually.</string>
     <string name="transaction_ai_draft_send">Send and draft</string>
     <string name="transaction_ai_draft_manual">Enter manually</string>
-    <string name="transaction_ai_draft_settings">This provider is also available for drafting transactions from text in Add Transaction.</string>
 </resources>

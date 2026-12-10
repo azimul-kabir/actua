@@ -20,5 +20,4 @@
     <string name="category_ai_applying">Aplicando categorias…</string>
     <string name="category_ai_apply_failed">Não foi possível aplicar as sugestões. Tente novamente ou categorize manualmente.</string>
     <string name="category_ai_outcome">%1$d aplicadas, %2$d ignoradas.</string>
-    <string name="category_ai_settings">O mesmo provedor pode sugerir categorias para as transações selecionadas em Sem categoria.</string>
 </resources>

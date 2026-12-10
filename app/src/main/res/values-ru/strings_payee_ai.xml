@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">Отклонить</string>
     <string name="payee_ai_apply">Применить</string>
     <string name="payee_ai_unavailable">Выберите от одного до %1$d получателей с именами, чтобы получить предложения по очистке.</string>
-    <string name="payee_ai_settings">Тот же провайдер может предложить, каких из выбранных получателей объединить или переименовать. Отправляются только имена выбранных получателей.</string>
 </resources>

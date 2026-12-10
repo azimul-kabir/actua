@@ -5,7 +5,6 @@
     <string name="receipt_ai_settings_summary">Actua はレシートを送信するたびに確認します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
     <string name="receipt_ai_active">AI 読み取りが有効です</string>
     <string name="receipt_ai_inactive">デバイス内でのみ読み取る</string>
-    <string name="receipt_ai_provider_value">プロバイダ：%1$s</string>
     <string name="receipt_ai_base_url">API のベース URL</string>
     <string name="receipt_ai_base_url_hint">例：http://192.168.1.10:11434/v1。公開サーバーには HTTPS を使用してください。ローカル HTTP ではデータは暗号化されません。</string>
     <string name="receipt_ai_model">モデル ID</string>
@@ -36,4 +35,13 @@
     <string name="receipt_ai_cost_unknown">このモデルの費用の目安はありません。プロバイダーの料金をご確認ください。</string>
     <string name="receipt_ai_cost_title">1回のスキャンあたりの費用の目安</string>
     <string name="receipt_ai_cost_note">目安は2026年12月時点の各プロバイダーの米国定価と、上の設定に従って写真またはテキストで送信する一般的なレシートに基づきます。実際の請求額は異なる場合があります。モデルをタップすると使用できます。</string>
+    <string name="receipt_ai_connection_title">接続</string>
+    <string name="receipt_ai_provider">プロバイダ</string>
+    <string name="receipt_ai_used_for">ほかの用途</string>
+    <string name="receipt_ai_use_drafts">取引の下書き</string>
+    <string name="receipt_ai_use_spending">支出の分析</string>
+    <string name="receipt_ai_use_categories">カテゴリの提案</string>
+    <string name="receipt_ai_use_filters">取引フィルター</string>
+    <string name="receipt_ai_use_rules">ルールの作成</string>
+    <string name="receipt_ai_use_payees">支払先の整理</string>
 </resources>

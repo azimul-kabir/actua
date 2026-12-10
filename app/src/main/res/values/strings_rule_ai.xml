@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Mark as not cleared</string>
     <string name="rule_ai_open_editor">Open in rule editor</string>
     <string name="rule_ai_unavailable">Select transactions with a named payee (up to %1$d different payees) to draft a rule.</string>
-    <string name="rule_ai_settings">The same provider can draft a rule from the payees of selected transactions.</string>
 </resources>

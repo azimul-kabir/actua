@@ -20,5 +20,4 @@
     <string name="category_ai_applying">Applicazione delle categorie…</string>
     <string name="category_ai_apply_failed">Impossibile applicare i suggerimenti. Riprova o assegna le categorie manualmente.</string>
     <string name="category_ai_outcome">%1$d applicate, %2$d ignorate.</string>
-    <string name="category_ai_settings">Lo stesso fornitore può suggerire categorie per le transazioni selezionate in Senza categoria.</string>
 </resources>
