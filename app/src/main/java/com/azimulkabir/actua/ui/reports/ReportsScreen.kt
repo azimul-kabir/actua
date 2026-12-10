@@ -1,5 +1,9 @@
 package com.azimulkabir.actua.ui.reports
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.Canvas
@@ -201,8 +205,19 @@ fun ReportsScreen(
     onRenameDashboardPage: (pageId: String, name: String) -> Unit = { _, _ -> },
     onDeleteDashboardPage: (pageId: String) -> Unit = {},
     onExportReportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
+    onExportDashboard: ((String, android.net.Uri) -> Unit)? = null,
+    onImportDashboard: ((android.net.Uri) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
+    var exportPageId by rememberSaveable { mutableStateOf<String?>(null) }
+    val exportDashboard = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val pageId = exportPageId
+        exportPageId = null
+        if (uri != null && pageId != null) onExportDashboard?.invoke(pageId, uri)
+    }
+    val importDashboard = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportDashboard?.invoke(uri)
+    }
     var datePreset by rememberSaveable { mutableStateOf<String?>(null) }
     var accountIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var groupIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -379,6 +394,13 @@ fun ReportsScreen(
                     onCreatePage = { showCreatePageDialog = true },
                     onRenamePage = { showRenamePageDialog = true },
                     onDeletePage = { showDeletePageDialog = true },
+                    onExportPage = if (onExportDashboard != null && selected.id != SAVED_PAGE_ID) ({
+                        exportPageId = selected.id
+                        exportDashboard.launch("Actua dashboard.json")
+                    }) else null,
+                    onImportPage = if (onImportDashboard != null) ({
+                        importDashboard.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                    }) else null,
                 )
             }
             if (showDashboardPeriod && !period.isCurrent(today)) item {
@@ -1167,6 +1189,8 @@ private fun DashboardPicker(
     onCreatePage: (() -> Unit)? = null,
     onRenamePage: (() -> Unit)? = null,
     onDeletePage: (() -> Unit)? = null,
+    onExportPage: (() -> Unit)? = null,
+    onImportPage: (() -> Unit)? = null,
 ) {
     var anchorWidth by remember { mutableStateOf(0) }
     val anchorWidthDp = with(LocalDensity.current) { anchorWidth.toDp() }
@@ -1217,6 +1241,18 @@ private fun DashboardPicker(
                         text = { Text("Rename page...") },
                         leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                         onClick = { onOpenChange(false); onRenamePage() },
+                    )
+                }
+                if (onExportPage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.report_export_dashboard)) },
+                        onClick = { onOpenChange(false); onExportPage() },
+                    )
+                }
+                if (onImportPage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.report_import_dashboard)) },
+                        onClick = { onOpenChange(false); onImportPage() },
                     )
                 }
                 if (onDeletePage != null && selected.id != SAVED_PAGE_ID && pages.count { it.id != SAVED_PAGE_ID } > 1) {

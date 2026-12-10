@@ -3971,6 +3971,8 @@ private fun NavigationReportsScreen(
     onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     onExportReportCsv: (ReportDataTable, Uri) -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val savedReports = rememberLoaded(repository, dataVersion, initial = emptyList()) { repository.savedReports() }
     val reportEditorData = rememberLoaded(repository, dataVersion, initial = RuleEditorData()) { repository.ruleEditorData() }
     ReportsScreen(
@@ -4040,6 +4042,37 @@ private fun NavigationReportsScreen(
         onDeleteDashboardPage = { pageId ->
             onMutate(R.string.navigation_deleting_dashboard_page) {
                 repository.deleteDashboardPage(pageId)
+            }
+        },
+        onExportDashboard = { pageId, uri ->
+            scope.launch {
+                val exported = repository.withBackgroundOperation {
+                    runCatching {
+                        val template = repository.exportDashboardTemplate(pageId)
+                        val output = checkNotNull(context.contentResolver.openOutputStream(uri, "wt"))
+                        output.bufferedWriter().use { it.write(template) }
+                    }.isSuccess
+                }
+                android.widget.Toast.makeText(context,
+                    if (exported) R.string.report_dashboard_exported else R.string.report_dashboard_export_failed,
+                    android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+        onImportDashboard = { uri ->
+            onMutate(R.string.report_importing_dashboard) {
+                val unmatched = try {
+                    checkNotNull(context.contentResolver.openInputStream(uri)).use(repository::importDashboardTemplate)
+                } catch (error: org.json.JSONException) {
+                    throw IllegalArgumentException(context.getString(R.string.report_dashboard_import_failed), error)
+                } catch (error: IllegalArgumentException) {
+                    throw IllegalArgumentException(context.getString(R.string.report_dashboard_import_failed), error)
+                }
+                scope.launch {
+                    val message = if (unmatched == 0) context.getString(R.string.report_dashboard_imported)
+                    else context.resources.getQuantityString(R.plurals.report_dashboard_unmatched, unmatched, unmatched)
+                    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+                }
+                true
             }
         },
         onExportReportCsv = onExportReportCsv,

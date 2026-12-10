@@ -99,6 +99,8 @@ import com.azimulkabir.actua.model.BudgetTemplatePlanner
 import com.azimulkabir.actua.model.LoanConfig
 import com.azimulkabir.actua.model.LoanStatus
 import com.azimulkabir.actua.model.sortedForPaymentPriority
+import com.azimulkabir.actua.data.reports.DashboardTemplate
+import com.azimulkabir.actua.data.reports.DashboardTemplateJson
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.sync.ActualSyncScheduler
 import com.azimulkabir.actua.data.sync.CrdtMessage
@@ -2134,6 +2136,49 @@ class ActuaRepository(context: Context) {
     fun createDashboardPage(name: String): String {
         val entities = actualEntities ?: error("No active budget")
         return entities.createDashboardPage(name)
+    }
+
+    internal fun exportDashboardTemplate(pageId: String): String {
+        val db = actualDatabase ?: error("No active budget")
+        val page = db.fetchDashboardPages().firstOrNull { it.id == pageId } ?: error("Dashboard page not found")
+        val reports = db.fetchSavedReports().associateBy { it.id }
+        val included = linkedMapOf<String, SavedReportRow>()
+        val widgets = db.fetchDashboardWidgets(pageId).filter { widget ->
+            if (widget.type != "custom-report") true else {
+                val id = widget.metaJson?.let { runCatching { org.json.JSONObject(it).getString("id") }.getOrNull() }
+                val report = reports[id]
+                if (report == null) false else {
+                    included[report.id] = report
+                    true
+                }
+            }
+        }
+        return DashboardTemplateJson.encode(DashboardTemplate(page.name, widgets, included.values.toList()), dashboardReferences(db))
+    }
+
+    internal fun importDashboardTemplate(input: java.io.InputStream): Int {
+        val db = actualDatabase ?: error("No active budget")
+        val entities = actualEntities ?: error("No active budget")
+        val template = DashboardTemplateJson.read(input, dashboardReferences(db))
+        entities.importDashboardTemplate(template)
+        return template.unmatchedReferences
+    }
+
+    private fun dashboardReferences(db: ActualBudgetDatabase): Map<String, List<String>> = buildMap {
+        val accounts = db.fetchAccounts().associate { it.id to it.name }
+        accounts.forEach { (id, name) -> put(id, listOf("account", name)) }
+        db.fetchAccountGroups().forEach { put(it.id, listOf("account_group", it.name)) }
+        db.fetchCategoryGroups().forEach { group ->
+            put(group.id, listOf("category_group", group.name))
+            group.categories.forEach { put(it.id, listOf("category", group.name, it.name)) }
+        }
+        db.fetchPayees().forEach { payee ->
+            val transfer = payee.transferAccountId?.let(accounts::get)
+            put(payee.id, if (transfer == null) listOf("payee", payee.name) else listOf("transfer_payee", transfer))
+        }
+        db.fetchScheduleSummaries().forEach { schedule ->
+            schedule.name?.let { put(schedule.id, listOf("schedule", it)) }
+        }
     }
 
     fun renameDashboardPage(pageId: String, name: String): Boolean {
