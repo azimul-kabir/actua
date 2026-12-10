@@ -13,6 +13,7 @@ class BackupRulesTest {
         "receipt_ai.xml",
         "budget_encryption.xml",
         "trusted_server_certificates.xml",
+        "client_certificate.xml",
         "actua_gdrive_auth.xml",
         "gdrive_backup_encryption.xml",
         "webdav_backup.xml",
