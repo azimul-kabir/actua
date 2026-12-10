@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">AI 読み取りに失敗したため、デバイス上で読み取りました。</string>
     <string name="receipt_ai_reading">AI プロバイダからの応答を待っています…</string>
     <string name="receipt_ai_scan_privacy">このデバイス上で読み取るか、レシートを AI プロバイダに送信できます。</string>
+    <string name="receipt_ai_cost_estimate">1回のスキャンで約%1$s（100回で%2$s）</string>
+    <string name="receipt_ai_cost_unknown">このモデルの費用の目安はありません。プロバイダーの料金をご確認ください。</string>
+    <string name="receipt_ai_cost_title">1回のスキャンあたりの費用の目安</string>
+    <string name="receipt_ai_cost_note">目安は2026年12月時点の各プロバイダーの米国定価と、上の設定に従って写真またはテキストで送信する一般的なレシートに基づきます。実際の請求額は異なる場合があります。モデルをタップすると使用できます。</string>
 </resources>

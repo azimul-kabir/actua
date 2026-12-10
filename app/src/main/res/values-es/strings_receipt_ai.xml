@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">El escaneo con IA falló. Se usó el escaneo en el dispositivo.</string>
     <string name="receipt_ai_reading">Esperando al proveedor de IA…</string>
     <string name="receipt_ai_scan_privacy">Puedes escanear en este dispositivo o enviar el recibo a tu proveedor de IA.</string>
+    <string name="receipt_ai_cost_estimate">Unos %1$s por escaneo (%2$s por 100 escaneos)</string>
+    <string name="receipt_ai_cost_unknown">No hay estimación de coste para este modelo. Consulta los precios de tu proveedor.</string>
+    <string name="receipt_ai_cost_title">Coste estimado por escaneo</string>
+    <string name="receipt_ai_cost_note">Las estimaciones usan los precios de lista en EE. UU. de cada proveedor a diciembre de 2026 y un recibo típico, enviado como foto o como texto según el ajuste de arriba. La factura de tu proveedor puede variar. Toca un modelo para usarlo.</string>
 </resources>

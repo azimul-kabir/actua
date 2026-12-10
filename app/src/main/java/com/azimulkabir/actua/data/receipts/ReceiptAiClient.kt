@@ -20,8 +20,9 @@ import org.json.JSONObject
 import org.json.JSONTokener
 
 internal enum class ReceiptAiProvider(val label: String, val defaultModel: String) {
+    // Saved configurations store the name, so the order only sets the provider menu.
+    ANTHROPIC("Claude", "claude-haiku-5-5"),
     OPENAI("OpenAI", "gpt-4.1-mini"),
-    ANTHROPIC("Claude", "claude-haiku-4-5"),
     GEMINI("Gemini", "gemini-2.5-flash"),
     CUSTOM("OpenAI-compatible", ""),
 }
@@ -146,7 +147,9 @@ internal object ReceiptAiClient {
                         JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", jpeg)))
                 }
                 content.put(JSONObject().put("type", "text").put("text", prompt))
-                body.put("model", config.model).put("max_tokens", 700)
+                // Current Claude models think by default and thinking counts against max_tokens; a low cap can end
+                // the response before the JSON. Only tokens actually generated are billed.
+                body.put("model", config.model).put("max_tokens", 4096)
                     .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
             }
             ReceiptAiProvider.GEMINI -> {

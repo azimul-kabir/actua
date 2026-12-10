@@ -32,4 +32,8 @@
     <string name="receipt_ai_fallback">KI-Scan fehlgeschlagen. Der Beleg wurde auf dem Gerät gescannt.</string>
     <string name="receipt_ai_reading">Warten auf den KI-Anbieter…</string>
     <string name="receipt_ai_scan_privacy">Du kannst auf diesem Gerät scannen oder den Beleg an deinen KI-Anbieter senden.</string>
+    <string name="receipt_ai_cost_estimate">Etwa %1$s pro Scan (%2$s pro 100 Scans)</string>
+    <string name="receipt_ai_cost_unknown">Keine Kostenschätzung für dieses Modell. Prüfe die Preise deines Anbieters.</string>
+    <string name="receipt_ai_cost_title">Geschätzte Kosten pro Scan</string>
+    <string name="receipt_ai_cost_note">Die Schätzungen beruhen auf den US-Listenpreisen der Anbieter vom Dezember 2026 und einem typischen Beleg, gesendet als Foto oder als Text je nach Einstellung oben. Deine Anbieterrechnung kann abweichen. Tippe auf ein Modell, um es zu verwenden.</string>
 </resources>
