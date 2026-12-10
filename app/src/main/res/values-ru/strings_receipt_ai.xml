@@ -5,7 +5,6 @@
     <string name="receipt_ai_settings_summary">Actua запрашивает подтверждение перед отправкой каждого чека. Поставщик может взимать плату за использование API. При проверке отправляется только пример запроса.</string>
     <string name="receipt_ai_active">Сканирование с ИИ включено</string>
     <string name="receipt_ai_inactive">Сканирование только на устройстве</string>
-    <string name="receipt_ai_provider_value">Поставщик: %1$s</string>
     <string name="receipt_ai_base_url">Базовый URL API</string>
     <string name="receipt_ai_base_url_hint">Например, http://192.168.1.10:11434/v1. Для общедоступных серверов используйте HTTPS. Локальное подключение по HTTP передаёт данные без шифрования.</string>
     <string name="receipt_ai_model">Идентификатор модели</string>
@@ -36,4 +35,13 @@
     <string name="receipt_ai_cost_unknown">Для этой модели нет оценки стоимости. Проверьте цены вашего провайдера.</string>
     <string name="receipt_ai_cost_title">Примерная стоимость сканирования</string>
     <string name="receipt_ai_cost_note">Оценки основаны на прейскурантных ценах провайдеров в США на декабрь 2026 года и типичном чеке, отправленном как фото или как текст в зависимости от настройки выше. Счёт провайдера может отличаться. Нажмите на модель, чтобы выбрать её.</string>
+    <string name="receipt_ai_connection_title">Подключение</string>
+    <string name="receipt_ai_provider">Поставщик</string>
+    <string name="receipt_ai_used_for">Также используется для</string>
+    <string name="receipt_ai_use_drafts">Черновики транзакций</string>
+    <string name="receipt_ai_use_spending">Анализ расходов</string>
+    <string name="receipt_ai_use_categories">Предложения категорий</string>
+    <string name="receipt_ai_use_filters">Фильтры транзакций</string>
+    <string name="receipt_ai_use_rules">Черновики правил</string>
+    <string name="receipt_ai_use_payees">Очистка получателей</string>
 </resources>

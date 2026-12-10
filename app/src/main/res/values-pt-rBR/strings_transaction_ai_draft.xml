@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">Não foi possível criar o rascunho. Edite a descrição, tente novamente ou insira a transação manualmente.</string>
     <string name="transaction_ai_draft_send">Enviar e criar rascunho</string>
     <string name="transaction_ai_draft_manual">Inserir manualmente</string>
-    <string name="transaction_ai_draft_settings">Este provedor também pode criar rascunhos a partir de texto em Adicionar transação.</string>
 </resources>

@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">却下</string>
     <string name="payee_ai_apply">適用</string>
     <string name="payee_ai_unavailable">クリーンアップの提案を受けるには、名前のある支払先を1〜%1$d件選択してください。</string>
-    <string name="payee_ai_settings">同じプロバイダーが、選択した支払先のうちどれを統合または名前変更するかを提案できます。送信されるのは選択した支払先の名前だけです。</string>
 </resources>

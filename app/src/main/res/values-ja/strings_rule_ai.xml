@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">未照合にする</string>
     <string name="rule_ai_open_editor">ルールエディタで開く</string>
     <string name="rule_ai_unavailable">取引先名のある取引を選択してください（異なる取引先は最大 %1$d 件）。</string>
-    <string name="rule_ai_settings">同じプロバイダで、選択した取引の取引先からルールを作成できます。</string>
 </resources>

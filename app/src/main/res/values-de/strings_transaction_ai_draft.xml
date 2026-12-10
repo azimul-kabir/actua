@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">Kein Entwurf erstellt. Ändere die Beschreibung, versuche es erneut oder gib die Transaktion manuell ein.</string>
     <string name="transaction_ai_draft_send">Senden und Entwurf erstellen</string>
     <string name="transaction_ai_draft_manual">Manuell eingeben</string>
-    <string name="transaction_ai_draft_settings">Dieser Anbieter ist auch für Transaktionsentwürfe aus Text unter Transaktion hinzufügen verfügbar.</string>
 </resources>

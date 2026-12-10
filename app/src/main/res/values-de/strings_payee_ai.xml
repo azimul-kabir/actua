@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">Verwerfen</string>
     <string name="payee_ai_apply">Übernehmen</string>
     <string name="payee_ai_unavailable">Wähle ein bis %1$d benannte Zahlungsempfänger aus, um Bereinigungsvorschläge zu erhalten.</string>
-    <string name="payee_ai_settings">Derselbe Anbieter kann vorschlagen, welche ausgewählten Zahlungsempfänger zusammengeführt oder umbenannt werden. Es werden nur die Namen der ausgewählten Zahlungsempfänger gesendet.</string>
 </resources>

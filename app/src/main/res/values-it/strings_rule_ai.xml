@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Segna come non riconciliata</string>
     <string name="rule_ai_open_editor">Apri nell’editor delle regole</string>
     <string name="rule_ai_unavailable">Seleziona transazioni con un beneficiario (fino a %1$d beneficiari diversi) per creare una regola.</string>
-    <string name="rule_ai_settings">Lo stesso provider può creare una regola dai beneficiari delle transazioni selezionate.</string>
 </resources>

@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">Descartar</string>
     <string name="payee_ai_apply">Aplicar</string>
     <string name="payee_ai_unavailable">Selecciona de uno a %1$d beneficiarios con nombre para obtener sugerencias de limpieza.</string>
-    <string name="payee_ai_settings">El mismo proveedor puede sugerir qué beneficiarios seleccionados combinar o renombrar. Solo se envían los nombres de los beneficiarios seleccionados.</string>
 </resources>

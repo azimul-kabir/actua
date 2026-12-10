@@ -5,7 +5,6 @@
     <string name="receipt_ai_settings_summary">Actua asks before sending each receipt to your provider. Your provider may charge for API usage. Testing sends only a sample prompt.</string>
     <string name="receipt_ai_active">AI scanning is enabled</string>
     <string name="receipt_ai_inactive">On-device scanning only</string>
-    <string name="receipt_ai_provider_value">Provider: %1$s</string>
     <string name="receipt_ai_base_url">API base URL</string>
     <string name="receipt_ai_base_url_hint">For example, http://192.168.1.10:11434/v1. Use HTTPS for public servers. Local HTTP sends data without encryption.</string>
     <string name="receipt_ai_model">Model ID</string>
@@ -36,4 +35,13 @@
     <string name="receipt_ai_cost_unknown">No cost estimate for this model. Check your provider\'s pricing.</string>
     <string name="receipt_ai_cost_title">Estimated cost per scan</string>
     <string name="receipt_ai_cost_note">Estimates use each provider\'s US list prices as of December 2026 and a typical receipt, sent as a photo or as text according to the setting above. Your provider\'s bill may differ. Tap a model to use it.</string>
+    <string name="receipt_ai_connection_title">Connection</string>
+    <string name="receipt_ai_provider">Provider</string>
+    <string name="receipt_ai_used_for">Also used for</string>
+    <string name="receipt_ai_use_drafts">Transaction drafts</string>
+    <string name="receipt_ai_use_spending">Spending insights</string>
+    <string name="receipt_ai_use_categories">Category suggestions</string>
+    <string name="receipt_ai_use_filters">Transaction filters</string>
+    <string name="receipt_ai_use_rules">Rule drafts</string>
+    <string name="receipt_ai_use_payees">Payee cleanup</string>
 </resources>

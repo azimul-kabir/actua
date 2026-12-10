@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">标记为未结算</string>
     <string name="rule_ai_open_editor">在规则编辑器中打开</string>
     <string name="rule_ai_unavailable">请选择有收款方名称的交易（最多 %1$d 个不同的收款方）以起草规则。</string>
-    <string name="rule_ai_settings">同一服务商可以根据所选交易的收款方起草规则。</string>
 </resources>

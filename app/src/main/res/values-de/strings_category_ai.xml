@@ -20,5 +20,4 @@
     <string name="category_ai_applying">Kategorien werden übernommen …</string>
     <string name="category_ai_apply_failed">Vorschläge konnten nicht übernommen werden. Versuche es erneut oder kategorisiere manuell.</string>
     <string name="category_ai_outcome">%1$d übernommen, %2$d übersprungen.</string>
-    <string name="category_ai_settings">Derselbe Anbieter kann Kategorien für ausgewählte Buchungen ohne Kategorie vorschlagen.</string>
 </resources>

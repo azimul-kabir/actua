@@ -21,6 +21,5 @@
     <string name="filter_ai_account">Account: %1$s</string>
     <string name="filter_ai_choose">Choose a match for “%1$s”</string>
     <string name="filter_ai_apply">Apply filter</string>
-    <string name="filter_ai_settings">The same provider can turn a typed request into a Transactions filter.</string>
     <string name="filter_amount">Amount</string>
 </resources>

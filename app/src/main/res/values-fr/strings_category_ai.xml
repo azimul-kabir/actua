@@ -20,5 +20,4 @@
     <string name="category_ai_applying">Application des catégories…</string>
     <string name="category_ai_apply_failed">Impossible d’appliquer les suggestions. Réessayez ou catégorisez manuellement.</string>
     <string name="category_ai_outcome">%1$d appliquées, %2$d ignorées.</string>
-    <string name="category_ai_settings">Le même fournisseur peut suggérer des catégories pour les opérations sélectionnées dans Sans catégorie.</string>
 </resources>

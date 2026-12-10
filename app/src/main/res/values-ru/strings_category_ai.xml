@@ -20,5 +20,4 @@
     <string name="category_ai_applying">Применение категорий…</string>
     <string name="category_ai_apply_failed">Не удалось применить предложения. Повторите попытку или выберите категории вручную.</string>
     <string name="category_ai_outcome">Применено %1$d, пропущено %2$d.</string>
-    <string name="category_ai_settings">Тот же поставщик может предложить категории для выбранных транзакций в разделе «Без категории».</string>
 </resources>

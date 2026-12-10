@@ -5,7 +5,6 @@
     <string name="receipt_ai_settings_summary">Actua fragt vor dem Senden jedes Belegs nach. Dein Anbieter kann API-Gebühren berechnen. Beim Test wird nur eine Beispielanfrage gesendet.</string>
     <string name="receipt_ai_active">KI-Scan ist aktiviert</string>
     <string name="receipt_ai_inactive">Nur auf dem Gerät scannen</string>
-    <string name="receipt_ai_provider_value">Anbieter: %1$s</string>
     <string name="receipt_ai_base_url">API-Basis-URL</string>
     <string name="receipt_ai_base_url_hint">Zum Beispiel http://192.168.1.10:11434/v1. Verwende HTTPS für öffentliche Server. Lokales HTTP überträgt Daten unverschlüsselt.</string>
     <string name="receipt_ai_model">Modell-ID</string>
@@ -36,4 +35,13 @@
     <string name="receipt_ai_cost_unknown">Keine Kostenschätzung für dieses Modell. Prüfe die Preise deines Anbieters.</string>
     <string name="receipt_ai_cost_title">Geschätzte Kosten pro Scan</string>
     <string name="receipt_ai_cost_note">Die Schätzungen beruhen auf den US-Listenpreisen der Anbieter vom Dezember 2026 und einem typischen Beleg, gesendet als Foto oder als Text je nach Einstellung oben. Deine Anbieterrechnung kann abweichen. Tippe auf ein Modell, um es zu verwenden.</string>
+    <string name="receipt_ai_connection_title">Verbindung</string>
+    <string name="receipt_ai_provider">Anbieter</string>
+    <string name="receipt_ai_used_for">Auch verwendet für</string>
+    <string name="receipt_ai_use_drafts">Transaktionsentwürfe</string>
+    <string name="receipt_ai_use_spending">Ausgabenanalyse</string>
+    <string name="receipt_ai_use_categories">Kategorievorschläge</string>
+    <string name="receipt_ai_use_filters">Transaktionsfilter</string>
+    <string name="receipt_ai_use_rules">Regelentwürfe</string>
+    <string name="receipt_ai_use_payees">Zahlungsempfänger aufräumen</string>
 </resources>

@@ -19,5 +19,4 @@
     <string name="payee_ai_dismiss">Ignora</string>
     <string name="payee_ai_apply">Applica</string>
     <string name="payee_ai_unavailable">Seleziona da uno a %1$d beneficiari con nome per ottenere suggerimenti di pulizia.</string>
-    <string name="payee_ai_settings">Lo stesso fornitore può suggerire quali beneficiari selezionati unire o rinominare. Vengono inviati solo i nomi dei beneficiari selezionati.</string>
 </resources>

@@ -9,7 +9,6 @@
     <string name="spending_ai_waiting">Анализ изменений расходов…</string>
     <string name="spending_ai_failure">Не удалось объяснить изменение. Можно повторить попытку или вернуться к отчёту.</string>
     <string name="spending_ai_send">Отправить и объяснить</string>
-    <string name="spending_ai_settings">Этот поставщик также может пояснять изменения в отчёте о расходах.</string>
     <string name="spending_ai_contributors">Основные факторы</string>
     <string name="spending_ai_delta">Чистое изменение · %1$s %2$s</string>
 </resources>

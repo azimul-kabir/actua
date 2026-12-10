@@ -9,7 +9,6 @@
     <string name="spending_ai_waiting">Analisando a variação dos gastos…</string>
     <string name="spending_ai_failure">Não foi possível explicar a variação. Você pode tentar novamente ou voltar ao relatório.</string>
     <string name="spending_ai_send">Enviar e explicar</string>
-    <string name="spending_ai_settings">Este provedor também pode explicar variações no relatório de gastos.</string>
     <string name="spending_ai_contributors">Principais fatores</string>
     <string name="spending_ai_delta">Variação líquida · %1$s %2$s</string>
 </resources>

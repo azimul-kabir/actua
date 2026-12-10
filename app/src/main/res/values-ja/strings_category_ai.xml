@@ -20,5 +20,4 @@
     <string name="category_ai_applying">カテゴリを適用中…</string>
     <string name="category_ai_apply_failed">提案を適用できませんでした。再試行するか、手動で分類してください。</string>
     <string name="category_ai_outcome">%1$d件適用、%2$d件スキップしました。</string>
-    <string name="category_ai_settings">同じプロバイダで、未分類から選択した取引のカテゴリを提案できます。</string>
 </resources>

@@ -20,5 +20,4 @@
     <string name="category_ai_applying">正在应用类别…</string>
     <string name="category_ai_apply_failed">无法应用建议。请重试或手动分类。</string>
     <string name="category_ai_outcome">已应用 %1$d 笔，已跳过 %2$d 笔。</string>
-    <string name="category_ai_settings">同一提供商可以为未分类列表中选定的交易推荐类别。</string>
 </resources>

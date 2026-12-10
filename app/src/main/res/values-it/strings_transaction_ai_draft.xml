@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">Impossibile creare la bozza. Modifica la descrizione, riprova o inserisci la transazione manualmente.</string>
     <string name="transaction_ai_draft_send">Invia e crea bozza</string>
     <string name="transaction_ai_draft_manual">Inserisci manualmente</string>
-    <string name="transaction_ai_draft_settings">Questo fornitore consente anche di creare bozze dal testo in Aggiungi transazione.</string>
 </resources>

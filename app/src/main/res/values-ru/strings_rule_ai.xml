@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Отметить как не проведённую</string>
     <string name="rule_ai_open_editor">Открыть в редакторе правил</string>
     <string name="rule_ai_unavailable">Выберите транзакции с указанным получателем (не более %1$d разных получателей), чтобы составить правило.</string>
-    <string name="rule_ai_settings">Тот же провайдер может составить правило по получателям выбранных транзакций.</string>
 </resources>

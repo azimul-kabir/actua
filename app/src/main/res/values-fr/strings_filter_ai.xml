@@ -21,6 +21,5 @@
     <string name="filter_ai_account">Compte : %1$s</string>
     <string name="filter_ai_choose">Choisissez une correspondance pour « %1$s »</string>
     <string name="filter_ai_apply">Appliquer le filtre</string>
-    <string name="filter_ai_settings">Le même fournisseur peut transformer une demande saisie en filtre d’opérations.</string>
     <string name="filter_amount">Montant</string>
 </resources>

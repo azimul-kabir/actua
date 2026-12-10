@@ -9,5 +9,4 @@
     <string name="transaction_ai_draft_failure">无法生成草稿。请编辑描述后重试，或手动录入交易。</string>
     <string name="transaction_ai_draft_send">发送并生成草稿</string>
     <string name="transaction_ai_draft_manual">手动录入</string>
-    <string name="transaction_ai_draft_settings">添加交易时，也可以使用此服务提供商从文本生成草稿。</string>
 </resources>

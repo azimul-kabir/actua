@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Marcar como no conciliada</string>
     <string name="rule_ai_open_editor">Abrir en el editor de reglas</string>
     <string name="rule_ai_unavailable">Selecciona transacciones con beneficiario (hasta %1$d beneficiarios distintos) para redactar una regla.</string>
-    <string name="rule_ai_settings">El mismo proveedor puede redactar una regla a partir de los beneficiarios de las transacciones seleccionadas.</string>
 </resources>

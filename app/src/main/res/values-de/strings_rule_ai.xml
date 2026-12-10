@@ -17,5 +17,4 @@
     <string name="rule_ai_uncleared">Als nicht verbucht markieren</string>
     <string name="rule_ai_open_editor">Im Regeleditor öffnen</string>
     <string name="rule_ai_unavailable">Wähle Transaktionen mit benanntem Empfänger (bis zu %1$d verschiedene Empfänger), um eine Regel zu entwerfen.</string>
-    <string name="rule_ai_settings">Derselbe Anbieter kann aus den Empfängern ausgewählter Transaktionen eine Regel entwerfen.</string>
 </resources>

@@ -9,7 +9,6 @@
     <string name="spending_ai_waiting">正在分析支出变化…</string>
     <string name="spending_ai_failure">无法解释支出变化。你可以重试或返回报表。</string>
     <string name="spending_ai_send">发送并解释</string>
-    <string name="spending_ai_settings">此服务提供商也可用于解释支出报表中的变化。</string>
     <string name="spending_ai_contributors">主要变化因素</string>
     <string name="spending_ai_delta">净变化 · %1$s %2$s</string>
 </resources>
