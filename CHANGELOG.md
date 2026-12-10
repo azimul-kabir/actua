@@ -54,6 +54,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Moved AI settings to the main Settings page, under Automation ([#2077](https://github.com/azimul-kabir/actua/pull/2077))
 - Tapping a transfer's pill in a register now opens the other side of the transfer ([#2072](https://github.com/azimul-kabir/actua/pull/2072))
 - Moved app settings and tools into Manage, with a new Appearance page ([#1988](https://github.com/azimul-kabir/actua/pull/1988))
 - Moved budget settings to the Budget tab and Manage → Dates & schedules ([#1980](https://github.com/azimul-kabir/actua/pull/1980))

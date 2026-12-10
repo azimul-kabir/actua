@@ -243,8 +243,7 @@ prompt.
 
 Actua stores the configuration and API key on your device with Android Keystore
 encryption and leaves them out of backups and diagnostics. You can turn the feature
-off or remove the configuration in Manage → Transactions & Accounts → Receipt photos
-→ AI receipt scanning.
+off or remove the configuration in Manage → AI receipt scanning.
 
 ### Optional AI transaction drafting
 
