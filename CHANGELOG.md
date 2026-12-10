@@ -55,6 +55,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Changed
 
 - AI settings now default to Claude Haiku 5.5 and show an estimated cost per receipt scan ([#2078](https://github.com/azimul-kabir/actua/pull/2078))
+- Redesigned the AI settings page with a status card, grouped connection settings and a clearer cost list ([#2080](https://github.com/azimul-kabir/actua/pull/2080))
 - Tapping a transfer's pill in a register now opens the other side of the transfer ([#2072](https://github.com/azimul-kabir/actua/pull/2072))
 - Moved app settings and tools into Manage, with a new Appearance page ([#1988](https://github.com/azimul-kabir/actua/pull/1988))
 - Moved budget settings to the Budget tab and Manage → Dates & schedules ([#1980](https://github.com/azimul-kabir/actua/pull/1980))
