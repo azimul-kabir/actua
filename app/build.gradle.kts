@@ -55,7 +55,10 @@ android {
     }
 
     buildTypes {
-        debug { }
+        // Installs next to the Google Play build (same ID, different signing key) instead of failing to update it.
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         create("instrumented") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".test"
@@ -137,6 +140,35 @@ androidComponents {
 androidComponents {
     onVariants(selector().withBuildType("benchmarkRelease")) { variant ->
         variant.applicationId.set("com.azimulkabir.actua.benchmark")
+    }
+}
+
+// Launcher shortcuts must name the package they open, which differs per build type (.debug, .test,
+// .benchmark), and Android reads that attribute literally (no @string references). The build writes
+// res/xml/shortcuts.xml from src/main/shortcuts/shortcuts.xml with each variant's final application ID.
+abstract class GenerateShortcutsTask : DefaultTask() {
+    @get:Input abstract val applicationId: Property<String>
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val template: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val text = template.get().asFile.readText()
+        check("\${applicationId}" in text) { "shortcuts.xml template has no \${applicationId} placeholder" }
+        val out = outputDir.get().asFile.resolve("xml")
+        out.deleteRecursively()
+        out.mkdirs()
+        out.resolve("shortcuts.xml").writeText(text.replace("\${applicationId}", applicationId.get()))
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val generateShortcuts = tasks.register<GenerateShortcutsTask>("generateShortcuts${variant.name.replaceFirstChar { it.uppercase() }}") {
+            applicationId.set(variant.applicationId)
+            template.set(layout.projectDirectory.file("src/main/shortcuts/shortcuts.xml"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(generateShortcuts, GenerateShortcutsTask::outputDir)
     }
 }
 

@@ -12,13 +12,14 @@ class ReviewCapturedShortcutTest {
     @Test
     fun `review captured shortcut sends the capture review action to MainActivity`() {
         val shortcuts = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(File("src/main/res/xml/shortcuts.xml")).documentElement.getElementsByTagName("shortcut")
+            .parse(File("src/main/shortcuts/shortcuts.xml")).documentElement.getElementsByTagName("shortcut")
         val shortcut = (0 until shortcuts.length).map { shortcuts.item(it) as Element }
             .single { it.getAttribute("android:shortcutId") == "review_captured" }
         val intent = shortcut.getElementsByTagName("intent").item(0) as Element
 
         assertEquals(CapturedTransactionNotifications.ACTION_REVIEW, intent.getAttribute("android:action"))
         assertEquals("com.azimulkabir.actua.MainActivity", intent.getAttribute("android:targetClass"))
+        assertEquals("\${applicationId}", intent.getAttribute("android:targetPackage"))
     }
 
     @Test

@@ -31,7 +31,7 @@ Manual test builds are intentionally isolated from the normal Actua installation
 
 Android therefore installs **Actua Test** beside the regular **Actua** app instead of upgrading or replacing it. The two apps also have separate Android app storage, preferences, local databases, backups, widget configuration, and login/budget state. Installing or uninstalling Actua Test does not remove the production Actua app's local data.
 
-Launcher shortcut target packages are rewritten during the test build so Expense, Income, Transfer, and Search shortcuts continue to open the isolated Actua Test package.
+Launcher shortcuts take their target package from the build's application ID, so Expense, Income, Transfer, and Search shortcuts open the isolated Actua Test package.
 
 ## Signing
 
