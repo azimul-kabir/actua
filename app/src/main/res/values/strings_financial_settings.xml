@@ -114,7 +114,7 @@
     <string name="fs_split_method_percent">Percent of remainder</string>
     <string name="fs_split_method_remainder">Remainder</string>
     <string name="fs_split_method_formula">Formula</string>
-    <string name="fs_split_formula_help">Start with = and enter amounts in currency units. For monthly interest on a loan with a negative balance and 6% APR, use =BALANCE_OF(\"Loan\") * 0.06 / 12.</string>
+    <string name="fs_split_formula_help">Start with = and enter amounts in currency units. For monthly interest on a loan with a negative balance and an annual rate of 6 percent, use =BALANCE_OF(\"Loan\") * 0.06 / 12.</string>
     <string name="fs_percent">Percent</string>
     <string name="fs_values">Values</string>
     <string name="fs_split_suffix"> (split %1$d)</string>

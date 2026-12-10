@@ -115,6 +115,7 @@
     <string name="fs_split_method_percent">Porcentagem do restante</string>
     <string name="fs_split_method_remainder">Restante</string>
     <string name="fs_split_method_formula">Fórmula</string>
+    <string name="fs_split_formula_help">Comece com = e insira os valores em unidades monetárias. Para calcular os juros mensais de um empréstimo com saldo negativo e taxa anual de 6 por cento, use =BALANCE_OF(\"Empréstimo\") * 0.06 / 12.</string>
     <string name="fs_percent">Porcentagem</string>
     <string name="fs_values">Valores</string>
     <string name="fs_split_suffix"> (divisão %1$d)</string>
