@@ -15,6 +15,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added optional AI natural-language filters for Transactions and an amount filter that saved filters keep ([#2059](https://github.com/azimul-kabir/actua/pull/2059))
 - Added optional AI rule drafts from selected transactions that open in the rule editor for review ([#2062](https://github.com/azimul-kabir/actua/pull/2062))
 - Added optional AI suggestions to merge and rename selected payees, applied one at a time through the existing payee actions ([#2063](https://github.com/azimul-kabir/actua/pull/2063))
+- Added rule formulas for split amounts, including balance-based loan interest ([#2068](https://github.com/azimul-kabir/actua/pull/2068))
 
 ### Fixed
 
