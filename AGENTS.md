@@ -93,6 +93,11 @@ scanning). Its release APK is also published on GitHub as `Actua-v<version>.apk`
 signed with the release key. Unit-test, lint and connected-test tasks must name
 the flavor explicitly.
 
+Debug builds install as `com.azimulkabir.actua.debug` ("Actua Debug"), next to
+the Google Play release rather than over it. Launcher shortcuts are generated
+per variant from `app/src/main/shortcuts/shortcuts.xml`, whose
+`${applicationId}` placeholder becomes the build's application ID.
+
 ```sh
 ./gradlew assembleDebug testPlaystoreInstrumentedUnitTest lintPlaystoreDebug
 # With an emulator/device connected (the test build type is "instrumented"):

@@ -65,15 +65,6 @@ jobs:
               raise SystemExit("Expected the release build type's signing config was not found")
           gradle.write_text(text.replace(old, new), encoding="utf-8")
 
-          shortcuts = Path("app/src/main/res/xml/shortcuts.xml")
-          if shortcuts.exists():
-              text = shortcuts.read_text(encoding="utf-8")
-              old = 'android:targetPackage="com.azimulkabir.actua"'
-              new = 'android:targetPackage="com.azimulkabir.actua.test"'
-              if old not in text:
-                  raise SystemExit("Expected production launcher shortcut targetPackage was not found")
-              text = text.replace(old, new)
-              shortcuts.write_text(text, encoding="utf-8")
           PY
 
       - name: Build test APK without signing secrets
