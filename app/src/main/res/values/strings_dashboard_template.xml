@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="report_export_dashboard">Export dashboard…</string>
     <string name="report_import_dashboard">Import dashboard…</string>
     <string name="report_importing_dashboard">Importing dashboard</string>
