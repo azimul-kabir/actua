@@ -44,4 +44,11 @@
     <string name="receipt_ai_use_filters">交易筛选</string>
     <string name="receipt_ai_use_rules">规则草稿</string>
     <string name="receipt_ai_use_payees">收款人整理</string>
+    <string name="receipt_ai_used_for_hint">点按某项功能即可查看其位置。</string>
+    <string name="receipt_ai_where_drafts">打开%1$s，然后点按%2$s。</string>
+    <string name="receipt_ai_where_spending">在%1$s中，带有对比期间的支出小组件会显示%2$s。</string>
+    <string name="receipt_ai_where_categories">在%1$s中选择%2$s筛选条件，长按交易将其选中，然后打开%3$s → %4$s。</string>
+    <string name="receipt_ai_where_filters">在%1$s中，点按筛选条件末尾的%2$s。</string>
+    <string name="receipt_ai_where_rules">在%1$s中长按同一收款人的交易将其选中，然后打开%2$s → %3$s。</string>
+    <string name="receipt_ai_where_payees">在%1$s → %2$s中长按收款人将其选中，然后打开%3$s → %4$s。</string>
 </resources>

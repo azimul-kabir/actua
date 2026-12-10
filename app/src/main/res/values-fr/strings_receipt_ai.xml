@@ -44,4 +44,11 @@
     <string name="receipt_ai_use_filters">Filtres d’opérations</string>
     <string name="receipt_ai_use_rules">Brouillons de règles</string>
     <string name="receipt_ai_use_payees">Nettoyage des bénéficiaires</string>
+    <string name="receipt_ai_used_for_hint">Touchez une fonctionnalité pour savoir où la trouver.</string>
+    <string name="receipt_ai_where_drafts">Ouvrez %1$s et touchez %2$s.</string>
+    <string name="receipt_ai_where_spending">Dans %1$s, un widget de dépenses avec une période de comparaison affiche %2$s.</string>
+    <string name="receipt_ai_where_categories">Dans %1$s, choisissez le filtre %2$s, appuyez longuement sur des opérations pour les sélectionner, puis ouvrez %3$s → %4$s.</string>
+    <string name="receipt_ai_where_filters">Dans %1$s, touchez %2$s à la fin des filtres.</string>
+    <string name="receipt_ai_where_rules">Dans %1$s, appuyez longuement sur des opérations d’un même bénéficiaire pour les sélectionner, puis ouvrez %2$s → %3$s.</string>
+    <string name="receipt_ai_where_payees">Dans %1$s → %2$s, appuyez longuement sur des bénéficiaires pour les sélectionner, puis ouvrez %3$s → %4$s.</string>
 </resources>

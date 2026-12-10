@@ -44,4 +44,11 @@
     <string name="receipt_ai_use_filters">Transaction filters</string>
     <string name="receipt_ai_use_rules">Rule drafts</string>
     <string name="receipt_ai_use_payees">Payee cleanup</string>
+    <string name="receipt_ai_used_for_hint">Tap a feature to see where to find it.</string>
+    <string name="receipt_ai_where_drafts">Open %1$s and tap %2$s.</string>
+    <string name="receipt_ai_where_spending">On %1$s, a spending widget with a comparison period shows %2$s.</string>
+    <string name="receipt_ai_where_categories">On %1$s, choose the %2$s filter, long-press transactions to select them, then open %3$s → %4$s.</string>
+    <string name="receipt_ai_where_filters">On %1$s, tap %2$s at the end of the filter chips.</string>
+    <string name="receipt_ai_where_rules">On %1$s, long-press transactions from one payee to select them, then open %2$s → %3$s.</string>
+    <string name="receipt_ai_where_payees">In %1$s → %2$s, long-press payees to select them, then open %3$s → %4$s.</string>
 </resources>
