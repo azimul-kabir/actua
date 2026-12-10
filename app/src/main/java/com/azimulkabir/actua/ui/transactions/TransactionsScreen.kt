@@ -801,14 +801,14 @@ fun TransactionsScreen(
                             if (onSuggestCategories != null && transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED) {
                                 val eligible = selectedTransactions.filter(CategorySuggestions::canSelect)
                                 if (eligible.isNotEmpty()) {
-                                    DropdownMenuItem(text = { Text(stringResource(R.string.category_ai_title)) }, onClick = {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.category_ai_title)) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) }, onClick = {
                                         bulkMenuOpen = false
                                         onSuggestCategories(eligible.map { it.id }) { selectionModeOn = false }
                                     })
                                 }
                             }
                             if (onDraftRule != null) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.rule_ai_action)) }, onClick = {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.rule_ai_action)) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) }, onClick = {
                                     bulkMenuOpen = false
                                     onDraftRule(selectedTransactions.map { it.id })
                                 })

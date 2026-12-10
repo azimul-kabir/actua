@@ -53,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +61,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -494,23 +498,53 @@ private fun StatusMessage(@StringRes message: Int) {
     }
 }
 
-/** Another feature that uses the same provider. */
-private class UsedFor(val icon: ImageVector, @StringRes val label: Int)
-
-private val usedFor = listOf(
-    UsedFor(Icons.Outlined.EditNote, R.string.receipt_ai_use_drafts),
-    UsedFor(Icons.Outlined.Insights, R.string.receipt_ai_use_spending),
-    UsedFor(Icons.Outlined.Category, R.string.receipt_ai_use_categories),
-    UsedFor(Icons.Outlined.FilterList, R.string.receipt_ai_use_filters),
-    UsedFor(Icons.AutoMirrored.Outlined.Rule, R.string.receipt_ai_use_rules),
-    UsedFor(Icons.Outlined.People, R.string.receipt_ai_use_payees),
+/** Another feature that uses the same provider, and how to find it: its hint and the labels the hint names. */
+private class UsedFor(
+    val icon: ImageVector,
+    @StringRes val label: Int,
+    @StringRes val where: Int,
+    val whereArgs: List<Int>,
 )
 
-/** The other features that use this provider, as small labelled pills. */
+private val usedFor = listOf(
+    UsedFor(
+        Icons.Outlined.EditNote, R.string.receipt_ai_use_drafts, R.string.receipt_ai_where_drafts,
+        listOf(R.string.transaction_add, R.string.transaction_ai_draft_title),
+    ),
+    UsedFor(
+        Icons.Outlined.Insights, R.string.receipt_ai_use_spending, R.string.receipt_ai_where_spending,
+        listOf(R.string.navigation_reports, R.string.spending_ai_title),
+    ),
+    UsedFor(
+        Icons.Outlined.Category, R.string.receipt_ai_use_categories, R.string.receipt_ai_where_categories,
+        listOf(
+            R.string.navigation_transactions, R.string.transactions_filter_uncategorized,
+            R.string.transactions_more_actions, R.string.category_ai_title,
+        ),
+    ),
+    UsedFor(
+        Icons.Outlined.FilterList, R.string.receipt_ai_use_filters, R.string.receipt_ai_where_filters,
+        listOf(R.string.navigation_transactions, R.string.filter_ai_action),
+    ),
+    UsedFor(
+        Icons.AutoMirrored.Outlined.Rule, R.string.receipt_ai_use_rules, R.string.receipt_ai_where_rules,
+        listOf(R.string.navigation_transactions, R.string.transactions_more_actions, R.string.rule_ai_action),
+    ),
+    UsedFor(
+        Icons.Outlined.People, R.string.receipt_ai_use_payees, R.string.receipt_ai_where_payees,
+        listOf(R.string.navigation_manage, R.string.settings_payees, R.string.payee_ai_more_actions, R.string.payee_ai_action),
+    ),
+)
+
+/**
+ * The other features that use this provider, as pills. Tapping one selects it and shows where to
+ * find that feature; tapping it again hides the hint.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UsedForChips() {
     val colors = MaterialTheme.colorScheme
+    var shown by rememberSaveable { mutableStateOf<Int?>(null) }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -519,7 +553,14 @@ private fun UsedForChips() {
             .padding(horizontal = Spacing.screenHorizontal),
     ) {
         usedFor.forEach { item ->
-            Surface(shape = CircleShape, color = colors.secondaryContainer, contentColor = colors.onSecondaryContainer) {
+            val selected = shown == item.label
+            Surface(
+                selected = selected,
+                onClick = { shown = if (selected) null else item.label },
+                shape = CircleShape,
+                color = if (selected) colors.primary else colors.secondaryContainer,
+                contentColor = if (selected) colors.onPrimary else colors.onSecondaryContainer,
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -530,6 +571,30 @@ private fun UsedForChips() {
                     Spacer(Modifier.width(Spacing.sm))
                     Text(stringResource(item.label), style = MaterialTheme.typography.labelLarge)
                 }
+            }
+        }
+    }
+    val item = usedFor.firstOrNull { it.label == shown }
+    if (item == null) {
+        Footnote(stringResource(R.string.receipt_ai_used_for_hint))
+    } else {
+        val args = item.whereArgs.map { stringResource(it) }.toTypedArray<Any>()
+        Surface(
+            color = colors.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.screenHorizontal)
+                .padding(top = Spacing.md),
+        ) {
+            Row(Modifier.padding(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
+                Icon(item.icon, contentDescription = null, tint = colors.primary)
+                Spacer(Modifier.width(Spacing.md))
+                Text(
+                    stringResource(item.where, *args),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
         }
     }
