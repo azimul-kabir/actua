@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -110,7 +111,7 @@ class AppNavigationTabBarTest {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
-        composeRule.onNodeWithText("Transaction", useUnmergedTree = true).assertDoesNotExist() // the FAB's label
+        composeRule.onNodeWithTag("transactionFab", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Add", useUnmergedTree = true).assertExists()
     }
 
@@ -128,7 +129,7 @@ class AppNavigationTabBarTest {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
-        composeRule.onNodeWithText("Transaction", useUnmergedTree = true).assertDoesNotExist() // FAB is gone
+        composeRule.onNodeWithTag("transactionFab", useUnmergedTree = true).assertDoesNotExist() // FAB is gone
         composeRule.onNodeWithContentDescription("Add", useUnmergedTree = true).assertExists()
 
         composeRule.onNodeWithContentDescription("Add", useUnmergedTree = true).performClick()
