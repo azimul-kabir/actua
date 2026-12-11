@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.NetworkCheck
+import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PowerSettingsNew
@@ -507,6 +508,10 @@ private class UsedFor(
 )
 
 private val usedFor = listOf(
+    UsedFor(
+        Icons.Outlined.UploadFile, R.string.receipt_ai_use_statements, R.string.receipt_ai_where_statements,
+        listOf(R.string.navigation_manage, R.string.import_transactions_title, R.string.import_ai_read),
+    ),
     UsedFor(
         Icons.Outlined.EditNote, R.string.receipt_ai_use_drafts, R.string.receipt_ai_where_drafts,
         listOf(R.string.transaction_add, R.string.transaction_ai_draft_title),

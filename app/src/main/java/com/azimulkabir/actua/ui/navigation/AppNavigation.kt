@@ -70,7 +70,9 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
@@ -273,6 +275,7 @@ import com.azimulkabir.actua.widget.WidgetActions
 import com.azimulkabir.actua.widget.WidgetUpdater
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
+import com.azimulkabir.actua.data.importing.StatementFormatDetector
 import com.azimulkabir.actua.data.security.CredentialStore
 
 /**
@@ -912,6 +915,7 @@ fun AppNavigation(
     val receiptScanner = remember { createReceiptScanner(context) }
     // A receipt or payment screenshot shared from another app, read when the new transaction form opens (#1861).
     var sharedReceiptImage by remember { mutableStateOf<Uri?>(null) }
+    var sharedImageChoice by rememberSaveable { mutableStateOf<Uri?>(null) }
     val savedTransactionFilterStore = remember(context) { SavedTransactionFilters(context) }
     var savedTransactionFilters by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(savedTransactionFilterStore::list).orEmpty())
@@ -1495,8 +1499,21 @@ fun AppNavigation(
         }
     }
 
+    fun openSharedReceipt(uri: Uri) {
+        destination = MainDestination.Transactions
+        addOrigin = MainDestination.Transactions
+        editingTransaction = null
+        transactionPrefill = null
+        editorReturnsToTransactions = false
+        editorReturnsToCategory = false
+        newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
+        sharedReceiptImage = uri
+        detail = DetailDestination.EditTransaction
+    }
+
     LaunchedEffect(launchRequest?.nonce) {
         val request = launchRequest ?: return@LaunchedEffect
+        sharedImageChoice = null
         if (!repository.isUsingActualBudget) {
             destination = MainDestination.Manage
             detail = DetailDestination.Connection
@@ -1618,15 +1635,15 @@ fun AppNavigation(
                 detail = DetailDestination.Main
             }
             SHARED_RECEIPT_IMAGE_ACTION -> {
-                destination = MainDestination.Transactions
-                addOrigin = MainDestination.Transactions
-                editingTransaction = null
-                transactionPrefill = null
-                editorReturnsToTransactions = false
-                editorReturnsToCategory = false
-                newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
-                sharedReceiptImage = request.target?.let(Uri::parse)
-                detail = DetailDestination.EditTransaction
+                val uri = request.target?.let(Uri::parse)
+                if (uri != null) {
+                    val offerStatement = CredentialStore(context).receiptAiEnabled && withContext(Dispatchers.IO) {
+                        val mimeType = runCatching { context.contentResolver.getType(uri) }.getOrNull()
+                        StatementFormatDetector.isStatementImageMime(mimeType) ||
+                            mimeType in listOf(null, "application/octet-stream", "image/*")
+                    }
+                    if (offerStatement) sharedImageChoice = uri else openSharedReceipt(uri)
+                }
             }
             WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER -> {
                 destination = MainDestination.Transactions
@@ -1643,6 +1660,27 @@ fun AppNavigation(
             }
         }
         onLaunchRequestConsumed()
+    }
+
+    sharedImageChoice?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { sharedImageChoice = null },
+            title = { Text(stringResource(R.string.import_ai_shared_image_title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    sharedImageChoice = null
+                    openSharedReceipt(uri)
+                }) { Text(stringResource(R.string.scan_receipt_title)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    sharedImageChoice = null
+                    sharedImportFile = uri
+                    destination = MainDestination.Manage
+                    detail = DetailDestination.ImportTransactions
+                }) { Text(stringResource(R.string.import_ai_shared_image_statement)) }
+            },
+        )
     }
 
     // Tabs can be hidden/reordered, so the exit tab for the back gesture follows the

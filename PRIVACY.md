@@ -41,12 +41,12 @@ locations.
 
 ## Imports
 
-CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notification imports are
-processed entirely on your device to create transactions in your budget.
-Imported files and their contents are not uploaded anywhere except as part of
-the transactions they produce, which sync to your own Actual server like any
-other budget data. A statement file shared to Actua from another app is read
-through the temporary access Android grants for that file and is not kept.
+Actua processes CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and
+notification imports on your device. Imported transactions sync to your own
+Actual server like other budget data. Actua reads shared attachments using the
+temporary access Android grants and does not keep the originals. For PNG or JPEG
+images and PDFs Actua cannot read on the device, you can choose the optional AI
+fallback described below.
 
 ## Exports
 
@@ -244,6 +244,19 @@ prompt.
 Actua stores the configuration and API key on your device with Android Keystore
 encryption and leaves them out of backups and diagnostics. You can turn the feature
 off or remove the configuration in Manage → AI receipt scanning.
+
+### Optional AI statement import
+
+**Read with AI** uses the same provider configuration as AI receipt scanning.
+Before each statement upload, Actua shows the provider and endpoint, the number of pages or
+images, the data it will send, and an estimate when model pricing is available.
+After you approve, it sends one page per request, as either a compressed image or
+only the OCR text recognized on your device. The same confirmation applies to
+files shared from other apps. Page images and OCR text can contain balances,
+account numbers and other personal or financial information from the statement.
+The provider is asked to leave identifiers out of its response. Actua does not
+send your budget's account list, transaction history or rules with the request.
+Imported rows are saved only when you confirm them in the regular review screen.
 
 ### Optional AI transaction drafting
 

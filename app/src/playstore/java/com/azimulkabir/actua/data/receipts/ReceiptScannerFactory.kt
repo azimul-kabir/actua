@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.receipts
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.common.InputImage
@@ -57,15 +58,19 @@ private class MlKitReceiptScanner(context: Context) : ReceiptScanner {
         val bitmap = withContext(Dispatchers.IO) {
             ReceiptPhotoStore.decodeUpright(context, image, ReceiptPhotoSizing.RECOGNITION_EDGE)
         }
-        try {
-            val input = InputImage.fromBitmap(bitmap, 0)
-            val first = read(latin, input)
-            val prefersCjk = RecognitionChoice.prefersCjk(locales(), first)
-            if (RecognitionChoice.latinIsEnough(first, prefersCjk)) return first
-            return RecognitionChoice.choose(first, others.map { read(it, input) }, prefersCjk)
-        } finally {
-            bitmap.recycle()
-        }
+        val recognized = recognize(bitmap)
+        bitmap.recycle()
+        return recognized
+    }
+
+    override suspend fun recognize(bitmap: Bitmap): List<RecognizedLine> {
+        // ML Kit may still be using the bitmap after coroutine cancellation. Let its task retain
+        // the bitmap until it finishes instead of recycling it while recognition is in flight.
+        val input = InputImage.fromBitmap(bitmap, 0)
+        val first = read(latin, input)
+        val prefersCjk = RecognitionChoice.prefersCjk(locales(), first)
+        if (RecognitionChoice.latinIsEnough(first, prefersCjk)) return first
+        return RecognitionChoice.choose(first, others.map { read(it, input) }, prefersCjk)
     }
 
     /** The app's language (which can differ from the device's) followed by the device's languages. */
