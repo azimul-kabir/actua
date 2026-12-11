@@ -100,6 +100,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.ai.resolveTransactionDraftChoice
+import com.azimulkabir.actua.data.ai.resolveTransactionDraftPayee
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
@@ -209,6 +210,7 @@ fun AddTransactionScreen(
     val transferOptionEmojis = remember(accountOptionEmojis) {
         accountOptionEmojis.mapKeys { TRANSFER_PAYEE_PREFIX + it.key }
     }
+    val distinctPayeeOptions = remember(payeeOptions) { payeeOptions.distinct() }
     val editingLabels = remember(editing, accountChoices, categoryChoices) {
         editing?.withChoiceLabels(accountChoices, categoryChoices)
     }
@@ -411,10 +413,19 @@ fun AddTransactionScreen(
             currencyCode = CurrencyDisplay.code,
             onDraft = apply@{ draft ->
                 val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
-                val resolvedCategory = if ((resolvedAccount ?: account) in offBudgetAccountOptions) null
-                else resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+                val sourceAccount = resolvedAccount ?: account
+                val resolvedPayee = resolveTransactionDraftPayee(
+                    draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX,
+                )?.takeUnless { transferTargetOf(it) == sourceAccount }
+                val resolvedTransfer = resolvedPayee?.let(::transferTargetOf)
+                val sourceOffBudget = sourceAccount in offBudgetAccountOptions
+                val takesCategory = if (resolvedTransfer == null) !sourceOffBudget
+                    else sourceOffBudget != (resolvedTransfer in offBudgetAccountOptions)
+                val resolvedCategory = if (takesCategory) {
+                    resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+                } else null
                 if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
-                    draft.payee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
+                    resolvedPayee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
                 ) return@apply false
                 draft.amountCents?.let {
                     foreignActive = false
@@ -424,10 +435,11 @@ fun AddTransactionScreen(
                 }
                 draft.incoming?.let { incoming = it }
                 draft.date?.let { date = it }
-                draft.payee?.let {
+                resolvedPayee?.let {
                     if (payee != it) rulesApplied = false
                     payee = it
                 }
+                if (resolvedTransfer != null && !takesCategory) category = ""
                 draft.notes?.let { notes = it }
                 resolvedAccount?.let {
                     account = it
@@ -477,7 +489,7 @@ fun AddTransactionScreen(
             rows = rows,
             decimalPlaces = CurrencyDisplay.decimalPlaces,
             today = LocalDate.now(),
-            knownPayees = payeeOptions,
+            knownPayees = distinctPayeeOptions,
             dayFirst = localeIsDayFirst(scanLocale),
         )
         val parsed = if (ai == null) local else local.copy(
@@ -609,7 +621,7 @@ fun AddTransactionScreen(
             ActuaFormCard {
                 PickerTextField(
                     label = stringResource(R.string.transaction_payee), value = payee,
-                    options = payeeOptions.filterNot { it == TRANSFER_PAYEE_PREFIX + account },
+                    options = distinctPayeeOptions.filterNot { it == TRANSFER_PAYEE_PREFIX + account },
                     suggested = suggestedPayees,
                     pickerEmojis = transferOptionEmojis,
                     supportingValues = accountBalanceLabels.mapKeys { TRANSFER_PAYEE_PREFIX + it.key },
@@ -809,7 +821,7 @@ fun AddTransactionScreen(
                                 PickerTextField(
                                     label = stringResource(R.string.transaction_payee),
                                     value = line.payee,
-                                    options = splitLinePayeeOptions(payeeOptions, account),
+                                    options = splitLinePayeeOptions(distinctPayeeOptions, account),
                                     pickerEmojis = transferOptionEmojis,
                                     onValueChange = { value -> update(line.copy(payee = value)) },
                                     allowCustom = true,
