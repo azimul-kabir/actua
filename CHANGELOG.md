@@ -28,6 +28,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Changed the floating tab bar highlight to sit behind the icon only, as in the regular bar, and made both bars use the same accent color ([#2124](https://github.com/azimul-kabir/actua/pull/2124))
 - Changed the floating Transaction button and the selected floating tab to a stronger accent color, and tightened the gap above the button in Flat layout ([#2119](https://github.com/azimul-kabir/actua/pull/2119))
 - Made the space above the floating Transaction button match the space between it and the tab bar, with either tab bar style ([#2117](https://github.com/azimul-kabir/actua/pull/2117))
 - Changed the floating Transaction button to a + button that matches the tab bar and follows the Flat layout ([#2111](https://github.com/azimul-kabir/actua/pull/2111))
