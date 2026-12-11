@@ -31,7 +31,7 @@ class TransactionTextDraftTest {
     }
 
     @Test
-    fun ignoresInvalidFieldsWhileRetainingUsableOnes() {
+    fun ignoresInvalidFieldsAndKeepsThePayeeHintForLocalResolution() {
         val draft = requireNotNull(TransactionTextDraftClient.parse(
             """{"amount":"42.501","direction":"transfer","date":"2026-02-30","payee":"Transfer: Checking","notes":"Gift"}""",
             "USD",
@@ -40,7 +40,7 @@ class TransactionTextDraftTest {
         assertNull(draft.amountCents)
         assertNull(draft.incoming)
         assertNull(draft.date)
-        assertNull(draft.payee)
+        assertEquals("Transfer: Checking", draft.payee)
         assertEquals("Gift", draft.notes)
         assertNull(TransactionTextDraftClient.parse("""{"amount":"42.50","currency":"EUR"}""", "USD"))
         assertNull(TransactionTextDraftClient.parse("""{"date":"tomorrow"}""", "USD"))
@@ -60,6 +60,54 @@ class TransactionTextDraftTest {
         assertEquals("Groceries", resolveTransactionDraftChoice("groceries", categories, categories.labels))
         assertNull(resolveTransactionDraftChoice("Other", categories, categories.labels))
         assertNull(resolveTransactionDraftChoice("Grocer", categories, categories.labels))
+    }
+
+    @Test
+    fun prefersExactThenNormalizedThenUniqueWholeWords() {
+        val choices = PickerChoices.accounts(
+            listOf("wallet" to "Vïsa", "long" to "Chase Visa", "regular" to "Debit Card", "extra" to "Debit Gold Card"),
+        )
+        assertEquals("Vïsa", resolveTransactionDraftChoice("VISA", choices, choices.labels))
+        assertEquals("Debit Card", resolveTransactionDraftChoice("  debit— cards  ", choices, choices.labels))
+        assertEquals("Chase Visa", resolveTransactionDraftChoice("chase", choices, choices.labels))
+        assertNull(resolveTransactionDraftChoice("card", choices, choices.labels))
+        assertNull(resolveTransactionDraftChoice("vis", choices, choices.labels))
+    }
+
+    @Test
+    fun categoryGroupQualifiersDisambiguateAndSingularsMatchPlurals() {
+        val choices = PickerChoices.categories(listOf(
+            "Food" to ("food" to "Groceries"),
+            "Holiday" to ("holiday" to "Groceries"),
+            "Health" to ("health" to "Pharmacies"),
+            "Hidden" to ("hidden" to "Pharmacy"),
+        ), hiddenIds = setOf("hidden"))
+        assertNull(resolveTransactionDraftChoice("grocery", choices, choices.labels))
+        assertEquals("Groceries (Food)", resolveTransactionDraftChoice("FOOD : grocery", choices, choices.labels))
+        assertEquals("Pharmacies", resolveTransactionDraftChoice("pharmacy", choices, choices.labels))
+    }
+
+    @Test
+    fun normalizesNonLatinWordsWithoutRemovingMeaningfulMarks() {
+        val choices = PickerChoices.accounts(listOf(
+            "jp" to "ガス", "cn" to "中国银行", "ru" to "Счёт Банк",
+        ))
+        assertEquals("ガス", resolveTransactionDraftChoice("カ\u3099ス", choices, choices.labels))
+        assertNull(resolveTransactionDraftChoice("カス", choices, choices.labels))
+        assertEquals("中国银行", resolveTransactionDraftChoice("中国银行", choices, choices.labels))
+        assertEquals("Счёт Банк", resolveTransactionDraftChoice("счёт　банк！", choices, choices.labels))
+    }
+
+    @Test
+    fun reusesPayeesOnlyWhenTheBestMatchIsUnique() {
+        val options = listOf("Costco Wholesale", "Chase Market", "Chase Pharmacy", "Transfer: Chase Visa")
+        fun match(hint: String) = resolveTransactionDraftPayee(hint, options, "Transfer: ")
+        assertEquals("Costco Wholesale", match("costco"))
+        assertNull(match("chase"))
+        assertEquals("VISA", match("VISA"))
+        assertEquals("Transfer: Chase Visa", match("transfer:visa"))
+        assertNull(match("Transfer: Unknown"))
+        assertEquals("New shop", match("New shop"))
     }
 
     @Test

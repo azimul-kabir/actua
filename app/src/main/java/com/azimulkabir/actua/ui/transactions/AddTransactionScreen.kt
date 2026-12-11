@@ -100,6 +100,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.ai.resolveTransactionDraftChoice
+import com.azimulkabir.actua.data.ai.resolveTransactionDraftPayee
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
@@ -411,10 +412,19 @@ fun AddTransactionScreen(
             currencyCode = CurrencyDisplay.code,
             onDraft = apply@{ draft ->
                 val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
-                val resolvedCategory = if ((resolvedAccount ?: account) in offBudgetAccountOptions) null
-                else resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+                val sourceAccount = resolvedAccount ?: account
+                val resolvedPayee = resolveTransactionDraftPayee(
+                    draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX,
+                )?.takeUnless { transferTargetOf(it) == sourceAccount }
+                val resolvedTransfer = resolvedPayee?.let(::transferTargetOf)
+                val sourceOffBudget = sourceAccount in offBudgetAccountOptions
+                val takesCategory = if (resolvedTransfer == null) !sourceOffBudget
+                    else sourceOffBudget != (resolvedTransfer in offBudgetAccountOptions)
+                val resolvedCategory = if (takesCategory) {
+                    resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+                } else null
                 if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
-                    draft.payee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
+                    resolvedPayee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
                 ) return@apply false
                 draft.amountCents?.let {
                     foreignActive = false
@@ -424,10 +434,11 @@ fun AddTransactionScreen(
                 }
                 draft.incoming?.let { incoming = it }
                 draft.date?.let { date = it }
-                draft.payee?.let {
+                resolvedPayee?.let {
                     if (payee != it) rulesApplied = false
                     payee = it
                 }
+                if (resolvedTransfer != null && !takesCategory) category = ""
                 draft.notes?.let { notes = it }
                 resolvedAccount?.let {
                     account = it

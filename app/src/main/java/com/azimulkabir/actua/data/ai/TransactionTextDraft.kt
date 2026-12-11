@@ -2,7 +2,6 @@ package com.azimulkabir.actua.data.ai
 
 import com.azimulkabir.actua.data.receipts.ReceiptAiClient
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
-import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
 import java.time.LocalDate
 import org.json.JSONObject
@@ -38,6 +37,7 @@ internal object TransactionTextDraftClient {
             Use an ISO 4217 currency code if the currency is explicit; otherwise use null.
             Use "outflow" for expenses and "inflow" for money received. Format dates as YYYY-MM-DD.
             The reference date for relative dates is $today. Copy payee, account and category names as stated.
+            Preserve a "Transfer: <account>" payee label only if explicitly given as the payee.
             Include notes only if the description supplies them. Do not return card or account numbers.
         """.trimIndent() + "\n\nDescription: ${JSONObject.quote(input)}"
         return ReceiptAiClient.generate(config, prompt, jpeg = null)?.let { parse(it, currencyCode) }
@@ -68,7 +68,7 @@ internal object TransactionTextDraftClient {
         }
         val day = text("date")?.takeIf { it.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")) }
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { it.year > 0 }
-        val payee = text("payee")?.takeUnless { it.startsWith("Transfer:", ignoreCase = true) }
+        val payee = text("payee")
         val account = text("account")
         val category = text("category")
         val notes = text("notes")
@@ -76,13 +76,5 @@ internal object TransactionTextDraftClient {
             account == null && category == null && notes == null
         ) return null
         return TransactionTextDraft(cents, incoming, day, payee, account, category, notes)
-    }
-}
-
-/** Resolves an exact label or a unique visible name. Repeated and hidden categories stay unselected. */
-internal fun resolveTransactionDraftChoice(hint: String?, choices: PickerChoices, labels: List<String>): String? {
-    if (hint == null) return null
-    return labels.singleOrNull { label ->
-        label.equals(hint, ignoreCase = true) || choices.choice(label)?.name.equals(hint, ignoreCase = true)
     }
 }
