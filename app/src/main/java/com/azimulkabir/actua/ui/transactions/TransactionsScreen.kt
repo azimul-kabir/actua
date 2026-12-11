@@ -213,7 +213,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
-import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
 
 private val sampleTransactions = listOf(
@@ -1103,7 +1103,7 @@ fun TransactionsScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = bottomContentInset(hasFab)),
             ) {
                 account?.let { selectedAccount ->
                     item("account-details") {
