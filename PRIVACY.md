@@ -235,8 +235,10 @@ sends either a compressed receipt image or the OCR text, according to your setti
 directly to the selected provider. Both may contain personal or payment information.
 If you decline or the provider cannot read the receipt, Actua uses on-device scanning.
 
-You can use OpenAI, Anthropic, Gemini, or your own OpenAI-compatible endpoint. The
-provider's data handling and API charges apply. A local HTTP endpoint receives data
+You can use OpenAI, Anthropic, Gemini, OpenRouter, or your own OpenAI-compatible
+endpoint. The provider's data handling and API charges apply. OpenRouter forwards
+your request to the model provider you choose, so that provider's data handling
+and charges apply as well as OpenRouter's. A local HTTP endpoint receives data
 without transport encryption. Actua does not include your budget's account list,
 category list or balances in the request. Testing the connection sends only a sample
 prompt.

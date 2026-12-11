@@ -35,12 +35,13 @@ class ReceiptAiClientTest {
             ReceiptAiProvider.OPENAI to ("api.openai.com" to "Authorization"),
             ReceiptAiProvider.ANTHROPIC to ("api.anthropic.com" to "x-api-key"),
             ReceiptAiProvider.GEMINI to ("generativelanguage.googleapis.com" to "x-goog-api-key"),
+            ReceiptAiProvider.OPENROUTER to ("openrouter.ai" to "Authorization"),
         )
         for ((provider, destination) in expected) {
             val config = ReceiptAiConfig(provider, "", provider.defaultModel, "test-key", false)
             val request = ReceiptAiClient.request(config, "Test prompt", "TESTJPEG")
             assertEquals(destination.first, request.url.host)
-            assertEquals(if (provider == ReceiptAiProvider.OPENAI) "Bearer test-key" else "test-key", request.header(destination.second))
+            assertEquals(if (provider == ReceiptAiProvider.OPENAI || provider == ReceiptAiProvider.OPENROUTER) "Bearer test-key" else "test-key", request.header(destination.second))
             val buffer = Buffer()
             requireNotNull(request.body).writeTo(buffer)
             assertTrue(buffer.readUtf8().contains("TESTJPEG"))
@@ -93,6 +94,30 @@ class ReceiptAiClientTest {
             assertNull(ReceiptAiClient.parse(config, null, "TESTJPEG", 2))
             assertEquals(1, server.requestCount)
         }
+    }
+
+    @Test
+    fun openRouterUsesFixedEndpointRequiredKeyAndOpenAiStyleBody() {
+        val config = ReceiptAiConfig(ReceiptAiProvider.OPENROUTER, "http://ignored.example", "anthropic/claude-haiku-5-5:online", "test-key", false)
+        val request = ReceiptAiClient.request(config, "Test prompt", "TESTJPEG")
+        assertEquals("https://openrouter.ai/api/v1/chat/completions", request.url.toString())
+        assertEquals("Bearer test-key", request.header("Authorization"))
+        assertNull(request.header("HTTP-Referer"))
+        assertNull(request.header("X-Title"))
+        val buffer = Buffer()
+        requireNotNull(request.body).writeTo(buffer)
+        val body = JSONObject(buffer.readUtf8())
+        assertEquals("anthropic/claude-haiku-5-5:online", body.getString("model"))
+        assertEquals(1024, body.getInt("max_tokens"))
+        val content = body.getJSONArray("messages").getJSONObject(0).getJSONArray("content")
+        assertEquals("data:image/jpeg;base64,TESTJPEG", content.getJSONObject(1).getJSONObject("image_url").getString("url"))
+        assertEquals("ok", ReceiptAiClient.responseText(ReceiptAiProvider.OPENROUTER, JSONObject(chatResponse("ok"))))
+    }
+
+    @Test
+    fun openRouterRequiresAKey() {
+        val config = ReceiptAiConfig(ReceiptAiProvider.OPENROUTER, "", "openai/gpt-4.1-mini", "", false)
+        assertNull(runCatching { ReceiptAiClient.request(config, "Test prompt", null) }.getOrNull())
     }
 
     private fun custom(url: String, textOnly: Boolean = false) =

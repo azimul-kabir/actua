@@ -660,7 +660,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   preview leaves the category empty. The form uses the existing transaction save and sync behavior.
 
 - **Optional AI receipt scanning** ([#1862](https://github.com/azimul-kabir/actua/issues/1862))
-  can read a captured, picked or shared receipt with OpenAI, Claude, Gemini or a configured
+  can read a captured, picked or shared receipt with OpenAI, Claude, Gemini, OpenRouter or a configured
   OpenAI-compatible endpoint. On-device OCR is the default and the fallback. Each upload
   requires confirmation and sends only the selected receipt image or its OCR text. API keys
   stay encrypted on the device outside sync and backups. Suggestions prefill the editable

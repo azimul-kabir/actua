@@ -41,6 +41,9 @@ internal object ReceiptAiCost {
         ReceiptAiModelPrice(ReceiptAiProvider.GEMINI, "gemini-3.5-flash-lite", 30, 250),
         // Google's price from 2027-01-01; it is half that until the end of 2026.
         ReceiptAiModelPrice(ReceiptAiProvider.GEMINI, "gemini-3.8-flash", 150, 750),
+        // OpenRouter passes the model provider's list price through; its own fee is on credit purchases.
+        ReceiptAiModelPrice(ReceiptAiProvider.OPENROUTER, "anthropic/claude-haiku-5-5", 10, 50),
+        ReceiptAiModelPrice(ReceiptAiProvider.OPENROUTER, "openai/gpt-4.1-mini", 40, 160),
     )
 
     /** Models with a known price that are not worth listing, such as earlier defaults a saved setup may still use. */
