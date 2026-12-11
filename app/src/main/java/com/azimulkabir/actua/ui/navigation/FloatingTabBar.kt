@@ -63,6 +63,13 @@ private val TransactionFabSize = 56.dp
 
 internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 
+/** Whether the tab bar shows labels under its icons, which sets the floating pill's height. */
+internal val LocalTabBarLabels = staticCompositionLocalOf { true }
+
+@Composable
+private fun floatingPillHeight(): Dp =
+    if (LocalTabBarLabels.current) FloatingTabBarLabeledHeight else FloatingTabBarIconOnlyHeight
+
 /**
  * Bottom padding a scrolling screen needs so its last row clears the floating pill. Root screens
  * draw behind the (transparent) area around the pill, so the pill's height, its margins and the
@@ -71,7 +78,7 @@ internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 @Composable
 fun floatingBarClearance(): Dp {
     if (!LocalFloatingTabBar.current) return 0.dp
-    return FloatingTabBarLabeledHeight + FloatingTabBarBottomMargin + 8.dp +
+    return floatingPillHeight() + FloatingTabBarBottomMargin + 8.dp +
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 }
 
@@ -93,7 +100,7 @@ internal val TransactionFabClearance = TransactionFabGap + TransactionFabSize + 
 fun bottomContentInset(hasFab: Boolean): Dp {
     if (!hasFab) return floatingBarClearance()
     val barTop = if (LocalFloatingTabBar.current) {
-        FloatingTabBarLabeledHeight + FloatingTabBarBottomMargin +
+        floatingPillHeight() + FloatingTabBarBottomMargin +
             WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     } else 0.dp
     return barTop + TransactionFabClearance

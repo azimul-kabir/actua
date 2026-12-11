@@ -2027,6 +2027,7 @@ fun AppNavigation(
     ) { innerPadding ->
         CompositionLocalProvider(
             LocalFloatingTabBar provides !regularTabBar,
+            LocalTabBarLabels provides showBottomNavigationLabels,
             LocalCategoryEmojis provides if (budgetDisplay.showCategoryIcons) categoryEmojis else emptyMap(),
             LocalCategoryIconEditor provides categoryIconEditor,
             LocalAccountEmojis provides if (showAccountTypeIcons) accountEmojis else emptyMap(),
