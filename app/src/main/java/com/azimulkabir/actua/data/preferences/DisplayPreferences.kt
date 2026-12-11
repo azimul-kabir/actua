@@ -355,6 +355,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(KEEP_LAST_TRANSACTION_DATE, false)
         set(value) { preferences.edit().putBoolean(KEEP_LAST_TRANSACTION_DATE, value).apply() }
 
+    /** Whether a pill briefly shows how a transaction change moved its category balance. */
+    var showBalanceImpact: Boolean
+        get() = preferences.getBoolean(SHOW_BALANCE_IMPACT, true)
+        set(value) { preferences.edit().putBoolean(SHOW_BALANCE_IMPACT, value).apply() }
+
     var conventionalAmountEntry: Boolean
         get() = preferences.getBoolean(CONVENTIONAL_AMOUNT_ENTRY, false)
         set(value) { preferences.edit().putBoolean(CONVENTIONAL_AMOUNT_ENTRY, value).apply() }
@@ -473,6 +478,7 @@ class DisplayPreferences(context: Context) {
         const val SHOW_ACCOUNT_TYPE_ICONS = "show_account_type_icons"
         const val CONVENTIONAL_AMOUNT_ENTRY = "conventional_amount_entry"
         const val KEEP_LAST_TRANSACTION_DATE = "keep_last_transaction_date"
+        const val SHOW_BALANCE_IMPACT = "show_balance_impact"
         const val SHOW_BOTTOM_NAVIGATION_LABELS = "show_bottom_navigation_labels"
         const val HIDE_TAB_BAR_ON_SCROLL = "hide_tab_bar_on_scroll"
         const val USE_REGULAR_BOTTOM_BAR = "use_regular_bottom_bar"

@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">输入 324 即为 324.00，而不是先填充分</string>
     <string name="settings_keep_last_transaction_date">保留上一笔交易日期</string>
     <string name="settings_keep_last_transaction_date_description">新交易默认使用您添加的上一笔交易的日期，直到您关闭应用</string>
+    <string name="settings_show_balance_impact">显示余额影响</string>
+    <string name="settings_show_balance_impact_description">简要显示交易如何改变了其类别的余额</string>
     <string name="settings_account_monthly_summary">账户月度摘要</string>
     <string name="settings_account_monthly_summary_description">在“账户”顶部显示收入、支出和净额</string>
     <string name="settings_current_balance_summary">当前余额摘要</string>

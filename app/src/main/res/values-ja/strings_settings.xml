@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">先に小数部から埋めるのではなく、324を324.00として入力します</string>
     <string name="settings_keep_last_transaction_date">直前の取引日を保持</string>
     <string name="settings_keep_last_transaction_date_description">新しい取引は、アプリを閉じるまで、最後に追加した取引の日付から始まります</string>
+    <string name="settings_show_balance_impact">残高への影響を表示</string>
+    <string name="settings_show_balance_impact_description">取引によってカテゴリの残高がどう変わったかを短く表示します</string>
     <string name="settings_account_monthly_summary">口座の月次サマリー</string>
     <string name="settings_account_monthly_summary_description">口座の上部に収入、支出、差引を表示します</string>
     <string name="settings_current_balance_summary">現在残高のサマリー</string>

@@ -247,6 +247,8 @@ fun SettingsScreen(
     onReceiptPhotoFolderChanged: () -> Unit = {},
     keepLastTransactionDate: Boolean = false,
     onKeepLastTransactionDateChange: (Boolean) -> Unit = {},
+    showBalanceImpact: Boolean = true,
+    onShowBalanceImpactChange: (Boolean) -> Unit = {},
     /** Tab bar display options (labels, hide while scrolling); null hides those rows. */
     tabBarDisplay: com.azimulkabir.actua.ui.navigation.TabBarScrollState? = null,
     showCurrentBalanceSummary: Boolean = true,
@@ -693,6 +695,13 @@ fun SettingsScreen(
                             stringResource(R.string.settings_keep_last_transaction_date_description),
                             keepLastTransactionDate,
                             onKeepLastTransactionDateChange,
+                        )
+                        SettingsDivider()
+                        SettingsToggle(
+                            stringResource(R.string.settings_show_balance_impact),
+                            stringResource(R.string.settings_show_balance_impact_description),
+                            showBalanceImpact,
+                            onShowBalanceImpactChange,
                         )
                         SettingsDivider()
                         SettingsToggle(
