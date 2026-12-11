@@ -93,21 +93,23 @@ private val TransactionFabGap = 16.dp
 
 /**
  * Space above the tab bar's top edge that a scrolling screen reserves for the Transaction button: the button's
- * own gap above the bar and the button. Rows carry their own vertical padding, so no extra gap is added above
- * the button; adding one made the space above look larger than the space below.
+ * own gap above the bar and the button. In Flat layout rows carry their own vertical padding, so nothing more is
+ * added above the button; Card layout ends its last card flush, so it gets the same gap as below the button.
  */
-internal val TransactionFabClearance = TransactionFabGap + TransactionFabSize
+@Composable
+internal fun transactionFabClearance(): Dp =
+    TransactionFabGap + TransactionFabSize + if (isFlatLayout()) 0.dp else TransactionFabGap
 
 /**
  * Bottom padding for a root scrolling screen. Without the Transaction button this is the plain tab bar clearance.
- * With it, the list ends at the button's top edge and the last row's own padding provides the gap, while the
- * Scaffold keeps [TransactionFabGap] below the button, for either tab bar style.
+ * With it, the list reserves [transactionFabClearance] above the bar, while the Scaffold keeps [TransactionFabGap]
+ * below the button, for either tab bar style.
  */
 @Composable
 fun bottomContentInset(hasFab: Boolean): Dp {
     if (!hasFab) return floatingBarClearance()
     val bar = if (LocalFloatingTabBar.current) LocalScaffoldBottomInset.current else 0.dp
-    return bar + TransactionFabClearance
+    return bar + transactionFabClearance()
 }
 
 /**
