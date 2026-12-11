@@ -86,7 +86,11 @@ internal object TransactionRulePreview {
         fields: DraftRuleFields,
         historyCategory: () -> String?,
     ): Transaction {
-        val preview = map(draft, result, choices, keepAccount = fields.account || draft.type == Type.TRANSFER)
+        val wouldLoseExplicitCategory = draft.categoryIsExplicit && draft.category.isNotBlank() &&
+            draft.accountId !in choices.offBudgetAccountIds &&
+            result.transaction.accountId in choices.offBudgetAccountIds
+        val preview = map(draft, result, choices,
+            keepAccount = fields.account || draft.type == Type.TRANSFER || wouldLoseExplicitCategory)
         val type = if (fields.direction) draft.type else preview.type
         val magnitude = abs(if (fields.amount) draft.amountCents else preview.amountCents)
         val cents = if (type == Type.INCOME) magnitude else -magnitude

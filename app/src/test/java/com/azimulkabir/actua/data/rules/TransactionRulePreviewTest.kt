@@ -125,6 +125,21 @@ class TransactionRulePreviewTest {
         assertTrue(preview.cleared)
     }
 
+    @Test fun `text draft keeps an explicit category when a rule would move it off budget`() {
+        val form = draft().copy(categoryIsExplicit = true)
+        val offBudget = RuleRunResult(
+            actual().copy(accountId = "tracking"), setOf("account"), null, false,
+        )
+        val preview = TransactionRulePreview.mapDraft(
+            form, offBudget, choices, DraftRuleFields(false, false, false, false, false),
+            historyCategory = { null },
+        )
+        assertEquals(form.account, preview.account)
+        assertEquals(form.category, preview.category)
+        assertTrue(preview.categoryIsExplicit)
+        assertTrue(preview.rulesApplied)
+    }
+
     @Test fun `text draft treats payee history as an editable suggestion`() {
         val form = draft().copy(category = "", categoryId = null)
         val unchanged = RuleRunResult(actual(), emptySet(), null, false)
