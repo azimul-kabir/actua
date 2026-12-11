@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.Role
@@ -189,8 +190,9 @@ internal fun RowScope.FloatingNavigationBarItem(
     ) {
         // Background, not Surface: a Surface clips its content to the capsule, which would shave
         // the ends off a wide label such as "Transactions".
-        val container = if (selected) colors.primaryContainer else Color.Transparent
-        val content = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant
+        val accent = floatingAccent()
+        val container = if (selected) accent.container else Color.Transparent
+        val content = if (selected) accent.content else colors.onSurfaceVariant
         CompositionLocalProvider(LocalContentColor provides content) {
             Column(
                 Modifier.fillMaxSize().background(container, CircleShape),
@@ -202,6 +204,19 @@ internal fun RowScope.FloatingNavigationBarItem(
             }
         }
     }
+}
+
+private class FloatingAccent(val container: Color, val content: Color)
+
+/**
+ * The accent shared by the selected tab and the Transaction button. In dark themes the primary container is the
+ * saturated tone; in light themes it is a pale tint, so the deeper primary is used instead.
+ */
+@Composable
+private fun floatingAccent(): FloatingAccent {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.surface.luminance() < 0.5f) FloatingAccent(colors.primaryContainer, colors.onPrimaryContainer)
+    else FloatingAccent(colors.primary, colors.onPrimary)
 }
 
 /** The fill's opacity over the blurred content, which the blur already softens. */
@@ -221,14 +236,15 @@ internal fun TransactionFab(
 ) {
     val blurring = backdrop != null && BackdropBlurSupported
     val flat = isFlatLayout()
-    val fill = MaterialTheme.colorScheme.primaryContainer
+    val accent = floatingAccent()
+    val fill = accent.container
     val shape = layoutAwareShape(TransactionFabSize / 2)
     Surface(
         onClick = onClick,
         modifier = modifier.size(TransactionFabSize).semantics { this.contentDescription = contentDescription },
         shape = shape,
         color = if (blurring) Color.Transparent else fill,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        contentColor = accent.content,
         tonalElevation = 0.dp,
         shadowElevation = if (blurring || flat) 0.dp else 6.dp,
     ) {
