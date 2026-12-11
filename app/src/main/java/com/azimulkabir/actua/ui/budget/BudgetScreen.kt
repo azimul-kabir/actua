@@ -2705,7 +2705,8 @@ private fun BudgetGroupHeader(
                 }
                 return@Box
             }
-            if (flat) {
+            // The column labels row names the columns, so the totals carry no labels of their own.
+            run {
                 // Reserve the height of the Plan balance stack, keeping all visible table totals centered.
                 AmountColumn(
                     stringResource(R.string.budget_balance), balance,
@@ -2715,11 +2716,11 @@ private fun BudgetGroupHeader(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp), maxLines = if (flat) 1 else 2)
-                AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = !flat)
-                if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = !flat)
+                AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = false)
+                if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = false)
                 AmountColumn(
                     stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces,
-                    balance = true, showLabel = !flat,
+                    balance = true, showLabel = false,
                 )
             }
         }
