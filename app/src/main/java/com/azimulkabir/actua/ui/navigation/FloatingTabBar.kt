@@ -55,7 +55,7 @@ internal val FloatingTabBarLabeledHeight = 66.dp
 internal val FloatingTabBarIconOnlyHeight = 56.dp
 private val FloatingTabBarSideMargin = 12.dp
 private const val MaxLabelFontScale = 1.3f
-private val FloatingTabBarBottomMargin = 8.dp
+private val FloatingTabBarBottomMargin = 4.dp
 private val RegularTabBarLabeledHeight = 64.dp
 private val RegularTabBarIconOnlyHeight = 56.dp
 
