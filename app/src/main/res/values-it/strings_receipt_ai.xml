@@ -8,6 +8,7 @@
     <string name="receipt_ai_base_url">URL di base dell’API</string>
     <string name="receipt_ai_base_url_hint">Ad esempio http://192.168.1.10:11434/v1. Usa HTTPS per i server pubblici. L’HTTP locale invia i dati senza cifratura.</string>
     <string name="receipt_ai_model">ID del modello</string>
+    <string name="receipt_ai_choose_model">Scegli un modello</string>
     <string name="receipt_ai_key">Chiave API</string>
     <string name="receipt_ai_key_optional">Chiave API (facoltativa)</string>
     <string name="receipt_ai_key_saved">Lascia vuoto per conservare la chiave salvata</string>
@@ -31,10 +32,9 @@
     <string name="receipt_ai_fallback">Scansione con IA non riuscita. È stata usata la scansione sul dispositivo.</string>
     <string name="receipt_ai_reading">In attesa del fornitore di IA…</string>
     <string name="receipt_ai_scan_privacy">Puoi eseguire la scansione su questo dispositivo o inviare la ricevuta al tuo fornitore di IA.</string>
-    <string name="receipt_ai_cost_estimate">Circa %1$s per scansione (%2$s ogni 100 scansioni)</string>
     <string name="receipt_ai_cost_unknown">Nessuna stima dei costi per questo modello. Controlla i prezzi del tuo fornitore.</string>
-    <string name="receipt_ai_cost_title">Costo stimato per scansione</string>
-    <string name="receipt_ai_cost_note">Le stime usano i prezzi di listino USA di ogni fornitore a dicembre 2026 e una ricevuta tipica, inviata come foto o come testo in base all’impostazione sopra. La fattura del fornitore può variare. Tocca un modello per usarlo.</string>
+    <string name="receipt_ai_cost_title">Costo stimato per ricevuta</string>
+    <string name="receipt_ai_cost_note">I costi sono stime. Il fornitore ti addebita direttamente: controlla la sua dashboard per vedere quanto spendi davvero.</string>
     <string name="receipt_ai_connection_title">Connessione</string>
     <string name="receipt_ai_provider">Fornitore</string>
     <string name="receipt_ai_used_for">Funzioni</string>

@@ -8,6 +8,7 @@
     <string name="receipt_ai_base_url">API のベース URL</string>
     <string name="receipt_ai_base_url_hint">例：http://192.168.1.10:11434/v1。公開サーバーには HTTPS を使用してください。ローカル HTTP ではデータは暗号化されません。</string>
     <string name="receipt_ai_model">モデル ID</string>
+    <string name="receipt_ai_choose_model">モデルを選択</string>
     <string name="receipt_ai_key">API キー</string>
     <string name="receipt_ai_key_optional">API キー（任意）</string>
     <string name="receipt_ai_key_saved">保存済みのキーを使用するには空欄のままにしてください</string>
@@ -31,10 +32,9 @@
     <string name="receipt_ai_fallback">AI 読み取りに失敗したため、デバイス上で読み取りました。</string>
     <string name="receipt_ai_reading">AI プロバイダからの応答を待っています…</string>
     <string name="receipt_ai_scan_privacy">このデバイス上で読み取るか、レシートを AI プロバイダに送信できます。</string>
-    <string name="receipt_ai_cost_estimate">1回のスキャンで約%1$s（100回で%2$s）</string>
     <string name="receipt_ai_cost_unknown">このモデルの費用の目安はありません。プロバイダーの料金をご確認ください。</string>
-    <string name="receipt_ai_cost_title">1回のスキャンあたりの費用の目安</string>
-    <string name="receipt_ai_cost_note">目安は2026年12月時点の各プロバイダーの米国定価と、上の設定に従って写真またはテキストで送信する一般的なレシートに基づきます。実際の請求額は異なる場合があります。モデルをタップすると使用できます。</string>
+    <string name="receipt_ai_cost_title">レシート 1 枚あたりの推定料金</string>
+    <string name="receipt_ai_cost_note">料金は目安です。請求はプロバイダから直接届くため、実際の利用額はプロバイダのダッシュボードで確認してください。</string>
     <string name="receipt_ai_connection_title">接続</string>
     <string name="receipt_ai_provider">プロバイダ</string>
     <string name="receipt_ai_used_for">機能</string>

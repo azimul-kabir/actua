@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Rule
 import androidx.compose.material.icons.automirrored.outlined.TextSnippet
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Category
@@ -33,14 +34,16 @@ import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.NetworkCheck
-import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -59,7 +62,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,7 +85,6 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /** Start of the text in an [ActuaFormRow]: its padding, its 24 dp icon and the gap after it. */
 private val formRowTextStart = Spacing.lg + 24.dp + Spacing.lg
@@ -156,24 +157,26 @@ internal fun ReceiptAiSettings() {
                 RowCaption(stringResource(R.string.receipt_ai_base_url_hint))
             }
             ActuaCardDivider()
+            val knownModels = ReceiptAiCost.modelsFor(provider)
             ActuaFormTextField(
                 icon = Icons.Outlined.Memory,
                 label = stringResource(R.string.receipt_ai_model),
                 value = model,
                 onValueChange = { model = it; status = null },
                 enabled = canEdit,
-            )
-            val price = ReceiptAiCost.priceFor(provider, model)
-            RowCaption(
-                if (price == null) stringResource(R.string.receipt_ai_cost_unknown)
-                else ReceiptAiCost.perScanMicroCents(price, textOnly).let {
-                    stringResource(
-                        R.string.receipt_ai_cost_estimate,
-                        ReceiptAiCost.formatUsd(it, locale),
-                        ReceiptAiCost.formatUsd(it * 100, locale),
-                    )
+                trailing = if (knownModels.isEmpty()) null else {
+                    { ModelMenu(knownModels, current = model, enabled = canEdit) { model = it; status = null } }
                 },
             )
+            val price = ReceiptAiCost.priceFor(provider, model)
+            if (price != null) {
+                ActuaCardDivider()
+                ActuaFormRow(
+                    icon = Icons.Outlined.Payments,
+                    label = stringResource(R.string.receipt_ai_cost_title),
+                    value = ReceiptAiCost.formatUsd(ReceiptAiCost.perScanMicroCents(price, textOnly), locale),
+                )
+            }
             ActuaCardDivider()
             ActuaFormTextField(
                 icon = Icons.Outlined.Key,
@@ -197,20 +200,7 @@ internal fun ReceiptAiSettings() {
             )
         }
 
-        ActuaSectionHeader(stringResource(R.string.receipt_ai_cost_title))
-        ActuaSectionCard {
-            val current = ReceiptAiCost.priceFor(provider, model)
-            ReceiptAiCost.listed.forEachIndexed { index, listed ->
-                if (index > 0) ActuaCardDivider(inset = formRowTextStart)
-                CostRow(
-                    price = listed,
-                    perScan = ReceiptAiCost.formatUsd(ReceiptAiCost.perScanMicroCents(listed, textOnly), locale),
-                    selected = listed == current,
-                    enabled = canEdit,
-                ) { choose(listed.provider, listed.model) }
-            }
-        }
-        Footnote(stringResource(R.string.receipt_ai_cost_note))
+        if (ReceiptAiCost.priceFor(provider, model) != null) Footnote(stringResource(R.string.receipt_ai_cost_note))
 
         ActuaPrimaryActionBar(
             text = stringResource(R.string.receipt_ai_save_enable),
@@ -387,52 +377,24 @@ private fun ProviderRow(provider: ReceiptAiProvider, enabled: Boolean, onSelect:
 }
 
 /** One listed model: a provider monogram (a check for the model in use), its name and a price pill. */
+/** A drop-down of the provider's listed models beside the Model field; typing any other ID still works. */
 @Composable
-private fun CostRow(price: ReceiptAiModelPrice, perScan: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selected) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
-        } else {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(24.dp).background(colors.secondaryContainer, CircleShape),
-            ) {
-                Text(
-                    price.provider.label.take(1).uppercase(Locale.ROOT),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSecondaryContainer,
+private fun ModelMenu(models: List<String>, current: String, enabled: Boolean, onChoose: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(enabled = enabled, onClick = { open = true }) {
+            Icon(Icons.Outlined.ArrowDropDown, contentDescription = stringResource(R.string.receipt_ai_choose_model))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            models.forEach { id ->
+                DropdownMenuItem(
+                    text = { Text(id) },
+                    trailingIcon = if (id == current.trim()) {
+                        { Icon(Icons.Filled.Check, contentDescription = null) }
+                    } else null,
+                    onClick = { open = false; onChoose(id) },
                 )
             }
-        }
-        Spacer(Modifier.width(Spacing.lg))
-        Column(Modifier.weight(1f)) {
-            Text(
-                price.model,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (selected) colors.primary else colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(price.provider.label, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-        Surface(
-            shape = CircleShape,
-            color = if (selected) colors.primaryContainer else colors.surfaceContainerHighest,
-            contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface,
-            modifier = Modifier.padding(start = Spacing.sm),
-        ) {
-            Text(
-                perScan,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
-            )
         }
     }
 }

@@ -51,6 +51,9 @@ internal object ReceiptAiCost {
         ReceiptAiModelPrice(ReceiptAiProvider.ANTHROPIC, "claude-haiku-4-5", 100, 500),
     )
 
+    /** The listed model IDs for [provider], offered as choices for the Model field; empty for a custom server. */
+    fun modelsFor(provider: ReceiptAiProvider): List<String> = listed.filter { it.provider == provider }.map { it.model }
+
     fun priceFor(provider: ReceiptAiProvider, model: String): ReceiptAiModelPrice? {
         val id = model.trim().lowercase(Locale.ROOT).removePrefix("models/")
         return (listed + unlisted).firstOrNull { it.provider == provider && it.model == id }

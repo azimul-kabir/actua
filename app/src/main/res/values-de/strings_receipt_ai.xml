@@ -8,6 +8,7 @@
     <string name="receipt_ai_base_url">API-Basis-URL</string>
     <string name="receipt_ai_base_url_hint">Zum Beispiel http://192.168.1.10:11434/v1. Verwende HTTPS für öffentliche Server. Lokales HTTP überträgt Daten unverschlüsselt.</string>
     <string name="receipt_ai_model">Modell-ID</string>
+    <string name="receipt_ai_choose_model">Modell auswählen</string>
     <string name="receipt_ai_key">API-Schlüssel</string>
     <string name="receipt_ai_key_optional">API-Schlüssel (optional)</string>
     <string name="receipt_ai_key_saved">Leer lassen, um den gespeicherten Schlüssel zu behalten</string>
@@ -31,10 +32,9 @@
     <string name="receipt_ai_fallback">KI-Scan fehlgeschlagen. Der Beleg wurde auf dem Gerät gescannt.</string>
     <string name="receipt_ai_reading">Warten auf den KI-Anbieter…</string>
     <string name="receipt_ai_scan_privacy">Du kannst auf diesem Gerät scannen oder den Beleg an deinen KI-Anbieter senden.</string>
-    <string name="receipt_ai_cost_estimate">Etwa %1$s pro Scan (%2$s pro 100 Scans)</string>
     <string name="receipt_ai_cost_unknown">Keine Kostenschätzung für dieses Modell. Prüfe die Preise deines Anbieters.</string>
-    <string name="receipt_ai_cost_title">Geschätzte Kosten pro Scan</string>
-    <string name="receipt_ai_cost_note">Die Schätzungen beruhen auf den US-Listenpreisen der Anbieter vom Dezember 2026 und einem typischen Beleg, gesendet als Foto oder als Text je nach Einstellung oben. Deine Anbieterrechnung kann abweichen. Tippe auf ein Modell, um es zu verwenden.</string>
+    <string name="receipt_ai_cost_title">Geschätzte Kosten pro Beleg</string>
+    <string name="receipt_ai_cost_note">Die Kosten sind Schätzungen. Dein Anbieter rechnet direkt mit dir ab. Was du tatsächlich ausgibst, siehst du in seinem Dashboard.</string>
     <string name="receipt_ai_connection_title">Verbindung</string>
     <string name="receipt_ai_provider">Anbieter</string>
     <string name="receipt_ai_used_for">Funktionen</string>
