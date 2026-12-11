@@ -24,6 +24,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Changed
 
 - Improved matching of account, category and payee names in drafts from text ([#2093](https://github.com/azimul-kabir/actua/pull/2093))
+- Applied payee rules and recent category suggestions to drafts from text ([#2094](https://github.com/azimul-kabir/actua/pull/2094))
 
 ### Fixed
 

@@ -56,6 +56,7 @@ import com.azimulkabir.actua.data.budget.model.ActualAccountType
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.data.budget.model.ActualManagedPayee
 import com.azimulkabir.actua.data.rules.CategoryLearning
+import com.azimulkabir.actua.data.rules.DraftRuleFields
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.BudgetMetadata
@@ -2417,7 +2418,12 @@ class ActuaRepository(context: Context) {
         }
     }
 
-    fun previewRules(transaction: Transaction): Transaction {
+    fun previewRules(transaction: Transaction): Transaction = previewRules(transaction, draftFields = null)
+
+    internal fun previewDraftPayee(transaction: Transaction, fields: DraftRuleFields): Transaction =
+        previewRules(transaction, draftFields = fields)
+
+    private fun previewRules(transaction: Transaction, draftFields: DraftRuleFields?): Transaction {
         val db = actualDatabase ?: return transaction
         if (transaction.splits.isNotEmpty()) return transaction
         val accounts = db.fetchAccounts().filterNot { it.closed }
@@ -2425,6 +2431,7 @@ class ActuaRepository(context: Context) {
             ?: return transaction
         val categories = db.fetchCategoryGroups().filterNot { it.hidden }
             .flatMap { group -> group.categories.filterNot { it.hidden } }
+        val payees = db.fetchPayees()
         val ruleTransaction = if (transaction.type == Type.TRANSFER) {
             val destination = transaction.transferAccount?.let { name ->
                 accounts.byIdOrName(transaction.transferAccountId, name, { it.id }, { it.name })
@@ -2432,7 +2439,7 @@ class ActuaRepository(context: Context) {
             // Actual represents a transfer's destination through the destination account's
             // canonical transfer payee, not a plain account id, so rules keyed to that
             // destination match on this payee rather than on `transferAccountId` directly.
-            val transferPayee = db.fetchPayees().firstOrNull { it.transferAccountId == destination.id }
+            val transferPayee = payees.firstOrNull { it.transferAccountId == destination.id }
                 ?: return transaction
             com.azimulkabir.actua.data.budget.model.ActualTransaction(
                 id = "rule-preview",
@@ -2456,9 +2463,11 @@ class ActuaRepository(context: Context) {
                 transferAccountId = destination.id,
             )
         } else {
-            val payee = db.fetchPayees().firstOrNull {
+            val matchingPayees = payees.filter {
                 it.transferAccountId == null && it.name.equals(transaction.payee.trim(), ignoreCase = true)
             }
+            val payee = if (draftFields == null) matchingPayees.firstOrNull()
+                else matchingPayees.singleOrNull() ?: return transaction
             val currentCategory = categories
                 .byIdOrName(transaction.categoryId, transaction.category, { it.id }, { it.name })?.id
             val signedAmount = when (transaction.type) {
@@ -2493,17 +2502,20 @@ class ActuaRepository(context: Context) {
             db.fetchRules(),
             db.ruleContext(),
         )
-        return TransactionRulePreview.map(
-            transaction,
-            preview,
-            RulePreviewChoices(
-                accountNames = accounts.associate { it.id to it.name },
-                offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
-                categoryNames = categories.associate { it.id to it.name },
-                payeeNames = db.fetchPayees().filter { it.transferAccountId == null }
-                    .associate { it.id to it.name },
-            ),
+        val choices = RulePreviewChoices(
+            accountNames = accounts.associate { it.id to it.name },
+            offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
+            categoryNames = categories.associate { it.id to it.name },
+            payeeNames = payees.filter { it.transferAccountId == null }.associate { it.id to it.name },
         )
+        if (draftFields == null) return TransactionRulePreview.map(transaction, preview, choices)
+        return TransactionRulePreview.mapDraft(transaction, preview, choices, draftFields) {
+            val payeeId = ruleTransaction.payeeId ?: return@mapDraft null
+            val today = DayDate.today()
+            db.fetchMostUsedPayeeCategory(
+                payeeId, today.addingDays(-CategoryLearning.WINDOW_DAYS).yyyymmdd, today.yyyymmdd,
+            )
+        }
     }
 
     /** Whether Actual's close would delete the account outright because it has no transactions. */

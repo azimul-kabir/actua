@@ -101,6 +101,7 @@ import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.ai.resolveTransactionDraftChoice
 import com.azimulkabir.actua.data.ai.resolveTransactionDraftPayee
+import com.azimulkabir.actua.data.rules.DraftRuleFields
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
@@ -184,6 +185,7 @@ fun AddTransactionScreen(
     onKeptReceiptPhotoChange: (File?) -> Unit = {},
     onDeleteReceiptPhoto: () -> Unit = {},
     onPreviewRules: (Transaction) -> Transaction = { it },
+    onPreviewDraftPayee: suspend (Transaction, DraftRuleFields) -> Transaction = { transaction, _ -> transaction },
     onFindNearbyPayees: (suspend () -> NearbyPayeeSearchResult)? = null,
     onSavePayeeLocation: (suspend (String) -> PayeeLocationSaveResult)? = null,
     onForgetPayeeLocation: (suspend (String) -> Boolean)? = null,
@@ -427,28 +429,57 @@ fun AddTransactionScreen(
                 if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
                     resolvedPayee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
                 ) return@apply false
-                draft.amountCents?.let {
+                val draftIncoming = draft.incoming ?: incoming
+                val draftNotes = draft.notes ?: if (draft.amountCents != null) {
+                    ForeignAmount.removeFromNotes(notes, foreignNoteSuffix)
+                } else notes
+                val form = transactionFromForm(
+                    id = "",
+                    date = storageDate(draft.date ?: date),
+                    payee = resolvedPayee ?: payee,
+                    category = if (takesCategory) resolvedCategory ?: category else "",
+                    account = sourceAccount,
+                    incoming = draftIncoming,
+                    amountCents = draft.amountCents ?: amountCents,
+                    cleared = cleared,
+                    notes = draftNotes,
+                    splits = emptyList(),
+                    rulesApplied = rulesApplied && (resolvedPayee == null || resolvedPayee == payee),
+                    categoryIsExplicit = takesCategory && (resolvedCategory != null || categoryIsExplicit),
+                ).resolveChoices(accountChoices, categoryChoices)
+                val preview = if (resolvedPayee != null && resolvedPayee in payeeOptions &&
+                    (resolvedTransfer != null || !sourceOffBudget)
+                ) {
+                    onPreviewDraftPayee(form, DraftRuleFields(
+                        account = resolvedAccount != null,
+                        amount = draft.amountCents != null,
+                        date = draft.date != null,
+                        direction = draft.incoming != null,
+                        notes = draft.notes != null,
+                    ))
+                } else form
+
+                val previewAmount = abs(preview.amountCents)
+                if (draft.amountCents != null) {
                     foreignActive = false
-                    recordForeignNote()
-                    amountCents = it
-                    keypadCents = it
+                    foreignNoteSuffix = null
+                    amountCents = previewAmount
+                    keypadCents = previewAmount
+                } else if (previewAmount != amountCents) {
+                    amountCents = previewAmount
+                    if (!foreignActive) keypadCents = previewAmount
                 }
-                draft.incoming?.let { incoming = it }
-                draft.date?.let { date = it }
-                resolvedPayee?.let {
-                    if (payee != it) rulesApplied = false
-                    payee = it
-                }
-                if (resolvedTransfer != null && !takesCategory) category = ""
-                draft.notes?.let { notes = it }
-                resolvedAccount?.let {
-                    account = it
-                    pickedAccount = it
-                }
-                resolvedCategory?.let {
-                    category = it
-                    categoryIsExplicit = true
-                }
+                if (resolvedPayee != null) payee = if (resolvedTransfer == null) preview.payee else resolvedPayee
+                account = if (resolvedTransfer == null) accountChoices.labelOf(preview.accountId, preview.account)
+                    else sourceAccount
+                resolvedAccount?.let { pickedAccount = it }
+                category = categoryChoices.labelOf(preview.categoryId, preview.category)
+                categoryIsExplicit = preview.categoryIsExplicit
+                incoming = if (resolvedTransfer != null) draftIncoming else preview.type == Type.INCOME
+                parseStoredDate(preview.date)?.let { date = it }
+                notes = preview.notes
+                cleared = preview.cleared
+                rulesApplied = preview.rulesApplied
                 amountExpression = null
                 autoStep = null
                 showTextDraft = false
