@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="receipt_ai_title">AI レシート読み取り</string>
+    <string name="receipt_ai_title">AI アシスタント</string>
     <string name="receipt_ai_settings_description">ご自身の API キーまたは互換性のあるローカルサーバーを使用</string>
-    <string name="receipt_ai_settings_summary">Actua はレシートを送信するたびに確認します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
-    <string name="receipt_ai_active">AI 読み取りが有効です</string>
-    <string name="receipt_ai_inactive">デバイス内でのみ読み取る</string>
+    <string name="receipt_ai_settings_summary">Actua はリクエストのたびに、送信する内容を事前に表示します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
+    <string name="receipt_ai_active">AI はオンです</string>
+    <string name="receipt_ai_inactive">AI はオフです</string>
     <string name="receipt_ai_base_url">API のベース URL</string>
     <string name="receipt_ai_base_url_hint">例：http://192.168.1.10:11434/v1。公開サーバーには HTTPS を使用してください。ローカル HTTP ではデータは暗号化されません。</string>
     <string name="receipt_ai_model">モデル ID</string>
@@ -19,9 +19,9 @@
     <string name="receipt_ai_test_failure">モデルに接続できませんでした。エンドポイント、モデル ID、API キー、プロバイダへのアクセス権を確認してください。</string>
     <string name="receipt_ai_local_permission">このローカルサーバーに接続するには、付近のデバイスへのアクセスを許可してください。</string>
     <string name="receipt_ai_save_enable">保存して有効にする</string>
-    <string name="receipt_ai_saved">AI 読み取りの設定を保存しました。</string>
+    <string name="receipt_ai_saved">AI の設定を保存しました。</string>
     <string name="receipt_ai_invalid">保存できませんでした。URL、モデル ID、API キーを確認してください。</string>
-    <string name="receipt_ai_disable">AI 読み取りをオフにする</string>
+    <string name="receipt_ai_disable">AI をオフにする</string>
     <string name="receipt_ai_remove">AI 設定を削除</string>
     <string name="receipt_ai_send_title">この読み取りに AI を使用しますか？</string>
     <string name="receipt_ai_send_image">このレシート画像を %1$s（%2$s）に送信しますか？個人情報や支払い情報が含まれる場合があります。</string>
@@ -37,14 +37,14 @@
     <string name="receipt_ai_cost_note">目安は2026年12月時点の各プロバイダーの米国定価と、上の設定に従って写真またはテキストで送信する一般的なレシートに基づきます。実際の請求額は異なる場合があります。モデルをタップすると使用できます。</string>
     <string name="receipt_ai_connection_title">接続</string>
     <string name="receipt_ai_provider">プロバイダ</string>
-    <string name="receipt_ai_used_for">ほかの用途</string>
+    <string name="receipt_ai_used_for">機能</string>
+    <string name="receipt_ai_use_receipts">レシート読み取り</string>
     <string name="receipt_ai_use_drafts">取引の下書き</string>
     <string name="receipt_ai_use_spending">支出の分析</string>
     <string name="receipt_ai_use_categories">カテゴリの提案</string>
     <string name="receipt_ai_use_filters">取引フィルター</string>
     <string name="receipt_ai_use_rules">ルールの作成</string>
     <string name="receipt_ai_use_payees">支払先の整理</string>
-    <string name="receipt_ai_used_for_hint">機能をタップすると、その場所が表示されます。</string>
     <string name="receipt_ai_where_drafts">%1$s を開き、%2$s をタップします。</string>
     <string name="receipt_ai_where_spending">%1$s で、比較期間のある支出ウィジェットに %2$s が表示されます。</string>
     <string name="receipt_ai_where_categories">%1$s で %2$s フィルターを選び、取引を長押しして選択してから、%3$s → %4$s を開きます。</string>

@@ -245,11 +245,11 @@ prompt.
 
 Actua stores the configuration and API key on your device with Android Keystore
 encryption and leaves them out of backups and diagnostics. You can turn the feature
-off or remove the configuration in Manage → AI receipt scanning.
+off or remove the configuration in Manage → AI assistant.
 
 ### Optional AI statement import
 
-**Read with AI** uses the same provider configuration as AI receipt scanning.
+**Read with AI** uses the same provider configuration as receipt scanning, set up in Manage → AI assistant.
 Before each statement upload, Actua shows the provider and endpoint, the number of pages or
 images, the data it will send, and an estimate when model pricing is available.
 After you approve, it sends one page per request, as either a compressed image or
