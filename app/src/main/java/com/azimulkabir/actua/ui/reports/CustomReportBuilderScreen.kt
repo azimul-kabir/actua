@@ -69,12 +69,7 @@ import com.azimulkabir.actua.ui.settings.ConditionEditor
 import com.azimulkabir.actua.ui.settings.defaultValue
 import com.azimulkabir.actua.ui.theme.Spacing
 
-private val DatePresets = listOf(
-    "This month", "Last month", "This week", "Last week",
-    "Current quarter", "Previous quarter", "Last 30 days",
-    "Last 3 months", "Last 6 months", "Last 12 months",
-    "Year to date", "Last year", "Prior year to date", "All time",
-)
+private val DatePresets = com.azimulkabir.actua.data.reports.CustomReportOptions.DATE_RANGES
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +82,8 @@ fun CustomReportBuilderScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // An AI draft arrives as a report with a blank id: it fills the builder but is still new.
+    val isNew = initialReport == null || initialReport.id.isBlank()
     var name by rememberSaveable { mutableStateOf(initialReport?.name.orEmpty()) }
     var graphType by rememberSaveable { mutableStateOf(initialReport?.graphType ?: "BarGraph") }
     var balanceType by rememberSaveable { mutableStateOf(initialReport?.balanceType ?: "Payment") }
@@ -159,7 +156,7 @@ fun CustomReportBuilderScreen(
 
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(
-            title = if (initialReport == null) "New Custom Report" else "Edit Custom Report",
+            title = if (isNew) "New Custom Report" else "Edit Custom Report",
             onBack = onBack,
             actions = {
                 TextButton(
@@ -437,7 +434,7 @@ fun CustomReportBuilderScreen(
             }
 
             // Delete Custom Report (if editing)
-            if (initialReport != null && onDelete != null) {
+            if (!isNew && onDelete != null) {
                 Spacer(Modifier.height(Spacing.md))
                 ActuaSecondaryButton(
                     icon = Icons.Outlined.Delete,
@@ -449,7 +446,7 @@ fun CustomReportBuilderScreen(
         }
 
         ActuaPrimaryActionBar(
-            text = if (initialReport == null) "Create report" else "Save changes",
+            text = if (isNew) "Create report" else "Save changes",
             onClick = { onSave(draftReport) },
             enabled = name.isNotBlank(),
             modifier = Modifier.testTag("saveCustomReportBottomBar"),

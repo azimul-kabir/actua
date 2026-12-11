@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -490,6 +491,10 @@ private val usedFor = listOf(
     UsedFor(
         Icons.Outlined.FilterList, R.string.receipt_ai_use_filters, R.string.receipt_ai_where_filters,
         listOf(R.string.navigation_transactions, R.string.filter_ai_chip),
+    ),
+    UsedFor(
+        Icons.Outlined.BarChart, R.string.receipt_ai_use_reports, R.string.receipt_ai_where_reports,
+        listOf(R.string.navigation_reports, R.string.report_ai_action),
     ),
     UsedFor(
         Icons.AutoMirrored.Outlined.Rule, R.string.receipt_ai_use_rules, R.string.receipt_ai_where_rules,
