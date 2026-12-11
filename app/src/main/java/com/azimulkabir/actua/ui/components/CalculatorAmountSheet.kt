@@ -2,6 +2,12 @@ package com.azimulkabir.actua.ui.components
 
 import android.content.ClipboardManager
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -98,48 +104,56 @@ fun CalculatorAmountSheet(
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = true),
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
-            shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 3.dp,
+        // A Popup is its own window, so it would show at once over the outgoing screen while the page slides in.
+        // Let the page arrive first, then rise the keypad in.
+        AnimatedVisibility(
+            visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
+            enter = slideInVertically(tween(260, delayMillis = 120)) { it } + fadeIn(tween(200, delayMillis = 120)),
+            exit = ExitTransition.None,
         ) {
-            Column {
-                if (SHOW_CLEAR_KEY) KeypadActionRow(
-                    undoAvailable = undoSnapshot != null,
-                    onClear = {
-                        if (!calculator.isEmpty) {
-                            undoSnapshot = calculator.snapshot()
-                            calculator.clear()
+            Surface(
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+                shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 3.dp,
+            ) {
+                Column {
+                    if (SHOW_CLEAR_KEY) KeypadActionRow(
+                        undoAvailable = undoSnapshot != null,
+                        onClear = {
+                            if (!calculator.isEmpty) {
+                                undoSnapshot = calculator.snapshot()
+                                calculator.clear()
+                                onApply(calculator.cents)
+                                onExpressionChange(calculator.expressionDisplay)
+                            }
+                        },
+                        onUndo = {
+                            undoSnapshot?.let(calculator::restore)
+                            undoSnapshot = null
                             onApply(calculator.cents)
                             onExpressionChange(calculator.expressionDisplay)
-                        }
-                    },
-                    onUndo = {
-                        undoSnapshot?.let(calculator::restore)
-                        undoSnapshot = null
-                        onApply(calculator.cents)
-                        onExpressionChange(calculator.expressionDisplay)
-                    },
-                )
-                foreignLabel?.let { ForeignEntryRow(it, foreignActive, onForeignToggle, onForeignEdit) }
-                CompactCalculatorPad(
-                    calculator = calculator,
-                    conventionalAmountEntry = conventionalAmountEntry,
-                    showDisplay = false,
-                    // Any key press commits a Clear, so Undo only lasts until the next key.
-                    onValueChange = { cents -> undoSnapshot = null; onApply(cents) },
-                    onExpressionChange = onExpressionChange,
-                    onDone = { onApply(calculator.finish()); onDismiss(); onDone() },
-                    onToggleSign = onToggleSign,
-                    toggleSignLabel = toggleSignLabel,
-                    onPaste = pasteAction { cents ->
-                        undoSnapshot = null
-                        calculator.setCents(cents)
-                        onApply(calculator.cents)
-                        onExpressionChange(calculator.expressionDisplay)
-                    },
-                )
+                        },
+                    )
+                    foreignLabel?.let { ForeignEntryRow(it, foreignActive, onForeignToggle, onForeignEdit) }
+                    CompactCalculatorPad(
+                        calculator = calculator,
+                        conventionalAmountEntry = conventionalAmountEntry,
+                        showDisplay = false,
+                        // Any key press commits a Clear, so Undo only lasts until the next key.
+                        onValueChange = { cents -> undoSnapshot = null; onApply(cents) },
+                        onExpressionChange = onExpressionChange,
+                        onDone = { onApply(calculator.finish()); onDismiss(); onDone() },
+                        onToggleSign = onToggleSign,
+                        toggleSignLabel = toggleSignLabel,
+                        onPaste = pasteAction { cents ->
+                            undoSnapshot = null
+                            calculator.setCents(cents)
+                            onApply(calculator.cents)
+                            onExpressionChange(calculator.expressionDisplay)
+                        },
+                    )
+                }
             }
         }
     }

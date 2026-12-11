@@ -20,6 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.shrinkVertically
@@ -1896,7 +1897,9 @@ fun AppNavigation(
             AnimatedVisibility(
                 visible = tabBarScroll.visible && detail != DetailDestination.EditTransaction,
                 enter = slideInVertically { it } + expandVertically(),
-                exit = slideOutVertically { it } + shrinkVertically(),
+                // Opening the editor covers the screen, so the bar goes at once instead of sliding down behind it.
+                exit = if (detail == DetailDestination.EditTransaction) ExitTransition.None
+                else slideOutVertically { it } + shrinkVertically(),
             ) { BottomTabBar(
                 regular = regularTabBar,
                 showLabels = showBottomNavigationLabels,
