@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="filter_ai_action">AIでフィルターを説明</string>
+    <string name="filter_ai_chip">AIフィルター</string>
     <string name="filter_ai_title">AIでフィルター</string>
     <string name="filter_ai_hint">探したい取引を入力してください</string>
     <string name="filter_ai_disclosure">リクエスト、今日の日付（%2$s）、およびこれらのカテゴリ名と口座名を%1$sに送信します。取引、金額、残高、メモはこのデバイスに残ります。</string>

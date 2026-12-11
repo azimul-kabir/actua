@@ -48,7 +48,7 @@
     <string name="receipt_ai_where_drafts">Откройте %1$s и нажмите %2$s.</string>
     <string name="receipt_ai_where_spending">В разделе %1$s виджет расходов с периодом сравнения показывает %2$s.</string>
     <string name="receipt_ai_where_categories">В разделе %1$s выберите фильтр %2$s, нажмите и удерживайте транзакции, чтобы выбрать их, затем откройте %3$s → %4$s.</string>
-    <string name="receipt_ai_where_filters">В разделе %1$s нажмите %2$s в конце фильтров.</string>
+    <string name="receipt_ai_where_filters">В разделе %1$s нажмите %2$s в начале фильтров.</string>
     <string name="receipt_ai_where_rules">В разделе %1$s нажмите и удерживайте транзакции одного получателя, чтобы выбрать их, затем откройте %2$s → %3$s.</string>
     <string name="receipt_ai_where_payees">В разделе %1$s → %2$s нажмите и удерживайте получателей, чтобы выбрать их, затем откройте %3$s → %4$s.</string>
 </resources>

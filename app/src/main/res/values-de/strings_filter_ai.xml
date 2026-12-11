@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="filter_ai_action">Filter mit KI beschreiben</string>
+    <string name="filter_ai_chip">KI-Filter</string>
     <string name="filter_ai_title">Mit KI filtern</string>
     <string name="filter_ai_hint">Beschreibe die gesuchten Transaktionen</string>
     <string name="filter_ai_disclosure">Sende deine Anfrage, das heutige Datum (%2$s) sowie diese Kategorie- und Kontonamen an %1$s. Transaktionen, Beträge, Kontostände und Notizen bleiben auf diesem Gerät.</string>

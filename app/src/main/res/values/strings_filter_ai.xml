@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="filter_ai_action">Describe a filter with AI</string>
+    <string name="filter_ai_chip">AI filter</string>
     <string name="filter_ai_title">Filter with AI</string>
     <string name="filter_ai_hint">Describe the transactions to find</string>
     <string name="filter_ai_disclosure">Send your request, today’s date (%2$s), and these category and account names to %1$s. Transactions, amounts, balances, and notes stay on this device.</string>
