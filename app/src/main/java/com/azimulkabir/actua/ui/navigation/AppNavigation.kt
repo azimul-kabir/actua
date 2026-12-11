@@ -2753,6 +2753,9 @@ fun AppNavigation(
                         }
                     },
                     onPreviewRules = repository::previewRules,
+                    onFindUsualAccount = { payee ->
+                        repository.withBackgroundOperation { repository.usualAccountIdForPayee(payee) }
+                    },
                     onPreviewDraftPayee = { draft, fields ->
                         repository.withBackgroundOperation { repository.previewDraftPayee(draft, fields) }
                     },

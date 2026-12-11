@@ -864,6 +864,31 @@ class ActualBudgetDatabase private constructor(
         ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
     }
 
+    /**
+     * Account ids of the latest [limit] live transactions of the ordinary payee named [payeeName]
+     * (case-insensitive), newest first, skipping closed accounts and split children.
+     */
+    @Synchronized
+    internal fun fetchRecentPayeeAccountIds(payeeName: String, limit: Int): List<String> {
+        if (!hasTable("payee_mapping")) return emptyList()
+        return database.rawQuery(
+            """SELECT t.acct
+                FROM transactions t
+                JOIN payee_mapping pm ON pm.id = t.description
+                JOIN payees p ON p.id = pm.targetId
+                JOIN accounts a ON a.id = t.acct
+                WHERE (t.tombstone = 0 OR t.tombstone IS NULL)
+                  AND (t.isChild = 0 OR t.isChild IS NULL)
+                  AND t.date IS NOT NULL AND t.acct IS NOT NULL
+                  AND (p.tombstone = 0 OR p.tombstone IS NULL) AND p.transfer_acct IS NULL
+                  AND p.name = ? COLLATE NOCASE
+                  AND (a.tombstone = 0 OR a.tombstone IS NULL) AND (a.closed = 0 OR a.closed IS NULL)
+                ORDER BY t.date DESC
+                LIMIT ?""",
+            arrayOf(payeeName.trim(), limit.toString()),
+        ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+    }
+
     /** The most-used selectable category on this payee's recent on-budget transactions. */
     @Synchronized
     internal fun fetchMostUsedPayeeCategory(payeeId: String, fromDate: Int, toDate: Int): String? {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.azimulkabir.actua.data.ai.CategorySuggestions
 import com.azimulkabir.actua.data.ai.PayeeCleanup
+import com.azimulkabir.actua.data.ai.PayeeUsualAccount
 import com.azimulkabir.actua.data.ai.RuleDraft
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
@@ -2417,6 +2418,11 @@ class ActuaRepository(context: Context) {
             actualEntities?.learnCategories(touched)
         }
     }
+
+    /** The id of the open account [payeeName] is usually paid from, or null without a clear winner. */
+    internal fun usualAccountIdForPayee(payeeName: String): String? =
+        actualDatabase?.fetchRecentPayeeAccountIds(payeeName, PayeeUsualAccount.RECENT_TRANSACTIONS)
+            ?.let(PayeeUsualAccount::pick)
 
     fun previewRules(transaction: Transaction): Transaction = previewRules(transaction, draftFields = null)
 
