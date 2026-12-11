@@ -504,6 +504,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 2.9.0 Card alerts: paste or capture "Card name, 1234 MERCHANT $12.34" (for example "Sample Rewards Card, 9876 SHELL OIL $40.00") and confirm the payee is the full merchant (SHELL OIL), the amount is an expense and the account with that name or last four digits is picked; "… CAD $12.00" drops only the currency code.
 - [ ] 2.9.0 Clock ahead: against a test server, sync after changes made while the device clock was set well ahead and confirm the refusal message explains the device clock and how to fix it, and nothing is uploaded.
 - [ ] Settings > Display > Transaction button position: Left moves the floating Transaction button to the bottom left and Right (the default) to the bottom right, on every tab and in an account; the choice survives a restart and does not change the space the lists reserve above the tab bar.
+- [ ] Budget tab in Card style: a Category, Budgeted, Spent, Balance row sits under the overview, full width with its labels over the card columns, and stays pinned under the overview while scrolling past the group headers; it follows Show spent off and the Plan view (no row).
 
 ## Release/distribution
 
@@ -539,4 +540,3 @@ Record the release candidate, commit SHA, device/Android version, Actual server 
 
 A release should not be promoted to stable while any safety/data-integrity item is unresolved. Beta releases may carry known non-critical UI issues only when they are documented and do not risk budget data.
 - [ ] Settings > Display > Transaction button position: Left moves the floating Transaction button to the bottom left and Right (the default) to the bottom right, on every tab and in an account; the choice survives a restart and does not change the space the lists reserve above the tab bar.
-- [ ] Budget tab in Card style: a Category, Budgeted, Spent, Balance row sits under the overview, full width with its labels over the card columns, and stays pinned under the overview while scrolling past the group headers; it follows Show spent off and the Plan view (no row).

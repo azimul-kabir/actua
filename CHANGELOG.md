@@ -7,7 +7,6 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Added
 
 - Added a setting to place the floating Transaction button on the left or right ([#2125](https://github.com/azimul-kabir/actua/pull/2125))
-- Added the Category, Budgeted, Spent and Balance column row to the Card budget table ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
 - Added the Category, Budgeted, Spent and Balance column row to the Card budget table ([#2127](https://github.com/azimul-kabir/actua/pull/2127))
 - Added a compact balance impact pill that slides from the previous balance to the amount to the new balance, with a Show balance impact toggle in Manage ([#2115](https://github.com/azimul-kabir/actua/pull/2115))
 - Added Categorize as a swipe action for transactions ([#2109](https://github.com/azimul-kabir/actua/pull/2109))
