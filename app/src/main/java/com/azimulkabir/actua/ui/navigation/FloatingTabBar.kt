@@ -56,9 +56,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Height of the pill with labels under the icons, and without them. */
-internal val FloatingTabBarLabeledHeight = 66.dp
-internal val FloatingTabBarIconOnlyHeight = 56.dp
-private val FloatingTabBarSideMargin = 12.dp
+internal val FloatingTabBarLabeledHeight = 64.dp
+internal val FloatingTabBarIconOnlyHeight = 64.dp
+private val FloatingTabBarSideMargin = 8.dp
 private const val MaxLabelFontScale = 1.3f
 private val FloatingTabBarBottomMargin = 4.dp
 private val RegularTabBarLabeledHeight = 64.dp
@@ -160,7 +160,7 @@ internal fun FloatingNavigationBar(
             Row(
                 Modifier.fillMaxWidth().fillMaxHeight()
                     .then(if (blurring) Modifier.blurredBackdrop(backdrop!!, fill.copy(alpha = FloatingTabBarBlurredFillAlpha)) else Modifier)
-                    .padding(horizontal = 4.dp).selectableGroup(),
+                    .selectableGroup(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
                 content = content,
@@ -192,7 +192,7 @@ internal fun RowScope.FloatingNavigationBarItem(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .padding(horizontal = 2.dp, vertical = 4.dp)
+            .padding(vertical = 4.dp)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab, interactionSource = interaction, indication = null),
         contentAlignment = Alignment.Center,
     ) {
@@ -223,6 +223,7 @@ internal fun RowScope.FloatingNavigationBarItem(
 private val FloatingTabHighlightWidth = 56.dp
 private val FloatingTabHighlightHeight = 32.dp
 
+
 internal class FloatingAccent(val container: Color, val content: Color)
 
 /**
@@ -232,8 +233,7 @@ internal class FloatingAccent(val container: Color, val content: Color)
 @Composable
 internal fun floatingAccent(): FloatingAccent {
     val colors = MaterialTheme.colorScheme
-    return if (colors.surface.luminance() < 0.5f) FloatingAccent(colors.primaryContainer, colors.onPrimaryContainer)
-    else FloatingAccent(colors.primary, colors.onPrimary)
+    return FloatingAccent(colors.secondaryContainer, colors.onSecondaryContainer)
 }
 
 /** The fill's opacity over the blurred content, which the blur already softens. */
@@ -253,15 +253,14 @@ internal fun TransactionFab(
 ) {
     val blurring = backdrop != null && BackdropBlurSupported
     val flat = isFlatLayout()
-    val accent = floatingAccent()
-    val fill = accent.container
-    val shape = layoutAwareShape(TransactionFabSize / 2)
+    val fill = MaterialTheme.colorScheme.primaryContainer
+    val shape = layoutAwareShape(16.dp)
     Surface(
         onClick = onClick,
         modifier = modifier.size(TransactionFabSize).semantics { this.contentDescription = contentDescription },
         shape = shape,
         color = if (blurring) Color.Transparent else fill,
-        contentColor = accent.content,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 0.dp,
         shadowElevation = if (blurring || flat) 0.dp else 6.dp,
     ) {
@@ -289,8 +288,7 @@ internal fun BottomTabBar(
             NavigationBar(
                 modifier = modifier
                     .background(NavigationBarDefaults.containerColor)
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                    .height(if (showLabels) RegularTabBarLabeledHeight else RegularTabBarIconOnlyHeight),
+                    .windowInsetsPadding(NavigationBarDefaults.windowInsets),
                 windowInsets = WindowInsets(0),
                 content = content,
             )
@@ -308,19 +306,6 @@ internal fun RowScope.BottomTabBarItem(
     icon: @Composable () -> Unit,
     label: (@Composable () -> Unit)?,
 ) {
-    if (regular) {
-        val accent = floatingAccent()
-        NavigationBarItem(
-            selected = selected,
-            onClick = onClick,
-            icon = icon,
-            label = label,
-            colors = NavigationBarItemDefaults.colors(
-                indicatorColor = accent.container,
-                selectedIconColor = accent.content,
-                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-            ),
-        )
-    }
+    if (regular) NavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
     else FloatingNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
 }
