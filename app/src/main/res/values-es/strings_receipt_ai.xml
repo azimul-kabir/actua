@@ -48,7 +48,7 @@
     <string name="receipt_ai_where_drafts">Abre %1$s y toca %2$s.</string>
     <string name="receipt_ai_where_spending">En %1$s, un widget de gastos con un período de comparación muestra %2$s.</string>
     <string name="receipt_ai_where_categories">En %1$s, elige el filtro %2$s, mantén pulsadas las transacciones para seleccionarlas y abre %3$s → %4$s.</string>
-    <string name="receipt_ai_where_filters">En %1$s, toca %2$s al final de los chips de filtro.</string>
+    <string name="receipt_ai_where_filters">En %1$s, toca %2$s al principio de los chips de filtro.</string>
     <string name="receipt_ai_where_rules">En %1$s, mantén pulsadas transacciones de un mismo beneficiario para seleccionarlas y abre %2$s → %3$s.</string>
     <string name="receipt_ai_where_payees">En %1$s → %2$s, mantén pulsados los beneficiarios para seleccionarlos y abre %3$s → %4$s.</string>
 </resources>

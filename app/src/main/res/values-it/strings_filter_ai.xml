@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="filter_ai_action">Descrivi un filtro con l’IA</string>
+    <string name="filter_ai_chip">Filtro IA</string>
     <string name="filter_ai_title">Filtra con l’IA</string>
     <string name="filter_ai_hint">Descrivi le transazioni da trovare</string>
     <string name="filter_ai_disclosure">Invia la tua richiesta, la data di oggi (%2$s) e questi nomi di categorie e conti a %1$s. Transazioni, importi, saldi e note restano su questo dispositivo.</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="filter_ai_action">用 AI 描述筛选条件</string>
+    <string name="filter_ai_chip">AI 筛选</string>
     <string name="filter_ai_title">用 AI 筛选</string>
     <string name="filter_ai_hint">描述要查找的交易</string>
     <string name="filter_ai_disclosure">将你的请求、今天的日期（%2$s）以及这些类别和账户名称发送给 %1$s。交易、金额、余额和备注会保留在此设备上。</string>

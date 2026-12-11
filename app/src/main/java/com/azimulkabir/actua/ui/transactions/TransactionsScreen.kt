@@ -1002,6 +1002,16 @@ fun TransactionsScreen(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (onSaveFilter != null) {
+                val aiContext = LocalContext.current
+                if (remember(aiContext) { CredentialStore(aiContext) }.receiptAiEnabled) {
+                    AssistChip(
+                        onClick = { describingFilter = true },
+                        label = { Text(stringResource(R.string.filter_ai_chip)) },
+                        leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    )
+                }
+            }
             FilterChip(
                 selected = transactionStatusFilter == TransactionStatusFilter.ALL,
                 onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.ALL) },
@@ -1066,14 +1076,6 @@ fun TransactionsScreen(
                         active = true,
                         onClick = {},
                         onClear = { amountFilter = TransactionAmountFilter() },
-                    )
-                }
-                val aiContext = LocalContext.current
-                if (remember(aiContext) { CredentialStore(aiContext) }.receiptAiEnabled) {
-                    AssistChip(
-                        onClick = { describingFilter = true },
-                        label = { Text(stringResource(R.string.filter_ai_action)) },
-                        leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp)) },
                     )
                 }
             }

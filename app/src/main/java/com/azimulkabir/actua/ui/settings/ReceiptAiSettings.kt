@@ -529,7 +529,7 @@ private val usedFor = listOf(
     ),
     UsedFor(
         Icons.Outlined.FilterList, R.string.receipt_ai_use_filters, R.string.receipt_ai_where_filters,
-        listOf(R.string.navigation_transactions, R.string.filter_ai_action),
+        listOf(R.string.navigation_transactions, R.string.filter_ai_chip),
     ),
     UsedFor(
         Icons.AutoMirrored.Outlined.Rule, R.string.receipt_ai_use_rules, R.string.receipt_ai_where_rules,
