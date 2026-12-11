@@ -247,8 +247,6 @@ fun SettingsScreen(
     onReceiptPhotoFolderChanged: () -> Unit = {},
     keepLastTransactionDate: Boolean = false,
     onKeepLastTransactionDateChange: (Boolean) -> Unit = {},
-    showBalanceImpact: Boolean = true,
-    onShowBalanceImpactChange: (Boolean) -> Unit = {},
     /** Tab bar display options (labels, hide while scrolling); null hides those rows. */
     tabBarDisplay: com.azimulkabir.actua.ui.navigation.TabBarScrollState? = null,
     showCurrentBalanceSummary: Boolean = true,
@@ -262,6 +260,8 @@ fun SettingsScreen(
     onTagRequestHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val balanceImpactPreferences = remember { DisplayPreferences(context) }
+    var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
     val uriHandler = LocalUriHandler.current
     val ratingScope = rememberCoroutineScope()
     // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
@@ -701,7 +701,7 @@ fun SettingsScreen(
                             stringResource(R.string.settings_show_balance_impact),
                             stringResource(R.string.settings_show_balance_impact_description),
                             showBalanceImpact,
-                            onShowBalanceImpactChange,
+                            { showBalanceImpact = it; balanceImpactPreferences.showBalanceImpact = it },
                         )
                         SettingsDivider()
                         SettingsToggle(

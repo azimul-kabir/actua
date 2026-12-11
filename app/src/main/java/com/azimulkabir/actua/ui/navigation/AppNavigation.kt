@@ -943,7 +943,6 @@ fun AppNavigation(
     val receiptFolderUnavailableNotice = stringResource(R.string.receipt_photo_folder_unavailable_kept_private)
     val receiptNotKeptNotice = stringResource(R.string.receipt_photo_not_kept)
     var keepLastTransactionDate by settingsPreferenceState.keepLastTransactionDate
-    var showBalanceImpact by settingsPreferenceState.showBalanceImpact
     val tabBarScroll = remember { TabBarScrollState(displayPreferences) }
     val showBottomNavigationLabels = tabBarScroll.showLabels
     var showCurrentBalanceSummary by settingsPreferenceState.showCurrentBalanceSummary
@@ -2187,10 +2186,6 @@ fun AppNavigation(
             displayPreferences.keepLastTransactionDate = value
             keepLastTransactionDate = value
             if (!value) RememberedEntryDate.shared.reset()
-        }
-        val settingsShowBalanceImpactChange: (Boolean) -> Unit = { value ->
-            displayPreferences.showBalanceImpact = value
-            showBalanceImpact = value
         }
         val settingsConventionalAmountEntryChange: (Boolean) -> Unit = { value ->
             displayPreferences.conventionalAmountEntry = value
@@ -3936,8 +3931,6 @@ fun AppNavigation(
                     onReceiptPhotoFolderChanged = { receiptPhotoFolderVersion += 1 },
                     keepLastTransactionDate = keepLastTransactionDate,
                     onKeepLastTransactionDateChange = settingsKeepLastTransactionDateChange,
-                    showBalanceImpact = showBalanceImpact,
-                    onShowBalanceImpactChange = settingsShowBalanceImpactChange,
                     tabBarDisplay = tabBarScroll,
                     showCurrentBalanceSummary = showCurrentBalanceSummary,
                     onShowCurrentBalanceSummaryChange = settingsShowCurrentBalanceSummaryChange,
@@ -3957,7 +3950,7 @@ fun AppNavigation(
     if (budgetReplacementInProgress || repositoryLoading) BudgetSwitchDialog()
     TransactionImpactPopup(
         cues = transactionImpactCues,
-        enabled = showBalanceImpact,
+        displayPreferences = displayPreferences,
         hideDecimalPlaces = hideDecimalPlaces,
         onDismiss = { transactionImpactCues = emptyList() },
         modifier = Modifier.fillMaxSize(),

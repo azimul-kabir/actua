@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.success
 import kotlinx.coroutines.delay
@@ -68,20 +70,22 @@ data class TransactionImpactCue(
  * A compact pill that slides up from the bottom of the screen for every budget category a
  * transaction change touched. Inside, one slot shows the category's previous balance, slides
  * up to the transaction amount (green with a plus for a gain, red with a minus for spend),
- * then slides up again to the new balance. Does nothing when [enabled] is false, which is the
- * "Show balance impact" setting in Manage.
+ * then slides up again to the new balance. Does nothing when "Show balance impact" is off in Manage.
  */
 @Composable
 fun TransactionImpactPopup(
     cues: List<TransactionImpactCue>,
-    enabled: Boolean,
+    displayPreferences: DisplayPreferences,
     hideDecimalPlaces: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var stage by remember { mutableIntStateOf(STAGE_BALANCE) }
-    LaunchedEffect(cues, enabled) {
+    // Read when a change lands, so turning the setting on or off in Manage applies to the next one.
+    var enabled by remember { mutableStateOf(true) }
+    LaunchedEffect(cues) {
         if (cues.isEmpty()) return@LaunchedEffect
+        enabled = displayPreferences.showBalanceImpact
         if (!enabled) {
             onDismiss()
             return@LaunchedEffect
