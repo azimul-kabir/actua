@@ -11,12 +11,26 @@ internal data class RulePreviewChoices(
     val payeeNames: Map<String, String>,
 )
 
+/** Fields supplied by the text draft that a rule preview should keep. */
+data class DraftRuleFields(
+    val account: Boolean,
+    val amount: Boolean,
+    val date: Boolean,
+    val direction: Boolean,
+    val notes: Boolean,
+)
+
 internal object TransactionRulePreview {
-    fun map(draft: Transaction, result: RuleRunResult, choices: RulePreviewChoices): Transaction {
+    fun map(
+        draft: Transaction,
+        result: RuleRunResult,
+        choices: RulePreviewChoices,
+        keepAccount: Boolean = false,
+    ): Transaction {
         val changed = result.changedFields
         val preview = result.transaction
-        val validAccountId = preview.accountId.takeIf(choices.accountNames::containsKey)
-        val newAccountId = validAccountId?.takeIf { "account" in changed }
+        val validAccountId = if (keepAccount) draft.accountId else preview.accountId.takeIf(choices.accountNames::containsKey)
+        val newAccountId = validAccountId?.takeIf { !keepAccount && "account" in changed }
         val account = newAccountId?.let(choices.accountNames::getValue) ?: draft.account
         val offBudget = validAccountId?.let { it in choices.offBudgetAccountIds } == true
         // The id follows the same branches as the name, so the editor can label the exact row.
@@ -62,6 +76,34 @@ internal object TransactionRulePreview {
             notes = if ("notes" in changed) preview.notes.orEmpty() else draft.notes,
             cleared = if ("cleared" in changed) preview.cleared else draft.cleared,
             rulesApplied = changed.isNotEmpty(),
+        )
+    }
+
+    fun mapDraft(
+        draft: Transaction,
+        result: RuleRunResult,
+        choices: RulePreviewChoices,
+        fields: DraftRuleFields,
+        historyCategory: () -> String?,
+    ): Transaction {
+        val preview = map(draft, result, choices, keepAccount = fields.account || draft.type == Type.TRANSFER)
+        val type = if (fields.direction) draft.type else preview.type
+        val magnitude = abs(if (fields.amount) draft.amountCents else preview.amountCents)
+        val cents = if (type == Type.INCOME) magnitude else -magnitude
+        val offBudget = preview.accountId in choices.offBudgetAccountIds
+        val keepCategory = draft.type == Type.TRANSFER || (draft.categoryIsExplicit && !offBudget)
+        val suggested = if (!keepCategory && !offBudget && preview.category.isBlank() &&
+            "category" !in result.changedFields
+        ) historyCategory()?.takeIf { it in choices.categoryNames } else null
+        return preview.copy(
+            amount = (cents / 100L).coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt(),
+            amountCents = cents,
+            type = type,
+            date = if (fields.date) draft.date else preview.date,
+            notes = if (fields.notes) draft.notes else preview.notes,
+            category = if (keepCategory) draft.category else suggested?.let(choices.categoryNames::getValue) ?: preview.category,
+            categoryId = if (keepCategory) draft.categoryId else suggested ?: preview.categoryId,
+            categoryIsExplicit = keepCategory && draft.categoryIsExplicit,
         )
     }
 }

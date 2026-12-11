@@ -1929,6 +1929,13 @@ class ActualBudgetReadModelTest {
         }
     }
 
+    @Test
+    fun draftPayeeHistoryPrefersFrequencyAndIgnoresUndatedAndOrphanRows() = withDatabase { database ->
+        assertEquals("grocery", database.fetchMostUsedPayeeCategory("store", 20260901, 20260910))
+        assertEquals("budgetcat", database.fetchMostUsedPayeeCategory("store", 20260904, 20260910))
+        assertNull(database.fetchMostUsedPayeeCategory("new-payee", 20260901, 20260910))
+    }
+
     private fun withDatabase(block: (ActualBudgetDatabase) -> Unit) {
         val file = createDatabaseFile()
         try {

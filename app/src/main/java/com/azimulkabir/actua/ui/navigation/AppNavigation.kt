@@ -2753,6 +2753,9 @@ fun AppNavigation(
                         }
                     },
                     onPreviewRules = repository::previewRules,
+                    onPreviewDraftPayee = { draft, fields ->
+                        repository.withBackgroundOperation { repository.previewDraftPayee(draft, fields) }
+                    },
                     onFindNearbyPayees = {
                         when (val location = AndroidLocationProvider(context).currentCoordinates()) {
                             is CurrentLocationResult.Success -> {

@@ -864,6 +864,34 @@ class ActualBudgetDatabase private constructor(
         ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
     }
 
+    /** The most-used selectable category on this payee's recent on-budget transactions. */
+    @Synchronized
+    internal fun fetchMostUsedPayeeCategory(payeeId: String, fromDate: Int, toDate: Int): String? {
+        if (!hasTable("payee_mapping") || !hasTable("category_mapping")) return null
+        return database.rawQuery(
+            """SELECT c.id
+                FROM transactions t
+                LEFT JOIN transactions parent ON t.isChild = 1 AND parent.id = t.parent_id
+                LEFT JOIN payee_mapping pm ON pm.id = t.description
+                LEFT JOIN category_mapping cm ON cm.id = t.category
+                JOIN categories c ON c.id = COALESCE(cm.transferId, t.category)
+                    AND COALESCE(c.tombstone, 0) = 0 AND COALESCE(c.hidden, 0) = 0
+                JOIN category_groups g ON g.id = c.cat_group
+                    AND COALESCE(g.tombstone, 0) = 0 AND COALESCE(g.hidden, 0) = 0
+                JOIN accounts a ON a.id = t.acct
+                    AND COALESCE(a.tombstone, 0) = 0 AND COALESCE(a.offbudget, 0) = 0
+                WHERE COALESCE(pm.targetId, t.description) = ?
+                  AND t.date BETWEEN ? AND ?
+                  AND COALESCE(t.tombstone, 0) = 0 AND COALESCE(t.isParent, 0) = 0
+                  AND (COALESCE(t.isChild, 0) = 0 OR (parent.id IS NOT NULL AND parent.tombstone = 0))
+                  AND COALESCE(t.starting_balance_flag, 0) = 0 AND t.transferred_id IS NULL
+                GROUP BY c.id
+                ORDER BY COUNT(*) DESC, MAX(t.date) DESC, c.id
+                LIMIT 1""",
+            arrayOf(payeeId, fromDate.toString(), toDate.toString()),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+    }
+
     /**
      * Upstream `UNICODE_LOWER(name) = lower(?)` (`createPayee`, `getPayeeByName`): case is folded
      * with full Unicode rules like JavaScript's `toLowerCase()`, so `CAFÉ` finds `Café`. SQLite's

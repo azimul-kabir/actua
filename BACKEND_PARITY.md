@@ -655,7 +655,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   uses the configured receipt AI provider to extract fields from a user-entered description.
   Account, category and payee hints are matched locally against the editable form's choices.
   Exact matches take priority over normalized and whole-word matches. Tied hints leave their
-  fields unchanged. The form uses the existing transaction save and sync behavior.
+  fields unchanged. Known payees use the existing rule preview. A draft keeps its resolved explicit
+  fields and may suggest the payee's most-used visible category from the past 180 days when the
+  preview leaves the category empty. The form uses the existing transaction save and sync behavior.
 
 - **Optional AI receipt scanning** ([#1862](https://github.com/azimul-kabir/actua/issues/1862))
   can read a captured, picked or shared receipt with OpenAI, Claude, Gemini or a configured

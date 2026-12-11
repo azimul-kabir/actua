@@ -32,6 +32,7 @@ import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.util.suspendRunCatching
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -43,7 +44,7 @@ internal fun TransactionTextDraftDialog(
     text: String,
     onTextChange: (String) -> Unit,
     currencyCode: String,
-    onDraft: (TransactionTextDraft) -> Boolean,
+    onDraft: suspend (TransactionTextDraft) -> Boolean,
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -118,10 +119,9 @@ internal fun TransactionTextDraftDialog(
                                     TransactionTextDraftClient.generate(provider, input, today, currencyCode)
                                 } else null
                             }
+                            val applied = draft != null && suspendRunCatching { currentOnDraft(draft) }.getOrDefault(false)
                             busy = false
-                            if (draft == null || !currentOnDraft(draft)) {
-                                error = R.string.transaction_ai_draft_failure
-                            }
+                            if (!applied) error = R.string.transaction_ai_draft_failure
                         }
                     }
                     if (provider.provider == ReceiptAiProvider.CUSTOM) {

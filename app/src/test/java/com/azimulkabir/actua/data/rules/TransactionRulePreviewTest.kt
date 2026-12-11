@@ -4,6 +4,7 @@ import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,6 +91,71 @@ class TransactionRulePreviewTest {
         assertTrue(preview.cleared)
         assertEquals("Savings", preview.transferAccount)
     }
+
+    @Test fun `text draft takes rule category while keeping the supplied amount`() {
+        val form = draft().copy(category = "", categoryId = null, amount = -42, amountCents = -4250)
+        val preview = TransactionRulePreview.mapDraft(
+            form, draftRule(), choices, DraftRuleFields(false, true, false, true, false),
+            historyCategory = { error("A rule category should take precedence") },
+        )
+
+        assertEquals("Food", preview.category)
+        assertEquals("Cash", preview.account)
+        assertEquals(-4250L, preview.amountCents)
+        assertEquals("Rule note", preview.notes)
+        assertFalse(preview.categoryIsExplicit)
+    }
+
+    @Test fun `text draft keeps explicit category account amount date and direction`() {
+        val form = draft().copy(categoryIsExplicit = true, notes = "Described note")
+        val preview = TransactionRulePreview.mapDraft(
+            form, draftRule(), choices, DraftRuleFields(true, true, true, true, true),
+            historyCategory = { error("An explicit category should take precedence") },
+        )
+
+        assertEquals(form.category, preview.category)
+        assertEquals(form.categoryId, preview.categoryId)
+        assertTrue(preview.categoryIsExplicit)
+        assertEquals(form.account, preview.account)
+        assertEquals(form.accountId, preview.accountId)
+        assertEquals(form.amountCents, preview.amountCents)
+        assertEquals(form.date, preview.date)
+        assertEquals(form.type, preview.type)
+        assertEquals(form.notes, preview.notes)
+        assertTrue(preview.cleared)
+    }
+
+    @Test fun `text draft treats payee history as an editable suggestion`() {
+        val form = draft().copy(category = "", categoryId = null)
+        val unchanged = RuleRunResult(actual(), emptySet(), null, false)
+        val inferred = TransactionRulePreview.mapDraft(
+            form, unchanged, choices, DraftRuleFields(false, true, false, false, false),
+            historyCategory = { "food" },
+        )
+        assertEquals("Food", inferred.category)
+        assertEquals("food", inferred.categoryId)
+        assertFalse(inferred.categoryIsExplicit)
+
+        val newPayee = TransactionRulePreview.mapDraft(
+            form.copy(payee = "New shop"), unchanged, choices, DraftRuleFields(false, true, false, false, false),
+            historyCategory = { null },
+        )
+        assertEquals("", newPayee.category)
+        assertNull(newPayee.categoryId)
+    }
+
+    private fun draftRule() = RulesEngine.apply(actual(), listOf(Rule(
+        "shop-rule", Rule.Stage.DEFAULT, Rule.ConditionsOp.AND,
+        listOf(Rule.Condition("is", "payee", RuleValue.Text("shop"))),
+        listOf(
+            Rule.Action("set", "account", RuleValue.Text("cash")),
+            Rule.Action("set", "category", RuleValue.Text("food")),
+            Rule.Action("set", "amount", RuleValue.Number(1250.0)),
+            Rule.Action("set", "date", RuleValue.Text("2026-09-12")),
+            Rule.Action("set", "notes", RuleValue.Text("Rule note")),
+            Rule.Action("set", "cleared", RuleValue.Flag(true)),
+        ),
+    )))
 
     private fun draft() = Transaction(
         id = "", date = "20260913", payee = "Shop", category = "Existing",
