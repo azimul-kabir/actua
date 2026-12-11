@@ -44,6 +44,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - Transactions with splits (evenly or by percentage), foreign-currency amounts at your own rate, transfers, merging, reconciliation, saved filters, optional swipe actions and Undo for deletes, plus rules and automatic categorization as in Actual
 - Receipt scanning on your phone with Google ML Kit, in every build, including screenshots shared from payment apps (with Chinese payment screens and account suggestions)
 - Bank sync through your Actual server, and imports from CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notifications, including a Tasker plugin
+- Optional AI statement import for PNG and JPEG images and PDFs the on-device importer cannot read, with consent and transaction review
 - Scheduled transactions, a Bills calendar with reminders, credit cards, and loans with a payoff planner and what-if comparisons
 - Dashboards and custom reports with a report builder and tap-through charts
 - A customizable Home with spending charts, a Card or Flat layout, a customizable tab bar and favorites, with home-screen widgets, launcher shortcuts and a Quick Settings tile

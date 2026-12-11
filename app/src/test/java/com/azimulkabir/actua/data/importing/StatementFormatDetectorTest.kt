@@ -44,8 +44,15 @@ class StatementFormatDetectorTest {
     }
 
     @Test
+    fun supportsPngAndJpegStatements() {
+        assertEquals(StatementFormat.IMAGE, StatementFormatDetector.detect("photo.PNG", "application/octet-stream"))
+        assertEquals(StatementFormat.IMAGE, StatementFormatDetector.detect("photo.jpeg", null))
+        assertEquals(StatementFormat.IMAGE, StatementFormatDetector.detect(null, "image/jpeg"))
+    }
+
+    @Test
     fun unrecognisedFilesAreNotGuessed() {
-        assertNull(StatementFormatDetector.detect("photo.png", "image/png"))
+        assertNull(StatementFormatDetector.detect("photo.gif", "image/gif"))
         assertNull(StatementFormatDetector.detect("blob", "application/octet-stream"))
         assertNull(StatementFormatDetector.detect(null, null))
     }

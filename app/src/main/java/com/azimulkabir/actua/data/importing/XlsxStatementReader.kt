@@ -67,6 +67,8 @@ object XlsxStatementReader {
     }
 }
 
+internal class StatementHeaderNotFoundException : IllegalArgumentException("Could not identify a statement header row")
+
 object ImportTableDetector {
     fun detect(rows: List<List<String>>): ImportTable {
         require(rows.isNotEmpty()) { "The statement is empty" }
@@ -75,7 +77,7 @@ object ImportTableDetector {
         } ?: 0
         val headers = rows[headerIndex]
         val recognized = CsvTransactionCandidateSource.suggestedMapping(headers).roles.count { it != ImportColumnRole.IGNORE }
-        require(recognized >= 2) { "Could not identify a statement header row" }
+        if (recognized < 2) throw StatementHeaderNotFoundException()
         return ImportTable(headers, rows.drop(headerIndex + 1))
     }
 }
@@ -90,6 +92,10 @@ object PdfTextTableParser {
             }
         }.filter { it.size > 1 }.toList()
         if (rows.isEmpty()) throw ImportStatementException(ImportProblemCode.PDF_NO_TABLE)
-        return ImportTableDetector.detect(rows)
+        return try {
+            ImportTableDetector.detect(rows)
+        } catch (_: StatementHeaderNotFoundException) {
+            throw ImportStatementException(ImportProblemCode.PDF_NO_TABLE)
+        }
     }
 }

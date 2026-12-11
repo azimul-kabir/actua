@@ -38,6 +38,13 @@ class StatementDocumentReaderTest {
         assertEquals(ImportProblemCode.PDF_NO_TABLE, statementError?.code)
     }
 
+    @Test
+    fun `rejects multi-column pdf text with unrecognized headers`() {
+        val error = runCatching { PdfTextTableParser.parse("Movement | Merchant | Total\n2026-09-13 | Cafe | -4.25") }
+            .exceptionOrNull() as? ImportStatementException
+        assertEquals(ImportProblemCode.PDF_NO_TABLE, error?.code)
+    }
+
     private fun xlsx(shared: String, sheet: String): ByteArray = ByteArrayOutputStream().also { output ->
         ZipOutputStream(output).use { zip ->
             zip.putNextEntry(ZipEntry("xl/sharedStrings.xml")); zip.write(shared.toByteArray()); zip.closeEntry()

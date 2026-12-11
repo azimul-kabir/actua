@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -82,18 +84,29 @@ import com.azimulkabir.actua.data.importing.FinancialMessageParser
 import com.azimulkabir.actua.data.importing.NotificationImportPreferences
 import com.azimulkabir.actua.data.importing.FinancialMessageProfile
 import com.azimulkabir.actua.data.importing.StatementFormat
+import com.azimulkabir.actua.data.importing.StatementAiAttachment
 import com.azimulkabir.actua.data.importing.StatementDocumentReader
+import com.azimulkabir.actua.data.importing.StatementReadResult
+import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
+import com.azimulkabir.actua.data.receipts.ReceiptAiCost
+import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
+import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.importing.StatementFormatDetector
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.util.suspendRunCatching
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.time.LocalDate
+import java.util.Locale
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
@@ -131,6 +144,22 @@ private class UnsupportedStatementTypeException : Exception()
 
 /** Statements above the size limit are refused before parsing; localized at display. */
 private class StatementTooLargeException : Exception()
+
+private data class StatementAiOffer(
+    val name: String,
+    val attachment: StatementAiAttachment,
+    val pageCount: Int,
+    val config: ReceiptAiConfig,
+    val endpoint: String,
+)
+
+private data class LoadedStatement(
+    val name: String,
+    val format: StatementFormat,
+    val result: StatementReadResult,
+    val aiOffer: StatementAiOffer?,
+    val tooManyPages: Boolean,
+)
 
 private data class ReviewRow(
     val sourceRow: Int,
@@ -190,6 +219,18 @@ fun ImportTransactionsScreen(
     var problems by remember { mutableStateOf<List<ImportProblem>>(emptyList()) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    val credentials = remember(context) { CredentialStore(context) }
+    val localNetwork = rememberLocalNetworkGate()
+    var statementJob by remember { mutableStateOf<Job?>(null) }
+    var aiOffer by remember { mutableStateOf<StatementAiOffer?>(null) }
+    var aiConsent by remember { mutableStateOf<StatementAiOffer?>(null) }
+    var aiProgress by remember { mutableStateOf<Int?>(null) }
+
+    fun cancelStatementRead() {
+        statementJob?.cancel()
+        aiConsent = null
+        aiOffer = null
+    }
     val importPreferences = remember { ImportPreferences(context) }
     var table by remember { mutableStateOf<ImportTable?>(null) }
     var mapping by remember { mutableStateOf<ImportColumnMapping?>(null) }
@@ -311,6 +352,7 @@ fun ImportTransactionsScreen(
     }
 
     fun reviewText(value: String, source: String, format: StatementFormat, sourcePackage: String? = null) {
+        cancelStatementRead()
         val result = FinancialMessageParser.parse(value, source, profile = notificationPreferences.profile(), sourcePackage = sourcePackage)
         sourceName = source; sourceFormat = format; table = null; mapping = null
         reviewCandidates(result.candidates, result.problems)
@@ -343,53 +385,137 @@ fun ImportTransactionsScreen(
         }
     }
 
+    fun fallbackMessage(format: StatementFormat): String = resources.getString(
+        if (format == StatementFormat.IMAGE) R.string.import_ai_image_unreadable
+        else R.string.import_problem_pdf_no_table
+    )
+
     fun load(uri: Uri, requireKnownFormat: Boolean = false) {
-        busy = true
-        scope.launch {
-            suspendRunCatching { withContext(Dispatchers.IO) {
-                val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                    ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-                    ?: resources.getString(R.string.default_statement_filename)
-                val detected = StatementFormatDetector.detect(name, context.contentResolver.getType(uri))
-                // The picker has always treated an unrecognised file as CSV; a file another app pushed
-                // at us is rejected instead, so an unrelated share doesn't open a nonsense review.
-                if (detected == null && requireKnownFormat) throw UnsupportedStatementTypeException()
-                val format = detected ?: StatementFormat.CSV
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readLimitedStatement() }
-                    ?: throw SelectedStatementUnreadableException()
-                Triple(name, format, StatementDocumentReader.read(context, bytes, format))
-            } }.onSuccess { (name, format, readResult) ->
-                    sourceName = name; sourceFormat = format
-                    when (readResult) {
-                        is com.azimulkabir.actua.data.importing.StatementReadResult.Table -> {
-                            table = readResult.table
-                            val suggested = CsvTransactionCandidateSource.suggestedMapping(readResult.table.headers)
-                            profileName = ""
-                            review(readResult.table, suggested)
-                        }
-                        is com.azimulkabir.actua.data.importing.StatementReadResult.Candidates -> {
-                            table = null; mapping = null; profileName = ""
-                            reviewCandidates(readResult.parseResult.candidates, readResult.parseResult.problems)
+        val previous = statementJob
+        aiConsent = null
+        aiOffer = null
+        statementJob = scope.launch {
+            previous?.cancelAndJoin()
+            busy = true
+            try {
+                val loaded = withContext(Dispatchers.IO) {
+                    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                        ?: resources.getString(R.string.default_statement_filename)
+                    val detected = StatementFormatDetector.detect(name, context.contentResolver.getType(uri))
+                    // Keep the picker's CSV fallback. A share of an unrelated type is refused.
+                    if (detected == null && requireKnownFormat) throw UnsupportedStatementTypeException()
+                    val format = detected ?: StatementFormat.CSV
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readLimitedStatement() }
+                        ?: throw SelectedStatementUnreadableException()
+                    val result = StatementDocumentReader.read(context, bytes, format, allowAiFallback = true)
+                    var offer: StatementAiOffer? = null
+                    var tooManyPages = false
+                    val offerFallback = result is StatementReadResult.NeedsAi ||
+                        (format == StatementFormat.PDF && result is StatementReadResult.Table &&
+                            CsvTransactionCandidateSource.parse(result.table).candidates.isEmpty())
+                    if (offerFallback && credentials.receiptAiEnabled) {
+                        val config = credentials.receiptAiConfig()
+                        val endpoint = config?.let { runCatching { it.endpoint().toString() }.getOrNull() }
+                        if (config != null && endpoint != null) {
+                            val attachment = StatementAiAttachment(bytes, format)
+                            val count = runCatching { attachment.pageCount(context) }.getOrDefault(0)
+                            tooManyPages = count > StatementAiAttachment.MAX_PAGES
+                            if (count in 1..StatementAiAttachment.MAX_PAGES) {
+                                offer = StatementAiOffer(name, attachment, count, config, endpoint)
+                            }
                         }
                     }
-                }.onFailure {
-                    message = when (it) {
-                        is SelectedStatementUnreadableException -> resources.getString(R.string.could_not_read_selected_file)
-                        is UnsupportedStatementTypeException -> resources.getString(R.string.import_shared_file_unsupported)
-                        is StatementTooLargeException -> resources.getString(R.string.statement_too_large)
-                        is ImportStatementException -> resources.getString(
-                            when (it.code) {
-                                ImportProblemCode.XLSX_NO_SHEET -> R.string.import_problem_xlsx_no_sheet
-                                ImportProblemCode.PDF_NO_TABLE -> R.string.import_problem_pdf_no_table
-                                else -> R.string.could_not_parse_statement
-                            }
-                        )
-                        else -> it.message ?: resources.getString(R.string.could_not_parse_statement)
+                    LoadedStatement(name, format, result, offer, tooManyPages)
+                }
+                aiOffer = loaded.aiOffer
+                when (val result = loaded.result) {
+                    is StatementReadResult.NeedsAi -> {
+                        rows.clear()
+                        problems = emptyList()
+                        table = null; mapping = null; profileName = ""
+                        message = fallbackMessage(loaded.format)
+                    }
+                    is StatementReadResult.Table -> {
+                        sourceName = loaded.name; sourceFormat = loaded.format
+                        table = result.table; profileName = ""
+                        review(result.table, CsvTransactionCandidateSource.suggestedMapping(result.table.headers))
+                    }
+                    is StatementReadResult.Candidates -> {
+                        sourceName = loaded.name; sourceFormat = loaded.format
+                        table = null; mapping = null; profileName = ""
+                        reviewCandidates(result.parseResult.candidates, result.parseResult.problems)
                     }
                 }
-            busy = false
+                if (loaded.tooManyPages) {
+                    message = resources.getString(R.string.import_ai_page_limit, StatementAiAttachment.MAX_PAGES)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                message = when (error) {
+                    is SelectedStatementUnreadableException -> resources.getString(R.string.could_not_read_selected_file)
+                    is UnsupportedStatementTypeException -> resources.getString(R.string.import_shared_file_unsupported)
+                    is StatementTooLargeException -> resources.getString(R.string.statement_too_large)
+                    is ImportStatementException -> resources.getString(
+                        when (error.code) {
+                            ImportProblemCode.XLSX_NO_SHEET -> R.string.import_problem_xlsx_no_sheet
+                            ImportProblemCode.PDF_NO_TABLE -> R.string.import_problem_pdf_no_table
+                            else -> R.string.could_not_parse_statement
+                        }
+                    )
+                    else -> error.message ?: resources.getString(R.string.could_not_parse_statement)
+                }
+            } finally {
+                busy = false
+            }
         }
     }
+
+    fun readWithAi(offer: StatementAiOffer) {
+        if (aiConsent !== offer) return
+        aiConsent = null
+        aiProgress = 0
+        statementJob = scope.launch {
+            try {
+                if (offer.config.provider == ReceiptAiProvider.CUSTOM) {
+                    val permission = CompletableDeferred<Boolean>()
+                    localNetwork.check(offer.endpoint, { permission.complete(true) }, { permission.complete(false) })
+                    if (!permission.await()) {
+                        message = resources.getString(R.string.receipt_ai_local_permission)
+                        return@launch
+                    }
+                }
+                val result = suspendRunCatching {
+                    withContext(Dispatchers.IO) {
+                        offer.attachment.read(
+                            context, offer.config, offer.pageCount,
+                            onPage = { page -> withContext(Dispatchers.Main) { aiProgress = page } },
+                            requestAllowed = {
+                                credentials.receiptAiEnabled && credentials.receiptAiConfig()?.let { current ->
+                                    current.provider == offer.config.provider && current.model == offer.config.model &&
+                                        current.baseUrl == offer.config.baseUrl && current.apiKey == offer.config.apiKey &&
+                                        current.textOnly == offer.config.textOnly
+                                } == true
+                            },
+                        )
+                    }
+                }.getOrNull()
+                if (result == null) {
+                    message = fallbackMessage(offer.attachment.format)
+                    return@launch
+                }
+                sourceName = offer.name
+                sourceFormat = offer.attachment.format
+                aiOffer = null
+                table = null; mapping = null; profileName = ""
+                reviewCandidates(result.candidates, result.problems)
+            } finally {
+                aiProgress = null
+            }
+        }
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let { load(it) }
     }
@@ -398,6 +524,27 @@ fun ImportTransactionsScreen(
             load(it, requireKnownFormat = true)
             onSharedFileConsumed()
         }
+    }
+
+    aiConsent?.let { offer ->
+        StatementAiConsentDialog(offer, onDismiss = { aiConsent = null }, onConfirm = { readWithAi(offer) })
+    }
+    aiProgress?.let { page ->
+        val cancel = { statementJob?.cancel(); Unit }
+        AlertDialog(
+            onDismissRequest = cancel,
+            title = { Text(stringResource(R.string.import_ai_reading)) },
+            text = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    CircularProgressIndicator()
+                    Text(
+                        if (page == 0) stringResource(R.string.import_ai_preparing)
+                        else stringResource(R.string.import_ai_progress, page, aiOffer?.pageCount ?: 1)
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = cancel) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 
     val density = LocalDensity.current
@@ -413,7 +560,9 @@ fun ImportTransactionsScreen(
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, bottom = floatingBarClearance() + actionHeight + Spacing.md)) {
                 if (!capturedReviewOnly) {
-                    Text(stringResource(R.string.import_transactions_privacy),
+                    Text(stringResource(
+                        if (credentials.receiptAiEnabled) R.string.import_review_before_saving else R.string.import_transactions_privacy
+                    ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     ActuaGroupLabel(stringResource(R.string.message_group))
                     OutlinedTextField(pastedText, { pastedText = it }, label = { Text(stringResource(R.string.paste_financial_alert)) },
@@ -658,11 +807,20 @@ fun ImportTransactionsScreen(
                         onClick = { picker.launch(arrayOf(
                             "text/csv", "text/comma-separated-values", "text/plain",
                             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/pdf",
+                            "image/png", "image/jpeg",
                             "application/x-ofx", "application/ofx", "application/qfx", "application/x-qfx",
                             "application/qif", "text/qif", "application/xml", "text/xml", "*/*",
                         )) },
                         modifier = Modifier.padding(vertical = Spacing.md),
                     )
+                    aiOffer?.takeIf { rows.isEmpty() }?.let { offer ->
+                        ActuaSecondaryButton(
+                            text = stringResource(R.string.import_ai_read),
+                            icon = Icons.Outlined.UploadFile,
+                            enabled = !busy && account != null,
+                            onClick = { aiConsent = offer },
+                        )
+                    }
                     val activeTable = table
                     val activeMapping = mapping
                     if (activeTable != null && activeMapping != null) {
@@ -935,6 +1093,35 @@ fun ImportTransactionsScreen(
 }
 
 @Composable
+private fun StatementAiConsentDialog(offer: StatementAiOffer, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    val locale = LocalResources.current.configuration.locales[0] ?: Locale.getDefault()
+    val estimate = StatementAiAttachment.estimatedMicroCents(offer.config, offer.pageCount)
+    val attachment = if (offer.attachment.format == StatementFormat.IMAGE) {
+        stringResource(R.string.import_ai_one_image)
+    } else {
+        stringResource(R.string.import_ai_pages, offer.pageCount)
+    }
+    val cost = if (estimate == null) stringResource(R.string.receipt_ai_cost_unknown)
+    else stringResource(R.string.import_ai_estimated_cost, ReceiptAiCost.formatUsd(estimate, locale))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.import_ai_read)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Text(attachment, style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(
+                    if (offer.config.textOnly) R.string.import_ai_consent_text else R.string.import_ai_consent_images,
+                    offer.config.provider.label, offer.endpoint,
+                ))
+                Text(cost)
+            }
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.receipt_ai_send)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
 private fun ImportColumnRole.displayName() = stringResource(when (this) {
     ImportColumnRole.IGNORE -> R.string.column_role_ignore
     ImportColumnRole.DATE -> R.string.column_role_date
@@ -958,6 +1145,7 @@ private fun StatementFormat.displayName() = stringResource(when (this) {
     StatementFormat.CSV -> R.string.statement_format_csv
     StatementFormat.XLSX -> R.string.statement_format_xlsx
     StatementFormat.PDF -> R.string.statement_format_pdf
+    StatementFormat.IMAGE -> R.string.statement_format_image
     StatementFormat.OFX -> R.string.statement_format_ofx
     StatementFormat.QFX -> R.string.statement_format_qfx
     StatementFormat.QIF -> R.string.statement_format_qif

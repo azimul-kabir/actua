@@ -614,6 +614,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 ## Actua-only features (not in Actual)
 
+- **AI statement import** ([#2084](https://github.com/azimul-kabir/actua/issues/2084))
+  reads PNG and JPEG images and PDFs the on-device importer cannot read. After consent,
+  the configured provider receives page images or on-device OCR text. Actua validates
+  returned rows and feeds them to the standard import review and writer. Saving uses the
+  existing account selection, duplicate matching, rules, and CRDT write path.
+
 - **AI category suggestions** ([#2047](https://github.com/azimul-kabir/actua/issues/2047))
   use the configured provider after consent to suggest visible categories for selected
   uncategorized transactions. Approved suggestions write category cells through the

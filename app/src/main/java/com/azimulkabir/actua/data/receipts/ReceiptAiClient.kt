@@ -124,7 +124,7 @@ internal object ReceiptAiClient {
         )
     }.getOrNull()
 
-    internal fun request(config: ReceiptAiConfig, prompt: String, jpeg: String?): Request {
+    internal fun request(config: ReceiptAiConfig, prompt: String, jpeg: String?, outputTokens: Int? = null): Request {
         val content = JSONArray()
         val body = JSONObject()
         val request = Request.Builder().url(config.endpoint())
@@ -137,7 +137,7 @@ internal object ReceiptAiClient {
                         .put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$jpeg")))
                 }
                 val tokenLimit = if (config.provider == ReceiptAiProvider.OPENAI) "max_completion_tokens" else "max_tokens"
-                body.put("model", config.model).put(tokenLimit, 1024)
+                body.put("model", config.model).put(tokenLimit, outputTokens ?: 1024)
                     .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
             }
             ReceiptAiProvider.ANTHROPIC -> {
@@ -149,7 +149,7 @@ internal object ReceiptAiClient {
                 content.put(JSONObject().put("type", "text").put("text", prompt))
                 // Current Claude models think by default and thinking counts against max_tokens; a low cap can end
                 // the response before the JSON. Only tokens actually generated are billed.
-                body.put("model", config.model).put("max_tokens", 4096)
+                body.put("model", config.model).put("max_tokens", outputTokens ?: 4096)
                     .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
             }
             ReceiptAiProvider.GEMINI -> {
@@ -160,14 +160,20 @@ internal object ReceiptAiClient {
                         JSONObject().put("mimeType", "image/jpeg").put("data", jpeg)))
                 }
                 body.put("contents", JSONArray().put(JSONObject().put("parts", content)))
-                    .put("generationConfig", JSONObject().put("maxOutputTokens", 2048))
+                    .put("generationConfig", JSONObject().put("maxOutputTokens", outputTokens ?: 2048))
             }
         }
         return request.post(body.toString().toRequestBody("application/json".toMediaType())).build()
     }
 
-    internal suspend fun generate(config: ReceiptAiConfig, prompt: String, jpeg: String?): String? {
-        val request = runCatching { request(config, prompt, jpeg) }.getOrNull() ?: return null
+    internal suspend fun generate(
+        config: ReceiptAiConfig,
+        prompt: String,
+        jpeg: String?,
+        outputTokens: Int? = null,
+        maxResponseBytes: Long = 65536,
+    ): String? {
+        val request = runCatching { request(config, prompt, jpeg, outputTokens) }.getOrNull() ?: return null
         return suspendCancellableCoroutine { continuation ->
             val call = http.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
@@ -180,7 +186,7 @@ internal object ReceiptAiClient {
                     val result = response.use {
                         runCatching {
                             val source = response.body?.source()
-                            if (!response.isSuccessful || source == null || source.request(65537)) null
+                            if (!response.isSuccessful || source == null || source.request(maxResponseBytes + 1)) null
                             else responseText(config.provider, JSONObject(source.readUtf8()))
                         }.getOrNull()
                     }

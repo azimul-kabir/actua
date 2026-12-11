@@ -83,7 +83,7 @@ data class ImportParseResult(
 )
 
 enum class ImportColumnRole { IGNORE, DATE, PAYEE, NOTES, REFERENCE, AMOUNT, DEBIT, CREDIT }
-enum class StatementFormat { CSV, XLSX, PDF, OFX, QFX, QIF, CAMT053, SHARED_TEXT, NOTIFICATION }
+enum class StatementFormat { CSV, XLSX, PDF, OFX, QFX, QIF, CAMT053, SHARED_TEXT, NOTIFICATION, IMAGE }
 enum class ImportConfidence { HIGH, MEDIUM, LOW }
 
 data class ImportColumnMapping(
