@@ -2314,6 +2314,8 @@ fun AppNavigation(
                 newTransactionIds = openAccountId?.let { newBankTransactions[it] }.orEmpty(),
                 categoryName = transactionCategory,
                 month = transactionMonth,
+                // Account registers (one account or All accounts) get the category, amount and AI filters.
+                showRefFilters = transactionCategory == null && transactionMonth == null,
                 onBack = {
                     if (returnFromTransferPartner()) return@TransactionsScreen
                     transactionsReturnCategory?.let {
@@ -2448,6 +2450,7 @@ fun AppNavigation(
                     }
                 },
                 accountOptions = accountChoices.labels,
+                accountChoices = accountChoices,
                 onMoveMultiple = { transactionsToMove, accountName ->
                     val picked = accountChoices.choice(accountName)
                     val updated = transactionsToMove.map {

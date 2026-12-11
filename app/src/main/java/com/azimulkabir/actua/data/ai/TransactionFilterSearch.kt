@@ -104,7 +104,8 @@ internal object TransactionFilterSearch {
             dateRange = dates,
             amount = amount,
             category = match(json.opt("category"), request.categories),
-            account = match(json.opt("account"), request.accounts),
+            // With no accounts offered (a single account's register), an account the provider names is ignored.
+            account = if (request.accounts.isEmpty()) null else match(json.opt("account"), request.accounts),
         )
     }.getOrNull()
 

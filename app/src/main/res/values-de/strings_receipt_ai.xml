@@ -48,7 +48,7 @@
     <string name="receipt_ai_where_drafts">Öffne %1$s und tippe auf %2$s.</string>
     <string name="receipt_ai_where_spending">Unter %1$s zeigt ein Ausgaben-Widget mit Vergleichszeitraum %2$s.</string>
     <string name="receipt_ai_where_categories">Wähle unter %1$s den Filter %2$s, halte Transaktionen gedrückt, um sie auszuwählen, und öffne dann %3$s → %4$s.</string>
-    <string name="receipt_ai_where_filters">Tippe unter %1$s am Anfang der Filterchips auf %2$s.</string>
+    <string name="receipt_ai_where_filters">Tippe unter %1$s oder in einem Konto am Anfang der Filterchips auf %2$s.</string>
     <string name="receipt_ai_where_rules">Halte unter %1$s Transaktionen eines Zahlungsempfängers gedrückt, um sie auszuwählen, und öffne dann %2$s → %3$s.</string>
     <string name="receipt_ai_where_payees">Halte unter %1$s → %2$s Zahlungsempfänger gedrückt, um sie auszuwählen, und öffne dann %3$s → %4$s.</string>
 </resources>

@@ -5,6 +5,7 @@
     <string name="filter_ai_title">Фильтр с помощью ИИ</string>
     <string name="filter_ai_hint">Опишите, какие транзакции нужно найти</string>
     <string name="filter_ai_disclosure">Отправьте запрос, сегодняшнюю дату (%2$s) и эти названия категорий и счетов в %1$s. Транзакции, суммы, остатки и заметки остаются на этом устройстве.</string>
+    <string name="filter_ai_disclosure_no_accounts">Отправьте запрос, сегодняшнюю дату (%2$s) и эти названия категорий в %1$s. Названия счетов, транзакции, суммы, остатки и заметки остаются на этом устройстве.</string>
     <string name="filter_ai_categories">Названия категорий</string>
     <string name="filter_ai_accounts">Названия счетов</string>
     <string name="filter_ai_waiting">Создание фильтра…</string>

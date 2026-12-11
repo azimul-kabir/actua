@@ -5,6 +5,7 @@
     <string name="filter_ai_title">Filtrer avec l’IA</string>
     <string name="filter_ai_hint">Décrivez les opérations à trouver</string>
     <string name="filter_ai_disclosure">Envoyez votre demande, la date du jour (%2$s) et ces noms de catégories et de comptes à %1$s. Les opérations, montants, soldes et notes restent sur cet appareil.</string>
+    <string name="filter_ai_disclosure_no_accounts">Envoyez votre demande, la date du jour (%2$s) et ces noms de catégories à %1$s. Les noms de comptes, opérations, montants, soldes et notes restent sur cet appareil.</string>
     <string name="filter_ai_categories">Noms des catégories</string>
     <string name="filter_ai_accounts">Noms des comptes</string>
     <string name="filter_ai_waiting">Création du filtre…</string>
