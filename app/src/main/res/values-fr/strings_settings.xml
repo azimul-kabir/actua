@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Saisir 324 comme 324,00 au lieu de commencer par les centimes</string>
     <string name="settings_keep_last_transaction_date">Conserver la date de la dernière opération</string>
     <string name="settings_keep_last_transaction_date_description">Les nouvelles opérations commencent avec la date de la dernière que vous avez ajoutée, jusqu’à la fermeture de l’application</string>
+    <string name="settings_show_balance_impact">Afficher l’impact sur le solde</string>
+    <string name="settings_show_balance_impact_description">Affiche brièvement comment une transaction a modifié le solde de sa catégorie</string>
     <string name="settings_account_monthly_summary">Résumé mensuel du compte</string>
     <string name="settings_account_monthly_summary_description">Afficher les revenus, dépenses et le solde net en haut des comptes</string>
     <string name="settings_current_balance_summary">Résumé du solde actuel</string>

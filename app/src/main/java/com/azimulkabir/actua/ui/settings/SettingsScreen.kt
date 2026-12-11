@@ -260,6 +260,8 @@ fun SettingsScreen(
     onTagRequestHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val balanceImpactPreferences = remember { DisplayPreferences(context) }
+    var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
     val uriHandler = LocalUriHandler.current
     val ratingScope = rememberCoroutineScope()
     // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
@@ -693,6 +695,13 @@ fun SettingsScreen(
                             stringResource(R.string.settings_keep_last_transaction_date_description),
                             keepLastTransactionDate,
                             onKeepLastTransactionDateChange,
+                        )
+                        SettingsDivider()
+                        SettingsToggle(
+                            stringResource(R.string.settings_show_balance_impact),
+                            stringResource(R.string.settings_show_balance_impact_description),
+                            showBalanceImpact,
+                            { showBalanceImpact = it; balanceImpactPreferences.showBalanceImpact = it },
                         )
                         SettingsDivider()
                         SettingsToggle(

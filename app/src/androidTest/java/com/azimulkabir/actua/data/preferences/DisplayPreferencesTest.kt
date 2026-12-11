@@ -203,6 +203,15 @@ class DisplayPreferencesTest {
         assertTrue(DisplayPreferences(context).keepLastTransactionDate)
     }
 
+    @Test fun showBalanceImpactIsOnByDefaultAndPersistsWhenDisabled() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertTrue(DisplayPreferences(context).showBalanceImpact)
+
+        DisplayPreferences(context).showBalanceImpact = false
+
+        assertFalse(DisplayPreferences(context).showBalanceImpact)
+    }
+
     @Test fun regularBottomBarDefaultsOnAndPersistsWhenDisabled() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertTrue(DisplayPreferences(context).useRegularBottomBar)

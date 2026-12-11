@@ -3950,6 +3950,7 @@ fun AppNavigation(
     if (budgetReplacementInProgress || repositoryLoading) BudgetSwitchDialog()
     TransactionImpactPopup(
         cues = transactionImpactCues,
+        displayPreferences = displayPreferences,
         hideDecimalPlaces = hideDecimalPlaces,
         onDismiss = { transactionImpactCues = emptyList() },
         modifier = Modifier.fillMaxSize(),

@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Digita 324 come 324,00 invece di riempire prima i centesimi</string>
     <string name="settings_keep_last_transaction_date">Mantieni la data dell’ultima transazione</string>
     <string name="settings_keep_last_transaction_date_description">Le nuove transazioni partono dalla data dell’ultima che hai aggiunto, finché non chiudi l’app</string>
+    <string name="settings_show_balance_impact">Mostra l’impatto sul saldo</string>
+    <string name="settings_show_balance_impact_description">Mostra brevemente come una transazione ha cambiato il saldo della sua categoria</string>
     <string name="settings_account_monthly_summary">Riepilogo mensile del conto</string>
     <string name="settings_account_monthly_summary_description">Mostra Entrate, Spese e Netto in cima ai Conti</string>
     <string name="settings_current_balance_summary">Riepilogo del saldo attuale</string>
