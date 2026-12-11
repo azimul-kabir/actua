@@ -9,6 +9,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.navigation.LocalScaffoldBottomInset
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.data.schedules.ActualScheduleSummary
@@ -30,6 +33,9 @@ import org.junit.runner.RunWith
 class EditScheduleScreenTest {
     @get:Rule val compose = createComposeRule()
 
+    /** Stands in for the Scaffold's bottom inset (a labeled 66dp pill plus its 4dp margin) in a screen shown without one. */
+    private val tabBarInset = 70.dp
+
     private val day = DayDate(2026, 10, 15)
     private val accounts = listOf(Account(name = "Checking", balance = 0, type = "checking", id = "checking"))
     private val rent = ScheduleListItem(
@@ -46,7 +52,7 @@ class EditScheduleScreenTest {
     @Test fun saveActionClearsTheFloatingBarAndStaysReachableAfterScrolling() {
         var clearancePx = 0f
         compose.setContent {
-            MaterialTheme {
+            MaterialTheme { CompositionLocalProvider(LocalScaffoldBottomInset provides tabBarInset) {
                 clearancePx = with(LocalDensity.current) { floatingBarClearance().toPx() }
                 EditScheduleScreen(
                     item = rent,
@@ -57,7 +63,7 @@ class EditScheduleScreenTest {
                     onBack = {},
                     onSave = { _, _ -> },
                 )
-            }
+            } }
         }
         val bottom = compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom
         fun assertSaveClearsBar() {
@@ -128,7 +134,7 @@ class EditScheduleScreenTest {
         linkedLoading: () -> Boolean = { false },
     ) {
         compose.setContent {
-            MaterialTheme {
+            MaterialTheme { CompositionLocalProvider(LocalScaffoldBottomInset provides tabBarInset) {
                 EditScheduleScreen(
                     item = rent,
                     accounts = accounts,
@@ -140,7 +146,7 @@ class EditScheduleScreenTest {
                     onDelete = onDelete,
                     linkedTransactionsLoading = linkedLoading(),
                 )
-            }
+            } }
         }
     }
 }
