@@ -21,6 +21,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added dashboard template import and export across budgets ([#2067](https://github.com/azimul-kabir/actua/pull/2067))
 - Added client certificate (mTLS) support for servers that require one, imported under Manage > Connection ([#2070](https://github.com/azimul-kabir/actua/pull/2070))
 
+### Changed
+
+- Improved matching of account, category and payee names in drafts from text ([#2093](https://github.com/azimul-kabir/actua/pull/2093))
+
 ### Fixed
 
 - Fixed the account picker reopening after a category change on a new transaction ([#2052](https://github.com/azimul-kabir/actua/pull/2052))
