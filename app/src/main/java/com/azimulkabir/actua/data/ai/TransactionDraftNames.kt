@@ -20,7 +20,7 @@ internal fun resolveTransactionDraftPayee(hint: String?, options: List<String>, 
     val isTransfer = hint.startsWith(transferLabel, ignoreCase = true)
     val name = if (isTransfer) hint.drop(transferLabel.length).trim() else hint
     if (name.isBlank()) return null
-    val candidates = options.distinct().mapNotNull { label ->
+    val candidates = options.mapNotNull { label ->
         if (label.startsWith(transferPrefix) != isTransfer) null
         else DraftName(label, label.removePrefix(transferPrefix))
     }

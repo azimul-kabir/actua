@@ -2564,7 +2564,7 @@ fun AppNavigation(
             // by a single helper call so this branch stays lean inside the content switch.
             val editorStrings = transactionEditorStrings()
             val payeeOptions = remember(payeeNames, accountOptions) {
-                (payeeNames + accountOptions.map { editorStrings.transferPayeeFormat.format(it) }).distinct()
+                payeeNames + accountOptions.map { editorStrings.transferPayeeFormat.format(it) }
             }
             val leaveEditorAfterRemoval: () -> Unit = {
                 editingTransaction = null

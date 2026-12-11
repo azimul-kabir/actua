@@ -210,6 +210,7 @@ fun AddTransactionScreen(
     val transferOptionEmojis = remember(accountOptionEmojis) {
         accountOptionEmojis.mapKeys { TRANSFER_PAYEE_PREFIX + it.key }
     }
+    val distinctPayeeOptions = remember(payeeOptions) { payeeOptions.distinct() }
     val editingLabels = remember(editing, accountChoices, categoryChoices) {
         editing?.withChoiceLabels(accountChoices, categoryChoices)
     }
@@ -488,7 +489,7 @@ fun AddTransactionScreen(
             rows = rows,
             decimalPlaces = CurrencyDisplay.decimalPlaces,
             today = LocalDate.now(),
-            knownPayees = payeeOptions,
+            knownPayees = distinctPayeeOptions,
             dayFirst = localeIsDayFirst(scanLocale),
         )
         val parsed = if (ai == null) local else local.copy(
@@ -620,7 +621,7 @@ fun AddTransactionScreen(
             ActuaFormCard {
                 PickerTextField(
                     label = stringResource(R.string.transaction_payee), value = payee,
-                    options = payeeOptions.filterNot { it == TRANSFER_PAYEE_PREFIX + account },
+                    options = distinctPayeeOptions.filterNot { it == TRANSFER_PAYEE_PREFIX + account },
                     suggested = suggestedPayees,
                     pickerEmojis = transferOptionEmojis,
                     supportingValues = accountBalanceLabels.mapKeys { TRANSFER_PAYEE_PREFIX + it.key },
@@ -820,7 +821,7 @@ fun AddTransactionScreen(
                                 PickerTextField(
                                     label = stringResource(R.string.transaction_payee),
                                     value = line.payee,
-                                    options = splitLinePayeeOptions(payeeOptions, account),
+                                    options = splitLinePayeeOptions(distinctPayeeOptions, account),
                                     pickerEmojis = transferOptionEmojis,
                                     onValueChange = { value -> update(line.copy(payee = value)) },
                                     allowCustom = true,

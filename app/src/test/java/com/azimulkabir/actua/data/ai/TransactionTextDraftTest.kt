@@ -109,6 +109,7 @@ class TransactionTextDraftTest {
         assertNull(match("Transfer: Unknown"))
         assertNull(match("Transfer: Old Chase Visa"))
         assertEquals("New shop", match("New shop"))
+        assertNull(resolveTransactionDraftPayee("Market", listOf("Market", "Market"), "Transfer: "))
     }
 
     @Test
