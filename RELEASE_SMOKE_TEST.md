@@ -538,3 +538,5 @@ Use this checklist for release candidates before promoting a beta or stable buil
 Record the release candidate, commit SHA, device/Android version, Actual server version, tester, date, failures found, and whether each failure blocks release.
 
 A release should not be promoted to stable while any safety/data-integrity item is unresolved. Beta releases may carry known non-critical UI issues only when they are documented and do not risk budget data.
+- [ ] Settings > Display > Transaction button position: Left moves the floating Transaction button to the bottom left and Right (the default) to the bottom right, on every tab and in an account; the choice survives a restart and does not change the space the lists reserve above the tab bar.
+- [ ] Budget tab in Card style: a Category, Budgeted, Spent, Balance row sits under the overview, full width with its labels over the card columns, and stays pinned under the overview while scrolling past the group headers; it follows Show spent off and the Plan view (no row).

@@ -665,8 +665,10 @@ fun BudgetScreen(
             val flatFavorites = remember(visibleGroups, favoritesOnly) {
                 if (favoritesOnly) visibleGroups.flatMap { (group, categories, _) -> categories.map { group to it } } else null
             }
-            val pinColumnLabels = tableStyle == TableStyle.Flat && tableLayout != null &&
+            val pinColumnLabels = tableStyle != TableStyle.None && tableLayout != null &&
                 visibleGroups.any { (group, _, _) -> !group.isIncome }
+            // Card rows sit inside the screen margin, so their column labels start there too.
+            val labelInset = if (tableStyle == TableStyle.Flat) TableRowPadding else Spacing.screenHorizontal + TableRowPadding
             var columnLabelHeight by remember { mutableStateOf(0) }
             val columnLabelsPinned by remember(listState) {
                 androidx.compose.runtime.derivedStateOf {
@@ -746,7 +748,7 @@ fun BudgetScreen(
                 }
                 if (pinColumnLabels) {
                     item(key = "budget-table-columns", contentType = "budget-table-columns") {
-                        BudgetTableColumnLabels(tableLayout, showSpent)
+                        BudgetTableColumnLabels(tableLayout, showSpent, inset = labelInset)
                     }
                 }
                 if (flatFavorites != null) {
@@ -856,6 +858,7 @@ fun BudgetScreen(
                         tableLayout,
                         showSpent,
                         Modifier.onSizeChanged { columnLabelHeight = it.height },
+                        inset = labelInset,
                     )
                 }
             }
@@ -2358,11 +2361,17 @@ private fun ColumnLabel(label: String, style: androidx.compose.ui.text.TextStyle
 }
 
 @Composable
-private fun BudgetTableColumnLabels(layout: TableLayout, showSpent: Boolean, modifier: Modifier = Modifier) {
+private fun BudgetTableColumnLabels(
+    layout: TableLayout,
+    showSpent: Boolean,
+    modifier: Modifier = Modifier,
+    /** Space before the first label: the row's own padding, plus the card margin when the rows are cards. */
+    inset: androidx.compose.ui.unit.Dp = TableRowPadding,
+) {
     val style = MaterialTheme.typography.labelSmall
     Row(
         modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = TableRowPadding, vertical = Spacing.sm),
+            .padding(horizontal = inset, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
