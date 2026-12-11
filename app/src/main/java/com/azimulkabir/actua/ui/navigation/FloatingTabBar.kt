@@ -2,6 +2,13 @@ package com.azimulkabir.actua.ui.navigation
 
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.compose.foundation.BorderStroke
+import com.azimulkabir.actua.ui.theme.isFlatLayout
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,6 +170,44 @@ internal fun RowScope.FloatingNavigationBarItem(
 
 /** The fill's opacity over the blurred content, which the blur already softens. */
 private const val FloatingTabBarBlurredFillAlpha = 0.6f
+
+/**
+ * The floating Transaction button: an icon-only + drawn like [FloatingNavigationBar] so the two read as one set.
+ * With [backdrop] (and a device that can blur) it is see-through glass with no shadow; otherwise it is opaque and,
+ * in Card layout, keeps a shadow. In Flat layout it takes flat corners and never casts a shadow.
+ */
+@Composable
+internal fun TransactionFab(
+    onClick: () -> Unit,
+    contentDescription: String,
+    backdrop: TabBarBackdrop?,
+    modifier: Modifier = Modifier,
+) {
+    val blurring = backdrop != null && BackdropBlurSupported
+    val flat = isFlatLayout()
+    val fill = MaterialTheme.colorScheme.surfaceContainer
+    val shape = layoutAwareShape(TransactionFabSize / 2)
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(TransactionFabSize).semantics { this.contentDescription = contentDescription },
+        shape = shape,
+        color = if (blurring) Color.Transparent else fill,
+        contentColor = MaterialTheme.colorScheme.primary,
+        tonalElevation = 0.dp,
+        shadowElevation = if (blurring || flat) 0.dp else 6.dp,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Box(
+            Modifier.fillMaxSize().clip(shape)
+                .then(if (blurring) Modifier.blurredBackdrop(backdrop!!, fill.copy(alpha = FloatingTabBarBlurredFillAlpha)) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = null)
+        }
+    }
+}
+
+private val TransactionFabSize = 56.dp
 
 @Composable
 internal fun BottomTabBar(

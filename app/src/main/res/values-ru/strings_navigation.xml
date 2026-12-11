@@ -7,7 +7,6 @@
     <string name="navigation_reports">Отчёты</string>
     <string name="navigation_manage">Управление</string>
     <string name="navigation_add">Добавить</string>
-    <string name="navigation_transaction">Транзакция</string>
     <string name="navigation_syncing_budget">Синхронизация бюджета… Показаны локальные данные.</string>
     <string name="navigation_loading_budget">Загрузка бюджета…</string>
     <string name="navigation_sign_in_again">Войти снова</string>
