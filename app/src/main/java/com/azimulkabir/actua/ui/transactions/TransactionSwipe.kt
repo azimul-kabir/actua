@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CheckCircleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 
 /**
@@ -39,7 +41,8 @@ enum class TransactionSwipeAction(val key: String, @StringRes val labelRes: Int)
     EDIT("edit", R.string.action_edit),
     DELETE("delete", R.string.action_delete),
     TOGGLE_CLEARED("toggle_cleared", R.string.settings_swipe_toggle_cleared),
-    DUPLICATE("duplicate", R.string.action_duplicate);
+    DUPLICATE("duplicate", R.string.action_duplicate),
+    CATEGORIZE("categorize", R.string.transactions_categorize);
 
     companion object {
         /** The action stored under [key], or [default] when it is missing or no longer exists. */
@@ -59,6 +62,14 @@ val DefaultSwipeLeftAction = TransactionSwipeAction.DELETE
 internal fun isSwipeable(transaction: Transaction, selectionMode: Boolean): Boolean =
     !transaction.isUpcoming && !selectionMode
 
+/**
+ * Whether a Categorize swipe can set the category straight from the category list. A split, a
+ * transfer or an off-budget row opens the editor instead, which knows whether and where it takes
+ * a category.
+ */
+internal fun swipeCategorizesDirectly(transaction: Transaction): Boolean =
+    transaction.splits.isEmpty() && transaction.type != Type.TRANSFER && !transaction.accountOffBudget
+
 /** The label for the cleared toggle, which names the state the row is about to take. */
 @StringRes
 internal fun swipeActionLabelRes(action: TransactionSwipeAction, transaction: Transaction): Int =
@@ -70,6 +81,7 @@ private fun TransactionSwipeAction.icon(): ImageVector = when (this) {
     TransactionSwipeAction.EDIT -> Icons.Outlined.Edit
     TransactionSwipeAction.DELETE -> Icons.Outlined.DeleteOutline
     TransactionSwipeAction.DUPLICATE -> Icons.Outlined.ContentCopy
+    TransactionSwipeAction.CATEGORIZE -> Icons.Outlined.Category
     TransactionSwipeAction.TOGGLE_CLEARED, TransactionSwipeAction.NONE -> Icons.Outlined.CheckCircleOutline
 }
 

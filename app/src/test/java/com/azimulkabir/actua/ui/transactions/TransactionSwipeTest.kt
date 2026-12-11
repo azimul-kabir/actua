@@ -1,7 +1,9 @@
 package com.azimulkabir.actua.ui.transactions
 
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.model.SplitLine
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.model.Type
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,7 +19,7 @@ class TransactionSwipeTest {
 
     @Test
     fun `an unknown or missing key falls back to the default`() {
-        assertEquals(DefaultSwipeLeftAction, TransactionSwipeAction.fromKey("categorize", DefaultSwipeLeftAction))
+        assertEquals(DefaultSwipeLeftAction, TransactionSwipeAction.fromKey("archive", DefaultSwipeLeftAction))
         assertEquals(DefaultSwipeRightAction, TransactionSwipeAction.fromKey(null, DefaultSwipeRightAction))
     }
 
@@ -45,6 +47,15 @@ class TransactionSwipeTest {
             swipeActionLabelRes(TransactionSwipeAction.TOGGLE_CLEARED, transaction(cleared = true)),
         )
         assertEquals(R.string.action_delete, swipeActionLabelRes(TransactionSwipeAction.DELETE, transaction()))
+    }
+
+    @Test
+    fun `categorize picks a category directly only where one category applies`() {
+        assertTrue(swipeCategorizesDirectly(transaction()))
+        assertFalse(swipeCategorizesDirectly(transaction().copy(splits = listOf(SplitLine("Food", -500), SplitLine("Home", -500)))))
+        assertFalse(swipeCategorizesDirectly(transaction().copy(type = Type.TRANSFER, transferAccount = "Savings")))
+        assertFalse(swipeCategorizesDirectly(transaction().copy(accountOffBudget = true)))
+        assertEquals(R.string.transactions_categorize, swipeActionLabelRes(TransactionSwipeAction.CATEGORIZE, transaction()))
     }
 
     private fun transaction(cleared: Boolean = false, upcoming: Boolean = false) = Transaction(
