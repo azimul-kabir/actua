@@ -25,6 +25,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Changed the floating Transaction button to a + button that matches the tab bar and follows the Flat layout ([#2111](https://github.com/azimul-kabir/actua/pull/2111))
 - Changed Draft from text to use the account a payee is usually paid from when the description names no account ([#2095](https://github.com/azimul-kabir/actua/pull/2095))
 - Improved matching of account, category and payee names in drafts from text ([#2093](https://github.com/azimul-kabir/actua/pull/2093))
 - Applied payee rules and recent category suggestions to drafts from text ([#2094](https://github.com/azimul-kabir/actua/pull/2094))
