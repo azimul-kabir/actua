@@ -68,6 +68,9 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Scaffold
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -1851,8 +1854,11 @@ fun AppNavigation(
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
     val regularTabBar = tabBarScroll.useRegularBar
     val blurTabBar = !regularTabBar && tabBarScroll.blur && BackdropBlurSupported
+    // Left and right are physical, so the position flips with the layout direction.
+    val fabAtStart = tabBarScroll.buttonOnLeft == (LocalLayoutDirection.current == LayoutDirection.Ltr)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        floatingActionButtonPosition = if (fabAtStart) FabPosition.Start else FabPosition.End,
         snackbarHost = { ActuaSnackbarHost(snackbarHostState) },
         topBar = {
             if (shouldShowSessionExpiredBanner(sessionExpired, repository.isServerBacked, detail)) {

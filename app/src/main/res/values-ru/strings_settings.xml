@@ -179,6 +179,9 @@
     <string name="settings_bottom_bar_regular">Стандартная</string>
     <string name="settings_blur_tab_bar">Размытие за панелью вкладок</string>
     <string name="settings_blur_tab_bar_description">Эффект матового стекла за панелью вкладок и кнопкой «Транзакция». На некоторых телефонах из-за него прокрутка может быть менее плавной</string>
+    <string name="settings_transaction_button_position">Положение кнопки «Транзакция»</string>
+    <string name="settings_transaction_button_left">Слева</string>
+    <string name="settings_transaction_button_right">Справа</string>
     <string name="settings_haptics">Тактильный отклик</string>
     <string name="settings_haptics_description">Короткая вибрация на клавишах калькулятора и при запуске обновления свайпом вниз. Учитывает системную настройку отклика на касания.</string>
     <string name="settings_bottom_navigation_labels">Подписи нижней навигации</string>

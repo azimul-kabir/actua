@@ -179,6 +179,9 @@
     <string name="settings_bottom_bar_regular">Regular</string>
     <string name="settings_blur_tab_bar">Blur behind the tab bar</string>
     <string name="settings_blur_tab_bar_description">A frosted-glass effect behind the tab bar and Transaction button. It can make scrolling less smooth on some phones</string>
+    <string name="settings_transaction_button_position">Transaction button position</string>
+    <string name="settings_transaction_button_left">Left</string>
+    <string name="settings_transaction_button_right">Right</string>
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_haptics_description">A small vibration on calculator keys and when pull to refresh starts. Follows your system touch feedback setting.</string>
     <string name="settings_bottom_navigation_labels">Bottom navigation labels</string>
