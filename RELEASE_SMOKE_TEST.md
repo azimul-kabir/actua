@@ -503,6 +503,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 2.9.0 Budget table columns: in the table view on a narrow phone, with 6–7 digit amounts and with decimals on and off, Budgeted, Spent and Balance are the same width and line up from the overview to the rows; only amounts that don't fit shrink, and at the largest font sizes the rows stack instead of clipping.
 - [ ] 2.9.0 Card alerts: paste or capture "Card name, 1234 MERCHANT $12.34" (for example "Sample Rewards Card, 9876 SHELL OIL $40.00") and confirm the payee is the full merchant (SHELL OIL), the amount is an expense and the account with that name or last four digits is picked; "… CAD $12.00" drops only the currency code.
 - [ ] 2.9.0 Clock ahead: against a test server, sync after changes made while the device clock was set well ahead and confirm the refusal message explains the device clock and how to fix it, and nothing is uploaded.
+- [ ] Settings > Display > Transaction button position: Left moves the floating Transaction button to the bottom left and Right (the default) to the bottom right, on every tab and in an account; the choice survives a restart and does not change the space the lists reserve above the tab bar.
 
 ## Release/distribution
 
@@ -537,4 +538,3 @@ Use this checklist for release candidates before promoting a beta or stable buil
 Record the release candidate, commit SHA, device/Android version, Actual server version, tester, date, failures found, and whether each failure blocks release.
 
 A release should not be promoted to stable while any safety/data-integrity item is unresolved. Beta releases may carry known non-critical UI issues only when they are documented and do not risk budget data.
-- [ ] Settings > Display > Transaction button position: Left moves the floating Transaction button to the bottom left and Right (the default) to the bottom right, on every tab and in an account; the choice survives a restart and does not change the space the lists reserve above the tab bar.
