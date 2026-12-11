@@ -8,6 +8,7 @@
     <string name="receipt_ai_base_url">URL de base de l’API</string>
     <string name="receipt_ai_base_url_hint">Par exemple, http://192.168.1.10:11434/v1. Utilisez HTTPS pour les serveurs publics. Le HTTP local transmet les données sans chiffrement.</string>
     <string name="receipt_ai_model">Identifiant du modèle</string>
+    <string name="receipt_ai_choose_model">Choisir un modèle</string>
     <string name="receipt_ai_key">Clé API</string>
     <string name="receipt_ai_key_optional">Clé API (facultative)</string>
     <string name="receipt_ai_key_saved">Laissez ce champ vide pour conserver la clé enregistrée</string>
@@ -31,10 +32,9 @@
     <string name="receipt_ai_fallback">La numérisation avec l’IA a échoué. La numérisation a été effectuée sur l’appareil.</string>
     <string name="receipt_ai_reading">En attente du fournisseur d’IA…</string>
     <string name="receipt_ai_scan_privacy">Vous pouvez numériser sur cet appareil ou choisir d’envoyer le reçu à votre fournisseur d’IA.</string>
-    <string name="receipt_ai_cost_estimate">Environ %1$s par scan (%2$s pour 100 scans)</string>
     <string name="receipt_ai_cost_unknown">Aucune estimation de coût pour ce modèle. Consultez les tarifs de votre fournisseur.</string>
-    <string name="receipt_ai_cost_title">Coût estimé par scan</string>
-    <string name="receipt_ai_cost_note">Les estimations utilisent les prix catalogue américains de chaque fournisseur en décembre 2026 et un reçu type, envoyé en photo ou en texte selon le réglage ci-dessus. La facture de votre fournisseur peut différer. Touchez un modèle pour l’utiliser.</string>
+    <string name="receipt_ai_cost_title">Coût estimé par reçu</string>
+    <string name="receipt_ai_cost_note">Les coûts sont des estimations. Votre fournisseur vous facture directement : consultez son tableau de bord pour connaître vos dépenses réelles.</string>
     <string name="receipt_ai_connection_title">Connexion</string>
     <string name="receipt_ai_provider">Fournisseur</string>
     <string name="receipt_ai_used_for">Fonctionnalités</string>

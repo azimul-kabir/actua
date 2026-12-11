@@ -46,6 +46,18 @@ class ReceiptAiCostTest {
     }
 
     @Test
+    fun `model choices are the provider's listed models, with none for a custom server`() {
+        assertEquals(
+            listOf("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"),
+            ReceiptAiCost.modelsFor(ReceiptAiProvider.ANTHROPIC),
+        )
+        assertTrue(ReceiptAiCost.modelsFor(ReceiptAiProvider.CUSTOM).isEmpty())
+        ReceiptAiProvider.entries.filter { it != ReceiptAiProvider.CUSTOM }.forEach { provider ->
+            assertTrue(provider.name, ReceiptAiCost.modelsFor(provider).all { ReceiptAiCost.priceFor(provider, it) != null })
+        }
+    }
+
+    @Test
     fun `every listed model is a valid model ID for its provider`() {
         ReceiptAiCost.listed.forEach { price ->
             ReceiptAiConfig(price.provider, "", price.model, "test-key", false).endpoint()

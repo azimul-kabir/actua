@@ -8,6 +8,7 @@
     <string name="receipt_ai_base_url">URL base de la API</string>
     <string name="receipt_ai_base_url_hint">Por ejemplo, http://192.168.1.10:11434/v1. Usa HTTPS para servidores públicos. El HTTP local envía los datos sin cifrar.</string>
     <string name="receipt_ai_model">ID del modelo</string>
+    <string name="receipt_ai_choose_model">Elegir un modelo</string>
     <string name="receipt_ai_key">Clave de API</string>
     <string name="receipt_ai_key_optional">Clave de API (opcional)</string>
     <string name="receipt_ai_key_saved">Déjalo en blanco para conservar la clave guardada</string>
@@ -31,10 +32,9 @@
     <string name="receipt_ai_fallback">El escaneo con IA falló. Se usó el escaneo en el dispositivo.</string>
     <string name="receipt_ai_reading">Esperando al proveedor de IA…</string>
     <string name="receipt_ai_scan_privacy">Puedes escanear en este dispositivo o enviar el recibo a tu proveedor de IA.</string>
-    <string name="receipt_ai_cost_estimate">Unos %1$s por escaneo (%2$s por 100 escaneos)</string>
     <string name="receipt_ai_cost_unknown">No hay estimación de coste para este modelo. Consulta los precios de tu proveedor.</string>
-    <string name="receipt_ai_cost_title">Coste estimado por escaneo</string>
-    <string name="receipt_ai_cost_note">Las estimaciones usan los precios de lista en EE. UU. de cada proveedor a diciembre de 2026 y un recibo típico, enviado como foto o como texto según el ajuste de arriba. La factura de tu proveedor puede variar. Toca un modelo para usarlo.</string>
+    <string name="receipt_ai_cost_title">Coste estimado por recibo</string>
+    <string name="receipt_ai_cost_note">Los costes son estimaciones. Tu proveedor te factura directamente; consulta su panel para ver lo que gastas de verdad.</string>
     <string name="receipt_ai_connection_title">Conexión</string>
     <string name="receipt_ai_provider">Proveedor</string>
     <string name="receipt_ai_used_for">Funciones</string>
