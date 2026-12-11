@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="receipt_ai_title">Numérisation des reçus avec l’IA</string>
+    <string name="receipt_ai_title">Assistant IA</string>
     <string name="receipt_ai_settings_description">Utilisez votre propre clé API ou un serveur local compatible</string>
-    <string name="receipt_ai_settings_summary">Actua demande votre accord avant chaque envoi. Votre fournisseur peut facturer l’usage de son API. Le test envoie uniquement une requête d’exemple.</string>
-    <string name="receipt_ai_active">La numérisation avec l’IA est activée</string>
-    <string name="receipt_ai_inactive">Numérisation sur l’appareil uniquement</string>
+    <string name="receipt_ai_settings_summary">Actua vous montre ce qui sera envoyé avant chaque requête. Votre fournisseur peut facturer l’usage de son API. Le test envoie uniquement une requête d’exemple.</string>
+    <string name="receipt_ai_active">L’IA est activée</string>
+    <string name="receipt_ai_inactive">L’IA est désactivée</string>
     <string name="receipt_ai_base_url">URL de base de l’API</string>
     <string name="receipt_ai_base_url_hint">Par exemple, http://192.168.1.10:11434/v1. Utilisez HTTPS pour les serveurs publics. Le HTTP local transmet les données sans chiffrement.</string>
     <string name="receipt_ai_model">Identifiant du modèle</string>
@@ -19,9 +19,9 @@
     <string name="receipt_ai_test_failure">Impossible de joindre le modèle. Vérifiez le point d’accès, l’identifiant du modèle, la clé API et l’accès au fournisseur.</string>
     <string name="receipt_ai_local_permission">Autorisez l’accès aux appareils à proximité pour joindre ce serveur local.</string>
     <string name="receipt_ai_save_enable">Enregistrer et activer</string>
-    <string name="receipt_ai_saved">Les paramètres de numérisation avec l’IA ont été enregistrés.</string>
+    <string name="receipt_ai_saved">Les paramètres de l’IA ont été enregistrés.</string>
     <string name="receipt_ai_invalid">Impossible d’enregistrer. Vérifiez l’URL, l’identifiant du modèle et la clé API.</string>
-    <string name="receipt_ai_disable">Désactiver la numérisation avec l’IA</string>
+    <string name="receipt_ai_disable">Désactiver l’IA</string>
     <string name="receipt_ai_remove">Supprimer la configuration de l’IA</string>
     <string name="receipt_ai_send_title">Utiliser l’IA pour cette numérisation ?</string>
     <string name="receipt_ai_send_image">Envoyer l’image du reçu à %1$s (%2$s) ? Elle peut contenir des données personnelles ou de paiement.</string>
@@ -37,14 +37,14 @@
     <string name="receipt_ai_cost_note">Les estimations utilisent les prix catalogue américains de chaque fournisseur en décembre 2026 et un reçu type, envoyé en photo ou en texte selon le réglage ci-dessus. La facture de votre fournisseur peut différer. Touchez un modèle pour l’utiliser.</string>
     <string name="receipt_ai_connection_title">Connexion</string>
     <string name="receipt_ai_provider">Fournisseur</string>
-    <string name="receipt_ai_used_for">Également utilisé pour</string>
+    <string name="receipt_ai_used_for">Fonctionnalités</string>
+    <string name="receipt_ai_use_receipts">Numérisation des reçus</string>
     <string name="receipt_ai_use_drafts">Brouillons d’opérations</string>
     <string name="receipt_ai_use_spending">Analyse des dépenses</string>
     <string name="receipt_ai_use_categories">Suggestions de catégories</string>
     <string name="receipt_ai_use_filters">Filtres d’opérations</string>
     <string name="receipt_ai_use_rules">Brouillons de règles</string>
     <string name="receipt_ai_use_payees">Nettoyage des bénéficiaires</string>
-    <string name="receipt_ai_used_for_hint">Touchez une fonctionnalité pour savoir où la trouver.</string>
     <string name="receipt_ai_where_drafts">Ouvrez %1$s et touchez %2$s.</string>
     <string name="receipt_ai_where_spending">Dans %1$s, un widget de dépenses avec une période de comparaison affiche %2$s.</string>
     <string name="receipt_ai_where_categories">Dans %1$s, choisissez le filtre %2$s, appuyez longuement sur des opérations pour les sélectionner, puis ouvrez %3$s → %4$s.</string>

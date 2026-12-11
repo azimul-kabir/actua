@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="receipt_ai_title">AI 扫描票据</string>
+    <string name="receipt_ai_title">AI 助手</string>
     <string name="receipt_ai_settings_description">使用自己的 API 密钥或兼容的本地服务器</string>
-    <string name="receipt_ai_settings_summary">Actua 每次发送票据前都会询问。服务提供商可能收取 API 使用费。测试连接时只发送示例提示词。</string>
-    <string name="receipt_ai_active">AI 扫描已开启</string>
-    <string name="receipt_ai_inactive">仅在设备上扫描</string>
+    <string name="receipt_ai_settings_summary">Actua 每次发送请求前都会显示将要发送的内容。服务提供商可能收取 API 使用费。测试连接时只发送示例提示词。</string>
+    <string name="receipt_ai_active">AI 已开启</string>
+    <string name="receipt_ai_inactive">AI 已关闭</string>
     <string name="receipt_ai_base_url">API 基础网址</string>
     <string name="receipt_ai_base_url_hint">例如 http://192.168.1.10:11434/v1。公共服务器须使用 HTTPS。本地 HTTP 不加密传输数据。</string>
     <string name="receipt_ai_model">模型 ID</string>
@@ -19,9 +19,9 @@
     <string name="receipt_ai_test_failure">无法连接到模型。请检查端点、模型 ID、API 密钥和服务访问权限。</string>
     <string name="receipt_ai_local_permission">请允许访问附近设备以连接此本地服务器。</string>
     <string name="receipt_ai_save_enable">保存并开启</string>
-    <string name="receipt_ai_saved">已保存 AI 扫描设置。</string>
+    <string name="receipt_ai_saved">已保存 AI 设置。</string>
     <string name="receipt_ai_invalid">无法保存。请检查网址、模型 ID 和 API 密钥。</string>
-    <string name="receipt_ai_disable">关闭 AI 扫描</string>
+    <string name="receipt_ai_disable">关闭 AI</string>
     <string name="receipt_ai_remove">移除 AI 配置</string>
     <string name="receipt_ai_send_title">对此票据使用 AI？</string>
     <string name="receipt_ai_send_image">要将此票据图片发送给 %1$s（%2$s）吗？图片可能包含个人或付款信息。</string>
@@ -37,14 +37,14 @@
     <string name="receipt_ai_cost_note">估算基于各提供商 2026 年 12 月的美国标价，以及按上方设置以照片或文本发送的一张典型收据。实际账单可能不同。点按某个模型即可使用。</string>
     <string name="receipt_ai_connection_title">连接</string>
     <string name="receipt_ai_provider">服务提供商</string>
-    <string name="receipt_ai_used_for">也用于</string>
+    <string name="receipt_ai_used_for">功能</string>
+    <string name="receipt_ai_use_receipts">扫描票据</string>
     <string name="receipt_ai_use_drafts">交易草稿</string>
     <string name="receipt_ai_use_spending">支出分析</string>
     <string name="receipt_ai_use_categories">类别建议</string>
     <string name="receipt_ai_use_filters">交易筛选</string>
     <string name="receipt_ai_use_rules">规则草稿</string>
     <string name="receipt_ai_use_payees">收款人整理</string>
-    <string name="receipt_ai_used_for_hint">点按某项功能即可查看其位置。</string>
     <string name="receipt_ai_where_drafts">打开%1$s，然后点按%2$s。</string>
     <string name="receipt_ai_where_spending">在%1$s中，带有对比期间的支出小组件会显示%2$s。</string>
     <string name="receipt_ai_where_categories">在%1$s中选择%2$s筛选条件，长按交易将其选中，然后打开%3$s → %4$s。</string>

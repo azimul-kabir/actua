@@ -6,12 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +19,7 @@ import androidx.compose.material.icons.automirrored.outlined.Rule
 import androidx.compose.material.icons.automirrored.outlined.TextSnippet
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Cloud
@@ -54,7 +52,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,10 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -274,7 +268,7 @@ internal fun ReceiptAiSettings() {
         status?.let { StatusMessage(it) }
 
         ActuaSectionHeader(stringResource(R.string.receipt_ai_used_for))
-        UsedForChips()
+        FeatureList()
 
         val showRemove = saved != null || store.receiptAiEnabled
         if (enabled || showRemove) {
@@ -314,7 +308,7 @@ internal fun ReceiptAiSettings() {
     }
 }
 
-/** Whether AI scanning is on, with which provider and model, and what Actua asks before sending. */
+/** Whether AI is on, with which provider and model, and what Actua asks before sending. */
 @Composable
 private fun StatusCard(enabled: Boolean, config: ReceiptAiConfig?) {
     val colors = MaterialTheme.colorScheme
@@ -499,7 +493,7 @@ private fun StatusMessage(@StringRes message: Int) {
     }
 }
 
-/** Another feature that uses the same provider, and how to find it: its hint and the labels the hint names. */
+/** A feature that uses this provider, and how to find it: its hint and the labels the hint names. */
 private class UsedFor(
     val icon: ImageVector,
     @StringRes val label: Int,
@@ -508,6 +502,10 @@ private class UsedFor(
 )
 
 private val usedFor = listOf(
+    UsedFor(
+        Icons.Outlined.CameraAlt, R.string.receipt_ai_use_receipts, R.string.receipt_ai_where_drafts,
+        listOf(R.string.transaction_add, R.string.scan_receipt),
+    ),
     UsedFor(
         Icons.Outlined.UploadFile, R.string.receipt_ai_use_statements, R.string.receipt_ai_where_statements,
         listOf(R.string.navigation_manage, R.string.import_transactions_title, R.string.import_ai_read),
@@ -541,66 +539,19 @@ private val usedFor = listOf(
     ),
 )
 
-/**
- * The other features that use this provider, as pills. Tapping one selects it and shows where to
- * find that feature; tapping it again hides the hint.
- */
-@OptIn(ExperimentalLayoutApi::class)
+/** Every feature that uses this provider, one row each, with where to find it. */
 @Composable
-private fun UsedForChips() {
-    val colors = MaterialTheme.colorScheme
-    var shown by rememberSaveable { mutableStateOf<Int?>(null) }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.screenHorizontal),
-    ) {
-        usedFor.forEach { item ->
-            val selected = shown == item.label
-            Surface(
-                selected = selected,
-                onClick = { shown = if (selected) null else item.label },
-                shape = CircleShape,
-                color = if (selected) colors.primary else colors.secondaryContainer,
-                contentColor = if (selected) colors.onPrimary else colors.onSecondaryContainer,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .height(32.dp)
-                        .padding(start = Spacing.md, end = Spacing.md + Spacing.xs),
-                ) {
-                    Icon(item.icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(stringResource(item.label), style = MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
-    }
-    val item = usedFor.firstOrNull { it.label == shown }
-    if (item == null) {
-        Footnote(stringResource(R.string.receipt_ai_used_for_hint))
-    } else {
-        val args = item.whereArgs.map { stringResource(it) }.toTypedArray<Any>()
-        Surface(
-            color = colors.surfaceContainerHigh,
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.screenHorizontal)
-                .padding(top = Spacing.md),
-        ) {
-            Row(Modifier.padding(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
-                Icon(item.icon, contentDescription = null, tint = colors.primary)
-                Spacer(Modifier.width(Spacing.md))
-                Text(
-                    stringResource(item.where, *args),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
+private fun FeatureList() {
+    ActuaSectionCard {
+        usedFor.forEachIndexed { index, item ->
+            if (index > 0) ActuaCardDivider(inset = formRowTextStart)
+            val args = item.whereArgs.map { stringResource(it) }.toTypedArray<Any>()
+            ActuaFormRow(
+                icon = item.icon,
+                label = stringResource(item.label),
+                value = null,
+                caption = stringResource(item.where, *args),
+            )
         }
     }
 }

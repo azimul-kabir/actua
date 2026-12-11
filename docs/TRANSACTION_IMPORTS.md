@@ -72,7 +72,7 @@ are limited to 25 MB, and expanded XLSX worksheet parts have a separate size lim
 ### Read with AI
 
 When the on-device importer cannot read a PDF, or when you pick a PNG or JPEG statement,
-**Read with AI** is available if you configured a provider in Manage → AI receipt scanning.
+**Read with AI** is available if you configured a provider in Manage → AI assistant.
 For images shared from another app, choose **Import as statement** from Actua's image prompt.
 Check the page or image count, the provider and endpoint, what will be sent, and the estimate
 when available, then confirm to send. **Send OCR text only** sends the text recognized on
