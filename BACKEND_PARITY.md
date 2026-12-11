@@ -631,6 +631,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   local rows, and applies the reviewed conditions to the on-device filter. Nothing is
   written to the budget; saved filters stay device-local.
 
+- **AI report drafts** ([#2105](https://github.com/azimul-kabir/actua/issues/2105))
+  turn a typed description into a draft custom report using the configured provider after
+  consent. Actua limits the response to the report builder's options, resolves category,
+  group and account names to local rows, and opens the draft in the builder; saving goes
+  through the regular `custom_reports` writer, so the report matches what Actual stores.
+
 - **AI rule drafts** ([#2054](https://github.com/azimul-kabir/actua/issues/2054))
   propose a payee-matching rule and category for selected transactions using the
   configured provider after consent. Only the selected payees' names and category names

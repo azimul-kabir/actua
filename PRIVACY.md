@@ -303,6 +303,16 @@ validates the response, matches names to your categories and accounts on the dev
 shows the conditions for you to review before applying them. Nothing is saved to your
 budget.
 
+### Optional AI report drafts
+
+From Reports, you can describe a custom report in your own words, such as "monthly
+dining spending this year as a line chart". Each request starts when you press Send,
+after Actua shows the destination and the data to be sent: the text you typed, today's
+date, and the names of the budget's categories, category groups and accounts.
+Transactions, amounts, balances, notes and budget records stay on the device. Actua
+validates the response, matches names on the device and opens the draft in the report
+builder. Nothing is saved to your budget until you save the report there.
+
 ### Optional AI rule drafts
 
 From the Transactions selection menu, you can ask the configured provider to draft a
