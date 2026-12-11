@@ -60,8 +60,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.PieChartOutline
 import androidx.compose.material.icons.outlined.ReceiptLong
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarResult
@@ -778,7 +776,6 @@ fun AppNavigation(
     var reportSnapshotVersion by remember(repository) { mutableStateOf(-1) }
     var reportSnapshotMonthStart by remember(repository) { mutableStateOf<MonthStartRule?>(null) }
     var addOrigin by transactionNavigationState.addOrigin
-    var transactionFabExpanded by rememberSaveable { mutableStateOf(true) }
     var transactionsRefreshing by transactionNavigationState.transactionsRefreshing
     var accountsRefreshing by transactionNavigationState.accountsRefreshing
     var budgetRefreshing by remember { mutableStateOf(false) }
@@ -1336,7 +1333,6 @@ fun AppNavigation(
         newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
         editorReturnsToTransactions = true
         editorReturnsToCategory = false
-        transactionFabExpanded = true
         detail = DetailDestination.EditTransaction
     }
 
@@ -1347,7 +1343,6 @@ fun AppNavigation(
         newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
         editorReturnsToTransactions = false
         editorReturnsToCategory = true
-        transactionFabExpanded = true
         detail = DetailDestination.EditTransaction
     }
 
@@ -1355,8 +1350,6 @@ fun AppNavigation(
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (kotlin.math.abs(available.y) > 2f) greetingScrollCount += 1
-                if (available.y < -2f) transactionFabExpanded = false
-                if (available.y > 2f) transactionFabExpanded = true
                 tabBarScroll.onScroll(available.y)
                 return Offset.Zero
             }
@@ -1887,26 +1880,15 @@ fun AppNavigation(
         },
         floatingActionButton = {
             if (hasFab) {
-                ExtendedFloatingActionButton(
+                TransactionFab(
                     onClick = when {
                         inBudgetCategory -> ::openAddTransactionForCategory
                         inAccount -> ::openAddTransactionForAccount
                         else -> ::openAddTransaction
                     },
-                    expanded = transactionFabExpanded,
-                    shape = CircleShape,
-                    // With the blur on, the button is see-through glass over the blurred content; its shadow is
-                    // dropped because it would show through the fill.
-                    containerColor = if (blurTabBar) MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
-                    else MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    elevation = if (blurTabBar) FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-                    else FloatingActionButtonDefaults.elevation(),
-                    modifier = if (blurTabBar) {
-                        Modifier.clip(CircleShape).blurredBackdrop(tabBarBackdrop, Color.Transparent)
-                    } else Modifier,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.navigation_transaction)) },
+                    contentDescription = stringResource(R.string.transaction_add),
+                    backdrop = tabBarBackdrop.takeIf { blurTabBar },
+                    modifier = Modifier.testTag("transactionFab"),
                 )
             }
         },
@@ -1927,7 +1909,6 @@ fun AppNavigation(
                             selected = false,
                             onClick = {
                                 if (inAccount) openAddTransactionForAccount() else openAddTransaction()
-                                transactionFabExpanded = true
                             },
                             icon = {
                                 Surface(
@@ -2006,7 +1987,6 @@ fun AppNavigation(
                                     transactionsReturnCategory = restored.transactionsReturnCategory
                                 }
                             }
-                            transactionFabExpanded = true
                         },
                         icon = {
                             // Waiting captures show on the Accounts tab from any tab (#1065).

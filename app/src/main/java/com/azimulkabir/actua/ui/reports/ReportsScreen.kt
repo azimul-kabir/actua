@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -231,6 +232,10 @@ fun ReportsScreen(
     var reportToDelete by remember { mutableStateOf<String?>(null) }
     var isCreatingReport by rememberSaveable { mutableStateOf(false) }
     var editingReport by remember { mutableStateOf<SavedReportRow?>(null) }
+    var describingReport by remember { mutableStateOf(false) }
+    var createMenuOpen by remember { mutableStateOf(false) }
+    val aiContext = androidx.compose.ui.platform.LocalContext.current
+    val reportAiEnabled = remember(aiContext) { com.azimulkabir.actua.data.security.CredentialStore(aiContext) }.receiptAiEnabled
     val view = ReportViewFilter(datePreset, accountIds.toSet(), groupIds.toSet(), includeOffBudget)
     var filterFailed by remember { mutableStateOf(false) }
     val filteredSaved by produceState<List<ReportWidget>?>(null, view, snapshot.dashboards.size) {
@@ -350,17 +355,35 @@ fun ReportsScreen(
                     Text("Reports", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     if (showManage) manageButton()
                 }
-                IconButton(
-                    onClick = {
-                        if (isSavedPage) isCreatingReport = true
-                        else showAddWidgetSheet = true
-                    },
-                    modifier = Modifier.testTag("reportsAddButton"),
-                ) {
-                    Icon(
-                        Icons.Outlined.Add,
-                        contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
-                    )
+                Box {
+                    IconButton(
+                        onClick = {
+                            when {
+                                !isSavedPage -> showAddWidgetSheet = true
+                                reportAiEnabled -> createMenuOpen = true
+                                else -> isCreatingReport = true
+                            }
+                        },
+                        modifier = Modifier.testTag("reportsAddButton"),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Add,
+                            contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
+                        )
+                    }
+                    androidx.compose.material3.DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Create custom report") },
+                            leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                            onClick = { createMenuOpen = false; isCreatingReport = true },
+                        )
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(androidx.compose.ui.res.stringResource(R.string.report_ai_action)) },
+                            leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+                            onClick = { createMenuOpen = false; describingReport = true },
+                            modifier = Modifier.testTag("reportsDescribeWithAi"),
+                        )
+                    }
                 }
             }
         }
@@ -506,6 +529,16 @@ fun ReportsScreen(
             )
         }
     }
+    if (describingReport) {
+        ReportAiDialog(
+            data = ruleEditorData,
+            onDraft = { draft ->
+                describingReport = false
+                editingReport = draft
+            },
+            onDismiss = { describingReport = false },
+        )
+    }
     if (isCreatingReport || editingReport != null) {
         androidx.activity.compose.BackHandler {
             isCreatingReport = false
@@ -579,6 +612,12 @@ fun ReportsScreen(
                 showAddWidgetSheet = false
                 isCreatingReport = true
             },
+            onDescribeReport = if (reportAiEnabled) {
+                {
+                    showAddWidgetSheet = false
+                    describingReport = true
+                }
+            } else null,
         )
     }
 
@@ -2427,6 +2466,7 @@ private fun AddWidgetSheet(
     onDismiss: () -> Unit,
     onAddWidget: (type: String, metaJson: String?) -> Unit,
     onCreateCustomReport: () -> Unit,
+    onDescribeReport: (() -> Unit)? = null,
 ) {
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -2462,6 +2502,17 @@ private fun AddWidgetSheet(
             }
 
             ActuaGroupLabel("Custom Reports")
+            if (onDescribeReport != null) {
+                ActuaFormCard {
+                    ActuaFormRow(
+                        icon = Icons.Outlined.AutoAwesome,
+                        label = androidx.compose.ui.res.stringResource(R.string.report_ai_action),
+                        value = null,
+                        onClick = onDescribeReport,
+                        modifier = Modifier.testTag("addSheetDescribeReport"),
+                    )
+                }
+            }
             if (savedReports.isEmpty()) {
                 ActuaFormCard {
                     Column(

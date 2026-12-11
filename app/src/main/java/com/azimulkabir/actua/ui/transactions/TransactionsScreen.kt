@@ -367,6 +367,8 @@ fun TransactionsScreen(
     }
     val toggleCleared = rememberClearedToggle(onSetCleared, onUnlockTransaction)
     var swipeDeleteConfirm by remember { mutableStateOf<Transaction?>(null) }
+    // The row a Categorize swipe opened the category list for; null when the list is for the selection.
+    var swipeCategorizeTarget by remember { mutableStateOf<Transaction?>(null) }
     val runSwipeAction: (Transaction, TransactionSwipeAction) -> Unit = { transaction, action ->
         when (action) {
             TransactionSwipeAction.NONE -> Unit
@@ -377,6 +379,8 @@ fun TransactionsScreen(
                 else onDelete(transaction)
             TransactionSwipeAction.TOGGLE_CLEARED -> toggleCleared(transaction)
             TransactionSwipeAction.DUPLICATE -> onDuplicate(transaction)
+            TransactionSwipeAction.CATEGORIZE ->
+                if (swipeCategorizesDirectly(transaction)) swipeCategorizeTarget = transaction else onEdit(transaction)
         }
     }
     swipeDeleteConfirm?.let { transaction ->
@@ -1340,15 +1344,15 @@ fun TransactionsScreen(
             }
         }
     }
-    if (showCategorizePicker) {
-        ModalBottomSheet(onDismissRequest = { showCategorizePicker = false }) {
+    if (showCategorizePicker || swipeCategorizeTarget != null) {
+        ModalBottomSheet(onDismissRequest = { showCategorizePicker = false; swipeCategorizeTarget = null }) {
             ActuaSheetContent {
                 ActuaSheetTitle(stringResource(R.string.transactions_categorize))
                 if (categoryOptions.isEmpty()) {
                     Text(stringResource(R.string.transactions_no_categories), color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Spacing.screenHorizontal + Spacing.xs))
                 } else {
-                    val toCategorize = selectedTransactions
+                    val toCategorize = swipeCategorizeTarget?.let(::listOf) ?: selectedTransactions
                     val emojis = LocalCategoryEmojis.current
                     val reserveIconSlot = remember(emojis, categoryOptions, categorizeChoices) {
                         reservesCategoryIconSlot(emojis, categoryOptions.asSequence().map { categorizeChoices.choice(it)?.id })
@@ -1362,6 +1366,7 @@ fun TransactionsScreen(
                                 reserveCategoryIconSlot = reserveIconSlot,
                                 onClick = {
                                     showCategorizePicker = false
+                                    swipeCategorizeTarget = null
                                     confirmReconciled(toCategorize) {
                                         onCategorizeMultiple(toCategorize, category)
                                         selectionModeOn = false

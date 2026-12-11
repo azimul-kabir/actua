@@ -6,7 +6,9 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added Categorize as a swipe action for transactions ([#2109](https://github.com/azimul-kabir/actua/pull/2109))
 - Added category, account and amount filters, and the AI filter, to account registers ([#2104](https://github.com/azimul-kabir/actua/pull/2104))
+- Added optional AI drafts of custom reports from a description, reviewed in the report builder before saving ([#2106](https://github.com/azimul-kabir/actua/pull/2106))
 - Added OpenRouter as an AI provider ([#2096](https://github.com/azimul-kabir/actua/pull/2096))
 - Added optional AI import for statement images and PDFs Actua can’t read on the device ([#2091](https://github.com/azimul-kabir/actua/pull/2091))
 - Added a Use budgeted amounts button to split transactions that fills each line from its category's budget for the month ([#2060](https://github.com/azimul-kabir/actua/pull/2060))
@@ -25,6 +27,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Changed the floating Transaction button to a + button that matches the tab bar and follows the Flat layout ([#2111](https://github.com/azimul-kabir/actua/pull/2111))
 - Changed Draft from text to use the account a payee is usually paid from when the description names no account ([#2095](https://github.com/azimul-kabir/actua/pull/2095))
 - Improved matching of account, category and payee names in drafts from text ([#2093](https://github.com/azimul-kabir/actua/pull/2093))
 - Applied payee rules and recent category suggestions to drafts from text ([#2094](https://github.com/azimul-kabir/actua/pull/2094))

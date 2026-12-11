@@ -7,7 +7,6 @@
     <string name="navigation_reports">Rapports</string>
     <string name="navigation_manage">Gérer</string>
     <string name="navigation_add">Ajouter</string>
-    <string name="navigation_transaction">Opération</string>
     <string name="navigation_syncing_budget">Synchronisation du budget… Affichage des données locales.</string>
     <string name="navigation_loading_budget">Chargement du budget…</string>
     <string name="navigation_sign_in_again">Se reconnecter</string>

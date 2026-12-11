@@ -7,7 +7,6 @@
     <string name="navigation_reports">报表</string>
     <string name="navigation_manage">管理</string>
     <string name="navigation_add">添加</string>
-    <string name="navigation_transaction">交易</string>
     <string name="navigation_syncing_budget">正在同步预算… 显示本地数据。</string>
     <string name="navigation_loading_budget">正在加载预算…</string>
     <string name="navigation_sign_in_again">重新登录</string>
