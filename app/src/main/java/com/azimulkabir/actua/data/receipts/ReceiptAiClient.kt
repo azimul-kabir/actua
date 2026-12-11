@@ -24,6 +24,7 @@ internal enum class ReceiptAiProvider(val label: String, val defaultModel: Strin
     ANTHROPIC("Claude", "claude-haiku-5-5"),
     OPENAI("OpenAI", "gpt-4.1-mini"),
     GEMINI("Gemini", "gemini-2.5-flash"),
+    OPENROUTER("OpenRouter", "openai/gpt-4.1-mini"),
     CUSTOM("OpenAI-compatible", ""),
 }
 
@@ -41,6 +42,7 @@ internal class ReceiptAiConfig(
         return when (provider) {
             ReceiptAiProvider.OPENAI -> "https://api.openai.com/v1/chat/completions".toHttpUrl()
             ReceiptAiProvider.ANTHROPIC -> "https://api.anthropic.com/v1/messages".toHttpUrl()
+            ReceiptAiProvider.OPENROUTER -> "https://openrouter.ai/api/v1/chat/completions".toHttpUrl()
             ReceiptAiProvider.GEMINI -> "https://generativelanguage.googleapis.com/v1beta/models".toHttpUrl()
                 .newBuilder().addPathSegment(model.removePrefix("models/") + ":generateContent").build()
             ReceiptAiProvider.CUSTOM -> {
@@ -129,7 +131,7 @@ internal object ReceiptAiClient {
         val body = JSONObject()
         val request = Request.Builder().url(config.endpoint())
         when (config.provider) {
-            ReceiptAiProvider.OPENAI, ReceiptAiProvider.CUSTOM -> {
+            ReceiptAiProvider.OPENAI, ReceiptAiProvider.OPENROUTER, ReceiptAiProvider.CUSTOM -> {
                 if (config.apiKey.isNotEmpty()) request.header("Authorization", "Bearer ${config.apiKey}")
                 content.put(JSONObject().put("type", "text").put("text", prompt))
                 if (jpeg != null) {
@@ -197,7 +199,7 @@ internal object ReceiptAiClient {
     }
 
     internal fun responseText(provider: ReceiptAiProvider, json: JSONObject): String? = when (provider) {
-        ReceiptAiProvider.OPENAI, ReceiptAiProvider.CUSTOM ->
+        ReceiptAiProvider.OPENAI, ReceiptAiProvider.OPENROUTER, ReceiptAiProvider.CUSTOM ->
             json.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
         ReceiptAiProvider.ANTHROPIC -> textParts(json.getJSONArray("content"))
         ReceiptAiProvider.GEMINI ->

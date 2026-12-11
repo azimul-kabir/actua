@@ -41,6 +41,7 @@ class ReceiptAiCostTest {
         assertNotNull(ReceiptAiCost.priceFor(ReceiptAiProvider.GEMINI, " models/Gemini-3.8-Flash "))
         assertNull(ReceiptAiCost.priceFor(ReceiptAiProvider.OPENAI, "claude-haiku-5-5"))
         assertNull(ReceiptAiCost.priceFor(ReceiptAiProvider.CUSTOM, "claude-haiku-5-5"))
+        assertNotNull(ReceiptAiCost.priceFor(ReceiptAiProvider.OPENROUTER, ReceiptAiProvider.OPENROUTER.defaultModel))
         assertNull(ReceiptAiCost.priceFor(ReceiptAiProvider.ANTHROPIC, "claude-unknown"))
     }
 
