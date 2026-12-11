@@ -535,7 +535,8 @@ fun ReportsScreen(
                     isCreatingReport = false
                     editingReport = null
                 },
-                modifier = Modifier.fillMaxSize(),
+                // The builder's bottom action bar stays above the floating tab bar.
+                modifier = Modifier.fillMaxSize().padding(bottom = floatingBarClearance()),
             )
         }
     }
@@ -2274,7 +2275,9 @@ private fun FullScreenWidget(
             if (tab == 0) {
                 val header = calculateWidgetHeader(widget, hideDecimals)
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screenHorizontal),
+                    // The chart scrolls under the floating tab bar and ends above it.
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        .padding(Spacing.screenHorizontal).padding(bottom = floatingBarClearance()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     header.headlineValue?.let {
@@ -2311,7 +2314,11 @@ private fun DataTableTab(
         )
         return
     }
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.screenHorizontal)) {
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = Spacing.screenHorizontal),
+        // The last rows scroll clear of the floating tab bar.
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = floatingBarClearance()),
+    ) {
         if (onExport != null) item {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
