@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.Role
@@ -59,6 +60,9 @@ private val RegularTabBarLabeledHeight = 64.dp
 private val RegularTabBarIconOnlyHeight = 56.dp
 
 private val TransactionFabSize = 56.dp
+
+/** The accent container stays strong enough under blur that the icon keeps its contrast. */
+private const val TransactionFabBlurredFillAlpha = 0.85f
 
 internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 
@@ -89,21 +93,23 @@ private val TransactionFabGap = 16.dp
 
 /**
  * Space above the tab bar's top edge that a scrolling screen reserves for the Transaction button: the button's
- * own gap above the bar, the button, and the same gap again between the button and the last row, so the space
- * above the button matches the space below it.
+ * own gap above the bar and the button. In Flat layout rows carry their own vertical padding, so nothing more is
+ * added above the button; Card layout ends its last card flush, so it gets the same gap as below the button.
  */
-internal val TransactionFabClearance = TransactionFabGap + TransactionFabSize + TransactionFabGap
+@Composable
+internal fun transactionFabClearance(): Dp =
+    TransactionFabGap + TransactionFabSize + if (isFlatLayout()) 0.dp else TransactionFabGap
 
 /**
  * Bottom padding for a root scrolling screen. Without the Transaction button this is the plain tab bar clearance.
- * With it, the last row ends [TransactionFabGap] above the button, which the Scaffold keeps [TransactionFabGap]
- * above the bottom inset, so the gaps above and below the button match for either tab bar style.
+ * With it, the list reserves [transactionFabClearance] above the bar, while the Scaffold keeps [TransactionFabGap]
+ * below the button, for either tab bar style.
  */
 @Composable
 fun bottomContentInset(hasFab: Boolean): Dp {
     if (!hasFab) return floatingBarClearance()
     val bar = if (LocalFloatingTabBar.current) LocalScaffoldBottomInset.current else 0.dp
-    return bar + TransactionFabClearance
+    return bar + transactionFabClearance()
 }
 
 /**
@@ -186,8 +192,9 @@ internal fun RowScope.FloatingNavigationBarItem(
     ) {
         // Background, not Surface: a Surface clips its content to the capsule, which would shave
         // the ends off a wide label such as "Transactions".
-        val container = if (selected) colors.primaryContainer else Color.Transparent
-        val content = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant
+        val accent = floatingAccent()
+        val container = if (selected) accent.container else Color.Transparent
+        val content = if (selected) accent.content else colors.onSurfaceVariant
         CompositionLocalProvider(LocalContentColor provides content) {
             Column(
                 Modifier.fillMaxSize().background(container, CircleShape),
@@ -199,6 +206,19 @@ internal fun RowScope.FloatingNavigationBarItem(
             }
         }
     }
+}
+
+private class FloatingAccent(val container: Color, val content: Color)
+
+/**
+ * The accent shared by the selected tab and the Transaction button. In dark themes the primary container is the
+ * saturated tone; in light themes it is a pale tint, so the deeper primary is used instead.
+ */
+@Composable
+private fun floatingAccent(): FloatingAccent {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.surface.luminance() < 0.5f) FloatingAccent(colors.primaryContainer, colors.onPrimaryContainer)
+    else FloatingAccent(colors.primary, colors.onPrimary)
 }
 
 /** The fill's opacity over the blurred content, which the blur already softens. */
@@ -218,21 +238,21 @@ internal fun TransactionFab(
 ) {
     val blurring = backdrop != null && BackdropBlurSupported
     val flat = isFlatLayout()
-    val fill = MaterialTheme.colorScheme.surfaceContainer
+    val accent = floatingAccent()
+    val fill = accent.container
     val shape = layoutAwareShape(TransactionFabSize / 2)
     Surface(
         onClick = onClick,
         modifier = modifier.size(TransactionFabSize).semantics { this.contentDescription = contentDescription },
         shape = shape,
         color = if (blurring) Color.Transparent else fill,
-        contentColor = MaterialTheme.colorScheme.primary,
+        contentColor = accent.content,
         tonalElevation = 0.dp,
         shadowElevation = if (blurring || flat) 0.dp else 6.dp,
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Box(
             Modifier.fillMaxSize().clip(shape)
-                .then(if (blurring) Modifier.blurredBackdrop(backdrop!!, fill.copy(alpha = FloatingTabBarBlurredFillAlpha)) else Modifier),
+                .then(if (blurring) Modifier.blurredBackdrop(backdrop!!, fill.copy(alpha = TransactionFabBlurredFillAlpha)) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null)
