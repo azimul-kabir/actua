@@ -186,6 +186,8 @@ fun AddTransactionScreen(
     onDeleteReceiptPhoto: () -> Unit = {},
     onPreviewRules: (Transaction) -> Transaction = { it },
     onPreviewDraftPayee: suspend (Transaction, DraftRuleFields) -> Transaction = { transaction, _ -> transaction },
+    /** The id of the open account a payee is usually paid from, or null; used when a text draft names no account. */
+    onFindUsualAccount: suspend (String) -> String? = { null },
     onFindNearbyPayees: (suspend () -> NearbyPayeeSearchResult)? = null,
     onSavePayeeLocation: (suspend (String) -> PayeeLocationSaveResult)? = null,
     onForgetPayeeLocation: (suspend (String) -> Boolean)? = null,
@@ -415,10 +417,18 @@ fun AddTransactionScreen(
             currencyCode = CurrencyDisplay.code,
             onDraft = apply@{ draft ->
                 val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
-                val sourceAccount = resolvedAccount ?: account
-                val resolvedPayee = resolveTransactionDraftPayee(
-                    draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX,
-                )?.takeUnless { transferTargetOf(it) == sourceAccount }
+                val draftPayee = resolveTransactionDraftPayee(draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX)
+                // With no stated account, and not adding from a specific account, the payee's usual
+                // account beats the starting one; a rule can still set its own account afterwards.
+                val usualAccount = if (resolvedAccount == null && !accountFromContext && editing == null &&
+                    draftPayee != null && transferTargetOf(draftPayee) == null
+                ) {
+                    onFindUsualAccount(draftPayee)?.let { id ->
+                        accountChoices.choiceById(id)?.label?.takeIf { it in accountOptions }
+                    }
+                } else null
+                val sourceAccount = resolvedAccount ?: usualAccount ?: account
+                val resolvedPayee = draftPayee?.takeUnless { transferTargetOf(it) == sourceAccount }
                 val resolvedTransfer = resolvedPayee?.let(::transferTargetOf)
                 val sourceOffBudget = sourceAccount in offBudgetAccountOptions
                 val takesCategory = if (resolvedTransfer == null) !sourceOffBudget
