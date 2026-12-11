@@ -375,6 +375,9 @@
     <string name="account_for_all">すべてに適用する口座</string>
     <string name="choose_an_account">口座を選択</string>
     <string name="account_label">口座</string>
+    <string name="category_for_all">すべてに適用するカテゴリ</string>
+    <string name="choose_a_category">カテゴリを選択</string>
+    <string name="category_label">カテゴリ</string>
     <string name="mark_as_cleared">処理済みにする</string>
     <string name="repeated_in_file">このファイル内で重複</string>
     <string name="format_row">%1$s %2$d行目</string>

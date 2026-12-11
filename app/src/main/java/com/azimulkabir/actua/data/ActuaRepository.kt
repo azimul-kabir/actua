@@ -1650,7 +1650,7 @@ class ActuaRepository(context: Context) {
                 amountCents = candidate.amountCents,
                 payeeId = null,
                 payeeName = null,
-                categoryId = null,
+                categoryId = candidate.categoryId,
                 categoryName = null,
                 notes = listOfNotNull(candidate.notes.takeIf(String::isNotBlank), candidate.reference?.let { "Reference: $it" })
                     .joinToString(" · ").takeIf(String::isNotBlank),

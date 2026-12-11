@@ -51,9 +51,22 @@ class ActuaRepositoryMultiAccountImportTest {
         assertEquals(20261012, matches[0]?.date)
     }
 
+    @Test
+    fun aCategoryChosenInTheReviewIsSavedOnTheImportedRow() = withRepository { repository, rows ->
+        val imported = repository.importTransactions(listOf(
+            ImportGroup("card", listOf(candidate(1, -1_250, "Coffee").copy(categoryId = "groceries"), candidate(2, -4_000, "Fuel"))),
+        ))
+
+        assertEquals(2, imported)
+        assertEquals(
+            listOf<Pair<Long, String?>>(-4_000L to null, -1_250L to "groceries"),
+            rows().map { it.amount to it.category }.sortedBy { it.first },
+        )
+    }
+
     private fun candidate(row: Int, cents: Long, payee: String) = ImportCandidate(row, 20261012, payee, "", cents)
 
-    private data class Row(val id: String, val account: String, val amount: Long)
+    private data class Row(val id: String, val account: String, val amount: Long, val category: String? = null)
 
     private fun withRepository(block: (ActuaRepository, () -> List<Row>) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -79,9 +92,9 @@ class ActuaRepositoryMultiAccountImportTest {
                 block(repository) {
                     SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
                         db.rawQuery(
-                            "SELECT id, acct, amount FROM transactions WHERE tombstone = 0 ORDER BY acct, date, id", null,
+                            "SELECT id, acct, amount, category FROM transactions WHERE tombstone = 0 ORDER BY acct, date, id", null,
                         ).use { cursor ->
-                            buildList { while (cursor.moveToNext()) add(Row(cursor.getString(0), cursor.getString(1), cursor.getLong(2))) }
+                            buildList { while (cursor.moveToNext()) add(Row(cursor.getString(0), cursor.getString(1), cursor.getLong(2), cursor.getString(3))) }
                         }
                     }
                 }

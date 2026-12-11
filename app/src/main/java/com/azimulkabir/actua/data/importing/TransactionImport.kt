@@ -26,6 +26,8 @@ data class ImportCandidate(
     val keepPayeeCase: Boolean = false,
     /** Actual's `imported_id` (`financial_id`), populated by OFX/QFX FITID and CAMT identifiers (#1149). */
     val financialId: String? = null,
+    /** A category chosen while reviewing the row; rules still run on it (#2089). */
+    val categoryId: String? = null,
 )
 
 /** The trimmed imported payee, title-cased as Actual's file import does unless [ImportCandidate.keepPayeeCase]. */

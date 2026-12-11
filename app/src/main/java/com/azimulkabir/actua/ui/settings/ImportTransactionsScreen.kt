@@ -108,6 +108,7 @@ import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -150,6 +151,8 @@ private data class ReviewRow(
     val queueId: String? = null,
     val keepPayeeCase: Boolean = false,
     val financialId: String? = null,
+    /** The category picked in the review; null leaves the row uncategorized for the rules. */
+    val categoryId: String? = null,
 )
 
 @Composable
@@ -175,6 +178,8 @@ fun ImportTransactionsScreen(
      */
     capturedReviewOnly: Boolean = false,
     onOpenCapturedReview: () -> Unit = {},
+    /** Category choices (label to id) offered on captured rows (#2089). */
+    categories: List<Pair<String, String>> = emptyList(),
 ) {
     val context = LocalContext.current
     // Configuration-aware resource access; re-captured on every recomposition (#424 pattern).
@@ -252,6 +257,9 @@ fun ImportTransactionsScreen(
     fun prefilledAccountId(hint: String?, source: String): String? =
         prefilledImportAccount(hint, source, accounts) { notificationPreferences.rememberedAccount(budgetId, it) }?.id
 
+    fun assignUncategorizedRows(categoryId: String) = rows.indices.forEach { index ->
+        if (rows[index].categoryId == null) rows[index] = rows[index].copy(categoryId = categoryId)
+    }
     fun assignUnassignedRows(accountId: String) = rows.indices.forEach { index ->
         if (rows[index].accountId == null) rows[index] = rows[index].copy(accountId = accountId)
     }
@@ -749,6 +757,16 @@ fun ImportTransactionsScreen(
                             ) { assignUnassignedRows(it) }
                             ActuaCardDivider()
                         }
+                        if (categories.isNotEmpty() && rows.any { it.categoryId == null }) {
+                            ActuaMenuRow(
+                                icon = Icons.Outlined.Category,
+                                label = stringResource(R.string.category_for_all),
+                                value = stringResource(R.string.choose_a_category),
+                                valueIsPlaceholder = true,
+                                choices = categories,
+                            ) { assignUncategorizedRows(it) }
+                            ActuaCardDivider()
+                        }
                         DefaultAccountRow()
                         ActuaCardDivider()
                     }
@@ -795,6 +813,16 @@ fun ImportTransactionsScreen(
                                 valueIsPlaceholder = rowAccount == null,
                                 choices = accounts.map { it.name to it.id },
                             ) { rows[index] = row.copy(accountId = it) }
+                            if (categories.isNotEmpty()) {
+                                val rowCategory = categories.firstOrNull { it.second == row.categoryId }
+                                ActuaMenuRow(
+                                    icon = Icons.Outlined.Category,
+                                    label = stringResource(R.string.category_label),
+                                    value = rowCategory?.first ?: stringResource(R.string.choose_a_category),
+                                    valueIsPlaceholder = rowCategory == null,
+                                    choices = categories,
+                                ) { rows[index] = row.copy(categoryId = it) }
+                            }
                         }
                         Text(stringResource(
                             R.string.confidence_source,
@@ -981,7 +1009,7 @@ private fun ReviewRow.toCandidateOrNull(): ImportCandidate? = runCatching {
     // Rows from messages keep their payee's case and may have none (#1761); file rows always name one.
     require((payee.isNotBlank() || keepPayeeCase) && cents != 0L)
     ImportCandidate(sourceRow, parsedDate.year * 10_000 + parsedDate.monthValue * 100 + parsedDate.dayOfMonth,
-        payee.trim(), notes.trim(), cents, reference, keepPayeeCase = keepPayeeCase, financialId = financialId)
+        payee.trim(), notes.trim(), cents, reference, keepPayeeCase = keepPayeeCase, financialId = financialId, categoryId = categoryId)
 }.getOrNull()
 
 /** The row as it goes back to the notification queue, keeping its source and account hint. */

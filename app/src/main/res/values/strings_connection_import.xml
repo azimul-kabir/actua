@@ -375,6 +375,9 @@
     <string name="account_for_all">Account for all</string>
     <string name="choose_an_account">Choose an account</string>
     <string name="account_label">Account</string>
+    <string name="category_for_all">Category for all</string>
+    <string name="choose_a_category">Choose a category</string>
+    <string name="category_label">Category</string>
     <string name="mark_as_cleared">Mark as cleared</string>
     <string name="repeated_in_file">Repeated in this file</string>
     <string name="format_row">%1$s row %2$d</string>
