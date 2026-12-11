@@ -28,6 +28,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Changed the floating Transaction button to the accent color and tightened the gap above it ([#2119](https://github.com/azimul-kabir/actua/pull/2119))
 - Made the space above the floating Transaction button match the space between it and the tab bar, with either tab bar style ([#2117](https://github.com/azimul-kabir/actua/pull/2117))
 - Changed the floating Transaction button to a + button that matches the tab bar and follows the Flat layout ([#2111](https://github.com/azimul-kabir/actua/pull/2111))
 - Changed Draft from text to use the account a payee is usually paid from when the description names no account ([#2095](https://github.com/azimul-kabir/actua/pull/2095))
