@@ -107,7 +107,7 @@ class TransactionRulePreviewTest {
     }
 
     @Test fun `text draft keeps explicit category account amount date and direction`() {
-        val form = draft().copy(categoryIsExplicit = true, notes = "Described note")
+        val form = draft().copy(categoryIsExplicit = true, amountCents = -1000, notes = "Described note")
         val preview = TransactionRulePreview.mapDraft(
             form, draftRule(), choices, DraftRuleFields(true, true, true, true, true),
             historyCategory = { error("An explicit category should take precedence") },
