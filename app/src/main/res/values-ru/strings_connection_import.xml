@@ -375,6 +375,9 @@
     <string name="account_for_all">Счёт для всех</string>
     <string name="choose_an_account">Выберите счёт</string>
     <string name="account_label">Счёт</string>
+    <string name="category_for_all">Категория для всех</string>
+    <string name="choose_a_category">Выберите категорию</string>
+    <string name="category_label">Категория</string>
     <string name="mark_as_cleared">Отметить как проведённую</string>
     <string name="repeated_in_file">Повтор в этом файле</string>
     <string name="format_row">%1$s, строка %2$d</string>
