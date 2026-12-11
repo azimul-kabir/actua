@@ -31,7 +31,7 @@ internal fun NavigationBudgetCategoryOrder(
     CategoryOrderList(
         groups = reorders.queue.view.snapshot.categories,
         onDone = onDone,
-        extraBottomPadding = if (hasFab) 96.dp else 0.dp,
+        extraBottomPadding = if (hasFab) TransactionFabClearance else 0.dp,
         onMoveCategory = reorders::category,
         onMoveGroup = reorders::categoryGroup,
         modifier = contentModifier,

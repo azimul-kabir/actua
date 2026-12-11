@@ -131,7 +131,7 @@ import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.round
-import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
 /**
  * Stable Home root. Each keyed module has its own visual hierarchy while retaining the
@@ -175,7 +175,7 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize().testTag("homeList"),
         state = listState,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        contentPadding = PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+        contentPadding = PaddingValues(bottom = bottomContentInset(hasFab)),
     ) {
         item(key = "home-header") {
             Column {

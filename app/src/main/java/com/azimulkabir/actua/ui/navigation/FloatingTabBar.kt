@@ -59,6 +59,8 @@ private val FloatingTabBarBottomMargin = 8.dp
 private val RegularTabBarLabeledHeight = 64.dp
 private val RegularTabBarIconOnlyHeight = 56.dp
 
+private val TransactionFabSize = 56.dp
+
 internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 
 /**
@@ -71,6 +73,30 @@ fun floatingBarClearance(): Dp {
     if (!LocalFloatingTabBar.current) return 0.dp
     return FloatingTabBarLabeledHeight + FloatingTabBarBottomMargin + 8.dp +
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+}
+
+/** Gap the Scaffold leaves between the Transaction button and the tab bar below it. */
+private val TransactionFabGap = 16.dp
+
+/**
+ * Space above the tab bar's top edge that a scrolling screen reserves for the Transaction button: the button's
+ * own gap above the bar, the button, and the same gap again between the button and the last row, so the space
+ * above the button matches the space below it.
+ */
+internal val TransactionFabClearance = TransactionFabGap + TransactionFabSize + TransactionFabGap
+
+/**
+ * Bottom padding for a root scrolling screen. Without the Transaction button this is the plain tab bar clearance.
+ * With it, the last row ends [TransactionFabGap] above the button with either tab bar style.
+ */
+@Composable
+fun bottomContentInset(hasFab: Boolean): Dp {
+    if (!hasFab) return floatingBarClearance()
+    val barTop = if (LocalFloatingTabBar.current) {
+        FloatingTabBarLabeledHeight + FloatingTabBarBottomMargin +
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    } else 0.dp
+    return barTop + TransactionFabClearance
 }
 
 /**
@@ -206,8 +232,6 @@ internal fun TransactionFab(
         }
     }
 }
-
-private val TransactionFabSize = 56.dp
 
 @Composable
 internal fun BottomTabBar(
