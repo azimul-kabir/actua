@@ -50,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -106,7 +107,6 @@ import java.math.BigDecimal
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.time.LocalDate
-import java.util.Locale
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
@@ -1094,7 +1094,7 @@ fun ImportTransactionsScreen(
 
 @Composable
 private fun StatementAiConsentDialog(offer: StatementAiOffer, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    val locale = LocalResources.current.configuration.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val estimate = StatementAiAttachment.estimatedMicroCents(offer.config, offer.pageCount)
     val attachment = if (offer.attachment.format == StatementFormat.IMAGE) {
         stringResource(R.string.import_ai_one_image)

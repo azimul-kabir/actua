@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="import_review_before_saving">Review and confirm the transactions before importing them.</string>
     <string name="import_ai_read">Read with AI</string>
     <string name="import_ai_image_unreadable">Could not read transactions from this image.</string>
