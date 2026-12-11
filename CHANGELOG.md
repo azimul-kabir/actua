@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added Categorize as a swipe action for transactions ([#2109](https://github.com/azimul-kabir/actua/pull/2109))
 - Added category, account and amount filters, and the AI filter, to account registers ([#2104](https://github.com/azimul-kabir/actua/pull/2104))
 - Added optional AI drafts of custom reports from a description, reviewed in the report builder before saving ([#2106](https://github.com/azimul-kabir/actua/pull/2106))
 - Added OpenRouter as an AI provider ([#2096](https://github.com/azimul-kabir/actua/pull/2096))
