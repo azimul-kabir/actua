@@ -107,6 +107,7 @@ class TransactionTextDraftTest {
         assertEquals("VISA", match("VISA"))
         assertEquals("Transfer: Chase Visa", match("transfer:visa"))
         assertNull(match("Transfer: Unknown"))
+        assertNull(match("Transfer: Old Chase Visa"))
         assertEquals("New shop", match("New shop"))
     }
 

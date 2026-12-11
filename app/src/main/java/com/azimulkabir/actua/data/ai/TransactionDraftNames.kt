@@ -52,9 +52,8 @@ private fun bestDraftNameMatches(hint: String, candidates: List<DraftName>): Lis
     }
     if (normalizedMatches.isNotEmpty()) return normalizedMatches.map { it.first.label }
 
-    return names.filter { (_, words) ->
-        words.isNotEmpty() && (words.containsWords(query) || query.containsWords(words))
-    }.map { it.first.label }
+    // A shorter hint may identify a longer name. Extra words in a hint may name another entity.
+    return names.filter { (_, words) -> words.containsWords(query) }.map { it.first.label }
 }
 
 private val latinAccents = Regex("(\\p{sc=Latin})\\p{M}+")
