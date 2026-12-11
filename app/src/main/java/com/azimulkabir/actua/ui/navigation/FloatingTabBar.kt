@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -39,6 +37,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,26 +62,29 @@ private val TransactionFabSize = 56.dp
 
 internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 
-/** Whether the tab bar shows labels under its icons, which sets the floating pill's height. */
-internal val LocalTabBarLabels = staticCompositionLocalOf { true }
 
-@Composable
-private fun floatingPillHeight(): Dp =
-    if (LocalTabBarLabels.current) FloatingTabBarLabeledHeight else FloatingTabBarIconOnlyHeight
+/**
+ * The Scaffold's live bottom inset: the tab bar's real height plus the system navigation inset while the bar shows,
+ * or just the navigation inset while it is hidden. Provided by the Scaffold content slot, so it follows the label
+ * setting, font scale, insets and the bar sliding away without any height being recomputed here.
+ */
+internal val LocalScaffoldBottomInset = compositionLocalOf { 0.dp }
+
+/** Breathing room between a list's last row and the floating pill when no Transaction button is shown. */
+private val FloatingBarListGap = 8.dp
 
 /**
  * Bottom padding a scrolling screen needs so its last row clears the floating pill. Root screens
- * draw behind the (transparent) area around the pill, so the pill's height, its margins and the
- * system navigation inset all count.
+ * draw behind the (transparent) area around the pill, so they pad for the Scaffold's bottom inset themselves;
+ * with the regular bar the Scaffold padding is already applied to the content.
  */
 @Composable
 fun floatingBarClearance(): Dp {
     if (!LocalFloatingTabBar.current) return 0.dp
-    return floatingPillHeight() + FloatingTabBarBottomMargin + 8.dp +
-        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return LocalScaffoldBottomInset.current + FloatingBarListGap
 }
 
-/** Gap the Scaffold leaves between the Transaction button and the tab bar below it. */
+/** Gap Material's Scaffold leaves between a floating button and the bottom bar or inset below it (its private FabSpacing). */
 private val TransactionFabGap = 16.dp
 
 /**
@@ -94,16 +96,14 @@ internal val TransactionFabClearance = TransactionFabGap + TransactionFabSize + 
 
 /**
  * Bottom padding for a root scrolling screen. Without the Transaction button this is the plain tab bar clearance.
- * With it, the last row ends [TransactionFabGap] above the button with either tab bar style.
+ * With it, the last row ends [TransactionFabGap] above the button, which the Scaffold keeps [TransactionFabGap]
+ * above the bottom inset, so the gaps above and below the button match for either tab bar style.
  */
 @Composable
 fun bottomContentInset(hasFab: Boolean): Dp {
     if (!hasFab) return floatingBarClearance()
-    val barTop = if (LocalFloatingTabBar.current) {
-        floatingPillHeight() + FloatingTabBarBottomMargin +
-            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    } else 0.dp
-    return barTop + TransactionFabClearance
+    val bar = if (LocalFloatingTabBar.current) LocalScaffoldBottomInset.current else 0.dp
+    return bar + TransactionFabClearance
 }
 
 /**
