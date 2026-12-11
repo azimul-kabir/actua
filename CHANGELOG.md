@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Added category, account and amount filters, and the AI filter, to account registers ([#2104](https://github.com/azimul-kabir/actua/pull/2104))
 - Added OpenRouter as an AI provider ([#2096](https://github.com/azimul-kabir/actua/pull/2096))
 - Added optional AI import for statement images and PDFs Actua can’t read on the device ([#2091](https://github.com/azimul-kabir/actua/pull/2091))
 - Added a Use budgeted amounts button to split transactions that fills each line from its category's budget for the month ([#2060](https://github.com/azimul-kabir/actua/pull/2060))

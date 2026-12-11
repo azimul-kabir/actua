@@ -292,10 +292,11 @@ already been categorized stay as they are.
 
 ### Optional AI transaction filters
 
-From the Transactions filters, you can describe a filter in your own words, such as
+From the filters on Transactions or in an account, you can describe a filter in your own words, such as
 "restaurants over $50 last quarter". Each request starts when you press Send, after
 Actua shows the destination and the data to be sent: the text you typed, today's date,
-and the names of the budget's visible categories and accounts. These names and your text
+and the names of the budget's visible categories and accounts. In a single account, account
+names are not sent. These names and your text
 can contain personal information, so avoid typing amounts or names you don't want shared.
 Transactions, amounts, balances, notes and budget records stay on the device. Actua
 validates the response, matches names to your categories and accounts on the device, and

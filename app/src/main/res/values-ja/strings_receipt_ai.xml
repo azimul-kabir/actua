@@ -48,7 +48,7 @@
     <string name="receipt_ai_where_drafts">%1$s を開き、%2$s をタップします。</string>
     <string name="receipt_ai_where_spending">%1$s で、比較期間のある支出ウィジェットに %2$s が表示されます。</string>
     <string name="receipt_ai_where_categories">%1$s で %2$s フィルターを選び、取引を長押しして選択してから、%3$s → %4$s を開きます。</string>
-    <string name="receipt_ai_where_filters">%1$s で、フィルターチップの先頭にある %2$s をタップします。</string>
+    <string name="receipt_ai_where_filters">%1$s または口座の画面で、フィルターチップの先頭にある %2$s をタップします。</string>
     <string name="receipt_ai_where_rules">%1$s で同じ支払先の取引を長押しして選択してから、%2$s → %3$s を開きます。</string>
     <string name="receipt_ai_where_payees">%1$s → %2$s で支払先を長押しして選択してから、%3$s → %4$s を開きます。</string>
 </resources>

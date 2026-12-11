@@ -5,6 +5,7 @@
     <string name="filter_ai_title">AIでフィルター</string>
     <string name="filter_ai_hint">探したい取引を入力してください</string>
     <string name="filter_ai_disclosure">リクエスト、今日の日付（%2$s）、およびこれらのカテゴリ名と口座名を%1$sに送信します。取引、金額、残高、メモはこのデバイスに残ります。</string>
+    <string name="filter_ai_disclosure_no_accounts">リクエスト、今日の日付（%2$s）、およびこれらのカテゴリ名を%1$sに送信します。口座名、取引、金額、残高、メモはこのデバイスに残ります。</string>
     <string name="filter_ai_categories">カテゴリ名</string>
     <string name="filter_ai_accounts">口座名</string>
     <string name="filter_ai_waiting">フィルターを作成しています…</string>

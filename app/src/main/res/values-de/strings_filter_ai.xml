@@ -5,6 +5,7 @@
     <string name="filter_ai_title">Mit KI filtern</string>
     <string name="filter_ai_hint">Beschreibe die gesuchten Transaktionen</string>
     <string name="filter_ai_disclosure">Sende deine Anfrage, das heutige Datum (%2$s) sowie diese Kategorie- und Kontonamen an %1$s. Transaktionen, Beträge, Kontostände und Notizen bleiben auf diesem Gerät.</string>
+    <string name="filter_ai_disclosure_no_accounts">Sende deine Anfrage, das heutige Datum (%2$s) sowie diese Kategorienamen an %1$s. Kontonamen, Transaktionen, Beträge, Kontostände und Notizen bleiben auf diesem Gerät.</string>
     <string name="filter_ai_categories">Kategorienamen</string>
     <string name="filter_ai_accounts">Kontonamen</string>
     <string name="filter_ai_waiting">Filter wird erstellt…</string>

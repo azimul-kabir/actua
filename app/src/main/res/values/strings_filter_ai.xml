@@ -5,6 +5,7 @@
     <string name="filter_ai_title">Filter with AI</string>
     <string name="filter_ai_hint">Describe the transactions to find</string>
     <string name="filter_ai_disclosure">Send your request, today’s date (%2$s), and these category and account names to %1$s. Transactions, amounts, balances, and notes stay on this device.</string>
+    <string name="filter_ai_disclosure_no_accounts">Send your request, today’s date (%2$s), and these category names to %1$s. Account names, transactions, amounts, balances, and notes stay on this device.</string>
     <string name="filter_ai_categories">Category names</string>
     <string name="filter_ai_accounts">Account names</string>
     <string name="filter_ai_waiting">Building the filter…</string>

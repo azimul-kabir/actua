@@ -243,6 +243,11 @@ fun TransactionsScreen(
     /** Saved filters shown as chips above the status chips; [onSaveFilter] null (account and category views) hides them. */
     savedFilters: List<SavedTransactionFilter> = emptyList(),
     onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange, refs: TransactionRefFilter, amount: TransactionAmountFilter) -> Unit)? = null,
+    /**
+     * Shows the category, amount and AI filters without saved filters, as account registers do. The account filter
+     * appears only when [accountName] is null; a single account's register already fixes the account.
+     */
+    showRefFilters: Boolean = false,
     onRenameFilter: (SavedTransactionFilter, String) -> Unit = { _, _ -> },
     onDeleteFilter: (SavedTransactionFilter) -> Unit = {},
     hideDecimalPlaces: Boolean = false,
@@ -331,6 +336,7 @@ fun TransactionsScreen(
     var refFilter by remember { mutableStateOf(TransactionRefFilter()) }
     var amountFilter by remember { mutableStateOf(TransactionAmountFilter()) }
     var describingFilter by remember { mutableStateOf(false) }
+    val refFiltersShown = onSaveFilter != null || showRefFilters
     var pickingCategoryFilter by remember { mutableStateOf(false) }
     var pickingAccountFilter by remember { mutableStateOf(false) }
     // While the category and account lists are still loading, nothing counts as missing.
@@ -407,10 +413,11 @@ fun TransactionsScreen(
             onDismiss = { pickingAccountFilter = false },
         )
     }
-    if (describingFilter && onSaveFilter != null) {
+    if (describingFilter && refFiltersShown) {
         NaturalLanguageFilterDialog(
             categories = categorizeChoices,
-            accounts = accountChoices,
+            // A single account's register sends no account names and never sets an account condition.
+            accounts = if (accountName == null) accountChoices else PickerChoices.EMPTY,
             hideDecimalPlaces = hideDecimalPlaces,
             onDismiss = { describingFilter = false },
             onApply = {
@@ -1002,7 +1009,7 @@ fun TransactionsScreen(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (onSaveFilter != null) {
+            if (refFiltersShown) {
                 val aiContext = LocalContext.current
                 if (remember(aiContext) { CredentialStore(aiContext) }.receiptAiEnabled) {
                     AssistChip(
@@ -1053,7 +1060,7 @@ fun TransactionsScreen(
                     }
                 } else null,
             )
-            if (onSaveFilter != null) {
+            if (refFiltersShown) {
                 RefFilterChip(
                     label = stringResource(R.string.transactions_filter_category),
                     selectedLabel = refFilter.categoryId?.let { categorizeChoices.choiceById(it)?.label },
@@ -1061,13 +1068,15 @@ fun TransactionsScreen(
                     onClick = { pickingCategoryFilter = true },
                     onClear = { refFilter = refFilter.copy(categoryId = null) },
                 )
-                RefFilterChip(
-                    label = stringResource(R.string.transactions_filter_account),
-                    selectedLabel = refFilter.accountId?.let { accountChoices.choiceById(it)?.label },
-                    active = refFilter.accountId != null,
-                    onClick = { pickingAccountFilter = true },
-                    onClear = { refFilter = refFilter.copy(accountId = null) },
-                )
+                if (accountName == null) {
+                    RefFilterChip(
+                        label = stringResource(R.string.transactions_filter_account),
+                        selectedLabel = refFilter.accountId?.let { accountChoices.choiceById(it)?.label },
+                        active = refFilter.accountId != null,
+                        onClick = { pickingAccountFilter = true },
+                        onClear = { refFilter = refFilter.copy(accountId = null) },
+                    )
+                }
                 if (amountFilter.isActive) {
                     val amountLabel = amountFilterLabel(amountFilter, hideDecimalPlaces)
                     RefFilterChip(

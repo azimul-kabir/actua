@@ -128,7 +128,8 @@ internal fun NaturalLanguageFilterDialog(
                     )
                     when {
                         endpoint != null -> {
-                            Text(stringResource(R.string.filter_ai_disclosure, endpoint.toString(), today.toString()))
+                            val disclosure = if (offeredAccounts.isEmpty()) R.string.filter_ai_disclosure_no_accounts else R.string.filter_ai_disclosure
+                            Text(stringResource(disclosure, endpoint.toString(), today.toString()))
                             NameList(stringResource(R.string.filter_ai_categories), offeredCategories.map { it.name }.distinct())
                             NameList(stringResource(R.string.filter_ai_accounts), offeredAccounts.map { it.name }.distinct())
                         }
