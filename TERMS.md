@@ -1,6 +1,6 @@
 # Terms of Service
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-12-13_
 
 These terms cover your use of Actua and any Support Actua purchase you make in
 the Google Play version. By installing or using Actua you agree to them. If you
@@ -34,6 +34,15 @@ availability, security or contents.
 Actua can write changes to your synchronized budget. Back up your budget
 before connecting a new client, and keep your own backups. How we handle your
 data is described in the [Privacy Policy](https://actua.azimulkabir.com/privacy.html).
+
+## Optional AI features
+
+Actua's AI features are off unless you set them up with your own AI provider
+account or server. That provider's terms, privacy policy and charges apply, and
+you are responsible for your API key and any costs. Actua doesn't provide the
+AI and isn't responsible for the provider. AI results can be wrong or
+incomplete, so check them before you save. What is sent is described in the
+[Privacy Policy](https://actua.azimulkabir.com/privacy.html).
 
 ## Support Actua purchases
 

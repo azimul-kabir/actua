@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-13_
 
 Actua is an independent, community-built Android client for [Actual
 Budget](https://actualbudget.org/). It is not affiliated with or endorsed by
@@ -16,9 +16,11 @@ and your device using Actual's end-to-end encrypted sync protocol, and a copy
 is kept in a local, on-device SQLite database so the app works offline.
 
 Actua does not operate a server of its own, and your budget data is never
-sent to the developer or to any third party controlled by this project. The
-only network destination for your budget data is the Actual server you
-provide.
+sent to the developer or to any third party controlled by this project. Your
+budget syncs only with the Actual server you provide. Budget data goes anywhere
+else only if you set up or choose it: the [optional AI
+features](#optional-ai-features) send selected details to your AI provider, and
+Google Drive and WebDAV backups send encrypted copies to your own storage.
 
 ## Credentials and encryption keys
 
@@ -113,8 +115,8 @@ shows no prompt.
 ## Local network access
 
 On Android 17 and later, Actua asks for Nearby devices (local network) access
-when you connect to an Actual server, WebDAV server, or OpenAI-compatible
-receipt scanning endpoint on your local network.
+when you connect to an Actual server, WebDAV server, or OpenAI-compatible AI
+endpoint on your local network.
 
 ## No analytics, ads or tracking
 
@@ -148,8 +150,8 @@ choices and similar) to a file you choose. The file is encrypted on the phone
 with a password you enter, using the same client-side encryption as other
 backups, and Actua does not send it anywhere: you decide where to keep it. It
 does not contain your budget. Backup passwords, Google Drive and WebDAV sign-in,
-trusted certificates, client certificates, the receipt photo folder permission, widgets and
-notification access are never included. If you turn on "Include server login",
+trusted certificates, client certificates, your AI provider settings and API key, the receipt
+photo folder permission, widgets and notification access are never included. If you turn on "Include server login",
 the file also holds your server sign-in token, any custom headers and the
 budget encryption keys, only inside the encrypted file; anyone with the file
 and its password can use them, so keep it private.
@@ -228,6 +230,70 @@ total:
 - Receipt scanning is in the Google Play version and in the GitHub Releases APK
   (`Actua-v<version>.apk`).
 
+### Keeping a receipt photo
+
+After a scan you can turn on "Keep the receipt photo" before saving the transaction:
+- The photo is stored as a compressed copy (longest side 1600 pixels) in Actua's private
+  storage on this phone, in a folder per budget, named after the transaction. You can open
+  it again from the transaction and remove it there.
+- Photos are never synced to an Actual server. Encrypted WebDAV backups include kept photos
+  from private storage and the currently accessible receipt folder, and restore them with their
+  transactions. Local backups, Export archive and Google Drive backups still exclude photos.
+  The transaction link is a file name, never a synced budget field. Android backup and
+  device-to-device transfer exclude private photos.
+- Restoring a WebDAV backup recovers its photos into private storage, including on another
+  phone. Older backups without photos and re-downloading from Actual cannot recover them.
+  Restoring preserves existing photos absent from the backup; restored copies take precedence
+  over copies in the selected external folder.
+- Deleting the transaction deletes its photo, and removing a budget from the device
+  deletes that budget's photos.
+- The app lock protects the photo while it is inside Actua. Actua includes it in WebDAV backups when you configure that destination.
+
+### Choosing a receipt photo folder
+
+In Settings → Transactions → Receipt photos you can choose a folder for new photos, for
+example on an SD card or in a folder that a sync app such as Nextcloud mirrors. This is
+off by default.
+- Photos in that folder are **outside Actua's control**: the app lock does not protect
+  them, other apps with access to the folder can read them, and any app that syncs or backs
+  up that folder will copy them. Actua includes readable photos in encrypted WebDAV backups when configured, as explained
+  before the folder picker opens.
+- The folder is picked with the system folder picker, so Actua can only reach that folder
+  and keeps the permission only on this phone. The setting is excluded from Android backup
+  and device transfer.
+- Photos go to `Actua receipts/<budget>/<transaction>.jpg` inside the folder, one subfolder
+  per budget. Photos already kept stay where they are, and are not moved when you change
+  the folder; photos left in a folder you stop using are no longer shown in Actua.
+- Deleting a transaction deletes its photo in the folder, and removing a budget deletes
+  that budget's subfolder, where the folder allows it.
+- If the folder is gone, unmounted or no longer allowed, new photos are kept in private
+  storage instead and Actua tells you; transactions always open.
+- Photos enter encrypted WebDAV backups only, never Actual sync, local or Google Drive backups, or standard exports.
+
+## Optional AI features
+
+Actua has no AI service of its own and includes no API key. These features stay
+off until you set up a provider in Manage → AI assistant with your own API key
+or your own server.
+
+- **You start every request.** Each feature first shows where the data goes and
+  asks you to confirm. Nothing is sent in the background.
+- **Requests go straight from your phone to the provider you chose:** OpenAI,
+  Anthropic, Google (Gemini), OpenRouter or your own OpenAI-compatible endpoint.
+  They do not pass through the Actua developer.
+- **The provider receives** the data listed below for that feature, your API key
+  and, as with any internet connection, your IP address. How it stores and uses
+  that data, including whether it trains on it, is set by your agreement with
+  the provider, so read its privacy policy. It may also charge you. OpenRouter
+  forwards your request to the model provider you choose, whose data handling
+  and charges apply as well as OpenRouter's.
+- **A custom endpoint over plain HTTP** receives your data and key without
+  transport encryption.
+- **Actua stores the settings and API key** on your device with Android Keystore
+  encryption and leaves them out of backups and diagnostics. **Test connection**
+  sends only a sample prompt. You can turn AI off or remove the configuration in
+  Manage → AI assistant.
+
 ### Optional AI receipt scanning
 
 AI receipt scanning starts off. If you enable it, Actua asks before each upload and
@@ -235,17 +301,8 @@ sends either a compressed receipt image or the OCR text, according to your setti
 directly to the selected provider. Both may contain personal or payment information.
 If you decline or the provider cannot read the receipt, Actua uses on-device scanning.
 
-You can use OpenAI, Anthropic, Gemini, OpenRouter, or your own OpenAI-compatible
-endpoint. The provider's data handling and API charges apply. OpenRouter forwards
-your request to the model provider you choose, so that provider's data handling
-and charges apply as well as OpenRouter's. A local HTTP endpoint receives data
-without transport encryption. Actua does not include your budget's account list,
-category list or balances in the request. Testing the connection sends only a sample
-prompt.
-
-Actua stores the configuration and API key on your device with Android Keystore
-encryption and leaves them out of backups and diagnostics. You can turn the feature
-off or remove the configuration in Manage → AI assistant.
+Actua does not include your budget's account list, category list or balances in
+the request.
 
 ### Optional AI statement import
 
@@ -295,7 +352,7 @@ already been categorized stay as they are.
 From the filters on Transactions or in an account, you can describe a filter in your own words, such as
 "restaurants over $50 last quarter". Each request starts when you press Send, after
 Actua shows the destination and the data to be sent: the text you typed, today's date,
-and the names of the budget's visible categories and accounts. In a single account, account
+and the names of the budget's visible categories and open accounts. In a single account, account
 names are not sent. These names and your text
 can contain personal information, so avoid typing amounts or names you don't want shared.
 Transactions, amounts, balances, notes and budget records stay on the device. Actua
@@ -308,7 +365,8 @@ budget.
 From Reports, you can describe a custom report in your own words, such as "monthly
 dining spending this year as a line chart". Each request starts when you press Send,
 after Actua shows the destination and the data to be sent: the text you typed, today's
-date, and the names of the budget's categories, category groups and accounts.
+date, and the names of the budget's visible categories and category groups and its open
+accounts.
 Transactions, amounts, balances, notes and budget records stay on the device. Actua
 validates the response, matches names on the device and opens the draft in the report
 builder. Nothing is saved to your budget until you save the report there.
@@ -319,7 +377,7 @@ From the Transactions selection menu, you can ask the configured provider to dra
 rule from the selected transactions. Each request starts when you press Send, after
 Actua shows the destination and the data to be sent: the payee names of the selected
 transactions (up to 20 different payees) and the names of the budget's visible
-categories. These names can contain personal information. Amounts, notes, dates, other
+categories and their category groups. These names can contain personal information. Amounts, notes, dates, other
 transactions and budget records stay on the device. Actua validates the response against
 the selected payees and your categories on the device and opens the standard rule editor
 for you to review, change and save. Nothing is saved to your budget until you save the
@@ -335,46 +393,6 @@ accounts, rules, other payees and transfer payees stay on the device. Actua vali
 response against the selected payees on the device and shows each suggestion with the
 transactions and rules it would affect. Nothing changes until you apply a suggestion,
 and you can edit its name or dismiss it.
-
-### Keeping a receipt photo
-
-After a scan you can turn on "Keep the receipt photo" before saving the transaction:
-- The photo is stored as a compressed copy (longest side 1600 pixels) in Actua's private
-  storage on this phone, in a folder per budget, named after the transaction. You can open
-  it again from the transaction and remove it there.
-- Photos are never synced to an Actual server. Encrypted WebDAV backups include kept photos
-  from private storage and the currently accessible receipt folder, and restore them with their
-  transactions. Local backups, Export archive and Google Drive backups still exclude photos.
-  The transaction link is a file name, never a synced budget field. Android backup and
-  device-to-device transfer exclude private photos.
-- Restoring a WebDAV backup recovers its photos into private storage, including on another
-  phone. Older backups without photos and re-downloading from Actual cannot recover them.
-  Restoring preserves existing photos absent from the backup; restored copies take precedence
-  over copies in the selected external folder.
-- Deleting the transaction deletes its photo, and removing a budget from the device
-  deletes that budget's photos.
-- The app lock protects the photo while it is inside Actua. Actua includes it in WebDAV backups when you configure that destination.
-
-### Choosing a receipt photo folder
-
-In Settings → Transactions → Receipt photos you can choose a folder for new photos, for
-example on an SD card or in a folder that a sync app such as Nextcloud mirrors. This is
-off by default.
-- Photos in that folder are **outside Actua's control**: the app lock does not protect
-  them, other apps with access to the folder can read them, and any app that syncs or backs
-  up that folder will copy them. Actua includes readable photos in encrypted WebDAV backups when configured, as explained
-  before the folder picker opens.
-- The folder is picked with the system folder picker, so Actua can only reach that folder
-  and keeps the permission only on this phone. The setting is excluded from Android backup
-  and device transfer.
-- Photos go to `Actua receipts/<budget>/<transaction>.jpg` inside the folder, one subfolder
-  per budget. Photos already kept stay where they are, and are not moved when you change
-  the folder; photos left in a folder you stop using are no longer shown in Actua.
-- Deleting a transaction deletes its photo in the folder, and removing a budget deletes
-  that budget's subfolder, where the folder allows it.
-- If the folder is gone, unmounted or no longer allowed, new photos are kept in private
-  storage instead and Actua tells you; transactions always open.
-- Photos enter encrypted WebDAV backups only, never Actual sync, local or Google Drive backups, or standard exports.
 
 ## Other on-device data
 

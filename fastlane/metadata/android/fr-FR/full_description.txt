@@ -28,7 +28,11 @@ IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
 CONÇUE POUR ANDROID
 
-Actua est une application Android native avec une interface Material 3, une navigation personnalisable et un style cartes ou à plat. Ajoutez des widgets pour votre budget, vos favoris, vos soldes, factures, dépenses et rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais (États-Unis et Canada), français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
+Actua est une application Android native avec une interface Material 3, une navigation personnalisable et un style cartes ou à plat. Widgets d’écran d’accueil et raccourcis inclus. Disponible en 9 langues.
+
+IA FACULTATIVE
+
+L’IA reste désactivée tant que vous n’ajoutez pas votre clé API ou votre serveur local. Elle lit tickets et relevés, prépare opérations, règles et rapports, filtre et catégorise. Vous confirmez chaque envoi à votre fournisseur, qui peut vous facturer.
 
 VOS DONNÉES, VOTRE SERVEUR
 
@@ -38,7 +42,7 @@ Créez et restaurez des sauvegardes locales, ou enregistrez des sauvegardes chif
 
 GRATUIT ET OPEN SOURCE
 
-Le budget est gratuit. Des achats et abonnements facultatifs sur Google Play soutiennent le développement et débloquent des extras esthétiques comme des icônes d’application, des couleurs d’accentuation, des thèmes Catppuccin, des styles de widgets et un pack d’icônes Lucide pour les catégories et les comptes.
+Le budget est gratuit. Des achats et abonnements facultatifs soutiennent le développement et débloquent des extras esthétiques comme des icônes d’application, des couleurs d’accentuation, des thèmes Catppuccin, des styles de widgets et un pack d’icônes Lucide.
 
 Consultez le code source, signalez des problèmes ou contribuez sur GitHub.
 https://github.com/azimul-kabir/actua
