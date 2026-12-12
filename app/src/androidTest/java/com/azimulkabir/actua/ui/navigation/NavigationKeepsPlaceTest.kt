@@ -54,12 +54,16 @@ class NavigationKeepsPlaceTest {
     private val tabBarPreferences = TabBarPreferences(context)
     private val displayPreferences = DisplayPreferences(context)
     private var previousBudgetId: String? = null
-    private var previousHideTabBarOnScroll = true
+    private var previousHideTabBarOnScroll = false
+    private var previousUseRegularBottomBar = false
     private val strings get() = composeRule.activity
 
     @Before fun seedDemoBudget() {
         previousBudgetId = activeBudget.budgetId
         previousHideTabBarOnScroll = displayPreferences.hideTabBarOnScroll
+        previousUseRegularBottomBar = displayPreferences.useRegularBottomBar
+        // Rows are tapped right after scrolling to them, which the floating bar would cover.
+        displayPreferences.useRegularBottomBar = true
         runCatching { if (files.budgetDirectory(DemoBudgetManager.BUDGET_ID).exists()) files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
         DemoBudgetManager.recreate(files)
         activeBudget.budgetId = DemoBudgetManager.BUDGET_ID
@@ -69,6 +73,7 @@ class NavigationKeepsPlaceTest {
     @After fun restorePreviousBudget() {
         tabBarPreferences.restoreDefaults()
         displayPreferences.hideTabBarOnScroll = previousHideTabBarOnScroll
+        displayPreferences.useRegularBottomBar = previousUseRegularBottomBar
         activeBudget.budgetId = previousBudgetId
         runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
     }

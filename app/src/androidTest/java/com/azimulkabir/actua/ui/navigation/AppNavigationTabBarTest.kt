@@ -41,11 +41,15 @@ class AppNavigationTabBarTest {
     private val tabBarPreferences = TabBarPreferences(context)
     private val displayPreferences = DisplayPreferences(context)
     private var previousBudgetId: String? = null
+    private var previousUseRegularBottomBar = false
     private var previousStartPage: String? = null
     private val strings get() = composeRule.activity
 
     @Before fun seedDemoBudget() {
         previousBudgetId = activeBudget.budgetId
+        previousUseRegularBottomBar = displayPreferences.useRegularBottomBar
+        // Rows are tapped right after scrolling to them, which the floating bar would cover.
+        displayPreferences.useRegularBottomBar = true
         previousStartPage = displayPreferences.startPage
         runCatching { if (files.budgetDirectory(DemoBudgetManager.BUDGET_ID).exists()) files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
         DemoBudgetManager.recreate(files)
@@ -54,6 +58,7 @@ class AppNavigationTabBarTest {
 
     @After fun restorePreviousBudget() {
         activeBudget.budgetId = previousBudgetId
+        displayPreferences.useRegularBottomBar = previousUseRegularBottomBar
         tabBarPreferences.restoreDefaults()
         previousStartPage?.let { displayPreferences.startPage = it }
         runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }

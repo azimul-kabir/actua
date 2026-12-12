@@ -282,7 +282,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   category cards open their category details directly, and This Month shares Accounts' category-aware
   cash-flow calculation so on-budget transfers and uncategorized rows are excluded. Reports remains
   reachable from Home and Manage, and can additionally be shown as its own bottom tab
-- The bottom tab bar is a floating pill that can slide away while scrolling and, on Android 12 and newer, blurs what
+- The bottom tab bar is by default a floating pill that can optionally slide away while scrolling (off by default) and, on Android 12 and newer, blurs what
   scrolls under it unless "Blur behind the tab bar" is off (both device-local; Manage → Appearance).
 - Customizable bottom tab bar (Settings → Tab Bar), mirroring the Home dashboard customization
   pattern: drag or up/down-arrow reorder, per-tab show/hide with Manage pinned and required and a
