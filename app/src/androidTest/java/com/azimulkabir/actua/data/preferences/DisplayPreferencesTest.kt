@@ -213,13 +213,17 @@ class DisplayPreferencesTest {
         assertFalse(DisplayPreferences(context).showBalanceImpact)
     }
 
-    @Test fun regularBottomBarDefaultsOnAndPersistsWhenDisabled() {
+    @Test fun floatingTabBarWithLabelsAndNoHidingIsTheDefault() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertTrue(DisplayPreferences(context).useRegularBottomBar)
-
-        DisplayPreferences(context).useRegularBottomBar = false
-
         assertFalse(DisplayPreferences(context).useRegularBottomBar)
+        assertTrue(DisplayPreferences(context).showBottomNavigationLabels)
+        assertFalse(DisplayPreferences(context).hideTabBarOnScroll)
+
+        DisplayPreferences(context).useRegularBottomBar = true
+        DisplayPreferences(context).hideTabBarOnScroll = true
+
+        assertTrue(DisplayPreferences(context).useRegularBottomBar)
+        assertTrue(DisplayPreferences(context).hideTabBarOnScroll)
     }
 
     @Test fun tabBarBlurIsOnByDefaultAndPersistsWhenDisabled() {

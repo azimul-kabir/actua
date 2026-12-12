@@ -401,12 +401,12 @@ class DisplayPreferences(context: Context) {
         set(value) { preferences.edit().putBoolean(CONVENTIONAL_AMOUNT_ENTRY, value).apply() }
 
     var useRegularBottomBar: Boolean
-        get() = preferences.getBoolean(USE_REGULAR_BOTTOM_BAR, true)
+        get() = preferences.getBoolean(USE_REGULAR_BOTTOM_BAR, false)
         set(value) { preferences.edit().putBoolean(USE_REGULAR_BOTTOM_BAR, value).apply() }
 
-    /** Whether the floating tab bar slides away while scrolling down; on by default. */
+    /** Whether the floating tab bar slides away while scrolling down; off by default. */
     var hideTabBarOnScroll: Boolean
-        get() = preferences.getBoolean(HIDE_TAB_BAR_ON_SCROLL, true)
+        get() = preferences.getBoolean(HIDE_TAB_BAR_ON_SCROLL, false)
         set(value) { preferences.edit().putBoolean(HIDE_TAB_BAR_ON_SCROLL, value).apply() }
 
     /** Whether the floating Transaction button sits on the left; on the right by default. */

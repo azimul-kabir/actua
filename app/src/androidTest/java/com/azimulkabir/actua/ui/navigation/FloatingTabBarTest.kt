@@ -132,7 +132,10 @@ class FloatingTabBarTest {
             override fun getApplicationContext() = this
         }
         try {
-            val preferences = DisplayPreferences(context).apply { useRegularBottomBar = false }
+            val preferences = DisplayPreferences(context).apply {
+                useRegularBottomBar = false
+                hideTabBarOnScroll = true
+            }
             val state = TabBarScrollState(preferences)
             assertFalse(state.useRegularBar)
             state.onScroll(-4f)
