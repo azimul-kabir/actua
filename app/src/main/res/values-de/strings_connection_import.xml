@@ -375,6 +375,9 @@
     <string name="account_for_all">Konto für alle</string>
     <string name="choose_an_account">Konto wählen</string>
     <string name="account_label">Konto</string>
+    <string name="category_for_all">Kategorie für alle</string>
+    <string name="choose_a_category">Kategorie wählen</string>
+    <string name="category_label">Kategorie</string>
     <string name="mark_as_cleared">Als verbucht markieren</string>
     <string name="repeated_in_file">In dieser Datei wiederholt</string>
     <string name="format_row">%1$s Zeile %2$d</string>

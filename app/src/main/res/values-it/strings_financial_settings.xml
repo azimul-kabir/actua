@@ -138,6 +138,7 @@
     <string name="fs_split_method_percent">Percentuale del resto</string>
     <string name="fs_split_method_remainder">Resto</string>
     <string name="fs_split_method_formula">Formula</string>
+    <string name="fs_split_formula_help">Inizia con = e inserisci gli importi in unità monetarie. Per calcolare gli interessi mensili di un prestito con saldo negativo e un tasso annuo del 6 per cento, usa =BALANCE_OF(\"Prestito\") * 0.06 / 12.</string>
     <string name="fs_percent">Percentuale</string>
     <string name="fs_values">Valori</string>
     <string name="fs_split_suffix"> (suddivisione %1$d)</string>

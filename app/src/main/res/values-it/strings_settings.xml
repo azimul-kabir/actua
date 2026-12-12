@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Digita 324 come 324,00 invece di riempire prima i centesimi</string>
     <string name="settings_keep_last_transaction_date">Mantieni la data dell’ultima transazione</string>
     <string name="settings_keep_last_transaction_date_description">Le nuove transazioni partono dalla data dell’ultima che hai aggiunto, finché non chiudi l’app</string>
+    <string name="settings_show_balance_impact">Mostra l’impatto sul saldo</string>
+    <string name="settings_show_balance_impact_description">Mostra brevemente come una transazione ha cambiato il saldo della sua categoria</string>
     <string name="settings_account_monthly_summary">Riepilogo mensile del conto</string>
     <string name="settings_account_monthly_summary_description">Mostra Entrate, Spese e Netto in cima ai Conti</string>
     <string name="settings_current_balance_summary">Riepilogo del saldo attuale</string>
@@ -177,6 +179,9 @@
     <string name="settings_bottom_bar_regular">Standard</string>
     <string name="settings_blur_tab_bar">Sfocatura dietro la barra delle schede</string>
     <string name="settings_blur_tab_bar_description">Un effetto vetro smerigliato dietro la barra delle schede e il pulsante Transazione. Su alcuni telefoni può rendere lo scorrimento meno fluido</string>
+    <string name="settings_transaction_button_position">Posizione del pulsante Transazione</string>
+    <string name="settings_transaction_button_left">Sinistra</string>
+    <string name="settings_transaction_button_right">Destra</string>
     <string name="settings_haptics">Feedback tattile</string>
     <string name="settings_haptics_description">Una breve vibrazione sui tasti della calcolatrice e quando parte l’aggiornamento con trascinamento. Segue l’impostazione di feedback tattile del sistema.</string>
     <string name="settings_bottom_navigation_labels">Etichette della navigazione inferiore</string>
@@ -281,7 +286,7 @@
     <string name="settings_supporter_badge">Sostenitore di Actua</string>
     <string name="settings_supporter_thanks">Grazie per sostenere Actua!</string>
     <string name="settings_supporter_description">Un ringraziamento una tantum che ti dà un badge da sostenitore permanente.</string>
-    <string name="settings_support_free">Fare il budget resta sempre gratis. I sostenitori ricevono anche extra estetici in Impostazioni → Extra per sostenitori, come icone dell’app, temi con colore d’accento, stili dei widget e celebrazioni.</string>
+    <string name="settings_support_free">Fare il budget resta sempre gratis. I sostenitori ricevono anche extra estetici in Gestisci → Aspetto → Extra per sostenitori, come icone dell’app, temi con colore d’accento, stili dei widget e celebrazioni.</string>
     <string name="settings_support_play_only">Gli acquisti da sostenitore avvengono tramite Google Play. Installa Actua da Google Play per diventare sostenitore.</string>
     <string name="settings_support_open_play">Apri Google Play</string>
     <string name="settings_supporter_extras_section">Extra per sostenitori</string>

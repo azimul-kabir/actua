@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">再添加一个拆分</string>
     <string name="transaction_split_divide_evenly">平均分配</string>
     <string name="transaction_split_divide_percent">按百分比</string>
+    <string name="transaction_split_use_budgeted">使用预算金额</string>
     <string name="transaction_split_percent_title">按百分比分配</string>
     <string name="transaction_split_percent_total">合计：%1$s%%</string>
     <string name="transaction_split_percent_must_total">合计：%1$s%%。百分比之和必须为 100%%。</string>
@@ -146,6 +147,17 @@
     <string name="transactions_saved_filter_apply">应用已保存的筛选</string>
     <string name="transactions_saved_filter_manage">重命名或删除已保存的筛选</string>
     <string name="transactions_saved_filter_rename">重命名</string>
+    <string name="transactions_filter_date_range">日期范围</string>
+    <string name="transactions_filter_date_range_clear">清除日期范围</string>
+    <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
+    <string name="transactions_filter_date_range_from">自 %1$s 起</string>
+    <string name="transactions_filter_date_range_until">截至 %1$s</string>
+    <string name="transactions_filter_category">类别</string>
+    <string name="transactions_filter_account">账户</string>
+    <string name="transactions_filter_any">不限</string>
+    <string name="transactions_filter_clear_named">清除%1$s筛选</string>
+    <string name="transactions_saved_filter_missing">此筛选使用的类别或账户已不存在，因此无法应用。请重命名或删除它。</string>
+    <string name="transactions_saved_filter_missing_description">%1$s，使用了已不存在的类别或账户</string>
     <plurals name="transactions_count">
         <item quantity="other">%1$d 笔交易</item>
     </plurals>

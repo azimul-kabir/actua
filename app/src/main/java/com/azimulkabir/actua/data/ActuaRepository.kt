@@ -2,6 +2,10 @@ package com.azimulkabir.actua.data
 
 import android.content.Context
 import android.util.Log
+import com.azimulkabir.actua.data.ai.CategorySuggestions
+import com.azimulkabir.actua.data.ai.PayeeCleanup
+import com.azimulkabir.actua.data.ai.PayeeUsualAccount
+import com.azimulkabir.actua.data.ai.RuleDraft
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.budget.heldAfterHold
@@ -42,6 +46,7 @@ import com.azimulkabir.actua.data.network.ProviderAccountsResult
 import com.azimulkabir.actua.data.network.SimpleFinAccountsResult
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
+import com.azimulkabir.actua.data.security.ClientCertificateStore
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.budget.CategoryReorderPlanner
 import com.azimulkabir.actua.data.budget.AccountReorderPlanner
@@ -52,6 +57,7 @@ import com.azimulkabir.actua.data.budget.model.ActualAccountType
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.data.budget.model.ActualManagedPayee
 import com.azimulkabir.actua.data.rules.CategoryLearning
+import com.azimulkabir.actua.data.rules.DraftRuleFields
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.BudgetMetadata
@@ -96,6 +102,8 @@ import com.azimulkabir.actua.model.BudgetTemplatePlanner
 import com.azimulkabir.actua.model.LoanConfig
 import com.azimulkabir.actua.model.LoanStatus
 import com.azimulkabir.actua.model.sortedForPaymentPriority
+import com.azimulkabir.actua.data.reports.DashboardTemplate
+import com.azimulkabir.actua.data.reports.DashboardTemplateJson
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.sync.ActualSyncScheduler
 import com.azimulkabir.actua.data.sync.CrdtMessage
@@ -357,6 +365,29 @@ class ActuaRepository(context: Context) {
     internal fun deletePayeesWithUndo(ids: Collection<String>) = actualEntities?.deletePayeesWithUndo(ids)
     internal fun mergePayeesWithUndo(targetId: String, mergeIds: Collection<String>) =
         actualEntities?.mergePayeesWithUndo(targetId, mergeIds)
+
+    /**
+     * Reads the selected ordinary payees (names plus local impact figures) and every ordinary payee for resolving
+     * names on the device. Transfer payees are never included. Only the selected names are ever sent.
+     */
+    internal fun payeeCleanupRequest(ids: List<String>): PayeeCleanup.Request? {
+        val db = actualDatabase ?: return null
+        val budgetId = activeMetadata?.id ?: return null
+        if (ActiveBudgetStore(appContext).budgetId != budgetId) return null
+        val counts = db.payeeTransactionCounts()
+        val all = db.fetchManagedPayees().filter { it.transferAccountId == null }
+            .map { PayeeCleanup.Payee(it.id, it.name, counts[it.id] ?: 0, it.ruleCount) }
+        val wanted = ids.toSet()
+        return PayeeCleanup.request(budgetId, all.filter { it.id in wanted }, all)
+    }
+
+    /** Merges through the undoable payee merge, then renames the kept payee when the plan asks for it. */
+    internal fun applyPayeeCleanup(plan: PayeeCleanup.Plan): ActualBudgetDatabase.Undo? {
+        val undo = if (plan.merged.isEmpty()) null
+        else mergePayeesWithUndo(plan.target.id, plan.merged.map { it.id })
+        plan.newName?.let { renamePayee(plan.target.id, it) }
+        return undo
+    }
 
     internal fun undoEntityChange(undo: ActualBudgetDatabase.Undo): Boolean = actualEntities?.undo(undo) == true
     fun setPayeeFavorite(id: String, favorite: Boolean): Boolean = payeeWrite { it.setPayeeFavorite(id, favorite) }
@@ -766,6 +797,10 @@ class ActuaRepository(context: Context) {
                 .map { RuleChoice(it.id, it.name) },
             categoryGroups = groups.filterNot { it.hidden }.map { RuleChoice(it.id, it.name) },
             names = allNames,
+            transferPayees = allPayees.mapNotNull { payee ->
+                val account = allAccounts.firstOrNull { it.id == payee.transferAccountId && !it.closed }
+                account?.let { RuleChoice(payee.id, allNames.getValue(payee.id)) }
+            },
         )
     }
 
@@ -876,6 +911,14 @@ class ActuaRepository(context: Context) {
         val widest = com.azimulkabir.actua.model.WeeklyAverage.window(month, weeksByCategory.maxOf { it.second }, today)
         fun java.time.LocalDate.yyyymmdd() = year * 10_000 + monthValue * 100 + dayOfMonth
         return db.weeklySpendingHistory(weeksByCategory.map { it.first }, widest.start.yyyymmdd(), widest.end.yyyymmdd())
+    }
+
+    /** Each category's budgeted cents in [month], keyed by category id, hidden and income categories included. */
+    fun budgetedCentsByCategoryId(month: java.time.YearMonth): Map<String, Long> {
+        val db = actualDatabase ?: return emptyMap()
+        val budget = runCatching { db.fetchBudgetMonth(month.toString()) }.getOrNull() ?: return emptyMap()
+        return (budget.categories + budget.hiddenCategories).associate { it.categoryId to it.budgetedCents } +
+            (budget.incomeCategories + budget.hiddenIncomeCategories).associate { it.categoryId to it.budgetedCents }
     }
 
     fun budgetGroups(month: String = currentMonth()): List<BudgetGroup> {
@@ -1143,7 +1186,7 @@ class ActuaRepository(context: Context) {
         val serverUrl = credentials.serverUrl.takeIf(String::isNotBlank)
             ?: error("Connect to your Actual server before configuring bank sync.")
         val server = ActualServerClient(
-            UrlConnectionTransport(TrustedCertificateStore(appContext)),
+            UrlConnectionTransport(TrustedCertificateStore(appContext), ClientCertificateStore(appContext)),
         ).apply { customHeaders = credentials.customHeaders }
         return BankSyncClient(server, serverUrl, token)
     }
@@ -1609,7 +1652,7 @@ class ActuaRepository(context: Context) {
                 amountCents = candidate.amountCents,
                 payeeId = null,
                 payeeName = null,
-                categoryId = null,
+                categoryId = candidate.categoryId,
                 categoryName = null,
                 notes = listOfNotNull(candidate.notes.takeIf(String::isNotBlank), candidate.reference?.let { "Reference: $it" })
                     .joinToString(" · ").takeIf(String::isNotBlank),
@@ -2102,6 +2145,49 @@ class ActuaRepository(context: Context) {
         return entities.createDashboardPage(name)
     }
 
+    internal fun exportDashboardTemplate(pageId: String): String {
+        val db = actualDatabase ?: error("No active budget")
+        val page = db.fetchDashboardPages().firstOrNull { it.id == pageId } ?: error("Dashboard page not found")
+        val reports = db.fetchSavedReports().associateBy { it.id }
+        val included = linkedMapOf<String, SavedReportRow>()
+        val widgets = db.fetchDashboardWidgets(pageId).filter { widget ->
+            if (widget.type != "custom-report") true else {
+                val id = widget.metaJson?.let { runCatching { org.json.JSONObject(it).getString("id") }.getOrNull() }
+                val report = reports[id]
+                if (report == null) false else {
+                    included[report.id] = report
+                    true
+                }
+            }
+        }
+        return DashboardTemplateJson.encode(DashboardTemplate(page.name, widgets, included.values.toList()), dashboardReferences(db))
+    }
+
+    internal fun importDashboardTemplate(input: java.io.InputStream): Int {
+        val db = actualDatabase ?: error("No active budget")
+        val entities = actualEntities ?: error("No active budget")
+        val template = DashboardTemplateJson.read(input, dashboardReferences(db))
+        entities.importDashboardTemplate(template)
+        return template.unmatchedReferences
+    }
+
+    private fun dashboardReferences(db: ActualBudgetDatabase): Map<String, List<String>> = buildMap {
+        val accounts = db.fetchAccounts().associate { it.id to it.name }
+        accounts.forEach { (id, name) -> put(id, listOf("account", name)) }
+        db.fetchAccountGroups().forEach { put(it.id, listOf("account_group", it.name)) }
+        db.fetchCategoryGroups().forEach { group ->
+            put(group.id, listOf("category_group", group.name))
+            group.categories.forEach { put(it.id, listOf("category", group.name, it.name)) }
+        }
+        db.fetchPayees().forEach { payee ->
+            val transfer = payee.transferAccountId?.let(accounts::get)
+            put(payee.id, if (transfer == null) listOf("payee", payee.name) else listOf("transfer_payee", transfer))
+        }
+        db.fetchScheduleSummaries().forEach { schedule ->
+            schedule.name?.let { put(schedule.id, listOf("schedule", it)) }
+        }
+    }
+
     fun renameDashboardPage(pageId: String, name: String): Boolean {
         val entities = actualEntities ?: return false
         entities.renameDashboardPage(pageId, name)
@@ -2171,6 +2257,76 @@ class ActuaRepository(context: Context) {
             ids
         }
     }
+
+    /** Reads only selected, currently eligible transactions from this budget for the consent preview. */
+    internal fun categorySuggestionRequest(ids: List<String>): CategorySuggestions.Request? {
+        val db = actualDatabase ?: return null
+        val budgetId = activeMetadata?.id ?: return null
+        val selected = ids.distinct()
+        if (selected.size !in 1..CategorySuggestions.MAX_TRANSACTIONS ||
+            ActiveBudgetStore(appContext).budgetId != budgetId
+        ) return null
+        val accounts = openOnBudgetAccountIds(db)
+        val entries = db.fetchTransactionsByIds(selected).mapNotNull { CategorySuggestions.candidate(it, accounts) }
+        val categories = suggestionCategories(db)
+        return if (entries.isEmpty() || categories.isEmpty()) null
+        else CategorySuggestions.Request(budgetId, entries, categories)
+    }
+
+    /** Reads only the payee names of the selected rows and the category names for the consent preview. */
+    internal fun ruleDraftRequest(ids: List<String>): RuleDraft.Request? {
+        val db = actualDatabase ?: return null
+        val budgetId = activeMetadata?.id ?: return null
+        if (ActiveBudgetStore(appContext).budgetId != budgetId) return null
+        val payees = RuleDraft.payees(db.fetchTransactionsByIds(ids.distinct()))
+        val categories = suggestionCategories(db).map { RuleDraft.Category(it.id, it.name, it.group) }
+        return if (payees.isEmpty() || payees.size > RuleDraft.MAX_PAYEES || categories.isEmpty()) null
+        else RuleDraft.Request(budgetId, payees, categories)
+    }
+
+    /** Updates only the category cell, with the same CRDT mutation and learning as a register edit. */
+    internal fun applyCategorySuggestions(
+        budgetId: String,
+        approved: List<CategorySuggestions.Suggestion>,
+    ): Int {
+        val db = actualDatabase ?: return 0
+        val writer = actualWriter ?: return 0
+        if (approved.size !in 1..CategorySuggestions.MAX_TRANSACTIONS || budgetId != activeMetadata?.id) return 0
+        return deferringSync {
+            var before: String? = null
+            val applied = writer.batch {
+                if (ActiveBudgetStore(appContext).budgetId != budgetId) return@batch 0
+                val accounts = openOnBudgetAccountIds(db)
+                val categories = suggestionCategories(db).associateBy { it.id }
+                val byId = approved.groupBy { it.entry.id }.mapValues { (_, matches) -> matches.singleOrNull() }
+                val updates = db.fetchTransactionsByIds(byId.keys.toList()).mapNotNull { row ->
+                    val suggestion = byId[row.id] ?: return@mapNotNull null
+                    val category = categories[suggestion.category.id] ?: return@mapNotNull null
+                    if (category != suggestion.category || CategorySuggestions.candidate(row, accounts) != suggestion.entry) {
+                        return@mapNotNull null
+                    }
+                    row to row.copy(categoryId = category.id)
+                }
+                if (updates.isNotEmpty()) {
+                    before = db.maxMessageTimestamp()
+                    writer.mutate(updates = updates)
+                }
+                updates.size
+            }
+            if (applied > 0) learnCategoriesFromSave(db, before)
+            applied
+        }
+    }
+
+    private fun suggestionCategories(db: ActualBudgetDatabase): List<CategorySuggestions.Category> =
+        db.fetchCategoryGroups().filterNot { it.hidden }.flatMap { group ->
+            group.categories.filterNot { it.hidden }.map {
+                CategorySuggestions.Category(it.id, it.name, group.name, it.isIncome)
+            }
+        }
+
+    private fun openOnBudgetAccountIds(db: ActualBudgetDatabase): Set<String> =
+        db.fetchAccounts().filter { !it.closed && !it.offBudget }.mapTo(mutableSetOf()) { it.id }
 
     /** Saves one row; returns the database, the log position before the save, and the created id. */
     private fun saveTransactionRow(transaction: Transaction): Triple<ActualBudgetDatabase?, String?, String?> {
@@ -2263,7 +2419,17 @@ class ActuaRepository(context: Context) {
         }
     }
 
-    fun previewRules(transaction: Transaction): Transaction {
+    /** The id of the open account [payeeName] is usually paid from, or null without a clear winner. */
+    internal fun usualAccountIdForPayee(payeeName: String): String? =
+        actualDatabase?.fetchRecentPayeeAccountIds(payeeName, PayeeUsualAccount.RECENT_TRANSACTIONS)
+            ?.let(PayeeUsualAccount::pick)
+
+    fun previewRules(transaction: Transaction): Transaction = previewRules(transaction, draftFields = null)
+
+    internal fun previewDraftPayee(transaction: Transaction, fields: DraftRuleFields): Transaction =
+        previewRules(transaction, draftFields = fields)
+
+    private fun previewRules(transaction: Transaction, draftFields: DraftRuleFields?): Transaction {
         val db = actualDatabase ?: return transaction
         if (transaction.splits.isNotEmpty()) return transaction
         val accounts = db.fetchAccounts().filterNot { it.closed }
@@ -2271,6 +2437,7 @@ class ActuaRepository(context: Context) {
             ?: return transaction
         val categories = db.fetchCategoryGroups().filterNot { it.hidden }
             .flatMap { group -> group.categories.filterNot { it.hidden } }
+        val payees = db.fetchPayees()
         val ruleTransaction = if (transaction.type == Type.TRANSFER) {
             val destination = transaction.transferAccount?.let { name ->
                 accounts.byIdOrName(transaction.transferAccountId, name, { it.id }, { it.name })
@@ -2278,7 +2445,7 @@ class ActuaRepository(context: Context) {
             // Actual represents a transfer's destination through the destination account's
             // canonical transfer payee, not a plain account id, so rules keyed to that
             // destination match on this payee rather than on `transferAccountId` directly.
-            val transferPayee = db.fetchPayees().firstOrNull { it.transferAccountId == destination.id }
+            val transferPayee = payees.firstOrNull { it.transferAccountId == destination.id }
                 ?: return transaction
             com.azimulkabir.actua.data.budget.model.ActualTransaction(
                 id = "rule-preview",
@@ -2302,9 +2469,11 @@ class ActuaRepository(context: Context) {
                 transferAccountId = destination.id,
             )
         } else {
-            val payee = db.fetchPayees().firstOrNull {
+            val matchingPayees = payees.filter {
                 it.transferAccountId == null && it.name.equals(transaction.payee.trim(), ignoreCase = true)
             }
+            val payee = if (draftFields == null) matchingPayees.firstOrNull()
+                else matchingPayees.singleOrNull() ?: return transaction
             val currentCategory = categories
                 .byIdOrName(transaction.categoryId, transaction.category, { it.id }, { it.name })?.id
             val signedAmount = when (transaction.type) {
@@ -2339,17 +2508,20 @@ class ActuaRepository(context: Context) {
             db.fetchRules(),
             db.ruleContext(),
         )
-        return TransactionRulePreview.map(
-            transaction,
-            preview,
-            RulePreviewChoices(
-                accountNames = accounts.associate { it.id to it.name },
-                offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
-                categoryNames = categories.associate { it.id to it.name },
-                payeeNames = db.fetchPayees().filter { it.transferAccountId == null }
-                    .associate { it.id to it.name },
-            ),
+        val choices = RulePreviewChoices(
+            accountNames = accounts.associate { it.id to it.name },
+            offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
+            categoryNames = categories.associate { it.id to it.name },
+            payeeNames = payees.filter { it.transferAccountId == null }.associate { it.id to it.name },
         )
+        if (draftFields == null) return TransactionRulePreview.map(transaction, preview, choices)
+        return TransactionRulePreview.mapDraft(transaction, preview, choices, draftFields) {
+            val payeeId = ruleTransaction.payeeId ?: return@mapDraft null
+            val today = DayDate.today()
+            db.fetchMostUsedPayeeCategory(
+                payeeId, today.addingDays(-CategoryLearning.WINDOW_DAYS).yyyymmdd, today.yyyymmdd,
+            )
+        }
     }
 
     /** Whether Actual's close would delete the account outright because it has no transactions. */

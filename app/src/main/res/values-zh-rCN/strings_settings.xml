@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">输入 324 即为 324.00，而不是先填充分</string>
     <string name="settings_keep_last_transaction_date">保留上一笔交易日期</string>
     <string name="settings_keep_last_transaction_date_description">新交易默认使用您添加的上一笔交易的日期，直到您关闭应用</string>
+    <string name="settings_show_balance_impact">显示余额影响</string>
+    <string name="settings_show_balance_impact_description">简要显示交易如何改变了其类别的余额</string>
     <string name="settings_account_monthly_summary">账户月度摘要</string>
     <string name="settings_account_monthly_summary_description">在“账户”顶部显示收入、支出和净额</string>
     <string name="settings_current_balance_summary">当前余额摘要</string>
@@ -177,6 +179,9 @@
     <string name="settings_bottom_bar_regular">标准</string>
     <string name="settings_blur_tab_bar">标签栏背景模糊</string>
     <string name="settings_blur_tab_bar_description">在标签栏和“交易”按钮后方显示磨砂玻璃效果。在某些手机上可能会让滚动不够流畅</string>
+    <string name="settings_transaction_button_position">交易按钮的位置</string>
+    <string name="settings_transaction_button_left">左侧</string>
+    <string name="settings_transaction_button_right">右侧</string>
     <string name="settings_haptics">触觉反馈</string>
     <string name="settings_haptics_description">在计算器按键和下拉刷新开始时轻微振动。遵循系统的触摸反馈设置。</string>
     <string name="settings_bottom_navigation_labels">底部导航标签</string>
@@ -281,7 +286,7 @@
     <string name="settings_supporter_badge">Actua 支持者</string>
     <string name="settings_supporter_thanks">感谢您支持 Actua！</string>
     <string name="settings_supporter_description">一次性的感谢，可获得永久的支持者徽章。</string>
-    <string name="settings_support_free">预算功能始终免费。支持者还可在“设置”→“支持者专属”中获得外观类的额外内容，例如应用图标、强调色主题、小组件样式和庆祝效果。</string>
+    <string name="settings_support_free">预算功能始终免费。支持者还可在“管理”→“外观”→“支持者专属”中获得外观类的额外内容，例如应用图标、强调色主题、小组件样式和庆祝效果。</string>
     <string name="settings_support_play_only">支持者购买通过 Google Play 进行。请从 Google Play 安装 Actua 以成为支持者。</string>
     <string name="settings_support_open_play">打开 Google Play</string>
     <string name="settings_supporter_extras_section">支持者专属</string>

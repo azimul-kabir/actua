@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">Aggiungi un’altra suddivisione</string>
     <string name="transaction_split_divide_evenly">In parti uguali</string>
     <string name="transaction_split_divide_percent">Per percentuale</string>
+    <string name="transaction_split_use_budgeted">Usa gli importi di budget</string>
     <string name="transaction_split_percent_title">Dividi per percentuale</string>
     <string name="transaction_split_percent_total">Totale: %1$s%%</string>
     <string name="transaction_split_percent_must_total">Totale: %1$s%%. Le percentuali devono sommare a 100%%.</string>
@@ -150,6 +151,17 @@
     <string name="transactions_saved_filter_apply">Applica filtro salvato</string>
     <string name="transactions_saved_filter_manage">Rinomina o elimina filtro salvato</string>
     <string name="transactions_saved_filter_rename">Rinomina</string>
+    <string name="transactions_filter_date_range">Intervallo di date</string>
+    <string name="transactions_filter_date_range_clear">Cancella intervallo di date</string>
+    <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
+    <string name="transactions_filter_date_range_from">Dal %1$s</string>
+    <string name="transactions_filter_date_range_until">Fino al %1$s</string>
+    <string name="transactions_filter_category">Categoria</string>
+    <string name="transactions_filter_account">Conto</string>
+    <string name="transactions_filter_any">Qualsiasi</string>
+    <string name="transactions_filter_clear_named">Cancella filtro %1$s</string>
+    <string name="transactions_saved_filter_missing">Questo filtro usa una categoria o un conto che non esiste più, quindi non può essere applicato. Rinominalo o eliminalo.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, usa una categoria o un conto che non esiste più</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d transazione</item>
         <item quantity="many">%1$d transazioni</item>

@@ -16,12 +16,12 @@ format; and indicate whether a single amount column lists expenses as positive n
 debit and credit columns always retain their normal debit-negative, credit-positive meaning.
 
 Statements can also be shared to Actua from a banking app, mail client or file manager (share, or
-"Open with"). Actua accepts the same formats as the picker (CSV, XLSX, PDF, OFX, QFX, QIF, CAMT.053),
+"Open with"). Actua accepts CSV, XLSX, PDF, OFX, QFX, QIF and CAMT.053 files,
 chosen from the file extension and then the MIME type, and opens the usual import review with the
 file loaded. Nothing is imported until the review is confirmed. Shared files are read through the
 temporary `content://` grant from the sending app; a file of any other type is rejected with a message
 instead of being guessed as CSV. Only one file is handled per share, and pasted or shared text keeps
-its existing message flow.
+its existing message flow. See [Read with AI](#read-with-ai) for shared PNG and JPEG images.
 
 Mappings can be saved as named device-local profiles. A profile is loaded only when the user chooses
 it and the statement has the same number of columns. Profiles do not contain statement rows or budget
@@ -66,10 +66,19 @@ Actua reads the first XLSX worksheet directly from the local OOXML archive, incl
 inline strings, sparse columns, and Excel serial dates. It locates a likely header row within the
 first 25 rows so common statement preambles do not need to be removed manually.
 
-Text-based PDFs are extracted locally and accepted only when a recognizable multi-column table is
-present. Scanned/image-only PDFs and layouts whose text cannot be separated reliably are rejected
-with a CSV/XLSX recommendation. Actua does not use OCR or guess transaction boundaries. Files are
-limited to 25 MB, and expanded XLSX worksheet parts are bounded to reduce malformed-archive risk.
+Actua extracts text-based PDFs on your device when it recognizes a transaction table. File imports
+are limited to 25 MB, and expanded XLSX worksheet parts have a separate size limit.
+
+### Read with AI
+
+When the on-device importer cannot read a PDF, or when you pick a PNG or JPEG statement,
+**Read with AI** is available if you configured a provider in Manage → AI assistant.
+For images shared from another app, choose **Import as statement** from Actua's image prompt.
+Check the page or image count, the provider and endpoint, what will be sent, and the estimate
+when available, then confirm to send. **Send OCR text only** sends the text recognized on
+your device. Image mode sends compressed images. Actua reads up to 12 pages, one per request,
+and shows progress with a Cancel action. Check dates, amounts and descriptions in the
+standard import review before you confirm.
 
 ## OFX, QFX, QIF, and CAMT.053 XML statements
 
@@ -79,7 +88,7 @@ Actua supports standard financial statement exchange formats matching Actual Bud
 - **QIF:** Quicken Interchange Format (QIF) files. Actua parses standard bank, credit card, and cash transactions with standard date formats, amount fields, payees, and memo fields. Quicken's duplicate amount code `U` and other unrecognised detail codes are ignored, and `T` stays the amount.
 - **CAMT.053:** ISO 20022 XML bank-to-customer statement files. Actua processes debit/credit entries, booking dates, remittance information, counterparty names, and entry references.
 
-All statement files are parsed entirely on-device. For formats with stable transaction IDs (`FITID` in OFX/QFX and entry references in CAMT.053), Actua enforces exact-ID deduplication against previously imported rows so duplicate statements do not re-import existing transactions.
+These formats are parsed entirely on your device. For formats with stable transaction IDs (`FITID` in OFX/QFX and entry references in CAMT.053), Actua enforces exact-ID deduplication against previously imported rows so duplicate statements do not re-import existing transactions.
 
 ## SMS, email, and app notifications
 

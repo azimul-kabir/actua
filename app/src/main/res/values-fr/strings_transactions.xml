@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">Ajouter une fraction</string>
     <string name="transaction_split_divide_evenly">Parts égales</string>
     <string name="transaction_split_divide_percent">Par pourcentage</string>
+    <string name="transaction_split_use_budgeted">Utiliser les montants budgétés</string>
     <string name="transaction_split_percent_title">Répartir par pourcentage</string>
     <string name="transaction_split_percent_total">Total : %1$s %%</string>
     <string name="transaction_split_percent_must_total">Total : %1$s %%. Les pourcentages doivent totaliser 100 %%.</string>
@@ -150,6 +151,17 @@
     <string name="transactions_saved_filter_apply">Appliquer le filtre enregistré</string>
     <string name="transactions_saved_filter_manage">Renommer ou supprimer le filtre enregistré</string>
     <string name="transactions_saved_filter_rename">Renommer</string>
+    <string name="transactions_filter_date_range">Période</string>
+    <string name="transactions_filter_date_range_clear">Effacer la période</string>
+    <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
+    <string name="transactions_filter_date_range_from">Depuis le %1$s</string>
+    <string name="transactions_filter_date_range_until">Jusqu’au %1$s</string>
+    <string name="transactions_filter_category">Catégorie</string>
+    <string name="transactions_filter_account">Compte</string>
+    <string name="transactions_filter_any">Tous</string>
+    <string name="transactions_filter_clear_named">Effacer le filtre %1$s</string>
+    <string name="transactions_saved_filter_missing">Ce filtre utilise une catégorie ou un compte qui n\'existe plus ; il ne peut donc pas être appliqué. Renommez-le ou supprimez-le.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, utilise une catégorie ou un compte qui n\'existe plus</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d opération</item>
         <item quantity="many">%1$d opérations</item>

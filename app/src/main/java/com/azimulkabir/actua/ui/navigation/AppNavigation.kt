@@ -20,6 +20,7 @@ import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.shrinkVertically
@@ -60,8 +61,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.PieChartOutline
 import androidx.compose.material.icons.outlined.ReceiptLong
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarResult
@@ -69,8 +68,13 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Scaffold
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
@@ -157,8 +161,6 @@ import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
-import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
-import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeAction
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeOption
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeSearchResult
@@ -167,6 +169,8 @@ import com.azimulkabir.actua.ui.transactions.DefaultSwipeLeftAction
 import com.azimulkabir.actua.ui.transactions.DefaultSwipeRightAction
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
+import com.azimulkabir.actua.ui.transactions.rememberCategorySuggestionAction
+import com.azimulkabir.actua.ui.transactions.rememberRuleDraftAction
 import com.azimulkabir.actua.ui.transactions.recurringScheduleIds
 import com.azimulkabir.actua.ui.transactions.UpcomingTransactionAction
 import com.azimulkabir.actua.data.export.ReportCsv
@@ -264,6 +268,8 @@ import com.azimulkabir.actua.SHARED_IMPORT_FILE_ACTION
 import com.azimulkabir.actua.SHARED_RECEIPT_IMAGE_ACTION
 import com.azimulkabir.actua.data.receipts.MatchableAccount
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMappings
+import com.azimulkabir.actua.data.search.SavedGlobalSearch
+import com.azimulkabir.actua.data.search.SavedGlobalSearches
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilters
 import com.azimulkabir.actua.ui.settings.ReceiptAccountMappingsScreen
@@ -271,6 +277,7 @@ import com.azimulkabir.actua.widget.WidgetActions
 import com.azimulkabir.actua.widget.WidgetUpdater
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
+import com.azimulkabir.actua.data.importing.StatementFormatDetector
 import com.azimulkabir.actua.data.security.CredentialStore
 
 /**
@@ -602,7 +609,7 @@ fun AppNavigation(
         RootListData.load(repository)
     }
     val accounts = rootLists.accounts
-    val settingsPreferenceState = rememberSettingsPreferenceState(displayPreferences)
+    val settingsPreferenceState = rememberSettingsPreferenceState(displayPreferences, activeBudgetId)
     var greetingEnabled by settingsPreferenceState.greetingEnabled
     var greetingNickname by settingsPreferenceState.greetingNickname
     DisposableEffect(displayPreferences) {
@@ -645,7 +652,7 @@ fun AppNavigation(
         enabled = transactionStatusFilter != TransactionStatusFilter.ALL,
     ) { repository.transactions(statusFilter = transactionStatusFilter) }
     val filteredTransactions = transactionsForStatusFilter(transactionStatusFilter, transactions, narrowedTransactions)
-    val searchTransactions: suspend (String) -> List<Transaction> = remember(repository, transactionStatusFilter) {
+    val searchTransactions: suspend (String) -> List<Transaction> = remember(repository, transactionStatusFilter, dataVersion) {
         { query -> repository.withBackgroundOperation {
             repository.transactions(query, statusFilter = transactionStatusFilter)
         } }
@@ -773,7 +780,6 @@ fun AppNavigation(
     var reportSnapshotVersion by remember(repository) { mutableStateOf(-1) }
     var reportSnapshotMonthStart by remember(repository) { mutableStateOf<MonthStartRule?>(null) }
     var addOrigin by transactionNavigationState.addOrigin
-    var transactionFabExpanded by rememberSaveable { mutableStateOf(true) }
     var transactionsRefreshing by transactionNavigationState.transactionsRefreshing
     var accountsRefreshing by transactionNavigationState.accountsRefreshing
     var budgetRefreshing by remember { mutableStateOf(false) }
@@ -802,6 +808,8 @@ fun AppNavigation(
     var scheduleRuleId by scheduleNavigationState.scheduleRuleId
     // Set while Rules is open from a payee's rule count in Manage payees; Back returns there.
     var rulesPayeeFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    // An AI-drafted rule waiting to open in the Rules editor for review; never saved until the user saves it.
+    var draftRule by remember { mutableStateOf<com.azimulkabir.actua.data.rules.Rule?>(null) }
     val accountDetailNavigationState = rememberAccountDetailNavigationState()
     var creditCardsReturnToBills by accountDetailNavigationState.creditCardsReturnToBills
     var statementsAccountId by accountDetailNavigationState.statementsAccountId
@@ -878,7 +886,6 @@ fun AppNavigation(
     var groupTransactionsByDate by settingsPreferenceState.groupTransactionsByDate
     var transactionSwipeRight by settingsPreferenceState.transactionSwipeRight
     var transactionSwipeLeft by settingsPreferenceState.transactionSwipeLeft
-    var budgetCategorySwipe by settingsPreferenceState.budgetCategorySwipe
     var showAccountsMonthlySummary by settingsPreferenceState.showAccountsMonthlySummary
     var showAccountTypeLabels by settingsPreferenceState.showAccountTypeLabels
     var showAccountTypeIcons by settingsPreferenceState.showAccountTypeIcons
@@ -909,6 +916,7 @@ fun AppNavigation(
     val receiptScanner = remember { createReceiptScanner(context) }
     // A receipt or payment screenshot shared from another app, read when the new transaction form opens (#1861).
     var sharedReceiptImage by remember { mutableStateOf<Uri?>(null) }
+    var sharedImageChoice by rememberSaveable { mutableStateOf<Uri?>(null) }
     val savedTransactionFilterStore = remember(context) { SavedTransactionFilters(context) }
     var savedTransactionFilters by remember(activeBudgetId) {
         mutableStateOf(activeBudgetId?.let(savedTransactionFilterStore::list).orEmpty())
@@ -916,6 +924,14 @@ fun AppNavigation(
     fun updateSavedFilters(budgetId: String, filters: List<SavedTransactionFilter>) {
         savedTransactionFilterStore.save(budgetId, filters)
         savedTransactionFilters = filters
+    }
+    val savedGlobalSearchStore = remember(context) { SavedGlobalSearches(context) }
+    var savedGlobalSearches by remember(activeBudgetId) {
+        mutableStateOf(activeBudgetId?.let(savedGlobalSearchStore::list).orEmpty())
+    }
+    fun updateSavedSearches(budgetId: String, searches: List<SavedGlobalSearch>) {
+        savedGlobalSearchStore.save(budgetId, searches)
+        savedGlobalSearches = searches
     }
     val receiptAccountMappingStore = remember(context) { ReceiptAccountMappings(context) }
     var receiptAccountMappings by remember(activeBudgetId) {
@@ -1321,7 +1337,6 @@ fun AppNavigation(
         newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
         editorReturnsToTransactions = true
         editorReturnsToCategory = false
-        transactionFabExpanded = true
         detail = DetailDestination.EditTransaction
     }
 
@@ -1332,7 +1347,6 @@ fun AppNavigation(
         newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
         editorReturnsToTransactions = false
         editorReturnsToCategory = true
-        transactionFabExpanded = true
         detail = DetailDestination.EditTransaction
     }
 
@@ -1340,8 +1354,6 @@ fun AppNavigation(
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (kotlin.math.abs(available.y) > 2f) greetingScrollCount += 1
-                if (available.y < -2f) transactionFabExpanded = false
-                if (available.y > 2f) transactionFabExpanded = true
                 tabBarScroll.onScroll(available.y)
                 return Offset.Zero
             }
@@ -1484,8 +1496,21 @@ fun AppNavigation(
         }
     }
 
+    fun openSharedReceipt(uri: Uri) {
+        destination = MainDestination.Transactions
+        addOrigin = MainDestination.Transactions
+        editingTransaction = null
+        transactionPrefill = null
+        editorReturnsToTransactions = false
+        editorReturnsToCategory = false
+        newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
+        sharedReceiptImage = uri
+        detail = DetailDestination.EditTransaction
+    }
+
     LaunchedEffect(launchRequest?.nonce) {
         val request = launchRequest ?: return@LaunchedEffect
+        sharedImageChoice = null
         if (!repository.isUsingActualBudget) {
             destination = MainDestination.Manage
             detail = DetailDestination.Connection
@@ -1607,15 +1632,15 @@ fun AppNavigation(
                 detail = DetailDestination.Main
             }
             SHARED_RECEIPT_IMAGE_ACTION -> {
-                destination = MainDestination.Transactions
-                addOrigin = MainDestination.Transactions
-                editingTransaction = null
-                transactionPrefill = null
-                editorReturnsToTransactions = false
-                editorReturnsToCategory = false
-                newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
-                sharedReceiptImage = request.target?.let(Uri::parse)
-                detail = DetailDestination.EditTransaction
+                val uri = request.target?.let(Uri::parse)
+                if (uri != null) {
+                    val offerStatement = CredentialStore(context).receiptAiEnabled && withContext(Dispatchers.IO) {
+                        val mimeType = runCatching { context.contentResolver.getType(uri) }.getOrNull()
+                        StatementFormatDetector.isStatementImageMime(mimeType) ||
+                            mimeType in listOf(null, "application/octet-stream", "image/*")
+                    }
+                    if (offerStatement) sharedImageChoice = uri else openSharedReceipt(uri)
+                }
             }
             WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER -> {
                 destination = MainDestination.Transactions
@@ -1632,6 +1657,27 @@ fun AppNavigation(
             }
         }
         onLaunchRequestConsumed()
+    }
+
+    sharedImageChoice?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { sharedImageChoice = null },
+            title = { Text(stringResource(R.string.import_ai_shared_image_title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    sharedImageChoice = null
+                    openSharedReceipt(uri)
+                }) { Text(stringResource(R.string.scan_receipt_title)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    sharedImageChoice = null
+                    sharedImportFile = uri
+                    destination = MainDestination.Manage
+                    detail = DetailDestination.ImportTransactions
+                }) { Text(stringResource(R.string.import_ai_shared_image_statement)) }
+            },
+        )
     }
 
     // Tabs can be hidden/reordered, so the exit tab for the back gesture follows the
@@ -1808,8 +1854,11 @@ fun AppNavigation(
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
     val regularTabBar = tabBarScroll.useRegularBar
     val blurTabBar = !regularTabBar && tabBarScroll.blur && BackdropBlurSupported
+    // Left and right are physical, so the position flips with the layout direction.
+    val fabAtStart = tabBarScroll.buttonOnLeft == (LocalLayoutDirection.current == LayoutDirection.Ltr)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        floatingActionButtonPosition = if (fabAtStart) FabPosition.Start else FabPosition.End,
         snackbarHost = { ActuaSnackbarHost(snackbarHostState) },
         topBar = {
             if (shouldShowSessionExpiredBanner(sessionExpired, repository.isServerBacked, detail)) {
@@ -1838,26 +1887,15 @@ fun AppNavigation(
         },
         floatingActionButton = {
             if (hasFab) {
-                ExtendedFloatingActionButton(
+                TransactionFab(
                     onClick = when {
                         inBudgetCategory -> ::openAddTransactionForCategory
                         inAccount -> ::openAddTransactionForAccount
                         else -> ::openAddTransaction
                     },
-                    expanded = transactionFabExpanded,
-                    shape = CircleShape,
-                    // With the blur on, the button is see-through glass over the blurred content; its shadow is
-                    // dropped because it would show through the fill.
-                    containerColor = if (blurTabBar) MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
-                    else MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    elevation = if (blurTabBar) FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-                    else FloatingActionButtonDefaults.elevation(),
-                    modifier = if (blurTabBar) {
-                        Modifier.clip(CircleShape).blurredBackdrop(tabBarBackdrop, Color.Transparent)
-                    } else Modifier,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.navigation_transaction)) },
+                    contentDescription = stringResource(R.string.transaction_add),
+                    backdrop = tabBarBackdrop.takeIf { blurTabBar },
+                    modifier = Modifier.testTag("transactionFab"),
                 )
             }
         },
@@ -1865,7 +1903,9 @@ fun AppNavigation(
             AnimatedVisibility(
                 visible = tabBarScroll.visible && detail != DetailDestination.EditTransaction,
                 enter = slideInVertically { it } + expandVertically(),
-                exit = slideOutVertically { it } + shrinkVertically(),
+                // Opening the editor covers the screen, so the bar goes at once instead of sliding down behind it.
+                exit = if (detail == DetailDestination.EditTransaction) ExitTransition.None
+                else slideOutVertically { it } + shrinkVertically(),
             ) { BottomTabBar(
                 regular = regularTabBar,
                 showLabels = showBottomNavigationLabels,
@@ -1878,7 +1918,6 @@ fun AppNavigation(
                             selected = false,
                             onClick = {
                                 if (inAccount) openAddTransactionForAccount() else openAddTransaction()
-                                transactionFabExpanded = true
                             },
                             icon = {
                                 Surface(
@@ -1889,13 +1928,14 @@ fun AppNavigation(
                                     Icon(
                                         Icons.Outlined.Add,
                                         contentDescription = stringResource(tabItem.labelRes()),
-                                        modifier = Modifier.padding(if (regularTabBar) 6.dp else 10.dp).size(28.dp),
+                                        modifier = Modifier.padding(6.dp).size(28.dp),
                                     )
                                 }
                             },
                             // Just the big +, with no text even when tab labels are on; its content
                             // description above stays the accessibility name.
                             label = null,
+                            framed = false,
                         )
                         return@forEach
                     }
@@ -1957,7 +1997,6 @@ fun AppNavigation(
                                     transactionsReturnCategory = restored.transactionsReturnCategory
                                 }
                             }
-                            transactionFabExpanded = true
                         },
                         icon = {
                             // Waiting captures show on the Accounts tab from any tab (#1065).
@@ -1983,11 +2022,7 @@ fun AppNavigation(
                                 Text(
                                     text = stringResource(item.labelRes),
                                     maxLines = 1,
-                                    softWrap = false,
-                                    autoSize = TextAutoSize.StepBased(
-                                        minFontSize = 8.sp,
-                                        maxFontSize = 12.sp,
-                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
                                 )
                             }
                         } else null,
@@ -1998,6 +2033,7 @@ fun AppNavigation(
     ) { innerPadding ->
         CompositionLocalProvider(
             LocalFloatingTabBar provides !regularTabBar,
+            LocalScaffoldBottomInset provides innerPadding.calculateBottomPadding(),
             LocalCategoryEmojis provides if (budgetDisplay.showCategoryIcons) categoryEmojis else emptyMap(),
             LocalCategoryIconEditor provides categoryIconEditor,
             LocalAccountEmojis provides if (showAccountTypeIcons) accountEmojis else emptyMap(),
@@ -2133,10 +2169,6 @@ fun AppNavigation(
             displayPreferences.transactionSwipeLeft = value
             transactionSwipeLeft = value
         }
-        val settingsBudgetCategorySwipeChange: (String) -> Unit = { value ->
-            displayPreferences.budgetCategorySwipe = value
-            budgetCategorySwipe = value
-        }
         val settingsShowAccountsMonthlySummaryChange: (Boolean) -> Unit = { value ->
             displayPreferences.showAccountsMonthlySummary = value
             showAccountsMonthlySummary = value
@@ -2269,6 +2301,8 @@ fun AppNavigation(
                 newTransactionIds = openAccountId?.let { newBankTransactions[it] }.orEmpty(),
                 categoryName = transactionCategory,
                 month = transactionMonth,
+                // Account registers (one account or All accounts) get the category, amount and AI filters.
+                showRefFilters = transactionCategory == null && transactionMonth == null,
                 onBack = {
                     if (returnFromTransferPartner()) return@TransactionsScreen
                     transactionsReturnCategory?.let {
@@ -2288,6 +2322,12 @@ fun AppNavigation(
                 allTransactions = transactions,
                 searchTransactions = searchTransactions,
                 transactionStatusFilter = transactionStatusFilter,
+                onSuggestCategories = if (transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED && !repositoryLoading) {
+                    rememberCategorySuggestionAction(repository, hideDecimalPlaces) { dataVersion += 1 }
+                } else null,
+                onDraftRule = if (!repositoryLoading) {
+                    rememberRuleDraftAction(repository) { draftRule = it; scheduleRuleId = null; rulesPayeeFilter = null; detail = DetailDestination.Rules }
+                } else null,
                 onTransactionStatusFilterChange = { transactionStatusFilter = it },
                 hideDecimalPlaces = hideDecimalPlaces,
                 conventionalAmountEntry = conventionalAmountEntry,
@@ -2397,6 +2437,7 @@ fun AppNavigation(
                     }
                 },
                 accountOptions = accountChoices.labels,
+                accountChoices = accountChoices,
                 onMoveMultiple = { transactionsToMove, accountName ->
                     val picked = accountChoices.choice(accountName)
                     val updated = transactionsToMove.map {
@@ -2513,7 +2554,7 @@ fun AppNavigation(
             // by a single helper call so this branch stays lean inside the content switch.
             val editorStrings = transactionEditorStrings()
             val payeeOptions = remember(payeeNames, accountOptions) {
-                (payeeNames + accountOptions.map { editorStrings.transferPayeeFormat.format(it) }).distinct()
+                payeeNames + accountOptions.map { editorStrings.transferPayeeFormat.format(it) }
             }
             val leaveEditorAfterRemoval: () -> Unit = {
                 editingTransaction = null
@@ -2662,6 +2703,11 @@ fun AppNavigation(
                     offBudgetAccountOptions = offBudgetAccountOptions,
                     accountBalanceLabels = accountBalanceLabels,
                     categoryBalanceLabels = categoryBalanceLabels,
+                    budgetedCentsByCategory = { month ->
+                        repository.budgetedCentsByCategoryId(month).entries.mapNotNull { (id, cents) ->
+                            categoryChoices.choiceById(id)?.let { it.label to cents }
+                        }.toMap()
+                    },
                     categoryOptions = categoryChoices.labels,
                     accountChoices = accountChoices,
                     categoryChoices = categoryChoices,
@@ -2697,6 +2743,12 @@ fun AppNavigation(
                         }
                     },
                     onPreviewRules = repository::previewRules,
+                    onFindUsualAccount = { payee ->
+                        repository.withBackgroundOperation { repository.usualAccountIdForPayee(payee) }
+                    },
+                    onPreviewDraftPayee = { draft, fields ->
+                        repository.withBackgroundOperation { repository.previewDraftPayee(draft, fields) }
+                    },
                     onFindNearbyPayees = {
                         when (val location = AndroidLocationProvider(context).currentCoordinates()) {
                             is CurrentLocationResult.Success -> {
@@ -2799,6 +2851,18 @@ fun AppNavigation(
                 payees = payeeNames,
                 categories = categoryNames,
                 hideDecimalPlaces = hideDecimalPlaces,
+                savedSearches = savedGlobalSearches,
+                onSaveSearch = activeBudgetId?.let { id ->
+                    { name, query, scope ->
+                        updateSavedSearches(id, savedGlobalSearches + SavedGlobalSearch(java.util.UUID.randomUUID().toString(), name, query, scope))
+                    }
+                },
+                onRenameSearch = { search, name ->
+                    activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.map { if (it.id == search.id) it.copy(name = name) else it }) }
+                },
+                onDeleteSearch = { search ->
+                    activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.filterNot { it.id == search.id }) }
+                },
                 onBack = {
                     detail = if (searchReturnsToReports) DetailDestination.Reports else DetailDestination.Main
                     searchReturnsToReports = false
@@ -3032,6 +3096,8 @@ fun AppNavigation(
                 modifier = contentModifier,
                 initialRuleId = scheduleRuleId,
                 onInitialRuleClosed = ::returnFromScheduleRule,
+                draftRule = draftRule,
+                onDraftRuleClosed = { draftRule = null },
                 payeeFilterId = rulesPayeeFilter,
                 onClearPayeeFilter = { rulesPayeeFilter = null },
             )
@@ -3133,6 +3199,14 @@ fun AppNavigation(
                 onMergePayees = { target, ids ->
                     mutateEntityWithUndo(R.string.navigation_merging_payees, R.string.payees_merged) {
                         repository.mergePayeesWithUndo(target, ids)
+                    }
+                },
+                onCleanupPayees = { plan ->
+                    // A rename alone has no undo (same as the manual rename); anything that merges is undoable.
+                    if (plan.merged.isEmpty()) mutate(R.string.navigation_renaming_payee) {
+                        repository.renamePayee(plan.target.id, plan.newName.orEmpty())
+                    } else mutateEntityWithUndo(R.string.navigation_merging_payees, R.string.payees_merged) {
+                        repository.applyPayeeCleanup(plan)
                     }
                 },
                 detail = detail,
@@ -3471,7 +3545,6 @@ fun AppNavigation(
                     returnToRootRequest = rootRequests[MainDestination.Budget] ?: 0,
                     showNotes = showNotes,
                     hideIncomeGroup = hideIncomeGroupInBudget,
-                    categorySwipeAction = BudgetSwipeAction.fromKey(budgetCategorySwipe, DefaultBudgetSwipeAction),
                     hasFab = hasFab,
                     conventionalAmountEntry = conventionalAmountEntry,
                 ) }
@@ -3554,11 +3627,17 @@ fun AppNavigation(
                     modifier = contentModifier,
                     transactions = filteredTransactions,
                     transactionStatusFilter = transactionStatusFilter,
+                    onSuggestCategories = if (transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED && !repositoryLoading) {
+                        rememberCategorySuggestionAction(repository, hideDecimalPlaces) { dataVersion += 1 }
+                    } else null,
+                    onDraftRule = if (!repositoryLoading) {
+                        rememberRuleDraftAction(repository) { draftRule = it; scheduleRuleId = null; rulesPayeeFilter = null; detail = DetailDestination.Rules }
+                    } else null,
                     onTransactionStatusFilterChange = { transactionStatusFilter = it },
                     savedFilters = savedTransactionFilters,
                     onSaveFilter = activeBudgetId?.let { id ->
-                        { name, search, status ->
-                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status))
+                        { name, search, status, dateRange, refs, amount ->
+                            updateSavedFilters(id, savedTransactionFilters + SavedTransactionFilter(java.util.UUID.randomUUID().toString(), name, search, status, dateRange, refs, amount))
                         }
                     },
                     onRenameFilter = { filter, name ->
@@ -3664,6 +3743,7 @@ fun AppNavigation(
                         }
                     },
                     accountOptions = accountChoices.labels,
+                    accountChoices = accountChoices,
                     onMoveMultiple = { transactionsToMove, accountName ->
                         val picked = accountChoices.choice(accountName)
                         val updated = transactionsToMove.map {
@@ -3835,8 +3915,6 @@ fun AppNavigation(
                     onTransactionSwipeRightChange = settingsTransactionSwipeRightChange,
                     transactionSwipeLeft = transactionSwipeLeft,
                     onTransactionSwipeLeftChange = settingsTransactionSwipeLeftChange,
-                    budgetCategorySwipe = budgetCategorySwipe,
-                    onBudgetCategorySwipeChange = settingsBudgetCategorySwipeChange,
                     showAccountsMonthlySummary = showAccountsMonthlySummary,
                     onShowAccountsMonthlySummaryChange = settingsShowAccountsMonthlySummaryChange,
                     onBillsCalendarClick = settingsBillsCalendarClick,
@@ -3879,6 +3957,7 @@ fun AppNavigation(
     if (budgetReplacementInProgress || repositoryLoading) BudgetSwitchDialog()
     TransactionImpactPopup(
         cues = transactionImpactCues,
+        displayPreferences = displayPreferences,
         hideDecimalPlaces = hideDecimalPlaces,
         onDismiss = { transactionImpactCues = emptyList() },
         modifier = Modifier.fillMaxSize(),
@@ -3927,6 +4006,13 @@ private fun NavigationReportsScreen(
     onMutate: (labelRes: Int, action: () -> Boolean) -> Unit,
     onExportReportCsv: (ReportDataTable, Uri) -> Unit,
 ) {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val dashboardExported = stringResource(R.string.report_dashboard_exported)
+    val dashboardExportFailed = stringResource(R.string.report_dashboard_export_failed)
+    val dashboardImported = stringResource(R.string.report_dashboard_imported)
+    val dashboardImportFailed = stringResource(R.string.report_dashboard_import_failed)
+    val scope = rememberCoroutineScope()
     val savedReports = rememberLoaded(repository, dataVersion, initial = emptyList()) { repository.savedReports() }
     val reportEditorData = rememberLoaded(repository, dataVersion, initial = RuleEditorData()) { repository.ruleEditorData() }
     ReportsScreen(
@@ -3996,6 +4082,37 @@ private fun NavigationReportsScreen(
         onDeleteDashboardPage = { pageId ->
             onMutate(R.string.navigation_deleting_dashboard_page) {
                 repository.deleteDashboardPage(pageId)
+            }
+        },
+        onExportDashboard = { pageId, uri ->
+            scope.launch {
+                val exported = repository.withBackgroundOperation {
+                    runCatching {
+                        val template = repository.exportDashboardTemplate(pageId)
+                        val output = checkNotNull(context.contentResolver.openOutputStream(uri, "wt"))
+                        output.bufferedWriter().use { it.write(template) }
+                    }.isSuccess
+                }
+                android.widget.Toast.makeText(context,
+                    if (exported) dashboardExported else dashboardExportFailed,
+                    android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+        onImportDashboard = { uri ->
+            onMutate(R.string.report_importing_dashboard) {
+                val unmatched = try {
+                    checkNotNull(context.contentResolver.openInputStream(uri)).use(repository::importDashboardTemplate)
+                } catch (error: org.json.JSONException) {
+                    throw IllegalArgumentException(dashboardImportFailed, error)
+                } catch (error: IllegalArgumentException) {
+                    throw IllegalArgumentException(dashboardImportFailed, error)
+                }
+                scope.launch {
+                    val message = if (unmatched == 0) dashboardImported
+                    else resources.getQuantityString(R.plurals.report_dashboard_unmatched, unmatched, unmatched)
+                    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+                }
+                true
             }
         },
         onExportReportCsv = onExportReportCsv,

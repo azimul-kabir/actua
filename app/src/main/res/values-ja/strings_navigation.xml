@@ -7,7 +7,6 @@
     <string name="navigation_reports">レポート</string>
     <string name="navigation_manage">管理</string>
     <string name="navigation_add">追加</string>
-    <string name="navigation_transaction">取引</string>
     <string name="navigation_syncing_budget">予算を同期中… ローカルのデータを表示しています。</string>
     <string name="navigation_loading_budget">予算を読み込み中…</string>
     <string name="navigation_sign_in_again">再度サインイン</string>

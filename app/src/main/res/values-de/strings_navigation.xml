@@ -7,7 +7,6 @@
     <string name="navigation_reports">Berichte</string>
     <string name="navigation_manage">Verwalten</string>
     <string name="navigation_add">Hinzufügen</string>
-    <string name="navigation_transaction">Transaktion</string>
     <string name="navigation_syncing_budget">Budget wird synchronisiert … Lokale Daten werden angezeigt.</string>
     <string name="navigation_loading_budget">Budget wird geladen …</string>
     <string name="navigation_sign_in_again">Erneut anmelden</string>

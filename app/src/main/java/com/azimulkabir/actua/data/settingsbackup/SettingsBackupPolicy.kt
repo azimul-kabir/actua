@@ -32,7 +32,7 @@ object SettingsBackupPolicy {
 
     /** Preference files that are intentionally never exported, so a new file has to be classified. */
     val excluded: Set<String> = setOf(
-        "connection", "budget_encryption", "trusted_server_certificates",
+        "connection", "receipt_ai", "budget_encryption", "trusted_server_certificates", "client_certificate",
         "actua_gdrive_auth", "actua_gdrive_prefs", "gdrive_backup_encryption", "webdav_backup",
         "actua-backup-destination", "actua-receipt-photo-folder", "receipt_account_mappings",
         "icon_preferences", "app_icon", "widget_look_preferences", "home_widget_preferences",

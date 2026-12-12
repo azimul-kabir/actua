@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.DemoBudgetManager
@@ -35,10 +36,14 @@ class SettingsBackNavigationTest {
     private val files = BudgetFileManager(context)
     private val activeBudget = ActiveBudgetStore(context)
     private var previousBudgetId: String? = null
+    private var previousUseRegularBottomBar = false
     private val strings get() = composeRule.activity
 
     @Before fun seedDemoBudget() {
         previousBudgetId = activeBudget.budgetId
+        previousUseRegularBottomBar = DisplayPreferences(context).useRegularBottomBar
+        // Rows are tapped right after scrolling to them, which the floating bar would cover.
+        DisplayPreferences(context).useRegularBottomBar = true
         runCatching { if (files.budgetDirectory(DemoBudgetManager.BUDGET_ID).exists()) files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
         DemoBudgetManager.recreate(files)
         activeBudget.budgetId = DemoBudgetManager.BUDGET_ID
@@ -46,6 +51,7 @@ class SettingsBackNavigationTest {
 
     @After fun restorePreviousBudget() {
         activeBudget.budgetId = previousBudgetId
+        DisplayPreferences(context).useRegularBottomBar = previousUseRegularBottomBar
         runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
     }
 

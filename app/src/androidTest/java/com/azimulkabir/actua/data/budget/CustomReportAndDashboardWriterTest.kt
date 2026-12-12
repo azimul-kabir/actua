@@ -2,6 +2,8 @@ package com.azimulkabir.actua.data.budget
 
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
+import com.azimulkabir.actua.data.reports.DashboardTemplate
+import com.azimulkabir.actua.data.reports.DashboardWidgetRow
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.sync.CrdtValue
 import com.azimulkabir.actua.data.sync.HlcTimestamp
@@ -9,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.json.JSONObject
 import org.junit.Test
 import java.io.File
 import java.util.UUID
@@ -178,6 +181,31 @@ class CustomReportAndDashboardWriterTest {
         val widgetTombstone = database.getMessagesSince(HlcTimestamp.ZERO.toString())
             .filter { it.dataset == "dashboard" && it.row == widgetId && it.column == "tombstone" && CrdtValue.deserialize(it.value) == CrdtValue.Integer(1) }
         assertEquals(1, widgetTombstone.size)
+    }
+
+    @Test
+    fun importingDashboardCopiesLinkedReportsAndLeavesExistingPagesIntact() = withDatabase { database, _ ->
+        val existing = database.fetchDashboardPages()
+        var writes = 0
+        val writer = ActualEntityWriter(database, nodeId = "node666666666666", onWrite = { writes++ })
+        val template = DashboardTemplate("Sample", listOf(
+            DashboardWidgetRow("original-card", "custom-report", """{"id":"original-report"}""", width = 6),
+            DashboardWidgetRow("original-second-card", "custom-report", """{"id":"original-report"}""", x = 6, width = 6),
+        ), listOf(testReport(id = "original-report")))
+
+        val pageId = writer.importDashboardTemplate(template)
+
+        assertEquals(1, writes)
+        assertEquals(existing.map { it.id } + pageId, database.fetchDashboardPages().map { it.id })
+        val widgets = database.fetchDashboardWidgets(pageId)
+        assertEquals(listOf(0, 6), widgets.map { it.x })
+        assertTrue(widgets.none { it.id.startsWith("original-") })
+        val ids = widgets.map { JSONObject(it.metaJson!!).getString("id") }.distinct()
+        val report = database.fetchSavedReport(ids.single())!!
+        assertEquals("My Report", report.name)
+        assertNull(database.fetchSavedReport("original-report"))
+        val datasets = database.getMessagesSince(HlcTimestamp.ZERO.toString()).map { it.dataset }.toSet()
+        assertTrue(datasets.containsAll(setOf("dashboard", "dashboard_pages", "custom_reports")))
     }
 
     private fun withDatabase(block: (ActualBudgetDatabase, File) -> Unit) {

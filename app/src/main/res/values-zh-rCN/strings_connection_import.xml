@@ -375,6 +375,9 @@
     <string name="account_for_all">全部使用的账户</string>
     <string name="choose_an_account">选择账户</string>
     <string name="account_label">账户</string>
+    <string name="category_for_all">全部使用的类别</string>
+    <string name="choose_a_category">选择类别</string>
+    <string name="category_label">类别</string>
     <string name="mark_as_cleared">标记为已清算</string>
     <string name="repeated_in_file">在此文件中重复</string>
     <string name="format_row">%1$s 第 %2$d 行</string>

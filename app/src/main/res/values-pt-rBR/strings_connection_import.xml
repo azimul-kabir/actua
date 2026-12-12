@@ -375,6 +375,9 @@
     <string name="account_for_all">Conta para todas</string>
     <string name="choose_an_account">Escolha uma conta</string>
     <string name="account_label">Conta</string>
+    <string name="category_for_all">Categoria para todas</string>
+    <string name="choose_a_category">Escolher uma categoria</string>
+    <string name="category_label">Categoria</string>
     <string name="mark_as_cleared">Marcar como compensada</string>
     <string name="repeated_in_file">Repetida neste arquivo</string>
     <string name="format_row">%1$s linha %2$d</string>

@@ -5,6 +5,7 @@ import com.azimulkabir.actua.data.network.ActualServerClient
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
 import com.azimulkabir.actua.data.security.BudgetEncryptionKeyStore
+import com.azimulkabir.actua.data.security.ClientCertificateStore
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.sync.ActualSyncRunner
 import com.azimulkabir.actua.data.sync.SyncedLogMarkers
@@ -22,7 +23,7 @@ class UnopenedBudgetRecovery(context: Context) {
         files,
         backups,
         BudgetDownloadService(
-            ActualServerClient(UrlConnectionTransport(TrustedCertificateStore(context))).apply {
+            ActualServerClient(UrlConnectionTransport(TrustedCertificateStore(context), ClientCertificateStore(context))).apply {
                 customHeaders = credentials.customHeaders
             },
             files,

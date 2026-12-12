@@ -10,9 +10,8 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Guards the string catalogs as locales are added: every translatable key must exist in every
- * locale, placeholder tokens must match between locales, apostrophes must be escaped, and
- * pt-BR plurals must be complete.
+ * Guards the string catalogs as locales are added, including placeholder tokens, escaping,
+ * plural quantities and regional overrides of the default English catalog.
  *
  * Parses the real `src/main/res` tree on the JVM, so it needs neither a device nor the
  * generated `R` class. Later localization phases extract strings into per-feature
@@ -22,8 +21,7 @@ class StringResourceParityTest {
 
     private val resDir = File("src/main/res")
 
-    /** Locale directories that must stay in parity; "values" is the default (English) catalog. */
-    private val localeDirs = listOf("values", "values-pt-rBR", "values-es", "values-fr", "values-de", "values-it", "values-ja", "values-ru", "values-zh-rCN")
+    private val localeDirs = listOf("values", CANADIAN_ENGLISH, "values-pt-rBR", "values-es", "values-fr", "values-de", "values-it", "values-ja", "values-ru", "values-zh-rCN")
 
     private val locales by lazy { localeDirs.associateWith { parseLocale(File(resDir, it)) } }
 
@@ -45,6 +43,51 @@ class StringResourceParityTest {
         assertTrue("values-pt-rBR/strings*.xml is missing plural(s): $missing", missing.isEmpty())
         val extra = portuguese - english
         assertTrue("values-pt-rBR/strings*.xml has plural(s) with no English counterpart: $extra", extra.isEmpty())
+    }
+
+    @Test
+    fun canadianEnglishOverridesMatchDefaultResourceTypesAndFormats() {
+        val englishStrings = stringsOf("values")
+        val englishPlurals = pluralsOf("values")
+        stringsOf(CANADIAN_ENGLISH).forEach { (name, text) ->
+            assertTrue("Canadian string '$name' needs a default English string", name in englishStrings)
+            assertEquals("Canadian string '$name' format tokens", tokens(englishStrings.getValue(name)), tokens(text))
+        }
+        pluralsOf(CANADIAN_ENGLISH).forEach { (name, items) ->
+            assertTrue("Canadian plural '$name' needs a default English plural", name in englishPlurals)
+            assertEquals(
+                "Canadian plural '$name' quantities and format tokens",
+                englishPlurals.getValue(name).associate { (quantity, text) -> quantity to tokens(text) },
+                items.associate { (quantity, text) -> quantity to tokens(text) },
+            )
+        }
+    }
+
+    @Test
+    fun genericEnglishKeepsDefaultWordingForCanadianOverrides() {
+        val canadianStrings = stringsOf(CANADIAN_ENGLISH)
+        val canadianPlurals = pluralsOf(CANADIAN_ENGLISH)
+        val english = parseLocale(File(resDir, "values-en"))
+        assertEquals(
+            "Generic English must keep the default text whenever Canadian wording differs",
+            stringsOf("values").filter { (name, text) -> name in canadianStrings && canadianStrings[name] != text },
+            english.first,
+        )
+        assertEquals(
+            "Generic English must keep the default plurals whenever Canadian wording differs",
+            pluralsOf("values").filter { (name, items) -> name in canadianPlurals && canadianPlurals[name] != items },
+            english.second,
+        )
+    }
+
+    @Test
+    fun canadianEnglishPickerLabelExistsInEveryLocale() {
+        localeDirs.forEach { dir ->
+            assertTrue(
+                "$dir is missing the English (Canada) picker label",
+                !stringsOf(dir)["settings_language_english_canada"].isNullOrBlank(),
+            )
+        }
     }
 
     /** Regression guard: Android's tag is `<plurals>`; an earlier `"plural"` match made every plurals map empty. */
@@ -148,7 +191,7 @@ class StringResourceParityTest {
     @Test
     fun singleExpenseLabelMatchesWidgetExpenseInEveryLocale() {
         localeDirs.forEach { dir ->
-            val strings = stringsOf(dir)
+            val strings = if (dir == CANADIAN_ENGLISH) stringsOf("values") + stringsOf(dir) else stringsOf(dir)
             assertEquals(
                 "$dir: widget_expense_single must be widget_expense without its '− ' marker",
                 strings.getValue("widget_expense").removePrefix("− "),
@@ -241,6 +284,7 @@ class StringResourceParityTest {
             .toList()
 
     private companion object {
+        const val CANADIAN_ENGLISH = "values-en-rCA"
         val STRING_PLACEHOLDERS = Regex("%%|%\\d+\\$[sdf]")
         val PLURAL_PLACEHOLDERS = Regex("%%|%\\d+\\$[sdf]|%d")
         val PLACEHOLDER_TOKEN = Regex("%%|%\\d+\\$[sdf]|%d")

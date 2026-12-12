@@ -35,6 +35,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -149,6 +150,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
@@ -252,7 +254,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
-import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
 private val sampleGroups = listOf(
     BudgetGroup("Monthly bills", listOf(
@@ -368,7 +370,6 @@ fun BudgetScreen(
     returnToRootRequest: Int = 0,
     showNotes: Boolean = true,
     hideIncomeGroup: Boolean = false,
-    categorySwipeAction: BudgetSwipeAction = DefaultBudgetSwipeAction,
     hasFab: Boolean = true,
     conventionalAmountEntry: Boolean = false,
     /** The launcher icon the user chose; the Budget menu button shows it. */
@@ -599,6 +600,7 @@ fun BudgetScreen(
                 overview = overview.takeIf { showOverview && budgetView != "Plan" },
             )
             val tableStacked = budgetView != "Plan" && tableLayout == null
+            val categorySwipeAction = LocalBudgetSwipeState.current?.action ?: DefaultBudgetSwipeAction
             // One row of the category list, shared by the grouped list and the flat Favorites list. [visible] is false
             // for the rows of a collapsed group.
             val categoryRow: @Composable (BudgetGroup, BudgetCategory, Int, Int, Boolean) -> Unit = { group, category, index, count, visible ->
@@ -670,8 +672,10 @@ fun BudgetScreen(
             val flatFavorites = remember(visibleGroups, favoritesOnly) {
                 if (favoritesOnly) visibleGroups.flatMap { (group, categories, _) -> categories.map { group to it } } else null
             }
-            val pinColumnLabels = tableStyle == TableStyle.Flat && tableLayout != null &&
+            val pinColumnLabels = tableStyle != TableStyle.None && tableLayout != null &&
                 visibleGroups.any { (group, _, _) -> !group.isIncome }
+            // Card rows sit inside the screen margin, so their column labels start there too.
+            val labelInset = if (tableStyle == TableStyle.Flat) TableRowPadding else Spacing.screenHorizontal + TableRowPadding
             var columnLabelHeight by remember { mutableStateOf(0) }
             val columnLabelsPinned by remember(listState) {
                 androidx.compose.runtime.derivedStateOf {
@@ -689,7 +693,7 @@ fun BudgetScreen(
             CompositionLocalProvider(LocalTableLayout provides tableLayout) { LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = bottomContentInset(hasFab)),
             ) {
                 // The Ready to Budget hero and warnings scroll with the categories; the toolbar stays.
                 item(key = "budget-overview", contentType = "budget-overview") {
@@ -751,7 +755,7 @@ fun BudgetScreen(
                 }
                 if (pinColumnLabels) {
                     item(key = "budget-table-columns", contentType = "budget-table-columns") {
-                        BudgetTableColumnLabels(tableLayout, showSpent)
+                        BudgetTableColumnLabels(tableLayout, showSpent, inset = labelInset)
                     }
                 }
                 if (flatFavorites != null) {
@@ -854,13 +858,15 @@ fun BudgetScreen(
                     }
                     }
                 }
-                item { Spacer(Modifier.height(20.dp)) }
+                // The Transaction button's clearance already ends the list, so the spacer would double the gap above it.
+                if (!hasFab) item { Spacer(Modifier.height(20.dp)) }
             } }
                 if (pinColumnLabels && columnLabelsPinned) {
                     BudgetTableColumnLabels(
                         tableLayout,
                         showSpent,
                         Modifier.onSizeChanged { columnLabelHeight = it.height },
+                        inset = labelInset,
                     )
                 }
             }
@@ -1922,8 +1928,13 @@ private fun PlanBudgetCategoryRow(
     )
     val detailStyle = MaterialTheme.typography.bodySmall
     val detailColor = MaterialTheme.colorScheme.onSurfaceVariant
+    // Every target but the Balance pill shares one press state, so a press lights up the whole row.
+    val rowInteraction = remember { MutableInteractionSource() }
+    val rowPressed by rowInteraction.collectIsPressedAsState()
+    val pressAlpha by animateFloatAsState(if (rowPressed) PlanRowPressAlpha else 0f, tween(90), label = "planRowPress")
+    val pressColor = MaterialTheme.colorScheme.onSurface
     ActuaGroupedItem(position = position, dividerInset = Spacing.lg) {
-        Column(Modifier.fillMaxWidth().semantics {
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(pressColor.copy(alpha = pressAlpha)) }.semantics {
             // TalkBack can reach every action from the row as well as from each target.
             customActions = listOf(
                 CustomAccessibilityAction(detailsLabel) { onOpenDetails(); true },
@@ -1934,7 +1945,8 @@ private fun PlanBudgetCategoryRow(
         }) {
             Column(
                 Modifier.fillMaxWidth()
-                    .combinedClickable(role = Role.Button, onClickLabel = detailsLabel, onLongClickLabel = actionsLabel,
+                    .combinedClickable(interactionSource = rowInteraction, indication = null, role = Role.Button,
+                        onClickLabel = detailsLabel, onLongClickLabel = actionsLabel,
                         onClick = onOpenDetails, onLongClick = onLongClick)
                     .padding(start = Spacing.lg, end = Spacing.md, top = Spacing.sm, bottom = 2.dp),
             ) {
@@ -1980,7 +1992,7 @@ private fun PlanBudgetCategoryRow(
             Box(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(end = Spacing.md)) {
                 PlanAmountTarget(editLabel, actionsLabel, onEditBudget, onLongClick, Alignment.BottomStart,
-                    Modifier.weight(1f).testTag("planBudgetedTarget"), rowRipple = true) {
+                    Modifier.weight(1f).testTag("planBudgetedTarget"), rowInteraction = rowInteraction) {
                     PlanAmountLine(lineTop, Modifier.padding(start = Spacing.lg)) {
                     Text(
                         stringResource(R.string.budget_budgeted_amount, formatMoneyCents(category.assignedCents, hideDecimalPlaces)),
@@ -1991,7 +2003,7 @@ private fun PlanBudgetCategoryRow(
                 }
                 if (showSpendingDetails) {
                     PlanAmountTarget(spentLabel, actionsLabel, onOpenSpending, onLongClick, Alignment.BottomEnd,
-                        Modifier.weight(1f).testTag("planSpentTarget"), rowRipple = true) {
+                        Modifier.weight(1f).testTag("planSpentTarget"), rowInteraction = rowInteraction) {
                         PlanAmountLine(lineTop) {
                             Text(
                                 stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimalPlaces)),
@@ -2015,8 +2027,9 @@ private fun PlanBudgetCategoryRow(
 }
 
 /**
- * One tap target of a Plan row, as tall as its content. A [rowRipple] target is a Budgeted or Spent half and
- * ripples across its whole area; otherwise it wraps the Balance pill and the ripple stays inside the pill.
+ * One tap target of a Plan row, as tall as its content. A target given the row's [rowInteraction] is a Budgeted or
+ * Spent half and shows its press as the row's highlight; otherwise it wraps the Balance pill and the ripple stays
+ * inside the pill.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -2027,14 +2040,15 @@ private fun PlanAmountTarget(
     onLongClick: () -> Unit,
     alignment: Alignment,
     modifier: Modifier = Modifier,
-    rowRipple: Boolean = false,
+    rowInteraction: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    val rowRipple = rowInteraction != null
+    val interactionSource = rowInteraction ?: remember { MutableInteractionSource() }
     Box(
         modifier.combinedClickable(
             interactionSource = interactionSource,
-            indication = if (rowRipple) LocalIndication.current else null,
+            indication = null,
             role = Role.Button,
             onClickLabel = clickLabel,
             onLongClickLabel = longClickLabel,
@@ -2050,6 +2064,9 @@ private fun PlanAmountTarget(
         }
     }
 }
+
+/** How strongly a pressed Plan row is tinted with the content color. */
+private const val PlanRowPressAlpha = 0.10f
 
 /** Space above the Budgeted and Spent line (below the bar when there is one) and below it, closing the row. */
 private val PlanAmountLineGap = 6.dp
@@ -2363,11 +2380,17 @@ private fun ColumnLabel(label: String, style: androidx.compose.ui.text.TextStyle
 }
 
 @Composable
-private fun BudgetTableColumnLabels(layout: TableLayout, showSpent: Boolean, modifier: Modifier = Modifier) {
+private fun BudgetTableColumnLabels(
+    layout: TableLayout,
+    showSpent: Boolean,
+    modifier: Modifier = Modifier,
+    /** Space before the first label: the row's own padding, plus the card margin when the rows are cards. */
+    inset: androidx.compose.ui.unit.Dp = TableRowPadding,
+) {
     val style = MaterialTheme.typography.labelSmall
     Row(
         modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = TableRowPadding, vertical = Spacing.sm),
+            .padding(horizontal = inset, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
@@ -2701,7 +2724,8 @@ private fun BudgetGroupHeader(
                 }
                 return@Box
             }
-            if (flat) {
+            // The column labels row names the columns, so the totals carry no labels of their own.
+            run {
                 // Reserve the height of the Plan balance stack, keeping all visible table totals centered.
                 AmountColumn(
                     stringResource(R.string.budget_balance), balance,
@@ -2711,11 +2735,11 @@ private fun BudgetGroupHeader(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BudgetGroupName(group, collapsed, Modifier.weight(1f).padding(end = 4.dp), maxLines = if (flat) 1 else 2)
-                AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = !flat)
-                if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = !flat)
+                AmountColumn(stringResource(R.string.budget_budgeted), budgeted, Modifier.width(layout.budgeted), hideDecimalPlaces, showLabel = false)
+                if (showSpent) AmountColumn(stringResource(R.string.budget_spent), -spent, Modifier.width(layout.spent), hideDecimalPlaces, muted = spent == 0L, showLabel = false)
                 AmountColumn(
                     stringResource(R.string.budget_balance), balance, Modifier.width(layout.balance), hideDecimalPlaces,
-                    balance = true, showLabel = !flat,
+                    balance = true, showLabel = false,
                 )
             }
         }

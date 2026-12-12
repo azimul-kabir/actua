@@ -5,14 +5,22 @@ import androidx.core.content.edit
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 
-/** A named Transactions filter: the search text and status chip it restores. */
+/** A named Transactions filter: the search text, status chip and date range it restores. */
 data class SavedTransactionFilter(
     val id: String,
     val name: String,
     val search: String,
     val status: TransactionStatusFilter,
+    val dateRange: TransactionDateRange = TransactionDateRange(),
+    /** Category and account the filter restores, stored as ids so a rename never breaks it. */
+    val refs: TransactionRefFilter = TransactionRefFilter(),
+    /** Minimum and maximum transaction size in cents. */
+    val amount: TransactionAmountFilter = TransactionAmountFilter(),
 )
+
+private fun String.toLocalDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
 
 /** JSON encoding for a budget's saved filters, stored as a single SharedPreferences string. */
 object SavedTransactionFilterCodec {
@@ -30,12 +38,20 @@ object SavedTransactionFilterCodec {
                             .put("name", it.name)
                             .put("search", it.search)
                             .put("status", it.status.name)
+                            .apply {
+                                it.dateRange.start?.let { start -> put("start", start.toString()) }
+                                it.dateRange.end?.let { end -> put("end", end.toString()) }
+                                it.refs.categoryId?.let { id -> put("categoryId", id) }
+                                it.refs.accountId?.let { id -> put("accountId", id) }
+                                it.amount.minCents?.let { cents -> put("minCents", cents) }
+                                it.amount.maxCents?.let { cents -> put("maxCents", cents) }
+                            }
                     },
                 ),
             )
             .toString()
 
-    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL. */
+    /** Unreadable payloads and entries without an id or name are dropped; an unknown status falls back to ALL, an unreadable date to open-ended and a blank category or account id or a missing or negative amount bound to no filter. */
     fun decode(raw: String?): List<SavedTransactionFilter> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching {
@@ -51,6 +67,18 @@ object SavedTransactionFilterCodec {
                     search = item.optString("search"),
                     status = runCatching { TransactionStatusFilter.valueOf(item.optString("status")) }
                         .getOrDefault(TransactionStatusFilter.ALL),
+                    dateRange = TransactionDateRange(
+                        start = item.optString("start").toLocalDateOrNull(),
+                        end = item.optString("end").toLocalDateOrNull(),
+                    ),
+                    refs = TransactionRefFilter(
+                        categoryId = item.optString("categoryId").ifBlank { null },
+                        accountId = item.optString("accountId").ifBlank { null },
+                    ),
+                    amount = TransactionAmountFilter(
+                        minCents = item.optLong("minCents", -1L).takeIf { it >= 0L },
+                        maxCents = item.optLong("maxCents", -1L).takeIf { it >= 0L },
+                    ),
                 )
             }
         }.getOrDefault(emptyList())

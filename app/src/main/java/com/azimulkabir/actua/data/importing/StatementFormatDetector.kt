@@ -10,11 +10,15 @@ object StatementFormatDetector {
     fun detect(displayName: String?, mimeType: String?): StatementFormat? =
         byExtension(displayName) ?: byMimeType(mimeType)
 
+    fun isStatementImageMime(mimeType: String?): Boolean =
+        byMimeType(mimeType) == StatementFormat.IMAGE
+
     private fun byExtension(displayName: String?): StatementFormat? =
         when (displayName?.substringAfterLast('.', "")?.lowercase()) {
             "csv", "tsv", "txt" -> StatementFormat.CSV
             "xlsx" -> StatementFormat.XLSX
             "pdf" -> StatementFormat.PDF
+            "png", "jpg", "jpeg" -> StatementFormat.IMAGE
             "ofx" -> StatementFormat.OFX
             "qfx" -> StatementFormat.QFX
             "qif" -> StatementFormat.QIF
@@ -29,6 +33,7 @@ object StatementFormatDetector {
             "application/vnd.ms-excel", "text/plain" -> StatementFormat.CSV
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" -> StatementFormat.XLSX
             "application/pdf" -> StatementFormat.PDF
+            "image/png", "image/jpeg" -> StatementFormat.IMAGE
             "application/x-ofx", "application/ofx" -> StatementFormat.OFX
             "application/vnd.intu.qfx" -> StatementFormat.QFX
             "application/x-qif", "application/qif" -> StatementFormat.QIF

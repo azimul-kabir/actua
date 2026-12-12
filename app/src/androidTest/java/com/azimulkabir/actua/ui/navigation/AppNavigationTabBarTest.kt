@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -40,11 +41,15 @@ class AppNavigationTabBarTest {
     private val tabBarPreferences = TabBarPreferences(context)
     private val displayPreferences = DisplayPreferences(context)
     private var previousBudgetId: String? = null
+    private var previousUseRegularBottomBar = false
     private var previousStartPage: String? = null
     private val strings get() = composeRule.activity
 
     @Before fun seedDemoBudget() {
         previousBudgetId = activeBudget.budgetId
+        previousUseRegularBottomBar = displayPreferences.useRegularBottomBar
+        // Rows are tapped right after scrolling to them, which the floating bar would cover.
+        displayPreferences.useRegularBottomBar = true
         previousStartPage = displayPreferences.startPage
         runCatching { if (files.budgetDirectory(DemoBudgetManager.BUDGET_ID).exists()) files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
         DemoBudgetManager.recreate(files)
@@ -53,6 +58,7 @@ class AppNavigationTabBarTest {
 
     @After fun restorePreviousBudget() {
         activeBudget.budgetId = previousBudgetId
+        displayPreferences.useRegularBottomBar = previousUseRegularBottomBar
         tabBarPreferences.restoreDefaults()
         previousStartPage?.let { displayPreferences.startPage = it }
         runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
@@ -110,7 +116,7 @@ class AppNavigationTabBarTest {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
-        composeRule.onNodeWithText("Transaction", useUnmergedTree = true).assertDoesNotExist() // the FAB's label
+        composeRule.onNodeWithTag("transactionFab", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Add", useUnmergedTree = true).assertExists()
     }
 
@@ -128,7 +134,7 @@ class AppNavigationTabBarTest {
         composeRule.setContent { MaterialTheme { AppNavigation() } }
         composeRule.waitForNavigation()
 
-        composeRule.onNodeWithText("Transaction", useUnmergedTree = true).assertDoesNotExist() // FAB is gone
+        composeRule.onNodeWithTag("transactionFab", useUnmergedTree = true).assertDoesNotExist() // FAB is gone
         composeRule.onNodeWithContentDescription("Add", useUnmergedTree = true).assertExists()
 
         composeRule.onNodeWithContentDescription("Add", useUnmergedTree = true).performClick()

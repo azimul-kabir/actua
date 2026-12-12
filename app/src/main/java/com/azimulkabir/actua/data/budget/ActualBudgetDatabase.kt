@@ -821,6 +821,24 @@ class ActualBudgetDatabase private constructor(
         ).use { cursor -> buildSet { while (cursor.moveToNext()) cursor.stringOrNull(0)?.let(::add) } }
     }
 
+    /** Live transactions per payee id (merged payees followed through `payee_mapping`), for cleanup impact previews. */
+    @Synchronized
+    fun payeeTransactionCounts(): Map<String, Int> {
+        if (!hasTable("payee_mapping")) return emptyMap()
+        return database.rawQuery(
+            """SELECT pm.targetId, COUNT(*)
+                FROM transactions t
+                LEFT JOIN transactions parent ON t.isChild = 1 AND parent.id = t.parent_id
+                JOIN payee_mapping pm ON pm.id = t.description
+                WHERE (t.tombstone = 0 OR t.tombstone IS NULL)
+                  AND t.date IS NOT NULL AND t.acct IS NOT NULL
+                  AND (t.isChild = 0 OR t.isChild IS NULL OR
+                       (t.parent_id IS NOT NULL AND parent.tombstone = 0))
+                GROUP BY pm.targetId""",
+            null,
+        ).use { cursor -> buildMap { while (cursor.moveToNext()) cursor.stringOrNull(0)?.let { put(it, cursor.getInt(1)) } } }
+    }
+
     /**
      * Upstream `getCommonPayees`: named live payees by how many alive transactions (split children
      * with a live parent) dated after [afterDate] use them, most used first, at most [limit].
@@ -844,6 +862,59 @@ class ActualBudgetDatabase private constructor(
                 LIMIT ?""",
             arrayOf(afterDate.toString(), limit.toString()),
         ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+    }
+
+    /**
+     * Account ids of the latest [limit] live transactions of the ordinary payee named [payeeName]
+     * (case-insensitive), newest first, skipping closed accounts and split children.
+     */
+    @Synchronized
+    internal fun fetchRecentPayeeAccountIds(payeeName: String, limit: Int): List<String> {
+        if (!hasTable("payee_mapping")) return emptyList()
+        return database.rawQuery(
+            """SELECT t.acct
+                FROM transactions t
+                JOIN payee_mapping pm ON pm.id = t.description
+                JOIN payees p ON p.id = pm.targetId
+                JOIN accounts a ON a.id = t.acct
+                WHERE (t.tombstone = 0 OR t.tombstone IS NULL)
+                  AND (t.isChild = 0 OR t.isChild IS NULL)
+                  AND t.date IS NOT NULL AND t.acct IS NOT NULL
+                  AND (p.tombstone = 0 OR p.tombstone IS NULL) AND p.transfer_acct IS NULL
+                  AND p.name = ? COLLATE NOCASE
+                  AND (a.tombstone = 0 OR a.tombstone IS NULL) AND (a.closed = 0 OR a.closed IS NULL)
+                ORDER BY t.date DESC
+                LIMIT ?""",
+            arrayOf(payeeName.trim(), limit.toString()),
+        ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+    }
+
+    /** The most-used selectable category on this payee's recent on-budget transactions. */
+    @Synchronized
+    internal fun fetchMostUsedPayeeCategory(payeeId: String, fromDate: Int, toDate: Int): String? {
+        if (!hasTable("payee_mapping") || !hasTable("category_mapping")) return null
+        return database.rawQuery(
+            """SELECT c.id
+                FROM transactions t
+                LEFT JOIN transactions parent ON t.isChild = 1 AND parent.id = t.parent_id
+                LEFT JOIN payee_mapping pm ON pm.id = t.description
+                LEFT JOIN category_mapping cm ON cm.id = t.category
+                JOIN categories c ON c.id = COALESCE(cm.transferId, t.category)
+                    AND COALESCE(c.tombstone, 0) = 0 AND COALESCE(c.hidden, 0) = 0
+                JOIN category_groups g ON g.id = c.cat_group
+                    AND COALESCE(g.tombstone, 0) = 0 AND COALESCE(g.hidden, 0) = 0
+                JOIN accounts a ON a.id = t.acct
+                    AND COALESCE(a.tombstone, 0) = 0 AND COALESCE(a.offbudget, 0) = 0
+                WHERE COALESCE(pm.targetId, t.description) = ?
+                  AND t.date BETWEEN ? AND ?
+                  AND COALESCE(t.tombstone, 0) = 0 AND COALESCE(t.isParent, 0) = 0
+                  AND (COALESCE(t.isChild, 0) = 0 OR (parent.id IS NOT NULL AND parent.tombstone = 0))
+                  AND COALESCE(t.starting_balance_flag, 0) = 0 AND t.transferred_id IS NULL
+                GROUP BY c.id
+                ORDER BY COUNT(*) DESC, MAX(t.date) DESC, c.id
+                LIMIT 1""",
+            arrayOf(payeeId, fromDate.toString(), toDate.toString()),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
     }
 
     /**
@@ -1912,12 +1983,16 @@ class ActualBudgetDatabase private constructor(
         }
         val args = if (hasPage && pageId != null) arrayOf(pageId) else null
         val order = listOf("y", "x").filter(columns::contains).plus("rowid").joinToString()
+        fun dimension(name: String, default: Int) = if (name in columns) "COALESCE($name, $default)" else "$default"
         val rows = mutableListOf<DashboardWidgetRow>()
         database.rawQuery(
-            "SELECT id, COALESCE(type, ''), meta FROM dashboard WHERE (tombstone = 0 OR tombstone IS NULL)$where ORDER BY $order",
+            "SELECT id, COALESCE(type, ''), meta, ${dimension("width", 12)}, ${dimension("height", 2)}, " +
+                "${dimension("x", 0)}, ${dimension("y", 0)} FROM dashboard " +
+                "WHERE (tombstone = 0 OR tombstone IS NULL)$where ORDER BY $order",
             args,
         ).use { cursor -> while (cursor.moveToNext()) rows += DashboardWidgetRow(
             cursor.getString(0), cursor.getString(1), cursor.stringOrNull(2),
+            cursor.getInt(3), cursor.getInt(4), cursor.getInt(5), cursor.getInt(6),
         ) }
         return rows
     }

@@ -41,12 +41,12 @@ locations.
 
 ## Imports
 
-CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notification imports are
-processed entirely on your device to create transactions in your budget.
-Imported files and their contents are not uploaded anywhere except as part of
-the transactions they produce, which sync to your own Actual server like any
-other budget data. A statement file shared to Actua from another app is read
-through the temporary access Android grants for that file and is not kept.
+Actua processes CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and
+notification imports on your device. Imported transactions sync to your own
+Actual server like other budget data. Actua reads shared attachments using the
+temporary access Android grants and does not keep the originals. For PNG or JPEG
+images and PDFs Actua cannot read on the device, you can choose the optional AI
+fallback described below.
 
 ## Exports
 
@@ -113,8 +113,8 @@ shows no prompt.
 ## Local network access
 
 On Android 17 and later, Actua asks for Nearby devices (local network) access
-only when your Actual server's address is on your local network. It is used
-only to reach that server.
+when you connect to an Actual server, WebDAV server, or OpenAI-compatible
+receipt scanning endpoint on your local network.
 
 ## No analytics, ads or tracking
 
@@ -148,7 +148,7 @@ choices and similar) to a file you choose. The file is encrypted on the phone
 with a password you enter, using the same client-side encryption as other
 backups, and Actua does not send it anywhere: you decide where to keep it. It
 does not contain your budget. Backup passwords, Google Drive and WebDAV sign-in,
-trusted certificates, the receipt photo folder permission, widgets and
+trusted certificates, client certificates, the receipt photo folder permission, widgets and
 notification access are never included. If you turn on "Include server login",
 the file also holds your server sign-in token, any custom headers and the
 budget encryption keys, only inside the encrypted file; anyone with the file
@@ -201,8 +201,8 @@ NAS):
 Actua can read a receipt photo to suggest a payee, date and
 total:
 - The photo is read on your phone with Google ML Kit's text recognition, using a model
-  that is bundled with the app. Actua does not upload the photo or the text read from it,
-  and nothing is sent to the Actua developers.
+  that is bundled with the app. With the default on-device parser, Actua does not upload
+  the receipt image or recognized text.
 - **Google may receive technical diagnostics from ML Kit.** The ML Kit library that does
   the reading can send technical diagnostics and usage data to Google over HTTPS: for
   example the phone model and Android version, Actua's package name and version, an
@@ -214,11 +214,10 @@ total:
   because Google's list does not cover them, so this describes what the library can do.
   See [Google's ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
 - A photo you take is written to the app's temporary cache only while it is read, and is
-  deleted straight after unless you choose to keep it (see below). A photo you pick from
-  your gallery is read in place and not copied. Actua does not keep the recognized text.
-- You can also share a screenshot or photo to Actua from another app, such as a payment app's
-  bill details. It is read the same way, through the temporary access Android grants for that
-  image, and is not copied unless you choose to keep it.
+  deleted after the scan. Actua prepares a temporary compressed copy for the transaction
+  form, which is removed when you leave the form unless you choose to keep it (see below).
+  You can also scan a gallery photo or share a screenshot from another app using Android's
+  temporary image access. Actua does not keep the recognized text.
 - A payment screen's payer and payment method rows are used only to suggest the account on
   this transaction. Payment account mappings you add (Settings → Transactions → Receipt photos →
   Payment accounts) are kept only on this device, are not in backups and are never sent.
@@ -228,6 +227,114 @@ total:
   Arabic, Hebrew, Thai, Greek or Bangla may be read badly or not at all.
 - Receipt scanning is in the Google Play version and in the GitHub Releases APK
   (`Actua-v<version>.apk`).
+
+### Optional AI receipt scanning
+
+AI receipt scanning starts off. If you enable it, Actua asks before each upload and
+sends either a compressed receipt image or the OCR text, according to your settings,
+directly to the selected provider. Both may contain personal or payment information.
+If you decline or the provider cannot read the receipt, Actua uses on-device scanning.
+
+You can use OpenAI, Anthropic, Gemini, OpenRouter, or your own OpenAI-compatible
+endpoint. The provider's data handling and API charges apply. OpenRouter forwards
+your request to the model provider you choose, so that provider's data handling
+and charges apply as well as OpenRouter's. A local HTTP endpoint receives data
+without transport encryption. Actua does not include your budget's account list,
+category list or balances in the request. Testing the connection sends only a sample
+prompt.
+
+Actua stores the configuration and API key on your device with Android Keystore
+encryption and leaves them out of backups and diagnostics. You can turn the feature
+off or remove the configuration in Manage → AI assistant.
+
+### Optional AI statement import
+
+**Read with AI** uses the same provider configuration as receipt scanning, set up in Manage → AI assistant.
+Before each statement upload, Actua shows the provider and endpoint, the number of pages or
+images, the data it will send, and an estimate when model pricing is available.
+After you approve, it sends one page per request, as either a compressed image or
+only the OCR text recognized on your device. The same confirmation applies to
+files shared from other apps. Page images and OCR text can contain balances,
+account numbers and other personal or financial information from the statement.
+The provider is asked to leave identifiers out of its response. Actua does not
+send your budget's account list, transaction history or rules with the request.
+Imported rows are saved only when you confirm them in the regular review screen.
+
+### Optional AI transaction drafting
+
+The Add Transaction editor can use the same optional AI provider to draft an expense
+or income from a description. Actua shows the destination and reference date before
+sending the text you entered and that date. Account and category lists stay on your
+device, where Actua matches any names the provider returns. The description stays in
+the open form on failure so you can retry or continue manually. Suggestions use the
+regular transaction editor and are saved only when you tap Save.
+
+### Optional AI spending explanations
+
+When the Spending report compares two actual periods, you can ask the optional AI
+provider to identify which category changes contributed most. Actua shows the destination
+and the exact aggregate amounts before you send. The provider receives the currency,
+the two spending totals, and up to eight category amount pairs and their changes,
+labelled with temporary numeric references. Category names, transaction details, and
+budget IDs stay on your device. Actua displays and links to the contributing transactions
+locally using the report's filters.
+
+### Optional AI category suggestions
+
+From the Uncategorized transaction list, select up to 20 eligible transactions and
+ask the configured AI provider for categories. The confirmation shows the destination,
+selected payee names and transaction directions, and the active budget's visible
+category names, group names and category types. These names can contain personal
+information. The request uses temporary numeric references. Amounts, dates, notes,
+account information and budget records stay on the device. Approve suggestions to
+save them through the regular transaction update flow. Transactions that have
+already been categorized stay as they are.
+
+### Optional AI transaction filters
+
+From the filters on Transactions or in an account, you can describe a filter in your own words, such as
+"restaurants over $50 last quarter". Each request starts when you press Send, after
+Actua shows the destination and the data to be sent: the text you typed, today's date,
+and the names of the budget's visible categories and accounts. In a single account, account
+names are not sent. These names and your text
+can contain personal information, so avoid typing amounts or names you don't want shared.
+Transactions, amounts, balances, notes and budget records stay on the device. Actua
+validates the response, matches names to your categories and accounts on the device, and
+shows the conditions for you to review before applying them. Nothing is saved to your
+budget.
+
+### Optional AI report drafts
+
+From Reports, you can describe a custom report in your own words, such as "monthly
+dining spending this year as a line chart". Each request starts when you press Send,
+after Actua shows the destination and the data to be sent: the text you typed, today's
+date, and the names of the budget's categories, category groups and accounts.
+Transactions, amounts, balances, notes and budget records stay on the device. Actua
+validates the response, matches names on the device and opens the draft in the report
+builder. Nothing is saved to your budget until you save the report there.
+
+### Optional AI rule drafts
+
+From the Transactions selection menu, you can ask the configured provider to draft a
+rule from the selected transactions. Each request starts when you press Send, after
+Actua shows the destination and the data to be sent: the payee names of the selected
+transactions (up to 20 different payees) and the names of the budget's visible
+categories. These names can contain personal information. Amounts, notes, dates, other
+transactions and budget records stay on the device. Actua validates the response against
+the selected payees and your categories on the device and opens the standard rule editor
+for you to review, change and save. Nothing is saved to your budget until you save the
+rule.
+
+### Optional AI payee cleanup
+
+In Manage payees, you can select payees and ask the configured provider which of them
+look like the same merchant. Each request starts when you press Send, after Actua shows
+the destination and the data to be sent: the names of the selected payees (up to 20).
+These names can contain personal information. Transaction counts, amounts, notes,
+accounts, rules, other payees and transfer payees stay on the device. Actua validates the
+response against the selected payees on the device and shows each suggestion with the
+transactions and rules it would affect. Nothing changes until you apply a suggestion,
+and you can edit its name or dismiss it.
 
 ### Keeping a receipt photo
 

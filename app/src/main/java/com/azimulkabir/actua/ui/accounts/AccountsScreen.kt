@@ -130,7 +130,7 @@ import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
-import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.navigation.bottomContentInset
 
 private data class AccountSection(val title: String, val accounts: List<Account>)
 
@@ -420,7 +420,7 @@ fun AccountsScreen(
                 onDeleteGroup = onDeleteGroup,
                 showManageGroupsSheet = showManageGroupsSheet,
                 onDismissManageGroupsSheet = { showManageGroupsSheet = false },
-                contentPadding = PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+                contentPadding = PaddingValues(bottom = bottomContentInset(hasFab)),
                 onSortAccounts = onSortAccounts,
             )
         } else {
@@ -433,7 +433,7 @@ fun AccountsScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = floatingBarClearance() + if (hasFab) 96.dp else 0.dp),
+                    contentPadding = PaddingValues(bottom = bottomContentInset(hasFab)),
                 ) {
                     item { AccountsSummary(accounts, transactions, onAllAccountsClick, hideDecimalPlaces, showMonthlySummary, monthStart) }
                     accountSections.forEach { section ->
@@ -516,7 +516,8 @@ fun AccountsScreen(
                             }
                         }
                     }
-                    item { Spacer(Modifier.height(20.dp)) }
+                    // The Transaction button's clearance already ends the list, so the spacer would double the gap above it.
+                    if (!hasFab) item { Spacer(Modifier.height(20.dp)) }
                 }
             }
         }

@@ -34,6 +34,8 @@ import com.azimulkabir.actua.ui.theme.ActuaLayoutShapes
 import com.azimulkabir.actua.ui.theme.LayoutStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
+import com.azimulkabir.actua.ui.budget.BudgetSwipeState
+import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
@@ -75,6 +77,7 @@ class MainActivity : AppCompatActivity() {
             var useDynamicColor by remember { mutableStateOf(DisplayPreferences(this).useDynamicColor) }
             val categoryStatusColorState = remember { CategoryStatusColorState(this) }
             val layoutStyleState = remember { LayoutStyleState(this) }
+            val budgetSwipeState = remember { BudgetSwipeState(this) }
             var accent by remember { mutableStateOf(DisplayPreferences(this).accent) }
             var customAccent by remember { mutableStateOf(DisplayPreferences(this).customAccentColor) }
             var catppuccin by remember { mutableStateOf(DisplayPreferences(this).catppuccinTheme()) }
@@ -100,6 +103,7 @@ class MainActivity : AppCompatActivity() {
                     CompositionLocalProvider(
                         LocalCategoryStatusColors provides categoryStatusColorState,
                         LocalLayoutStyleState provides layoutStyleState,
+                        LocalBudgetSwipeState provides budgetSwipeState,
                         LocalLayoutStyle provides layoutStyleState.style,
                     ) {
                         ActuaLayoutShapes {
@@ -179,7 +183,7 @@ class MainActivity : AppCompatActivity() {
         ?: takeIf { action == Intent.ACTION_SEND && type?.startsWith("text/") == true }
             ?.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank)
             ?.let { AppLaunchRequest(SHARED_IMPORT_ACTION, it) }
-        // A shared image is a receipt or payment screenshot to scan, never a statement file.
+        // Navigation offers statement import for supported shared images when AI is enabled.
         ?: takeIf { allowSharedFile && SharedStatementIntent.isImage(this) }?.let(SharedStatementIntent::fileUri)
             ?.let { AppLaunchRequest(SHARED_RECEIPT_IMAGE_ACTION, it.toString()) }
         ?: takeIf { allowSharedFile }?.let(SharedStatementIntent::fileUri)

@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">分割を追加</string>
     <string name="transaction_split_divide_evenly">均等に分割</string>
     <string name="transaction_split_divide_percent">割合で分割</string>
+    <string name="transaction_split_use_budgeted">予算額を使う</string>
     <string name="transaction_split_percent_title">割合で分割</string>
     <string name="transaction_split_percent_total">合計: %1$s%%</string>
     <string name="transaction_split_percent_must_total">合計: %1$s%%。割合の合計は 100%% にしてください。</string>
@@ -146,6 +147,17 @@
     <string name="transactions_saved_filter_apply">保存したフィルターを適用</string>
     <string name="transactions_saved_filter_manage">保存したフィルターの名前変更または削除</string>
     <string name="transactions_saved_filter_rename">名前を変更</string>
+    <string name="transactions_filter_date_range">期間</string>
+    <string name="transactions_filter_date_range_clear">期間をクリア</string>
+    <string name="transactions_filter_date_range_between">%1$s～%2$s</string>
+    <string name="transactions_filter_date_range_from">%1$s以降</string>
+    <string name="transactions_filter_date_range_until">%1$sまで</string>
+    <string name="transactions_filter_category">カテゴリ</string>
+    <string name="transactions_filter_account">口座</string>
+    <string name="transactions_filter_any">指定なし</string>
+    <string name="transactions_filter_clear_named">%1$sのフィルターを解除</string>
+    <string name="transactions_saved_filter_missing">このフィルターは存在しなくなったカテゴリまたは口座を使っているため、適用できません。名前を変更するか削除してください。</string>
+    <string name="transactions_saved_filter_missing_description">%1$s、存在しないカテゴリまたは口座を使用しています</string>
     <plurals name="transactions_count">
         <item quantity="other">%1$d件の取引</item>
     </plurals>

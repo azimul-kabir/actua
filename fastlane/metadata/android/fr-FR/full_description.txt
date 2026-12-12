@@ -2,14 +2,14 @@ Gérez votre Actual Budget sur Android. Voyez ce qu’il reste à budgéter, sui
 
 FAITES DE VOTRE BUDGET LE VÔTRE
 
-Personnalisez l’accueil pour voir d’un coup d’œil le montant à budgéter, vos catégories favorites, les factures à venir et l’activité récente. Suivez la progression de vos catégories, fixez des objectifs, utilisez des modèles de budget et organisez vos comptes avec des emojis.
+Personnalisez l’accueil pour voir d’un coup d’œil le montant à budgéter, vos catégories favorites, factures, graphiques de dépenses et activité. Suivez la progression de vos catégories, fixez des objectifs, utilisez des modèles de budget et organisez vos comptes avec des emojis.
 
 GARDEZ VOS OPÉRATIONS EN ORDRE
 
-▶ Ajoutez, modifiez, recherchez et filtrez vos opérations.
+▶ Filtrez, enregistrez vos filtres, balayez, annulez les suppressions.
 ▶ Scannez un reçu ou partagez une capture de paiement pour remplir une opération ; les photos restent sur le téléphone.
 ▶ Fractionnez des opérations à parts égales ou en %, saisissez des devises, faites des virements et rapprochez vos comptes.
-▶ Catégorisez automatiquement les opérations avec les règles d’Actual Budget, ou mettez-en en file d’attente depuis Tasker et d’autres applications d’automatisation.
+▶ Catégorisez automatiquement les opérations avec les règles d’Actual Budget, ou ajoutez-les à la file depuis Tasker et d’autres applications d’automatisation.
 
 PLANIFIEZ FACTURES ET PRÊTS
 
@@ -28,7 +28,7 @@ IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
 CONÇUE POUR ANDROID
 
-Actua est une application Android native avec une interface Material 3, une navigation personnalisable et des réglages d’apparence flexibles. Ajoutez des widgets d’écran d’accueil pour votre budget, vos catégories favorites, vos soldes, factures, tendances de dépenses et rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais, français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
+Actua est une application Android native avec une interface Material 3, une navigation personnalisable et un style cartes ou à plat. Ajoutez des widgets pour votre budget, vos favoris, vos soldes, factures, dépenses et rapports, ou utilisez les raccourcis du lanceur. Disponible en anglais (États-Unis et Canada), français, allemand, italien, japonais, russe, chinois simplifié, portugais brésilien et espagnol.
 
 VOS DONNÉES, VOTRE SERVEUR
 

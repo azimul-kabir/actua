@@ -13,7 +13,7 @@ class SharedStatementIntentTest {
     private val statement = Uri.parse("content://com.example.mail.files/statement.ofx")
 
     @Test
-    fun aSharedImageIsAReceiptToScanNotAStatement() {
+    fun imageSharesHaveAnImageUriForTheReceiptOrStatementFlow() {
         val screenshot = Uri.parse("content://com.example.gallery/screenshot.png")
         val image = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, screenshot)
         val pdf = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, statement)

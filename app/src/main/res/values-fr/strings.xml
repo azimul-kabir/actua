@@ -24,6 +24,7 @@
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Langue du système</string>
     <string name="settings_language_english">Anglais</string>
+    <string name="settings_language_english_canada">Anglais (Canada)</string>
     <string name="settings_language_portuguese_brazil">Português (Brasil)</string>
     <string name="settings_language_spanish">Español</string>
     <string name="settings_language_french">Français</string>

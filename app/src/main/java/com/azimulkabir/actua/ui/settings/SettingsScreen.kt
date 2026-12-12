@@ -1,6 +1,8 @@
 package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
+import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeAction
+import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
@@ -36,6 +38,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -131,6 +134,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     // Keep legacy names so Android can deserialize saved destinations after an upgrade.
     General(R.string.settings_page_manage, 0),
     Transactions(R.string.settings_page_transactions_accounts, 1),
+    ReceiptAi(R.string.receipt_ai_title, 1),
     Display(R.string.settings_appearance, 1),
     LanguageFormats(R.string.settings_page_language_formats, 1),
     HomeStartup(R.string.settings_appearance, 1),
@@ -221,8 +225,6 @@ fun SettingsScreen(
     onTransactionSwipeRightChange: (String) -> Unit = {},
     transactionSwipeLeft: String = TransactionSwipeAction.DELETE.key,
     onTransactionSwipeLeftChange: (String) -> Unit = {},
-    budgetCategorySwipe: String = BudgetSwipeAction.MOVE_MONEY.key,
-    onBudgetCategorySwipeChange: (String) -> Unit = {},
     showAccountsMonthlySummary: Boolean = true,
     onShowAccountsMonthlySummaryChange: (Boolean) -> Unit = {},
     onCreditCardsClick: () -> Unit = {},
@@ -261,6 +263,8 @@ fun SettingsScreen(
     onTagRequestHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val balanceImpactPreferences = remember { DisplayPreferences(context) }
+    var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
     val uriHandler = LocalUriHandler.current
     val ratingScope = rememberCoroutineScope()
     // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
@@ -556,6 +560,13 @@ fun SettingsScreen(
                         ) {
                             onRulesClick()
                         }
+                        ActuaCardDivider()
+                        SettingsRow(
+                            stringResource(R.string.receipt_ai_title),
+                            stringResource(R.string.receipt_ai_settings_description),
+                            true,
+                            Icons.Outlined.Psychology,
+                        ) { page = SettingsPage.ReceiptAi }
                     }
                     SettingsGroup(stringResource(R.string.settings_manage_transactions)) {
                         SettingsRow(
@@ -675,12 +686,14 @@ fun SettingsScreen(
                             onTransactionSwipeLeftChange(it)
                         }
                         SettingsDivider()
-                        SettingsChoice(
-                            stringResource(R.string.settings_swipe_budget_category),
-                            budgetCategorySwipe,
-                            BudgetSwipeAction.entries.map { SettingsChoiceOption(it.key, stringResource(it.labelRes)) },
-                        ) { onBudgetCategorySwipeChange(it) }
-                        SettingsDivider()
+                        LocalBudgetSwipeState.current?.let { budgetSwipe ->
+                            SettingsChoice(
+                                stringResource(R.string.settings_swipe_budget_category),
+                                budgetSwipe.action.key,
+                                BudgetSwipeAction.entries.map { SettingsChoiceOption(it.key, stringResource(it.labelRes)) },
+                            ) { budgetSwipe.update(BudgetSwipeAction.fromKey(it, DefaultBudgetSwipeAction)) }
+                            SettingsDivider()
+                        }
                         SettingsToggle(
                             stringResource(R.string.settings_conventional_amount_entry),
                             stringResource(R.string.settings_conventional_amount_entry_description),
@@ -693,6 +706,13 @@ fun SettingsScreen(
                             stringResource(R.string.settings_keep_last_transaction_date_description),
                             keepLastTransactionDate,
                             onKeepLastTransactionDateChange,
+                        )
+                        SettingsDivider()
+                        SettingsToggle(
+                            stringResource(R.string.settings_show_balance_impact),
+                            stringResource(R.string.settings_show_balance_impact_description),
+                            showBalanceImpact,
+                            { showBalanceImpact = it; balanceImpactPreferences.showBalanceImpact = it },
                         )
                         SettingsDivider()
                         SettingsToggle(
@@ -722,6 +742,7 @@ fun SettingsScreen(
                         }
                     }
                 }
+                SettingsPage.ReceiptAi -> ReceiptAiSettings()
                 SettingsPage.CreditCardsLoans -> {
                     SettingsGroup {
                         SettingsRow(
@@ -751,6 +772,7 @@ fun SettingsScreen(
                             listOf(
                                 SettingsChoiceOption("", stringResource(R.string.settings_language_system)),
                                 SettingsChoiceOption("en", stringResource(R.string.settings_language_english)),
+                                SettingsChoiceOption("en-CA", stringResource(R.string.settings_language_english_canada)),
                                 SettingsChoiceOption("pt-BR", stringResource(R.string.settings_language_portuguese_brazil)),
                                 SettingsChoiceOption("es", stringResource(R.string.settings_language_spanish)),
                                 SettingsChoiceOption("fr", stringResource(R.string.settings_language_french)),
@@ -1002,6 +1024,15 @@ fun SettingsScreen(
                                 )
                             }
                         }
+                        SettingsDivider()
+                        SettingsChoice(
+                            stringResource(R.string.settings_transaction_button_position),
+                            if (tabBarDisplay?.buttonOnLeft == true) BUTTON_LEFT else BUTTON_RIGHT,
+                            listOf(
+                                SettingsChoiceOption(BUTTON_RIGHT, stringResource(R.string.settings_transaction_button_right)),
+                                SettingsChoiceOption(BUTTON_LEFT, stringResource(R.string.settings_transaction_button_left)),
+                            ),
+                        ) { tabBarDisplay?.updateButtonOnLeft(it == BUTTON_LEFT) }
                         SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_tab_bar),
@@ -1388,6 +1419,8 @@ private fun SettingsGroup(label: String? = null, content: @Composable ColumnScop
 private const val DEFAULT_ACCOUNT_NONE = "\u0000"
 
 /** Locale-neutral values for the bottom-navigation-labels choice; only their labels are translated. */
+private const val BUTTON_LEFT = "left"
+private const val BUTTON_RIGHT = "right"
 private const val NAV_STYLE_FLOATING = "floating"
 private const val NAV_STYLE_REGULAR = "regular"
 private const val NAV_LABELS_ICONS_AND_NAMES = "Icons and names"

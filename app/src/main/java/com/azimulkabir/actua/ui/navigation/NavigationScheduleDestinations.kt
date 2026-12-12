@@ -51,6 +51,7 @@ internal fun NavigationScheduleScreens(
     onMutate: (labelRes: Int, onChanged: () -> Unit, action: () -> Boolean) -> Unit,
     onDeletePayees: (List<String>) -> Unit,
     onMergePayees: (String, List<String>) -> Unit,
+    onCleanupPayees: (com.azimulkabir.actua.data.ai.PayeeCleanup.Plan) -> Unit,
     detail: DetailDestination,
     onDetailChange: (DetailDestination) -> Unit,
     editingScheduleId: String?,
@@ -84,6 +85,14 @@ internal fun NavigationScheduleScreens(
     scheduleReminderLeadDays: Int,
     onScheduleReminderLeadDaysChange: (Int) -> Unit,
 ) {
+    // Category choices for the capture review rows (#2089), read off the main thread.
+    val reviewCategories by produceState(emptyList<Pair<String, String>>(), repository, dataVersion, detail) {
+        value = if (detail == DetailDestination.ReviewCaptured) {
+            repository.withBackgroundOperation {
+                repository.categoryChoices().choices.filter { it.offered }.map { it.label to it.id }
+            }
+        } else emptyList()
+    }
     when (detail) {
         DetailDestination.Schedules -> SchedulesScreen(
             schedules = schedules,
@@ -175,12 +184,17 @@ internal fun NavigationScheduleScreens(
             },
             onDelete = { targets -> onDeletePayees(targets.map { it.id }) },
             onMerge = { target, merged -> onMergePayees(target.id, merged.map { it.id }) },
+            loadCleanupRequest = if (repository.isUsingActualBudget) { ids ->
+                repository.withBackgroundOperation { repository.payeeCleanupRequest(ids) }
+            } else null,
+            onApplyCleanup = onCleanupPayees,
             modifier = contentModifier,
             onOpenPayeeRules = { payee -> onOpenPayeeRules(payee.id) },
         )
         }
         DetailDestination.ImportTransactions -> ImportTransactionsScreen(
             accounts = accounts.filterNot { it.closed },
+            categories = reviewCategories,
             findMatches = { accountId, candidates ->
                 repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
             },
@@ -200,6 +214,7 @@ internal fun NavigationScheduleScreens(
         DetailDestination.ReviewCaptured -> key(capturedReviewRequest) {
             ImportTransactionsScreen(
                 accounts = accounts.filterNot { it.closed },
+                categories = reviewCategories,
                 findMatches = { accountId, candidates ->
                     repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
                 },

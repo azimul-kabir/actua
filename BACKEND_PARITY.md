@@ -59,11 +59,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - Demo seed coverage for checking, savings, credit-card and off-budget investment accounts;
   six months of transactions; paired card-payment transfers; cleared/uncleared/reconciled
   states; category targets; rules; scheduled transactions; notes; and dashboard report data
-- Editable primary/fallback server addresses with explicitly scoped private-LAN HTTP support and automatic failover without replacing local budgets; HTTPS connections trust manually installed user CAs (not just the system store), so a self-signed/private-CA certificate on a self-hosted server works without rooting the device; alternatively a single server certificate can be explicitly trusted per host in Actua after fingerprint review, with hostname verification still enforced
+- Editable primary/fallback server addresses with explicitly scoped private-LAN HTTP support and automatic failover without replacing local budgets; HTTPS connections trust manually installed user CAs (not just the system store), so a self-signed/private-CA certificate on a self-hosted server works without rooting the device; alternatively a single server certificate can be explicitly trusted per host in Actua after fingerprint review, with hostname verification still enforced; a PKCS#12 client certificate can be imported for servers that require mutual TLS (mTLS) and is presented on every Actual server request (not yet for WebDAV backups or Google Drive)
 - User-defined custom HTTP headers (e.g. `CF-Access-Client-Id`/`Secret`) sent with every
   request to the Actual server, configurable from the Connection screen for servers behind
   an auth proxy; values are encrypted with the session token's Keystore key, and the server
-  connection, budget encryption keys and trusted certificates are excluded from cloud backup and
+  connection, budget encryption keys, trusted certificates and the client certificate are excluded from cloud backup and
   device-to-device transfer
 - HLC, CRDT values/messages, protobuf sync protocol, Merkle tree, encryption; itemized with
   upstream links, test evidence and filed divergences in [docs/SYNC_PARITY.md](docs/SYNC_PARITY.md)
@@ -282,7 +282,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   category cards open their category details directly, and This Month shares Accounts' category-aware
   cash-flow calculation so on-budget transfers and uncategorized rows are excluded. Reports remains
   reachable from Home and Manage, and can additionally be shown as its own bottom tab
-- The bottom tab bar is a floating pill that can slide away while scrolling and, on Android 12 and newer, blurs what
+- The bottom tab bar is by default a floating pill that can optionally slide away while scrolling (off by default) and, on Android 12 and newer, blurs what
   scrolls under it unless "Blur behind the tab bar" is off (both device-local; Manage → Appearance).
 - Customizable bottom tab bar (Settings → Tab Bar), mirroring the Home dashboard customization
   pattern: drag or up/down-arrow reorder, per-tab show/hide with Manage pinned and required and a
@@ -293,7 +293,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - The Income and spending home-screen widget (this month's income, spending and what is left with the savings rate, and the last six months as paired bars drawn into a bitmap) counts each month with `SavedReportEngine.monthlyCashFlow`, which the Income vs expenses report now also uses for its totals (`cashFlowRows` and `splitIncomeAndExpenses`): income categories against everything else, transfers between same-status accounts and off-budget accounts left out, refunds netted against their side. The Cash Flow dashboard card counts by the sign of each amount instead, so it can differ from this widget where a refund or an income-category outflow is involved; the widget follows Income vs expenses. It reads the shared report data cache, shows calendar months (the device-local month start day is not applied), and respects hide balances (no amounts, savings rate or spoken text), and tapping opens Reports
 - The Spending trend home-screen widget (the last six months of spending, drawn as a bar chart into a bitmap) counts spending with the same code as the synced Spending dashboard widget, `CoreReportEngine.spendingTransactions` and `spentInMonth` (not deleted, not an off-budget account, not an income category, so an on-budget transfer leg counts as in the PWA), so it always agrees with Reports; amounts and labels respect hide balances, and tapping opens Reports
 - The Report card home-screen widget shows one synced dashboard card as a single value, computed by `CoreReportEngine` for just that card over its saved settings and time frame, so it agrees with Reports. It offers the kinds with one headline value (Summary, Formula, Net Worth, Age of Money, Spending and Crossover); the other kinds are not offered. Money respects hide balances and hidden decimals, and the widget is read-only
+- Split rule authoring supports formula amounts using the existing Actual-compatible rule evaluator,
+  including prior account balances through `BALANCE_OF` and transfer payees for principal lines.
 - Saved Actual custom reports and custom report builder through a shared Actual-compatible aggregator (donut and per-interval charts, device-local total/average-per-period summary, viewer-side date/account filter, drill-down to transactions); custom report creation and editing, and dashboard widget/page authoring via CRDT mutations; see `docs/REPORTS_PARITY.md`
+- Dashboard pages can move between budgets through Actua's versioned JSON template. Templates carry
+  card layouts, linked custom-report definitions, and names for referenced entities. Import adds a new
+  page using the existing Actual-compatible rows and reports references that could not be matched.
 - Synced report dashboard charts (Net Worth, Balance Forecast, Age of Money, Crossover, Budget
   Analysis, Monte Carlo, Cash Flow, Income/Expense, Calendar, Sankey, donut and bar graphs) are drawn
   with a shared Compose chart toolkit: smooth lines with axes, tap-or-drag tooltips, tappable bars,
@@ -381,7 +386,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - Decimal places, number and date formats, currency, currency symbol position and spacing
   (`currencySymbolPosition`, `currencySpaceBetweenAmountAndSymbol`) and balance masking follow the
   budget's synced Actual preferences by default ("Same as budget"), with a device-local override for
-  each; amount entry fields place the symbol the same way as displayed amounts
+  each. Format overrides are kept per budget; hiding balances is device-wide. Amount entry fields place the symbol the same way as displayed amounts
 - Budget Table, Plan and Home favorites show an icon for a category's single supported automation
   type, with its name available to accessibility services. The device-local "Show goal icons"
   option hides these badges and the funding indicators.
@@ -608,6 +613,64 @@ lists what was ported, what was only checked by reading, and what is not ported.
   and WorkManager equivalents
 
 ## Actua-only features (not in Actual)
+
+- **AI statement import** ([#2084](https://github.com/azimul-kabir/actua/issues/2084))
+  reads PNG and JPEG images and PDFs the on-device importer cannot read. After consent,
+  the configured provider receives page images or on-device OCR text. Actua validates
+  returned rows and feeds them to the standard import review and writer. Saving uses the
+  existing account selection, duplicate matching, rules, and CRDT write path.
+
+- **AI category suggestions** ([#2047](https://github.com/azimul-kabir/actua/issues/2047))
+  use the configured provider after consent to suggest visible categories for selected
+  uncategorized transactions. Approved suggestions write category cells through the
+  regular transaction writer after checking that the rows are still eligible.
+
+- **AI transaction filters** ([#2053](https://github.com/azimul-kabir/actua/issues/2053))
+  turn a typed request into Transactions filter conditions using the configured provider
+  after consent. Actua validates the response, resolves category and account names to
+  local rows, and applies the reviewed conditions to the on-device filter. Nothing is
+  written to the budget; saved filters stay device-local.
+
+- **AI report drafts** ([#2105](https://github.com/azimul-kabir/actua/issues/2105))
+  turn a typed description into a draft custom report using the configured provider after
+  consent. Actua limits the response to the report builder's options, resolves category,
+  group and account names to local rows, and opens the draft in the builder; saving goes
+  through the regular `custom_reports` writer, so the report matches what Actual stores.
+
+- **AI rule drafts** ([#2054](https://github.com/azimul-kabir/actua/issues/2054))
+  propose a payee-matching rule and category for selected transactions using the
+  configured provider after consent. Only the selected payees' names and category names
+  are sent. Actua resolves the provider's references to local payee and category ids and
+  opens the standard rule editor prefilled; the rule is saved only through the existing
+  rule flow, so nothing is written to the budget until the user saves it.
+
+- **AI payee cleanup** ([#2048](https://github.com/azimul-kabir/actua/issues/2048))
+  suggests which selected payees in Manage Payees are the same merchant and a clean name
+  for each group, after consent. Only the selected payees' names are sent; transaction
+  counts, rules and the other payees stay local and are used only to resolve and preview
+  each proposal. Each proposal is applied, edited or dismissed on its own through the
+  existing payee merge (undoable) and rename, so nothing is written until the user
+  applies it. Transfer payees are never included.
+
+- **AI spending explanations** ([#2049](https://github.com/azimul-kabir/actua/issues/2049))
+  can highlight category changes when a Spending card compares two actual periods. The
+  provider selects references from Actua-calculated aggregates after consent. Actua
+  renders the amounts and opens contributing transactions locally.
+
+- **AI transaction drafting** ([#2050](https://github.com/azimul-kabir/actua/issues/2050))
+  uses the configured receipt AI provider to extract fields from a user-entered description.
+  Account, category and payee hints are matched locally against the editable form's choices.
+  Exact matches take priority over normalized and whole-word matches. Tied hints leave their
+  fields unchanged. Known payees use the existing rule preview. A draft keeps its resolved explicit
+  fields and may suggest the payee's most-used visible category from the past 180 days when the
+  preview leaves the category empty. The form uses the existing transaction save and sync behavior.
+
+- **Optional AI receipt scanning** ([#1862](https://github.com/azimul-kabir/actua/issues/1862))
+  can read a captured, picked or shared receipt with OpenAI, Claude, Gemini, OpenRouter or a configured
+  OpenAI-compatible endpoint. On-device OCR is the default and the fallback. Each upload
+  requires confirmation and sends only the selected receipt image or its OCR text. API keys
+  stay encrypted on the device outside sync and backups. Suggestions prefill the editable
+  transaction form without changing the Actual protocol, database or save path.
 
 - **Category and account emoji icons** are device-local preferences scoped to the local budget,
   entity kind, and entity ID. Actual has no icon field for either entity. Icons are excluded from budget backups and exports,

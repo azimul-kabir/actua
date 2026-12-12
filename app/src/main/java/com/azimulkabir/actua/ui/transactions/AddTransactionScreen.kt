@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Percent
 import androidx.compose.material.icons.outlined.Balance
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
@@ -97,6 +98,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.data.security.CredentialStore
+import com.azimulkabir.actua.data.ai.resolveTransactionDraftChoice
+import com.azimulkabir.actua.data.ai.resolveTransactionDraftPayee
+import com.azimulkabir.actua.data.rules.DraftRuleFields
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
@@ -180,6 +185,9 @@ fun AddTransactionScreen(
     onKeptReceiptPhotoChange: (File?) -> Unit = {},
     onDeleteReceiptPhoto: () -> Unit = {},
     onPreviewRules: (Transaction) -> Transaction = { it },
+    onPreviewDraftPayee: suspend (Transaction, DraftRuleFields) -> Transaction = { transaction, _ -> transaction },
+    /** The id of the open account a payee is usually paid from, or null; used when a text draft names no account. */
+    onFindUsualAccount: suspend (String) -> String? = { null },
     onFindNearbyPayees: (suspend () -> NearbyPayeeSearchResult)? = null,
     onSavePayeeLocation: (suspend (String) -> PayeeLocationSaveResult)? = null,
     onForgetPayeeLocation: (suspend (String) -> Boolean)? = null,
@@ -193,6 +201,8 @@ fun AddTransactionScreen(
     onSharedReceiptImageRead: () -> Unit = {},
     /** The user's payment screenshot mappings for this budget, checked before account names. */
     receiptAccountMappings: List<ReceiptAccountMapping> = emptyList(),
+    /** Each category's budgeted cents for a month, keyed by category picker label; null hides "Use budgeted amounts". */
+    budgetedCentsByCategory: ((java.time.YearMonth) -> Map<String, Long>)? = null,
 ) {
     // The form works in picker labels, which stay unique when Actual names repeat.
     val accountEmojis = LocalAccountEmojis.current
@@ -204,6 +214,7 @@ fun AddTransactionScreen(
     val transferOptionEmojis = remember(accountOptionEmojis) {
         accountOptionEmojis.mapKeys { TRANSFER_PAYEE_PREFIX + it.key }
     }
+    val distinctPayeeOptions = remember(payeeOptions) { payeeOptions.distinct() }
     val editingLabels = remember(editing, accountChoices, categoryChoices) {
         editing?.withChoiceLabels(accountChoices, categoryChoices)
     }
@@ -239,6 +250,7 @@ fun AddTransactionScreen(
                 ?: accountOptions.firstOrNull { it != prefill?.transferAccount }.orEmpty(),
         )
     }
+    var pickedAccount by remember(editing, accountOptions, prefill) { mutableStateOf<String?>(null) }
     var date by remember(editing) { mutableStateOf(editing?.date?.let(::parseStoredDate) ?: newTransactionDate()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var notes by remember(editing) { mutableStateOf(editing?.notes ?: "") }
@@ -315,7 +327,8 @@ fun AddTransactionScreen(
     val canSave = amountCents >= 0 && account.isNotBlank() && transferTarget != account && splitIsValid
     val categoryApplies = if (isTransfer) transferTakesCategory else !isSplit && !isOffBudget
     // Steps whose field is already decided are skipped; the fields stay editable by tapping them.
-    val accountDecided = accountFromContext && account.isNotBlank()
+    val accountDecided = account.isNotBlank() && account != transferTarget &&
+        (accountFromContext || account == pickedAccount)
     val walkStep = resolveAddStep(autoStep, categoryApplies, category.isNotBlank(), accountDecided)
     LaunchedEffect(walkStep) {
         if (walkStep != autoStep) autoStep = walkStep
@@ -393,9 +406,103 @@ fun AddTransactionScreen(
         }
     }
 
+    val aiCredentials = remember(context) { CredentialStore(context) }
+    var showTextDraft by remember(editing, prefill) { mutableStateOf(false) }
+    var transactionDescription by remember(editing, prefill) { mutableStateOf("") }
+    if (showTextDraft) {
+        TransactionTextDraftDialog(
+            credentials = aiCredentials,
+            text = transactionDescription,
+            onTextChange = { transactionDescription = it },
+            currencyCode = CurrencyDisplay.code,
+            onDraft = apply@{ draft ->
+                val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
+                val draftPayee = resolveTransactionDraftPayee(draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX)
+                // With no stated account, and not adding from a specific account, the payee's usual
+                // account beats the starting one; a rule can still set its own account afterwards.
+                val usualAccount = if (resolvedAccount == null && !accountFromContext && editing == null &&
+                    draftPayee != null && transferTargetOf(draftPayee) == null
+                ) {
+                    onFindUsualAccount(draftPayee)?.let { id ->
+                        accountChoices.choiceById(id)?.label?.takeIf { it in accountOptions }
+                    }
+                } else null
+                val sourceAccount = resolvedAccount ?: usualAccount ?: account
+                val resolvedPayee = draftPayee?.takeUnless { transferTargetOf(it) == sourceAccount }
+                val resolvedTransfer = resolvedPayee?.let(::transferTargetOf)
+                val sourceOffBudget = sourceAccount in offBudgetAccountOptions
+                val takesCategory = if (resolvedTransfer == null) !sourceOffBudget
+                    else sourceOffBudget != (resolvedTransfer in offBudgetAccountOptions)
+                val resolvedCategory = if (takesCategory) {
+                    resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+                } else null
+                if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
+                    resolvedPayee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
+                ) return@apply false
+                val draftIncoming = draft.incoming ?: incoming
+                val draftNotes = draft.notes ?: if (draft.amountCents != null) {
+                    ForeignAmount.removeFromNotes(notes, foreignNoteSuffix)
+                } else notes
+                val form = transactionFromForm(
+                    id = "",
+                    date = storageDate(draft.date ?: date),
+                    payee = resolvedPayee ?: payee,
+                    category = if (takesCategory) resolvedCategory ?: category else "",
+                    account = sourceAccount,
+                    incoming = draftIncoming,
+                    amountCents = draft.amountCents ?: amountCents,
+                    cleared = cleared,
+                    notes = draftNotes,
+                    splits = emptyList(),
+                    rulesApplied = rulesApplied && (resolvedPayee == null || resolvedPayee == payee),
+                    categoryIsExplicit = takesCategory && (resolvedCategory != null || categoryIsExplicit),
+                ).resolveChoices(accountChoices, categoryChoices)
+                val preview = if (resolvedPayee != null && resolvedPayee in payeeOptions &&
+                    (resolvedTransfer != null || !sourceOffBudget)
+                ) {
+                    onPreviewDraftPayee(form, DraftRuleFields(
+                        account = resolvedAccount != null,
+                        amount = draft.amountCents != null,
+                        date = draft.date != null,
+                        direction = draft.incoming != null,
+                        notes = draft.notes != null,
+                    ))
+                } else form
+
+                val previewAmount = abs(preview.amountCents)
+                if (draft.amountCents != null) {
+                    foreignActive = false
+                    foreignNoteSuffix = null
+                    amountCents = previewAmount
+                    keypadCents = previewAmount
+                } else if (previewAmount != amountCents) {
+                    amountCents = previewAmount
+                    if (!foreignActive) keypadCents = previewAmount
+                }
+                if (resolvedPayee != null) payee = if (resolvedTransfer == null) preview.payee else resolvedPayee
+                account = if (resolvedTransfer == null) accountChoices.labelOf(preview.accountId, preview.account)
+                    else sourceAccount
+                resolvedAccount?.let { pickedAccount = it }
+                category = categoryChoices.labelOf(preview.categoryId, preview.category)
+                categoryIsExplicit = preview.categoryIsExplicit
+                incoming = if (resolvedTransfer != null) draftIncoming else preview.type == Type.INCOME
+                parseStoredDate(preview.date)?.let { date = it }
+                notes = preview.notes
+                cleared = preview.cleared
+                rulesApplied = preview.rulesApplied
+                amountExpression = null
+                autoStep = null
+                showTextDraft = false
+                transactionDescription = ""
+                true
+            },
+            onDismiss = { showTextDraft = false },
+        )
+    }
+
     var showReceiptScan by remember { mutableStateOf(false) }
     // A scan of an existing transaction waits here until the user picks what it may change.
-    var pendingEditScan by remember { mutableStateOf<Pair<List<String>, File?>?>(null) }
+    var pendingEditScan by remember { mutableStateOf<ReceiptScan?>(null) }
     var receiptSplitOffer by remember { mutableStateOf<ParsedReceipt?>(null) }
     val scanContext = LocalContext.current
     val scanLocale = LocalConfiguration.current.locales[0]
@@ -410,20 +517,30 @@ fun AddTransactionScreen(
     // The scanned photo is only a cache file until a save moves it into the receipt photo folder (before this
     // form goes away); anything left when the form closes is deleted.
     DisposableEffect(Unit) {
-        onDispose { scannedPhoto?.delete() }
+        onDispose {
+            scannedPhoto?.delete()
+            pendingEditScan?.photo?.delete()
+        }
     }
-    val applyReceipt: (List<String>, File?) -> Unit = { rows, photo ->
+    val applyReceipt: (ReceiptScan) -> Unit = { (rows, photo, ai) ->
         scannedPhoto?.delete()
         scannedPhoto = photo
         keepScannedPhoto = false
-        val parsed = ReceiptTextParser.parse(
+        val local = ReceiptTextParser.parse(
             rows = rows,
             decimalPlaces = CurrencyDisplay.decimalPlaces,
             today = LocalDate.now(),
-            knownPayees = payeeOptions,
+            knownPayees = distinctPayeeOptions,
             dayFirst = localeIsDayFirst(scanLocale),
         )
+        val parsed = if (ai == null) local else local.copy(
+            payee = ai.payee?.takeUnless { transferTargetOf(it) != null } ?: local.payee,
+            date = ai.date ?: local.date,
+            totalCents = ai.totalCents,
+            paymentMethods = ai.paymentMethod?.let { listOf(it) } ?: local.paymentMethods,
+        )
         // The photo only suggests values; every field stays editable and nothing is saved here.
+        receiptSplitOffer = null
         showCalculator = false
         amountExpression = null
         autoStep = null
@@ -440,12 +557,23 @@ fun AddTransactionScreen(
         val total = parsed.totalCents
         if (total != null) {
             amountCents = total
-            incoming = false
+            incoming = ai?.incoming ?: false
             // Tax and items are only offered as split lines; the user decides.
             val hasTax = parsed.taxCents != null
-            if ((hasTax || parsed.items.size >= 2) && transferTargetOf(payee) == null) receiptSplitOffer = parsed
+            if (!incoming && (hasTax || parsed.items.size >= 2) && transferTargetOf(payee) == null &&
+                (ai == null || local.totalCents == ai.totalCents)
+            ) receiptSplitOffer = parsed
         } else {
             Toast.makeText(scanContext, R.string.scan_receipt_no_total, Toast.LENGTH_LONG).show()
+        }
+        if (notes.isBlank()) ai?.itemName?.let { notes = it }
+        if (category.isBlank() && categoryApplies && account !in offBudgetAccountOptions && transferTargetOf(payee) == null) {
+            ai?.categoryHint?.let { hint ->
+                categoryOptions.singleOrNull { it.equals(hint, ignoreCase = true) }?.let {
+                    category = it
+                    categoryIsExplicit = true
+                }
+            }
         }
     }
 
@@ -479,6 +607,17 @@ fun AddTransactionScreen(
                     text = stringResource(R.string.scan_receipt),
                     onClick = { showReceiptScan = true },
                     icon = Icons.Outlined.CameraAlt,
+                )
+            }
+            if (editing == null && prefill == null && !isSplit && !isTransfer && aiCredentials.receiptAiEnabled) {
+                ActuaSecondaryButton(
+                    text = stringResource(R.string.transaction_ai_draft_title),
+                    onClick = {
+                        showCalculator = false
+                        autoStep = null
+                        showTextDraft = true
+                    },
+                    icon = Icons.Outlined.AutoAwesome,
                 )
             }
             receiptAccountNotice?.let { notice -> ReceiptAccountNotice(notice) { receiptAccountNotice = null } }
@@ -523,7 +662,7 @@ fun AddTransactionScreen(
             ActuaFormCard {
                 PickerTextField(
                     label = stringResource(R.string.transaction_payee), value = payee,
-                    options = payeeOptions.filterNot { it == TRANSFER_PAYEE_PREFIX + account },
+                    options = distinctPayeeOptions.filterNot { it == TRANSFER_PAYEE_PREFIX + account },
                     suggested = suggestedPayees,
                     pickerEmojis = transferOptionEmojis,
                     supportingValues = accountBalanceLabels.mapKeys { TRANSFER_PAYEE_PREFIX + it.key },
@@ -579,6 +718,7 @@ fun AddTransactionScreen(
                     pickerEmojis = accountOptionEmojis,
                     onValueChange = {
                         account = it
+                        pickedAccount = it
                         if (it in offBudgetAccountOptions && !isTransfer) {
                             category = ""
                             splitLines = splitLines.map { line -> line.copy(category = "") }
@@ -722,7 +862,7 @@ fun AddTransactionScreen(
                                 PickerTextField(
                                     label = stringResource(R.string.transaction_payee),
                                     value = line.payee,
-                                    options = splitLinePayeeOptions(payeeOptions, account),
+                                    options = splitLinePayeeOptions(distinctPayeeOptions, account),
                                     pickerEmojis = transferOptionEmojis,
                                     onValueChange = { value -> update(line.copy(payee = value)) },
                                     allowCustom = true,
@@ -762,6 +902,22 @@ fun AddTransactionScreen(
                             enabled = amountCents > 0,
                             onClick = { showSplitPercent = true },
                             modifier = Modifier.weight(1f).testTag("splitDividePercent"),
+                        )
+                    }
+                    if (budgetedCentsByCategory != null) {
+                        val budgetedAmounts = remember(splitLines.map { it.category }, date, budgetedCentsByCategory) {
+                            SplitDivision.budgeted(
+                                splitLines.map { it.category },
+                                splitLines.map { it.amountCents },
+                                budgetedCentsByCategory(java.time.YearMonth.from(date)),
+                            )
+                        }
+                        SplitDivideButton(
+                            text = stringResource(R.string.transaction_split_use_budgeted),
+                            icon = Icons.Outlined.AccountBalanceWallet,
+                            enabled = budgetedAmounts != null,
+                            onClick = { budgetedAmounts?.let(::divideSplit) },
+                            modifier = Modifier.fillMaxWidth().testTag("splitUseBudgeted"),
                         )
                     }
                     Text(
@@ -894,9 +1050,10 @@ fun AddTransactionScreen(
             scanner = receiptScanner,
             show = showReceiptScan,
             onDismiss = { showReceiptScan = false },
-            onScanned = { rows, photo ->
-                if (editing != null) pendingEditScan = rows to photo else applyReceipt(rows, photo)
+            onScanned = { scan ->
+                if (editing != null) pendingEditScan = scan else applyReceipt(scan)
             },
+            decimalPlaces = CurrencyDisplay.decimalPlaces,
             sharedImage = sharedReceiptImage.takeIf { editing == null },
             onSharedImageRead = onSharedReceiptImageRead,
         )
@@ -907,7 +1064,8 @@ fun AddTransactionScreen(
             onSharedReceiptImageRead()
         }
     }
-    pendingEditScan?.let { (rows, photo) ->
+    pendingEditScan?.let { scan ->
+        val photo = scan.photo
         ReceiptEditChoiceDialog(
             canAttachPhoto = photo != null,
             onAttachOnly = {
@@ -918,7 +1076,7 @@ fun AddTransactionScreen(
             },
             onReplaceDetails = {
                 pendingEditScan = null
-                applyReceipt(rows, photo)
+                applyReceipt(scan)
                 keepScannedPhoto = photo != null
             },
             onDismiss = {
@@ -1095,8 +1253,8 @@ internal enum class AddStep { Payee, Category, Account }
 /**
  * The step of the automatic walk (payee, then category, then account) to open for [step], skipping a step
  * whose field is already decided: the category when it does not apply (off budget, split, transfer) or was
- * already filled in (a payee's usual category or a rule), the account when it came from the account being
- * viewed. Null when the walk has ended.
+ * already filled in (a payee's usual category or a rule), the account when it was picked or came from
+ * the account being viewed. Null when the walk has ended.
  */
 internal fun resolveAddStep(
     step: AddStep?,

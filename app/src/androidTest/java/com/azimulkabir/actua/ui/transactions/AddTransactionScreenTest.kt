@@ -8,11 +8,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.PickerChoices
@@ -132,6 +138,38 @@ class AddTransactionScreenTest {
 
         compose.onNodeWithText("Groceries").assertExists()
         compose.onNodeWithText("$42.00").assertExists()
+    }
+
+    @Test fun changingCategoryAfterSelectingAnAccountKeepsTheAccount() {
+        var saved: Transaction? = null
+        compose.setContent {
+            MaterialTheme {
+                AddTransactionScreen(
+                    editing = null,
+                    onBack = {},
+                    onSave = { saved = it },
+                    accountOptions = listOf("Checking", "Savings"),
+                    categoryOptions = listOf("Dining", "Groceries"),
+                    defaultCategory = "Dining",
+                )
+            }
+        }
+
+        pressBack()
+        val inPicker = hasAnyAncestor(isDialog())
+        compose.onNodeWithText(strings.getString(R.string.transaction_account)).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and inPicker).performTextInput("Savings")
+        compose.onNode(hasText("Savings") and inPicker and !hasSetTextAction()).performClick()
+
+        compose.onNodeWithText("Dining").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and inPicker).performTextInput("Groceries")
+        compose.onNode(hasText("Groceries") and inPicker and !hasSetTextAction()).performClick()
+
+        compose.onNode(isDialog()).assertDoesNotExist()
+        compose.onNodeWithText("Savings").assertExists()
+        compose.onNodeWithText(strings.getString(R.string.action_save)).performClick()
+        assertEquals("Savings", saved?.account)
+        assertEquals("Groceries", saved?.category)
     }
 
     @Test fun editingACategorizedTransactionCanClearItsCategory() {

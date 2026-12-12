@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Ввод 324 даёт 324,00, а не заполнение с копеек</string>
     <string name="settings_keep_last_transaction_date">Сохранять дату последней транзакции</string>
     <string name="settings_keep_last_transaction_date_description">Новые транзакции начинаются с даты последней добавленной, пока вы не закроете приложение</string>
+    <string name="settings_show_balance_impact">Показывать влияние на баланс</string>
+    <string name="settings_show_balance_impact_description">Кратко показывать, как транзакция изменила баланс категории</string>
     <string name="settings_account_monthly_summary">Месячная сводка по счетам</string>
     <string name="settings_account_monthly_summary_description">Показывать доходы, расходы и итог вверху раздела «Счета»</string>
     <string name="settings_current_balance_summary">Сводка текущего остатка</string>
@@ -177,6 +179,9 @@
     <string name="settings_bottom_bar_regular">Стандартная</string>
     <string name="settings_blur_tab_bar">Размытие за панелью вкладок</string>
     <string name="settings_blur_tab_bar_description">Эффект матового стекла за панелью вкладок и кнопкой «Транзакция». На некоторых телефонах из-за него прокрутка может быть менее плавной</string>
+    <string name="settings_transaction_button_position">Положение кнопки «Транзакция»</string>
+    <string name="settings_transaction_button_left">Слева</string>
+    <string name="settings_transaction_button_right">Справа</string>
     <string name="settings_haptics">Тактильный отклик</string>
     <string name="settings_haptics_description">Короткая вибрация на клавишах калькулятора и при запуске обновления свайпом вниз. Учитывает системную настройку отклика на касания.</string>
     <string name="settings_bottom_navigation_labels">Подписи нижней навигации</string>
@@ -281,7 +286,7 @@
     <string name="settings_supporter_badge">Сторонник Actua</string>
     <string name="settings_supporter_thanks">Спасибо, что поддерживаете Actua!</string>
     <string name="settings_supporter_description">Разовая благодарность, которая даёт постоянный значок сторонника.</string>
-    <string name="settings_support_free">Ведение бюджета всегда остаётся бесплатным. Сторонники также получают косметические дополнения в разделе «Настройки» → «Дополнения для сторонников»: значки приложения, акцентные темы, стили виджетов и праздничные эффекты.</string>
+    <string name="settings_support_free">Ведение бюджета всегда остаётся бесплатным. Сторонники также получают косметические дополнения в разделе «Управление» → «Оформление» → «Дополнения для сторонников»: значки приложения, акцентные темы, стили виджетов и праздничные эффекты.</string>
     <string name="settings_support_play_only">Покупки для сторонников совершаются через Google Play. Установите Actua из Google Play, чтобы стать сторонником.</string>
     <string name="settings_support_open_play">Открыть Google Play</string>
     <string name="settings_supporter_extras_section">Дополнения для сторонников</string>

@@ -66,6 +66,8 @@
     <string name="settings_conventional_amount_entry_description">Saisir 324 comme 324,00 au lieu de commencer par les centimes</string>
     <string name="settings_keep_last_transaction_date">Conserver la date de la dernière opération</string>
     <string name="settings_keep_last_transaction_date_description">Les nouvelles opérations commencent avec la date de la dernière que vous avez ajoutée, jusqu’à la fermeture de l’application</string>
+    <string name="settings_show_balance_impact">Afficher l’impact sur le solde</string>
+    <string name="settings_show_balance_impact_description">Affiche brièvement comment une transaction a modifié le solde de sa catégorie</string>
     <string name="settings_account_monthly_summary">Résumé mensuel du compte</string>
     <string name="settings_account_monthly_summary_description">Afficher les revenus, dépenses et le solde net en haut des comptes</string>
     <string name="settings_current_balance_summary">Résumé du solde actuel</string>
@@ -177,6 +179,9 @@
     <string name="settings_bottom_bar_regular">Standard</string>
     <string name="settings_blur_tab_bar">Flou derrière la barre d’onglets</string>
     <string name="settings_blur_tab_bar_description">Un effet de verre dépoli derrière la barre d’onglets et le bouton Opération. Il peut rendre le défilement moins fluide sur certains téléphones</string>
+    <string name="settings_transaction_button_position">Position du bouton Opération</string>
+    <string name="settings_transaction_button_left">Gauche</string>
+    <string name="settings_transaction_button_right">Droite</string>
     <string name="settings_haptics">Retour haptique</string>
     <string name="settings_haptics_description">Une courte vibration sur les touches de la calculatrice et au début d’un rafraîchissement par glissement. Suit le réglage de retour tactile du système.</string>
     <string name="settings_bottom_navigation_labels">Libellés de la barre de navigation</string>
@@ -281,7 +286,7 @@
     <string name="settings_supporter_badge">Supporter d’Actua</string>
     <string name="settings_supporter_thanks">Merci de soutenir Actua !</string>
     <string name="settings_supporter_description">Un remerciement ponctuel qui vous donne un badge de supporter permanent.</string>
-    <string name="settings_support_free">La gestion de budget reste toujours gratuite. Les supporters obtiennent aussi des extras esthétiques dans Paramètres → Extras supporter, comme des icônes d’application, des thèmes d’accent, des styles de widgets et des célébrations.</string>
+    <string name="settings_support_free">La gestion de budget reste toujours gratuite. Les supporters obtiennent aussi des extras esthétiques dans Gérer → Apparence → Extras supporter, comme des icônes d’application, des thèmes d’accent, des styles de widgets et des célébrations.</string>
     <string name="settings_support_play_only">Les achats de supporter se font via Google Play. Installez Actua depuis Google Play pour devenir supporter.</string>
     <string name="settings_support_open_play">Ouvrir Google Play</string>
     <string name="settings_supporter_extras_section">Extras supporter</string>

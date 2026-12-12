@@ -25,8 +25,8 @@ android {
         applicationId = "com.azimulkabir.actua"
         minSdk = 28
         targetSdk = 37
-        versionCode = 87
-        versionName = "3.0.0"
+        versionCode = 88
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -55,7 +55,10 @@ android {
     }
 
     buildTypes {
-        debug { }
+        // Installs next to the Google Play build (same ID, different signing key) instead of failing to update it.
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         create("instrumented") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".test"
@@ -84,7 +87,7 @@ android {
     // Ship only the locales Actua translates (see docs/LOCALIZATION.md); dependency-library
     // locales for other languages would otherwise appear in the system picker without app strings.
     androidResources {
-        localeFilters += listOf("en", "pt-rBR", "es", "fr", "de", "it", "ja", "ru", "zh-rCN")
+        localeFilters += listOf("en", "en-rCA", "pt-rBR", "es", "fr", "de", "it", "ja", "ru", "zh-rCN")
     }
     bundle {
         language {
@@ -107,7 +110,7 @@ abstract class BundleWhatsNewTask : DefaultTask() {
         out.deleteRecursively()
         out.mkdirs()
         val languages = mapOf(
-            "en-US" to "en", "pt-BR" to "pt-BR", "es-ES" to "es", "fr-FR" to "fr", "de-DE" to "de",
+            "en-US" to "en", "en-CA" to "en-CA", "pt-BR" to "pt-BR", "es-ES" to "es", "fr-FR" to "fr", "de-DE" to "de",
             "it-IT" to "it", "ja-JP" to "ja", "ru-RU" to "ru", "zh-CN" to "zh-CN",
         )
         languages.forEach { (playLanguage, appLanguage) ->
@@ -137,6 +140,35 @@ androidComponents {
 androidComponents {
     onVariants(selector().withBuildType("benchmarkRelease")) { variant ->
         variant.applicationId.set("com.azimulkabir.actua.benchmark")
+    }
+}
+
+// Launcher shortcuts must name the package they open, which differs per build type (.debug, .test,
+// .benchmark), and Android reads that attribute literally (no @string references). The build writes
+// res/xml/shortcuts.xml from src/main/shortcuts/shortcuts.xml with each variant's final application ID.
+abstract class GenerateShortcutsTask : DefaultTask() {
+    @get:Input abstract val applicationId: Property<String>
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val template: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val text = template.get().asFile.readText()
+        check("\${applicationId}" in text) { "shortcuts.xml template has no \${applicationId} placeholder" }
+        val out = outputDir.get().asFile.resolve("xml")
+        out.deleteRecursively()
+        out.mkdirs()
+        out.resolve("shortcuts.xml").writeText(text.replace("\${applicationId}", applicationId.get()))
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val generateShortcuts = tasks.register<GenerateShortcutsTask>("generateShortcuts${variant.name.replaceFirstChar { it.uppercase() }}") {
+            applicationId.set(variant.applicationId)
+            template.set(layout.projectDirectory.file("src/main/shortcuts/shortcuts.xml"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(generateShortcuts, GenerateShortcutsTask::outputDir)
     }
 }
 
@@ -186,6 +218,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation(libs.okhttp.mockwebserver)
     add("instrumentedImplementation", libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)

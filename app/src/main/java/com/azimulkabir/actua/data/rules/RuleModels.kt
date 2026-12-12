@@ -10,6 +10,7 @@ data class RuleEditorData(
     val categories: List<RuleChoice> = emptyList(),
     val categoryGroups: List<RuleChoice> = emptyList(),
     val names: Map<String, String> = emptyMap(),
+    val transferPayees: List<RuleChoice> = emptyList(),
 )
 
 sealed interface RuleValue {

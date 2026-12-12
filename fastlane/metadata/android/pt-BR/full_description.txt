@@ -2,11 +2,11 @@ Gerencie seu Actual Budget no Android. Veja o que falta orçar, acompanhe seus g
 
 FAÇA DO ORÇAMENTO O SEU
 
-Personalize o Início para ver rapidamente o que falta orçar, suas categorias favoritas, as próximas contas e a atividade recente. Acompanhe o progresso das categorias, defina metas, use modelos de orçamento e organize suas contas e categorias com ícones de emoji.
+Personalize o Início para ver rapidamente o que falta orçar, suas categorias favoritas, contas, gráficos de gastos e atividade recente. Acompanhe o progresso das categorias, defina metas, use modelos de orçamento e organize suas contas e categorias com ícones de emoji.
 
 MANTENHA AS TRANSAÇÕES ORGANIZADAS
 
-▶ Adicione, edite, pesquise e filtre transações.
+▶ Pesquise e filtre transações, salve filtros, deslize e desfaça exclusões.
 ▶ Escaneie recibos ou compartilhe uma captura de tela de um pagamento para preencher a transação, e guarde as fotos no seu telefone.
 ▶ Divida transações igualmente ou por porcentagem, informe valores em moeda estrangeira, faça transferências e concilie contas.
 ▶ Categorize transações automaticamente com as regras do Actual Budget ou coloque-as na fila a partir do Tasker e de outros aplicativos de automação.
@@ -28,7 +28,7 @@ IMPORTE, EXPORTE E SINCRONIZE
 
 FEITO PARA ANDROID
 
-O Actua é um aplicativo Android nativo com interface Material 3, navegação personalizável e configurações de aparência flexíveis. Adicione widgets à tela inicial para seu orçamento, categorias favoritas, saldos, contas, tendências de gastos e relatórios, ou entre direto pelos atalhos do launcher. Disponível em inglês, francês, alemão, italiano, japonês, russo, chinês simplificado, português do Brasil e espanhol.
+O Actua é um aplicativo Android nativo com interface Material 3, navegação personalizável e layout em cartões ou plano. Adicione widgets à tela inicial para seu orçamento, categorias favoritas, saldos, contas, tendências de gastos e relatórios, ou entre direto pelos atalhos do launcher. Disponível em inglês (EUA e Canadá), francês, alemão, italiano, japonês, russo, chinês simplificado, português do Brasil e espanhol.
 
 SEUS DADOS, SEU SERVIDOR
 

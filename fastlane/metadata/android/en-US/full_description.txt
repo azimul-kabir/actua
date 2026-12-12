@@ -2,18 +2,18 @@ Manage your Actual Budget on Android. See what’s left to budget, track spendin
 
 MAKE YOUR BUDGET YOUR OWN
 
-Customize Home to see Ready to Budget, favorite categories, upcoming bills, and recent activity at a glance. Track category progress, set targets, use budget templates, and organize your accounts and categories with emoji icons.
+Customize Home to see Ready to Budget, favorite categories, upcoming bills, spending charts, and recent activity at a glance. Track category progress, set targets, use budget templates, and organize your accounts and categories with emoji icons.
 
 KEEP TRANSACTIONS ORGANIZED
 
-▶ Add, edit, search, and filter transactions.
+▶ Add, edit, search, and filter transactions, save filters, and swipe to act, with Undo for deletes.
 ▶ Scan receipts or share a payment screenshot to fill in transaction details, and keep the photos on your phone.
 ▶ Split transactions evenly or by percentage, enter foreign-currency amounts, make transfers, and reconcile accounts.
 ▶ Categorize transactions automatically with Actual Budget rules, or queue transactions from Tasker and other automation apps.
 
 PLAN FOR BILLS AND LOANS
 
-See scheduled transactions in a bills calendar and turn on reminders before payments are due. Set your own weekend days and holidays for pay periods and schedules. Track loans with a payoff planner for weekly, biweekly, or monthly payments, and see how your balances measure up against your goals.
+See scheduled transactions in a bills calendar and turn on reminders before payments are due. Set your own weekend days and holidays for pay periods and schedules. Track loans with a payoff planner for weekly, biweekly, or monthly payments, compare what-if payoffs, and see how your balances measure up against your goals.
 
 SEE WHERE YOUR MONEY GOES
 
@@ -28,7 +28,7 @@ IMPORT, EXPORT, AND SYNC
 
 MADE FOR ANDROID
 
-Actua is a native Android app with a Material 3 interface, customizable navigation, and flexible appearance settings. Add home-screen widgets for your budget, favorite categories, balances, bills, spending trends, and reports, or jump in with launcher shortcuts. Available in English, French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese, and Spanish.
+Actua is a native Android app with a Material 3 interface, customizable navigation, and a Card or Flat layout. Add home-screen widgets for your budget, favorite categories, balances, bills, spending trends, and reports, or jump in with launcher shortcuts. Available in English (US and Canada), French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese, and Spanish.
 
 YOUR DATA, YOUR SERVER
 

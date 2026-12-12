@@ -115,7 +115,8 @@ class FloatingTabBarTest {
         val labeledHeight = bar.getUnclippedBoundsInRoot().let { it.bottom - it.top }
         composeRule.runOnIdle { showLabels = false }
         val iconOnlyHeight = bar.getUnclippedBoundsInRoot().let { it.bottom - it.top }
-        assertEquals(8f, (labeledHeight - iconOnlyHeight).value, 1f)
+        // Without labels the bar drops from Material's 80 dp to 56 dp.
+        assertEquals(24f, (labeledHeight - iconOnlyHeight).value, 1f)
         composeRule.onNodeWithContentDescription("Home").assertIsSelected()
         composeRule.onNodeWithContentDescription("Add").assertIsNotSelected().performClick().assertIsSelected()
         composeRule.runOnIdle { regular = false }
@@ -131,7 +132,10 @@ class FloatingTabBarTest {
             override fun getApplicationContext() = this
         }
         try {
-            val preferences = DisplayPreferences(context).apply { useRegularBottomBar = false }
+            val preferences = DisplayPreferences(context).apply {
+                useRegularBottomBar = false
+                hideTabBarOnScroll = true
+            }
             val state = TabBarScrollState(preferences)
             assertFalse(state.useRegularBar)
             state.onScroll(-4f)

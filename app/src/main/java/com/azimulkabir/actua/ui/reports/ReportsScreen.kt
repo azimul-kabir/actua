@@ -1,5 +1,9 @@
 package com.azimulkabir.actua.ui.reports
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.Canvas
@@ -7,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -156,6 +161,7 @@ import java.time.YearMonth
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.roundToInt
+import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 
 enum class DrillDownSortOrder {
@@ -201,8 +207,19 @@ fun ReportsScreen(
     onRenameDashboardPage: (pageId: String, name: String) -> Unit = { _, _ -> },
     onDeleteDashboardPage: (pageId: String) -> Unit = {},
     onExportReportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
+    onExportDashboard: ((String, android.net.Uri) -> Unit)? = null,
+    onImportDashboard: ((android.net.Uri) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
+    var exportPageId by rememberSaveable { mutableStateOf<String?>(null) }
+    val exportDashboard = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val pageId = exportPageId
+        exportPageId = null
+        if (uri != null && pageId != null) onExportDashboard?.invoke(pageId, uri)
+    }
+    val importDashboard = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportDashboard?.invoke(uri)
+    }
     var datePreset by rememberSaveable { mutableStateOf<String?>(null) }
     var accountIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var groupIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -216,6 +233,10 @@ fun ReportsScreen(
     var reportToDelete by remember { mutableStateOf<String?>(null) }
     var isCreatingReport by rememberSaveable { mutableStateOf(false) }
     var editingReport by remember { mutableStateOf<SavedReportRow?>(null) }
+    var describingReport by remember { mutableStateOf(false) }
+    var createMenuOpen by remember { mutableStateOf(false) }
+    val aiContext = androidx.compose.ui.platform.LocalContext.current
+    val reportAiEnabled = remember(aiContext) { com.azimulkabir.actua.data.security.CredentialStore(aiContext) }.receiptAiEnabled
     val view = ReportViewFilter(datePreset, accountIds.toSet(), groupIds.toSet(), includeOffBudget)
     var filterFailed by remember { mutableStateOf(false) }
     val filteredSaved by produceState<List<ReportWidget>?>(null, view, snapshot.dashboards.size) {
@@ -291,7 +312,7 @@ fun ReportsScreen(
         modifier = if (expandedWidgetId != null || isCreatingReport || editingReport != null) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             Spacing.screenHorizontal, Spacing.screenHorizontal, Spacing.screenHorizontal,
-            floatingBarClearance() + if (hasFab) 96.dp else 0.dp,
+            bottomContentInset(hasFab),
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
@@ -335,17 +356,35 @@ fun ReportsScreen(
                     Text("Reports", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     if (showManage) manageButton()
                 }
-                IconButton(
-                    onClick = {
-                        if (isSavedPage) isCreatingReport = true
-                        else showAddWidgetSheet = true
-                    },
-                    modifier = Modifier.testTag("reportsAddButton"),
-                ) {
-                    Icon(
-                        Icons.Outlined.Add,
-                        contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
-                    )
+                Box {
+                    IconButton(
+                        onClick = {
+                            when {
+                                !isSavedPage -> showAddWidgetSheet = true
+                                reportAiEnabled -> createMenuOpen = true
+                                else -> isCreatingReport = true
+                            }
+                        },
+                        modifier = Modifier.testTag("reportsAddButton"),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Add,
+                            contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
+                        )
+                    }
+                    androidx.compose.material3.DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Create custom report") },
+                            leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                            onClick = { createMenuOpen = false; isCreatingReport = true },
+                        )
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(androidx.compose.ui.res.stringResource(R.string.report_ai_action)) },
+                            leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+                            onClick = { createMenuOpen = false; describingReport = true },
+                            modifier = Modifier.testTag("reportsDescribeWithAi"),
+                        )
+                    }
                 }
             }
         }
@@ -379,6 +418,13 @@ fun ReportsScreen(
                     onCreatePage = { showCreatePageDialog = true },
                     onRenamePage = { showRenamePageDialog = true },
                     onDeletePage = { showDeletePageDialog = true },
+                    onExportPage = if (onExportDashboard != null && selected.id != SAVED_PAGE_ID) ({
+                        exportPageId = selected.id
+                        exportDashboard.launch("Actua dashboard.json")
+                    }) else null,
+                    onImportPage = if (onImportDashboard != null) ({
+                        importDashboard.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                    }) else null,
                 )
             }
             if (showDashboardPeriod && !period.isCurrent(today)) item {
@@ -484,6 +530,16 @@ fun ReportsScreen(
             )
         }
     }
+    if (describingReport) {
+        ReportAiDialog(
+            data = ruleEditorData,
+            onDraft = { draft ->
+                describingReport = false
+                editingReport = draft
+            },
+            onDismiss = { describingReport = false },
+        )
+    }
     if (isCreatingReport || editingReport != null) {
         androidx.activity.compose.BackHandler {
             isCreatingReport = false
@@ -513,7 +569,8 @@ fun ReportsScreen(
                     isCreatingReport = false
                     editingReport = null
                 },
-                modifier = Modifier.fillMaxSize(),
+                // The builder's bottom action bar stays above the floating tab bar.
+                modifier = Modifier.fillMaxSize().padding(bottom = floatingBarClearance()),
             )
         }
     }
@@ -556,6 +613,12 @@ fun ReportsScreen(
                 showAddWidgetSheet = false
                 isCreatingReport = true
             },
+            onDescribeReport = if (reportAiEnabled) {
+                {
+                    showAddWidgetSheet = false
+                    describingReport = true
+                }
+            } else null,
         )
     }
 
@@ -1167,6 +1230,8 @@ private fun DashboardPicker(
     onCreatePage: (() -> Unit)? = null,
     onRenamePage: (() -> Unit)? = null,
     onDeletePage: (() -> Unit)? = null,
+    onExportPage: (() -> Unit)? = null,
+    onImportPage: (() -> Unit)? = null,
 ) {
     var anchorWidth by remember { mutableStateOf(0) }
     val anchorWidthDp = with(LocalDensity.current) { anchorWidth.toDp() }
@@ -1217,6 +1282,18 @@ private fun DashboardPicker(
                         text = { Text("Rename page...") },
                         leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                         onClick = { onOpenChange(false); onRenamePage() },
+                    )
+                }
+                if (onExportPage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.report_export_dashboard)) },
+                        onClick = { onOpenChange(false); onExportPage() },
+                    )
+                }
+                if (onImportPage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.report_import_dashboard)) },
+                        onClick = { onOpenChange(false); onImportPage() },
                     )
                 }
                 if (onDeletePage != null && selected.id != SAVED_PAGE_ID && pages.count { it.id != SAVED_PAGE_ID } > 1) {
@@ -1588,6 +1665,7 @@ private fun Spending(widget: ReportWidget, hideDecimals: Boolean, onDrillDown: (
         Spacer(Modifier.weight(1f - currentFraction).height(9.dp)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, actuaPillShape()))
     }
+    SpendingExplanationAction(widget, onDrillDown)
 }
 
 @Composable
@@ -2237,7 +2315,9 @@ private fun FullScreenWidget(
             if (tab == 0) {
                 val header = calculateWidgetHeader(widget, hideDecimals)
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screenHorizontal),
+                    // The chart scrolls under the floating tab bar and ends above it.
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        .padding(Spacing.screenHorizontal).padding(bottom = floatingBarClearance()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     header.headlineValue?.let {
@@ -2274,7 +2354,11 @@ private fun DataTableTab(
         )
         return
     }
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = Spacing.screenHorizontal)) {
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = Spacing.screenHorizontal),
+        // The last rows scroll clear of the floating tab bar.
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = floatingBarClearance()),
+    ) {
         if (onExport != null) item {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -2383,6 +2467,7 @@ private fun AddWidgetSheet(
     onDismiss: () -> Unit,
     onAddWidget: (type: String, metaJson: String?) -> Unit,
     onCreateCustomReport: () -> Unit,
+    onDescribeReport: (() -> Unit)? = null,
 ) {
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -2418,6 +2503,17 @@ private fun AddWidgetSheet(
             }
 
             ActuaGroupLabel("Custom Reports")
+            if (onDescribeReport != null) {
+                ActuaFormCard {
+                    ActuaFormRow(
+                        icon = Icons.Outlined.AutoAwesome,
+                        label = androidx.compose.ui.res.stringResource(R.string.report_ai_action),
+                        value = null,
+                        onClick = onDescribeReport,
+                        modifier = Modifier.testTag("addSheetDescribeReport"),
+                    )
+                }
+            }
             if (savedReports.isEmpty()) {
                 ActuaFormCard {
                     Column(

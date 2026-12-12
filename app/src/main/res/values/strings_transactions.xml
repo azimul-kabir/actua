@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="action_add">Add</string>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
@@ -60,6 +60,7 @@
     <string name="transaction_add_another_split">Add another split</string>
     <string name="transaction_split_divide_evenly">Divide evenly</string>
     <string name="transaction_split_divide_percent">By percentage</string>
+    <string name="transaction_split_use_budgeted">Use budgeted amounts</string>
     <string name="transaction_split_percent_title">Divide by percentage</string>
     <string name="transaction_split_percent_total">Total: %1$s%%</string>
     <string name="transaction_split_percent_must_total">Total: %1$s%%. Percentages must add up to 100%%.</string>
@@ -148,6 +149,17 @@
     <string name="transactions_saved_filter_apply">Apply saved filter</string>
     <string name="transactions_saved_filter_manage">Rename or delete saved filter</string>
     <string name="transactions_saved_filter_rename">Rename</string>
+    <string name="transactions_filter_date_range">Date range</string>
+    <string name="transactions_filter_date_range_clear">Clear date range</string>
+    <string name="transactions_filter_date_range_between">%1$s – %2$s</string>
+    <string name="transactions_filter_date_range_from">From %1$s</string>
+    <string name="transactions_filter_date_range_until">Until %1$s</string>
+    <string name="transactions_filter_category">Category</string>
+    <string name="transactions_filter_account">Account</string>
+    <string name="transactions_filter_any">Any</string>
+    <string name="transactions_filter_clear_named">Clear %1$s filter</string>
+    <string name="transactions_saved_filter_missing">This filter uses a category or account that no longer exists, so it can\'t be applied. Rename it or delete it.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, uses a category or account that no longer exists</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d transaction</item>
         <item quantity="other">%1$d transactions</item>
