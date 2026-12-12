@@ -510,6 +510,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] With the Add tab in the tab bar, it shows a round accent + of the same size in the floating and the regular bar, with tab labels on and off, and tapping it opens Add transaction.
 - [ ] With tab labels off, the floating and the regular tab bar are slimmer than with labels on, in Card and Flat layout; the icons, the selected highlight and the Add tab's round + fit without clipping.
 - [ ] On the Budget tab (Plan and table views, card and flat layouts) swipe a category with a balance either way: the Move money sheet opens prefilled, or Cover overspending for an overspent one, and nothing changes until you confirm; income categories and categories with a zero balance don't swipe; set Settings → Transactions → Swipe a budget category to None and the swipe stops; tapping, long-press, vertical scrolling, the back gesture and TalkBack custom actions still work, also at large font scale.
+- [ ] In Card layout, a swiped Budget category row and its background stay inside the card, following its rounded corners on the first and last rows, with no gap between them; in Flat layout they span the full width.
 
 ## Release/distribution
 

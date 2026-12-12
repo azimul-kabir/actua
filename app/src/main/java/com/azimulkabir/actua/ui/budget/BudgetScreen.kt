@@ -601,6 +601,7 @@ fun BudgetScreen(
             )
             val tableStacked = budgetView != "Plan" && tableLayout == null
             val categorySwipeAction = LocalBudgetSwipeState.current?.action ?: DefaultBudgetSwipeAction
+            val swipeRowsAreCards = !isFlatLayout() && tableStyle != TableStyle.Flat
             // One row of the category list, shared by the grouped list and the flat Favorites list. [visible] is false
             // for the rows of a collapsed group.
             val categoryRow: @Composable (BudgetGroup, BudgetCategory, Int, Int, Boolean) -> Unit = { group, category, index, count, visible ->
@@ -622,7 +623,8 @@ fun BudgetScreen(
                             onLongClick = { selectedCategory = category },
                         )
                     } else if (budgetView == "Plan") {
-                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category }) {
+                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category },
+                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) {
                         PlanBudgetCategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -640,7 +642,8 @@ fun BudgetScreen(
                         )
                         }
                     } else {
-                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category }) {
+                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category },
+                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) {
                         CategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
