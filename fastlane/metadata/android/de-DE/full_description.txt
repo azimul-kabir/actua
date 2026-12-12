@@ -28,7 +28,11 @@ IMPORTIEREN, EXPORTIEREN UND SYNCHRONISIEREN
 
 FÜR ANDROID GEMACHT
 
-Actua ist eine native Android-App mit Material-3-Oberfläche, anpassbarer Navigation und Karten- oder Flach-Layout. Füge Widgets für dein Budget, Lieblingskategorien, Kontostände, Rechnungen, Ausgabentrends und Berichte hinzu oder starte direkt über Launcher-Verknüpfungen. Verfügbar auf Englisch (USA und Kanada), Französisch, Deutsch, Italienisch, Japanisch, Russisch, vereinfachtem Chinesisch, brasilianischem Portugiesisch und Spanisch.
+Actua ist eine native Android-App mit Material-3-Oberfläche, anpassbarer Navigation und Karten- oder Flach-Layout. Mit Widgets und Launcher-Verknüpfungen. Verfügbar in 9 Sprachen.
+
+OPTIONALE KI
+
+KI ist aus, bis du deinen API-Schlüssel oder lokalen Server einträgst. Sie liest Belege und Auszüge, entwirft Buchungen, Regeln und Berichte, filtert und kategorisiert. Vor jeder Anfrage an deinen Anbieter bestätigst du. Er kann Kosten berechnen.
 
 DEINE DATEN, DEIN SERVER
 
