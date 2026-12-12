@@ -149,12 +149,11 @@ internal fun FloatingNavigationBar(
         Surface(
             modifier = Modifier.fillMaxWidth().height(height),
             shape = layoutAwareShape(height / 2),
-            // With the blur the fill is see-through glass over the blurred screen, and the drop shadow is dropped
-            // because it would show through as a grey cast; the border carries the edge. Without it the bar is opaque,
-            // so text scrolling under it never ghosts through, and keeps its shadow.
+            // With the blur the fill is see-through glass over the blurred screen; without it the bar is opaque,
+            // so text scrolling under it never ghosts through. The bar casts a shadow either way in Card layout.
             color = if (blurring) Color.Transparent else fill,
             tonalElevation = 0.dp,
-            shadowElevation = if (blurring) 0.dp else 6.dp,
+            shadowElevation = if (isFlatLayout()) 0.dp else 6.dp,
             border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
