@@ -40,6 +40,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the Add tab showing as a flat pill instead of a circle in the floating tab bar ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
 - Fixed a currency or format chosen for one budget also applying to other budgets ([#2135](https://github.com/azimul-kabir/actua/pull/2135))
 - Fixed the press highlight on Plan view category rows covering only part of the row ([#2132](https://github.com/azimul-kabir/actua/pull/2132))
 - Fixed the extra space above the floating Transaction button at the bottom of Budget and Accounts ([#2130](https://github.com/azimul-kabir/actua/pull/2130))
