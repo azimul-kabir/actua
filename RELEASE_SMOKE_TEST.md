@@ -186,6 +186,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 3.2.0 In Review captured, set a category on one row and then one for all rows, import, and verify each row's category.
 - [ ] 3.2.0 Upgrade from 3.1.0 with a currency override on one of two budgets: the budget open after updating keeps it, the other shows Same as budget.
 - [ ] 3.2.0 Choose English (Canada) and confirm the app switches and the What's new card shows.
+- [ ] 3.2.0 Type an amount on a new transaction, then switch dark theme and rotate: the form keeps it. Repeat while editing a saved transaction, which stays in Edit.
 - [ ] On the main Transactions tab, filter by a search or status chip and tap **Save filter**; the named chip reapplies both, long-press renames or deletes it, and a different budget does not show it.
 - [ ] On the main Transactions tab, tap the **Category** and **Account** chips and pick one of each; only matching rows show (a split matches its lines' categories), **Any** or the clear icon removes the filter, and saving restores both. Rename the category or account and the saved chip still works; delete one and its saved chip shows a warning, opens the rename/delete dialog explaining it is missing instead of applying, and can be deleted.
 - [ ] In Global Search, type a query, pick a type chip and tap **Save filter**; the chip restores both, long-press renames or deletes it, and a different budget does not show it.

@@ -40,6 +40,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed a theme change or rotation clearing an unsaved transaction ([#2161](https://github.com/azimul-kabir/actua/pull/2161))
 - Fixed a currency or format chosen for one budget also applying to other budgets ([#2135](https://github.com/azimul-kabir/actua/pull/2135))
 - Fixed the account picker reopening after a category change on a new transaction ([#2052](https://github.com/azimul-kabir/actua/pull/2052))
 - Fixed Add transaction opening with the keypad flashing over the previous screen ([#2121](https://github.com/azimul-kabir/actua/pull/2121))
