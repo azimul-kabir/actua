@@ -3203,6 +3203,7 @@ fun AppNavigation(
                 nonWorkingDays = homeMonthStart.nonWorkingDays,
                 accounts = accounts,
                 payeeNames = payeeNames,
+                suggestedPayees = suggestedPayees,
                 hideDecimalPlaces = hideDecimalPlaces,
                 conventionalAmountEntry = conventionalAmountEntry,
                 context = context,

@@ -42,6 +42,7 @@ internal fun NavigationScheduleScreens(
     nonWorkingDays: com.azimulkabir.actua.data.home.NonWorkingDays,
     accounts: List<Account>,
     payeeNames: List<String>,
+    suggestedPayees: List<String>,
     hideDecimalPlaces: Boolean,
     conventionalAmountEntry: Boolean,
     context: Context,
@@ -195,6 +196,8 @@ internal fun NavigationScheduleScreens(
         DetailDestination.ImportTransactions -> ImportTransactionsScreen(
             accounts = accounts.filterNot { it.closed },
             categories = reviewCategories,
+            payeeOptions = payeeNames,
+            suggestedPayees = suggestedPayees,
             findMatches = { accountId, candidates ->
                 repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
             },
@@ -215,6 +218,8 @@ internal fun NavigationScheduleScreens(
             ImportTransactionsScreen(
                 accounts = accounts.filterNot { it.closed },
                 categories = reviewCategories,
+                payeeOptions = payeeNames,
+                suggestedPayees = suggestedPayees,
                 findMatches = { accountId, candidates ->
                     repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
                 },

@@ -116,6 +116,10 @@ import com.azimulkabir.actua.ui.components.ActuaMenuRow
 import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.data.budget.ActiveTagRepository
+import com.azimulkabir.actua.ui.transactions.PickerTextField
+import com.azimulkabir.actua.ui.transactions.TRANSFER_PAYEE_PREFIX
+import com.azimulkabir.actua.ui.transactions.TagAutocompleteField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
@@ -209,8 +213,16 @@ fun ImportTransactionsScreen(
     onOpenCapturedReview: () -> Unit = {},
     /** Category choices (label to id) offered on captured rows (#2089). */
     categories: List<Pair<String, String>> = emptyList(),
+    /** Existing payee names offered in the review's payee picker; typing a new name still works. */
+    payeeOptions: List<String> = emptyList(),
+    /** Actual's Suggested Payees, shown first in the payee picker. */
+    suggestedPayees: List<String> = emptyList(),
 ) {
     val context = LocalContext.current
+    val tagRepository = remember { ActiveTagRepository(context) }
+    var tagVersion by remember { mutableStateOf(0L) }
+    val availableTags = remember(tagVersion) { tagRepository.tags(tagVersion) }
+    val distinctPayeeOptions = remember(payeeOptions) { payeeOptions.distinct().filterNot { it.startsWith(TRANSFER_PAYEE_PREFIX) } }
     // Configuration-aware resource access; re-captured on every recomposition (#424 pattern).
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -1009,12 +1021,25 @@ fun ImportTransactionsScreen(
                         }
                         OutlinedTextField(row.date, { rows[index] = row.copy(date = it) }, label = { Text(stringResource(R.string.date_iso_label)) },
                             isError = invalid, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(row.payee, { rows[index] = row.copy(payee = it) }, label = { Text(stringResource(R.string.payee)) },
-                            singleLine = true, modifier = Modifier.fillMaxWidth())
+                        PickerTextField(
+                            label = stringResource(R.string.payee), value = row.payee,
+                            options = distinctPayeeOptions,
+                            suggested = suggestedPayees,
+                            onValueChange = { rows[index] = row.copy(payee = it) },
+                            allowCustom = true,
+                            placeholder = stringResource(R.string.transaction_choose_payee),
+                        )
                         OutlinedTextField(row.amount, { rows[index] = row.copy(amount = it) }, label = { Text(stringResource(R.string.signed_amount)) },
                             isError = invalid, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(row.notes, { rows[index] = row.copy(notes = it) }, label = { Text(stringResource(R.string.notes)) },
-                            modifier = Modifier.fillMaxWidth())
+                        TagAutocompleteField(
+                            value = row.notes,
+                            tags = availableTags,
+                            onValueChange = { rows[index] = row.copy(notes = it) },
+                            onCreateTag = { name -> tagRepository.create(name)?.also { tagVersion += 1 } },
+                            label = stringResource(R.string.notes),
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = stringResource(R.string.transaction_add_note_or_tag),
+                        )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = {
                                 rows.removeAt(index)
