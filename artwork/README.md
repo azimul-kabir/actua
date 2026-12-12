@@ -27,7 +27,9 @@ bar (9:41, full battery and Wi-Fi), then framed at 720 × 1280. For 3.0 on 1 Dec
 `category-icons`, `split-percent` and `foreign-currency` added, the same way, with demo emoji
 icons on the categories and accounts; every framed image now carries the Cutout badge with a lowercase "actua" wordmark in Inter
 Black, as do the heroes and the feature graphic. Write the name as "Actua" in text.
-`widgets.png` (a home-screen widget showcase) and `supporter-extras.png` (a drawn infographic)
+On 12 Dec 2026, for 3.2, `budget-table`, `accounts`, `category-icons`, `add-transaction`,
+`split-percent`, `reports` and `bills-calendar` were recaptured in both themes at 1080 × 2400;
+the other framed screenshots are from the earlier captures. `widgets.png` (a home-screen widget showcase) and `supporter-extras.png` (a drawn infographic)
 are not device captures.
 
 `actua-promo-poster.png` is the poster frame of the README promo video, `actua-promo.mp4`.
