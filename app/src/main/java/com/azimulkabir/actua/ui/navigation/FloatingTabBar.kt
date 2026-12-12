@@ -246,7 +246,7 @@ private const val FloatingTabBarBlurredFillAlpha = 0.6f
 /**
  * The floating Transaction button: an icon-only + drawn like [FloatingNavigationBar] so the two read as one set.
  * With [backdrop] (and a device that can blur) it is see-through glass; otherwise it is opaque. In Card layout it
- * casts a shadow either way. In Flat layout it takes flat corners and never casts a shadow.
+ * casts a shadow either way. In Flat layout it takes flat corners and a thin outline, and never casts a shadow.
  */
 @Composable
 internal fun TransactionFab(
@@ -267,6 +267,8 @@ internal fun TransactionFab(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 0.dp,
         shadowElevation = if (flat) 0.dp else 6.dp,
+        // Flat casts no shadow, so the edge is drawn, as on the tab bar.
+        border = if (flat) BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant) else null,
     ) {
         Box(
             Modifier.fillMaxSize().clip(shape)
