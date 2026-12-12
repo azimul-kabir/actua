@@ -38,6 +38,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed Add transaction opening with the keypad flashing over the previous screen and the tab bar sliding behind the page ([#2121](https://github.com/azimul-kabir/actua/pull/2121))
 - Fixed expanded reports and the report builder ending under the floating tab bar ([#2113](https://github.com/azimul-kabir/actua/pull/2113))
 - Fixed the account picker reopening after a category change on a new transaction ([#2052](https://github.com/azimul-kabir/actua/pull/2052))
 
