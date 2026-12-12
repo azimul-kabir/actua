@@ -508,6 +508,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Budget tab in Plan view: pressing the name line, the progress bar or the Budgeted or Spent line of a category row highlights the whole row edge to edge, each tap still opens its own screen, and the Balance pill keeps its own pill-shaped highlight.
 - [ ] With two budgets, choose a currency under Manage > Language & Formats on one and switch: the other still shows its own setting, and switching back shows the chosen currency, in the app and in widgets.
 - [ ] With the Add tab in the tab bar, it shows a round accent + of the same size in the floating and the regular bar, with tab labels on and off, and tapping it opens Add transaction.
+- [ ] With tab labels off, the floating and the regular tab bar are slimmer than with labels on, in Card and Flat layout; the icons, the selected highlight and the Add tab's round + fit without clipping.
 
 ## Release/distribution
 

@@ -30,6 +30,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Changed the tab bar to be slimmer again when tab labels are off, with the floating or the regular bar ([#2141](https://github.com/azimul-kabir/actua/pull/2141))
 - Changed the floating tab bar and Transaction button to cast a shadow in Card layout, and the button to show more of the blur behind it ([#2139](https://github.com/azimul-kabir/actua/pull/2139))
 - Changed the tab bars and the floating Transaction button to follow the Material 3 navigation bar and FAB specs: an icon-only highlight, a shorter bar and standard label size ([#2124](https://github.com/azimul-kabir/actua/pull/2124))
 - Changed the floating Transaction button and the selected floating tab to a stronger accent color, and tightened the gap above the button ([#2119](https://github.com/azimul-kabir/actua/pull/2119))

@@ -115,7 +115,8 @@ class FloatingTabBarTest {
         val labeledHeight = bar.getUnclippedBoundsInRoot().let { it.bottom - it.top }
         composeRule.runOnIdle { showLabels = false }
         val iconOnlyHeight = bar.getUnclippedBoundsInRoot().let { it.bottom - it.top }
-        assertEquals(0f, (labeledHeight - iconOnlyHeight).value, 1f)
+        // Without labels the bar drops from Material's 80 dp to 56 dp.
+        assertEquals(24f, (labeledHeight - iconOnlyHeight).value, 1f)
         composeRule.onNodeWithContentDescription("Home").assertIsSelected()
         composeRule.onNodeWithContentDescription("Add").assertIsNotSelected().performClick().assertIsSelected()
         composeRule.runOnIdle { regular = false }
