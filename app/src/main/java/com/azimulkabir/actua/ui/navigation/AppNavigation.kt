@@ -3269,39 +3269,11 @@ fun AppNavigation(
                 MainDestination.Home -> HomeScreen(
                     modifier = contentModifier,
                     creditCardAccountIds = creditCardAccountIds,
-                    projection = remember(
-                        budgetData,
-                        accounts,
-                        schedules,
-                        transactions,
-                        favoriteCategoryIds,
-                        favoriteAccountIds,
-                        favoriteReportIds,
-                        reportSnapshot,
-                        homeToday,
-                        homeMonthStart,
-                        budgetDisplay.showHidden,
-                        budgetDisplay.hideFullySpent,
-                        hideIncomeGroupInBudget,
-                    ) {
-                        HomeDashboardProjection.from(
-                            budgetOverview = budgetOverview,
-                            budgetGroups = budgetGroups,
-                            accounts = accounts,
-                            reportDashboards = reportSnapshot?.dashboards.orEmpty(),
-                            schedules = schedules,
-                            transactions = transactions,
-                            favoriteCategoryIds = favoriteCategoryIds,
-                            favoriteAccountIds = favoriteAccountIds,
-                            favoriteReportIds = favoriteReportIds,
-                            month = shownBudgetMonth,
-                            monthStart = homeMonthStart,
-                            today = homeToday,
-                            showHiddenCategories = budgetDisplay.showHidden,
-                            hideFullySpentCategories = budgetDisplay.hideFullySpent,
-                            hideIncomeGroup = hideIncomeGroupInBudget,
-                        )
-                    },
+                    projection = rememberHomeProjection(
+                        budgetData, accounts, schedules, transactions,
+                        favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
+                        reportSnapshot, homeToday, homeMonthStart, budgetDisplay, hideIncomeGroupInBudget,
+                    ),
                     budgetDisplay = budgetDisplay,
                     showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
@@ -4253,4 +4225,42 @@ private suspend fun recordSavedPayeeLocation(context: Context, repository: Actua
     if (location is CurrentLocationResult.Success) {
         repository.withBackgroundOperation { repository.recordPayeeLocation(saved.payee, location.coordinates) }
     }
+}
+
+/** The Home dashboard projection, rebuilt only when one of its inputs changes. */
+@Composable
+private fun rememberHomeProjection(
+    budgetData: BudgetMonthData,
+    accounts: List<Account>,
+    schedules: List<ScheduleListItem>,
+    transactions: List<Transaction>,
+    favoriteCategoryIds: Set<String>,
+    favoriteAccountIds: Set<String>,
+    favoriteReportIds: Set<String>,
+    reportSnapshot: ReportSnapshot?,
+    today: java.time.LocalDate,
+    monthStart: MonthStartRule,
+    budgetDisplay: BudgetDisplayOptions,
+    hideIncomeGroup: Boolean,
+): HomeDashboardProjection = remember(
+    budgetData, accounts, schedules, transactions, favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
+    reportSnapshot, today, monthStart, budgetDisplay.showHidden, budgetDisplay.hideFullySpent, hideIncomeGroup,
+) {
+    HomeDashboardProjection.from(
+        budgetOverview = budgetData.overview,
+        budgetGroups = budgetData.groups,
+        accounts = accounts,
+        reportDashboards = reportSnapshot?.dashboards.orEmpty(),
+        schedules = schedules,
+        transactions = transactions,
+        favoriteCategoryIds = favoriteCategoryIds,
+        favoriteAccountIds = favoriteAccountIds,
+        favoriteReportIds = favoriteReportIds,
+        month = budgetData.month,
+        monthStart = monthStart,
+        today = today,
+        showHiddenCategories = budgetDisplay.showHidden,
+        hideFullySpentCategories = budgetDisplay.hideFullySpent,
+        hideIncomeGroup = hideIncomeGroup,
+    )
 }
