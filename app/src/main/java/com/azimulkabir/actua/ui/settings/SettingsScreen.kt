@@ -1,7 +1,8 @@
 package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
-import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeAction
+import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeLeft
+import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
@@ -687,11 +688,18 @@ fun SettingsScreen(
                         }
                         SettingsDivider()
                         LocalBudgetSwipeState.current?.let { budgetSwipe ->
+                            val options = BudgetSwipeAction.entries.map { SettingsChoiceOption(it.key, stringResource(it.labelRes)) }
                             SettingsChoice(
-                                stringResource(R.string.settings_swipe_budget_category),
-                                budgetSwipe.action.key,
-                                BudgetSwipeAction.entries.map { SettingsChoiceOption(it.key, stringResource(it.labelRes)) },
-                            ) { budgetSwipe.update(BudgetSwipeAction.fromKey(it, DefaultBudgetSwipeAction)) }
+                                stringResource(R.string.settings_swipe_budget_right),
+                                budgetSwipe.right.key,
+                                options,
+                            ) { budgetSwipe.updateRight(BudgetSwipeAction.fromKey(it, DefaultBudgetSwipeRight)) }
+                            SettingsDivider()
+                            SettingsChoice(
+                                stringResource(R.string.settings_swipe_budget_left),
+                                budgetSwipe.left.key,
+                                options,
+                            ) { budgetSwipe.updateLeft(BudgetSwipeAction.fromKey(it, DefaultBudgetSwipeLeft)) }
                             SettingsDivider()
                         }
                         SettingsToggle(

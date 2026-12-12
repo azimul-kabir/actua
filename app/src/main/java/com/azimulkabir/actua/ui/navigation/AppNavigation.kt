@@ -141,6 +141,7 @@ import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.ui.accounts.CloseAccountOptions
 import com.azimulkabir.actua.ui.accounts.CloseCategoryGroup
 import com.azimulkabir.actua.ui.automation.BudgetAutomationScreen
+import com.azimulkabir.actua.ui.budget.LocalBudgetAddTransaction
 import com.azimulkabir.actua.ui.budget.BudgetScreen
 import com.azimulkabir.actua.ui.budget.CategoryBudgetAction
 import androidx.compose.ui.window.Dialog
@@ -181,6 +182,7 @@ import com.azimulkabir.actua.ui.search.GlobalSearchScreen
 import com.azimulkabir.actua.ui.home.GreetingStrip
 import com.azimulkabir.actua.ui.home.HomeScreen
 import com.azimulkabir.actua.ui.home.HomeDashboardProjection
+import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.categoryKey
 import com.azimulkabir.actua.model.findCategory
@@ -469,6 +471,9 @@ private fun BudgetSwitchDialog() {
 
 /** Where "Go to other side" came from, so Back can return to that register and row. */
 private data class TransferOrigin(val account: String?, val category: String?, val month: String?, val transactionId: String)
+
+/** As the category to reopen after the editor: none, so leaving it returns to the Budget list itself. */
+private const val RETURN_TO_BUDGET_LIST = ""
 
 @Composable
 fun AppNavigation(
@@ -1350,6 +1355,18 @@ fun AppNavigation(
         detail = DetailDestination.EditTransaction
     }
 
+    // A Budget row swipe: the category is filled in, and leaving the editor returns to the list, not to a category.
+    fun openAddTransactionFromBudgetRow(category: BudgetCategory) {
+        addOrigin = MainDestination.Budget
+        transactionCategory = categoryChoices.labelOf(category.id, category.name)
+        editorReturnCategory = RETURN_TO_BUDGET_LIST
+        editingTransaction = null
+        newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
+        editorReturnsToTransactions = false
+        editorReturnsToCategory = true
+        detail = DetailDestination.EditTransaction
+    }
+
     val fabScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -2033,6 +2050,7 @@ fun AppNavigation(
     ) { innerPadding ->
         CompositionLocalProvider(
             LocalFloatingTabBar provides !regularTabBar,
+            LocalBudgetAddTransaction provides ::openAddTransactionFromBudgetRow,
             LocalScaffoldBottomInset provides innerPadding.calculateBottomPadding(),
             LocalCategoryEmojis provides if (budgetDisplay.showCategoryIcons) categoryEmojis else emptyMap(),
             LocalCategoryIconEditor provides categoryIconEditor,

@@ -125,7 +125,8 @@ class BudgetPlanCellActionsTest {
             .fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
         assertEquals(
             listOf(R.string.budget_budget_details, R.string.budget_edit_budgeted, R.string.budget_transactions_month,
-                R.string.budget_cover_overspending).map(context::getString),
+                // The default left swipe adds one; the default right swipe is the cover action already listed.
+                R.string.budget_cover_overspending, R.string.transaction_add).map(context::getString),
             actions,
         )
     }

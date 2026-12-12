@@ -7,16 +7,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BudgetCategorySwipeTest {
+    private val spending = BudgetCategory(name = "Food", assigned = 100, spent = 40)
+    private val overspent = BudgetCategory(name = "Food", assigned = 100, spent = 140)
+    private val empty = BudgetCategory(name = "Food", assigned = 100, spent = 100)
+    private val income = BudgetCategory(name = "Pay", assigned = 0, spent = 0, actualAvailable = 500, isIncome = true)
+
     @Test
-    fun `expense categories with a balance or overspending swipe`() {
-        assertTrue(isBudgetSwipeable(BudgetCategory(name = "Food", assigned = 100, spent = 40)))
-        assertTrue(isBudgetSwipeable(BudgetCategory(name = "Food", assigned = 100, spent = 140)))
+    fun `moving money needs a balance or overspending`() {
+        assertTrue(budgetSwipeApplies(BudgetSwipeAction.MOVE_MONEY, spending))
+        assertTrue(budgetSwipeApplies(BudgetSwipeAction.MOVE_MONEY, overspent))
+        assertFalse(budgetSwipeApplies(BudgetSwipeAction.MOVE_MONEY, empty))
     }
 
     @Test
-    fun `income and empty categories do not swipe`() {
-        assertFalse(isBudgetSwipeable(BudgetCategory(name = "Pay", assigned = 0, spent = 0, actualAvailable = 500, isIncome = true)))
-        assertFalse(isBudgetSwipeable(BudgetCategory(name = "Food", assigned = 100, spent = 100)))
+    fun `adding and viewing transactions work on an empty category`() {
+        assertTrue(budgetSwipeApplies(BudgetSwipeAction.ADD_TRANSACTION, empty))
+        assertTrue(budgetSwipeApplies(BudgetSwipeAction.VIEW_TRANSACTIONS, empty))
+    }
+
+    @Test
+    fun `income categories and None never swipe`() {
+        BudgetSwipeAction.entries.forEach { assertFalse(budgetSwipeApplies(it, income)) }
+        assertFalse(budgetSwipeApplies(BudgetSwipeAction.NONE, spending))
     }
 
     @Test
@@ -24,7 +36,7 @@ class BudgetCategorySwipeTest {
         BudgetSwipeAction.entries.forEach {
             assertEquals(it, BudgetSwipeAction.fromKey(it.key, BudgetSwipeAction.NONE))
         }
-        assertEquals(DefaultBudgetSwipeAction, BudgetSwipeAction.fromKey("other", DefaultBudgetSwipeAction))
-        assertEquals(DefaultBudgetSwipeAction, BudgetSwipeAction.fromKey(null, DefaultBudgetSwipeAction))
+        assertEquals(DefaultBudgetSwipeRight, BudgetSwipeAction.fromKey("other", DefaultBudgetSwipeRight))
+        assertEquals(DefaultBudgetSwipeLeft, BudgetSwipeAction.fromKey(null, DefaultBudgetSwipeLeft))
     }
 }

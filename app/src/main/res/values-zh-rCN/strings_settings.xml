@@ -460,6 +460,7 @@
     <string name="settings_swipe_right">向右滑动交易</string>
     <string name="settings_swipe_left">向左滑动交易</string>
     <string name="settings_swipe_toggle_cleared">切换已清算</string>
-    <string name="settings_swipe_budget_category">滑动预算类别</string>
+    <string name="settings_swipe_budget_right">向右滑动预算类别</string>
+    <string name="settings_swipe_budget_left">向左滑动预算类别</string>
     <string name="settings_swipe_budget_move_money">转移资金或弥补超支</string>
 </resources>

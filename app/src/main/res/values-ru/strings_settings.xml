@@ -460,6 +460,7 @@
     <string name="settings_swipe_right">Смахнуть транзакцию вправо</string>
     <string name="settings_swipe_left">Смахнуть транзакцию влево</string>
     <string name="settings_swipe_toggle_cleared">Переключить «Проведена»</string>
-    <string name="settings_swipe_budget_category">Смахнуть категорию бюджета</string>
+    <string name="settings_swipe_budget_right">Смахнуть категорию бюджета вправо</string>
+    <string name="settings_swipe_budget_left">Смахнуть категорию бюджета влево</string>
     <string name="settings_swipe_budget_move_money">Переместить деньги или покрыть перерасход</string>
 </resources>

@@ -31,6 +31,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Changed the Budget category swipe to take a separate action for each direction: Move money or Cover overspending (right), Add transaction (left), this month's transactions, or none ([#2150](https://github.com/azimul-kabir/actua/pull/2150))
 - Changed the default tab bar to the floating bar, which no longer hides while scrolling unless you turn that on ([#2146](https://github.com/azimul-kabir/actua/pull/2146))
 - Changed the tab bar to be slimmer again when tab labels are off, with the floating or the regular bar ([#2141](https://github.com/azimul-kabir/actua/pull/2141))
 - Changed the floating tab bar and Transaction button to cast a shadow in Card layout, and the button to show more of the blur behind it ([#2139](https://github.com/azimul-kabir/actua/pull/2139))

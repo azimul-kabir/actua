@@ -460,6 +460,7 @@
     <string name="settings_swipe_right">Balayer une transaction vers la droite</string>
     <string name="settings_swipe_left">Balayer une transaction vers la gauche</string>
     <string name="settings_swipe_toggle_cleared">Basculer pointée</string>
-    <string name="settings_swipe_budget_category">Balayer une catégorie du budget</string>
+    <string name="settings_swipe_budget_right">Balayer une catégorie du budget vers la droite</string>
+    <string name="settings_swipe_budget_left">Balayer une catégorie du budget vers la gauche</string>
     <string name="settings_swipe_budget_move_money">Déplacer de l’argent ou couvrir un dépassement</string>
 </resources>
