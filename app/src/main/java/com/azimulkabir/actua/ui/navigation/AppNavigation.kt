@@ -3276,6 +3276,7 @@ fun AppNavigation(
             } else when (shownDestination) {
                 MainDestination.Home -> HomeScreen(
                     modifier = contentModifier,
+                    creditCardAccountIds = remember(creditCards) { creditCards.mapTo(HashSet()) { it.accountId } },
                     projection = remember(
                         budgetData,
                         accounts,

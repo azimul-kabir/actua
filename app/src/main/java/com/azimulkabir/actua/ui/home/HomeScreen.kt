@@ -147,6 +147,7 @@ fun HomeScreen(
     budgetDisplay: BudgetDisplayOptions = BudgetDisplayOptions(),
     showAccountTypeLabels: Boolean = true,
     showAccountTypeIcons: Boolean = true,
+    creditCardAccountIds: Set<String> = emptySet(),
     scheduleFunding: List<BudgetScheduleFunding> = emptyList(),
     greetingFigures: List<GreetingFigure> = emptyList(),
     greetingNickname: String = "",
@@ -211,7 +212,7 @@ fun HomeScreen(
                         projection.favoriteCategories, hideDecimalPlaces, budgetDisplay, scheduleFunding,
                         onBudgetClick, onCategoryClick)
                     HomeSection.FAVORITE_ACCOUNTS -> FavoriteAccountsSection(
-                        projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, onAccountsClick, onAccountClick)
+                        projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, creditCardAccountIds, onAccountsClick, onAccountClick)
                     HomeSection.UPCOMING -> UpcomingSection(
                         projection.upcomingSchedules, hideDecimalPlaces, onSchedulesClick)
                     HomeSection.THIS_MONTH -> ThisMonthSection(
@@ -355,6 +356,7 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
 
 @Composable
 private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean,
+    creditCardAccountIds: Set<String>,
     onViewAccountsClick: () -> Unit,
     onAccountClick: (String) -> Unit) {
     DashboardSectionHeader(stringResource(HomeSection.FAVORITE_ACCOUNTS.titleRes))
@@ -366,7 +368,7 @@ private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boole
         DashboardSurface {
             FiveRowScroller(accounts.size, "favoriteAccountsList") { index, rowHeight ->
                 val account = accounts[index]
-                AccountRow(account, hideDecimals, showTypeIcon, showTypeLabel, rowHeight) { onAccountClick(account.name) }
+                AccountRow(account, hideDecimals, showTypeIcon, showTypeLabel, account.id in creditCardAccountIds, rowHeight) { onAccountClick(account.name) }
                 if (index != accounts.lastIndex) DashboardDivider()
             }
         }
@@ -374,9 +376,9 @@ private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boole
 }
 
 @Composable
-private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean, rowHeight: Dp, onClick: () -> Unit) {
+private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean, isCreditCard: Boolean, rowHeight: Dp, onClick: () -> Unit) {
     val nameStyle = MaterialTheme.typography.bodyLarge
-    val icon = resolveAccountIcon(showTypeIcon, LocalAccountEmojis.current[account.id], account.type, isCreditCard = false)
+    val icon = resolveAccountIcon(showTypeIcon, LocalAccountEmojis.current[account.id], account.type, isCreditCard = isCreditCard)
     DashboardRow(onClick, Modifier.height(rowHeight)) {
         if (icon != null) {
             // A bare glyph, as on the Accounts tab.
