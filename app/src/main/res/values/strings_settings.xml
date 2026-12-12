@@ -465,4 +465,6 @@
     <string name="settings_swipe_right">Swipe a transaction right</string>
     <string name="settings_swipe_left">Swipe a transaction left</string>
     <string name="settings_swipe_toggle_cleared">Toggle cleared</string>
+    <string name="settings_swipe_budget_category">Swipe a budget category</string>
+    <string name="settings_swipe_budget_move_money">Move money or cover overspending</string>
 </resources>

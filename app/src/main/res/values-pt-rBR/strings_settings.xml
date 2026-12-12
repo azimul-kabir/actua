@@ -464,4 +464,6 @@
     <string name="settings_swipe_right">Deslizar uma transação para a direita</string>
     <string name="settings_swipe_left">Deslizar uma transação para a esquerda</string>
     <string name="settings_swipe_toggle_cleared">Alternar confirmado</string>
+    <string name="settings_swipe_budget_category">Deslizar uma categoria do orçamento</string>
+    <string name="settings_swipe_budget_move_money">Mover dinheiro ou cobrir gasto excedido</string>
 </resources>
