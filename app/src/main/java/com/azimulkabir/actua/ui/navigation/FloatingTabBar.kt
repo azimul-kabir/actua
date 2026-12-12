@@ -67,7 +67,7 @@ private val RegularTabBarIconOnlyHeight = 56.dp
 private val TransactionFabSize = 56.dp
 
 /** The accent container stays strong enough under blur that the icon keeps its contrast. */
-private const val TransactionFabBlurredFillAlpha = 0.85f
+private const val TransactionFabBlurredFillAlpha = 0.7f
 
 internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 
@@ -149,12 +149,11 @@ internal fun FloatingNavigationBar(
         Surface(
             modifier = Modifier.fillMaxWidth().height(height),
             shape = layoutAwareShape(height / 2),
-            // With the blur the fill is see-through glass over the blurred screen, and the drop shadow is dropped
-            // because it would show through as a grey cast; the border carries the edge. Without it the bar is opaque,
-            // so text scrolling under it never ghosts through, and keeps its shadow.
+            // With the blur the fill is see-through glass over the blurred screen; without it the bar is opaque,
+            // so text scrolling under it never ghosts through. The bar casts a shadow either way in Card layout.
             color = if (blurring) Color.Transparent else fill,
             tonalElevation = 0.dp,
-            shadowElevation = if (blurring) 0.dp else 6.dp,
+            shadowElevation = if (isFlatLayout()) 0.dp else 6.dp,
             border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
@@ -246,8 +245,8 @@ private const val FloatingTabBarBlurredFillAlpha = 0.6f
 
 /**
  * The floating Transaction button: an icon-only + drawn like [FloatingNavigationBar] so the two read as one set.
- * With [backdrop] (and a device that can blur) it is see-through glass with no shadow; otherwise it is opaque and,
- * in Card layout, keeps a shadow. In Flat layout it takes flat corners and never casts a shadow.
+ * With [backdrop] (and a device that can blur) it is see-through glass; otherwise it is opaque. In Card layout it
+ * casts a shadow either way. In Flat layout it takes flat corners and a thin outline, and never casts a shadow.
  */
 @Composable
 internal fun TransactionFab(
@@ -267,7 +266,9 @@ internal fun TransactionFab(
         color = if (blurring) Color.Transparent else fill,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 0.dp,
-        shadowElevation = if (blurring || flat) 0.dp else 6.dp,
+        shadowElevation = if (flat) 0.dp else 6.dp,
+        // Flat casts no shadow, so the edge is drawn, as on the tab bar.
+        border = if (flat) BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant) else null,
     ) {
         Box(
             Modifier.fillMaxSize().clip(shape)
