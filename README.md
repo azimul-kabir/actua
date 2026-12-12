@@ -294,7 +294,12 @@ com.azimulkabir.actua
 2A:37:71:9A:07:70:CE:4E:03:F3:C0:80:BD:9D:78:0C:22:30:0E:28:DB:67:88:23:B5:59:5C:9A:D5:57:53:CC
 ```
 
-The Google Play version is signed by Google Play App Signing, so its certificate is different.
+The Google Play version is signed by Google Play App Signing, so its certificate is different:
+
+```
+com.azimulkabir.actua
+E3:A3:73:1C:83:F4:B0:9A:A8:DA:18:17:35:37:9D:D7:E4:AB:89:93:A3:D7:75:22:0E:50:D8:18:9B:C6:6A:21
+```
 
 Don't have an Actual server handy? Open **Manage → Connection & Data → Try demo budget** to explore Actua using a completely local sample budget.
 
