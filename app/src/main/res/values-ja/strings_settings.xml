@@ -460,6 +460,7 @@
     <string name="settings_swipe_right">取引を右にスワイプ</string>
     <string name="settings_swipe_left">取引を左にスワイプ</string>
     <string name="settings_swipe_toggle_cleared">処理済みを切り替え</string>
-    <string name="settings_swipe_budget_category">予算カテゴリをスワイプ</string>
+    <string name="settings_swipe_budget_right">予算カテゴリを右にスワイプ</string>
+    <string name="settings_swipe_budget_left">予算カテゴリを左にスワイプ</string>
     <string name="settings_swipe_budget_move_money">お金を移動または超過分をカバー</string>
 </resources>

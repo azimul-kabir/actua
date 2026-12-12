@@ -226,6 +226,21 @@ class DisplayPreferencesTest {
         assertTrue(DisplayPreferences(context).hideTabBarOnScroll)
     }
 
+    @Test fun budgetSwipeDirectionsHaveDefaultsAndKeepAnEarlierOffChoice() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals("move_money", DisplayPreferences(context).budgetSwipeRight)
+        assertEquals("add_transaction", DisplayPreferences(context).budgetSwipeLeft)
+
+        context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE)
+            .edit().putString("budget_category_swipe", "none").commit()
+        assertEquals("none", DisplayPreferences(context).budgetSwipeRight)
+        assertEquals("none", DisplayPreferences(context).budgetSwipeLeft)
+
+        DisplayPreferences(context).budgetSwipeLeft = "view_transactions"
+        assertEquals("view_transactions", DisplayPreferences(context).budgetSwipeLeft)
+        assertEquals("none", DisplayPreferences(context).budgetSwipeRight)
+    }
+
     @Test fun tabBarBlurIsOnByDefaultAndPersistsWhenDisabled() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertTrue(DisplayPreferences(context).blurTabBar)

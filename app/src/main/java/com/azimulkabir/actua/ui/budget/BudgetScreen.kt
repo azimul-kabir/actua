@@ -600,7 +600,17 @@ fun BudgetScreen(
                 overview = overview.takeIf { showOverview && budgetView != "Plan" },
             )
             val tableStacked = budgetView != "Plan" && tableLayout == null
-            val categorySwipeAction = LocalBudgetSwipeState.current?.action ?: DefaultBudgetSwipeAction
+            val swipeRight = LocalBudgetSwipeState.current?.right ?: DefaultBudgetSwipeRight
+            val swipeLeft = LocalBudgetSwipeState.current?.left ?: DefaultBudgetSwipeLeft
+            val addTransaction = LocalBudgetAddTransaction.current
+            val runSwipe = { action: BudgetSwipeAction, group: BudgetGroup, category: BudgetCategory ->
+                when (action) {
+                    BudgetSwipeAction.MOVE_MONEY -> movingBudget = group to category
+                    BudgetSwipeAction.ADD_TRANSACTION -> addTransaction?.invoke(category)
+                    BudgetSwipeAction.VIEW_TRANSACTIONS -> onShowCategoryTransactions(category, true, false)
+                    BudgetSwipeAction.NONE -> Unit
+                }
+            }
             val swipeRowsAreCards = !isFlatLayout() && tableStyle != TableStyle.Flat
             // One row of the category list, shared by the grouped list and the flat Favorites list. [visible] is false
             // for the rows of a collapsed group.
@@ -623,8 +633,8 @@ fun BudgetScreen(
                             onLongClick = { selectedCategory = category },
                         )
                     } else if (budgetView == "Plan") {
-                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category },
-                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) {
+                        BudgetCategorySwipeRow(category, swipeRight, swipeLeft, onAction = { runSwipe(it, group, category) },
+                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) { swipeActions ->
                         PlanBudgetCategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -639,11 +649,12 @@ fun BudgetScreen(
                             onMoveMoney = { movingBudget = group to category },
                             onLongClick = { selectedCategory = category },
                             scheduleFunding = scheduleFunding,
+                            swipeActions = swipeActions,
                         )
                         }
                     } else {
-                        BudgetCategorySwipeRow(category, categorySwipeAction, onMoveMoney = { movingBudget = group to category },
-                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) {
+                        BudgetCategorySwipeRow(category, swipeRight, swipeLeft, onAction = { runSwipe(it, group, category) },
+                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) { swipeActions ->
                         CategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -659,6 +670,7 @@ fun BudgetScreen(
                             onMoveMoney = { movingBudget = group to category },
                             hideDecimalPlaces = hideDecimalPlaces,
                             scheduleFunding = scheduleFunding,
+                            swipeActions = swipeActions,
                         )
                         }
                     }
@@ -1920,6 +1932,7 @@ private fun PlanBudgetCategoryRow(
     onMoveMoney: () -> Unit,
     onLongClick: () -> Unit,
     scheduleFunding: List<BudgetScheduleFunding> = emptyList(),
+    swipeActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val balanceGoal = category.balanceGoalProgress(scheduleFunding)
     val actionsLabel = stringResource(R.string.budget_category_options)
@@ -1944,7 +1957,7 @@ private fun PlanBudgetCategoryRow(
                 CustomAccessibilityAction(editLabel) { onEditBudget(); true },
                 CustomAccessibilityAction(spentLabel) { onOpenSpending(); true },
                 CustomAccessibilityAction(balanceLabel) { onMoveMoney(); true },
-            )
+            ) + swipeActions.filter { it.label !in listOf(detailsLabel, editLabel, spentLabel, balanceLabel) }
         }) {
             Column(
                 Modifier.fillMaxWidth()
@@ -2794,6 +2807,7 @@ private fun CategoryRow(
     onMoveMoney: () -> Unit,
     hideDecimalPlaces: Boolean,
     scheduleFunding: List<BudgetScheduleFunding> = emptyList(),
+    swipeActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val balanceGoal = category.balanceGoalProgress(scheduleFunding)
     val actionsLabel = stringResource(R.string.budget_category_options)
@@ -2805,7 +2819,8 @@ private fun CategoryRow(
     )
 
     TableGroupedItem(flat = LocalTableStyle.current == TableStyle.Flat, position = position, dividerInset = TableRowPadding) {
-        CategoryTableTarget(Modifier.fillMaxWidth(), detailsLabel, actionsLabel, onOpenDetails, onLongClick, rowFeedback = true) {
+        CategoryTableTarget(Modifier.fillMaxWidth().semantics { customActions = swipeActions }, detailsLabel, actionsLabel,
+            onOpenDetails, onLongClick, rowFeedback = true) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = TableRowPadding),
                 verticalArrangement = Arrangement.Center,
