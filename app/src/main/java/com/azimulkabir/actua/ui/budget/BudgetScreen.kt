@@ -35,6 +35,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -149,6 +150,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
@@ -1921,8 +1923,13 @@ private fun PlanBudgetCategoryRow(
     )
     val detailStyle = MaterialTheme.typography.bodySmall
     val detailColor = MaterialTheme.colorScheme.onSurfaceVariant
+    // Every target but the Balance pill shares one press state, so a press lights up the whole row.
+    val rowInteraction = remember { MutableInteractionSource() }
+    val rowPressed by rowInteraction.collectIsPressedAsState()
+    val pressAlpha by animateFloatAsState(if (rowPressed) PlanRowPressAlpha else 0f, tween(90), label = "planRowPress")
+    val pressColor = MaterialTheme.colorScheme.onSurface
     ActuaGroupedItem(position = position, dividerInset = Spacing.lg) {
-        Column(Modifier.fillMaxWidth().semantics {
+        Column(Modifier.fillMaxWidth().drawBehind { drawRect(pressColor.copy(alpha = pressAlpha)) }.semantics {
             // TalkBack can reach every action from the row as well as from each target.
             customActions = listOf(
                 CustomAccessibilityAction(detailsLabel) { onOpenDetails(); true },
@@ -1933,7 +1940,8 @@ private fun PlanBudgetCategoryRow(
         }) {
             Column(
                 Modifier.fillMaxWidth()
-                    .combinedClickable(role = Role.Button, onClickLabel = detailsLabel, onLongClickLabel = actionsLabel,
+                    .combinedClickable(interactionSource = rowInteraction, indication = null, role = Role.Button,
+                        onClickLabel = detailsLabel, onLongClickLabel = actionsLabel,
                         onClick = onOpenDetails, onLongClick = onLongClick)
                     .padding(start = Spacing.lg, end = Spacing.md, top = Spacing.sm, bottom = 2.dp),
             ) {
@@ -1979,7 +1987,7 @@ private fun PlanBudgetCategoryRow(
             Box(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(end = Spacing.md)) {
                 PlanAmountTarget(editLabel, actionsLabel, onEditBudget, onLongClick, Alignment.BottomStart,
-                    Modifier.weight(1f).testTag("planBudgetedTarget"), rowRipple = true) {
+                    Modifier.weight(1f).testTag("planBudgetedTarget"), rowInteraction = rowInteraction) {
                     PlanAmountLine(lineTop, Modifier.padding(start = Spacing.lg)) {
                     Text(
                         stringResource(R.string.budget_budgeted_amount, formatMoneyCents(category.assignedCents, hideDecimalPlaces)),
@@ -1990,7 +1998,7 @@ private fun PlanBudgetCategoryRow(
                 }
                 if (showSpendingDetails) {
                     PlanAmountTarget(spentLabel, actionsLabel, onOpenSpending, onLongClick, Alignment.BottomEnd,
-                        Modifier.weight(1f).testTag("planSpentTarget"), rowRipple = true) {
+                        Modifier.weight(1f).testTag("planSpentTarget"), rowInteraction = rowInteraction) {
                         PlanAmountLine(lineTop) {
                             Text(
                                 stringResource(R.string.budget_spent_amount, formatMoneyCents(category.spentCents, hideDecimalPlaces)),
@@ -2014,8 +2022,9 @@ private fun PlanBudgetCategoryRow(
 }
 
 /**
- * One tap target of a Plan row, as tall as its content. A [rowRipple] target is a Budgeted or Spent half and
- * ripples across its whole area; otherwise it wraps the Balance pill and the ripple stays inside the pill.
+ * One tap target of a Plan row, as tall as its content. A target given the row's [rowInteraction] is a Budgeted or
+ * Spent half and shows its press as the row's highlight; otherwise it wraps the Balance pill and the ripple stays
+ * inside the pill.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -2026,14 +2035,15 @@ private fun PlanAmountTarget(
     onLongClick: () -> Unit,
     alignment: Alignment,
     modifier: Modifier = Modifier,
-    rowRipple: Boolean = false,
+    rowInteraction: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    val rowRipple = rowInteraction != null
+    val interactionSource = rowInteraction ?: remember { MutableInteractionSource() }
     Box(
         modifier.combinedClickable(
             interactionSource = interactionSource,
-            indication = if (rowRipple) LocalIndication.current else null,
+            indication = null,
             role = Role.Button,
             onClickLabel = clickLabel,
             onLongClickLabel = longClickLabel,
@@ -2049,6 +2059,9 @@ private fun PlanAmountTarget(
         }
     }
 }
+
+/** How strongly a pressed Plan row is tinted with the content color. */
+private const val PlanRowPressAlpha = 0.10f
 
 /** Space above the Budgeted and Spent line (below the bar when there is one) and below it, closing the row. */
 private val PlanAmountLineGap = 6.dp
