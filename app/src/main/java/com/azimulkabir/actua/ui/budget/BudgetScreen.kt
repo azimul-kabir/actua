@@ -851,7 +851,8 @@ fun BudgetScreen(
                     }
                     }
                 }
-                item { Spacer(Modifier.height(20.dp)) }
+                // The Transaction button's clearance already ends the list, so the spacer would double the gap above it.
+                if (!hasFab) item { Spacer(Modifier.height(20.dp)) }
             } }
                 if (pinColumnLabels && columnLabelsPinned) {
                     BudgetTableColumnLabels(
