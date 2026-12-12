@@ -215,8 +215,6 @@ fun ImportTransactionsScreen(
     categories: List<Pair<String, String>> = emptyList(),
     /** Existing payee names offered in the review's payee picker; typing a new name still works. */
     payeeOptions: List<String> = emptyList(),
-    /** Actual's Suggested Payees, shown first in the payee picker. */
-    suggestedPayees: List<String> = emptyList(),
 ) {
     val context = LocalContext.current
     val tagRepository = remember { ActiveTagRepository(context) }
@@ -1024,7 +1022,6 @@ fun ImportTransactionsScreen(
                         PickerTextField(
                             label = stringResource(R.string.payee), value = row.payee,
                             options = distinctPayeeOptions,
-                            suggested = suggestedPayees,
                             onValueChange = { rows[index] = row.copy(payee = it) },
                             allowCustom = true,
                             placeholder = stringResource(R.string.transaction_choose_payee),
