@@ -67,7 +67,7 @@ private val RegularTabBarIconOnlyHeight = 56.dp
 private val TransactionFabSize = 56.dp
 
 /** The accent container stays strong enough under blur that the icon keeps its contrast. */
-private const val TransactionFabBlurredFillAlpha = 0.85f
+private const val TransactionFabBlurredFillAlpha = 0.7f
 
 internal val LocalFloatingTabBar = staticCompositionLocalOf { true }
 
@@ -246,8 +246,8 @@ private const val FloatingTabBarBlurredFillAlpha = 0.6f
 
 /**
  * The floating Transaction button: an icon-only + drawn like [FloatingNavigationBar] so the two read as one set.
- * With [backdrop] (and a device that can blur) it is see-through glass with no shadow; otherwise it is opaque and,
- * in Card layout, keeps a shadow. In Flat layout it takes flat corners and never casts a shadow.
+ * With [backdrop] (and a device that can blur) it is see-through glass; otherwise it is opaque. In Card layout it
+ * casts a shadow either way. In Flat layout it takes flat corners and never casts a shadow.
  */
 @Composable
 internal fun TransactionFab(
@@ -267,7 +267,7 @@ internal fun TransactionFab(
         color = if (blurring) Color.Transparent else fill,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 0.dp,
-        shadowElevation = if (blurring || flat) 0.dp else 6.dp,
+        shadowElevation = if (flat) 0.dp else 6.dp,
     ) {
         Box(
             Modifier.fillMaxSize().clip(shape)
