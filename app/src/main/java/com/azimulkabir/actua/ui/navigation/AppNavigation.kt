@@ -671,6 +671,7 @@ fun AppNavigation(
     val payeeNames = rootLists.payeeNames
     val suggestedPayees = rootLists.suggestedPayees
     val creditCards = rootLists.creditCards
+    val creditCardAccountIds = remember(creditCards) { creditCards.mapTo(HashSet()) { it.accountId } }
     val loans = rootLists.loans
     val loanSnoozedMonths = rootLists.loanSnoozedMonths
     // reportSnapshot, rules/rulesSupported/scheduleOwnedRuleIds/ruleEditorData, and
@@ -2681,18 +2682,8 @@ fun AppNavigation(
                                 detail = DetailDestination.Main
                             }
                             // Leave the editor first: finding a location fix can take many seconds and must not keep the form open.
-                            if (!wasEditing &&
-                                savedTransaction.type != com.azimulkabir.actua.model.Type.TRANSFER &&
-                                savedTransaction.payee.isNotBlank() &&
-                                locationPreferences.recordPayeeLocations &&
-                                repository.payeeLocationWritesSupported()
-                            ) {
-                                val location = AndroidLocationProvider(context).currentCoordinates()
-                                if (location is CurrentLocationResult.Success) {
-                                    repository.withBackgroundOperation {
-                                        repository.recordPayeeLocation(savedTransaction.payee, location.coordinates)
-                                    }
-                                }
+                            if (!wasEditing && locationPreferences.recordPayeeLocations) {
+                                recordSavedPayeeLocation(context, repository, savedTransaction)
                             }
                         }
                     }
@@ -3278,7 +3269,7 @@ fun AppNavigation(
             } else when (shownDestination) {
                 MainDestination.Home -> HomeScreen(
                     modifier = contentModifier,
-                    creditCardAccountIds = remember(creditCards) { creditCards.mapTo(HashSet()) { it.accountId } },
+                    creditCardAccountIds = creditCardAccountIds,
                     projection = remember(
                         budgetData,
                         accounts,
@@ -4253,3 +4244,14 @@ private fun transactionEditorStrings(): TransactionEditorStrings = TransactionEd
  * method-size limit while strings localize — mirroring [NavigationAccountsScreen] and
  * [NavigationBudgetCategoryOrder].
  */
+
+/** Records where a new transaction's payee was, after the editor has closed; a slow location fix can't hold the form open. */
+private suspend fun recordSavedPayeeLocation(context: Context, repository: ActuaRepository, saved: Transaction) {
+    if (saved.type == com.azimulkabir.actua.model.Type.TRANSFER || saved.payee.isBlank() ||
+        !repository.payeeLocationWritesSupported()
+    ) return
+    val location = AndroidLocationProvider(context).currentCoordinates()
+    if (location is CurrentLocationResult.Success) {
+        repository.withBackgroundOperation { repository.recordPayeeLocation(saved.payee, location.coordinates) }
+    }
+}
