@@ -1014,6 +1014,15 @@ fun SettingsScreen(
                             }
                         }
                         SettingsDivider()
+                        SettingsChoice(
+                            stringResource(R.string.settings_transaction_button_position),
+                            if (tabBarDisplay?.buttonOnLeft == true) BUTTON_LEFT else BUTTON_RIGHT,
+                            listOf(
+                                SettingsChoiceOption(BUTTON_RIGHT, stringResource(R.string.settings_transaction_button_right)),
+                                SettingsChoiceOption(BUTTON_LEFT, stringResource(R.string.settings_transaction_button_left)),
+                            ),
+                        ) { tabBarDisplay?.updateButtonOnLeft(it == BUTTON_LEFT) }
+                        SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_tab_bar),
                             stringResource(R.string.settings_tab_bar_description),
@@ -1399,6 +1408,8 @@ private fun SettingsGroup(label: String? = null, content: @Composable ColumnScop
 private const val DEFAULT_ACCOUNT_NONE = "\u0000"
 
 /** Locale-neutral values for the bottom-navigation-labels choice; only their labels are translated. */
+private const val BUTTON_LEFT = "left"
+private const val BUTTON_RIGHT = "right"
 private const val NAV_STYLE_FLOATING = "floating"
 private const val NAV_STYLE_REGULAR = "regular"
 private const val NAV_LABELS_ICONS_AND_NAMES = "Icons and names"

@@ -373,6 +373,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(HIDE_TAB_BAR_ON_SCROLL, true)
         set(value) { preferences.edit().putBoolean(HIDE_TAB_BAR_ON_SCROLL, value).apply() }
 
+    /** Whether the floating Transaction button sits on the left; on the right by default. */
+    var transactionButtonOnLeft: Boolean
+        get() = preferences.getBoolean(TRANSACTION_BUTTON_ON_LEFT, false)
+        set(value) { preferences.edit().putBoolean(TRANSACTION_BUTTON_ON_LEFT, value).apply() }
+
     /**
      * Whether the floating tab bar and Transaction button blur what scrolls under them (Android 12 and newer); on by
      * default. Off, both are opaque and nothing redraws the blur on each scroll frame.
@@ -481,6 +486,7 @@ class DisplayPreferences(context: Context) {
         const val SHOW_BALANCE_IMPACT = "show_balance_impact"
         const val SHOW_BOTTOM_NAVIGATION_LABELS = "show_bottom_navigation_labels"
         const val HIDE_TAB_BAR_ON_SCROLL = "hide_tab_bar_on_scroll"
+        const val TRANSACTION_BUTTON_ON_LEFT = "transaction_button_on_left"
         const val USE_REGULAR_BOTTOM_BAR = "use_regular_bottom_bar"
         const val BLUR_TAB_BAR = "blur_tab_bar"
         const val SHOW_CURRENT_BALANCE_SUMMARY = "show_current_balance_summary"

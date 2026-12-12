@@ -51,6 +51,15 @@ class TabBarScrollState(private val preferences: DisplayPreferences) {
         blur = enabled
     }
 
+    /** Whether the floating Transaction button sits on the left instead of the right. */
+    var buttonOnLeft by mutableStateOf(preferences.transactionButtonOnLeft)
+        private set
+
+    fun updateButtonOnLeft(left: Boolean) {
+        preferences.transactionButtonOnLeft = left
+        buttonOnLeft = left
+    }
+
     fun updateHideOnScroll(enabled: Boolean) {
         preferences.hideTabBarOnScroll = enabled
         hideOnScroll = enabled
