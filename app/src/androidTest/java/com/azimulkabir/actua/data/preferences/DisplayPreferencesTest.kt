@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
@@ -243,5 +244,43 @@ class DisplayPreferencesTest {
         preferences.layoutStyle = LayoutStyle.Card
         assertEquals(LayoutStyle.Card, DisplayPreferences(context).layoutStyle)
         assertFalse(DisplayPreferences(context).flatBudgetTable)
+    }
+
+    @Test fun formatChoicesAreKeptPerBudget() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val budgets = ActiveBudgetStore(context)
+        val before = budgets.budgetId
+        try {
+            budgets.budgetId = "first"
+            DisplayPreferences(context).currencyCode = "USD"
+
+            budgets.budgetId = "second"
+            assertEquals(EffectiveDisplayFormats.FOLLOW_BUDGET, DisplayPreferences(context).currencyCode)
+            DisplayPreferences(context).currencyCode = "EUR"
+
+            budgets.budgetId = "first"
+            assertEquals("USD", DisplayPreferences(context).currencyCode)
+        } finally {
+            budgets.budgetId = before
+        }
+    }
+
+    @Test fun deviceWideFormatChoicesGoToTheOpenBudgetOnly() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit()
+            .putString("currency_code", "BDT").putBoolean("hide_decimal_places", true).commit()
+        val budgets = ActiveBudgetStore(context)
+        val before = budgets.budgetId
+        try {
+            budgets.budgetId = "open"
+            assertEquals("BDT", DisplayPreferences(context).currencyCode)
+            assertEquals(EffectiveDisplayFormats.HIDE, DisplayPreferences(context).decimalPlacesMode)
+
+            budgets.budgetId = "other"
+            assertEquals(EffectiveDisplayFormats.FOLLOW_BUDGET, DisplayPreferences(context).currencyCode)
+            assertEquals(EffectiveDisplayFormats.FOLLOW_BUDGET, DisplayPreferences(context).decimalPlacesMode)
+        } finally {
+            budgets.budgetId = before
+        }
     }
 }

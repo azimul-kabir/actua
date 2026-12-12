@@ -19,7 +19,7 @@ class SettingsProviderImportStateTest {
         lateinit var imports: ImportNavigationState
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            settings = rememberSettingsPreferenceState(preferences)
+            settings = rememberSettingsPreferenceState(preferences, budgetId = null)
             providers = rememberBankSyncProviderState()
             imports = rememberImportNavigationState()
         }

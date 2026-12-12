@@ -386,7 +386,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - Decimal places, number and date formats, currency, currency symbol position and spacing
   (`currencySymbolPosition`, `currencySpaceBetweenAmountAndSymbol`) and balance masking follow the
   budget's synced Actual preferences by default ("Same as budget"), with a device-local override for
-  each; amount entry fields place the symbol the same way as displayed amounts
+  each. Format overrides are kept per budget; hiding balances is device-wide. Amount entry fields place the symbol the same way as displayed amounts
 - Budget Table, Plan and Home favorites show an icon for a category's single supported automation
   type, with its name available to accessibility services. The device-local "Show goal icons"
   option hides these badges and the funding indicators.
