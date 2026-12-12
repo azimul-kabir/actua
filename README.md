@@ -287,6 +287,15 @@ Or install from [GitHub Releases](https://github.com/azimul-kabir/actua/releases
 
 The Google Play version is signed with a different key from the GitHub APK, so neither can be installed over the other. To switch between Play and GitHub, back up your budget (an archive, WebDAV or Google Drive), uninstall, install the other build and restore; supporter status bought on Google Play stays with the Play version.
 
+**Verify the GitHub APK.** The GitHub APK is signed with a single certificate. You can compare it with [AppVerifier](https://github.com/soupslurpr/AppVerifier) (paste the package name and hash below), or run `apksigner verify --print-certs Actua-v<version>.apk` and check the SHA-256 digest:
+
+```
+com.azimulkabir.actua
+2A:37:71:9A:07:70:CE:4E:03:F3:C0:80:BD:9D:78:0C:22:30:0E:28:DB:67:88:23:B5:59:5C:9A:D5:57:53:CC
+```
+
+The Google Play version is signed by Google Play App Signing, so its certificate is different.
+
 Don't have an Actual server handy? Open **Manage → Connection & Data → Try demo budget** to explore Actua using a completely local sample budget.
 
 > [!CAUTION]
