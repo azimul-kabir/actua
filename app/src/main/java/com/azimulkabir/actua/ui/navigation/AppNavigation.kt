@@ -671,7 +671,6 @@ fun AppNavigation(
     val payeeNames = rootLists.payeeNames
     val suggestedPayees = rootLists.suggestedPayees
     val creditCards = rootLists.creditCards
-    val creditCardAccountIds = remember(creditCards) { creditCards.mapTo(HashSet()) { it.accountId } }
     val loans = rootLists.loans
     val loanSnoozedMonths = rootLists.loanSnoozedMonths
     // reportSnapshot, rules/rulesSupported/scheduleOwnedRuleIds/ruleEditorData, and
@@ -3268,7 +3267,7 @@ fun AppNavigation(
             } else when (shownDestination) {
                 MainDestination.Home -> HomeScreen(
                     modifier = contentModifier,
-                    creditCardAccountIds = creditCardAccountIds,
+                    creditCardAccountIds = rememberCreditCardAccountIds(creditCards),
                     projection = rememberHomeProjection(
                         budgetData, accounts, schedules, transactions,
                         favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
@@ -4264,3 +4263,7 @@ private fun rememberHomeProjection(
         hideIncomeGroup = hideIncomeGroup,
     )
 }
+
+@Composable
+private fun rememberCreditCardAccountIds(cards: List<CreditCardStatus>): Set<String> =
+    remember(cards) { cards.mapTo(HashSet()) { it.accountId } }
