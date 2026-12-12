@@ -125,7 +125,7 @@ internal fun RuleDraftDialog(
                         Text(stringResource(R.string.rule_ai_payees), style = MaterialTheme.typography.titleSmall)
                         preview.payees.forEach { Text(it.name) }
                         Text(stringResource(R.string.rule_ai_categories), style = MaterialTheme.typography.titleSmall)
-                        preview.categories.map { it.name }.distinct().forEach { Text(it) }
+                        preview.categories.forEach { Text(stringResource(R.string.category_ai_pair, it.group, it.name)) }
                     }
                     !loading -> Text(
                         when {
