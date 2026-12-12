@@ -57,11 +57,11 @@ import androidx.compose.ui.unit.dp
 
 /** Height of the pill with labels under the icons, and without them. */
 internal val FloatingTabBarLabeledHeight = 64.dp
-internal val FloatingTabBarIconOnlyHeight = 64.dp
+internal val FloatingTabBarIconOnlyHeight = 56.dp
 private val FloatingTabBarSideMargin = 8.dp
 private const val MaxLabelFontScale = 1.3f
 private val FloatingTabBarBottomMargin = 4.dp
-private val RegularTabBarLabeledHeight = 64.dp
+/** The regular bar's height without labels; with them it keeps Material's own. */
 private val RegularTabBarIconOnlyHeight = 56.dp
 
 private val TransactionFabSize = 56.dp
@@ -294,7 +294,8 @@ internal fun BottomTabBar(
             NavigationBar(
                 modifier = modifier
                     .background(NavigationBarDefaults.containerColor)
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets),
+                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                    .then(if (showLabels) Modifier else Modifier.height(RegularTabBarIconOnlyHeight)),
                 windowInsets = WindowInsets(0),
                 content = content,
             )
