@@ -609,7 +609,7 @@ fun AppNavigation(
         RootListData.load(repository)
     }
     val accounts = rootLists.accounts
-    val settingsPreferenceState = rememberSettingsPreferenceState(displayPreferences)
+    val settingsPreferenceState = rememberSettingsPreferenceState(displayPreferences, activeBudgetId)
     var greetingEnabled by settingsPreferenceState.greetingEnabled
     var greetingNickname by settingsPreferenceState.greetingNickname
     DisposableEffect(displayPreferences) {

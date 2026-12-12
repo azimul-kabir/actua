@@ -46,15 +46,19 @@ internal class SettingsPreferenceState(
 )
 
 @Composable
-internal fun rememberSettingsPreferenceState(displayPreferences: DisplayPreferences): SettingsPreferenceState =
+internal fun rememberSettingsPreferenceState(
+    displayPreferences: DisplayPreferences,
+    /** Format choices are per budget, so they are read again when the open budget changes. */
+    budgetId: String?,
+): SettingsPreferenceState =
     SettingsPreferenceState(
         greetingNickname = remember { mutableStateOf(displayPreferences.greetingNickname) },
-        decimalPlacesMode = remember { mutableStateOf(displayPreferences.decimalPlacesMode) },
-        currencyCode = remember { mutableStateOf(displayPreferences.currencyCode) },
-        currencySymbolPosition = remember { mutableStateOf(displayPreferences.currencySymbolPosition) },
-        currencySymbolSpacing = remember { mutableStateOf(displayPreferences.currencySymbolSpacing) },
-        dateFormat = remember { mutableStateOf(displayPreferences.dateFormat) },
-        numberFormat = remember { mutableStateOf(displayPreferences.numberFormat) },
+        decimalPlacesMode = remember(budgetId) { mutableStateOf(displayPreferences.decimalPlacesMode) },
+        currencyCode = remember(budgetId) { mutableStateOf(displayPreferences.currencyCode) },
+        currencySymbolPosition = remember(budgetId) { mutableStateOf(displayPreferences.currencySymbolPosition) },
+        currencySymbolSpacing = remember(budgetId) { mutableStateOf(displayPreferences.currencySymbolSpacing) },
+        dateFormat = remember(budgetId) { mutableStateOf(displayPreferences.dateFormat) },
+        numberFormat = remember(budgetId) { mutableStateOf(displayPreferences.numberFormat) },
         budgetView = remember { mutableStateOf(displayPreferences.budgetView) },
         budgetCategoryView = remember { mutableStateOf(displayPreferences.budgetCategoryView) },
         appearance = remember { mutableStateOf(displayPreferences.appearance) },
@@ -63,7 +67,7 @@ internal fun rememberSettingsPreferenceState(displayPreferences: DisplayPreferen
         showUpcomingTransactions = remember {
             mutableStateOf(displayPreferences.showUpcomingTransactions)
         },
-        currencySymbolOnly = remember { mutableStateOf(displayPreferences.currencySymbolOnly) },
+        currencySymbolOnly = remember(budgetId) { mutableStateOf(displayPreferences.currencySymbolOnly) },
         favoritesOnly = remember { mutableStateOf(displayPreferences.favoritesOnly) },
         privacyMode = remember { mutableStateOf(displayPreferences.privacyMode) },
         useDynamicColor = remember { mutableStateOf(displayPreferences.useDynamicColor) },

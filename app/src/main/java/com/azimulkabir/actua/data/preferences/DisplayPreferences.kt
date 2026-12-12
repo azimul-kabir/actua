@@ -3,6 +3,7 @@ package com.azimulkabir.actua.data.preferences
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.material3.ColorScheme
+import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CustomAccent
@@ -13,50 +14,85 @@ import com.azimulkabir.actua.widget.WidgetStyle
 
 class DisplayPreferences(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("display_preferences", Context.MODE_PRIVATE)
+    private val activeBudget = ActiveBudgetStore(context)
+
+    /**
+     * Currency, date, number and decimal choices are kept per budget, so switching budgets doesn't carry
+     * one budget's formats into another. With no open budget they are kept under the plain [key].
+     */
+    private fun formatKey(key: String): String {
+        val budgetId = activeBudget.budgetId ?: return key
+        adoptDeviceWideFormats(budgetId)
+        return "$key@$budgetId"
+    }
+
+    /** Choices saved before they were per budget go to the budget that is open, once. */
+    private fun adoptDeviceWideFormats(budgetId: String) {
+        val saved = preferences.all
+        val old = FORMAT_KEYS.filter { it in saved }
+        val oldHideDecimals = saved[HIDE_DECIMAL_PLACES] as? Boolean
+        if (old.isEmpty() && oldHideDecimals == null) return
+        preferences.edit().apply {
+            old.forEach { key ->
+                when (val value = saved[key]) {
+                    is String -> putString("$key@$budgetId", value)
+                    is Boolean -> putBoolean("$key@$budgetId", value)
+                }
+                remove(key)
+            }
+            if (oldHideDecimals != null) {
+                if (DECIMAL_PLACES_MODE !in saved) {
+                    val mode = if (oldHideDecimals) EffectiveDisplayFormats.HIDE else EffectiveDisplayFormats.SHOW
+                    putString("$DECIMAL_PLACES_MODE@$budgetId", mode)
+                }
+                remove(HIDE_DECIMAL_PLACES)
+            }
+        }.apply()
+    }
 
     /**
      * Same as budget (the budget's synced `hideFraction`), Show or Hide. A device that chose the old
      * on/off "Hide decimal places" keeps that choice; one that never chose follows the budget.
      */
     var decimalPlacesMode: String
-        get() = preferences.getString(DECIMAL_PLACES_MODE, null) ?: when {
+        get() = preferences.getString(formatKey(DECIMAL_PLACES_MODE), null) ?: when {
             !preferences.contains(HIDE_DECIMAL_PLACES) -> EffectiveDisplayFormats.FOLLOW_BUDGET
             preferences.getBoolean(HIDE_DECIMAL_PLACES, false) -> EffectiveDisplayFormats.HIDE
             else -> EffectiveDisplayFormats.SHOW
         }
-        set(value) { preferences.edit().putString(DECIMAL_PLACES_MODE, value).apply() }
+        set(value) { preferences.edit().putString(formatKey(DECIMAL_PLACES_MODE), value).apply() }
 
     /** A currency code, "" for none, or Same as budget (the budget's synced `defaultCurrencyCode`). */
     var currencyCode: String
-        get() = preferences.getString(CURRENCY_CODE, EffectiveDisplayFormats.FOLLOW_BUDGET)
+        get() = preferences.getString(formatKey(CURRENCY_CODE), EffectiveDisplayFormats.FOLLOW_BUDGET)
             ?: EffectiveDisplayFormats.FOLLOW_BUDGET
-        set(value) { preferences.edit().putString(CURRENCY_CODE, value).apply() }
+        set(value) { preferences.edit().putString(formatKey(CURRENCY_CODE), value).apply() }
 
     var currencySymbolOnly: Boolean
-        get() = preferences.getBoolean(CURRENCY_SYMBOL_ONLY, false)
-        set(value) { preferences.edit().putBoolean(CURRENCY_SYMBOL_ONLY, value).apply() }
+        get() = preferences.getBoolean(formatKey(CURRENCY_SYMBOL_ONLY), false)
+        set(value) { preferences.edit().putBoolean(formatKey(CURRENCY_SYMBOL_ONLY), value).apply() }
 
     /** Before amount, After amount, or Same as budget (the budget's synced `currencySymbolPosition`). */
     var currencySymbolPosition: String
-        get() = preferences.getString(CURRENCY_SYMBOL_POSITION, EffectiveDisplayFormats.FOLLOW_BUDGET)
+        get() = preferences.getString(formatKey(CURRENCY_SYMBOL_POSITION), EffectiveDisplayFormats.FOLLOW_BUDGET)
             ?: EffectiveDisplayFormats.FOLLOW_BUDGET
-        set(value) { preferences.edit().putString(CURRENCY_SYMBOL_POSITION, value).apply() }
+        set(value) { preferences.edit().putString(formatKey(CURRENCY_SYMBOL_POSITION), value).apply() }
 
     /** Space, No space, or Same as budget (the budget's synced `currencySpaceBetweenAmountAndSymbol`). */
     var currencySymbolSpacing: String
-        get() = preferences.getString(CURRENCY_SYMBOL_SPACING, EffectiveDisplayFormats.FOLLOW_BUDGET)
+        get() = preferences.getString(formatKey(CURRENCY_SYMBOL_SPACING), EffectiveDisplayFormats.FOLLOW_BUDGET)
             ?: EffectiveDisplayFormats.FOLLOW_BUDGET
-        set(value) { preferences.edit().putString(CURRENCY_SYMBOL_SPACING, value).apply() }
+        set(value) { preferences.edit().putString(formatKey(CURRENCY_SYMBOL_SPACING), value).apply() }
 
     var dateFormat: String
-        get() = preferences.getString(DATE_FORMAT, EffectiveDisplayFormats.FOLLOW_BUDGET)
+        get() = preferences.getString(formatKey(DATE_FORMAT), EffectiveDisplayFormats.FOLLOW_BUDGET)
             ?: EffectiveDisplayFormats.FOLLOW_BUDGET
-        set(value) { preferences.edit().putString(DATE_FORMAT, value).apply() }
+        set(value) { preferences.edit().putString(formatKey(DATE_FORMAT), value).apply() }
 
     var numberFormat: String
-        get() = preferences.getString(NUMBER_FORMAT, EffectiveDisplayFormats.FOLLOW_BUDGET)
+        get() = preferences.getString(formatKey(NUMBER_FORMAT), EffectiveDisplayFormats.FOLLOW_BUDGET)
             ?: EffectiveDisplayFormats.FOLLOW_BUDGET
-        set(value) { preferences.edit().putString(NUMBER_FORMAT, value).apply() }
+        set(value) { preferences.edit().putString(formatKey(NUMBER_FORMAT), value).apply() }
 
     var showHiddenCategories: Boolean
         get() = preferences.getBoolean(SHOW_HIDDEN_CATEGORIES, false)
@@ -434,6 +470,10 @@ class DisplayPreferences(context: Context) {
         const val CURRENCY_SYMBOL_SPACING = "currency_symbol_spacing"
         const val DATE_FORMAT = "date_format"
         const val NUMBER_FORMAT = "number_format"
+        val FORMAT_KEYS = listOf(
+            "decimal_places_mode", "currency_code", "currency_symbol_only", "currency_symbol_position",
+            "currency_symbol_spacing", "date_format", "number_format",
+        )
         const val SHOW_HIDDEN_CATEGORIES = "show_hidden_categories"
         const val SHOW_SPENT_COLUMN = "show_spent_column"
         const val SHOW_BUDGET_PROGRESS_BARS = "show_budget_progress_bars"
