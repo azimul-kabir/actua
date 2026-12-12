@@ -2652,19 +2652,6 @@ fun AppNavigation(
                                     RememberedEntryDate.shared.saved(keepLastTransactionDate, it)
                                 }
                             }
-                            if (!wasEditing &&
-                                savedTransaction.type != com.azimulkabir.actua.model.Type.TRANSFER &&
-                                savedTransaction.payee.isNotBlank() &&
-                                locationPreferences.recordPayeeLocations &&
-                                repository.payeeLocationWritesSupported()
-                            ) {
-                                val location = AndroidLocationProvider(context).currentCoordinates()
-                                if (location is CurrentLocationResult.Success) {
-                                    repository.withBackgroundOperation {
-                                        repository.recordPayeeLocation(savedTransaction.payee, location.coordinates)
-                                    }
-                                }
-                            }
                             editingTransaction = null
                             transactionPrefill = null
                             if (editorReturnsToCategory) {
@@ -2692,6 +2679,20 @@ fun AppNavigation(
                                 transactionMonth = null
                                 transactionSearch = ""
                                 detail = DetailDestination.Main
+                            }
+                            // Leave the editor first: finding a location fix can take many seconds and must not keep the form open.
+                            if (!wasEditing &&
+                                savedTransaction.type != com.azimulkabir.actua.model.Type.TRANSFER &&
+                                savedTransaction.payee.isNotBlank() &&
+                                locationPreferences.recordPayeeLocations &&
+                                repository.payeeLocationWritesSupported()
+                            ) {
+                                val location = AndroidLocationProvider(context).currentCoordinates()
+                                if (location is CurrentLocationResult.Success) {
+                                    repository.withBackgroundOperation {
+                                        repository.recordPayeeLocation(savedTransaction.payee, location.coordinates)
+                                    }
+                                }
                             }
                         }
                     }

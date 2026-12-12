@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Fixed the Add transaction screen staying open after Save while a payee location is found ([#2169](https://github.com/azimul-kabir/actua/pull/2169))
+
 ## [3.2.0] - 2026-12-13
 
 ### Added
