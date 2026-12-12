@@ -45,7 +45,9 @@ import com.azimulkabir.actua.data.transactions.TransactionDateRange
 import com.azimulkabir.actua.model.PickerChoice
 import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.model.TransactionStatusFilter
+import com.azimulkabir.actua.ui.components.KeyboardSafeDialogProperties
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.components.keyboardSafeDialog
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
@@ -114,6 +116,8 @@ internal fun NaturalLanguageFilterDialog(
         (Condition.CATEGORY !in keep || categoryId != null) && (Condition.ACCOUNT !in keep || accountId != null)
 
     AlertDialog(
+        modifier = Modifier.keyboardSafeDialog(),
+        properties = KeyboardSafeDialogProperties,
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.filter_ai_title)) },
         text = {

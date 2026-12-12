@@ -45,6 +45,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the keyboard covering the buttons of the AI report, filter and payee cleanup dialogs ([#2155](https://github.com/azimul-kabir/actua/pull/2155))
 - Fixed the Budget category swipe spilling past the card in Card layout ([#2149](https://github.com/azimul-kabir/actua/pull/2149))
 - Fixed the last row touching the floating Transaction button in Flat layout ([#2143](https://github.com/azimul-kabir/actua/pull/2143))
 - Fixed the Add tab showing as a flat pill instead of a circle in the floating tab bar ([#2137](https://github.com/azimul-kabir/actua/pull/2137))

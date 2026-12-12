@@ -36,6 +36,8 @@ import com.azimulkabir.actua.data.ai.PayeeCleanup
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
 import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.security.CredentialStore
+import com.azimulkabir.actua.ui.components.KeyboardSafeDialogProperties
+import com.azimulkabir.actua.ui.components.keyboardSafeDialog
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +83,8 @@ internal fun PayeeCleanupDialog(
     val endpoint = remember(provider) { provider?.let { runCatching { it.endpoint() }.getOrNull() } }
 
     AlertDialog(
+        modifier = Modifier.keyboardSafeDialog(),
+        properties = KeyboardSafeDialogProperties,
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.payee_ai_title)) },
         text = {
