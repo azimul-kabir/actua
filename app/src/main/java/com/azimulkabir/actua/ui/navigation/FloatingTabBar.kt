@@ -2,6 +2,11 @@ package com.azimulkabir.actua.ui.navigation
 
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.runtime.remember
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -51,9 +56,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Height of the pill with labels under the icons, and without them. */
-internal val FloatingTabBarLabeledHeight = 66.dp
-internal val FloatingTabBarIconOnlyHeight = 56.dp
-private val FloatingTabBarSideMargin = 12.dp
+internal val FloatingTabBarLabeledHeight = 64.dp
+internal val FloatingTabBarIconOnlyHeight = 64.dp
+private val FloatingTabBarSideMargin = 8.dp
 private const val MaxLabelFontScale = 1.3f
 private val FloatingTabBarBottomMargin = 4.dp
 private val RegularTabBarLabeledHeight = 64.dp
@@ -155,7 +160,7 @@ internal fun FloatingNavigationBar(
             Row(
                 Modifier.fillMaxWidth().fillMaxHeight()
                     .then(if (blurring) Modifier.blurredBackdrop(backdrop!!, fill.copy(alpha = FloatingTabBarBlurredFillAlpha)) else Modifier)
-                    .padding(horizontal = 4.dp).selectableGroup(),
+                    .selectableGroup(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
                 content = content,
@@ -178,47 +183,57 @@ internal fun RowScope.FloatingNavigationBarItem(
     label: (@Composable () -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
-    // The highlight fills the pill's inner height with fully round ends, so its curve follows the
-    // pill's own (concentric, inset by the item padding) instead of being a separate rounded box.
+    val accent = floatingAccent()
+    val interaction = remember { MutableInteractionSource() }
+    val highlightShape = layoutAwareShape(FloatingTabHighlightHeight / 2)
+    // Like the regular bar, only the icon sits in the highlight; the label stays below it, so a wide
+    // label such as "Transactions" is never clipped by the highlight.
     Box(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .padding(horizontal = 2.dp, vertical = 4.dp)
-            // Clip before selectable so the press ripple is the same capsule as the highlight.
-            .clip(CircleShape)
-            .selectable(selected = selected, onClick = onClick, role = Role.Tab),
+            .padding(vertical = 4.dp)
+            .selectable(selected = selected, onClick = onClick, role = Role.Tab, interactionSource = interaction, indication = null),
         contentAlignment = Alignment.Center,
     ) {
-        // Background, not Surface: a Surface clips its content to the capsule, which would shave
-        // the ends off a wide label such as "Transactions".
-        val accent = floatingAccent()
-        val container = if (selected) accent.container else Color.Transparent
-        val content = if (selected) accent.content else colors.onSurfaceVariant
-        CompositionLocalProvider(LocalContentColor provides content) {
-            Column(
-                Modifier.fillMaxSize().background(container, CircleShape),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(width = FloatingTabHighlightWidth, height = FloatingTabHighlightHeight)
+                    // The press ripple is drawn on the highlight only, in the layout style's shape, while the
+                    // whole tab stays tappable and the label keeps the tab's full width.
+                    .clip(highlightShape)
+                    .background(if (selected) accent.container else Color.Transparent)
+                    .indication(interaction, ripple()),
+                contentAlignment = Alignment.Center,
             ) {
-                icon()
-                label?.invoke()
+                CompositionLocalProvider(LocalContentColor provides if (selected) accent.content else colors.onSurfaceVariant) { icon() }
+            }
+            if (label != null) {
+                CompositionLocalProvider(LocalContentColor provides if (selected) colors.onSurface else colors.onSurfaceVariant) { label() }
             }
         }
     }
 }
 
-private class FloatingAccent(val container: Color, val content: Color)
+private val FloatingTabHighlightWidth = 56.dp
+private val FloatingTabHighlightHeight = 32.dp
+
+
+internal class FloatingAccent(val container: Color, val content: Color)
 
 /**
  * The accent shared by the selected tab and the Transaction button. In dark themes the primary container is the
  * saturated tone; in light themes it is a pale tint, so the deeper primary is used instead.
  */
 @Composable
-private fun floatingAccent(): FloatingAccent {
+internal fun floatingAccent(): FloatingAccent {
     val colors = MaterialTheme.colorScheme
-    return if (colors.surface.luminance() < 0.5f) FloatingAccent(colors.primaryContainer, colors.onPrimaryContainer)
-    else FloatingAccent(colors.primary, colors.onPrimary)
+    return FloatingAccent(colors.secondaryContainer, colors.onSecondaryContainer)
 }
 
 /** The fill's opacity over the blurred content, which the blur already softens. */
@@ -238,15 +253,14 @@ internal fun TransactionFab(
 ) {
     val blurring = backdrop != null && BackdropBlurSupported
     val flat = isFlatLayout()
-    val accent = floatingAccent()
-    val fill = accent.container
-    val shape = layoutAwareShape(TransactionFabSize / 2)
+    val fill = MaterialTheme.colorScheme.primaryContainer
+    val shape = layoutAwareShape(16.dp)
     Surface(
         onClick = onClick,
         modifier = modifier.size(TransactionFabSize).semantics { this.contentDescription = contentDescription },
         shape = shape,
         color = if (blurring) Color.Transparent else fill,
-        contentColor = accent.content,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         tonalElevation = 0.dp,
         shadowElevation = if (blurring || flat) 0.dp else 6.dp,
     ) {
@@ -274,8 +288,7 @@ internal fun BottomTabBar(
             NavigationBar(
                 modifier = modifier
                     .background(NavigationBarDefaults.containerColor)
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                    .height(if (showLabels) RegularTabBarLabeledHeight else RegularTabBarIconOnlyHeight),
+                    .windowInsetsPadding(NavigationBarDefaults.windowInsets),
                 windowInsets = WindowInsets(0),
                 content = content,
             )

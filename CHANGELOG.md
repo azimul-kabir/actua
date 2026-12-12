@@ -28,7 +28,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
-- Changed the floating Transaction button and the selected floating tab to a stronger accent color, and tightened the gap above the button in Flat layout ([#2119](https://github.com/azimul-kabir/actua/pull/2119))
+- Changed the tab bars and the floating Transaction button to follow the Material 3 navigation bar and FAB specs: an icon-only highlight, a shorter bar and standard label size ([#2124](https://github.com/azimul-kabir/actua/pull/2124))
+- Changed the floating Transaction button and the selected floating tab to a stronger accent color, and tightened the gap above the button ([#2119](https://github.com/azimul-kabir/actua/pull/2119))
 - Made the space above the floating Transaction button match the space between it and the tab bar, with either tab bar style ([#2117](https://github.com/azimul-kabir/actua/pull/2117))
 - Changed the floating Transaction button to a + button that matches the tab bar and follows the Flat layout ([#2111](https://github.com/azimul-kabir/actua/pull/2111))
 - Changed Draft from text to use the account a payee is usually paid from when the description names no account ([#2095](https://github.com/azimul-kabir/actua/pull/2095))

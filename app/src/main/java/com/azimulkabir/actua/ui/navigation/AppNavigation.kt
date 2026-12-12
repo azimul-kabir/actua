@@ -2012,11 +2012,7 @@ fun AppNavigation(
                                 Text(
                                     text = stringResource(item.labelRes),
                                     maxLines = 1,
-                                    softWrap = false,
-                                    autoSize = TextAutoSize.StepBased(
-                                        minFontSize = 8.sp,
-                                        maxFontSize = 12.sp,
-                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
                                 )
                             }
                         } else null,
