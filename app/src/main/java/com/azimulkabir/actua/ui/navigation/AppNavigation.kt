@@ -1928,13 +1928,14 @@ fun AppNavigation(
                                     Icon(
                                         Icons.Outlined.Add,
                                         contentDescription = stringResource(tabItem.labelRes()),
-                                        modifier = Modifier.padding(if (regularTabBar) 6.dp else 10.dp).size(28.dp),
+                                        modifier = Modifier.padding(6.dp).size(28.dp),
                                     )
                                 }
                             },
                             // Just the big +, with no text even when tab labels are on; its content
                             // description above stays the accessibility name.
                             label = null,
+                            framed = false,
                         )
                         return@forEach
                     }

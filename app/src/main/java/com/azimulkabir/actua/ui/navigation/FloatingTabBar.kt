@@ -181,6 +181,8 @@ internal fun RowScope.FloatingNavigationBarItem(
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
     label: (@Composable () -> Unit)?,
+    /** False for an icon that draws its own round background, which the highlight frame would squash. */
+    framed: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = floatingAccent()
@@ -201,7 +203,10 @@ internal fun RowScope.FloatingNavigationBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(
+            if (!framed) {
+                // The press ripple follows the icon's own circle.
+                Box(Modifier.clip(CircleShape).indication(interaction, ripple())) { icon() }
+            } else Box(
                 Modifier
                     .size(width = FloatingTabHighlightWidth, height = FloatingTabHighlightHeight)
                     // The press ripple is drawn on the highlight only, in the layout style's shape, while the
@@ -305,7 +310,8 @@ internal fun RowScope.BottomTabBarItem(
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
     label: (@Composable () -> Unit)?,
+    framed: Boolean = true,
 ) {
     if (regular) NavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
-    else FloatingNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
+    else FloatingNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label, framed = framed)
 }
