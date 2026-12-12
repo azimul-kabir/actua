@@ -33,6 +33,8 @@ import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.rules.RuleEditorData
 import com.azimulkabir.actua.data.security.CredentialStore
+import com.azimulkabir.actua.ui.components.KeyboardSafeDialogProperties
+import com.azimulkabir.actua.ui.components.keyboardSafeDialog
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
@@ -78,6 +80,8 @@ internal fun ReportAiDialog(
     val waiting = partial
 
     AlertDialog(
+        modifier = Modifier.keyboardSafeDialog(),
+        properties = KeyboardSafeDialogProperties,
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.report_ai_title)) },
         text = {
