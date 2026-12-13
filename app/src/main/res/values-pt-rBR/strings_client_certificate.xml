@@ -13,4 +13,7 @@
     <string name="client_certificate_expired">Este certificado expirou.</string>
     <string name="client_certificate_not_yet_valid">Este certificado ainda não é válido.</string>
     <string name="client_certificate_import">Importar</string>
+    <string name="choose_system_client_certificate">Escolher do repositório de chaves do sistema</string>
+    <string name="client_certificate_selected">Certificado selecionado.</string>
+    <string name="client_certificate_system_unavailable">Este certificado não está disponível. Escolha-o novamente ou instale-o antes nas configurações do Android.</string>
 </resources>

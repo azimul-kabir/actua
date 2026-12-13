@@ -13,4 +13,7 @@
     <string name="client_certificate_expired">Срок действия сертификата истёк.</string>
     <string name="client_certificate_not_yet_valid">Сертификат ещё не действителен.</string>
     <string name="client_certificate_import">Импортировать</string>
+    <string name="choose_system_client_certificate">Выбрать из системного хранилища ключей</string>
+    <string name="client_certificate_selected">Сертификат выбран.</string>
+    <string name="client_certificate_system_unavailable">Этот сертификат недоступен. Выберите его снова или сначала установите в настройках Android.</string>
 </resources>

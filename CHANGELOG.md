@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Added choosing a client certificate (mTLS) from the Android system keystore under Manage > Connection ([#2174](https://github.com/azimul-kabir/actua/pull/2174))
+
 ### Changed
 
 - Transaction import now offers payee and tag pickers, like Add transaction ([#2169](https://github.com/azimul-kabir/actua/pull/2169))

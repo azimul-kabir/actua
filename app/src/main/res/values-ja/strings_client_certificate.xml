@@ -13,4 +13,7 @@
     <string name="client_certificate_expired">この証明書は期限切れです。</string>
     <string name="client_certificate_not_yet_valid">この証明書はまだ有効ではありません。</string>
     <string name="client_certificate_import">インポート</string>
+    <string name="choose_system_client_certificate">システムのキーストアから選択</string>
+    <string name="client_certificate_selected">証明書を選択しました。</string>
+    <string name="client_certificate_system_unavailable">この証明書は利用できません。もう一度選択するか、先にAndroidの設定でインストールしてください。</string>
 </resources>

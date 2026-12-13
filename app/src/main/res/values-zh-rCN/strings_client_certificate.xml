@@ -13,4 +13,7 @@
     <string name="client_certificate_expired">此证书已过期。</string>
     <string name="client_certificate_not_yet_valid">此证书尚未生效。</string>
     <string name="client_certificate_import">导入</string>
+    <string name="choose_system_client_certificate">从系统密钥库中选择</string>
+    <string name="client_certificate_selected">已选择证书。</string>
+    <string name="client_certificate_system_unavailable">此证书不可用。请重新选择，或先在 Android 设置中安装。</string>
 </resources>
