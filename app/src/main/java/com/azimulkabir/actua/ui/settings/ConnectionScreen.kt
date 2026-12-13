@@ -707,6 +707,27 @@ fun ConnectionScreen(
             }
         }
     }
+    val chooseSystemCertificate: () -> Unit = {
+        val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()
+        if (activity != null) {
+            android.security.KeyChain.choosePrivateKeyAlias(activity, { alias ->
+                if (alias != null) scope.launch {
+                    val result = withContext(Dispatchers.IO) { runCatching { clientCertificates.useSystemCertificate(alias) } }
+                    result.onSuccess { info ->
+                        clientCertificate = info
+                        message = resources.getString(R.string.client_certificate_selected)
+                    }.onFailure { failure ->
+                        message = resources.getString(when ((failure as? ClientCertificateException)?.problem) {
+                            ClientCertificateProblem.Expired -> R.string.client_certificate_expired
+                            ClientCertificateProblem.NotYetValid -> R.string.client_certificate_not_yet_valid
+                            else -> R.string.client_certificate_system_unavailable
+                        })
+                    }
+                }
+            }, null, null, null, -1, null)
+        }
+    }
     val importLocalBudgetLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
@@ -1815,6 +1836,13 @@ fun ConnectionScreen(
                             value = null,
                             enabled = !loading,
                             onClick = { clientCertificateLauncher.launch(arrayOf("*/*")) },
+                        )
+                        ActuaFormRow(
+                            icon = Icons.Outlined.Key,
+                            label = stringResource(R.string.choose_system_client_certificate),
+                            value = null,
+                            enabled = !loading,
+                            onClick = chooseSystemCertificate,
                         )
                     }
                 }
