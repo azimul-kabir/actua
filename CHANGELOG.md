@@ -4,6 +4,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+## [3.2.1] - 2026-12-13
+
 ### Added
 
 - Added choosing a client certificate (mTLS) from the Android system keystore under Manage > Connection ([#2174](https://github.com/azimul-kabir/actua/pull/2174))

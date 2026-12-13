@@ -187,6 +187,10 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 3.2.0 Upgrade from 3.1.0 with a currency override on one of two budgets: the budget open after updating keeps it, the other shows Same as budget.
 - [ ] 3.2.0 Choose English (Canada) and confirm the app switches and the What's new card shows.
 - [ ] 3.2.0 Type an amount on a new transaction, then switch dark theme and rotate: the form keeps it. Repeat while editing a saved transaction, which stays in Edit.
+- [ ] 3.2.1 Favorite a credit card account on Home: it shows the credit card icon, not the checking icon.
+- [ ] 3.2.1 Save a new transaction from Add transaction: the screen closes and the transaction is in the register, including with a payee that records its location.
+- [ ] 3.2.1 Open an account's reconcile calculator with the floating tab bar on: the calculator stays fully visible above the bar.
+- [ ] 3.2.1 In Import transactions, open the payee and tag pickers on a row, choose one of each, and verify the imported transaction has them.
 - [ ] On the main Transactions tab, filter by a search or status chip and tap **Save filter**; the named chip reapplies both, long-press renames or deletes it, and a different budget does not show it.
 - [ ] On the main Transactions tab, tap the **Category** and **Account** chips and pick one of each; only matching rows show (a split matches its lines' categories), **Any** or the clear icon removes the filter, and saving restores both. Rename the category or account and the saved chip still works; delete one and its saved chip shows a warning, opens the rename/delete dialog explaining it is missing instead of applying, and can be deleted.
 - [ ] In Global Search, type a query, pick a type chip and tap **Save filter**; the chip restores both, long-press renames or deletes it, and a different budget does not show it.
