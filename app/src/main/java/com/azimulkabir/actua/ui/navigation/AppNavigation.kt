@@ -2681,18 +2681,8 @@ fun AppNavigation(
                                 detail = DetailDestination.Main
                             }
                             // Leave the editor first: finding a location fix can take many seconds and must not keep the form open.
-                            if (!wasEditing &&
-                                savedTransaction.type != com.azimulkabir.actua.model.Type.TRANSFER &&
-                                savedTransaction.payee.isNotBlank() &&
-                                locationPreferences.recordPayeeLocations &&
-                                repository.payeeLocationWritesSupported()
-                            ) {
-                                val location = AndroidLocationProvider(context).currentCoordinates()
-                                if (location is CurrentLocationResult.Success) {
-                                    repository.withBackgroundOperation {
-                                        repository.recordPayeeLocation(savedTransaction.payee, location.coordinates)
-                                    }
-                                }
+                            if (!wasEditing && locationPreferences.recordPayeeLocations) {
+                                recordSavedPayeeLocation(context, repository, savedTransaction)
                             }
                         }
                     }
@@ -3277,39 +3267,12 @@ fun AppNavigation(
             } else when (shownDestination) {
                 MainDestination.Home -> HomeScreen(
                     modifier = contentModifier,
-                    projection = remember(
-                        budgetData,
-                        accounts,
-                        schedules,
-                        transactions,
-                        favoriteCategoryIds,
-                        favoriteAccountIds,
-                        favoriteReportIds,
-                        reportSnapshot,
-                        homeToday,
-                        homeMonthStart,
-                        budgetDisplay.showHidden,
-                        budgetDisplay.hideFullySpent,
-                        hideIncomeGroupInBudget,
-                    ) {
-                        HomeDashboardProjection.from(
-                            budgetOverview = budgetOverview,
-                            budgetGroups = budgetGroups,
-                            accounts = accounts,
-                            reportDashboards = reportSnapshot?.dashboards.orEmpty(),
-                            schedules = schedules,
-                            transactions = transactions,
-                            favoriteCategoryIds = favoriteCategoryIds,
-                            favoriteAccountIds = favoriteAccountIds,
-                            favoriteReportIds = favoriteReportIds,
-                            month = shownBudgetMonth,
-                            monthStart = homeMonthStart,
-                            today = homeToday,
-                            showHiddenCategories = budgetDisplay.showHidden,
-                            hideFullySpentCategories = budgetDisplay.hideFullySpent,
-                            hideIncomeGroup = hideIncomeGroupInBudget,
-                        )
-                    },
+                    creditCardAccountIds = rememberCreditCardAccountIds(creditCards),
+                    projection = rememberHomeProjection(
+                        budgetData, accounts, schedules, transactions,
+                        favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
+                        reportSnapshot, homeToday, homeMonthStart, budgetDisplay, hideIncomeGroupInBudget,
+                    ),
                     budgetDisplay = budgetDisplay,
                     showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
@@ -4251,3 +4214,56 @@ private fun transactionEditorStrings(): TransactionEditorStrings = TransactionEd
  * method-size limit while strings localize — mirroring [NavigationAccountsScreen] and
  * [NavigationBudgetCategoryOrder].
  */
+
+/** Records where a new transaction's payee was, after the editor has closed; a slow location fix can't hold the form open. */
+private suspend fun recordSavedPayeeLocation(context: Context, repository: ActuaRepository, saved: Transaction) {
+    if (saved.type == com.azimulkabir.actua.model.Type.TRANSFER || saved.payee.isBlank() ||
+        !repository.payeeLocationWritesSupported()
+    ) return
+    val location = AndroidLocationProvider(context).currentCoordinates()
+    if (location is CurrentLocationResult.Success) {
+        repository.withBackgroundOperation { repository.recordPayeeLocation(saved.payee, location.coordinates) }
+    }
+}
+
+/** The Home dashboard projection, rebuilt only when one of its inputs changes. */
+@Composable
+private fun rememberHomeProjection(
+    budgetData: BudgetMonthData,
+    accounts: List<Account>,
+    schedules: List<ScheduleListItem>,
+    transactions: List<Transaction>,
+    favoriteCategoryIds: Set<String>,
+    favoriteAccountIds: Set<String>,
+    favoriteReportIds: Set<String>,
+    reportSnapshot: ReportSnapshot?,
+    today: java.time.LocalDate,
+    monthStart: MonthStartRule,
+    budgetDisplay: BudgetDisplayOptions,
+    hideIncomeGroup: Boolean,
+): HomeDashboardProjection = remember(
+    budgetData, accounts, schedules, transactions, favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
+    reportSnapshot, today, monthStart, budgetDisplay.showHidden, budgetDisplay.hideFullySpent, hideIncomeGroup,
+) {
+    HomeDashboardProjection.from(
+        budgetOverview = budgetData.overview,
+        budgetGroups = budgetData.groups,
+        accounts = accounts,
+        reportDashboards = reportSnapshot?.dashboards.orEmpty(),
+        schedules = schedules,
+        transactions = transactions,
+        favoriteCategoryIds = favoriteCategoryIds,
+        favoriteAccountIds = favoriteAccountIds,
+        favoriteReportIds = favoriteReportIds,
+        month = budgetData.month,
+        monthStart = monthStart,
+        today = today,
+        showHiddenCategories = budgetDisplay.showHidden,
+        hideFullySpentCategories = budgetDisplay.hideFullySpent,
+        hideIncomeGroup = hideIncomeGroup,
+    )
+}
+
+@Composable
+private fun rememberCreditCardAccountIds(cards: List<CreditCardStatus>): Set<String> =
+    remember(cards) { cards.mapTo(HashSet()) { it.accountId } }

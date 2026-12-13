@@ -195,6 +195,7 @@ internal fun NavigationScheduleScreens(
         DetailDestination.ImportTransactions -> ImportTransactionsScreen(
             accounts = accounts.filterNot { it.closed },
             categories = reviewCategories,
+            payeeOptions = payeeNames,
             findMatches = { accountId, candidates ->
                 repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
             },
@@ -215,6 +216,7 @@ internal fun NavigationScheduleScreens(
             ImportTransactionsScreen(
                 accounts = accounts.filterNot { it.closed },
                 categories = reviewCategories,
+                payeeOptions = payeeNames,
                 findMatches = { accountId, candidates ->
                     repository.withRetainedAccess { repository.importMatches(accountId, candidates) }
                 },
