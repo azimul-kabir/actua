@@ -4,8 +4,14 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Changed
+
+- Transaction import now offers payee and tag pickers, like Add transaction ([#2169](https://github.com/azimul-kabir/actua/pull/2169))
+
 ### Fixed
 
+- Fixed favorite credit card accounts showing the checking icon on Home ([#2169](https://github.com/azimul-kabir/actua/pull/2169))
+- Fixed the Add transaction screen staying open after saving ([#2169](https://github.com/azimul-kabir/actua/pull/2169))
 - Fixed the reconcile calculator being hidden behind the floating navigation bar ([#2172](https://github.com/azimul-kabir/actua/pull/2172))
 
 ## [3.2.0] - 2026-12-13
