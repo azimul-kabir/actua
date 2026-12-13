@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -214,6 +215,7 @@ import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
+import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
 
 private val sampleTransactions = listOf(
@@ -1627,6 +1629,8 @@ private fun ReconcileAccountScreen(
         }
 
         Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
+            // The floating tab bar draws over this screen, so the keypad clears it itself.
+            Box(Modifier.padding(bottom = floatingBarClearance())) {
             CompactCalculatorPad(
                 calculator = calculator,
                 conventionalAmountEntry = conventionalAmountEntry,
@@ -1635,6 +1639,7 @@ private fun ReconcileAccountScreen(
                 onValueChange = { bankBalance = it },
                 onDone = { bankBalance = calculator.finish() },
             )
+            }
         }
     }
 
