@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="onboarding_welcome_title">Welcome to Actua</string>
     <string name="onboarding_welcome_subtitle">Your Actual Budget on Android. Use a server, or keep everything on this device.</string>
     <string name="onboarding_continue">Continue</string>
