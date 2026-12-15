@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, get started, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">Добро пожаловать в Actua</string>
+    <string name="onboarding_welcome_subtitle">Нативное Android-приложение для Actual Budget.</string>
+    <string name="onboarding_continue">Продолжить</string>
+    <string name="onboarding_get_started_title">Начать</string>
+    <string name="onboarding_get_started_subtitle">Подключитесь к своему серверу Actual Budget или сначала попробуйте Actua на примере данных.</string>
+    <string name="onboarding_connect_server">Подключиться к моему серверу</string>
+    <string name="onboarding_try_demo">Попробовать демо</string>
+    <string name="onboarding_demo_note">Демо работает полностью на этом устройстве. Оно никогда не подключается к серверу и не затрагивает настоящий бюджет.</string>
+    <string name="onboarding_more_options">Другие способы начать</string>
+    <string name="onboarding_server_title">Ваш сервер</string>
+    <string name="onboarding_server_address_hint">Адрес, по которому вы открываете Actual Budget в браузере.</string>
+    <string name="onboarding_advanced">Дополнительно</string>
+    <string name="onboarding_advanced_hint">Нужно только для второго адреса, прокси вроде Cloudflare Access или клиентского сертификата.</string>
+    <string name="onboarding_choose_budget">Выберите бюджет</string>
+    <string name="onboarding_choose_budget_hint">Выбранный бюджет загружается на это устройство, поэтому работает без интернета.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, get started, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">欢迎使用 Actua</string>
+    <string name="onboarding_welcome_subtitle">适用于 Actual Budget 的原生 Android 应用。</string>
+    <string name="onboarding_continue">继续</string>
+    <string name="onboarding_get_started_title">开始使用</string>
+    <string name="onboarding_get_started_subtitle">连接到你的 Actual Budget 服务器，或先用示例数据试用 Actua。</string>
+    <string name="onboarding_connect_server">连接到我的服务器</string>
+    <string name="onboarding_try_demo">试用演示</string>
+    <string name="onboarding_demo_note">演示完全在此设备上运行，不会连接服务器，也不会接触真实预算。</string>
+    <string name="onboarding_more_options">其他开始方式</string>
+    <string name="onboarding_server_title">你的服务器</string>
+    <string name="onboarding_server_address_hint">你在浏览器中打开 Actual Budget 所用的地址。</string>
+    <string name="onboarding_advanced">高级</string>
+    <string name="onboarding_advanced_hint">仅在需要备用地址、Cloudflare Access 等代理或客户端证书时才需要。</string>
+    <string name="onboarding_choose_budget">选择预算</string>
+    <string name="onboarding_choose_budget_hint">所选预算会下载到此设备，因此可离线使用。</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-launch onboarding: welcome, get started, server sign-in and budget choice. -->
+<resources>
+    <string name="onboarding_welcome_title">Benvenuto in Actua</string>
+    <string name="onboarding_welcome_subtitle">Un’app Android nativa per Actual Budget.</string>
+    <string name="onboarding_continue">Continua</string>
+    <string name="onboarding_get_started_title">Inizia</string>
+    <string name="onboarding_get_started_subtitle">Connettiti al tuo server Actual Budget oppure prova prima Actua con dati di esempio.</string>
+    <string name="onboarding_connect_server">Connetti al mio server</string>
+    <string name="onboarding_try_demo">Prova la demo</string>
+    <string name="onboarding_demo_note">La demo funziona interamente su questo dispositivo. Non si connette mai a un server e non tocca nessun budget reale.</string>
+    <string name="onboarding_more_options">Altri modi per iniziare</string>
+    <string name="onboarding_server_title">Il tuo server</string>
+    <string name="onboarding_server_address_hint">L’indirizzo che usi per aprire Actual Budget in un browser.</string>
+    <string name="onboarding_advanced">Avanzate</string>
+    <string name="onboarding_advanced_hint">Serve solo per un secondo indirizzo, un proxy come Cloudflare Access o un certificato client.</string>
+    <string name="onboarding_choose_budget">Scegli un budget</string>
+    <string name="onboarding_choose_budget_hint">Il budget scelto viene scaricato su questo dispositivo, quindi funziona anche offline.</string>
+</resources>

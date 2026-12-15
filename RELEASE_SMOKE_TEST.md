@@ -12,6 +12,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] `Actua Test` still installs side-by-side with production Actua and keeps separate app data.
 - [ ] Fresh install launches successfully on Android 9+ and the current target Android version.
 - [ ] Upgrade install launches successfully with an existing downloaded budget.
+- [ ] First launch with no budget (fresh install or after deleting every budget): Welcome, then Get Started. **Try the demo** opens the demo budget with no network. **Connect to my server** shows Your Server with only the address and password; **Advanced** is collapsed and holds the fallback address, custom headers and client certificate. After signing in (password and OpenID), Choose a Budget lists the server's budgets, downloads one and leaves onboarding; Disconnect returns to the form. Back at each step returns to the previous one, and **Other ways to start** still offers local budget, archive import and restore.
 
 ## Safety and data
 

@@ -61,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -313,6 +314,8 @@ fun ConnectionScreen(
     modifier: Modifier = Modifier,
     onBeforeBudgetReplacement: () -> Unit = {},
     onBudgetInstalled: () -> Unit = {},
+    /** First-launch mode: only the server sign-in and the server's budget list, with the rest under Advanced. */
+    onboarding: Boolean = false,
 ) {
     val context = LocalContext.current
     // Configuration-aware resource access; re-captured on every recomposition (#424 pattern).
@@ -346,6 +349,7 @@ fun ConnectionScreen(
     var headerNameInput by remember { mutableStateOf("") }
     var headerValueInput by remember { mutableStateOf("") }
     var editingConnection by remember { mutableStateOf(false) }
+    var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var connected by remember { mutableStateOf(credentials.token() != null) }
@@ -1546,371 +1550,424 @@ fun ConnectionScreen(
     )
 
     Column(modifier = modifier.fillMaxSize()) {
-        ActuaScreenHeader(title = stringResource(R.string.connection_data_title), onBack = onBack)
+        ActuaScreenHeader(
+            title = stringResource(if (onboarding) R.string.onboarding_server_title else R.string.connection_data_title),
+            onBack = onBack,
+        )
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, bottom = floatingBarClearance() + Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            ActuaGroupLabel(stringResource(R.string.try_actua))
-            Text(
-                if (demoActive) {
-                    stringResource(R.string.demo_budget_active_description)
-                } else {
-                    stringResource(R.string.demo_budget_description)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            ConnectionAction(
-                text = if (demoActive) stringResource(R.string.reset_demo_budget) else stringResource(R.string.try_demo_budget),
-                onClick = ::openDemoBudget,
-                enabled = !loading && downloadingId == null && !syncing,
-                busy = loading,
-            )
-            Text(
-                stringResource(R.string.demo_local_description),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            ActuaGroupLabel(stringResource(R.string.on_this_device))
-            Text(
-                stringResource(R.string.local_budgets_description),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(
-                    onClick = { showCreateLocalBudget = true; newLocalBudgetName = "" },
-                    enabled = !loading && downloadingId == null && !syncing,
-                    modifier = Modifier.weight(1f).height(Sizes.secondaryButtonHeight),
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    Text(stringResource(R.string.create_local))
-                }
-                OutlinedButton(
-                    onClick = {
-                        importLocalBudgetLauncher.launch(
-                            arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
-                        )
-                    },
-                    enabled = !loading && downloadingId == null && !syncing,
-                    modifier = Modifier.weight(1f).height(Sizes.secondaryButtonHeight),
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    Text(stringResource(R.string.import_zip))
-                }
-            }
-            OutlinedButton(
-                onClick = {
-                    val driveManager = GoogleDriveBackupManager(context)
-                    if (!driveManager.isConnected()) {
-                        showConnectDriveDialog = true
-                    } else {
-                        showBrowseDriveBackupsDialog = true
-                        driveLoading = true
-                        scope.launch {
-                            val list = suspendRunCatching {
-                                withContext(Dispatchers.IO) { driveManager.listRemoteBackups(null) }
-                            }.getOrDefault(emptyList())
-                            driveBackups = list
-                            driveLoading = false
-                        }
-                    }
-                },
-                enabled = !loading && downloadingId == null && !syncing,
-                modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
-                shape = MaterialTheme.shapes.large,
-            ) {
-                Text(stringResource(R.string.restore_from_drive))
-            }
-            OutlinedButton(
-                onClick = { webDavRestore.start() },
-                enabled = !loading && downloadingId == null && !syncing,
-                modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
-                shape = MaterialTheme.shapes.large,
-            ) {
-                Text(stringResource(R.string.webdav_restore_from))
-            }
             val localBudgets = remember(localBudgetsGeneration, activeBudget.budgetId) {
                 files.listLocalBudgets().filterNot { it.isDemo }
             }
-            if (localBudgets.isNotEmpty()) {
-                ActuaFormCard {
-                    localBudgets.forEachIndexed { index, local ->
-                        val isActive = activeBudget.budgetId == local.id
-                        val budgetName = local.budgetName ?: local.id
-                        if (index > 0) ActuaCardDivider(inset = Spacing.lg)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(budgetName, fontWeight = FontWeight.Medium)
-                                Text(
-                                    when {
-                                        isActive && local.isServerBacked -> stringResource(R.string.local_budget_active_server)
-                                        isActive -> stringResource(R.string.local_budget_active_device)
-                                        local.isServerBacked -> stringResource(R.string.local_budget_server_backed)
-                                        else -> stringResource(R.string.local_budget_on_device)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+            if (!onboarding) {
+                ActuaGroupLabel(stringResource(R.string.try_actua))
+                Text(
+                    if (demoActive) {
+                        stringResource(R.string.demo_budget_active_description)
+                    } else {
+                        stringResource(R.string.demo_budget_description)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ConnectionAction(
+                    text = if (demoActive) stringResource(R.string.reset_demo_budget) else stringResource(R.string.try_demo_budget),
+                    onClick = ::openDemoBudget,
+                    enabled = !loading && downloadingId == null && !syncing,
+                    busy = loading,
+                )
+                Text(
+                    stringResource(R.string.demo_local_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                ActuaGroupLabel(stringResource(R.string.on_this_device))
+                Text(
+                    stringResource(R.string.local_budgets_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(
+                        onClick = { showCreateLocalBudget = true; newLocalBudgetName = "" },
+                        enabled = !loading && downloadingId == null && !syncing,
+                        modifier = Modifier.weight(1f).height(Sizes.secondaryButtonHeight),
+                        shape = MaterialTheme.shapes.large,
+                    ) {
+                        Text(stringResource(R.string.create_local))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            importLocalBudgetLauncher.launch(
+                                arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
+                            )
+                        },
+                        enabled = !loading && downloadingId == null && !syncing,
+                        modifier = Modifier.weight(1f).height(Sizes.secondaryButtonHeight),
+                        shape = MaterialTheme.shapes.large,
+                    ) {
+                        Text(stringResource(R.string.import_zip))
+                    }
+                }
+                OutlinedButton(
+                    onClick = {
+                        val driveManager = GoogleDriveBackupManager(context)
+                        if (!driveManager.isConnected()) {
+                            showConnectDriveDialog = true
+                        } else {
+                            showBrowseDriveBackupsDialog = true
+                            driveLoading = true
+                            scope.launch {
+                                val list = suspendRunCatching {
+                                    withContext(Dispatchers.IO) { driveManager.listRemoteBackups(null) }
+                                }.getOrDefault(emptyList())
+                                driveBackups = list
+                                driveLoading = false
                             }
-                            if (!isActive) {
-                                FilledTonalButton(
-                                    enabled = !loading && downloadingId == null && !syncing,
-                                    shape = MaterialTheme.shapes.large,
-                                    onClick = {
-                                        onBeforeBudgetReplacement()
-                                        activeBudget.budgetId = local.id
-                                        message = resources.getString(R.string.local_budget_now_active, budgetName)
-                                        refreshBackups()
-                                        onBudgetInstalled()
-                                        if (local.isServerBacked && connected) {
-                                            ActualSyncScheduler.scheduleMutation(context)
-                                        }
-                                    },
-                                ) {
-                                    Text(stringResource(R.string.open))
+                        }
+                    },
+                    enabled = !loading && downloadingId == null && !syncing,
+                    modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Text(stringResource(R.string.restore_from_drive))
+                }
+                OutlinedButton(
+                    onClick = { webDavRestore.start() },
+                    enabled = !loading && downloadingId == null && !syncing,
+                    modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Text(stringResource(R.string.webdav_restore_from))
+                }
+                if (localBudgets.isNotEmpty()) {
+                    ActuaFormCard {
+                        localBudgets.forEachIndexed { index, local ->
+                            val isActive = activeBudget.budgetId == local.id
+                            val budgetName = local.budgetName ?: local.id
+                            if (index > 0) ActuaCardDivider(inset = Spacing.lg)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(budgetName, fontWeight = FontWeight.Medium)
+                                    Text(
+                                        when {
+                                            isActive && local.isServerBacked -> stringResource(R.string.local_budget_active_server)
+                                            isActive -> stringResource(R.string.local_budget_active_device)
+                                            local.isServerBacked -> stringResource(R.string.local_budget_server_backed)
+                                            else -> stringResource(R.string.local_budget_on_device)
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
-                            }
-                            if (local.isUserLocalOnly && connected) {
+                                if (!isActive) {
+                                    FilledTonalButton(
+                                        enabled = !loading && downloadingId == null && !syncing,
+                                        shape = MaterialTheme.shapes.large,
+                                        onClick = {
+                                            onBeforeBudgetReplacement()
+                                            activeBudget.budgetId = local.id
+                                            message = resources.getString(R.string.local_budget_now_active, budgetName)
+                                            refreshBackups()
+                                            onBudgetInstalled()
+                                            if (local.isServerBacked && connected) {
+                                                ActualSyncScheduler.scheduleMutation(context)
+                                            }
+                                        },
+                                    ) {
+                                        Text(stringResource(R.string.open))
+                                    }
+                                }
+                                if (local.isUserLocalOnly && connected) {
+                                    TextButton(
+                                        enabled = !loading && downloadingId == null && !syncing,
+                                        onClick = { pendingUploadBudget = local },
+                                    ) {
+                                        Text(stringResource(R.string.upload))
+                                    }
+                                }
+                                // A server budget is renamed on the server too, so it needs the connection.
+                                IconButton(
+                                    enabled = !loading && downloadingId == null && !syncing && (local.isUserLocalOnly || connected),
+                                    onClick = { pendingRename = local; renameInput = budgetName },
+                                ) {
+                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename_budget_action, budgetName))
+                                }
                                 TextButton(
                                     enabled = !loading && downloadingId == null && !syncing,
-                                    onClick = { pendingUploadBudget = local },
+                                    onClick = { pendingDeleteLocal = local; deleteConfirmation = "" },
                                 ) {
-                                    Text(stringResource(R.string.upload))
+                                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                                 }
-                            }
-                            // A server budget is renamed on the server too, so it needs the connection.
-                            IconButton(
-                                enabled = !loading && downloadingId == null && !syncing && (local.isUserLocalOnly || connected),
-                                onClick = { pendingRename = local; renameInput = budgetName },
-                            ) {
-                                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename_budget_action, budgetName))
-                            }
-                            TextButton(
-                                enabled = !loading && downloadingId == null && !syncing,
-                                onClick = { pendingDeleteLocal = local; deleteConfirmation = "" },
-                            ) {
-                                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
                 }
             }
 
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.connection), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f).padding(start = Spacing.xs, top = Spacing.sm))
-                if (connected && !editingConnection) TextButton(onClick = { editingConnection = true }) { Text(stringResource(R.string.edit)) }
-            }
-            if (sessionExpired) {
-                Text(
-                    stringResource(R.string.session_expired_notice),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            } else if (!connected) {
-                val uriHandler = LocalUriHandler.current
-                Text(
-                    stringResource(R.string.server_intro),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    stringResource(R.string.server_intro_link),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable { uriHandler.openUri("https://actualbudget.org") },
-                )
-            }
-            // Downloaded budgets belong to this server, so re-sign-in can't switch servers.
-            val urlsEditable = (!connected || editingConnection) && !sessionExpired && !loading
-            ActuaFormCard {
-                if (connected) {
-                    ActuaFormRow(icon = Icons.Outlined.CloudDone, label = stringResource(R.string.status), value = stringResource(R.string.connected))
-                    ActuaCardDivider()
+            if (onboarding && connected) {
+                ConnectionAction(text = stringResource(R.string.disconnect), onClick = ::disconnect, enabled = !loading && downloadingId == null)
+            } else {
+                if (!onboarding) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.connection), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f).padding(start = Spacing.xs, top = Spacing.sm))
+                    if (connected && !editingConnection) TextButton(onClick = { editingConnection = true }) { Text(stringResource(R.string.edit)) }
                 }
-                ActuaFormTextField(
-                    icon = Icons.Outlined.Link,
-                    label = stringResource(R.string.server_url),
-                    value = serverUrl,
-                    onValueChange = { serverUrl = it },
-                    placeholder = stringResource(R.string.server_url_example),
-                    enabled = urlsEditable,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                )
-                ActuaCardDivider()
-                ActuaFormTextField(
-                    icon = Icons.Outlined.Dns,
-                    label = stringResource(R.string.fallback_server_url),
-                    value = fallbackServerUrl,
-                    onValueChange = { fallbackServerUrl = it },
-                    placeholder = stringResource(R.string.fallback_server_url_example),
-                    enabled = urlsEditable,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                )
-                if (!connected) {
-                    ActuaCardDivider()
-                    ActuaFormTextField(
-                        icon = Icons.Outlined.Key,
-                        label = stringResource(R.string.server_password),
-                        value = password,
-                        onValueChange = { password = it },
-                        placeholder = stringResource(R.string.server_password_required),
-                        enabled = !loading,
-                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        trailing = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = stringResource(
-                                        if (passwordVisible) R.string.hide_password else R.string.show_password
-                                    ))
-                            }
-                        },
-                    )
-                }
-            }
-            if (!connected || editingConnection) {
-                ActuaGroupLabel(stringResource(R.string.custom_http_headers))
-                ActuaFormCard {
-                    headerEntries.forEachIndexed { index, (name, value) ->
-                        if (index > 0) ActuaCardDivider(inset = Spacing.lg)
-                        Row(Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(value, style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            IconButton(
-                                enabled = !loading,
-                                onClick = { headerEntries = headerEntries.filterIndexed { i, _ -> i != index } },
-                            ) { Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove_named_header, name)) }
-                        }
-                    }
-                    if (headerEntries.isNotEmpty()) ActuaCardDivider(inset = Spacing.lg)
-                    ActuaFormRow(
-                        icon = Icons.Outlined.Add,
-                        label = stringResource(R.string.add_header),
-                        value = null,
-                        enabled = !loading,
-                        onClick = { showAddHeader = true },
-                    )
-                }
-                Text(
-                    stringResource(R.string.custom_headers_description),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ActuaGroupLabel(stringResource(R.string.client_certificate))
-                ActuaFormCard {
-                    val installed = clientCertificate
-                    if (installed != null) {
-                        Row(Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(commonNameFromRfc2253(installed.subject) ?: installed.subject,
-                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(stringResource(R.string.client_certificate_valid_until,
-                                    DateFormat.getDateInstance(DateFormat.MEDIUM).format(installed.validUntil)),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            IconButton(
-                                enabled = !loading,
-                                onClick = { clientCertificates.remove(); clientCertificate = null },
-                            ) { Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove_client_certificate)) }
-                        }
-                    } else {
-                        ActuaFormRow(
-                            icon = Icons.Outlined.Key,
-                            label = stringResource(R.string.import_client_certificate),
-                            value = null,
-                            enabled = !loading,
-                            onClick = { clientCertificateLauncher.launch(arrayOf("*/*")) },
-                        )
-                        ActuaFormRow(
-                            icon = Icons.Outlined.Key,
-                            label = stringResource(R.string.choose_system_client_certificate),
-                            value = null,
-                            enabled = !loading,
-                            onClick = chooseSystemCertificate,
-                        )
-                    }
-                }
-                Text(
-                    stringResource(R.string.client_certificate_description),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (!connected) {
-                ConnectionAction(
-                    text = when {
-                        loading -> stringResource(R.string.connecting)
-                        sessionExpired -> stringResource(R.string.sign_in_again_password)
-                        else -> stringResource(R.string.connect_with_password)
-                    },
-                    primary = true,
-                    busy = loading,
-                    onClick = { connectWithLocalNetworkAccess(localNetworkPermission, ::connectWithPassword) },
-                    enabled = serverUrl.isNotBlank() && password.isNotBlank() && !loading,
-                )
-                ConnectionAction(
-                    text = stringResource(R.string.sign_in_openid),
-                    onClick = { connectWithLocalNetworkAccess(localNetworkOpenIdPermission, ::connectWithOpenId) },
-                    enabled = serverUrl.isNotBlank() && !loading,
-                )
-                if (Build.VERSION.SDK_INT >= 37) {
+                if (sessionExpired) {
                     Text(
-                        stringResource(R.string.local_network_permission_note),
+                        stringResource(R.string.session_expired_notice),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                } else if (!connected) {
+                    val uriHandler = LocalUriHandler.current
+                    Text(
+                        stringResource(R.string.server_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (onboarding) Text(
+                        stringResource(R.string.onboarding_server_address_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(R.string.server_intro_link),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { uriHandler.openUri("https://actualbudget.org") },
+                    )
                 }
-                Text(
-                    stringResource(R.string.openid_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (sessionExpired) {
-                    ConnectionAction(text = stringResource(R.string.disconnect), onClick = ::disconnect, enabled = !loading)
+                // Downloaded budgets belong to this server, so re-sign-in can't switch servers.
+                val urlsEditable = (!connected || editingConnection) && !sessionExpired && !loading
+                ActuaFormCard {
+                    if (connected) {
+                        ActuaFormRow(icon = Icons.Outlined.CloudDone, label = stringResource(R.string.status), value = stringResource(R.string.connected))
+                        ActuaCardDivider()
+                    }
+                    ActuaFormTextField(
+                        icon = Icons.Outlined.Link,
+                        label = stringResource(R.string.server_url),
+                        value = serverUrl,
+                        onValueChange = { serverUrl = it },
+                        placeholder = stringResource(R.string.server_url_example),
+                        enabled = urlsEditable,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    )
+                    if (!onboarding) {
+                        ActuaCardDivider()
+                        ActuaFormTextField(
+                            icon = Icons.Outlined.Dns,
+                            label = stringResource(R.string.fallback_server_url),
+                            value = fallbackServerUrl,
+                            onValueChange = { fallbackServerUrl = it },
+                            placeholder = stringResource(R.string.fallback_server_url_example),
+                            enabled = urlsEditable,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        )
+                    }
+                    if (!connected) {
+                        ActuaCardDivider()
+                        ActuaFormTextField(
+                            icon = Icons.Outlined.Key,
+                            label = stringResource(R.string.server_password),
+                            value = password,
+                            onValueChange = { password = it },
+                            placeholder = stringResource(R.string.server_password_required),
+                            enabled = !loading,
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            trailing = {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        contentDescription = stringResource(
+                                            if (passwordVisible) R.string.hide_password else R.string.show_password
+                                        ))
+                                }
+                            },
+                        )
+                    }
                 }
-            } else {
-                if (editingConnection) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    ConnectionAction(text = stringResource(R.string.cancel), modifier = Modifier.weight(1f), onClick = {
-                        serverUrl = credentials.serverUrl
-                        fallbackServerUrl = credentials.fallbackServerUrl
-                        headerEntries = credentials.customHeaders.toList()
-                        editingConnection = false
-                    })
-                    ConnectionAction(text = stringResource(R.string.save), primary = true, busy = loading, modifier = Modifier.weight(1f), onClick = {
-                        loading = true; message = null
-                        scope.launch {
-                            suspendRunCatching { withContext(Dispatchers.IO) {
-                                val primary = client.normalizeServerUrl(serverUrl)
-                                val fallback = fallbackServerUrl.trim().takeIf(String::isNotEmpty)?.let(client::normalizeServerUrl).orEmpty()
-                                client.loginMethods(primary)
-                                primary to fallback
-                            } }.onSuccess { (primary, fallback) ->
-                                credentials.updateServerUrls(primary, fallback)
-                                credentials.customHeaders = headerEntries.toMap()
-                                serverUrl = primary; fallbackServerUrl = fallback; activeServerUrl = primary
-                                editingConnection = false
-                                message = resources.getString(R.string.server_addresses_updated)
-                            }.onFailure { message = it.message ?: resources.getString(R.string.could_not_reach_primary_server) }
-                            loading = false
+                if (onboarding && !connected) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .clickable(role = Role.Button, onClick = { showAdvanced = !showAdvanced }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.onboarding_advanced),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f).padding(start = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
+                        )
+                        Icon(
+                            Icons.Outlined.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.rotate(if (showAdvanced) 180f else 0f),
+                        )
+                    }
+                }
+                if ((!connected || editingConnection) && (!onboarding || showAdvanced)) {
+                    if (onboarding) {
+                        ActuaFormCard {
+                            ActuaFormTextField(
+                                icon = Icons.Outlined.Dns,
+                                label = stringResource(R.string.fallback_server_url),
+                                value = fallbackServerUrl,
+                                onValueChange = { fallbackServerUrl = it },
+                                placeholder = stringResource(R.string.fallback_server_url_example),
+                                enabled = urlsEditable,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                            )
                         }
-                    }, enabled = serverUrl.isNotBlank() && !loading)
+                        Text(
+                            stringResource(R.string.onboarding_advanced_hint),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ActuaGroupLabel(stringResource(R.string.custom_http_headers))
+                    ActuaFormCard {
+                        headerEntries.forEachIndexed { index, (name, value) ->
+                            if (index > 0) ActuaCardDivider(inset = Spacing.lg)
+                            Row(Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(value, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                IconButton(
+                                    enabled = !loading,
+                                    onClick = { headerEntries = headerEntries.filterIndexed { i, _ -> i != index } },
+                                ) { Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove_named_header, name)) }
+                            }
+                        }
+                        if (headerEntries.isNotEmpty()) ActuaCardDivider(inset = Spacing.lg)
+                        ActuaFormRow(
+                            icon = Icons.Outlined.Add,
+                            label = stringResource(R.string.add_header),
+                            value = null,
+                            enabled = !loading,
+                            onClick = { showAddHeader = true },
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.custom_headers_description),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    ActuaGroupLabel(stringResource(R.string.client_certificate))
+                    ActuaFormCard {
+                        val installed = clientCertificate
+                        if (installed != null) {
+                            Row(Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(commonNameFromRfc2253(installed.subject) ?: installed.subject,
+                                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(stringResource(R.string.client_certificate_valid_until,
+                                        DateFormat.getDateInstance(DateFormat.MEDIUM).format(installed.validUntil)),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                IconButton(
+                                    enabled = !loading,
+                                    onClick = { clientCertificates.remove(); clientCertificate = null },
+                                ) { Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.remove_client_certificate)) }
+                            }
+                        } else {
+                            ActuaFormRow(
+                                icon = Icons.Outlined.Key,
+                                label = stringResource(R.string.import_client_certificate),
+                                value = null,
+                                enabled = !loading,
+                                onClick = { clientCertificateLauncher.launch(arrayOf("*/*")) },
+                            )
+                            ActuaFormRow(
+                                icon = Icons.Outlined.Key,
+                                label = stringResource(R.string.choose_system_client_certificate),
+                                value = null,
+                                enabled = !loading,
+                                onClick = chooseSystemCertificate,
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.client_certificate_description),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                ConnectionAction(text = stringResource(R.string.disconnect), onClick = ::disconnect)
+                if (!connected) {
+                    ConnectionAction(
+                        text = when {
+                            loading -> stringResource(R.string.connecting)
+                            sessionExpired -> stringResource(R.string.sign_in_again_password)
+                            else -> stringResource(R.string.connect_with_password)
+                        },
+                        primary = true,
+                        busy = loading,
+                        onClick = { connectWithLocalNetworkAccess(localNetworkPermission, ::connectWithPassword) },
+                        enabled = serverUrl.isNotBlank() && password.isNotBlank() && !loading,
+                    )
+                    ConnectionAction(
+                        text = stringResource(R.string.sign_in_openid),
+                        onClick = { connectWithLocalNetworkAccess(localNetworkOpenIdPermission, ::connectWithOpenId) },
+                        enabled = serverUrl.isNotBlank() && !loading,
+                    )
+                    if (Build.VERSION.SDK_INT >= 37) {
+                        Text(
+                            stringResource(R.string.local_network_permission_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.openid_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (sessionExpired) {
+                        ConnectionAction(text = stringResource(R.string.disconnect), onClick = ::disconnect, enabled = !loading)
+                    }
+                } else {
+                    if (editingConnection) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        ConnectionAction(text = stringResource(R.string.cancel), modifier = Modifier.weight(1f), onClick = {
+                            serverUrl = credentials.serverUrl
+                            fallbackServerUrl = credentials.fallbackServerUrl
+                            headerEntries = credentials.customHeaders.toList()
+                            editingConnection = false
+                        })
+                        ConnectionAction(text = stringResource(R.string.save), primary = true, busy = loading, modifier = Modifier.weight(1f), onClick = {
+                            loading = true; message = null
+                            scope.launch {
+                                suspendRunCatching { withContext(Dispatchers.IO) {
+                                    val primary = client.normalizeServerUrl(serverUrl)
+                                    val fallback = fallbackServerUrl.trim().takeIf(String::isNotEmpty)?.let(client::normalizeServerUrl).orEmpty()
+                                    client.loginMethods(primary)
+                                    primary to fallback
+                                } }.onSuccess { (primary, fallback) ->
+                                    credentials.updateServerUrls(primary, fallback)
+                                    credentials.customHeaders = headerEntries.toMap()
+                                    serverUrl = primary; fallbackServerUrl = fallback; activeServerUrl = primary
+                                    editingConnection = false
+                                    message = resources.getString(R.string.server_addresses_updated)
+                                }.onFailure { message = it.message ?: resources.getString(R.string.could_not_reach_primary_server) }
+                                loading = false
+                            }
+                        }, enabled = serverUrl.isNotBlank() && !loading)
+                    }
+                    ConnectionAction(text = stringResource(R.string.disconnect), onClick = ::disconnect)
+                }
             }
             message?.let {
                 Text(it, color = if (connected || demoActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
@@ -1919,137 +1976,146 @@ fun ConnectionScreen(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             if (connected) {
-                ActuaGroupLabel(stringResource(R.string.sync))
-                if (demoActive) {
-                    Text(
-                        stringResource(R.string.demo_sync_description),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else if (standaloneActive) {
-                    Text(
-                        stringResource(R.string.standalone_sync_description),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                ActuaFormCard {
-                    ActuaFormRow(
-                        icon = Icons.Outlined.Sync,
-                        label = stringResource(R.string.status),
-                        value = null,
-                        supportingValue = if (syncStatus.running || syncing) {
-                            syncStatus.activeTrigger?.let { stringResource(R.string.syncing_trigger, syncTriggerDisplayName(it)) }
-                                ?: stringResource(R.string.syncing_plain)
-                        } else if (syncStatus.error != null) stringResource(R.string.error) else stringResource(R.string.idle),
-                    )
-                    ActuaCardDivider()
-                    ActuaFormRow(
-                        icon = Icons.Outlined.History,
-                        label = stringResource(R.string.last_sync),
-                        value = null,
-                        supportingValue = syncStatus.lastSuccessMillis.takeIf { it > 0 }?.let { relativeTime(it) }
-                            ?: stringResource(R.string.never),
-                    )
-                    ActuaCardDivider()
-                    ActuaFormRow(
-                        icon = Icons.Outlined.PhoneAndroid,
-                        label = stringResource(R.string.last_app_open_refresh),
-                        value = null,
-                        supportingValue = syncStatus.lastForegroundRefreshMillis.takeIf { it > 0 }?.let { relativeTime(it) }
-                            ?: stringResource(R.string.never),
-                    )
-                    ActuaCardDivider()
-                    ActuaFormRow(
-                        icon = Icons.Outlined.Schedule,
-                        label = stringResource(R.string.last_background_attempt),
-                        value = null,
-                        supportingValue = syncStatus.lastBackgroundRefreshMillis.takeIf { it > 0 }?.let { relativeTime(it) }
-                            ?: stringResource(R.string.never),
-                    )
-                    if (syncStatus.lastDurationMillis > 0) {
-                        ActuaCardDivider()
-                        ActuaFormRow(
-                            icon = Icons.Outlined.Timer,
-                            label = stringResource(R.string.last_sync_duration),
-                            value = null,
-                            supportingValue = formatSyncDuration(
-                                syncStatus.lastDurationMillis,
-                                LocalConfiguration.current.locales[0],
-                            ),
+                if (!onboarding) {
+                    ActuaGroupLabel(stringResource(R.string.sync))
+                    if (demoActive) {
+                        Text(
+                            stringResource(R.string.demo_sync_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else if (standaloneActive) {
+                        Text(
+                            stringResource(R.string.standalone_sync_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
-                Text(
-                    stringResource(R.string.sync_timing_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                syncStatus.error?.let { Text(syncErrorDisplayMessage(it), color = MaterialTheme.colorScheme.error) }
-                if ((syncStatus.rejectionReason == SYNC_REASON_FILE_HAS_RESET ||
-                        syncStatus.rejectionReason == SYNC_REASON_FILE_HAS_NEW_KEY) && activeBudget.budgetId != null
-                ) {
-                    FilledTonalButton(
-                        enabled = !syncing && !loading && downloadingId == null && !recoveringFromReset,
-                        modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
-                        shape = MaterialTheme.shapes.large,
-                        onClick = {
-                            val budgetId = activeBudget.budgetId ?: return@FilledTonalButton
-                            message = null
-                            scope.launch {
-                                suspendRunCatching { withContext(Dispatchers.IO) { resetRecovery.unsyncedChanges(budgetId) } }
-                                    .onSuccess {
-                                        newKeyPassword = ""
-                                        resetRecoveryPrompt = ResetRecoveryPrompt(
-                                            it, needsNewPassword = syncStatus.rejectionReason == SYNC_REASON_FILE_HAS_NEW_KEY,
-                                        )
-                                    }
-                                    .onFailure { message = resources.getString(R.string.sync_reset_failed) }
-                            }
-                        },
-                    ) { Text(stringResource(R.string.sync_reset_recover_action)) }
-                }
-                FilledTonalButton(enabled = !demoActive && !syncing && !loading && downloadingId == null,
-                    modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
-                    shape = MaterialTheme.shapes.large, onClick = {
-                        syncing = true; message = null
-                        scope.launch {
-                            suspendRunCatching { withContext(Dispatchers.IO) {
-                                ActualSyncRunner.run(context, trigger = SYNC_TRIGGER_MANUAL)
-                            } }.onSuccess { result ->
-                                when (result) {
-                                    is SyncRunResult.Success -> {
-                                        message = if (standaloneActive) {
-                                            resources.getString(R.string.processed_schedules_backup)
-                                        } else {
-                                            resources.getString(
-                                                R.string.sync_result,
-                                                result.outcome.sentMessages, result.outcome.receivedMessages,
+                    ActuaFormCard {
+                        ActuaFormRow(
+                            icon = Icons.Outlined.Sync,
+                            label = stringResource(R.string.status),
+                            value = null,
+                            supportingValue = if (syncStatus.running || syncing) {
+                                syncStatus.activeTrigger?.let { stringResource(R.string.syncing_trigger, syncTriggerDisplayName(it)) }
+                                    ?: stringResource(R.string.syncing_plain)
+                            } else if (syncStatus.error != null) stringResource(R.string.error) else stringResource(R.string.idle),
+                        )
+                        ActuaCardDivider()
+                        ActuaFormRow(
+                            icon = Icons.Outlined.History,
+                            label = stringResource(R.string.last_sync),
+                            value = null,
+                            supportingValue = syncStatus.lastSuccessMillis.takeIf { it > 0 }?.let { relativeTime(it) }
+                                ?: stringResource(R.string.never),
+                        )
+                        ActuaCardDivider()
+                        ActuaFormRow(
+                            icon = Icons.Outlined.PhoneAndroid,
+                            label = stringResource(R.string.last_app_open_refresh),
+                            value = null,
+                            supportingValue = syncStatus.lastForegroundRefreshMillis.takeIf { it > 0 }?.let { relativeTime(it) }
+                                ?: stringResource(R.string.never),
+                        )
+                        ActuaCardDivider()
+                        ActuaFormRow(
+                            icon = Icons.Outlined.Schedule,
+                            label = stringResource(R.string.last_background_attempt),
+                            value = null,
+                            supportingValue = syncStatus.lastBackgroundRefreshMillis.takeIf { it > 0 }?.let { relativeTime(it) }
+                                ?: stringResource(R.string.never),
+                        )
+                        if (syncStatus.lastDurationMillis > 0) {
+                            ActuaCardDivider()
+                            ActuaFormRow(
+                                icon = Icons.Outlined.Timer,
+                                label = stringResource(R.string.last_sync_duration),
+                                value = null,
+                                supportingValue = formatSyncDuration(
+                                    syncStatus.lastDurationMillis,
+                                    LocalConfiguration.current.locales[0],
+                                ),
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.sync_timing_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    syncStatus.error?.let { Text(syncErrorDisplayMessage(it), color = MaterialTheme.colorScheme.error) }
+                    if ((syncStatus.rejectionReason == SYNC_REASON_FILE_HAS_RESET ||
+                            syncStatus.rejectionReason == SYNC_REASON_FILE_HAS_NEW_KEY) && activeBudget.budgetId != null
+                    ) {
+                        FilledTonalButton(
+                            enabled = !syncing && !loading && downloadingId == null && !recoveringFromReset,
+                            modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
+                            shape = MaterialTheme.shapes.large,
+                            onClick = {
+                                val budgetId = activeBudget.budgetId ?: return@FilledTonalButton
+                                message = null
+                                scope.launch {
+                                    suspendRunCatching { withContext(Dispatchers.IO) { resetRecovery.unsyncedChanges(budgetId) } }
+                                        .onSuccess {
+                                            newKeyPassword = ""
+                                            resetRecoveryPrompt = ResetRecoveryPrompt(
+                                                it, needsNewPassword = syncStatus.rejectionReason == SYNC_REASON_FILE_HAS_NEW_KEY,
                                             )
                                         }
-                                        onBudgetInstalled()
-                                    }
-                                    SyncRunResult.NotConfigured -> {
-                                        message = resources.getString(R.string.download_select_budget_first)
-                                    }
-                                    SyncRunResult.EncryptionKeyUnavailable -> {
-                                        message = resources.getString(R.string.unlock_budget_before_sync)
-                                    }
+                                        .onFailure { message = resources.getString(R.string.sync_reset_failed) }
                                 }
-                            }.onFailure { showServerError(it, R.string.sync_failed) }
-                            syncStatus = syncStatusStore.read(); syncing = false
-                        }
-                    }) {
-                    ManualSyncButtonContent(
-                        syncing = syncing,
-                        demoActive = demoActive,
-                        standaloneActive = standaloneActive,
-                    )
+                            },
+                        ) { Text(stringResource(R.string.sync_reset_recover_action)) }
+                    }
+                    FilledTonalButton(enabled = !demoActive && !syncing && !loading && downloadingId == null,
+                        modifier = Modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
+                        shape = MaterialTheme.shapes.large, onClick = {
+                            syncing = true; message = null
+                            scope.launch {
+                                suspendRunCatching { withContext(Dispatchers.IO) {
+                                    ActualSyncRunner.run(context, trigger = SYNC_TRIGGER_MANUAL)
+                                } }.onSuccess { result ->
+                                    when (result) {
+                                        is SyncRunResult.Success -> {
+                                            message = if (standaloneActive) {
+                                                resources.getString(R.string.processed_schedules_backup)
+                                            } else {
+                                                resources.getString(
+                                                    R.string.sync_result,
+                                                    result.outcome.sentMessages, result.outcome.receivedMessages,
+                                                )
+                                            }
+                                            onBudgetInstalled()
+                                        }
+                                        SyncRunResult.NotConfigured -> {
+                                            message = resources.getString(R.string.download_select_budget_first)
+                                        }
+                                        SyncRunResult.EncryptionKeyUnavailable -> {
+                                            message = resources.getString(R.string.unlock_budget_before_sync)
+                                        }
+                                    }
+                                }.onFailure { showServerError(it, R.string.sync_failed) }
+                                syncStatus = syncStatusStore.read(); syncing = false
+                            }
+                        }) {
+                        ManualSyncButtonContent(
+                            syncing = syncing,
+                            demoActive = demoActive,
+                            standaloneActive = standaloneActive,
+                        )
+                    }
                 }
                 val budgetsChevronRotation by animateFloatAsState(
                     if (budgetsExpanded) 0f else -90f, tween(220), label = "budgets section",
                 )
-                Row(
+                if (onboarding) {
+                    ActuaGroupLabel(stringResource(R.string.onboarding_choose_budget))
+                    Text(
+                        stringResource(R.string.onboarding_choose_budget_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else Row(
                     modifier = Modifier.fillMaxWidth()
                         .clickable(role = Role.Button, onClick = { budgetsExpanded = !budgetsExpanded }),
                     verticalAlignment = Alignment.CenterVertically,
@@ -2065,7 +2131,7 @@ fun ConnectionScreen(
                         modifier = Modifier.rotate(budgetsChevronRotation),
                     )
                 }
-                AnimatedVisibility(visible = budgetsExpanded) {
+                AnimatedVisibility(visible = budgetsExpanded || onboarding) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         ConnectionAction(
                             text = stringResource(R.string.create_new_budget),
@@ -2162,7 +2228,7 @@ fun ConnectionScreen(
                                         }
                                         Text(stringResource(if (local == null) R.string.download else R.string.open))
                                     }
-                                    TextButton(
+                                    if (!onboarding) TextButton(
                                         enabled = downloadingId == null && !loading,
                                         onClick = { pendingDelete = remote; deleteConfirmation = "" },
                                     ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
