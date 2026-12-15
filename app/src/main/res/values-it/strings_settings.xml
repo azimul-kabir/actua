@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">Posizione del pulsante Transazione</string>
     <string name="settings_transaction_button_left">Sinistra</string>
     <string name="settings_transaction_button_right">Destra</string>
+    <string name="settings_keypad_layout">Layout del tastierino</string>
+    <string name="settings_keypad_layout_calculator">Calcolatrice (7-8-9 in alto)</string>
+    <string name="settings_keypad_layout_phone">Telefono (1-2-3 in alto)</string>
     <string name="settings_haptics">Feedback tattile</string>
     <string name="settings_haptics_description">Una breve vibrazione sui tasti della calcolatrice e quando parte l’aggiornamento con trascinamento. Segue l’impostazione di feedback tattile del sistema.</string>
     <string name="settings_bottom_navigation_labels">Etichette della navigazione inferiore</string>

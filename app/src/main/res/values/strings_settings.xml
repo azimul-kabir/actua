@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">Transaction button position</string>
     <string name="settings_transaction_button_left">Left</string>
     <string name="settings_transaction_button_right">Right</string>
+    <string name="settings_keypad_layout">Keypad layout</string>
+    <string name="settings_keypad_layout_calculator">Calculator (7-8-9 on top)</string>
+    <string name="settings_keypad_layout_phone">Phone (1-2-3 on top)</string>
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_haptics_description">A small vibration on calculator keys and when pull to refresh starts. Follows your system touch feedback setting.</string>
     <string name="settings_bottom_navigation_labels">Bottom navigation labels</string>

@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">Posição do botão Transação</string>
     <string name="settings_transaction_button_left">Esquerda</string>
     <string name="settings_transaction_button_right">Direita</string>
+    <string name="settings_keypad_layout">Layout do teclado numérico</string>
+    <string name="settings_keypad_layout_calculator">Calculadora (7-8-9 em cima)</string>
+    <string name="settings_keypad_layout_phone">Telefone (1-2-3 em cima)</string>
     <string name="settings_haptics">Resposta tátil</string>
     <string name="settings_haptics_description">Uma vibração curta nas teclas da calculadora e quando a atualização por arrastar começa. Segue a configuração de resposta ao toque do sistema.</string>
     <string name="settings_bottom_navigation_labels">Rótulos da navegação inferior</string>

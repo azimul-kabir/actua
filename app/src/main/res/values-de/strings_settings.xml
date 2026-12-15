@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">Position der Schaltfläche „Transaktion“</string>
     <string name="settings_transaction_button_left">Links</string>
     <string name="settings_transaction_button_right">Rechts</string>
+    <string name="settings_keypad_layout">Tastaturlayout</string>
+    <string name="settings_keypad_layout_calculator">Rechner (7-8-9 oben)</string>
+    <string name="settings_keypad_layout_phone">Telefon (1-2-3 oben)</string>
     <string name="settings_haptics">Haptisches Feedback</string>
     <string name="settings_haptics_description">Eine kurze Vibration bei Rechnertasten und wenn das Herunterziehen zum Aktualisieren auslöst. Folgt der Touch-Feedback-Einstellung des Systems.</string>
     <string name="settings_bottom_navigation_labels">Beschriftungen der unteren Navigation</string>

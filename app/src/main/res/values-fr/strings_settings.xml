@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">Position du bouton Opération</string>
     <string name="settings_transaction_button_left">Gauche</string>
     <string name="settings_transaction_button_right">Droite</string>
+    <string name="settings_keypad_layout">Disposition du clavier</string>
+    <string name="settings_keypad_layout_calculator">Calculatrice (7-8-9 en haut)</string>
+    <string name="settings_keypad_layout_phone">Téléphone (1-2-3 en haut)</string>
     <string name="settings_haptics">Retour haptique</string>
     <string name="settings_haptics_description">Une courte vibration sur les touches de la calculatrice et au début d’un rafraîchissement par glissement. Suit le réglage de retour tactile du système.</string>
     <string name="settings_bottom_navigation_labels">Libellés de la barre de navigation</string>

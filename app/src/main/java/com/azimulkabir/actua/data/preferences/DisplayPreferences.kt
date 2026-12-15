@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.preferences
 
+import com.azimulkabir.actua.ui.components.KeypadLayout
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.material3.ColorScheme
@@ -468,6 +469,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(HAPTICS_ENABLED, true)
         set(value) { preferences.edit().putBoolean(HAPTICS_ENABLED, value).apply() }
 
+    /** Digit layout of the amount keypad: calculator (7-8-9 on top, the default) or phone (1-2-3 on top). Device-local, never synced. */
+    var keypadLayout: KeypadLayout
+        get() = KeypadLayout.fromStored(preferences.getString(KEYPAD_LAYOUT, null))
+        set(value) { preferences.edit().putString(KEYPAD_LAYOUT, value.stored).apply() }
+
     /** Upstream's device-local `reportsViewSummary`: show custom reports' total and average. Never synced. */
     var showReportSummary: Boolean
         get() = preferences.getBoolean(SHOW_REPORT_SUMMARY, false)
@@ -553,5 +559,6 @@ class DisplayPreferences(context: Context) {
         const val SHOW_UPCOMING_TRANSACTIONS = "show_upcoming_transactions"
         const val SHOW_REPORT_SUMMARY = "show_report_summary"
         const val HAPTICS_ENABLED = "haptics_enabled"
+        const val KEYPAD_LAYOUT = "keypad_layout"
     }
 }

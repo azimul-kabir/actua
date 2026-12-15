@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">交易按钮的位置</string>
     <string name="settings_transaction_button_left">左侧</string>
     <string name="settings_transaction_button_right">右侧</string>
+    <string name="settings_keypad_layout">数字键盘布局</string>
+    <string name="settings_keypad_layout_calculator">计算器(顶部为 7-8-9)</string>
+    <string name="settings_keypad_layout_phone">电话(顶部为 1-2-3)</string>
     <string name="settings_haptics">触觉反馈</string>
     <string name="settings_haptics_description">在计算器按键和下拉刷新开始时轻微振动。遵循系统的触摸反馈设置。</string>
     <string name="settings_bottom_navigation_labels">底部导航标签</string>
