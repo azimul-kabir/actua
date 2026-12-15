@@ -19,7 +19,7 @@ re2j = "1.9"
 baselineProfile = "1.5.0"
 profileinstaller = "1.4.1"
 uiautomator = "2.4.1"
-billing = "9.1.0"
+billing = "9.2.1"
 playReview = "2.0.2"
 mlkitTextRecognition = "16.0.1"
 
