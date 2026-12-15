@@ -87,6 +87,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.BuildConfig
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.KeypadLayout
 import com.azimulkabir.actua.review.appReviewAvailable
 import com.azimulkabir.actua.review.launchAppReview
 import com.azimulkabir.actua.data.home.Holiday
@@ -982,6 +983,26 @@ fun SettingsScreen(
                         AccentColorRow(useDynamicColor) { page = SettingsPage.AccentPicker }
                     }
                     SettingsGroup(stringResource(R.string.settings_in_app_display)) {
+                        var keypadLayout by remember { mutableStateOf(DisplayPreferences(context).keypadLayout) }
+                        SettingsChoice(
+                            stringResource(R.string.settings_keypad_layout),
+                            keypadLayout.stored,
+                            listOf(
+                                SettingsChoiceOption(
+                                    KeypadLayout.Calculator.stored,
+                                    stringResource(R.string.settings_keypad_layout_calculator),
+                                ),
+                                SettingsChoiceOption(
+                                    KeypadLayout.Phone.stored,
+                                    stringResource(R.string.settings_keypad_layout_phone),
+                                ),
+                            ),
+                            onChange = {
+                                keypadLayout = KeypadLayout.fromStored(it)
+                                DisplayPreferences(context).keypadLayout = keypadLayout
+                            },
+                        )
+                        SettingsDivider()
                         SettingsChoice(
                             stringResource(R.string.settings_start_page),
                             startPage,

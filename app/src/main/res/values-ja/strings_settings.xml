@@ -182,6 +182,9 @@
     <string name="settings_transaction_button_position">「取引」ボタンの位置</string>
     <string name="settings_transaction_button_left">左</string>
     <string name="settings_transaction_button_right">右</string>
+    <string name="settings_keypad_layout">テンキーの配列</string>
+    <string name="settings_keypad_layout_calculator">電卓(上段が7-8-9)</string>
+    <string name="settings_keypad_layout_phone">電話(上段が1-2-3)</string>
     <string name="settings_haptics">触覚フィードバック</string>
     <string name="settings_haptics_description">電卓のキーを押したときと、プルして更新が始まるときに軽く振動します。システムのタッチフィードバック設定に従います。</string>
     <string name="settings_bottom_navigation_labels">下部ナビゲーションのラベル</string>

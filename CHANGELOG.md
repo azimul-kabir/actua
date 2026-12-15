@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Added a Calculator or Phone layout choice for the amount keypad under Manage > Appearance ([#2180](https://github.com/azimul-kabir/actua/pull/2180))
+
 ## [3.2.1] - 2026-12-13
 
 ### Added

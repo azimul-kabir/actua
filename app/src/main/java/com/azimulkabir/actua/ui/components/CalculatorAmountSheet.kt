@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -307,12 +308,8 @@ fun CompactCalculatorPad(
         }
     }
     // Five equal columns; ✓ spans the last two (#1028), or one when there is a Paste key.
-    val rows = listOf(
-        listOf("7", "8", "9", "×", "÷"),
-        listOf("4", "5", "6", "+", "−"),
-        listOf("1", "2", "3", "⌫", "="),
-        if (onPaste != null) listOf(".", "0", "±", PASTE_KEY, "✓") else listOf(".", "0", "±", "✓"),
-    )
+    val keypadLayout = DisplayPreferences(LocalContext.current).keypadLayout
+    val rows = remember(keypadLayout, onPaste != null) { calculatorPadRows(keypadLayout, withPaste = onPaste != null) }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -434,4 +431,4 @@ private fun CompactCalculatorKey(
 }
 
 /** Not a real key label: marks the Paste key in the key grid. */
-private const val PASTE_KEY = "paste"
+internal const val PASTE_KEY = "paste"
