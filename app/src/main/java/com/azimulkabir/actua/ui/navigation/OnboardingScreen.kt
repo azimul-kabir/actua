@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,12 +46,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The steps of first-launch onboarding, in the order a new user meets them. */
-internal enum class OnboardingStep { Welcome, GetStarted, Server, MoreOptions }
+internal enum class OnboardingStep { Welcome, GetStarted, Server, Restore }
 
 /**
  * Shown in place of the main screens while no budget is open: an introduction, a choice between
- * connecting to an Actual Budget server and trying the demo, the server sign-in, and the server's
- * budget list. Restoring, importing or creating a local budget stay available under "Other ways to start".
+ * the ways Actua can run: connect to an Actual Budget server, keep a standalone budget on this device,
+ * restore or import a backup, or try the demo. Connecting continues into the server sign-in and the
+ * server's budget list.
  */
 @Composable
 internal fun OnboardingScreen(
@@ -68,7 +68,7 @@ internal fun OnboardingScreen(
         )
         OnboardingStep.GetStarted -> OnboardingGetStarted(
             onConnect = { step = OnboardingStep.Server },
-            onMoreOptions = { step = OnboardingStep.MoreOptions },
+            onRestore = { step = OnboardingStep.Restore },
             onBeforeBudgetReplacement = onBeforeBudgetReplacement,
             onBudgetInstalled = onBudgetInstalled,
             modifier = modifier,
@@ -83,7 +83,7 @@ internal fun OnboardingScreen(
                 modifier = modifier,
             )
         }
-        OnboardingStep.MoreOptions -> {
+        OnboardingStep.Restore -> {
             BackHandler { step = OnboardingStep.GetStarted }
             Column(modifier = modifier.fillMaxSize()) {
                 IconButton(onClick = { step = OnboardingStep.GetStarted }) {
@@ -93,6 +93,7 @@ internal fun OnboardingScreen(
                     onConnect = { step = OnboardingStep.Server },
                     onBudgetInstalled = onBudgetInstalled,
                     modifier = Modifier.weight(1f),
+                    restoreOnly = true,
                 )
             }
         }
@@ -130,7 +131,7 @@ private fun OnboardingWelcome(onContinue: () -> Unit, modifier: Modifier = Modif
 @Composable
 private fun OnboardingGetStarted(
     onConnect: () -> Unit,
-    onMoreOptions: () -> Unit,
+    onRestore: () -> Unit,
     onBeforeBudgetReplacement: () -> Unit,
     onBudgetInstalled: () -> Unit,
     modifier: Modifier = Modifier,
@@ -139,6 +140,7 @@ private fun OnboardingGetStarted(
     val scope = rememberCoroutineScope()
     val files = remember { BudgetFileManager(context) }
     var openingDemo by remember { mutableStateOf(false) }
+    var creatingStandalone by remember { mutableStateOf(false) }
     var demoError by remember { mutableStateOf<String?>(null) }
     val demoFailed = stringResource(R.string.could_not_create_demo_budget)
 
@@ -168,33 +170,69 @@ private fun OnboardingGetStarted(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Button(
+        OnboardingChoice(
+            title = stringResource(R.string.onboarding_connect_server),
+            description = stringResource(R.string.onboarding_connect_server_note),
             onClick = onConnect,
             enabled = !openingDemo,
-            shape = actuaButtonShape(),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) { Text(stringResource(R.string.onboarding_connect_server)) }
-        FilledTonalButton(
+            primary = true,
+        )
+        OnboardingChoice(
+            title = stringResource(R.string.onboarding_standalone),
+            description = stringResource(R.string.onboarding_standalone_note),
+            onClick = { creatingStandalone = true },
+            enabled = !openingDemo,
+        )
+        OnboardingChoice(
+            title = stringResource(R.string.onboarding_restore_backup),
+            description = stringResource(R.string.onboarding_restore_backup_note),
+            onClick = onRestore,
+            enabled = !openingDemo,
+        )
+        OnboardingChoice(
+            title = stringResource(R.string.onboarding_try_demo),
+            description = stringResource(R.string.onboarding_demo_note),
             onClick = ::openDemo,
             enabled = !openingDemo,
-            shape = actuaButtonShape(),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) {
-            if (openingDemo) {
-                CircularProgressIndicator(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
-            }
-            Text(stringResource(R.string.onboarding_try_demo))
+            busy = openingDemo,
+        )
+        demoError?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
+    }
+    if (creatingStandalone) {
+        CreateLocalBudgetDialog(
+            onDismiss = { creatingStandalone = false },
+            onCreated = { creatingStandalone = false; onBudgetInstalled() },
+        )
+    }
+}
+
+/** One way to start: a button with a one-line explanation of what it does underneath. */
+@Composable
+private fun OnboardingChoice(
+    title: String,
+    description: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    primary: Boolean = false,
+    busy: Boolean = false,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
+        val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+            if (busy) CircularProgressIndicator(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
+            Text(title)
+        }
+        val buttonModifier = Modifier.fillMaxWidth().height(52.dp)
+        if (primary) {
+            Button(onClick = onClick, enabled = enabled, shape = actuaButtonShape(), modifier = buttonModifier, content = content)
+        } else {
+            FilledTonalButton(onClick = onClick, enabled = enabled, shape = actuaButtonShape(), modifier = buttonModifier, content = content)
         }
         Text(
-            stringResource(R.string.onboarding_demo_note),
+            description,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        demoError?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
-        TextButton(onClick = onMoreOptions, enabled = !openingDemo) {
-            Text(stringResource(R.string.onboarding_more_options))
-        }
     }
 }
 

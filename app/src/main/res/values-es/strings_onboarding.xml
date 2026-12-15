@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- First-launch onboarding: welcome, get started, server sign-in and budget choice. -->
+<!-- First-launch onboarding: welcome, ways to start, server sign-in and budget choice. -->
 <resources>
     <string name="onboarding_welcome_title">Te damos la bienvenida a Actua</string>
-    <string name="onboarding_welcome_subtitle">Una app nativa de Android para Actual Budget.</string>
+    <string name="onboarding_welcome_subtitle">Tu Actual Budget en Android. Usa un servidor o guarda todo en este dispositivo.</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_get_started_title">Empezar</string>
-    <string name="onboarding_get_started_subtitle">Conéctate a tu servidor de Actual Budget o prueba Actua primero con datos de ejemplo.</string>
+    <string name="onboarding_get_started_subtitle">Elige cómo quieres usar Actua.</string>
     <string name="onboarding_connect_server">Conectar a mi servidor</string>
+    <string name="onboarding_connect_server_note">Sincroniza con tu servidor propio de Actual Budget.</string>
+    <string name="onboarding_standalone">Empezar un presupuesto independiente</string>
+    <string name="onboarding_standalone_note">Se queda en este dispositivo y funciona sin conexión, sin necesidad de servidor. Puedes subirlo a un servidor más tarde.</string>
+    <string name="onboarding_restore_backup">Restaurar o importar una copia</string>
+    <string name="onboarding_restore_backup_note">Desde un archivo de Actual, Google Drive o WebDAV.</string>
     <string name="onboarding_try_demo">Probar la demo</string>
-    <string name="onboarding_demo_note">La demo se ejecuta por completo en este dispositivo. Nunca se conecta a un servidor ni toca un presupuesto real.</string>
-    <string name="onboarding_more_options">Otras formas de empezar</string>
+    <string name="onboarding_demo_note">Datos de ejemplo solo en este dispositivo. Nunca se conecta a un servidor ni toca un presupuesto real.</string>
+    <string name="onboarding_restore_title">Restaurar o importar una copia</string>
+    <string name="onboarding_restore_message">Recupera un presupuesto desde un archivo de Actual (.zip), Google Drive o WebDAV.</string>
     <string name="onboarding_server_title">Tu servidor</string>
     <string name="onboarding_server_address_hint">La dirección que usas para abrir Actual Budget en un navegador.</string>
     <string name="onboarding_advanced">Avanzado</string>
