@@ -1203,8 +1203,8 @@ fun BudgetScreen(
         val (group, category) = shownDetails ?: return@AnimatedContent
         // Otherwise this filters and sorts the whole transaction list on every recomposition
         // of BudgetScreen while the details sheet is open, to keep only the top 3.
-        val recentCategoryTransactions = remember(allTransactions, category.name) {
-            recentTransactionsForCategory(allTransactions, category.name)
+        val recentCategoryTransactions = remember(allTransactions, category.categoryKey) {
+            recentTransactionsForCategory(allTransactions, category)
         }
         CategoryDetailsScreen(
             modifier = modifier,
@@ -1656,13 +1656,19 @@ private fun formatMonth(month: String): String {
         .format(java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", locale))
 }
 
-/** Newest [limit] transactions in [categoryName]; callers pass the unfiltered list (#1207). */
+/**
+ * Newest [limit] transactions in [category]; callers pass the unfiltered list (#1207). Matches by id, because
+ * the same category name can exist in two groups; a category or transaction without an id falls back to the name.
+ */
 internal fun recentTransactionsForCategory(
     transactions: List<Transaction>,
-    categoryName: String,
+    category: BudgetCategory,
     limit: Int = 3,
 ): List<Transaction> =
-    transactions.filter { it.category == categoryName }.sortedByDescending { it.date }.take(limit)
+    transactions.filter { transaction ->
+        val id = category.id
+        if (id != null && transaction.categoryId != null) transaction.categoryId == id else transaction.category == category.name
+    }.sortedByDescending { it.date }.take(limit)
 
 /**
  * On-budget transactions with no category in [month] ("yyyy-MM"). Actua's category fallback

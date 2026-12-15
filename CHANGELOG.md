@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Fixed a category's Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
+
 ### Added
 
 - Added first-launch onboarding with a welcome screen, a choice between connecting to a server or trying the demo, a simpler server form and a budget chooser ([#2183](https://github.com/azimul-kabir/actua/pull/2183))
