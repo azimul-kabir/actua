@@ -15,6 +15,8 @@ While Actua was designed primarily as a native client for [Actual Budget](https:
 - **Full Actual Budget engine**: Not a stripped-down client—standalone budgets run the exact same SQLite schema, envelope/tracking budget math, rule engine, and schedule automation as server-backed budgets.
 - **Interoperability**: Complete export and import compatibility with Actual Budget desktop and web apps via standard `.zip` archives.
 
+On a fresh install, or whenever no budget is open, **Get Started** offers **Start a standalone budget** next to connecting to a server, restoring or importing a backup, and the demo.
+
 ### Standalone vs. Demo Budget
 
 Actua also includes a built-in **Demo budget**. However, the Demo budget is intended only for quick evaluation—it resets its data whenever re-launched. In contrast, **standalone budgets are permanent, user-owned budgets** with full local backup retention, custom categories, transaction imports, and data persistence.

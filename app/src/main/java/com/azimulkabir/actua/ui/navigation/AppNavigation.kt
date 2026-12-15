@@ -3256,12 +3256,19 @@ fun AppNavigation(
                 onScheduleReminderLeadDaysChange = { scheduleReminderLeadDays = it },
             )
             DetailDestination.Main -> if (!repository.isUsingActualBudget && destination != MainDestination.Manage) {
-                NoBudgetScreen(
-                    onConnect = {
-                        destination = MainDestination.Manage
-                        detail = DetailDestination.Connection
+                OnboardingScreen(
+                    onBeforeBudgetReplacement = {
+                        if (!budgetReplacementInProgress) {
+                            budgetReplacementInProgress = true
+                            budgetReplacementCompleted = false
+                            repository.close()
+                        }
                     },
-                    onBudgetInstalled = { repositoryVersion += 1 },
+                    onBudgetInstalled = {
+                        repositoryVersion += 1
+                        if (budgetReplacementInProgress) budgetReplacementCompleted = true
+                        CreditCardDueNotificationScheduler.refreshAsync(context)
+                    },
                     modifier = contentModifier,
                 )
             } else when (shownDestination) {

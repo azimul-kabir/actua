@@ -63,6 +63,8 @@ internal fun NoBudgetScreen(
     onConnect: () -> Unit,
     onBudgetInstalled: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Onboarding's "Restore or import a backup": hides connecting and creating, which have their own steps. */
+    restoreOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -298,81 +300,41 @@ internal fun NoBudgetScreen(
     }
 
     if (showCreateDialog) {
-        val budgetNameExistsFormat = stringResource(R.string.navigation_budget_name_exists)
-        val createLocalBudgetFailedMessage = stringResource(R.string.navigation_create_local_budget_failed)
-        AlertDialog(
-            onDismissRequest = { showCreateDialog = false },
-            title = { Text(stringResource(R.string.navigation_create_local_budget)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.navigation_local_budget_message))
-                    OutlinedTextField(
-                        value = newBudgetName,
-                        onValueChange = { newBudgetName = it },
-                        label = { Text(stringResource(R.string.navigation_budget_name)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = newBudgetName.isNotBlank(),
-                    onClick = {
-                        val name = newBudgetName.trim()
-                        val files = BudgetFileManager(context)
-                        val existing = files.listLocalBudgets().mapNotNull { it.budgetName?.lowercase() }
-                        if (name.lowercase() in existing) {
-                            errorMessage = budgetNameExistsFormat.format(name)
-                            return@TextButton
-                        }
-                        scope.launch {
-                            suspendRunCatching {
-                                withContext(Dispatchers.IO) {
-                                    files.createBudget(name)
-                                }
-                            }.onSuccess { created ->
-                                showCreateDialog = false
-                                newBudgetName = ""
-                                ActiveBudgetStore(context).budgetId = created.id
-                                onBudgetInstalled()
-                            }.onFailure { error ->
-                                errorMessage = error.message ?: createLocalBudgetFailedMessage
-                            }
-                        }
-                    },
-                ) { Text(stringResource(R.string.navigation_create)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCreateDialog = false }) { Text(stringResource(R.string.navigation_cancel)) }
-            },
+        CreateLocalBudgetDialog(
+            onDismiss = { showCreateDialog = false },
+            onCreated = { showCreateDialog = false; newBudgetName = ""; onBudgetInstalled() },
         )
     }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(32.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.navigation_no_budget_title), style = MaterialTheme.typography.headlineSmall)
         Text(
-            stringResource(R.string.navigation_no_budget_standalone_message),
+            stringResource(if (restoreOnly) R.string.onboarding_restore_title else R.string.navigation_no_budget_title),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        Text(
+            stringResource(if (restoreOnly) R.string.onboarding_restore_message else R.string.navigation_no_budget_standalone_message),
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(shape = actuaButtonShape(), 
-            onClick = onConnect,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        ) { Text(stringResource(R.string.navigation_connect_to_actual)) }
-        FilledTonalButton(shape = actuaButtonShape(), 
-            onClick = {
-                errorMessage = null
-                newBudgetName = ""
-                showCreateDialog = true
-            },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        ) { Text(stringResource(R.string.navigation_create_local_budget)) }
+        if (!restoreOnly) {
+            Button(shape = actuaButtonShape(), 
+                onClick = onConnect,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            ) { Text(stringResource(R.string.navigation_connect_to_actual)) }
+            FilledTonalButton(shape = actuaButtonShape(), 
+                onClick = {
+                    errorMessage = null
+                    newBudgetName = ""
+                    showCreateDialog = true
+                },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            ) { Text(stringResource(R.string.navigation_create_local_budget)) }
+        }
         OutlinedButton(shape = actuaButtonShape(), 
             onClick = {
                 errorMessage = null
@@ -425,4 +387,60 @@ private fun formatFileSize(bytes: Long): String = when {
     bytes < 1024L -> "$bytes B"
     bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
     else -> String.format(Locale.US, "%.1f MB", bytes.toDouble() / (1024L * 1024L))
+}
+
+/** Asks for a name and creates an empty standalone budget on this device, then opens it. */
+@Composable
+internal fun CreateLocalBudgetDialog(onDismiss: () -> Unit, onCreated: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    val budgetNameExistsFormat = stringResource(R.string.navigation_budget_name_exists)
+    val createFailedMessage = stringResource(R.string.navigation_create_local_budget_failed)
+    AlertDialog(
+        onDismissRequest = { if (!creating) onDismiss() },
+        title = { Text(stringResource(R.string.navigation_create_local_budget)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.navigation_local_budget_message))
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; error = null },
+                    label = { Text(stringResource(R.string.navigation_budget_name)) },
+                    singleLine = true,
+                    isError = error != null,
+                    supportingText = error?.let { { Text(it) } },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank() && !creating,
+                onClick = {
+                    val trimmed = name.trim()
+                    val files = BudgetFileManager(context)
+                    if (trimmed.lowercase() in files.listLocalBudgets().mapNotNull { it.budgetName?.lowercase() }) {
+                        error = budgetNameExistsFormat.format(trimmed)
+                        return@TextButton
+                    }
+                    creating = true
+                    scope.launch {
+                        suspendRunCatching { withContext(Dispatchers.IO) { files.createBudget(trimmed) } }
+                            .onSuccess { created ->
+                                ActiveBudgetStore(context).budgetId = created.id
+                                onCreated()
+                            }
+                            .onFailure { error = it.message ?: createFailedMessage }
+                        creating = false
+                    }
+                },
+            ) { Text(stringResource(R.string.navigation_create)) }
+        },
+        dismissButton = {
+            TextButton(enabled = !creating, onClick = onDismiss) { Text(stringResource(R.string.navigation_cancel)) }
+        },
+    )
 }
