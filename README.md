@@ -298,8 +298,10 @@ The Google Play version is signed by Google Play App Signing, so its certificate
 
 ```
 com.azimulkabir.actua
-E3:A3:73:1C:83:F4:B0:9A:A8:DA:18:17:35:37:9D:D7:E4:AB:89:93:A3:D7:75:22:0E:50:D8:18:9B:C6:6A:21
+11:7B:69:DA:D6:DA:4E:FE:88:C8:F6:C8:06:95:51:63:AD:40:A2:E0:D5:9A:FE:5F:6F:21:1E:7F:C9:EC:93:E5
 ```
+
+AppVerifier may list more than one digest for the Play version because the signing certificate has been rotated and earlier certificates stay in the lineage. Paste only the digest above, which is the current one; the older ones will fail verification.
 
 Don't have an Actual server handy? Open **Manage → Connection & Data → Try demo budget** to explore Actua using a completely local sample budget.
 
