@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import android.util.Log
 import com.azimulkabir.actua.data.ai.CategorySuggestions
 import com.azimulkabir.actua.data.ai.PayeeCleanup
@@ -247,7 +248,16 @@ class ActuaRepository(context: Context) {
     /** For callbacks whose owner already dispatches blocking work (e.g. bank authorization). */
     internal fun <T> withRetainedAccess(block: () -> T): T {
         retainBackgroundOperation()
-        return try { block().also { ensureOpen() } } finally { releaseBackgroundOperation() }
+        return try {
+            block().also { ensureOpen() }
+        } catch (error: SQLiteException) {
+            // Closing precedes deleting or replacing the budget's files, so work still running then
+            // can lose its database. Its result is discarded anyway: end it as cancellation.
+            ensureOpen()
+            throw error
+        } finally {
+            releaseBackgroundOperation()
+        }
     }
 
     @Synchronized
