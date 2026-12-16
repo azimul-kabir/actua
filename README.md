@@ -101,6 +101,12 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       </a>
     </td>
   </tr>
+</table>
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+<table>
   <tr>
     <td align="center" width="25%">
       <a href="artwork/screenshots/light/transactions.png">
@@ -230,6 +236,8 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
     </td>
   </tr>
 </table>
+
+</details>
 
 Screenshots use a demo budget and follow your GitHub light or dark theme.
 
