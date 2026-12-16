@@ -21,7 +21,7 @@ class BackupRulesTest {
 
     /** Also device-local: the receipt photo folder grant, the account/category icon choices and payment account mappings. */
     private val deviceBoundStores = credentialStores +
-        setOf("actua-receipt-photo-folder.xml", "icon_preferences.xml", "receipt_account_mappings.xml")
+        setOf("actua-receipt-photo-folder.xml", "icon_preferences.xml", "receipt_account_mappings.xml", "synced_settings_base.xml")
 
     @Test
     fun `credential stores are excluded from cloud backup and device transfer`() {

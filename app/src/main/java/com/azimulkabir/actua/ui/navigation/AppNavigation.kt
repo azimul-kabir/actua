@@ -240,6 +240,7 @@ import com.azimulkabir.actua.data.budget.BudgetMetadata
 import com.azimulkabir.actua.data.bank.NewBankTransactions
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.preferences.LocationPreferences
+import com.azimulkabir.actua.data.budget.SyncedSettings
 import com.azimulkabir.actua.data.preferences.IconPreferences
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.SupporterPerks
@@ -976,6 +977,24 @@ fun AppNavigation(
     var showRunningBalance by settingsPreferenceState.showRunningBalance
     var showNotes by settingsPreferenceState.showNotes
     var hideIncomeGroupInBudget by settingsPreferenceState.hideIncomeGroupInBudget
+    SyncDisplaySettingsEffect(
+        repository, activeBudgetId, dataVersion,
+        syncedDisplayValues(budgetDisplay, hideIncomeGroupInBudget, showRunningBalance, conventionalAmountEntry),
+    ) { applied ->
+        budgetDisplay.withSynced(applied).let { if (it != budgetDisplay) onBudgetDisplayChange(it) }
+        applied[SyncedSettings.HIDE_INCOME_GROUP]?.toBooleanStrictOrNull()?.let {
+            displayPreferences.hideIncomeGroupInBudget = it
+            hideIncomeGroupInBudget = it
+        }
+        applied[SyncedSettings.SHOW_ACCOUNT_RUNNING_BALANCE]?.toBooleanStrictOrNull()?.let {
+            displayPreferences.showRunningBalance = it
+            showRunningBalance = it
+        }
+        applied[SyncedSettings.CONVENTIONAL_AMOUNT_ENTRY]?.toBooleanStrictOrNull()?.let {
+            displayPreferences.conventionalAmountEntry = it
+            conventionalAmountEntry = it
+        }
+    }
     var showReportSummary by settingsPreferenceState.showReportSummary
     val budgetDisplayFormats = rememberLoaded(repository, dataVersion, initial = BudgetDisplayFormats()) {
         repository.budgetDisplayFormats()
