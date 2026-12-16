@@ -15,6 +15,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added first-launch onboarding with a welcome screen, a choice between connecting to a server or trying the demo, a simpler server form and a budget chooser ([#2183](https://github.com/azimul-kabir/actua/pull/2183))
 - Added a Calculator or Phone layout choice for the amount keypad under Manage > Appearance ([#2180](https://github.com/azimul-kabir/actua/pull/2180))
 
+### Changed
+
+- Display settings that sync with a budget are now kept separately for each budget ([#2193](https://github.com/azimul-kabir/actua/pull/2193))
+
 ## [3.2.1] - 2026-12-13
 
 ### Added
