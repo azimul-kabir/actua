@@ -56,7 +56,7 @@ See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_P
 
 ## Watch Actua
 
-https://github.com/user-attachments/assets/9fc78b78-cac9-4e5f-a868-548e306bc92d
+https://github.com/user-attachments/assets/d783c204-220f-4046-aa99-a69c620302d2
 
 A 30-second tour of the budget, accounts and loans, credit cards, reports and widgets, on a demo budget.
 
