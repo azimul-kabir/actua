@@ -3,7 +3,7 @@ package com.azimulkabir.actua.data.preferences
 import android.content.Context
 import org.json.JSONObject
 
-/** Device-local entity icons, scoped to the local budget ID. */
+/** Entity icons chosen before they synced, scoped to the local budget ID; read only to move them into the budget. */
 internal class IconPreferences(context: Context) {
     private val values = context.applicationContext.getSharedPreferences("icon_preferences", Context.MODE_PRIVATE)
 
@@ -15,6 +15,11 @@ internal class IconPreferences(context: Context) {
 
     fun setAccount(budgetId: String, accountId: String, iconKey: String?) =
         setIcon("account", budgetId, accountId, iconKey)
+
+    /** Drops this budget's device-local icons once they are in the synced rows. */
+    fun clear(budgetId: String) {
+        values.edit().remove("category_$budgetId").remove("account_$budgetId").apply()
+    }
 
     private fun icons(kind: String, budgetId: String): Map<String, String> {
         val json = readIcons("${kind}_$budgetId")

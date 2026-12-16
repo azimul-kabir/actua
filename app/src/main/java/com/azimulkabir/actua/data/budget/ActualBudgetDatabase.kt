@@ -599,6 +599,20 @@ class ActualBudgetDatabase private constructor(
         return result
     }
 
+    /** Raw values of the synced icon rows under [prefix], by item ID; a cleared icon maps to null. */
+    @Synchronized
+    internal fun fetchIconRows(prefix: String): Map<String, String?> {
+        if (!hasTable("preferences")) return emptyMap()
+        val result = linkedMapOf<String, String?>()
+        database.rawQuery(
+            "SELECT id, value FROM preferences WHERE id LIKE ?",
+            arrayOf("$prefix%"),
+        ).use { cursor ->
+            while (cursor.moveToNext()) result[cursor.getString(0).removePrefix(prefix)] = cursor.stringOrNull(1)
+        }
+        return result
+    }
+
     /** Actuali's cross-platform loan terms stored in Actual's synced preferences table. */
     @Synchronized
     fun fetchLoanConfigs(): Map<String, LoanConfig> {
