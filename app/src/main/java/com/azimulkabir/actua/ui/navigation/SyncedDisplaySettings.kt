@@ -1,0 +1,67 @@
+package com.azimulkabir.actua.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
+import com.azimulkabir.actua.data.ActuaRepository
+import com.azimulkabir.actua.data.budget.SyncedSettings
+import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
+import com.azimulkabir.actua.data.preferences.SyncedSettingsBase
+import com.azimulkabir.actua.util.suspendRunCatching
+
+/** This device's values of the display settings it shares with Actuali, see docs/SETTINGS_SYNC.md. */
+internal fun syncedDisplayValues(
+    budget: BudgetDisplayOptions,
+    hideIncomeGroup: Boolean,
+    showRunningBalance: Boolean,
+    conventionalAmountEntry: Boolean,
+): Map<String, String> = mapOf(
+    SyncedSettings.SHOW_HIDDEN_CATEGORIES to budget.showHidden,
+    SyncedSettings.SHOW_BUDGET_PROGRESS_BARS to budget.showProgressBars,
+    SyncedSettings.SHOW_GROUP_TOTALS to budget.showGroupTotals,
+    SyncedSettings.SHOW_BALANCE_PILLS to budget.showBalancePills,
+    SyncedSettings.SHOW_GOAL_ICONS to budget.showGoalIcons,
+    SyncedSettings.HIDE_INCOME_GROUP to hideIncomeGroup,
+    SyncedSettings.SHOW_ACCOUNT_RUNNING_BALANCE to showRunningBalance,
+    SyncedSettings.CONVENTIONAL_AMOUNT_ENTRY to conventionalAmountEntry,
+).mapValues { it.value.toString() }
+
+/** [budget] with the Budget tab settings in [applied] taken over. */
+internal fun BudgetDisplayOptions.withSynced(applied: Map<String, String>): BudgetDisplayOptions {
+    fun flag(key: String, current: Boolean) = applied[key]?.toBooleanStrictOrNull() ?: current
+    return copy(
+        showHidden = flag(SyncedSettings.SHOW_HIDDEN_CATEGORIES, showHidden),
+        showProgressBars = flag(SyncedSettings.SHOW_BUDGET_PROGRESS_BARS, showProgressBars),
+        showGroupTotals = flag(SyncedSettings.SHOW_GROUP_TOTALS, showGroupTotals),
+        showBalancePills = flag(SyncedSettings.SHOW_BALANCE_PILLS, showBalancePills),
+        showGoalIcons = flag(SyncedSettings.SHOW_GOAL_ICONS, showGoalIcons),
+    )
+}
+
+/**
+ * Keeps [local] and the budget's synced display settings in step: a setting changed only here is
+ * written, one changed elsewhere is handed to [apply]. Runs when the budget data or [local] changes.
+ */
+@Composable
+internal fun SyncDisplaySettingsEffect(
+    repository: ActuaRepository,
+    budgetId: String?,
+    dataVersion: Int,
+    local: Map<String, String>,
+    apply: (Map<String, String>) -> Unit,
+) {
+    val context = LocalContext.current
+    val store = remember(context) { SyncedSettingsBase(context) }
+    val currentApply by rememberUpdatedState(apply)
+    LaunchedEffect(repository, budgetId, dataVersion, local) {
+        val id = budgetId?.takeIf { repository.isUsingActualBudget } ?: return@LaunchedEffect
+        val plan = suspendRunCatching {
+            repository.withBackgroundOperation { repository.reconcileSyncedSettings(local, store.load(id)) }
+        }.getOrNull() ?: return@LaunchedEffect
+        store.save(id, plan.base)
+        if (plan.apply.isNotEmpty()) currentApply(plan.apply)
+    }
+}

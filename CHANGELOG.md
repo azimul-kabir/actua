@@ -10,6 +10,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Budget display settings that Actua and Actuali share, such as progress bars and balance pills, now sync across devices and between the apps ([#2191](https://github.com/azimul-kabir/actua/pull/2191))
 - Category and account icons now sync across your devices and with Actuali ([#2189](https://github.com/azimul-kabir/actua/pull/2189))
 - Added first-launch onboarding with a welcome screen, a choice between connecting to a server or trying the demo, a simpler server form and a budget chooser ([#2183](https://github.com/azimul-kabir/actua/pull/2183))
 - Added a Calculator or Phone layout choice for the amount keypad under Manage > Appearance ([#2180](https://github.com/azimul-kabir/actua/pull/2180))

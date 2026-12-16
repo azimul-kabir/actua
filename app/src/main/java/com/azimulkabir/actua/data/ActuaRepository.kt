@@ -9,6 +9,7 @@ import com.azimulkabir.actua.data.ai.RuleDraft
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
 import com.azimulkabir.actua.data.budget.SyncedIcons
+import com.azimulkabir.actua.data.budget.SyncedSettings
 import com.azimulkabir.actua.data.budget.heldAfterHold
 import com.azimulkabir.actua.data.export.TransactionCsv
 import com.azimulkabir.actua.data.export.toCsvTransaction
@@ -1509,6 +1510,19 @@ class ActuaRepository(context: Context) {
             }
         }
         return true
+    }
+
+    /**
+     * Writes this device's changed display settings to the budget and returns what the device
+     * should apply and remember, see [SyncedSettings.plan]. Null without a budget.
+     */
+    internal fun reconcileSyncedSettings(local: Map<String, String>, base: Map<String, String>): SyncedSettings.Plan? {
+        val db = actualDatabase ?: return null
+        val remote = db.fetchIconRows(SyncedSettings.PREFIX)
+            .mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
+        val plan = SyncedSettings.plan(local, base, remote)
+        for ((key, value) in plan.write) actualEntities!!.setPreference(SyncedSettings.PREFIX + key, value)
+        return plan
     }
 
     fun setCreditCard(accountId: String, statementDay: Int?,

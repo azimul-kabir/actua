@@ -679,6 +679,10 @@ lists what was ported, what was only checked by reading, and what is not ported.
   before this were device-local and move into the rows once per budget. Lucide icons (a Supporter
   extra) use the same field as `lucide:<name>` keys and are drawn from a curated subset bundled in the app.
 
+- **Shared display settings** ([#2190](https://github.com/azimul-kabir/actua/issues/2190)) are synced `preferences`
+  rows `actuali:setting:<key>` (`"true"`/`"false"`), one per setting, for the Budget display and amount-entry
+  switches Actua and Actuali both have ([docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md)). Everything else stays device-local.
+
 - **Payment account mappings** for shared payment screenshots ([#1861](https://github.com/azimul-kabir/actua/issues/1861))
   are device-local preferences scoped to the local budget ID: words from a screenshot's payer and payment
   method rows and the account they suggest. They never enter the budget database, CRDT messages,
