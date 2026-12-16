@@ -56,13 +56,9 @@ See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_P
 
 ## Watch Actua
 
-<p align="center">
-  <a href="artwork/actua-promo.mp4">
-    <img src="artwork/actua-promo-poster.png" alt="Play the 30-second Actua video: budget plan and table views, accounts and loans, the payoff planner, credit cards, reports and widgets" width="640">
-  </a>
-</p>
+https://github.com/user-attachments/assets/9fc78b78-cac9-4e5f-a868-548e306bc92d
 
-A 30-second tour of the budget, accounts and loans, credit cards, reports and widgets, on a demo budget. Select the picture to play it.
+A 30-second tour of the budget, accounts and loans, credit cards, reports and widgets, on a demo budget.
 
 ## Screenshots
 

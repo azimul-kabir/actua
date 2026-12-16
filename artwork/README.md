@@ -32,7 +32,7 @@ On 12 Dec 2026, for 3.2, `budget-table`, `accounts`, `category-icons`, `add-tran
 the other framed screenshots are from the earlier captures. `widgets.png` (a home-screen widget showcase) and `supporter-extras.png` (a drawn infographic)
 are not device captures.
 
-`actua-promo-poster.png` is the poster frame of the README promo video, `actua-promo.mp4`.
+`actua-promo.mp4` is the source of the README promo video, which the README embeds as a GitHub attachment so it plays inline. `actua-promo-poster.png` is its poster frame.
 The heroes, poster, feature graphic and video carry the Cutout icon since 3.0.
 
 The Google Play listing uses eight of the light screenshots (budget-table, accounts, category-icons,
