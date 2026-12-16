@@ -8,6 +8,7 @@ import com.azimulkabir.actua.data.ai.PayeeUsualAccount
 import com.azimulkabir.actua.data.ai.RuleDraft
 import com.azimulkabir.actua.data.budget.CategoryDeletePlan
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
+import com.azimulkabir.actua.data.budget.SyncedIcons
 import com.azimulkabir.actua.data.budget.heldAfterHold
 import com.azimulkabir.actua.data.export.TransactionCsv
 import com.azimulkabir.actua.data.export.toCsvTransaction
@@ -1458,6 +1459,55 @@ class ActuaRepository(context: Context) {
             ActualBudgetDatabase.LOAN_PREFERENCE_PREFIX + accountId,
             config?.let(ActualBudgetDatabase::encodeLoanConfig),
         )
+        return true
+    }
+
+    /** Category ID → icon key, from the synced icon rows. */
+    fun categoryIcons(): Map<String, String> = iconsWithPrefix(SyncedIcons.CATEGORY_PREFIX)
+
+    /** Account ID → icon key, from the synced icon rows. */
+    fun accountIcons(): Map<String, String> = iconsWithPrefix(SyncedIcons.ACCOUNT_PREFIX)
+
+    private fun iconsWithPrefix(prefix: String): Map<String, String> {
+        val rows = actualDatabase?.fetchIconRows(prefix) ?: return emptyMap()
+        return rows.mapNotNull { (id, value) -> SyncedIcons.parse(value)?.let { id to it } }.toMap()
+    }
+
+    /** Saves a category's icon, or clears it when [iconKey] is null. */
+    fun setCategoryIcon(categoryId: String, iconKey: String?): Boolean =
+        setIcon(SyncedIcons.CATEGORY_PREFIX, categoryId, iconKey)
+
+    /** Saves an account's icon, or clears it when [iconKey] is null. */
+    fun setAccountIcon(accountId: String, iconKey: String?): Boolean =
+        setIcon(SyncedIcons.ACCOUNT_PREFIX, accountId, iconKey)
+
+    private fun setIcon(prefix: String, id: String, iconKey: String?): Boolean {
+        val db = actualDatabase ?: return false
+        val existing = db.fetchIconRows(prefix)[id]
+        val value = SyncedIcons.encode(existing, iconKey)
+        if (value == existing) return true
+        actualEntities!!.setPreference(prefix + id, value)
+        return true
+    }
+
+    /**
+     * Copies icons chosen before they synced into the synced rows. A row that already exists,
+     * even a cleared one, wins, and icons of categories or accounts that no longer exist are dropped.
+     */
+    fun importLocalIcons(categories: Map<String, String>, accounts: Map<String, String>): Boolean {
+        val db = actualDatabase ?: return false
+        val categoryIds = db.fetchCategoryGroups().flatMapTo(mutableSetOf()) { group -> group.categories.map { it.id } }
+        val accountIds = db.fetchAccounts().mapTo(mutableSetOf()) { it.id }
+        for ((prefix, local, live) in listOf(
+            Triple(SyncedIcons.CATEGORY_PREFIX, categories, categoryIds),
+            Triple(SyncedIcons.ACCOUNT_PREFIX, accounts, accountIds),
+        )) {
+            val rows = db.fetchIconRows(prefix)
+            for ((id, key) in local) {
+                if (id in rows || id !in live || SyncedIcons.parse(SyncedIcons.encode(null, key)) == null) continue
+                actualEntities!!.setPreference(prefix + id, SyncedIcons.encode(null, key))
+            }
+        }
         return true
     }
 

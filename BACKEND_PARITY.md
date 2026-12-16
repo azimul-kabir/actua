@@ -672,9 +672,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   stay encrypted on the device outside sync and backups. Suggestions prefill the editable
   transaction form without changing the Actual protocol, database or save path.
 
-- **Category and account emoji icons** are device-local preferences scoped to the local budget,
-  entity kind, and entity ID. Actual has no icon field for either entity. Icons are excluded from budget backups and exports,
-  just like favorites, and do not enter the budget database or CRDT messages. Lucide icons (a Supporter
+- **Category and account icons** ([#2188](https://github.com/azimul-kabir/actua/issues/2188)) are synced
+  `preferences` rows `actuali:icon:category:<id>` and `actuali:icon:account:<id>` holding
+  `{"icon":"emoji:…"}`, the same contract Actuali reads ([docs/ICON_SYNC.md](docs/ICON_SYNC.md)). Actual has no icon
+  field for either entity and ignores these ids. Writes go through `ActualEntityWriter.setPreference`. Icons chosen
+  before this were device-local and move into the rows once per budget. Lucide icons (a Supporter
   extra) use the same field as `lucide:<name>` keys and are drawn from a curated subset bundled in the app.
 
 - **Payment account mappings** for shared payment screenshots ([#1861](https://github.com/azimul-kabir/actua/issues/1861))

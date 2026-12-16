@@ -56,6 +56,9 @@ Use this checklist for release candidates before promoting a beta or stable buil
   the Budget layouts, Manage Categories and category pickers. Try a keyboard emoji and reject
   plain text and two emoji. Verify **None** clears the icon, turning the option off removes the slot,
   and another budget has its own icons.
+- [ ] Icon sync: choose a category icon and an account icon, sync, and open the same budget on a second
+  device or in Actuali; both icons show there. Clear one and sync; it clears on the other device. With an
+  icon chosen on an older build, update and check it is still shown and appears on the second device.
 - [ ] Lucide icon pack: in **Category icon** and **Account icon**, open the **Lucide** tab and search
   (for example "fork" finds the utensils icon). As a non-supporter the tab is marked "Supporter" and a
   tap opens Support Actua without changing the icon. As a supporter the chosen icon shows tinted in

@@ -847,8 +847,22 @@ fun AppNavigation(
         destination = MainDestination.Manage
         detail = DetailDestination.Main
     }
-    var categoryIconKeys by remember(activeBudgetId) {
-        mutableStateOf(activeBudgetId?.let(iconPreferences::categories).orEmpty())
+    // Icons live in the budget's synced preferences. Ones chosen before that, on this device, move in once.
+    LaunchedEffect(repository, activeBudgetId) {
+        val budgetId = activeBudgetId?.takeIf { repository.isUsingActualBudget } ?: return@LaunchedEffect
+        val categories = iconPreferences.categories(budgetId)
+        val accounts = iconPreferences.accounts(budgetId)
+        if (categories.isEmpty() && accounts.isEmpty()) return@LaunchedEffect
+        val moved = suspendRunCatching {
+            repository.withBackgroundOperation { repository.importLocalIcons(categories, accounts) }
+        }.getOrDefault(false)
+        if (moved) {
+            iconPreferences.clear(budgetId)
+            dataVersion += 1
+        }
+    }
+    val categoryIconKeys = rememberLoaded(repository, dataVersion, initial = emptyMap<String, String>()) {
+        repository.categoryIcons()
     }
     val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys, iconSupporter) {
         if (rootLists.budgetId != activeBudgetId || categoryIconKeys.isEmpty()) emptyMap()
@@ -858,13 +872,15 @@ fun AppNavigation(
             displayedIconToken(categoryIconKeys[category.id], iconSupporter, lucideIconNames)?.let { category.id to it }
         }.toMap()
     }
-    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, iconPreferences, budgetDisplay.showCategoryIcons, iconSupporter) {
+    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, repository, budgetDisplay.showCategoryIcons, iconSupporter) {
         activeBudgetId?.let { budgetId ->
             CategoryIconEditor(
                 emojis = categoryEmojis,
                 set = { id, key ->
-                    iconPreferences.setCategory(budgetId, id, key)
-                    categoryIconKeys = iconPreferences.categories(budgetId)
+                    coroutineScope.launch {
+                        repository.withBackgroundOperation { repository.setCategoryIcon(id, key) }
+                        dataVersion += 1
+                    }
                 },
                 showIcons = budgetDisplay.showCategoryIcons,
                 isSupporter = iconSupporter,
@@ -894,8 +910,8 @@ fun AppNavigation(
     var showAccountsMonthlySummary by settingsPreferenceState.showAccountsMonthlySummary
     var showAccountTypeLabels by settingsPreferenceState.showAccountTypeLabels
     var showAccountTypeIcons by settingsPreferenceState.showAccountTypeIcons
-    var accountIconKeys by remember(activeBudgetId) {
-        mutableStateOf(activeBudgetId?.let(iconPreferences::accounts).orEmpty())
+    val accountIconKeys = rememberLoaded(repository, dataVersion, initial = emptyMap<String, String>()) {
+        repository.accountIcons()
     }
     val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys, iconSupporter) {
         if (rootLists.budgetId != activeBudgetId || accountIconKeys.isEmpty()) emptyMap()
@@ -903,14 +919,16 @@ fun AppNavigation(
             displayedIconToken(accountIconKeys[account.id], iconSupporter, lucideIconNames)?.let { account.id to it }
         }.toMap()
     }
-    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, iconPreferences, iconSupporter) {
+    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, repository, iconSupporter) {
         activeBudgetId?.takeIf { it == rootLists.budgetId }?.let { budgetId ->
             AccountIconEditor(
                 budgetId = budgetId,
                 emojis = accountEmojis,
                 set = { id, key ->
-                    iconPreferences.setAccount(budgetId, id, key)
-                    accountIconKeys = iconPreferences.accounts(budgetId)
+                    coroutineScope.launch {
+                        repository.withBackgroundOperation { repository.setAccountIcon(id, key) }
+                        dataVersion += 1
+                    }
                 },
                 isSupporter = iconSupporter,
                 openSupport = openSupportFromIcons,
