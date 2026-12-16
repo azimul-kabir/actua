@@ -19,11 +19,15 @@ One row per setting, so edits to different settings on different devices converg
 
 Not shared: server and login, encryption, app lock, privacy mode, widgets, theme, tab bar and layout, and anything only one app has. Add a key only when both apps have the same setting with the same meaning.
 
+## On the device
+
+The settings are kept per budget (`<key>@<budgetId>` in `display_preferences`), so a change in one budget never reaches another. A budget with no value of its own starts from the older app-wide one.
+
 ## Reconciling
 
 Each device keeps the value it last synced per setting (device-bound, per budget). On open, on a budget data change and after a local change:
 
-- no row yet: write this device's value
+- no row yet: write this device's value only once it changes here, so opening a budget writes nothing
 - a row and no history here: take the row
 - only this device changed: write it
 - only the row changed: take it

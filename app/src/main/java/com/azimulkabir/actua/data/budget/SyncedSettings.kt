@@ -24,7 +24,8 @@ internal object SyncedSettings {
     /**
      * What to do with each setting, given this device's value ([local]), the value it last synced
      * ([base]) and the synced rows ([remote]). [apply] is for the device, [write] for the budget,
-     * [base] is the new last-synced snapshot.
+     * [base] is the new last-synced snapshot. With no row and no history the value is only remembered, so
+     * opening a budget never writes to it; a row starts when the user changes the setting.
      */
     data class Plan(val apply: Map<String, String>, val write: Map<String, String>, val base: Map<String, String>)
 
@@ -38,7 +39,7 @@ internal object SyncedSettings {
             val b = base[key]
             when {
                 r != null && !isValue(r) -> newBase[key] = b ?: l
-                r == null -> { write[key] = l; newBase[key] = l }
+                r == null -> { if (b != null && b != l) write[key] = l; newBase[key] = l }
                 r == l -> newBase[key] = l
                 b == null -> { apply[key] = r; newBase[key] = r }
                 l != b -> { write[key] = l; newBase[key] = l }

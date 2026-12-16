@@ -58,6 +58,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
   and another budget has its own icons.
 - [ ] Settings sync: turn off **Show balance pills** on one device, sync, and check the other device (or Actuali)
   follows after it syncs. Change a different setting on each device at the same time; both changes survive.
+  Switch to another budget; its own settings are unchanged there.
 - [ ] Icon sync: choose a category icon and an account icon, sync, and open the same budget on a second
   device or in Actuali; both icons show there. Clear one and sync; it clears on the other device. With an
   icon chosen on an older build, update and check it is still shown and appears on the second device.

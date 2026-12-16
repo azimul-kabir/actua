@@ -11,11 +11,17 @@ class SyncedSettingsTest {
         mapOf(key to local), listOfNotNull(base?.let { key to it }).toMap(), listOfNotNull(remote?.let { key to it }).toMap(),
     )
 
-    @Test fun seedsAMissingRowAndRemembersIt() {
-        val plan = plan("false", null, null)
-        assertEquals(mapOf(key to "false"), plan.write)
-        assertTrue(plan.apply.isEmpty())
-        assertEquals(mapOf(key to "false"), plan.base)
+    @Test fun aMissingRowIsNotWrittenUntilTheSettingChanges() {
+        val first = plan("false", null, null)
+        assertTrue(first.write.isEmpty() && first.apply.isEmpty())
+        assertEquals(mapOf(key to "false"), first.base)
+
+        val unchanged = plan("false", "false", null)
+        assertTrue(unchanged.write.isEmpty() && unchanged.apply.isEmpty())
+
+        val changed = plan("true", "false", null)
+        assertEquals(mapOf(key to "true"), changed.write)
+        assertEquals(mapOf(key to "true"), changed.base)
     }
 
     @Test fun aSettingWithNoHistoryTakesTheSyncedValue() {

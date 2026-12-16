@@ -27,6 +27,15 @@ class DisplayPreferences(context: Context) {
         return "$key@$budgetId"
     }
 
+    /**
+     * A display switch that syncs with the budget (docs/SETTINGS_SYNC.md), kept per budget so one budget's
+     * choice never reaches another. A budget without its own value starts from the older device-wide one.
+     */
+    private fun syncedSwitch(key: String, default: Boolean): Boolean =
+        preferences.getBoolean(syncedSwitchKey(key), preferences.getBoolean(key, default))
+
+    private fun syncedSwitchKey(key: String): String = activeBudget.budgetId?.let { "$key@$it" } ?: key
+
     /** Choices saved before they were per budget go to the budget that is open, once. */
     private fun adoptDeviceWideFormats(budgetId: String) {
         val saved = preferences.all
@@ -96,16 +105,16 @@ class DisplayPreferences(context: Context) {
         set(value) { preferences.edit().putString(formatKey(NUMBER_FORMAT), value).apply() }
 
     var showHiddenCategories: Boolean
-        get() = preferences.getBoolean(SHOW_HIDDEN_CATEGORIES, false)
-        set(value) { preferences.edit().putBoolean(SHOW_HIDDEN_CATEGORIES, value).apply() }
+        get() = syncedSwitch(SHOW_HIDDEN_CATEGORIES, false)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(SHOW_HIDDEN_CATEGORIES), value).apply() }
 
     var showSpentColumn: Boolean
         get() = preferences.getBoolean(SHOW_SPENT_COLUMN, true)
         set(value) { preferences.edit().putBoolean(SHOW_SPENT_COLUMN, value).apply() }
 
     var showBudgetProgressBars: Boolean
-        get() = preferences.getBoolean(SHOW_BUDGET_PROGRESS_BARS, true)
-        set(value) { preferences.edit().putBoolean(SHOW_BUDGET_PROGRESS_BARS, value).apply() }
+        get() = syncedSwitch(SHOW_BUDGET_PROGRESS_BARS, true)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(SHOW_BUDGET_PROGRESS_BARS), value).apply() }
 
     var showCategoryStatusDots: Boolean
         get() = preferences.getBoolean(SHOW_CATEGORY_STATUS_DOTS, true)
@@ -129,18 +138,18 @@ class DisplayPreferences(context: Context) {
         set(value) { preferences.edit().putBoolean(SHOW_OVERSPENT_WARNING, value).apply() }
 
     var showGroupTotals: Boolean
-        get() = preferences.getBoolean(SHOW_GROUP_TOTALS, true)
-        set(value) { preferences.edit().putBoolean(SHOW_GROUP_TOTALS, value).apply() }
+        get() = syncedSwitch(SHOW_GROUP_TOTALS, true)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(SHOW_GROUP_TOTALS), value).apply() }
 
     /** Off draws Budget tab balances as plain colored amounts, without their tinted pill. */
     var showBalancePills: Boolean
-        get() = preferences.getBoolean(SHOW_BALANCE_PILLS, true)
-        set(value) { preferences.edit().putBoolean(SHOW_BALANCE_PILLS, value).apply() }
+        get() = syncedSwitch(SHOW_BALANCE_PILLS, true)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(SHOW_BALANCE_PILLS), value).apply() }
 
     /** Off hides the target funding icon on Budget tab balance pills, in both the table and plan views. */
     var showGoalIcons: Boolean
-        get() = preferences.getBoolean(SHOW_GOAL_ICONS, true)
-        set(value) { preferences.edit().putBoolean(SHOW_GOAL_ICONS, value).apply() }
+        get() = syncedSwitch(SHOW_GOAL_ICONS, true)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(SHOW_GOAL_ICONS), value).apply() }
 
     /** On draws the Budget table view's groups flat and edge to edge, instead of as inset cards. */
     var flatBudgetTable: Boolean
@@ -173,14 +182,14 @@ class DisplayPreferences(context: Context) {
                 .putBoolean(SHOW_OVERSPENT_WARNING, value.showBudgetStatusBanners)
                 .putBoolean(SHOW_CATEGORY_FILTERS, value.showCategoryFilters)
                 .putBoolean(SHOW_SPENT_COLUMN, value.showSpent)
-                .putBoolean(SHOW_BUDGET_PROGRESS_BARS, value.showProgressBars)
-                .putBoolean(SHOW_GROUP_TOTALS, value.showGroupTotals)
-                .putBoolean(SHOW_BALANCE_PILLS, value.showBalancePills)
-                .putBoolean(SHOW_GOAL_ICONS, value.showGoalIcons)
+                .putBoolean(syncedSwitchKey(SHOW_BUDGET_PROGRESS_BARS), value.showProgressBars)
+                .putBoolean(syncedSwitchKey(SHOW_GROUP_TOTALS), value.showGroupTotals)
+                .putBoolean(syncedSwitchKey(SHOW_BALANCE_PILLS), value.showBalancePills)
+                .putBoolean(syncedSwitchKey(SHOW_GOAL_ICONS), value.showGoalIcons)
                 .putBoolean(SHOW_CATEGORY_ICONS, value.showCategoryIcons)
                 .putBoolean(FLAT_BUDGET_TABLE, value.flatTable)
                 .putBoolean(HIDE_FULLY_SPENT_CATEGORIES, value.hideFullySpent)
-                .putBoolean(SHOW_HIDDEN_CATEGORIES, value.showHidden)
+                .putBoolean(syncedSwitchKey(SHOW_HIDDEN_CATEGORIES), value.showHidden)
                 .apply()
         }
 
@@ -412,8 +421,8 @@ class DisplayPreferences(context: Context) {
         set(value) { preferences.edit().putBoolean(SHOW_BALANCE_IMPACT, value).apply() }
 
     var conventionalAmountEntry: Boolean
-        get() = preferences.getBoolean(CONVENTIONAL_AMOUNT_ENTRY, false)
-        set(value) { preferences.edit().putBoolean(CONVENTIONAL_AMOUNT_ENTRY, value).apply() }
+        get() = syncedSwitch(CONVENTIONAL_AMOUNT_ENTRY, false)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(CONVENTIONAL_AMOUNT_ENTRY), value).apply() }
 
     var useRegularBottomBar: Boolean
         get() = preferences.getBoolean(USE_REGULAR_BOTTOM_BAR, false)
@@ -446,16 +455,16 @@ class DisplayPreferences(context: Context) {
         set(value) { preferences.edit().putBoolean(SHOW_CURRENT_BALANCE_SUMMARY, value).apply() }
 
     var showRunningBalance: Boolean
-        get() = preferences.getBoolean(SHOW_RUNNING_BALANCE, false)
-        set(value) { preferences.edit().putBoolean(SHOW_RUNNING_BALANCE, value).apply() }
+        get() = syncedSwitch(SHOW_RUNNING_BALANCE, false)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(SHOW_RUNNING_BALANCE), value).apply() }
 
     var showNotes: Boolean
         get() = preferences.getBoolean(SHOW_NOTES, true)
         set(value) { preferences.edit().putBoolean(SHOW_NOTES, value).apply() }
 
     var hideIncomeGroupInBudget: Boolean
-        get() = preferences.getBoolean(HIDE_INCOME_GROUP_IN_BUDGET, false)
-        set(value) { preferences.edit().putBoolean(HIDE_INCOME_GROUP_IN_BUDGET, value).apply() }
+        get() = syncedSwitch(HIDE_INCOME_GROUP_IN_BUDGET, false)
+        set(value) { preferences.edit().putBoolean(syncedSwitchKey(HIDE_INCOME_GROUP_IN_BUDGET), value).apply() }
 
     var showUpcomingTransactions: Boolean
         get() = preferences.getBoolean(SHOW_UPCOMING_TRANSACTIONS, true)
