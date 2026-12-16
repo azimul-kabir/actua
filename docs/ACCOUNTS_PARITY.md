@@ -166,7 +166,7 @@ Actua: `ActuaRepository.setAccountNote` (`:1305`), `setHideReconciled` (`:1298`)
 | Account note: `notes` row `account-<id>`, column `note` | `notes-save` | `setNote("account-$id", …)` | Match |
 | `hide-reconciled-<id>`, value string `"true"`/`"false"` | `useSyncedPref`; hidden when `String(v) === 'true'` | read `value = 'true'`; writes `"true"`/`"false"` | Match |
 | `hide-reconciled-all` for the All Accounts list (v26.11), same string `"true"`/`"false"` | `AllAccountTransactions.tsx` line 44 and `Account.tsx` line 2073 at v26.11.0 | The Transactions list with no account, category or month filter has a **Hide reconciled transactions** switch in its menu, read from and written to `hide-reconciled-all` (`ActualBudgetDatabase.ALL_ACCOUNTS_VIEW_ID`, `AppNavigation`). That list shows no running balance, so none can be wrong. | Match (#1417) | `ActualBudgetReadModelTest.hideReconciledForTheAllAccountsListUsesTheAllPreference` |
-| `show-balances-<id>`, `hide-cleared-<id>`, `transaction-table-columns-<id>`, `show-group-<id>`, `show-extra-balances-<id>`, `show-account-<id>-net-worth-chart`, `side-nav.show-balance-history-<id>` | desktop register/sidebar layout prefs | not read or written. Actua's running-balance toggle is a device-local display preference. | **Intentional** (desktop layout; Actua has its own mobile layout) |
+| `show-balances-<id>`, `hide-cleared-<id>`, `transaction-table-columns-<id>`, `show-group-<id>`, `show-extra-balances-<id>`, `show-account-<id>-net-worth-chart`, `side-nav.show-balance-history-<id>` | desktop register/sidebar layout prefs | not read or written. Actua's running-balance toggle syncs in its own `actuali:setting:showAccountRunningBalance` row, see [SETTINGS_SYNC.md](SETTINGS_SYNC.md). | **Intentional** (desktop layout; Actua has its own mobile layout) |
 | Import/bank-sync prefs (`csv-*`, `parse-date-*`, `sync-*`, `custom-sync-mappings-*`, `ofx-*`, `qif-*`, `camt-*`, `flip-amount-*`) | import/bank-sync settings | out of scope here; see #673 | – |
 
 Tests: `ActualBudgetReadModelTest.hideReconciledUsesActualSyncedPerAccountPreference`.
@@ -183,7 +183,7 @@ The acceptance criterion: Actua-only features must not write fields that Actual 
 | Shared display settings | `preferences` rows `actuali:setting:<key>`, see [SETTINGS_SYNC.md](SETTINGS_SYNC.md) | Match. Same ignored-by-Actual key space as above. |
 | `accounts.type` | real Actual column | Match (see §3) |
 | GoCardless requisition | Before [#721](https://github.com/azimul-kabir/actua/pull/721) (released v1.0.0–v1.2.0): `accounts.gocardless_requisition_id` CRDT cells on every link/unlink, even with a `null` value, for a column Actual doesn't have. Now: a `banks` row (`bank_id` = requisition id, reused on relink) referenced by `accounts.bank`, cleared on unlink (`ActualEntityWriter.kt:47-66`); `fetchBankSyncAccounts` (`ActualBudgetDatabase.kt:154`) reads `banks.bank_id`, falling back to the legacy local column | Match since #721 (fixes [#708](https://github.com/azimul-kabir/actua/issues/708) / [#712](https://github.com/azimul-kabir/actua/issues/712)), matching `link.findOrCreateBank`. Budgets that already synced the old cells need the recovery below. |
-| Favorites, running-balance toggle, collapsed sections | device-local preferences | Match (not synced) |
+| Favorites, collapsed sections | device-local preferences | Match (not synced) |
 
 ### Recovery for budgets linked by Actua v1.0.0–v1.2.0
 
