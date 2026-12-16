@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import com.azimulkabir.actua.data.ActuaRepository
+import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.SyncedSettings
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.data.preferences.SyncedSettingsBase
@@ -61,6 +62,8 @@ internal fun SyncDisplaySettingsEffect(
         val plan = suspendRunCatching {
             repository.withBackgroundOperation { repository.reconcileSyncedSettings(local, store.load(id)) }
         }.getOrNull() ?: return@LaunchedEffect
+        // The switches are stored for the active budget, so a result that lands after a switch is dropped.
+        if (ActiveBudgetStore(context).budgetId != id) return@LaunchedEffect
         store.save(id, plan.base)
         if (plan.apply.isNotEmpty()) currentApply(plan.apply)
     }

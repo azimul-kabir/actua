@@ -48,7 +48,7 @@ internal class SettingsPreferenceState(
 @Composable
 internal fun rememberSettingsPreferenceState(
     displayPreferences: DisplayPreferences,
-    /** Format choices are per budget, so they are read again when the open budget changes. */
+    /** Format choices and the synced display switches are per budget, so they are read again when the open budget changes. */
     budgetId: String?,
 ): SettingsPreferenceState =
     SettingsPreferenceState(
@@ -77,14 +77,14 @@ internal fun rememberSettingsPreferenceState(
         showAccountsMonthlySummary = remember { mutableStateOf(displayPreferences.showAccountsMonthlySummary) },
         showAccountTypeLabels = remember { mutableStateOf(displayPreferences.showAccountTypeLabels) },
         showAccountTypeIcons = remember { mutableStateOf(displayPreferences.showAccountTypeIcons) },
-        conventionalAmountEntry = remember { mutableStateOf(displayPreferences.conventionalAmountEntry) },
+        conventionalAmountEntry = remember(budgetId) { mutableStateOf(displayPreferences.conventionalAmountEntry) },
         keepLastTransactionDate = remember { mutableStateOf(displayPreferences.keepLastTransactionDate) },
         showCurrentBalanceSummary = remember { mutableStateOf(displayPreferences.showCurrentBalanceSummary) },
-        showRunningBalance = remember { mutableStateOf(displayPreferences.showRunningBalance) },
+        showRunningBalance = remember(budgetId) { mutableStateOf(displayPreferences.showRunningBalance) },
         showNotes = remember { mutableStateOf(displayPreferences.showNotes) },
-        hideIncomeGroupInBudget = remember { mutableStateOf(displayPreferences.hideIncomeGroupInBudget) },
+        hideIncomeGroupInBudget = remember(budgetId) { mutableStateOf(displayPreferences.hideIncomeGroupInBudget) },
         showReportSummary = remember { mutableStateOf(displayPreferences.showReportSummary) },
         defaultAccount = remember { mutableStateOf(displayPreferences.defaultAccount) },
-        budgetDisplay = remember { mutableStateOf(displayPreferences.budgetDisplayOptions) },
+        budgetDisplay = remember(budgetId) { mutableStateOf(displayPreferences.budgetDisplayOptions) },
         openSupportPage = rememberSaveable { mutableStateOf(false) },
     )

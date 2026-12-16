@@ -284,6 +284,46 @@ class DisplayPreferencesTest {
         }
     }
 
+    @Test fun syncedDisplaySwitchesAreKeptPerBudgetAndStartFromTheDeviceWideValue() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit()
+            .putBoolean("show_goal_icons", false).commit()
+        val budgets = ActiveBudgetStore(context)
+        val before = budgets.budgetId
+        fun values() = DisplayPreferences(context).run {
+            listOf(
+                showHiddenCategories, showBudgetProgressBars, showGroupTotals, showBalancePills, showGoalIcons,
+                hideIncomeGroupInBudget, showRunningBalance, conventionalAmountEntry,
+            )
+        }
+        try {
+            budgets.budgetId = "second"
+            val second = values()
+            assertFalse(DisplayPreferences(context).showGoalIcons)
+
+            budgets.budgetId = "first"
+            assertEquals(second, values())
+            DisplayPreferences(context).apply {
+                budgetDisplayOptions = budgetDisplayOptions.run {
+                    copy(
+                        showHidden = !showHidden, showProgressBars = !showProgressBars,
+                        showGroupTotals = !showGroupTotals, showBalancePills = !showBalancePills,
+                        showGoalIcons = !showGoalIcons,
+                    )
+                }
+                hideIncomeGroupInBudget = !hideIncomeGroupInBudget
+                showRunningBalance = !showRunningBalance
+                conventionalAmountEntry = !conventionalAmountEntry
+            }
+            assertEquals(second.map { !it }, values())
+
+            budgets.budgetId = "second"
+            assertEquals(second, values())
+        } finally {
+            budgets.budgetId = before
+        }
+    }
+
     @Test fun deviceWideFormatChoicesGoToTheOpenBudgetOnly() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit()
