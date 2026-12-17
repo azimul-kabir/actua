@@ -37,20 +37,17 @@ Actua is an independent community project and is not affiliated with or endorsed
 
 ## Features
 
-- Native Material You interface in English (US and Canada), French, German, Italian, Japanese, Russian, Simplified Chinese, Brazilian Portuguese and Spanish
-- Connect to your Actual server (password or OpenID) with offline budgets and encrypted sync, or use standalone on-device budgets with no server
-- Envelope and tracking budgets in plan and table views, with targets, `#template` automations, one-tap cover for overspent categories and Actual's budget actions
-- Optional category and account emoji icons, plus a Lucide icon pack for supporters, stored on this device for each budget
-- Transactions with splits (evenly or by percentage), foreign-currency amounts at your own rate, transfers, merging, reconciliation, saved filters, optional swipe actions and Undo for deletes, plus rules and automatic categorization as in Actual
-- Receipt scanning on your phone with Google ML Kit, in every build, including screenshots shared from payment apps (with Chinese payment screens and account suggestions)
-- Bank sync through your Actual server, and imports from CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notifications, including a Tasker plugin
-- Optional AI, off until you add your own API key or local server: read receipts and statements, draft transactions, rules and reports, filter transactions, suggest categories and payee cleanup, and explain spending changes, with consent before each request ([what is sent](PRIVACY.md#optional-ai-features))
-- Scheduled transactions, a Bills calendar with reminders, credit cards, and loans with a payoff planner and what-if comparisons
-- Dashboards and custom reports with a report builder and tap-through charts
-- A customizable Home with spending charts, a Card or Flat layout, a customizable tab bar and favorites, with home-screen widgets, launcher shortcuts and a Quick Settings tile
-- App lock, hiding Actua from recents, and encrypted backups to your device, Google Drive or WebDAV, and a separate settings backup for moving to a new phone
-- Optional cosmetic Supporter extras (app icons, accent colors, Catppuccin themes, widget styles, a Lucide icon pack); budgeting always stays free
-- A What's new card after each update, a built-in demo budget and a privacy-safe Diagnostics report
+- Native Material You interface in nine languages
+- Sync with your Actual server (password or OpenID) with offline budgets and encrypted sync, or use standalone on-device budgets with no server
+- Envelope and tracking budgets with targets, `#template` automations and one-tap cover for overspent categories
+- Transactions with splits, foreign currencies, transfers, reconciliation, saved filters, rules and automatic categorization
+- Bank sync through your Actual server, and imports from CSV, OFX, QFX, QIF, CAMT.053, XLSX, PDF, SMS and notifications
+- On-device receipt scanning, plus optional AI you enable with your own key or local server, with consent before each request ([what is sent](PRIVACY.md#optional-ai-features))
+- Scheduled transactions, a Bills calendar, credit cards, and loans with a payoff planner
+- Dashboards and custom reports
+- A customizable Home, home-screen widgets, launcher shortcuts and a Quick Settings tile
+- App lock and encrypted backups to your device, Google Drive or WebDAV
+- Optional cosmetic Supporter extras; budgeting always stays free
 
 See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_PARITY.md) for detailed compatibility and implementation status. Actua is reviewed against Actual Budget 26.11, as of 2.4.0 ([details](docs/ACTUAL_26_11_COMPATIBILITY.md)).
 
