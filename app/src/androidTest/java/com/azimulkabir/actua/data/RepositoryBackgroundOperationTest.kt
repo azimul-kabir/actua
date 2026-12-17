@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data
 
+import android.database.sqlite.SQLiteCantOpenDatabaseException
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.BudgetFileManager
@@ -155,6 +156,21 @@ class RepositoryBackgroundOperationTest {
         }
         assertTrue(result.exceptionOrNull() is CancellationException)
         assertFalse(started)
+    }
+
+    @Test fun databaseFailureAfterCloseEndsAsCancellation() = withRepository { repository ->
+        val missingDatabase = { throw SQLiteCantOpenDatabaseException("Synthetic missing database") }
+        // While the budget is open the failure is real and must stay visible.
+        assertThrows(SQLiteCantOpenDatabaseException::class.java) {
+            repository.withRetainedAccess { missingDatabase() }
+        }
+        assertThrows(CancellationException::class.java) {
+            repository.withRetainedAccess {
+                // The app closes the repository, then deletes the files under a running read.
+                repository.close()
+                missingDatabase()
+            }
+        }
     }
 
     private fun withRepository(test: (ActuaRepository) -> Unit) {

@@ -13,9 +13,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.R
-import com.azimulkabir.actua.data.budget.ActiveBudgetStore
-import com.azimulkabir.actua.data.budget.BudgetFileManager
-import com.azimulkabir.actua.data.budget.DemoBudgetManager
 import com.azimulkabir.actua.data.navigation.TabBarLayout
 import com.azimulkabir.actua.data.navigation.TabItem
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
@@ -32,36 +29,29 @@ import org.junit.Test
  * (see AppNavigationRestorationTest).
  */
 class AppNavigationTabBarTest {
-    @get:Rule
+    @get:Rule(order = 0) val demoBudget = DemoBudgetRule()
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val files = BudgetFileManager(context)
-    private val activeBudget = ActiveBudgetStore(context)
     private val tabBarPreferences = TabBarPreferences(context)
     private val displayPreferences = DisplayPreferences(context)
-    private var previousBudgetId: String? = null
     private var previousUseRegularBottomBar = false
     private var previousStartPage: String? = null
     private val strings get() = composeRule.activity
 
-    @Before fun seedDemoBudget() {
-        previousBudgetId = activeBudget.budgetId
+    @Before fun setUpPreferences() {
         previousUseRegularBottomBar = displayPreferences.useRegularBottomBar
         // Rows are tapped right after scrolling to them, which the floating bar would cover.
         displayPreferences.useRegularBottomBar = true
         previousStartPage = displayPreferences.startPage
-        runCatching { if (files.budgetDirectory(DemoBudgetManager.BUDGET_ID).exists()) files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
-        DemoBudgetManager.recreate(files)
-        activeBudget.budgetId = DemoBudgetManager.BUDGET_ID
     }
 
-    @After fun restorePreviousBudget() {
-        activeBudget.budgetId = previousBudgetId
+    @After fun restorePreferences() {
         displayPreferences.useRegularBottomBar = previousUseRegularBottomBar
         tabBarPreferences.restoreDefaults()
         previousStartPage?.let { displayPreferences.startPage = it }
-        runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
     }
 
     @Test fun defaultLayoutRendersTodaysFixedFiveTabBottomBarUnchanged() {

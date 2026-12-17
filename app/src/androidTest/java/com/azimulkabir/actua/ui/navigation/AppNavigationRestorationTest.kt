@@ -6,9 +6,6 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.test.platform.app.InstrumentationRegistry
-import com.azimulkabir.actua.data.budget.ActiveBudgetStore
-import com.azimulkabir.actua.data.budget.BudgetFileManager
-import com.azimulkabir.actua.data.budget.DemoBudgetManager
 import com.azimulkabir.actua.data.navigation.TabBarLayout
 import com.azimulkabir.actua.data.navigation.TabItem
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
@@ -24,23 +21,18 @@ import org.junit.Test
  * AppNavigation's eager repository reads (see DemoBudgetTest) don't crash during composition.
  */
 class AppNavigationRestorationTest {
-    @get:Rule
+    @get:Rule(order = 0) val demoBudget = DemoBudgetRule()
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val files = BudgetFileManager(context)
-    private val activeBudget = ActiveBudgetStore(context)
     private val displayPreferences = DisplayPreferences(context)
     private val tabBarPreferences = TabBarPreferences(context)
-    private var previousBudgetId: String? = null
     private var previousStartPage: String = "Budget"
 
-    @Before fun seedDemoBudget() {
-        previousBudgetId = activeBudget.budgetId
+    @Before fun setUpPreferences() {
         previousStartPage = displayPreferences.startPage
-        runCatching { if (files.budgetDirectory(DemoBudgetManager.BUDGET_ID).exists()) files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
-        DemoBudgetManager.recreate(files)
-        activeBudget.budgetId = DemoBudgetManager.BUDGET_ID
         displayPreferences.startPage = "Home"
         // Home is hidden from the default tab bar, so make it visible here - this test is about
         // destination state surviving recreation, not about the tab bar's own default contents.
@@ -55,11 +47,9 @@ class AppNavigationRestorationTest {
         )
     }
 
-    @After fun restorePreviousBudget() {
+    @After fun restorePreferences() {
         displayPreferences.startPage = previousStartPage
-        activeBudget.budgetId = previousBudgetId
         tabBarPreferences.restoreDefaults()
-        runCatching { files.deleteBudget(DemoBudgetManager.BUDGET_ID) }
     }
 
     @Test fun rootDestinationSurvivesRecreationLandingBackOnHome() {
