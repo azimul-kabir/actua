@@ -18,13 +18,13 @@ The value is JSON:
 - `icon` is `<source>:<value>`:
   - `emoji:<emoji>`, a single emoji
   - `lucide:<name>`, a [Lucide](https://lucide.dev) icon by its name
-  - `symbol:<name>`, an SF Symbol name (iOS only)
+  - `symbol:<name>`, an SF Symbol name from Actuali's picker (Actua shows the closest bundled Lucide icon and doesn't offer SF Symbols itself)
 - `color` is an optional `RRGGBB` hex tint. Actua doesn't use it, but keeps it when it rewrites a row.
 - A cleared icon writes a null value (or JSON without `icon`). It stays a row, so the clear syncs and wins over an older local choice.
 
 ## Reading
 
-Skip a row whose value isn't JSON, has no `icon`, or whose `icon` isn't `<source>:<value>`. Show nothing for a source or name the app doesn't have (Actua skips `symbol:`; Actuali skips names missing from its Lucide set). Don't delete such rows; another device may show them.
+Skip a row whose value isn't JSON, has no `icon`, or whose `icon` isn't `<source>:<value>`. Show nothing for a source or name the app doesn't have (Actua shows a `symbol:` name only if it is one of Actuali's picker symbols, as the Lucide icon in `SymbolIconMap.kt`; Actuali skips names missing from its Lucide set). Don't delete such rows; another device may show them.
 
 ## Writing
 
