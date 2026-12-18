@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.preferences
 
+import com.azimulkabir.actua.ui.components.lucideIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -38,6 +39,19 @@ class CategoryIconTest {
         assertNull(displayedIconToken("lucide:pizza", isSupporter = false, lucideNames = names))
         // A name a later icon set drops falls back to no icon instead of failing.
         assertNull(displayedIconToken("lucide:rocket", isSupporter = true, lucideNames = names))
+    }
+
+    @Test fun symbolKeysShowAsTheirMappedLucideIcon() {
+        val names = setOf("shopping-cart")
+        assertEquals("lucide:shopping-cart", displayedIconToken("symbol:cart.fill", isSupporter = true, lucideNames = names))
+        assertNull(displayedIconToken("symbol:cart.fill", isSupporter = false, lucideNames = names))
+        assertNull(displayedIconToken("symbol:cart.fill", isSupporter = true, lucideNames = emptySet()))
+        assertNull(displayedIconToken("symbol:not.a.symbol", isSupporter = true, lucideNames = names))
+    }
+
+    @Test fun everyActualiSymbolMapsToABundledLucideIcon() {
+        val missing = symbolToLucide.values.toSet() - lucideIcons.map { it.name }.toSet()
+        assertTrue("Unbundled Lucide icons: $missing", missing.isEmpty())
     }
 
     @Test fun lucideNamesComeOnlyFromLucideTokens() {

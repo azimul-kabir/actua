@@ -10,6 +10,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- Category and account icons chosen from Actuali's SF Symbols now show as a matching Lucide icon ([#2202](https://github.com/azimul-kabir/actua/pull/2202))
 - Upcoming transactions now group into a collapsible section at the top of the account list ([#2198](https://github.com/azimul-kabir/actua/pull/2198))
 - Budget display settings that Actua and Actuali share, such as progress bars and balance pills, now sync across devices and between the apps ([#2191](https://github.com/azimul-kabir/actua/pull/2191))
 - Category and account icons now sync across your devices and with Actuali ([#2189](https://github.com/azimul-kabir/actua/pull/2189))
