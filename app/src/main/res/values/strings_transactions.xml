@@ -182,6 +182,9 @@
     <string name="transactions_delete_multiple_message">These transactions will be deleted.</string>
 
     <string name="upcoming_upcoming">Upcoming</string>
+    <string name="upcoming_section_title">Upcoming (%1$d)</string>
+    <string name="upcoming_section_expanded">Expanded</string>
+    <string name="upcoming_section_collapsed">Collapsed</string>
     <string name="upcoming_missed">Missed</string>
     <string name="upcoming_post_transaction">Post transaction</string>
     <string name="upcoming_post_transaction_today">Post transaction today</string>

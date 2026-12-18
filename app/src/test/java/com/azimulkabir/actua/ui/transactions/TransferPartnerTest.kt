@@ -56,4 +56,11 @@ class RegisterItemIndexTest {
     @Test fun `a row that is not listed has no position`() {
         assertNull(registerItemIndex(true, true, rows, byDate, "missing"))
     }
+
+    @Test fun `the upcoming section adds a header and its rows only while expanded`() {
+        assertEquals(0, upcomingSectionItemCount(0, true))
+        assertEquals(0, upcomingSectionItemCount(0, false))
+        assertEquals(4, upcomingSectionItemCount(3, true))
+        assertEquals(1, upcomingSectionItemCount(3, false))
+    }
 }
