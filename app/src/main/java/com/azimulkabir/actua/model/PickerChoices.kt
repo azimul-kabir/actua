@@ -12,6 +12,7 @@ data class PickerChoice(
     val label: String,
     val group: String? = null,
     val offered: Boolean = true,
+    val isIncome: Boolean = false,
 )
 
 /**
@@ -35,6 +36,10 @@ class PickerChoices(val choices: List<PickerChoice>) {
             }
         }
     }
+    /** Offered category labels in an income group, or outside one when [income] is false. */
+    fun labelsOfType(income: Boolean): Set<String> =
+        choices.filter { it.offered && it.isIncome == income }.mapTo(mutableSetOf()) { it.label }
+
     private val byLabel = choices.associateBy { it.label }
     private val byId = choices.associateBy { it.id }
 
@@ -71,6 +76,7 @@ class PickerChoices(val choices: List<PickerChoice>) {
         fun categories(
             categories: List<Pair<String, Pair<String, String>>>,
             hiddenIds: Set<String> = emptySet(),
+            incomeIds: Set<String> = emptySet(),
         ): PickerChoices {
             val allCounts = categories.groupingBy { it.second.second }.eachCount()
             val offeredCounts = categories.filterNot { it.second.first in hiddenIds }
@@ -79,7 +85,7 @@ class PickerChoices(val choices: List<PickerChoice>) {
                 val (id, name) = category
                 val offered = id !in hiddenIds
                 val shared = (if (offered) offeredCounts else allCounts).getValue(name) > 1
-                PickerChoice(id, name, if (shared) "$name ($group)" else name, group, offered)
+                PickerChoice(id, name, if (shared) "$name ($group)" else name, group, offered, id in incomeIds)
             })
         }
 

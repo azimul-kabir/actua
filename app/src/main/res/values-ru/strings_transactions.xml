@@ -256,6 +256,7 @@
     <string name="picker_nearby">Поблизости</string>
     <string name="picker_suggested">Предложено</string>
     <string name="picker_search_results">Результаты поиска</string>
+    <string name="picker_show_other_categories">Показать другие категории (%1$d)</string>
     <string name="picker_payments_transfers">Платежи и переводы</string>
     <string name="picker_new">Новый: %1$s</string>
     <string name="picker_add_value">Добавить «%1$s»</string>

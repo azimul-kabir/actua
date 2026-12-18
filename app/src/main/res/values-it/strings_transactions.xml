@@ -251,6 +251,7 @@
     <string name="picker_nearby">Nelle vicinanze</string>
     <string name="picker_suggested">Suggeriti</string>
     <string name="picker_search_results">Risultati della ricerca</string>
+    <string name="picker_show_other_categories">Mostra altre categorie (%1$d)</string>
     <string name="picker_payments_transfers">Pagamenti e trasferimenti</string>
     <string name="picker_new">Nuovo: %1$s</string>
     <string name="picker_add_value">Aggiungi “%1$s”</string>
