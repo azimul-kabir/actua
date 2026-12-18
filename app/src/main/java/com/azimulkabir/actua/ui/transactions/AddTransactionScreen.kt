@@ -685,6 +685,8 @@ fun AddTransactionScreen(
                         PickerTextField(
                             label = stringResource(R.string.transaction_category), value = category, options = categoryOptions,
                             sections = categoryChoices.sections,
+                            // Refunds and adjustments use the other group, so it is folded away, not removed.
+                            otherOptions = if (isTransfer) emptySet() else categoryChoices.labelsOfType(income = !incoming),
                             iconCategories = categoryChoices,
                             supportingValues = categoryBalanceLabels,
                             onValueChange = { category = it; categoryIsExplicit = true },
@@ -1444,6 +1446,8 @@ internal fun PickerTextField(
     suggested: List<String> = emptyList(),
     /** Headed option groups (e.g. category groups) listed in order instead of A–Z; see [browsePickerGroups]. */
     sections: List<Pair<String, List<String>>> = emptyList(),
+    /** Options folded behind a "Show other categories" row while the search is empty; see [browsePickerGroups]. */
+    otherOptions: Set<String> = emptySet(),
     supportingValues: Map<String, String> = emptyMap(),
     iconCategories: PickerChoices = PickerChoices.EMPTY,
     onFindNearby: (suspend () -> NearbyPayeeSearchResult)? = null,
@@ -1596,6 +1600,7 @@ internal fun PickerTextField(
         allowCustom = allowCustom,
         suggested = suggested,
         sections = sections,
+        otherOptions = otherOptions,
         supportingValues = supportingValues,
         iconCategories = iconCategories,
         onFindNearby = onFindNearby,
@@ -1645,6 +1650,7 @@ private fun SearchableTransactionPicker(
     allowCustom: Boolean,
     suggested: List<String>,
     sections: List<Pair<String, List<String>>>,
+    otherOptions: Set<String>,
     supportingValues: Map<String, String>,
     iconCategories: PickerChoices,
     onFindNearby: (suspend () -> NearbyPayeeSearchResult)?,
@@ -1706,9 +1712,12 @@ private fun SearchableTransactionPicker(
         alphabetizePickerOptions(uniqueOptions.filter { it.startsWith("Transfer: ") })
     }
     val suggestedOptions = remember(uniqueOptions, suggested) { suggestedPickerOptions(uniqueOptions, suggested) }
-    val grouped = remember(uniqueOptions, suggestedOptions, sections) {
+    // Options in [otherOptions] stay out of the browse list until asked for, unless one is already picked.
+    var showOther by remember { mutableStateOf(false) }
+    val foldedOptions = if (showOther || selected in otherOptions) emptySet() else otherOptions.intersect(uniqueOptions.toSet())
+    val grouped = remember(uniqueOptions, suggestedOptions, sections, foldedOptions) {
         browsePickerGroups(
-            uniqueOptions.filterNot { it.startsWith("Transfer: ") || it in suggestedOptions },
+            uniqueOptions.filterNot { it.startsWith("Transfer: ") || it in suggestedOptions || it in foldedOptions },
             sections,
         )
     }
@@ -1907,6 +1916,13 @@ private fun SearchableTransactionPicker(
                                     optionEmojis = optionEmojis, reserveIconSlot = reserveIconSlot,
                                     onSelect = onSelect,
                                 )
+                            }
+                        }
+                        if (foldedOptions.isNotEmpty()) {
+                            item(key = "show-other-options") {
+                                TextButton(onClick = { showOther = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(stringResource(R.string.picker_show_other_categories, foldedOptions.size))
+                                }
                             }
                         }
                     }
