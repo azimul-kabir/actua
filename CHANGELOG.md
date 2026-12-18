@@ -10,7 +10,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- The category picker now lists the categories that match an expense or income first and folds the rest behind "Show other categories" ([#2199](https://github.com/azimul-kabir/actua/pull/2199))
+- The category picker now lists the categories that match an expense or income first and folds the rest behind "Show other categories" ([#2200](https://github.com/azimul-kabir/actua/pull/2200))
 - Upcoming transactions now group into a collapsible section at the top of the account list ([#2198](https://github.com/azimul-kabir/actua/pull/2198))
 - Budget display settings that Actua and Actuali share, such as progress bars and balance pills, now sync across devices and between the apps ([#2191](https://github.com/azimul-kabir/actua/pull/2191))
 - Category and account icons now sync across your devices and with Actuali ([#2189](https://github.com/azimul-kabir/actua/pull/2189))
