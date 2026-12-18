@@ -140,4 +140,19 @@ class PickerChoicesTest {
         )
         assertEquals(emptyList<Pair<String, List<String>>>(), accounts.sections)
     }
+
+    @Test
+    fun labelsOfTypeSplitIncomeFromExpenseAndSkipHiddenCategories() {
+        val typed = PickerChoices.categories(
+            listOf(
+                "Food" to ("groceries" to "Groceries"),
+                "Food" to ("old" to "Old"),
+                "Income" to ("salary" to "Salary"),
+            ),
+            hiddenIds = setOf("old"),
+            incomeIds = setOf("salary"),
+        )
+        assertEquals(setOf("Salary"), typed.labelsOfType(income = true))
+        assertEquals(setOf("Groceries"), typed.labelsOfType(income = false))
+    }
 }

@@ -343,6 +343,7 @@ class ActuaRepository(context: Context) {
             hiddenIds = groups.flatMapTo(mutableSetOf()) { group ->
                 group.categories.filter { group.hidden || it.hidden }.map { it.id }
             },
+            incomeIds = groups.filter { it.isIncome }.flatMapTo(mutableSetOf()) { group -> group.categories.map { it.id } },
         )
     }
 

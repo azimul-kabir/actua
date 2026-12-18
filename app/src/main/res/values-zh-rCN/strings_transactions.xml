@@ -241,6 +241,7 @@
     <string name="picker_nearby">附近</string>
     <string name="picker_suggested">建议</string>
     <string name="picker_search_results">搜索结果</string>
+    <string name="picker_show_other_categories">显示其他类别 (%1$d)</string>
     <string name="picker_payments_transfers">付款和转账</string>
     <string name="picker_new">新建%1$s</string>
     <string name="picker_add_value">添加“%1$s”</string>

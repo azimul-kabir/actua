@@ -241,6 +241,7 @@
     <string name="picker_nearby">付近</string>
     <string name="picker_suggested">おすすめ</string>
     <string name="picker_search_results">検索結果</string>
+    <string name="picker_show_other_categories">その他のカテゴリを表示 (%1$d)</string>
     <string name="picker_payments_transfers">支払いと振替</string>
     <string name="picker_new">新規 %1$s</string>
     <string name="picker_add_value">「%1$s」を追加</string>
