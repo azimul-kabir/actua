@@ -39,3 +39,7 @@ internal fun registerItemIndex(
     }
     return null
 }
+
+/** List items the collapsible upcoming section adds above the register: its header plus its rows while expanded. */
+internal fun upcomingSectionItemCount(upcomingRows: Int, expanded: Boolean): Int =
+    if (upcomingRows == 0) 0 else 1 + if (expanded) upcomingRows else 0

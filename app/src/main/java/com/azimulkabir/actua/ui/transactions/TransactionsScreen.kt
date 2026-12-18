@@ -160,6 +160,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.Account
@@ -603,13 +605,20 @@ fun TransactionsScreen(
         hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive || refFilter.isActive || amountFilter.isActive
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
-    val groupedByDate = remember(visible) { visible.groupBy { it.date } }
+    // Upcoming rows sit in their own collapsible section above the posted register, so the
+    // register's grouping, indexes and totals only ever see posted transactions.
+    val postedVisible = remember(visible) { visible.filterNot { it.isUpcoming } }
+    val upcomingVisible = remember(visible) { visible.filter { it.isUpcoming } }
+    var upcomingExpanded by rememberSaveable { mutableStateOf(true) }
+    val upcomingSectionRows = upcomingSectionItemCount(upcomingVisible.size, upcomingExpanded)
+    val groupedByDate = remember(postedVisible) { postedVisible.groupBy { it.date } }
     // Opening the other side of a transfer: show the row if a filter or the reconciled setting hides it, scroll to
     // it, and highlight it for a moment.
-    LaunchedEffect(focusTransactionId, visible) {
+    LaunchedEffect(focusTransactionId, visible, upcomingExpanded) {
         val id = focusTransactionId ?: return@LaunchedEffect
         if (handledFocusId == id) return@LaunchedEffect
-        val index = registerItemIndex(account != null, groupTransactionsByDate, visible, groupedByDate, id)
+        val index = registerItemIndex(account != null, groupTransactionsByDate, postedVisible, groupedByDate, id)
+            ?.plus(upcomingSectionRows)
         if (index == null) {
             if (transactionStatusFilter != TransactionStatusFilter.ALL) onTransactionStatusFilterChange(TransactionStatusFilter.ALL)
             else if (hideReconciledTransactions && !revealHiddenReconciled) revealHiddenReconciled = true
@@ -1097,6 +1106,42 @@ fun TransactionsScreen(
         }
         val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
         val flatLayout = isFlatLayout()
+        val transactionRow: @Composable (Transaction, Int, Int, Boolean) -> Unit = { transaction, index, count, showDate ->
+            // Every visible row reads the same `selectedIds` set, so a plain
+            // `transaction.id in selectedIds` recomposes every visible row on any
+            // selection toggle. derivedStateOf only reports a change (and thus only
+            // recomposes) the row(s) whose membership actually flipped.
+            val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
+            ActuaGroupedItem(GroupPosition.of(index, count), dividerInset = TRANSACTION_DIVIDER_INSET) {
+                SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
+                    TransactionRow(transaction, hideDecimalPlaces, showDate = showDate, swipeActions = swipeActions,
+                        onClick = {
+                            if (transaction.isUpcoming) {
+                                if (!selectionModeOn) upcomingMenuFor = transaction
+                            } else if (selectionModeOn) {
+                                selectedIds = selectedIds.toggle(transaction.id)
+                            } else viewed = transaction
+                        },
+                        showAccount = accountName == null,
+                        onLongClick = {
+                            if (!transaction.isUpcoming) {
+                                if (selectionModeOn) selectedIds = selectedIds.toggle(transaction.id)
+                                else {
+                                    selectionModeOn = true
+                                    selectedIds = setOf(transaction.id)
+                                }
+                            }
+                        },
+                        onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
+                        selectionMode = selectionModeOn, selected = isSelected,
+                        isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
+                        runningBalanceCents = runningBalances[transaction.id], showDivider = false,
+                        onGoToOtherSide = onGoToTransferPartner?.takeIf { transaction.transferTransactionId != null }?.let { go ->
+                            { transferPartner(transaction, allTransactions)?.let { partner -> go(transaction, partner) }; Unit }
+                        })
+                }
+            }
+        }
         PullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = { haptics.refresh(); onRefresh() },
@@ -1129,7 +1174,7 @@ fun TransactionsScreen(
                     }
                 }
                 item("transaction-total") {
-                    val posted = visible.filterNot { it.isUpcoming }
+                    val posted = postedVisible
                     val total = posted.sumOf { it.amountCents }
                     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = 10.dp)) {
                         Text(
@@ -1155,6 +1200,22 @@ fun TransactionsScreen(
                         modifier = Modifier.padding(Spacing.screenHorizontal),
                     )
                 }
+                if (upcomingVisible.isNotEmpty()) {
+                    item("upcoming-section-header") {
+                        UpcomingSectionHeader(
+                            count = upcomingVisible.size,
+                            totalCents = upcomingVisible.sumOf { it.amountCents },
+                            expanded = upcomingExpanded,
+                            hideDecimalPlaces = hideDecimalPlaces,
+                            onToggle = { upcomingExpanded = !upcomingExpanded },
+                        )
+                    }
+                    if (upcomingExpanded) {
+                        itemsIndexed(upcomingVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
+                            transactionRow(transaction, index, upcomingVisible.size, true)
+                        }
+                    }
+                }
                 if (groupTransactionsByDate) {
                     groupedByDate.forEach { (date, transactions) ->
                         stickyHeader(key = date) {
@@ -1172,74 +1233,12 @@ fun TransactionsScreen(
                                 })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            // Every visible row reads the same `selectedIds` set, so a plain
-                            // `transaction.id in selectedIds` recomposes every visible row on any
-                            // selection toggle. derivedStateOf only reports a change (and thus only
-                            // recomposes) the row(s) whose membership actually flipped.
-                            val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
-                            ActuaGroupedItem(GroupPosition.of(index, transactions.size), dividerInset = TRANSACTION_DIVIDER_INSET) {
-                                SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
-                                TransactionRow(transaction, hideDecimalPlaces, showDate = false, swipeActions = swipeActions,
-                                    onClick = {
-                                        if (transaction.isUpcoming) {
-                                            if (!selectionModeOn) upcomingMenuFor = transaction
-                                        } else if (selectionModeOn) {
-                                            selectedIds = selectedIds.toggle(transaction.id)
-                                        } else viewed = transaction
-                                    },
-                                    showAccount = accountName == null,
-                                    onLongClick = {
-                                        if (!transaction.isUpcoming) {
-                                            if (selectionModeOn) selectedIds = selectedIds.toggle(transaction.id)
-                                            else {
-                                                selectionModeOn = true
-                                                selectedIds = setOf(transaction.id)
-                                            }
-                                        }
-                                    },
-                                    onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
-                                    selectionMode = selectionModeOn, selected = isSelected,
-                                    isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
-                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false,
-                                    onGoToOtherSide = onGoToTransferPartner?.takeIf { transaction.transferTransactionId != null }?.let { go ->
-                                        { transferPartner(transaction, allTransactions)?.let { partner -> go(transaction, partner) }; Unit }
-                                    })
-                                }
-                            }
+                            transactionRow(transaction, index, transactions.size, false)
                         }
                     }
                 } else {
-                    itemsIndexed(visible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                        val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
-                        ActuaGroupedItem(GroupPosition.of(index, visible.size), dividerInset = TRANSACTION_DIVIDER_INSET) {
-                            SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
-                            TransactionRow(transaction, hideDecimalPlaces, showDate = true, swipeActions = swipeActions,
-                                onClick = {
-                                    if (transaction.isUpcoming) {
-                                        if (!selectionModeOn) upcomingMenuFor = transaction
-                                    } else if (selectionModeOn) {
-                                        selectedIds = selectedIds.toggle(transaction.id)
-                                    } else viewed = transaction
-                                },
-                                showAccount = accountName == null,
-                                onLongClick = {
-                                    if (!transaction.isUpcoming) {
-                                        if (selectionModeOn) selectedIds = selectedIds.toggle(transaction.id)
-                                        else {
-                                            selectionModeOn = true
-                                            selectedIds = setOf(transaction.id)
-                                        }
-                                    }
-                                },
-                                onClearedClick = { toggleCleared(transaction) }, tagColors = tagColors,
-                                selectionMode = selectionModeOn, selected = isSelected,
-                                isNew = transaction.id in newTransactionIds, highlighted = transaction.id == highlightedId,
-                                    runningBalanceCents = runningBalances[transaction.id], showDivider = false,
-                                    onGoToOtherSide = onGoToTransferPartner?.takeIf { transaction.transferTransactionId != null }?.let { go ->
-                                        { transferPartner(transaction, allTransactions)?.let { partner -> go(transaction, partner) }; Unit }
-                                    })
-                            }
-                        }
+                    itemsIndexed(postedVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
+                        transactionRow(transaction, index, postedVisible.size, true)
                     }
                 }
             }
@@ -2637,4 +2636,40 @@ private fun upcomingActionIcon(action: UpcomingTransactionAction): ImageVector =
     UpcomingTransactionAction.POST_TODAY -> Icons.Outlined.EventAvailable
     UpcomingTransactionAction.SKIP -> Icons.Outlined.SkipNext
     UpcomingTransactionAction.COMPLETE -> Icons.Outlined.CheckCircleOutline
+}
+
+/** Collapsible header above the upcoming (scheduled) rows: count and net amount stay visible while collapsed. */
+@Composable
+private fun UpcomingSectionHeader(
+    count: Int,
+    totalCents: Long,
+    expanded: Boolean,
+    hideDecimalPlaces: Boolean,
+    onToggle: () -> Unit,
+) {
+    val state = stringResource(if (expanded) R.string.upcoming_section_expanded else R.string.upcoming_section_collapsed)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics(mergeDescendants = true) { stateDescription = state }
+            .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
+    ) {
+        Icon(
+            Icons.Outlined.Upcoming, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(Spacing.sm))
+        Text(
+            stringResource(R.string.upcoming_section_title, count),
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.weight(1f))
+        Amount(totalCents, FontWeight.SemiBold, hideDecimalPlaces, muted = true)
+        Icon(
+            Icons.Outlined.ExpandMore, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = Spacing.xs).size(24.dp).rotate(if (expanded) 180f else 0f),
+        )
+    }
 }

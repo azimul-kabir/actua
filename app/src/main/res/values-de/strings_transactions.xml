@@ -182,6 +182,9 @@
     <string name="transactions_delete_multiple_message">Diese Transaktionen werden gelöscht.</string>
 
     <string name="upcoming_upcoming">Anstehend</string>
+    <string name="upcoming_section_title">Anstehend (%1$d)</string>
+    <string name="upcoming_section_expanded">Ausgeklappt</string>
+    <string name="upcoming_section_collapsed">Eingeklappt</string>
     <string name="upcoming_missed">Verpasst</string>
     <string name="upcoming_post_transaction">Transaktion buchen</string>
     <string name="upcoming_post_transaction_today">Transaktion heute buchen</string>

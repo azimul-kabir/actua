@@ -186,6 +186,9 @@
     <string name="transactions_delete_multiple_message">Estas transações serão excluídas.</string>
 
     <string name="upcoming_upcoming">Próxima</string>
+    <string name="upcoming_section_title">Próximas (%1$d)</string>
+    <string name="upcoming_section_expanded">Expandido</string>
+    <string name="upcoming_section_collapsed">Recolhido</string>
     <string name="upcoming_missed">Atrasada</string>
     <string name="upcoming_post_transaction">Registrar transação</string>
     <string name="upcoming_post_transaction_today">Registrar transação hoje</string>

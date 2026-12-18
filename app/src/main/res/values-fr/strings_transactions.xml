@@ -186,6 +186,9 @@
     <string name="transactions_delete_multiple_message">Ces opérations seront supprimées.</string>
 
     <string name="upcoming_upcoming">À venir</string>
+    <string name="upcoming_section_title">À venir (%1$d)</string>
+    <string name="upcoming_section_expanded">Développé</string>
+    <string name="upcoming_section_collapsed">Réduit</string>
     <string name="upcoming_missed">En retard</string>
     <string name="upcoming_post_transaction">Comptabiliser l’opération</string>
     <string name="upcoming_post_transaction_today">Comptabiliser l’opération aujourd’hui</string>

@@ -178,6 +178,9 @@
     <string name="transactions_delete_multiple_message">这些交易将被删除。</string>
 
     <string name="upcoming_upcoming">即将到期</string>
+    <string name="upcoming_section_title">即将发生 (%1$d)</string>
+    <string name="upcoming_section_expanded">已展开</string>
+    <string name="upcoming_section_collapsed">已折叠</string>
     <string name="upcoming_missed">已错过</string>
     <string name="upcoming_post_transaction">入账交易</string>
     <string name="upcoming_post_transaction_today">今天入账交易</string>

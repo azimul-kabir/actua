@@ -190,6 +190,9 @@
     <string name="transactions_delete_multiple_message">Эти транзакции будут удалены.</string>
 
     <string name="upcoming_upcoming">Ожидаются</string>
+    <string name="upcoming_section_title">Предстоящие (%1$d)</string>
+    <string name="upcoming_section_expanded">Развёрнуто</string>
+    <string name="upcoming_section_collapsed">Свёрнуто</string>
     <string name="upcoming_missed">Пропущены</string>
     <string name="upcoming_post_transaction">Провести транзакцию</string>
     <string name="upcoming_post_transaction_today">Провести транзакцию сегодня</string>
