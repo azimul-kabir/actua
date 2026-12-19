@@ -153,7 +153,17 @@ data class CategoryTrend(
     val averageCents: Long get() = if (months.isEmpty()) 0 else months.sumOf { it.second } / months.size
 }
 
-data class DaySpend(val date: LocalDate, val cents: Long, val transactionIds: List<String>)
+/** One day's spending, with the day's income and the ids of every transaction behind both. */
+data class DaySpend(
+    val date: LocalDate,
+    val cents: Long,
+    val transactionIds: List<String>,
+    val incomeCents: Long = 0,
+    val incomeTransactionIds: List<String> = emptyList(),
+) {
+    /** Every transaction counted that day, spending and income. */
+    val allTransactionIds: List<String> get() = transactionIds + incomeTransactionIds
+}
 
 data class AccountBalance(
     val id: String,
@@ -411,10 +421,17 @@ class InsightsEngine(
     /** Spending per day of [month] (see [monthRange]), up to today for the current month. */
     fun heatmap(month: YearMonth): List<DaySpend> {
         val range = monthRange(month)
-        val byDay = rows(range).filter { it.second == Kind.EXPENSE }.groupBy { it.first.date }
+        val byDay = rows(range).groupBy { it.first.date }
         return generateSequence(range.start) { it.plusDays(1) }.takeWhile { it <= range.endInclusive }.map { day ->
             val rows = if (day <= today) byDay[day.ymd()].orEmpty() else emptyList()
-            DaySpend(day, rows.sumOf { -it.first.amountCents }.coerceAtLeast(0), rows.map { it.first.id })
+            val (income, spending) = rows.partition { it.second == Kind.INCOME }
+            DaySpend(
+                day,
+                spending.sumOf { -it.first.amountCents }.coerceAtLeast(0),
+                spending.map { it.first.id },
+                income.sumOf { it.first.amountCents }.coerceAtLeast(0),
+                income.map { it.first.id },
+            )
         }.toList()
     }
 
