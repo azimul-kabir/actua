@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -807,7 +810,11 @@ fun ReportsScreen(
     }
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/**
+ * Full-screen list of the transactions behind a tapped report segment. It is a dialog window rather than
+ * a bottom sheet so it opens at its final size: a sheet that starts as a spinner and resizes once the
+ * rows load visibly jumps from the top to the middle of the screen.
+ */
 @Composable
 internal fun DrillDownSheet(
     segment: ReportCategory,
@@ -821,6 +828,7 @@ internal fun DrillDownSheet(
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var sortOrder by rememberSaveable { mutableStateOf(DrillDownSortOrder.DATE_DESC) }
+    var groupByDay by rememberSaveable { mutableStateOf(true) }
 
     val rows by produceState<List<Transaction>?>(null, segment) {
         value = if (segment.drillDownQuery != null && loadDrillDown != null) {
@@ -855,158 +863,268 @@ internal fun DrillDownSheet(
     val totalAmountCents = remember(rows) {
         rows?.sumOf { it.amountCents } ?: segment.spentCents
     }
-
+    val loaded = rows
     val title = segment.drillDownQuery?.categoryName ?: segment.name
-    val totalCount = rows?.size ?: segment.transactionIds.size
+    val totalCount = loaded?.size ?: segment.transactionIds.size
+    val isDateSort = sortOrder == DrillDownSortOrder.DATE_DESC || sortOrder == DrillDownSortOrder.DATE_ASC
+    val grouped = isDateSort && groupByDay
+    val palette = rememberChartPalette()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val dayFormatter = remember(locale) {
+        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(locale)
+    }
+    // Spend per day, oldest first, for the summary card's bars.
+    val dailyBars = remember(loaded) {
+        loaded.orEmpty().groupBy { it.date }.toSortedMap().entries.toList().takeLast(14)
+            .map { (_, day) -> kotlin.math.abs(day.sumOf { it.amountCents }) }
+    }
 
-    androidx.compose.material3.ModalBottomSheet(
+    androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("drillDownSheet"),
+        properties = androidx.compose.ui.window.DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.screenHorizontal),
+        Surface(
+            modifier = Modifier.fillMaxSize().testTag("drillDownSheet"),
+            color = MaterialTheme.colorScheme.background,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    val breakdown = if (segment.incomeCents != null && segment.expenseCents != null) {
-                        "In ${formatMoneyCents(segment.incomeCents, hideDecimals)} · Out ${formatMoneyCents(segment.expenseCents, hideDecimals)} (${formatMoneyCents(totalAmountCents, hideDecimals)} net)"
-                    } else {
-                        formatMoneyCents(totalAmountCents, hideDecimals)
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("drillDownBackButton")) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                     }
-                    Text(
-                        "$reportName · $totalCount transaction${if (totalCount == 1) "" else "s"} · $breakdown",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (onOpenInTransactions != null) {
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            onOpenInTransactions(segment.drillDownQuery, segment)
-                            onDismiss()
-                        },
-                        modifier = Modifier.testTag("openInTransactionsButton"),
-                    ) {
-                        Icon(
-                            Icons.Outlined.OpenInFull,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.width(4.dp))
-                        Text("Open in Transactions")
+                        Text(
+                            reportName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (onOpenInTransactions != null) {
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                onOpenInTransactions(segment.drillDownQuery, segment)
+                                onDismiss()
+                            },
+                            modifier = Modifier.testTag("openInTransactionsButton"),
+                        ) {
+                            Icon(Icons.Outlined.OpenInFull, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Open in Transactions")
+                        }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(Spacing.sm))
-
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text("Search transactions") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search") },
-                trailingIcon = if (searchQuery.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear")
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f).testTag("drillDownTransactionList"),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Spacing.lg),
+                ) {
+                    item(key = "summary") {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs)
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                                .padding(16.dp),
+                        ) {
+                            if (segment.incomeCents != null && segment.expenseCents != null) {
+                                Text(
+                                    "Net",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            } else {
+                                Text(
+                                    if (totalAmountCents < 0) "Total spent" else "Total",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                formatMoneyCents(totalAmountCents, hideDecimals),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (totalAmountCents < 0) palette.semantic.expense else palette.semantic.income,
+                            )
+                            val average = if (totalCount > 0) totalAmountCents / totalCount else 0L
+                            val summaryLine = buildString {
+                                append("$totalCount transaction${if (totalCount == 1) "" else "s"}")
+                                if (loaded != null && totalCount > 1) append(" · avg ${formatMoneyCents(average, hideDecimals)}")
+                                if (segment.incomeCents != null && segment.expenseCents != null) {
+                                    append(" · In ${formatMoneyCents(segment.incomeCents, hideDecimals)} · Out ${formatMoneyCents(segment.expenseCents, hideDecimals)}")
+                                }
+                            }
+                            Text(
+                                summaryLine,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (dailyBars.size > 1) {
+                                val peak = dailyBars.max().coerceAtLeast(1L)
+                                Row(
+                                    Modifier.fillMaxWidth().height(36.dp).padding(top = Spacing.xs).clearAndSetSemantics {},
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                    verticalAlignment = Alignment.Bottom,
+                                ) {
+                                    dailyBars.forEach { value ->
+                                        Box(
+                                            Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight((value.toFloat() / peak).coerceIn(0.08f, 1f))
+                                                .background(
+                                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                                                    androidx.compose.foundation.shape.RoundedCornerShape(2.dp),
+                                                ),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
-                } else null,
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("drillDownSearchField"),
-            )
-
-            Spacer(Modifier.height(Spacing.xs))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Sort:",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val isDate = sortOrder == DrillDownSortOrder.DATE_DESC || sortOrder == DrillDownSortOrder.DATE_ASC
-                FilterChip(
-                    selected = isDate,
-                    onClick = {
-                        sortOrder = if (sortOrder == DrillDownSortOrder.DATE_DESC) {
-                            DrillDownSortOrder.DATE_ASC
-                        } else {
-                            DrillDownSortOrder.DATE_DESC
+                    item(key = "controls") {
+                        Column(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
+                            OutlinedTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                placeholder = { Text("Search transactions") },
+                                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search") },
+                                trailingIcon = if (searchQuery.isNotEmpty()) {
+                                    {
+                                        IconButton(onClick = { searchQuery = "" }) {
+                                            Icon(Icons.Outlined.Close, contentDescription = "Clear")
+                                        }
+                                    }
+                                } else null,
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().testTag("drillDownSearchField"),
+                            )
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                FilterChip(
+                                    selected = isDateSort,
+                                    onClick = {
+                                        sortOrder = if (sortOrder == DrillDownSortOrder.DATE_DESC) {
+                                            DrillDownSortOrder.DATE_ASC
+                                        } else {
+                                            DrillDownSortOrder.DATE_DESC
+                                        }
+                                    },
+                                    label = { Text(if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓") },
+                                    modifier = Modifier.testTag("sortDateChip"),
+                                )
+                                val isAmount = sortOrder == DrillDownSortOrder.AMOUNT_DESC || sortOrder == DrillDownSortOrder.AMOUNT_ASC
+                                FilterChip(
+                                    selected = isAmount,
+                                    onClick = {
+                                        sortOrder = if (sortOrder == DrillDownSortOrder.AMOUNT_DESC) {
+                                            DrillDownSortOrder.AMOUNT_ASC
+                                        } else {
+                                            DrillDownSortOrder.AMOUNT_DESC
+                                        }
+                                    },
+                                    label = { Text(if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓") },
+                                    modifier = Modifier.testTag("sortAmountChip"),
+                                )
+                                if (isDateSort) {
+                                    FilterChip(
+                                        selected = groupByDay,
+                                        onClick = { groupByDay = !groupByDay },
+                                        label = { Text("Group by day") },
+                                        modifier = Modifier.testTag("groupByDayChip"),
+                                    )
+                                }
+                            }
+                            if (segment.drillDownQuery == null && segment.transactionIds.size > 200) {
+                                Text(
+                                    "Showing the first 200.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
-                    },
-                    label = {
-                        Text(if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓")
-                    },
-                    modifier = Modifier.testTag("sortDateChip"),
-                )
-                val isAmount = sortOrder == DrillDownSortOrder.AMOUNT_DESC || sortOrder == DrillDownSortOrder.AMOUNT_ASC
-                FilterChip(
-                    selected = isAmount,
-                    onClick = {
-                        sortOrder = if (sortOrder == DrillDownSortOrder.AMOUNT_DESC) {
-                            DrillDownSortOrder.AMOUNT_ASC
-                        } else {
-                            DrillDownSortOrder.AMOUNT_DESC
+                    }
+
+                    if (loaded == null) {
+                        // Placeholder rows hold the list's place so nothing shifts when the data arrives.
+                        items(6, key = { "skeleton-$it" }) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Box(Modifier.fillMaxWidth(0.5f).height(14.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, androidx.compose.foundation.shape.RoundedCornerShape(7.dp)))
+                                    Spacer(Modifier.height(8.dp))
+                                    Box(Modifier.fillMaxWidth(0.3f).height(10.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.RoundedCornerShape(5.dp)))
+                                }
+                                Box(Modifier.width(64.dp).height(14.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, androidx.compose.foundation.shape.RoundedCornerShape(7.dp)))
+                            }
                         }
-                    },
-                    label = {
-                        Text(if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓")
-                    },
-                    modifier = Modifier.testTag("sortAmountChip"),
-                )
-            }
-
-            if (segment.drillDownQuery == null && segment.transactionIds.size > 200) {
-                Text(
-                    "Showing the first 200.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        Spacer(Modifier.height(Spacing.xs))
-
-        val loaded = rows
-        if (loaded == null) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-        } else if (filteredRows.isEmpty()) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    if (searchQuery.isNotBlank()) "No transactions matching \"$searchQuery\"" else "No transactions",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("drillDownTransactionList"),
-            ) {
-                items(filteredRows, key = { it.id }) { tx ->
-                    TransactionRow(
-                        tx,
-                        hideDecimals,
-                        showDate = true,
-                        showAccount = true,
-                        onClick = { onEditTransaction?.invoke(tx) },
-                        onLongClick = {},
-                    )
+                    } else if (filteredRows.isEmpty()) {
+                        item(key = "empty") {
+                            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                                Text(
+                                    if (searchQuery.isNotBlank()) "No transactions matching \"$searchQuery\"" else "No transactions",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    } else if (grouped) {
+                        filteredRows.groupBy { it.date }.forEach { (date, day) ->
+                            item(key = "day-$date") {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    val label = runCatching { LocalDate.parse(date).format(dayFormatter) }.getOrDefault(date)
+                                    Text(
+                                        label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        formatMoneyCents(day.sumOf { it.amountCents }, hideDecimals),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            items(day, key = { it.id }) { tx ->
+                                TransactionRow(
+                                    tx, hideDecimals,
+                                    showDate = false, showAccount = true,
+                                    onClick = { onEditTransaction?.invoke(tx) },
+                                    onLongClick = {},
+                                )
+                            }
+                        }
+                    } else {
+                        items(filteredRows, key = { it.id }) { tx ->
+                            TransactionRow(
+                                tx, hideDecimals,
+                                showDate = true, showAccount = true,
+                                onClick = { onEditTransaction?.invoke(tx) },
+                                onLongClick = {},
+                            )
+                        }
+                    }
                 }
             }
         }
