@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.insights
 
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import com.azimulkabir.actua.data.home.MonthStartRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -222,5 +223,35 @@ class InsightsEngineTest {
         assertEquals(373_000L, f.endCents)
         assertEquals(173_000L, f.lowCents)
         assertEquals(4, f.occurrences)
+    }
+
+    @Test
+    fun `a month start day moves periods, months, the calendar and the forecast`() {
+        val rule = MonthStartRule(day = 10)
+        val e = InsightsEngine(
+            InsightsData(
+                listOf(tx(20261208, -5_000, "food"), tx(20261210, -7_000, "food"), tx(20261112, -3_000, "food"), tx(20261105, -1_000, "food")),
+                accounts, categories, emptyList(), emptyList(), today,
+            ),
+            monthStart = rule,
+        )
+        assertEquals(LocalDate.of(2026, 12, 10)..today, InsightsPeriod.THIS_MONTH.range(today, rule))
+        assertEquals(LocalDate.of(2026, 11, 10)..LocalDate.of(2026, 11, 15), InsightsPeriod.THIS_MONTH.previous(today, rule))
+        assertEquals(LocalDate.of(2026, 10, 10)..today, InsightsPeriod.LAST_3_MONTHS.range(today, rule))
+        assertEquals(LocalDate.of(2026, 1, 10)..today, InsightsPeriod.YEAR_TO_DATE.range(today, rule))
+        // Before the start day, the current month is still the one that began last month.
+        assertEquals(LocalDate.of(2026, 11, 10)..LocalDate.of(2026, 12, 5), InsightsPeriod.THIS_MONTH.range(LocalDate.of(2026, 12, 5), rule))
+
+        val months = e.monthFlows(2)
+        assertEquals(listOf(YearMonth.of(2026, 11), YearMonth.of(2026, 12)), months.map { it.month })
+        assertEquals(listOf(8_000L, 7_000L), months.map { it.spentCents })
+
+        val days = e.heatmap(e.currentMonth)
+        assertEquals(LocalDate.of(2026, 12, 10), days.first().date)
+        assertEquals(LocalDate.of(2027, 1, 9), days.last().date)
+        assertEquals(7_000L, days.sumOf { it.cents })
+
+        assertEquals(LocalDate.of(2027, 1, 9), e.forecast().date)
+        assertEquals(listOf(8_000L, 7_000L), e.categoryTrend("food", 2).months.map { it.second })
     }
 }

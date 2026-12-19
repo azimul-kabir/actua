@@ -1,6 +1,8 @@
 package com.azimulkabir.actua.data.insights
 
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
+import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.reports.TagBucketing
 import java.time.LocalDate
 import java.time.YearMonth
@@ -17,18 +19,27 @@ import java.time.temporal.ChronoUnit
 enum class InsightsPeriod(val months: Int) {
     THIS_MONTH(1), LAST_3_MONTHS(3), YEAR_TO_DATE(12);
 
-    /** The period up to and including [today]. */
-    fun range(today: LocalDate): ClosedRange<LocalDate> = when (this) {
-        THIS_MONTH -> today.withDayOfMonth(1)..today
-        LAST_3_MONTHS -> today.withDayOfMonth(1).minusMonths(2)..today
-        YEAR_TO_DATE -> today.withDayOfYear(1)..today
+    /**
+     * The period up to and including [today]. Months follow [monthStart]: a month is the pay period
+     * that begins on its start day, so "this month" runs from the current period's start.
+     */
+    fun range(today: LocalDate, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH): ClosedRange<LocalDate> {
+        val anchor = HomeSummaryPeriod.containing(today, monthStart).anchorMonth(monthStart)
+        val first = when (this) {
+            THIS_MONTH -> anchor
+            LAST_3_MONTHS -> anchor.minusMonths(2)
+            YEAR_TO_DATE -> YearMonth.of(anchor.year, 1)
+        }
+        return monthStart.startFor(first)..today
     }
 
     /** The same span one period earlier: last month to the same day, the 3 months before, or last year to date. */
-    fun previous(today: LocalDate): ClosedRange<LocalDate> {
-        val current = range(today)
-        val start = current.start.minusMonths(months.toLong())
-        val end = current.endInclusive.minusMonths(months.toLong())
+    fun previous(today: LocalDate, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH): ClosedRange<LocalDate> {
+        val current = range(today, monthStart)
+        val shift = months.toLong()
+        val anchor = HomeSummaryPeriod.containing(current.start, monthStart).anchorMonth(monthStart)
+        val start = monthStart.startFor(anchor.minusMonths(shift))
+        val end = current.endInclusive.minusMonths(shift)
         return start..end
     }
 }
@@ -155,8 +166,23 @@ data class NetWorth(
 
 data class Forecast(val date: LocalDate, val startCents: Long, val endCents: Long, val lowCents: Long, val occurrences: Int)
 
-class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = null) {
+/**
+ * [monthStart] sets where each month begins for periods, the monthly charts, the spending calendar, net
+ * worth history and the month-end forecast. Budget pace stays on the budget's calendar month.
+ */
+class InsightsEngine(
+    private val data: InsightsData,
+    accountIds: Set<String>? = null,
+    private val monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
+) {
     private val today = data.today
+
+    /** The month, by the pay period that [today] falls in. */
+    val currentMonth: YearMonth = HomeSummaryPeriod.containing(today, monthStart).anchorMonth(monthStart)
+
+    /** The days of [month], from its start day to the day before the next month's. */
+    fun monthRange(month: YearMonth): ClosedRange<LocalDate> =
+        monthStart.startFor(month)..monthStart.startFor(month.plusMonths(1)).minusDays(1)
     private val accountsById = data.accounts.associateBy { it.id }
 
     /** Accounts in scope: the chosen ones, or every on-budget account. */
@@ -194,17 +220,16 @@ class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = 
     }
 
     fun monthFlows(count: Int): List<MonthFlow> {
-        val current = YearMonth.from(today)
         return (count - 1 downTo 0).map { back ->
-            val month = current.minusMonths(back.toLong())
-            val flow = cashFlow(month.atDay(1)..month.atEndOfMonth())
+            val month = currentMonth.minusMonths(back.toLong())
+            val flow = cashFlow(monthRange(month))
             MonthFlow(month, flow.incomeCents, flow.spentCents)
         }
     }
 
     fun overview(period: InsightsPeriod): InsightsOverview {
-        val range = period.range(today)
-        val previous = period.previous(today)
+        val range = period.range(today, monthStart)
+        val previous = period.previous(today, monthStart)
         val flow = cashFlow(range)
         val previousFlow = cashFlow(previous)
         val days = ChronoUnit.DAYS.between(range.start, range.endInclusive) + 1
@@ -299,7 +324,7 @@ class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = 
     }
 
     fun spending(period: InsightsPeriod, groupBy: InsightsGroupBy): SpendingBreakdown =
-        spending(period.range(today), period.previous(today), groupBy)
+        spending(period.range(today, monthStart), period.previous(today, monthStart), groupBy)
 
     fun spending(range: ClosedRange<LocalDate>, previous: ClosedRange<LocalDate>?, groupBy: InsightsGroupBy): SpendingBreakdown {
         val current = spendingTotals(range, groupBy)
@@ -325,17 +350,15 @@ class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = 
 
     /** Expense categories by spending over the last 12 months, largest first: the trend's choices. */
     fun trendCategories(): List<Pair<String, String>> {
-        val month = YearMonth.from(today)
-        val range = month.minusMonths(11).atDay(1)..today
+        val range = monthRange(currentMonth.minusMonths(11)).start..today
         return spending(range, null, InsightsGroupBy.CATEGORY).slices.map { it.key to it.name }
     }
 
     /** Spending in one category (or all spending, for null) per month over the last [count] months. */
     fun categoryTrend(categoryId: String?, count: Int = 12): CategoryTrend {
-        val current = YearMonth.from(today)
         val months = (count - 1 downTo 0).map { back ->
-            val month = current.minusMonths(back.toLong())
-            val ymd = month.atDay(1).ymd()..month.atEndOfMonth().ymd()
+            val month = currentMonth.minusMonths(back.toLong())
+            val ymd = monthRange(month).ymd()
             month to classified.filter { (t, kind) ->
                 kind == Kind.EXPENSE && t.date in ymd && (categoryId == null || (t.categoryId ?: UNCATEGORIZED) == categoryId)
             }.sumOf { -it.first.amountCents }
@@ -345,20 +368,18 @@ class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = 
         return CategoryTrend(categoryId, name, months)
     }
 
-    /** Spending per day of [month], up to today for the current month. */
+    /** Spending per day of [month] (see [monthRange]), up to today for the current month. */
     fun heatmap(month: YearMonth): List<DaySpend> {
-        val last = if (month == YearMonth.from(today)) today.dayOfMonth else month.lengthOfMonth()
-        val byDay = classified.filter { (t, kind) ->
-            kind == Kind.EXPENSE && t.date / 100 == month.year * 100 + month.monthValue
-        }.groupBy { it.first.date % 100 }
-        return (1..month.lengthOfMonth()).map { day ->
-            val rows = if (day <= last) byDay[day].orEmpty() else emptyList()
-            DaySpend(month.atDay(day), rows.sumOf { -it.first.amountCents }.coerceAtLeast(0), rows.map { it.first.id })
-        }
+        val range = monthRange(month)
+        val byDay = rows(range).filter { it.second == Kind.EXPENSE }.groupBy { it.first.date }
+        return generateSequence(range.start) { it.plusDays(1) }.takeWhile { it <= range.endInclusive }.map { day ->
+            val rows = if (day <= today) byDay[day.ymd()].orEmpty() else emptyList()
+            DaySpend(day, rows.sumOf { -it.first.amountCents }.coerceAtLeast(0), rows.map { it.first.id })
+        }.toList()
     }
 
     fun topPayees(period: InsightsPeriod, count: Int = 5): List<SpendingSlice> =
-        spending(period.range(today), null, InsightsGroupBy.PAYEE).slices.take(count)
+        spending(period.range(today, monthStart), null, InsightsGroupBy.PAYEE).slices.take(count)
 
     /**
      * Net worth across the chosen accounts, or every open account. Past month ends are walked back from
@@ -374,10 +395,9 @@ class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = 
             val ymd = day.ymd()
             return total - history.filter { it.date > ymd }.sumOf { it.amountCents }
         }
-        val current = YearMonth.from(today)
         val months = (count - 1 downTo 0).map { back ->
-            val month = current.minusMonths(back.toLong())
-            month to if (back == 0) total else valueAt(month.atEndOfMonth())
+            val month = currentMonth.minusMonths(back.toLong())
+            month to if (back == 0) total else valueAt(monthRange(month).endInclusive)
         }
         val balances = accounts.filter { it.balanceCents != 0L || !it.closed }
             .map { AccountBalance(it.id, it.name, it.balanceCents, it.offBudget) }
@@ -397,7 +417,7 @@ class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = 
      * occurrence from today on. A transfer between two accounts in scope moves nothing.
      */
     fun forecast(): Forecast {
-        val end = YearMonth.from(today).atEndOfMonth()
+        val end = monthRange(currentMonth).endInclusive
         val start = data.accounts.filter { it.id in scope }.sumOf { it.balanceCents }
         val deltas = sortedMapOf<LocalDate, Long>()
         var occurrences = 0

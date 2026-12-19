@@ -68,6 +68,7 @@ import com.azimulkabir.actua.data.insights.Forecast
 import com.azimulkabir.actua.data.insights.Insight
 import com.azimulkabir.actua.data.insights.InsightsData
 import com.azimulkabir.actua.data.insights.InsightsEngine
+import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.insights.InsightsGroupBy
 import com.azimulkabir.actua.data.insights.InsightsOverview
 import com.azimulkabir.actua.data.insights.InsightsPeriod
@@ -125,6 +126,7 @@ fun InsightsScreen(
     onShowDashboards: () -> Unit,
     loadTransactions: suspend (List<String>) -> List<Transaction>,
     modifier: Modifier = Modifier,
+    monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
     onEditTransaction: ((Transaction) -> Unit)? = null,
     hasFab: Boolean = true,
     scrollToTopRequest: Int = 0,
@@ -144,7 +146,7 @@ fun InsightsScreen(
         ALL_ACCOUNTS -> accounts.map { it.id }.toSet()
         else -> setOf(accountChoice!!)
     }
-    val engine = remember(data, accountIds) { data?.let { InsightsEngine(it, accountIds) } }
+    val engine = remember(data, accountIds, monthStart) { data?.let { InsightsEngine(it, accountIds, monthStart) } }
 
     Box(modifier.fillMaxSize()) {
         LazyColumn(
@@ -656,9 +658,8 @@ private fun LazyListScope.trendItems(
         if (trend == null || choices == null) Loading() else TrendCard(trend, choices, onCategory, hideDecimals)
     }
     item(key = "heatmap") {
-        val month = YearMonth.now()
-        val days = rememberComputed(engine) { engine.heatmap(month) }
-        if (days != null) HeatmapCard(month, days, hideDecimals, onDrill)
+        val days = rememberComputed(engine) { engine.heatmap(engine.currentMonth) }
+        if (days != null) HeatmapCard(days, hideDecimals, onDrill)
     }
     item(key = "payees") {
         val payees = rememberComputed(engine, period) { engine.topPayees(period) }
@@ -703,7 +704,7 @@ private fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>,
 }
 
 @Composable
-private fun HeatmapCard(month: YearMonth, days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+private fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
     val locale = appLocale()
     val firstDay = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val max = days.maxOfOrNull { it.cents }?.coerceAtLeast(1) ?: 1
@@ -726,7 +727,7 @@ private fun HeatmapCard(month: YearMonth, days: List<DaySpend>, hideDecimals: Bo
                 )
             }
         }
-        val offset = Math.floorMod(month.atDay(1).dayOfWeek.value - firstDay.value, 7)
+        val offset = Math.floorMod(days.first().date.dayOfWeek.value - firstDay.value, 7)
         val cells: List<DaySpend?> = List(offset) { null } + days
         cells.chunked(7).forEach { week ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
