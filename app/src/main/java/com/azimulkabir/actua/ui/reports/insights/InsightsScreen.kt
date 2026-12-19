@@ -25,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.SpaceDashboard
@@ -73,6 +75,7 @@ import com.azimulkabir.actua.data.insights.InsightsGroupBy
 import com.azimulkabir.actua.data.insights.InsightsOverview
 import com.azimulkabir.actua.data.insights.InsightsPeriod
 import com.azimulkabir.actua.data.insights.NetWorth
+import com.azimulkabir.actua.data.insights.NetWorthGroup
 import com.azimulkabir.actua.data.insights.SpendingBreakdown
 import com.azimulkabir.actua.data.insights.SpendingSlice
 import com.azimulkabir.actua.model.ReportCategory
@@ -865,23 +868,69 @@ private fun NetWorthCards(nw: NetWorth, forecast: Forecast?, hideDecimals: Boole
                 TotalRow(palette.semantic.income, stringResource(R.string.insights_assets), formatMoneyCents(nw.assetsCents, hideDecimals))
                 TotalRow(palette.semantic.expense, stringResource(R.string.insights_debts), formatMoneyCents(nw.debtsCents, hideDecimals))
                 HorizontalDivider(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
-                nw.accounts.forEach { account ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 38.dp, end = Spacing.lg, top = 6.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                var open by rememberSaveable { mutableStateOf(emptyList<String>()) }
+                nw.grouped().forEach { group ->
+                    val isOpen = group.key in open
+                    val name = group.name ?: stringResource(
+                        when (group.key) {
+                            NetWorthGroup.KEY_ON_BUDGET -> R.string.insights_on_budget
+                            NetWorthGroup.KEY_OFF_BUDGET -> R.string.insights_off_budget
+                            else -> R.string.insights_other
+                        },
+                    )
+                    // A group's share is of what the assets add up to, so debt groups show none.
+                    val share = if (group.totalCents > 0 && nw.assetsCents > 0) group.totalCents.toDouble() / nw.assetsCents else null
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clickable(onClickLabel = name) { open = if (isOpen) open - group.key else open + group.key }
+                            .padding(horizontal = Spacing.lg, vertical = 8.dp),
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(account.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (account.offBudget) {
-                                Text(stringResource(R.string.insights_off_budget), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                if (isOpen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(Spacing.sm))
+                            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (share != null) {
+                                Text("${(share * 100).roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.width(Spacing.sm))
+                            }
+                            Text(
+                                formatMoneyCents(group.totalCents, hideDecimals),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (group.totalCents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        if (share != null) {
+                            Box(Modifier.padding(start = 28.dp, top = 6.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                                Box(Modifier.fillMaxWidth(share.toFloat().coerceIn(0.02f, 1f)).height(4.dp).clip(CircleShape).background(palette.semantic.income))
                             }
                         }
-                        Text(
-                            formatMoneyCents(account.cents, hideDecimals),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (account.cents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurface,
-                        )
+                    }
+                    if (isOpen) {
+                        group.accounts.forEach { account ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(start = 54.dp, end = Spacing.lg, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(account.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (account.offBudget) {
+                                        Text(stringResource(R.string.insights_off_budget), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Text(
+                                    formatMoneyCents(account.cents, hideDecimals),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (account.cents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -262,5 +262,25 @@ class InsightsEngineTest {
         assertEquals(5_000L, day.cents)
         assertEquals(90_000L, day.incomeCents)
         assertEquals(3, day.allTransactionIds.size)
+
+    @Test
+    fun `net worth groups follow account groups, or on and off budget without any`() {
+        val plain = engine(emptyList()).netWorth(accountIds = null).grouped()
+        assertEquals(listOf("on-budget"), plain.map { it.key })
+        assertEquals(412_000L - 129_000L, plain.single().totalCents)
+
+        val grouped = accounts.map {
+            when (it.id) {
+                "chq" -> it.copy(groupId = "cash", groupName = "Cash")
+                "card" -> it.copy(groupId = "cash", groupName = "Cash")
+                else -> it
+            }
+        }
+        val e = InsightsEngine(InsightsData(emptyList(), grouped, categories, emptyList(), emptyList(), today), accountIds = setOf("chq", "card", "inv"))
+        val groups = e.netWorth(accountIds = setOf("chq", "card", "inv")).grouped()
+        assertEquals(listOf("group:cash", "other"), groups.map { it.key })
+        assertEquals("Cash", groups.first().name)
+        assertEquals(283_000L, groups.first().totalCents)
+        assertEquals(2_240_000L, groups.last().totalCents)
     }
 }

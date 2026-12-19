@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">Assets and debts</string>
     <string name="insights_assets">Assets</string>
     <string name="insights_debts">Debts</string>
+    <string name="insights_on_budget">On budget</string>
     <string name="insights_off_budget">Off budget</string>
     <string name="insights_forecast">Balance forecast</string>
     <string name="insights_forecast_none">No scheduled transactions before then</string>
