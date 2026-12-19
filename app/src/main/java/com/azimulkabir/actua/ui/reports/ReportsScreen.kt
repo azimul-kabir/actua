@@ -906,8 +906,13 @@ internal fun DrillDownSheet(
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
+                        val breakdown = if (segment.incomeCents != null && segment.expenseCents != null) {
+                            "In ${formatMoneyCents(segment.incomeCents, hideDecimals)} · Out ${formatMoneyCents(segment.expenseCents, hideDecimals)} (${formatMoneyCents(totalAmountCents, hideDecimals)} net)"
+                        } else {
+                            formatMoneyCents(totalAmountCents, hideDecimals)
+                        }
                         Text(
-                            reportName,
+                            "$reportName · $totalCount transaction${if (totalCount == 1) "" else "s"} · $breakdown",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -960,19 +965,13 @@ internal fun DrillDownSheet(
                                 fontWeight = FontWeight.Bold,
                                 color = if (totalAmountCents < 0) palette.semantic.expense else palette.semantic.income,
                             )
-                            val average = if (totalCount > 0) totalAmountCents / totalCount else 0L
-                            val summaryLine = buildString {
-                                append("$totalCount transaction${if (totalCount == 1) "" else "s"}")
-                                if (loaded != null && totalCount > 1) append(" · avg ${formatMoneyCents(average, hideDecimals)}")
-                                if (segment.incomeCents != null && segment.expenseCents != null) {
-                                    append(" · In ${formatMoneyCents(segment.incomeCents, hideDecimals)} · Out ${formatMoneyCents(segment.expenseCents, hideDecimals)}")
-                                }
+                            if (loaded != null && totalCount > 1) {
+                                Text(
+                                    "$totalCount transactions · avg ${formatMoneyCents(totalAmountCents / totalCount, hideDecimals)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
-                            Text(
-                                summaryLine,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                             if (dailyBars.size > 1) {
                                 val peak = dailyBars.max().coerceAtLeast(1L)
                                 Row(
