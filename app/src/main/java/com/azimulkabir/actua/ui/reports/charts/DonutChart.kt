@@ -55,6 +55,8 @@ fun DonutChart(
     hideDecimals: Boolean,
     onDrillDown: (ReportCategory) -> Unit,
     modifier: Modifier = Modifier,
+    /** False when the caller lists the slices itself. */
+    showBreakdown: Boolean = true,
 ) {
     val segments = remember(categories) { groupSmallCategories(categories) }
     val palette = rememberChartPalette()
@@ -150,7 +152,7 @@ fun DonutChart(
             }
         }
         val largeFont = LocalDensity.current.fontScale > 1.3f
-        CollapsibleBreakdown { segments.forEachIndexed { i, segment ->
+        if (showBreakdown) CollapsibleBreakdown { segments.forEachIndexed { i, segment ->
             val dim = activeFocus != null && activeFocus != i
             val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (dim) 0.5f else 1f)
             val nameWeight = if (i == shown) FontWeight.Bold else FontWeight.Normal

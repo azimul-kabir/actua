@@ -4039,9 +4039,32 @@ private fun NavigationReportsScreen(
     val dashboardImported = stringResource(R.string.report_dashboard_imported)
     val dashboardImportFailed = stringResource(R.string.report_dashboard_import_failed)
     val scope = rememberCoroutineScope()
+    val reportsPreferences = remember(context) { DisplayPreferences(context) }
+    var showInsights by remember { mutableStateOf(reportsPreferences.reportsShowInsights) }
+    if (showInsights) {
+        val insights = rememberLoaded(repository, dataVersion, initial = null) { repository.insightsData() }
+        com.azimulkabir.actua.ui.reports.insights.InsightsScreen(
+            data = insights,
+            hideDecimals = hideDecimalPlaces,
+            onShowDashboards = {
+                reportsPreferences.reportsShowInsights = false
+                showInsights = false
+            },
+            loadTransactions = loadTransactions,
+            onEditTransaction = onEditTransaction,
+            modifier = modifier,
+            hasFab = hasFab,
+            scrollToTopRequest = scrollToTopRequest,
+        )
+        return
+    }
     val savedReports = rememberLoaded(repository, dataVersion, initial = emptyList()) { repository.savedReports() }
     val reportEditorData = rememberLoaded(repository, dataVersion, initial = RuleEditorData()) { repository.ruleEditorData() }
     ReportsScreen(
+        onShowInsights = {
+            reportsPreferences.reportsShowInsights = true
+            showInsights = true
+        },
         snapshot = snapshot ?: ReportSnapshot(emptyList(), emptyList(), 0),
         hideDecimalPlaces = hideDecimalPlaces,
         modifier = modifier,

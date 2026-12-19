@@ -26,6 +26,9 @@ Actua reads, creates, and edits reports: users can author and customize saved re
 manage dashboard pages, and add, remove, or reorder dashboard widget cards. All mutations are
 persisted via CRDT (`applyLocalMessages`) to `custom_reports`, `dashboard`, and `dashboard_pages`.
 
+Insights ([docs/INSIGHTS.md](INSIGHTS.md)) is an Actua-only alternative view of the Reports tab. It is
+not an Actual feature, reads only data that already syncs and writes nothing, so it is outside this audit.
+
 ## 1. Dashboard pages and widgets
 
 Upstream: [`R/ReportsDashboardRouter.tsx#L14-L57`][router],

@@ -488,6 +488,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(SHOW_REPORT_SUMMARY, false)
         set(value) { preferences.edit().putBoolean(SHOW_REPORT_SUMMARY, value).apply() }
 
+    /** What the Reports tab shows on this device: Insights, or Actual's synced dashboards. Never synced. */
+    var reportsShowInsights: Boolean
+        get() = preferences.getBoolean(REPORTS_SHOW_INSIGHTS, false)
+        set(value) { preferences.edit().putBoolean(REPORTS_SHOW_INSIGHTS, value).apply() }
+
     private companion object {
         // Legacy on/off keys, read only to migrate into the modes below.
         const val HIDE_DECIMAL_PLACES = "hide_decimal_places"
@@ -567,6 +572,7 @@ class DisplayPreferences(context: Context) {
         const val HIDE_INCOME_GROUP_IN_BUDGET = "hide_income_group_in_budget"
         const val SHOW_UPCOMING_TRANSACTIONS = "show_upcoming_transactions"
         const val SHOW_REPORT_SUMMARY = "show_report_summary"
+        const val REPORTS_SHOW_INSIGHTS = "reports_show_insights"
         const val HAPTICS_ENABLED = "haptics_enabled"
         const val KEYPAD_LAYOUT = "keypad_layout"
     }
