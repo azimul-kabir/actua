@@ -113,7 +113,6 @@ import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.resolveChoices
 import com.azimulkabir.actua.model.withChoiceLabels
 import com.azimulkabir.actua.ui.components.centsToInput
-import com.azimulkabir.actua.ui.components.currencyInputPrefix
 import com.azimulkabir.actua.ui.components.withCurrencySymbol
 import com.azimulkabir.actua.ui.components.CalculatorAmountSheet
 import com.azimulkabir.actua.data.receipts.ParsedReceipt
@@ -341,7 +340,8 @@ fun AddTransactionScreen(
         label = "Amount cursor alpha",
     )
     val blinkingCursor = if (cursorAlpha > 0.5f) " │" else ""
-    val currencySymbol = currencyInputPrefix()
+    // Plain numbers while entering, so multi-number calculations stay readable.
+    val currencySymbol = ""
     val signToggleLabel = when {
         isTransfer -> stringResource(R.string.transaction_reverse_transfer)
         incoming -> stringResource(R.string.transaction_switch_to_expense)
