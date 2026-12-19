@@ -254,4 +254,13 @@ class InsightsEngineTest {
         assertEquals(LocalDate.of(2027, 1, 9), e.forecast().date)
         assertEquals(listOf(8_000L, 7_000L), e.categoryTrend("food", 2).months.map { it.second })
     }
+
+    @Test
+    fun `the calendar totals a day's income and spending with every transaction behind them`() {
+        val e = engine(listOf(tx(20261210, -4_000, "food"), tx(20261210, -1_000, "dine"), tx(20261210, 90_000, "pay"), tx(20261211, -2_000, "food")))
+        val day = e.heatmap(YearMonth.of(2026, 12)).first { it.date == LocalDate.of(2026, 12, 10) }
+        assertEquals(5_000L, day.cents)
+        assertEquals(90_000L, day.incomeCents)
+        assertEquals(3, day.allTransactionIds.size)
+    }
 }

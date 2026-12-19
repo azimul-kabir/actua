@@ -713,6 +713,8 @@ private fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (R
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     val outline = MaterialTheme.colorScheme.outlineVariant
     val dayFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    var pickedDay by rememberSaveable(days.first().date) { mutableStateOf<Long?>(null) }
+    val picked = days.firstOrNull { it.date.toEpochDay() == pickedDay }
     InsightsCard(stringResource(R.string.insights_heatmap)) {
         Text(stringResource(R.string.insights_heatmap_caption), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -747,8 +749,10 @@ private fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (R
                             Box(
                                 Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(fill)
                                     .then(if (future) Modifier.border(1.dp, outline, RoundedCornerShape(8.dp)) else Modifier)
-                                    .clickable(enabled = day.transactionIds.isNotEmpty()) {
-                                        onDrill(ReportCategory(day.date.format(dayFormat), day.cents, day.transactionIds))
+                                    .then(if (day.date == picked?.date) Modifier.border(2.dp, base, RoundedCornerShape(8.dp)) else Modifier)
+                                    .clickable(enabled = !future) {
+                                        val epoch = day.date.toEpochDay()
+                                        pickedDay = if (pickedDay == epoch) null else epoch
                                     }
                                     .semantics { contentDescription = describe }
                                     .padding(4.dp),
@@ -761,6 +765,27 @@ private fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (R
                             }
                         }
                     }
+                }
+            }
+        }
+        picked?.let { day ->
+            val ids = day.allTransactionIds
+            val title = day.date.format(dayFormat)
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(empty)
+                    .clickable(enabled = ids.isNotEmpty()) { onDrill(ReportCategory(title, day.cents, ids)) }
+                    .padding(horizontal = Spacing.md, vertical = 10.dp)
+                    .testTag("insightsDaySummary"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "${stringResource(R.string.insights_income)} ${formatMoneyCents(day.incomeCents, hideDecimals)} · " +
+                            "${stringResource(R.string.insights_spent)} ${formatMoneyCents(day.cents, hideDecimals)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
