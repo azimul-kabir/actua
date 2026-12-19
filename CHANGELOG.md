@@ -21,6 +21,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Tapping a report chart or row now opens its transactions on a full-screen page with a summary, search, sort and grouping by day, instead of a bottom sheet that jumped as it loaded ([#2215](https://github.com/azimul-kabir/actua/pull/2215))
 - Insights net worth now groups accounts like the Accounts tab, or into on and off budget, each with its total and share ([#2213](https://github.com/azimul-kabir/actua/pull/2213))
 - Tapping a day on the Insights spending calendar now shows its income and spending, and tapping that summary opens the day's transactions ([#2212](https://github.com/azimul-kabir/actua/pull/2212))
 - Insights now follow your month start day for periods, monthly charts, the spending calendar, net worth and the month-end forecast ([#2207](https://github.com/azimul-kabir/actua/pull/2207))
