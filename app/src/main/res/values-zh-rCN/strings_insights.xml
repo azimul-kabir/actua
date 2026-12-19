@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">资产与负债</string>
     <string name="insights_assets">资产</string>
     <string name="insights_debts">负债</string>
+    <string name="insights_on_budget">预算内</string>
     <string name="insights_off_budget">预算外</string>
     <string name="insights_forecast">余额预测</string>
     <string name="insights_forecast_none">在此之前没有计划交易</string>

@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">Ativos e dívidas</string>
     <string name="insights_assets">Ativos</string>
     <string name="insights_debts">Dívidas</string>
+    <string name="insights_on_budget">No orçamento</string>
     <string name="insights_off_budget">Fora do orçamento</string>
     <string name="insights_forecast">Previsão de saldo</string>
     <string name="insights_forecast_none">Nenhuma transação agendada até lá</string>

@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">Активы и долги</string>
     <string name="insights_assets">Активы</string>
     <string name="insights_debts">Долги</string>
+    <string name="insights_on_budget">В бюджете</string>
     <string name="insights_off_budget">Вне бюджета</string>
     <string name="insights_forecast">Прогноз остатка</string>
     <string name="insights_forecast_none">До этой даты нет запланированных транзакций</string>
