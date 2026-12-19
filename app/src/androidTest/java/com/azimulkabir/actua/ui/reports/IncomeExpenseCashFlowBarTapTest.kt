@@ -2,6 +2,10 @@ package com.azimulkabir.actua.ui.reports
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -112,7 +116,7 @@ class IncomeExpenseCashFlowBarTapTest {
         assertTrue("Transactions should have been loaded", requestedIds != null)
         compose.onNodeWithText("Grocery Mart").assertIsDisplayed()
         compose.onNodeWithText("Income vs expenses · 1 transaction · ${formatMoneyCents(-120_00L, false)}").assertIsDisplayed()
-        compose.onNodeWithText(formatMoneyCents(-120_00L, false)).assertIsDisplayed()
+        compose.onAllNodes(hasText(formatMoneyCents(-120_00L, false)) and hasAnyAncestor(hasTestTag("drillDownSheet"))).onFirst().assertIsDisplayed()
     }
 
     @Test

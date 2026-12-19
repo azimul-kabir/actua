@@ -21,4 +21,9 @@ class BudgetMovePrefillTest {
     @Test fun aZeroBalanceStartsEmpty() {
         assertEquals(0L, budgetMovePrefillCents(categoryBalanceCents = 0, sourceBalanceCents = 5_000))
     }
+
+    @Test fun anOperatorShowsTheExpressionInsteadOfTheAmount() {
+        assertEquals("25 +", calculatorShownAmount("25 +", 2_500))
+        assertEquals("25 + 3", calculatorShownAmount("25 + 3", 2_800))
+    }
 }

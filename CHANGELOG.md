@@ -7,6 +7,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Fixed
 
 - Removed the currency symbol from the amount on the add/edit transaction screen so calculations read cleanly ([#2221](https://github.com/azimul-kabir/actua/pull/2221))
+- Fixed the budget move money and To Budget calculators not showing +, −, × and ÷ when tapped ([#2219](https://github.com/azimul-kabir/actua/pull/2219))
 - Fixed a category's Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
 
 ### Added
@@ -22,6 +23,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Changed
 
+- Tapping a report chart or row now opens its transactions on a full-screen page with a summary, search, sort and grouping by day, instead of a bottom sheet that jumped as it loaded ([#2215](https://github.com/azimul-kabir/actua/pull/2215))
 - Insights net worth now groups accounts like the Accounts tab, or into on and off budget, each with its total and share ([#2213](https://github.com/azimul-kabir/actua/pull/2213))
 - Tapping a day on the Insights spending calendar now shows its income and spending, and tapping that summary opens the day's transactions ([#2212](https://github.com/azimul-kabir/actua/pull/2212))
 - Insights now follow your month start day for periods, monthly charts, the spending calendar, net worth and the month-end forecast ([#2207](https://github.com/azimul-kabir/actua/pull/2207))
