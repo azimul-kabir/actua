@@ -267,8 +267,9 @@ class InsightsEngineTest {
     @Test
     fun `net worth groups follow account groups, or on and off budget without any`() {
         val plain = engine(emptyList()).netWorth(accountIds = null).grouped()
-        assertEquals(listOf("on-budget"), plain.map { it.key })
-        assertEquals(412_000L - 129_000L, plain.single().totalCents)
+        assertEquals(listOf("on-budget", "off-budget"), plain.map { it.key })
+        assertEquals(412_000L - 129_000L, plain.first().totalCents)
+        assertEquals(2_240_000L, plain.last().totalCents)
 
         val grouped = accounts.map {
             when (it.id) {
