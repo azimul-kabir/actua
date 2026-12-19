@@ -16,6 +16,7 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 - **Spent:** money out in expense categories, net of refunds, for the accounts in scope.
 - **Income:** income categories, plus uncategorized money in.
 - **Transfers:** a transfer between two accounts in scope counts as neither. A transfer that leaves the scope counts only when it has a category, as a categorized payment into an off-budget loan does. Starting balances never count.
+- **Months:** follow the month start setting (Manage → Dates & schedules). Periods, the six months, the 12-month trend, the spending calendar, net worth history and the month-end forecast all use it. Budget pace stays on the budget's calendar month, because budget amounts are stored per calendar month.
 - **Last period:** the same span one period earlier. This month to day 19 compares with last month to day 19, Last 3 months with the three months before, and Year to date with last year to the same day.
 
 ## Tabs
@@ -32,4 +33,3 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 
 - Cards can't be customized, and there are no saved Insights reports.
 - Report setups don't sync. Syncing them through the budget's `preferences` table, in a format shared with Actuali, is tracked in [#2204](https://github.com/azimul-kabir/actua/issues/2204).
-- The custom month start day isn't applied; months are calendar months.
