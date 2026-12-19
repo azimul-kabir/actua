@@ -3074,6 +3074,8 @@ private fun EditBudgetAmountSheet(
     var enteredAmount by remember(category, moveMode) {
         mutableStateOf(if (moveMode) movePrefill else category.assignedCents)
     }
+    // The typed expression ("12.00 + 3"), so pressing an operator shows up before the next number.
+    var expression by remember(category, moveMode) { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     // Picker rows show a readable label per endpoint; a category name shared by two groups gets
@@ -3111,7 +3113,7 @@ private fun EditBudgetAmountSheet(
                 label = "budget amount cursor alpha",
             )
             ActuaHeroAmount(
-                amount = formatMoneyCents(enteredAmount, false),
+                amount = calculatorShownAmount(expression, enteredAmount),
                 caption = if (moveMode) stringResource(R.string.budget_amount) else stringResource(R.string.budget_budgeted),
                 captionColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 size = ActuaHeroSize.Medium,
@@ -3229,6 +3231,7 @@ private fun EditBudgetAmountSheet(
                                 TextButton(onClick = {
                                     calculator.setCents(coverAmount)
                                     enteredAmount = coverAmount
+                                    expression = ""
                                 }) {
                                     Text(
                                         stringResource(
@@ -3254,6 +3257,7 @@ private fun EditBudgetAmountSheet(
                 moveMoneyMode = moveMode,
                 showDisplay = false,
                 onValueChange = { enteredAmount = it },
+                onExpressionChange = { expression = it },
                 canFinish = { amount ->
                     !moveMode || (amount > 0L && amount <= from.balanceCents.coerceAtLeast(0L) &&
                         (from.group != to.group || from.category != to.category))
@@ -3295,8 +3299,15 @@ private fun BudgetModeButton(
     }
 }
 
+/**
+ * What a budget amount sheet shows: the running expression once an operator is pressed, so + − × ÷ are
+ * visibly taken, and the formatted amount otherwise.
+ */
+internal fun calculatorShownAmount(expression: String, cents: Long): String =
+    if (' ' in expression) expression else formatMoneyCents(cents, false)
+
 @Composable
-private fun InlineCalculatorAmount(label: String, amount: Long, modifier: Modifier = Modifier) {
+private fun InlineCalculatorAmount(label: String, amount: String, modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "$label cursor")
     val cursorAlpha by transition.animateFloat(
         initialValue = 1f,
@@ -3316,7 +3327,7 @@ private fun InlineCalculatorAmount(label: String, amount: Long, modifier: Modifi
             Text(label, style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
-            Text(formatMoneyCents(amount, false), style = MaterialTheme.typography.titleLarge,
+            Text(amount, style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold)
             Box(
                 Modifier.padding(start = 3.dp).height(24.dp).width(2.dp)
@@ -3588,6 +3599,7 @@ private fun BudgetSummarySheet(
         CalculatorAmountState(kotlin.math.abs(toBudgetCents), allowsNegative = false, conventionalAmountEntry = conventionalAmountEntry)
     }
     var moveAmount by remember(toBudgetCents) { mutableStateOf(kotlin.math.abs(toBudgetCents)) }
+    var moveExpression by remember(toBudgetCents) { mutableStateOf("") }
 
     // Actual's hold adds to the current hold and starts at all of To Budget.
     val maxHoldable = remember(toBudgetCents) { maxOf(0L, toBudgetCents) }
@@ -3595,6 +3607,7 @@ private fun BudgetSummarySheet(
         CalculatorAmountState(maxHoldable, allowsNegative = false, conventionalAmountEntry = conventionalAmountEntry)
     }
     var holdAmount by remember(maxHoldable) { mutableStateOf(maxHoldable) }
+    var holdExpression by remember(maxHoldable) { mutableStateOf("") }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val optionLabels = remember(options) { options.associateBy { "${it.first} · ${it.second}" } }
@@ -3677,7 +3690,7 @@ private fun BudgetSummarySheet(
                                 placeholder = stringResource(R.string.budget_no_categories),
                             )
                         }
-                        InlineCalculatorAmount(stringResource(R.string.budget_amount), moveAmount)
+                        InlineCalculatorAmount(stringResource(R.string.budget_amount), calculatorShownAmount(moveExpression, moveAmount))
                         Text(
                             stringResource(R.string.budget_up_to, formatMoneyCents(moveLimit, hideDecimalPlaces)),
                             style = MaterialTheme.typography.bodySmall,
@@ -3690,6 +3703,7 @@ private fun BudgetSummarySheet(
                             horizontalPadding = 0.dp,
                             showDisplay = false,
                             onValueChange = { moveAmount = it },
+                            onExpressionChange = { moveExpression = it },
                             onDone = {
                                 selectedCategory?.let { target ->
                                     budgetSummaryMoveAmount(moveCalculator.finish(), toBudgetCents, selectedBalance)
@@ -3708,13 +3722,14 @@ private fun BudgetSummarySheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = Spacing.xs),
                         )
-                        InlineCalculatorAmount(stringResource(R.string.budget_amount), holdAmount)
+                        InlineCalculatorAmount(stringResource(R.string.budget_amount), calculatorShownAmount(holdExpression, holdAmount))
                         CompactCalculatorPad(
                             calculator = holdCalculator,
                             conventionalAmountEntry = conventionalAmountEntry,
                             horizontalPadding = 0.dp,
                             showDisplay = false,
                             onValueChange = { holdAmount = it },
+                            onExpressionChange = { holdExpression = it },
                             onDone = { onHoldForNextMonth(holdCalculator.finish().coerceIn(0L, maxHoldable)) },
                         )
                     }

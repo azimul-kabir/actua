@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed the budget move money and To Budget calculators not showing +, −, × and ÷ when tapped ([#2219](https://github.com/azimul-kabir/actua/pull/2219))
 - Fixed a category's Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
 
 ### Added
