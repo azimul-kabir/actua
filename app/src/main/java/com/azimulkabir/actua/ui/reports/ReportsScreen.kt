@@ -964,6 +964,8 @@ internal fun DrillDownSheet(
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = if (totalAmountCents < 0) palette.semantic.expense else palette.semantic.income,
+                                // The header line already states this total; don't read it twice.
+                                modifier = Modifier.clearAndSetSemantics {},
                             )
                             if (loaded != null && totalCount > 1) {
                                 Text(
