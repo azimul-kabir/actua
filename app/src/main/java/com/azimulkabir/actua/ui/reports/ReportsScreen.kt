@@ -209,6 +209,7 @@ fun ReportsScreen(
     onExportReportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
     onExportDashboard: ((String, android.net.Uri) -> Unit)? = null,
     onImportDashboard: ((android.net.Uri) -> Unit)? = null,
+    onShowInsights: (() -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     var exportPageId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -425,6 +426,7 @@ fun ReportsScreen(
                     onImportPage = if (onImportDashboard != null) ({
                         importDashboard.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }) else null,
+                    onShowInsights = onShowInsights,
                 )
             }
             if (showDashboardPeriod && !period.isCurrent(today)) item {
@@ -807,7 +809,7 @@ fun ReportsScreen(
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun DrillDownSheet(
+internal fun DrillDownSheet(
     segment: ReportCategory,
     reportName: String,
     hideDecimals: Boolean,
@@ -1232,6 +1234,7 @@ private fun DashboardPicker(
     onDeletePage: (() -> Unit)? = null,
     onExportPage: (() -> Unit)? = null,
     onImportPage: (() -> Unit)? = null,
+    onShowInsights: (() -> Unit)? = null,
 ) {
     var anchorWidth by remember { mutableStateOf(0) }
     val anchorWidthDp = with(LocalDensity.current) { anchorWidth.toDp() }
@@ -1294,6 +1297,14 @@ private fun DashboardPicker(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.report_import_dashboard)) },
                         onClick = { onOpenChange(false); onImportPage() },
+                    )
+                }
+                if (onShowInsights != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.insights_show_insights)) },
+                        leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+                        onClick = { onOpenChange(false); onShowInsights() },
+                        modifier = Modifier.testTag("reportsShowInsights"),
                     )
                 }
                 if (onDeletePage != null && selected.id != SAVED_PAGE_ID && pages.count { it.id != SAVED_PAGE_ID } > 1) {

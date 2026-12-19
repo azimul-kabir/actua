@@ -1,0 +1,226 @@
+package com.azimulkabir.actua.data.insights
+
+import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.YearMonth
+
+class InsightsEngineTest {
+    private val today = LocalDate.of(2026, 12, 15)
+
+    private val accounts = listOf(
+        InsightAccount("chq", "Chequing", offBudget = false, closed = false, balanceCents = 412_000),
+        InsightAccount("card", "Credit card", offBudget = false, closed = false, balanceCents = -129_000),
+        InsightAccount("inv", "Investments", offBudget = true, closed = false, balanceCents = 2_240_000),
+    )
+
+    private val categories = listOf(
+        InsightCategory("food", "Groceries", "g1", "Everyday", false),
+        InsightCategory("dine", "Dining", "g1", "Everyday", false),
+        InsightCategory("rent", "Housing", "g2", "Bills", false),
+        InsightCategory("pay", "Salary", "inc", "Income", true),
+    ).associateBy { it.id }
+
+    private var nextId = 0
+
+    private fun tx(
+        date: Int, cents: Long, category: String? = null, account: String = "chq", payee: String? = null,
+        transferTo: String? = null, notes: String? = null, startingBalance: Boolean = false,
+    ) = ActualTransaction(
+        id = "t${nextId++}", accountId = account, date = date, amountCents = cents,
+        payeeId = payee, payeeName = payee, categoryId = category, categoryName = categories[category]?.name,
+        notes = notes, cleared = true, reconciled = false, transferId = null, isParent = false, parentId = null,
+        tombstone = false, sortOrder = null, importedPayee = null, scheduleId = null,
+        transferAccountId = transferTo, startingBalance = startingBalance,
+        categoryIsIncome = category?.let { categories[it]?.isIncome },
+    )
+
+    private fun engine(
+        transactions: List<ActualTransaction>,
+        budget: List<InsightBudgetLine> = emptyList(),
+        schedules: List<InsightSchedule> = emptyList(),
+        accountIds: Set<String>? = null,
+    ) = InsightsEngine(InsightsData(transactions, accounts, categories, budget, schedules, today), accountIds)
+
+    @Test
+    fun `periods cover this month, three months and the year, against the same span before`() {
+        assertEquals(LocalDate.of(2026, 12, 1)..today, InsightsPeriod.THIS_MONTH.range(today))
+        assertEquals(LocalDate.of(2026, 11, 1)..LocalDate.of(2026, 11, 15), InsightsPeriod.THIS_MONTH.previous(today))
+        assertEquals(LocalDate.of(2026, 10, 1)..today, InsightsPeriod.LAST_3_MONTHS.range(today))
+        assertEquals(LocalDate.of(2026, 7, 1)..LocalDate.of(2026, 9, 15), InsightsPeriod.LAST_3_MONTHS.previous(today))
+        assertEquals(LocalDate.of(2026, 1, 1)..today, InsightsPeriod.YEAR_TO_DATE.range(today))
+        assertEquals(LocalDate.of(2025, 1, 1)..LocalDate.of(2025, 12, 15), InsightsPeriod.YEAR_TO_DATE.previous(today))
+    }
+
+    @Test
+    fun `cash flow counts income and net spending but not transfers between budget accounts`() {
+        val e = engine(listOf(
+            tx(20261201, 400_000, "pay"),
+            tx(20261203, -10_000, "food"),
+            tx(20261204, 2_000, "food"), // refund
+            tx(20261205, -50_000, transferTo = "card"), // card payment, inside scope
+            tx(20261205, 50_000, account = "card", transferTo = "chq"),
+            tx(20261206, -30_000, "rent", transferTo = "inv"), // categorized, leaves the budget
+            tx(20261207, -20_000, transferTo = "inv"), // uncategorized move off budget
+            tx(20261208, 5_000), // uncategorized money in
+            tx(20261209, -1_000, "food", account = "inv"), // off budget, out of scope
+            tx(20261201, 999_999, startingBalance = true),
+            tx(20261120, -7_000, "food"), // previous month
+        ))
+        val flow = e.cashFlow(InsightsPeriod.THIS_MONTH.range(today))
+        assertEquals(405_000L, flow.incomeCents)
+        assertEquals(38_000L, flow.spentCents)
+        assertEquals(367_000L, flow.netCents)
+        assertEquals(367_000.0 / 405_000, flow.savingsRate!!, 1e-9)
+        assertNull(CashFlow(0, 100).savingsRate)
+    }
+
+    @Test
+    fun `overview compares daily spending with the previous period and lists six months`() {
+        val o = engine(listOf(tx(20261210, -15_000, "food"), tx(20261110, -30_000, "food"))).overview(InsightsPeriod.THIS_MONTH)
+        assertEquals(1_000L, o.dailyAverageCents)
+        assertEquals(2_000L, o.previousDailyAverageCents)
+        assertEquals((7..12).map { YearMonth.of(2026, it) }, o.months.map { it.month })
+        assertEquals(15_000L, o.months.last().spentCents)
+    }
+
+    @Test
+    fun `budget pace flags categories over or on pace to go over`() {
+        val o = engine(
+            listOf(
+                tx(20261202, -6_000, "dine"), tx(20261206, -6_000, "dine"), tx(20261210, -6_800, "dine"),
+                tx(20261203, -10_000, "food"), tx(20261208, -10_000, "food"), tx(20261212, -100, "food"),
+                tx(20261201, -120_000, "rent"),
+            ),
+            budget = listOf(
+                InsightBudgetLine("food", "Groceries", 60_000, -20_100),
+                InsightBudgetLine("dine", "Dining", 20_000, -18_800),
+                InsightBudgetLine("rent", "Housing", 100_000, -120_000),
+                InsightBudgetLine("none", "Nothing budgeted", 0, -5_000),
+            ),
+        ).overview(InsightsPeriod.THIS_MONTH)
+        assertEquals(listOf("Housing", "Dining", "Groceries"), o.pace.map { it.name })
+        assertEquals(listOf(1, 3, 3), o.pace.map { it.transactions })
+        assertTrue(Insight.Overspent("Housing", 20_000) in o.insights)
+        // 18,800 in 15 days crosses 20,000 on day 16; 31 days project 38,853.
+        assertTrue(Insight.OnPaceToOverspend("Dining", LocalDate.of(2026, 12, 16), 18_853) in o.insights)
+        assertTrue(o.insights.none { it is Insight.OnPaceToOverspend && it.name == "Groceries" })
+    }
+
+    @Test
+    fun `a bill paid in full early is not on pace to go over`() {
+        val o = engine(
+            listOf(tx(20261201, -110_000, "rent"), tx(20261203, -2_500, "dine")),
+            budget = listOf(
+                InsightBudgetLine("rent", "Housing", 110_000, -110_000),
+                InsightBudgetLine("dine", "Dining", 3_000, -2_500),
+            ),
+        ).overview(InsightsPeriod.THIS_MONTH)
+        assertTrue(o.insights.none { it is Insight.OnPaceToOverspend || it is Insight.Overspent })
+        assertTrue(o.pace.none { it.isEveryday })
+    }
+
+    @Test
+    fun `schedules due this week are summed as money out`() {
+        val o = engine(emptyList(), schedules = listOf(
+            InsightSchedule("s1", "Phone", "chq", null, -4_197, listOf(today.plusDays(2))),
+            InsightSchedule("s2", "Streaming", "card", null, -1_500, listOf(today.plusDays(6), today.plusDays(36))),
+            InsightSchedule("s3", "Later", "chq", null, -9_000, listOf(today.plusDays(7))),
+            InsightSchedule("s4", "Card payment", "chq", "card", -50_000, listOf(today.plusDays(1))),
+        )).overview(InsightsPeriod.THIS_MONTH)
+        assertTrue(Insight.SchedulesDue(2, 5_697) in o.insights)
+    }
+
+    @Test
+    fun `spending groups by category, group, payee, tag and account with shares and changes`() {
+        val e = engine(listOf(
+            tx(20261202, -30_000, "rent", payee = "Landlord"),
+            tx(20261203, -6_000, "food", payee = "Market", notes = "weekly #home"),
+            tx(20261204, -4_000, "dine", payee = "Cafe", notes = "#work #home", account = "card"),
+            tx(20261110, -1_000, "dine", payee = "Cafe"),
+            tx(20261110, -20_000, "food", payee = "Market"),
+        ))
+        val byCategory = e.spending(InsightsPeriod.THIS_MONTH, InsightsGroupBy.CATEGORY)
+        assertEquals(40_000L, byCategory.totalCents)
+        assertEquals(listOf("Housing", "Groceries", "Dining"), byCategory.slices.map { it.name })
+        assertEquals(0.75, byCategory.slices.first().share, 1e-9)
+        assertEquals(listOf("Housing" to 30_000L, "Groceries" to -14_000L, "Dining" to 3_000L), byCategory.changes.map { it.name to it.deltaCents })
+
+        assertEquals(listOf("Bills" to 30_000L, "Everyday" to 10_000L),
+            e.spending(InsightsPeriod.THIS_MONTH, InsightsGroupBy.GROUP).slices.map { it.name to it.cents })
+        assertEquals("Landlord", e.spending(InsightsPeriod.THIS_MONTH, InsightsGroupBy.PAYEE).slices.first().name)
+        assertEquals(listOf("Untagged", "#home", "#home + #work"),
+            e.spending(InsightsPeriod.THIS_MONTH, InsightsGroupBy.TAG).slices.map { it.name })
+        assertEquals(listOf("Chequing" to 36_000L, "Credit card" to 4_000L),
+            e.spending(InsightsPeriod.THIS_MONTH, InsightsGroupBy.ACCOUNT).slices.map { it.name to it.cents })
+    }
+
+    @Test
+    fun `account filter narrows the scope`() {
+        val e = engine(listOf(tx(20261203, -6_000, "food"), tx(20261204, -4_000, "dine", account = "card")), accountIds = setOf("card"))
+        assertEquals(4_000L, e.cashFlow(InsightsPeriod.THIS_MONTH.range(today)).spentCents)
+    }
+
+    @Test
+    fun `trend, heatmap and top payees`() {
+        val e = engine(listOf(
+            tx(20261201, -1_000, "food", payee = "Market"),
+            tx(20261201, -2_000, "food", payee = "Market"),
+            tx(20261205, -500, "dine", payee = "Cafe"),
+            tx(20260105, -12_000, "food", payee = "Market"),
+            tx(20251205, -99_000, "food"), // 13 months ago, outside the trend
+        ))
+        val trend = e.categoryTrend("food")
+        assertEquals(12, trend.months.size)
+        assertEquals(YearMonth.of(2026, 1) to 12_000L, trend.months.first())
+        assertEquals(3_000L, trend.months.last().second)
+        assertEquals(1_250L, trend.averageCents)
+        assertEquals(listOf("food", "dine"), e.trendCategories().map { it.first })
+
+        val days = e.heatmap(YearMonth.of(2026, 12))
+        assertEquals(31, days.size)
+        assertEquals(3_000L, days[0].cents)
+        assertEquals(2, days[0].transactionIds.size)
+        assertEquals(500L, days[4].cents)
+
+        assertEquals(listOf("Market", "Cafe"), e.topPayees(InsightsPeriod.THIS_MONTH).map { it.name })
+    }
+
+    @Test
+    fun `net worth walks back from today's balances`() {
+        val e = engine(listOf(
+            tx(20261210, 100_000, "pay"),
+            tx(20261105, -50_000, "rent"),
+            tx(20260920, 10_000, "pay", account = "inv"),
+        ))
+        val nw = e.netWorth()
+        assertEquals(2_523_000L, nw.totalCents)
+        assertEquals(2_523_000L, nw.months.last().second)
+        assertEquals(2_423_000L, nw.months[10].second) // end of November
+        assertEquals(2_473_000L, nw.months[9].second) // end of October
+        // Since 15 September: +1,000.00, -500.00 and +100.00.
+        assertEquals(60_000L, nw.quarterChangeCents)
+        assertEquals(2_652_000L, nw.assetsCents)
+        assertEquals(-129_000L, nw.debtsCents)
+        assertEquals(listOf("Investments", "Chequing", "Credit card"), nw.accounts.map { it.name })
+    }
+
+    @Test
+    fun `forecast adds scheduled occurrences to the end of the month`() {
+        val f = engine(emptyList(), schedules = listOf(
+            InsightSchedule("rent", "Rent", "chq", null, -100_000, listOf(today.plusDays(1))),
+            InsightSchedule("pay", "Salary", "chq", null, 200_000, listOf(today.plusDays(10), today.plusDays(40))),
+            InsightSchedule("move", "Card payment", "chq", "card", -50_000, listOf(today.plusDays(3))),
+            InsightSchedule("save", "To investments", "chq", "inv", -10_000, listOf(today.plusDays(5))),
+            InsightSchedule("past", "Missed", "chq", null, -1, listOf(today.minusDays(1))),
+        )).forecast()
+        assertEquals(LocalDate.of(2026, 12, 31), f.date)
+        assertEquals(283_000L, f.startCents)
+        assertEquals(373_000L, f.endCents)
+        assertEquals(173_000L, f.lowCents)
+        assertEquals(4, f.occurrences)
+    }
+}

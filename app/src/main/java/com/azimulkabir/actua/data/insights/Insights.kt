@@ -1,0 +1,437 @@
+package com.azimulkabir.actua.data.insights
+
+import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import com.azimulkabir.actua.data.reports.TagBucketing
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+
+/**
+ * Insights: fixed report views computed on this device from data that already syncs (transactions,
+ * budgets, accounts and schedules). Nothing here reads or writes Actual's dashboard tables.
+ *
+ * Amounts are integer cents. "Spent" is spending net of refunds in expense categories; "income" is
+ * money in income categories plus uncategorized money in. A transfer counts only when it leaves the
+ * accounts in scope with a category (for example a categorized payment into an off-budget account).
+ */
+enum class InsightsPeriod(val months: Int) {
+    THIS_MONTH(1), LAST_3_MONTHS(3), YEAR_TO_DATE(12);
+
+    /** The period up to and including [today]. */
+    fun range(today: LocalDate): ClosedRange<LocalDate> = when (this) {
+        THIS_MONTH -> today.withDayOfMonth(1)..today
+        LAST_3_MONTHS -> today.withDayOfMonth(1).minusMonths(2)..today
+        YEAR_TO_DATE -> today.withDayOfYear(1)..today
+    }
+
+    /** The same span one period earlier: last month to the same day, the 3 months before, or last year to date. */
+    fun previous(today: LocalDate): ClosedRange<LocalDate> {
+        val current = range(today)
+        val start = current.start.minusMonths(months.toLong())
+        val end = current.endInclusive.minusMonths(months.toLong())
+        return start..end
+    }
+}
+
+enum class InsightsGroupBy { CATEGORY, GROUP, PAYEE, TAG, ACCOUNT }
+
+data class InsightAccount(
+    val id: String,
+    val name: String,
+    val offBudget: Boolean,
+    val closed: Boolean,
+    val balanceCents: Long,
+)
+
+data class InsightCategory(val id: String, val name: String, val groupId: String, val groupName: String, val isIncome: Boolean)
+
+/** One expense category's month from the budget: amounts as the budget stores them (spent is negative). */
+data class InsightBudgetLine(val categoryId: String, val name: String, val budgetedCents: Long, val spentCents: Long)
+
+/** A schedule's occurrences still to come, already resolved to dates. */
+data class InsightSchedule(
+    val id: String,
+    val name: String,
+    val accountId: String?,
+    val transferAccountId: String?,
+    val amountCents: Long,
+    val dates: List<LocalDate>,
+)
+
+data class InsightsData(
+    val transactions: List<ActualTransaction>,
+    val accounts: List<InsightAccount>,
+    val categories: Map<String, InsightCategory>,
+    val budget: List<InsightBudgetLine>,
+    val schedules: List<InsightSchedule>,
+    val today: LocalDate,
+) {
+    companion object {
+        val EMPTY = InsightsData(emptyList(), emptyList(), emptyMap(), emptyList(), emptyList(), LocalDate.MIN)
+    }
+}
+
+data class MonthFlow(val month: YearMonth, val incomeCents: Long, val spentCents: Long) {
+    val netCents get() = incomeCents - spentCents
+}
+
+data class CashFlow(val incomeCents: Long, val spentCents: Long) {
+    val netCents get() = incomeCents - spentCents
+
+    /** Share of income kept, or null without income. */
+    val savingsRate: Double? get() = if (incomeCents > 0) netCents.toDouble() / incomeCents else null
+}
+
+/**
+ * One budgeted category's month. [transactions] counts this month's spending in it: a category with a
+ * few lump payments (rent, a loan) is a bill, so its pace isn't projected from the month's rate.
+ */
+data class PaceLine(val categoryId: String, val name: String, val spentCents: Long, val budgetedCents: Long, val transactions: Int = 0) {
+    val ratio: Double get() = if (budgetedCents > 0) spentCents.toDouble() / budgetedCents else 0.0
+    val isOver: Boolean get() = spentCents > budgetedCents
+    val isEveryday: Boolean get() = transactions >= EVERYDAY_TRANSACTIONS
+
+    companion object {
+        const val EVERYDAY_TRANSACTIONS = 3
+    }
+}
+
+sealed interface Insight {
+    /** Spending at this month's rate goes past the budget on [date], [overCents] over by month end. */
+    data class OnPaceToOverspend(val name: String, val date: LocalDate, val overCents: Long) : Insight
+    data class Overspent(val name: String, val overCents: Long) : Insight
+    /** Schedules due in the next 7 days and the money they move out (positive). */
+    data class SchedulesDue(val count: Int, val outCents: Long) : Insight
+    /** Spending is up the most in [name] against the previous period. */
+    data class SpendingUp(val name: String, val deltaCents: Long) : Insight
+}
+
+data class InsightsOverview(
+    val cashFlow: CashFlow,
+    val previousCashFlow: CashFlow,
+    val months: List<MonthFlow>,
+    val dailyAverageCents: Long,
+    val previousDailyAverageCents: Long,
+    val dayOfMonth: Int,
+    val daysInMonth: Int,
+    val pace: List<PaceLine>,
+    val insights: List<Insight>,
+)
+
+data class SpendingSlice(
+    val key: String,
+    val name: String,
+    val cents: Long,
+    val share: Double,
+    val transactionIds: List<String>,
+)
+
+data class SliceChange(val key: String, val name: String, val currentCents: Long, val previousCents: Long) {
+    val deltaCents get() = currentCents - previousCents
+}
+
+data class SpendingBreakdown(val totalCents: Long, val slices: List<SpendingSlice>, val changes: List<SliceChange>)
+
+data class CategoryTrend(
+    val categoryId: String?,
+    val name: String,
+    val months: List<Pair<YearMonth, Long>>,
+) {
+    val averageCents: Long get() = if (months.isEmpty()) 0 else months.sumOf { it.second } / months.size
+}
+
+data class DaySpend(val date: LocalDate, val cents: Long, val transactionIds: List<String>)
+
+data class AccountBalance(val id: String, val name: String, val cents: Long, val offBudget: Boolean)
+
+data class NetWorth(
+    val totalCents: Long,
+    val quarterChangeCents: Long,
+    val months: List<Pair<YearMonth, Long>>,
+    val assetsCents: Long,
+    val debtsCents: Long,
+    val accounts: List<AccountBalance>,
+)
+
+data class Forecast(val date: LocalDate, val startCents: Long, val endCents: Long, val lowCents: Long, val occurrences: Int)
+
+class InsightsEngine(private val data: InsightsData, accountIds: Set<String>? = null) {
+    private val today = data.today
+    private val accountsById = data.accounts.associateBy { it.id }
+
+    /** Accounts in scope: the chosen ones, or every on-budget account. */
+    val scope: Set<String> = accountIds?.takeIf { it.isNotEmpty() }
+        ?: data.accounts.filter { !it.offBudget }.map { it.id }.toSet()
+
+    private enum class Kind { INCOME, EXPENSE }
+
+    private fun kind(t: ActualTransaction): Kind? = when {
+        t.startingBalance || t.tombstone || t.isParent -> null
+        t.accountId !in scope -> null
+        t.transferAccountId != null && (t.categoryId == null || t.transferAccountId in scope) -> null
+        t.categoryIsIncome == true || data.categories[t.categoryId]?.isIncome == true -> Kind.INCOME
+        t.categoryId == null && t.amountCents > 0 -> Kind.INCOME
+        else -> Kind.EXPENSE
+    }
+
+    private val classified: List<Pair<ActualTransaction, Kind>> =
+        data.transactions.mapNotNull { t -> kind(t)?.let { t to it } }
+
+    private fun ClosedRange<LocalDate>.ymd() = start.ymd()..endInclusive.ymd()
+
+    private fun rows(range: ClosedRange<LocalDate>): List<Pair<ActualTransaction, Kind>> {
+        val ymd = range.ymd()
+        return classified.filter { it.first.date in ymd }
+    }
+
+    fun cashFlow(range: ClosedRange<LocalDate>): CashFlow {
+        var income = 0L
+        var spent = 0L
+        rows(range).forEach { (t, kind) ->
+            if (kind == Kind.INCOME) income += t.amountCents else spent -= t.amountCents
+        }
+        return CashFlow(income, spent)
+    }
+
+    fun monthFlows(count: Int): List<MonthFlow> {
+        val current = YearMonth.from(today)
+        return (count - 1 downTo 0).map { back ->
+            val month = current.minusMonths(back.toLong())
+            val flow = cashFlow(month.atDay(1)..month.atEndOfMonth())
+            MonthFlow(month, flow.incomeCents, flow.spentCents)
+        }
+    }
+
+    fun overview(period: InsightsPeriod): InsightsOverview {
+        val range = period.range(today)
+        val previous = period.previous(today)
+        val flow = cashFlow(range)
+        val previousFlow = cashFlow(previous)
+        val days = ChronoUnit.DAYS.between(range.start, range.endInclusive) + 1
+        val previousDays = ChronoUnit.DAYS.between(previous.start, previous.endInclusive) + 1
+        val month = YearMonth.from(today)
+        val monthYmd = month.atDay(1).ymd()..month.atEndOfMonth().ymd()
+        val counts = classified.filter { (t, kind) -> kind == Kind.EXPENSE && t.date in monthYmd && t.amountCents < 0 }
+            .groupingBy { it.first.categoryId }.eachCount()
+        // Overspent first, then everyday spending closest to its budget, then bills.
+        val pace = data.budget
+            .filter { it.budgetedCents > 0 }
+            .map { PaceLine(it.categoryId, it.name, -it.spentCents, it.budgetedCents, counts[it.categoryId] ?: 0) }
+            .sortedWith(compareByDescending<PaceLine> { it.isOver }.thenByDescending { it.isEveryday }.thenByDescending { it.ratio })
+        return InsightsOverview(
+            cashFlow = flow,
+            previousCashFlow = previousFlow,
+            months = monthFlows(6),
+            dailyAverageCents = flow.spentCents / days,
+            previousDailyAverageCents = previousFlow.spentCents / previousDays,
+            dayOfMonth = today.dayOfMonth,
+            daysInMonth = month.lengthOfMonth(),
+            pace = pace,
+            insights = insights(period, pace),
+        )
+    }
+
+    private fun insights(period: InsightsPeriod, pace: List<PaceLine>): List<Insight> {
+        val out = mutableListOf<Insight>()
+        val month = YearMonth.from(today)
+        val day = today.dayOfMonth
+        pace.forEach { line ->
+            if (line.spentCents > line.budgetedCents) {
+                out += Insight.Overspent(line.name, line.spentCents - line.budgetedCents)
+            } else if (line.isEveryday && line.spentCents in 1 until line.budgetedCents) {
+                val projected = line.spentCents * month.lengthOfMonth() / day
+                if (projected > line.budgetedCents) {
+                    // The day the month's daily rate crosses the budget.
+                    val crossDay = (line.budgetedCents * day + line.spentCents - 1) / line.spentCents
+                    val date = month.atDay(crossDay.toInt().coerceIn(day, month.lengthOfMonth()))
+                    out += Insight.OnPaceToOverspend(line.name, date, projected - line.budgetedCents)
+                }
+            }
+        }
+        val week = today..today.plusDays(6)
+        var dueCount = 0
+        var dueOut = 0L
+        data.schedules.forEach { s ->
+            val counts = s.accountId == null || s.accountId in scope
+            if (!counts || (s.transferAccountId != null && s.transferAccountId in scope)) return@forEach
+            val hits = s.dates.count { it in week }
+            if (hits > 0 && s.amountCents < 0) {
+                dueCount += hits
+                dueOut -= s.amountCents * hits
+            }
+        }
+        if (dueCount > 0) out += Insight.SchedulesDue(dueCount, dueOut)
+        spending(period, InsightsGroupBy.CATEGORY).changes.firstOrNull { it.deltaCents > 0 }?.let {
+            out += Insight.SpendingUp(it.name, it.deltaCents)
+        }
+        return out.take(MAX_INSIGHTS)
+    }
+
+    private fun keyOf(t: ActualTransaction, groupBy: InsightsGroupBy): Pair<String, String> = when (groupBy) {
+        InsightsGroupBy.CATEGORY -> (t.categoryId ?: UNCATEGORIZED) to
+            (data.categories[t.categoryId]?.name ?: t.categoryName ?: UNCATEGORIZED_NAME)
+        InsightsGroupBy.GROUP -> {
+            val category = data.categories[t.categoryId]
+            (category?.groupId ?: UNCATEGORIZED) to (category?.groupName ?: UNCATEGORIZED_NAME)
+        }
+        InsightsGroupBy.PAYEE -> (t.payeeId ?: NO_PAYEE) to (t.payeeName?.takeIf(String::isNotBlank) ?: NO_PAYEE_NAME)
+        InsightsGroupBy.TAG -> {
+            val tags = TagBucketing.extractTags(t.notes.orEmpty()).sortedWith(String.CASE_INSENSITIVE_ORDER)
+            if (tags.isEmpty()) UNTAGGED to UNTAGGED_NAME else tags.joinToString(" + ").let { ("tag:$it") to tags.joinToString(" + ") { tag -> "#$tag" } }
+        }
+        InsightsGroupBy.ACCOUNT -> t.accountId to (accountsById[t.accountId]?.name ?: t.accountId)
+    }
+
+    private fun spendingTotals(range: ClosedRange<LocalDate>, groupBy: InsightsGroupBy): Map<String, Triple<String, Long, List<String>>> {
+        val totals = linkedMapOf<String, Triple<String, Long, MutableList<String>>>()
+        rows(range).forEach { (t, kind) ->
+            if (kind != Kind.EXPENSE) return@forEach
+            val (key, name) = keyOf(t, groupBy)
+            val current = totals[key]
+            if (current == null) {
+                totals[key] = Triple(name, -t.amountCents, mutableListOf(t.id))
+            } else {
+                current.third += t.id
+                totals[key] = Triple(current.first, current.second - t.amountCents, current.third)
+            }
+        }
+        return totals
+    }
+
+    fun spending(period: InsightsPeriod, groupBy: InsightsGroupBy): SpendingBreakdown =
+        spending(period.range(today), period.previous(today), groupBy)
+
+    fun spending(range: ClosedRange<LocalDate>, previous: ClosedRange<LocalDate>?, groupBy: InsightsGroupBy): SpendingBreakdown {
+        val current = spendingTotals(range, groupBy)
+        val positive = current.filter { it.value.second > 0 }
+        val total = positive.values.sumOf { it.second }
+        val slices = positive.map { (key, value) ->
+            SpendingSlice(key, value.first, value.second, if (total > 0) value.second.toDouble() / total else 0.0, value.third)
+        }.sortedWith(compareByDescending<SpendingSlice> { it.cents }.thenBy { it.name })
+        val changes = previous?.let { prev ->
+            val before = spendingTotals(prev, groupBy)
+            (current.keys + before.keys).map { key ->
+                SliceChange(
+                    key,
+                    current[key]?.first ?: before[key]?.first.orEmpty(),
+                    current[key]?.second?.coerceAtLeast(0) ?: 0,
+                    before[key]?.second?.coerceAtLeast(0) ?: 0,
+                )
+            }.filter { it.deltaCents != 0L }
+                .sortedWith(compareByDescending<SliceChange> { kotlin.math.abs(it.deltaCents) }.thenBy { it.name })
+        }.orEmpty()
+        return SpendingBreakdown(total, slices, changes)
+    }
+
+    /** Expense categories by spending over the last 12 months, largest first: the trend's choices. */
+    fun trendCategories(): List<Pair<String, String>> {
+        val month = YearMonth.from(today)
+        val range = month.minusMonths(11).atDay(1)..today
+        return spending(range, null, InsightsGroupBy.CATEGORY).slices.map { it.key to it.name }
+    }
+
+    /** Spending in one category (or all spending, for null) per month over the last [count] months. */
+    fun categoryTrend(categoryId: String?, count: Int = 12): CategoryTrend {
+        val current = YearMonth.from(today)
+        val months = (count - 1 downTo 0).map { back ->
+            val month = current.minusMonths(back.toLong())
+            val ymd = month.atDay(1).ymd()..month.atEndOfMonth().ymd()
+            month to classified.filter { (t, kind) ->
+                kind == Kind.EXPENSE && t.date in ymd && (categoryId == null || (t.categoryId ?: UNCATEGORIZED) == categoryId)
+            }.sumOf { -it.first.amountCents }
+        }
+        val name = categoryId?.let { data.categories[it]?.name ?: if (it == UNCATEGORIZED) UNCATEGORIZED_NAME else it }
+            ?: ALL_SPENDING_NAME
+        return CategoryTrend(categoryId, name, months)
+    }
+
+    /** Spending per day of [month], up to today for the current month. */
+    fun heatmap(month: YearMonth): List<DaySpend> {
+        val last = if (month == YearMonth.from(today)) today.dayOfMonth else month.lengthOfMonth()
+        val byDay = classified.filter { (t, kind) ->
+            kind == Kind.EXPENSE && t.date / 100 == month.year * 100 + month.monthValue
+        }.groupBy { it.first.date % 100 }
+        return (1..month.lengthOfMonth()).map { day ->
+            val rows = if (day <= last) byDay[day].orEmpty() else emptyList()
+            DaySpend(month.atDay(day), rows.sumOf { -it.first.amountCents }.coerceAtLeast(0), rows.map { it.first.id })
+        }
+    }
+
+    fun topPayees(period: InsightsPeriod, count: Int = 5): List<SpendingSlice> =
+        spending(period.range(today), null, InsightsGroupBy.PAYEE).slices.take(count)
+
+    /**
+     * Net worth across the chosen accounts, or every open account. Past month ends are walked back from
+     * today's balances by the transactions dated after them, so they agree with the balances shown.
+     */
+    fun netWorth(accountIds: Set<String>? = null, count: Int = 12): NetWorth {
+        val chosen = accountIds?.takeIf { it.isNotEmpty() }
+        val accounts = data.accounts.filter { if (chosen != null) it.id in chosen else !it.closed || it.balanceCents != 0L }
+        val ids = accounts.map { it.id }.toSet()
+        val total = accounts.sumOf { it.balanceCents }
+        val history = data.transactions.filter { it.accountId in ids && !it.tombstone && !it.isParent }
+        fun valueAt(day: LocalDate): Long {
+            val ymd = day.ymd()
+            return total - history.filter { it.date > ymd }.sumOf { it.amountCents }
+        }
+        val current = YearMonth.from(today)
+        val months = (count - 1 downTo 0).map { back ->
+            val month = current.minusMonths(back.toLong())
+            month to if (back == 0) total else valueAt(month.atEndOfMonth())
+        }
+        val balances = accounts.filter { it.balanceCents != 0L || !it.closed }
+            .map { AccountBalance(it.id, it.name, it.balanceCents, it.offBudget) }
+            .sortedByDescending { it.cents }
+        return NetWorth(
+            totalCents = total,
+            quarterChangeCents = total - valueAt(today.minusMonths(3)),
+            months = months,
+            assetsCents = balances.filter { it.cents > 0 }.sumOf { it.cents },
+            debtsCents = balances.filter { it.cents < 0 }.sumOf { it.cents },
+            accounts = balances,
+        )
+    }
+
+    /**
+     * The balance of the accounts in scope at the end of this month: today's balance plus every scheduled
+     * occurrence from today on. A transfer between two accounts in scope moves nothing.
+     */
+    fun forecast(): Forecast {
+        val end = YearMonth.from(today).atEndOfMonth()
+        val start = data.accounts.filter { it.id in scope }.sumOf { it.balanceCents }
+        val deltas = sortedMapOf<LocalDate, Long>()
+        var occurrences = 0
+        data.schedules.forEach { s ->
+            val fromIn = s.accountId != null && s.accountId in scope
+            val toIn = s.transferAccountId != null && s.transferAccountId in scope
+            val amount = when {
+                fromIn && toIn -> 0L
+                fromIn -> s.amountCents
+                toIn -> -s.amountCents
+                s.accountId == null -> s.amountCents
+                else -> return@forEach
+            }
+            s.dates.filter { !it.isBefore(today) && !it.isAfter(end) }.forEach { date ->
+                occurrences++
+                deltas[date] = (deltas[date] ?: 0L) + amount
+            }
+        }
+        var running = start
+        var low = start
+        deltas.values.forEach { running += it; if (running < low) low = running }
+        return Forecast(end, start, running, low, occurrences)
+    }
+
+    companion object {
+        const val UNCATEGORIZED = "uncategorized"
+        const val UNCATEGORIZED_NAME = "Uncategorized"
+        const val NO_PAYEE = "no-payee"
+        const val NO_PAYEE_NAME = "No payee"
+        const val UNTAGGED = "untagged"
+        const val UNTAGGED_NAME = "Untagged"
+        const val ALL_SPENDING_NAME = "All spending"
+        const val MAX_INSIGHTS = 4
+
+        internal fun LocalDate.ymd(): Int = year * 10_000 + monthValue * 100 + dayOfMonth
+    }
+}

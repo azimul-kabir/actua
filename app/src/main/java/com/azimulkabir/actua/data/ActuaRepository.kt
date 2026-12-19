@@ -1993,6 +1993,56 @@ class ActuaRepository(context: Context) {
         return com.azimulkabir.actua.data.reports.SharedReportData.get(activeMetadata?.id, db)
     }
 
+    /**
+     * Everything Insights computes from, read in one pass. Reads only: Insights never writes to the
+     * budget. Schedules are resolved to their dates over the next six weeks.
+     */
+    fun insightsData(today: java.time.LocalDate = java.time.LocalDate.now()): com.azimulkabir.actua.data.insights.InsightsData {
+        val db = actualDatabase ?: return com.azimulkabir.actua.data.insights.InsightsData.EMPTY.copy(today = today)
+        val groups = db.fetchCategoryGroups()
+        val categories = groups.flatMap { group ->
+            group.categories.map {
+                com.azimulkabir.actua.data.insights.InsightCategory(it.id, it.name, group.id, group.name, it.isIncome || group.isIncome)
+            }
+        }.associateBy { it.id }
+        val month = java.time.YearMonth.from(today).toString()
+        val budget = runCatching { db.fetchBudgetMonth(month) }.getOrNull()?.categories.orEmpty().map {
+            com.azimulkabir.actua.data.insights.InsightBudgetLine(it.categoryId, it.categoryName, it.budgetedCents, it.spentCents)
+        }
+        val payees = db.fetchPayees()
+        val transferAccountByPayee = payees.mapNotNull { payee -> payee.transferAccountId?.let { payee.id to it } }.toMap()
+        val payeeNames = payees.associate { it.id to it.name }
+        val horizon = today.plusWeeks(6)
+        val schedules = db.fetchScheduleSummaries().filterNot { it.completed }.mapNotNull { schedule ->
+            val dates = when (val condition = schedule.dateCondition) {
+                is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed -> listOf(condition.day)
+                is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring -> schedule.nextDate?.let {
+                    ScheduleRecurrence.upcomingDates(condition.config, 60, it)
+                }.orEmpty()
+                else -> emptyList()
+            }.map { it.localDate }.filter { !it.isBefore(today) && !it.isAfter(horizon) }
+            if (dates.isEmpty()) return@mapNotNull null
+            com.azimulkabir.actua.data.insights.InsightSchedule(
+                id = schedule.id,
+                name = schedule.name?.takeIf(String::isNotBlank) ?: schedule.payeeId?.let(payeeNames::get).orEmpty(),
+                accountId = schedule.accountId,
+                transferAccountId = schedule.payeeId?.let(transferAccountByPayee::get)?.takeIf { it != schedule.accountId },
+                amountCents = schedule.postAmount,
+                dates = dates,
+            )
+        }
+        return com.azimulkabir.actua.data.insights.InsightsData(
+            transactions = db.fetchTransactionsForReports(),
+            accounts = db.fetchAccounts().map {
+                com.azimulkabir.actua.data.insights.InsightAccount(it.id, it.name, it.offBudget, it.closed, it.balanceCents)
+            },
+            categories = categories,
+            budget = budget,
+            schedules = schedules,
+            today = today,
+        )
+    }
+
     /** The dashboard cards the Report card home-screen widget can show, in dashboard order. */
     fun reportCardChoices(): List<com.azimulkabir.actua.data.reports.ReportCardChoice> {
         val db = actualDatabase ?: return emptyList()

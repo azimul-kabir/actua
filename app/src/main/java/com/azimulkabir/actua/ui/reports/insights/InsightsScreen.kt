@@ -1,0 +1,906 @@
+package com.azimulkabir.actua.ui.reports.insights
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.SpaceDashboard
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.insights.CategoryTrend
+import com.azimulkabir.actua.data.insights.DaySpend
+import com.azimulkabir.actua.data.insights.Forecast
+import com.azimulkabir.actua.data.insights.Insight
+import com.azimulkabir.actua.data.insights.InsightsData
+import com.azimulkabir.actua.data.insights.InsightsEngine
+import com.azimulkabir.actua.data.insights.InsightsGroupBy
+import com.azimulkabir.actua.data.insights.InsightsOverview
+import com.azimulkabir.actua.data.insights.InsightsPeriod
+import com.azimulkabir.actua.data.insights.NetWorth
+import com.azimulkabir.actua.data.insights.SpendingBreakdown
+import com.azimulkabir.actua.data.insights.SpendingSlice
+import com.azimulkabir.actua.model.ReportCategory
+import com.azimulkabir.actua.model.ReportPoint
+import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.navigation.RootRequestEffect
+import com.azimulkabir.actua.ui.navigation.bottomContentInset
+import com.azimulkabir.actua.ui.reports.DrillDownSheet
+import com.azimulkabir.actua.ui.reports.charts.ChartCard
+import com.azimulkabir.actua.ui.reports.charts.ChartTrend
+import com.azimulkabir.actua.ui.reports.charts.ChartTrendDirection
+import com.azimulkabir.actua.ui.reports.charts.DonutChart
+import com.azimulkabir.actua.ui.reports.charts.GroupedBarChart
+import com.azimulkabir.actua.ui.reports.charts.LineChart
+import com.azimulkabir.actua.ui.reports.charts.LineChartSeries
+import com.azimulkabir.actua.ui.reports.charts.formatCompactMoney
+import com.azimulkabir.actua.ui.reports.charts.groupSmallCategories
+import com.azimulkabir.actua.ui.reports.charts.rememberChartPalette
+import com.azimulkabir.actua.ui.theme.Spacing
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
+import java.util.Locale
+import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+private enum class InsightsTab(val label: Int) {
+    OVERVIEW(R.string.insights_tab_overview),
+    SPENDING(R.string.insights_tab_spending),
+    TRENDS(R.string.insights_tab_trends),
+    NET_WORTH(R.string.insights_tab_net_worth),
+}
+
+private const val ALL_ACCOUNTS = "all"
+private const val PIE_SLICES = 6
+
+/**
+ * Insights: the Reports tab's on-device mode. Four fixed views worked out from transactions, budgets,
+ * accounts and schedules; nothing is read from or written to Actual's dashboards.
+ */
+@Composable
+fun InsightsScreen(
+    data: InsightsData?,
+    hideDecimals: Boolean,
+    onShowDashboards: () -> Unit,
+    loadTransactions: suspend (List<String>) -> List<Transaction>,
+    modifier: Modifier = Modifier,
+    onEditTransaction: ((Transaction) -> Unit)? = null,
+    hasFab: Boolean = true,
+    scrollToTopRequest: Int = 0,
+) {
+    val listState = rememberLazyListState()
+    RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
+    var tab by rememberSaveable { mutableStateOf(InsightsTab.OVERVIEW) }
+    var period by rememberSaveable { mutableStateOf(InsightsPeriod.THIS_MONTH) }
+    var accountChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    var groupBy by rememberSaveable { mutableStateOf(InsightsGroupBy.CATEGORY) }
+    var trendCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var drill by remember { mutableStateOf<ReportCategory?>(null) }
+
+    val accounts = data?.accounts.orEmpty().filterNot { it.closed }
+    val accountIds: Set<String>? = when (accountChoice) {
+        null -> null
+        ALL_ACCOUNTS -> accounts.map { it.id }.toSet()
+        else -> setOf(accountChoice!!)
+    }
+    val engine = remember(data, accountIds) { data?.let { InsightsEngine(it, accountIds) } }
+
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().testTag("insightsList"),
+            contentPadding = PaddingValues(Spacing.screenHorizontal, Spacing.screenHorizontal, Spacing.screenHorizontal, bottomContentInset(hasFab)),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            item { Header(onShowDashboards) }
+            item { TabPills(tab) { tab = it } }
+            // Net worth always covers every account, and its forecast every budget account.
+            if (tab != InsightsTab.NET_WORTH) item {
+                Filters(
+                    period = period,
+                    onPeriod = { period = it },
+                    accountChoice = accountChoice,
+                    accountNames = accounts.map { it.id to it.name },
+                    onAccountChoice = { accountChoice = it },
+                )
+            }
+            if (engine == null) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else when (tab) {
+                InsightsTab.OVERVIEW -> overviewItems(engine, period, hideDecimals)
+                InsightsTab.SPENDING -> spendingItems(engine, period, groupBy, { groupBy = it }, hideDecimals) { drill = it }
+                InsightsTab.TRENDS -> trendItems(engine, period, trendCategory, { trendCategory = it }, hideDecimals) { drill = it }
+                InsightsTab.NET_WORTH -> netWorthItems(data!!, hideDecimals)
+            }
+        }
+    }
+    drill?.let { segment ->
+        DrillDownSheet(
+            segment = segment,
+            reportName = stringResource(tab.label),
+            hideDecimals = hideDecimals,
+            load = loadTransactions,
+            onEditTransaction = onEditTransaction,
+            onDismiss = { drill = null },
+        )
+    }
+}
+
+/** Runs [compute] off the main thread whenever its keys change; null until the first result. */
+@Composable
+private fun <T> rememberComputed(vararg keys: Any?, compute: () -> T): T? {
+    val result by produceState<T?>(null, *keys) { value = withContext(Dispatchers.Default) { compute() } }
+    return result
+}
+
+@Composable
+private fun Header(onShowDashboards: () -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.insights_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        Box {
+            IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("insightsMenu")) {
+                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.insights_more_options))
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.insights_show_dashboards)) },
+                    leadingIcon = { Icon(Icons.Outlined.SpaceDashboard, contentDescription = null) },
+                    onClick = { menuOpen = false; onShowDashboards() },
+                    modifier = Modifier.testTag("insightsShowDashboards"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            InsightsTab.entries.forEach { tab ->
+                val isSelected = tab == selected
+                val background by animateColorAsState(
+                    if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, label = "tab",
+                )
+                Text(
+                    stringResource(tab.label),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(background)
+                        .clickable(role = Role.Tab) { onSelect(tab) }
+                        .semantics { this.selected = isSelected }
+                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                        .testTag("insightsTab_${tab.name}"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Filters(
+    period: InsightsPeriod,
+    onPeriod: (InsightsPeriod) -> Unit,
+    accountChoice: String?,
+    accountNames: List<Pair<String, String>>,
+    onAccountChoice: (String?) -> Unit,
+) {
+    var accountsOpen by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        InsightsPeriod.entries.forEach { option ->
+            InsightsChip(option == period, periodLabel(option)) { onPeriod(option) }
+        }
+        Box {
+            val label = when (accountChoice) {
+                null -> stringResource(R.string.insights_accounts_budget)
+                ALL_ACCOUNTS -> stringResource(R.string.insights_accounts_all)
+                else -> accountNames.firstOrNull { it.first == accountChoice }?.second ?: stringResource(R.string.insights_accounts_budget)
+            }
+            FilterChip(
+                selected = false,
+                onClick = { accountsOpen = true },
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                modifier = Modifier.testTag("insightsAccounts"),
+            )
+            DropdownMenu(expanded = accountsOpen, onDismissRequest = { accountsOpen = false }) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_budget)) }, onClick = { accountsOpen = false; onAccountChoice(null) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_all)) }, onClick = { accountsOpen = false; onAccountChoice(ALL_ACCOUNTS) })
+                if (accountNames.isNotEmpty()) HorizontalDivider()
+                accountNames.forEach { (id, name) ->
+                    DropdownMenuItem(text = { Text(name) }, onClick = { accountsOpen = false; onAccountChoice(id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InsightsChip(selected: Boolean, label: String, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, maxLines = 1) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    )
+}
+
+@Composable
+private fun periodLabel(period: InsightsPeriod): String = stringResource(
+    when (period) {
+        InsightsPeriod.THIS_MONTH -> R.string.insights_period_this_month
+        InsightsPeriod.LAST_3_MONTHS -> R.string.insights_period_last_3_months
+        InsightsPeriod.YEAR_TO_DATE -> R.string.insights_period_year_to_date
+    },
+)
+
+@Composable
+private fun groupByLabel(groupBy: InsightsGroupBy): String = stringResource(
+    when (groupBy) {
+        InsightsGroupBy.CATEGORY -> R.string.insights_group_category
+        InsightsGroupBy.GROUP -> R.string.insights_group_group
+        InsightsGroupBy.PAYEE -> R.string.insights_group_payee
+        InsightsGroupBy.TAG -> R.string.insights_group_tag
+        InsightsGroupBy.ACCOUNT -> R.string.insights_group_account
+    },
+)
+
+/** The engine's fixed names for rows with no category, payee or tag, in the app's language. */
+@Composable
+private fun sliceName(key: String, name: String): String = when (key) {
+    InsightsEngine.UNCATEGORIZED -> stringResource(R.string.insights_uncategorized)
+    InsightsEngine.NO_PAYEE -> stringResource(R.string.insights_no_payee)
+    InsightsEngine.UNTAGGED -> stringResource(R.string.insights_untagged)
+    else -> name
+}
+
+private fun monthLabel(month: YearMonth, locale: Locale): String =
+    month.month.getDisplayName(TextStyle.SHORT, locale)
+
+/** The app's language, read so a change recomposes. */
+@Composable
+private fun appLocale(): Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+
+// ---------------------------------------------------------------- Overview
+
+private fun LazyListScope.overviewItems(engine: InsightsEngine, period: InsightsPeriod, hideDecimals: Boolean) {
+    item(key = "overview") {
+        val overview = rememberComputed(engine, period) { engine.overview(period) }
+        if (overview == null) Loading() else OverviewCards(overview, hideDecimals)
+    }
+}
+
+@Composable
+private fun Loading() {
+    Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
+@Composable
+private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
+    val palette = rememberChartPalette()
+    val locale = appLocale()
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        val net = o.cashFlow.netCents
+        ChartCard(
+            title = stringResource(R.string.insights_cash_flow),
+            headlineValue = formatMoneyCents(net, hideDecimals, showPositiveSign = true),
+            caption = stringResource(
+                R.string.insights_cash_flow_caption,
+                formatMoneyCents(o.cashFlow.incomeCents, hideDecimals),
+                formatMoneyCents(o.cashFlow.spentCents, hideDecimals),
+            ),
+        ) {
+            GroupedBarChart(
+                points = o.months.map { ReportPoint(monthLabel(it.month, locale), it.incomeCents, it.spentCents) },
+                hideDecimals = hideDecimals,
+                onDrillDown = {},
+                primaryLabel = stringResource(R.string.insights_income),
+                secondaryLabel = stringResource(R.string.insights_spent),
+                chartHeight = 140.dp,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            val rate = o.cashFlow.savingsRate
+            val previousRate = o.previousCashFlow.savingsRate
+            StatTile(
+                title = stringResource(R.string.insights_savings_rate),
+                value = rate?.let { "${(it * 100).roundToInt()}%" } ?: "—",
+                trend = if (rate != null && previousRate != null) {
+                    val points = ((rate - previousRate) * 100).roundToInt()
+                    ChartTrend(direction(points.toLong()), stringResource(R.string.insights_points_vs_previous, points.absoluteValue.toString()), isPositiveGood = true)
+                } else null,
+                modifier = Modifier.weight(1f),
+            )
+            val change = percentChange(o.dailyAverageCents, o.previousDailyAverageCents)
+            StatTile(
+                title = stringResource(R.string.insights_daily_spend),
+                value = formatMoneyCents(o.dailyAverageCents, hideDecimalPlaces = true),
+                trend = change?.let {
+                    ChartTrend(direction(it.toLong()), stringResource(R.string.insights_percent_vs_previous, it.absoluteValue.toString()), isPositiveGood = false)
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        InsightsCard(stringResource(R.string.insights_budget_pace)) {
+            val monthShare = o.dayOfMonth.toDouble() / o.daysInMonth
+            Text(
+                stringResource(R.string.insights_budget_pace_caption, o.dayOfMonth, o.daysInMonth, (monthShare * 100).roundToInt()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (o.pace.isEmpty()) {
+                Text(stringResource(R.string.insights_budget_pace_empty), style = MaterialTheme.typography.bodyMedium)
+            }
+            o.pace.take(5).forEach { line ->
+                val color = when {
+                    line.isOver -> palette.semantic.expense
+                    // A bill paid in full, or not yet paid, is where it should be.
+                    !line.isEveryday -> MaterialTheme.colorScheme.primary
+                    line.ratio > monthShare * 1.1 -> palette.semantic.overspending
+                    else -> palette.semantic.income
+                }
+                PaceRow(
+                    name = line.name,
+                    amount = "${formatMoneyCents(line.spentCents, hideDecimalPlaces = true)} / ${formatMoneyCents(line.budgetedCents, hideDecimalPlaces = true)}",
+                    fraction = line.ratio.toFloat(),
+                    marker = monthShare.toFloat(),
+                    color = color,
+                )
+            }
+        }
+        InsightsCard(stringResource(R.string.insights_highlights)) {
+            if (o.insights.isEmpty()) {
+                Text(stringResource(R.string.insights_highlights_empty), style = MaterialTheme.typography.bodyMedium)
+            }
+            o.insights.forEach { insight ->
+                Row(verticalAlignment = Alignment.Top) {
+                    Box(
+                        Modifier.padding(top = 7.dp).size(6.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
+                    Spacer(Modifier.width(Spacing.sm))
+                    Text(insightText(insight, hideDecimals), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+private fun direction(delta: Long) = when {
+    delta > 0 -> ChartTrendDirection.UP
+    delta < 0 -> ChartTrendDirection.DOWN
+    else -> ChartTrendDirection.NEUTRAL
+}
+
+private fun percentChange(current: Long, previous: Long): Int? =
+    if (previous == 0L) null else ((current - previous) * 100.0 / previous.absoluteValue).roundToInt()
+
+@Composable
+private fun insightText(insight: Insight, hideDecimals: Boolean): String {
+    val locale = appLocale()
+    val dateFormat = remember(locale) { DateTimeFormatter.ofPattern("MMM d", locale) }
+    return when (insight) {
+        is Insight.OnPaceToOverspend -> stringResource(R.string.insights_on_pace_to_overspend, insight.name, insight.date.format(dateFormat))
+        is Insight.Overspent -> stringResource(R.string.insights_overspent, insight.name, formatMoneyCents(insight.overCents, hideDecimals))
+        is Insight.SchedulesDue -> pluralStringResource(
+            R.plurals.insights_schedules_due, insight.count, insight.count, formatMoneyCents(insight.outCents, hideDecimals),
+        )
+        is Insight.SpendingUp -> stringResource(R.string.insights_spending_up, insight.name, formatMoneyCents(insight.deltaCents, hideDecimals))
+    }
+}
+
+@Composable
+private fun InsightsCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() },
+            )
+            content()
+        }
+    }
+}
+
+@Composable
+private fun StatTile(title: String, value: String, trend: ChartTrend?, modifier: Modifier = Modifier) {
+    val palette = rememberChartPalette()
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) {
+        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            if (trend != null) {
+                val good = when (trend.direction) {
+                    ChartTrendDirection.UP -> trend.isPositiveGood
+                    ChartTrendDirection.DOWN -> !trend.isPositiveGood
+                    ChartTrendDirection.NEUTRAL -> null
+                }
+                val color = when (good) {
+                    true -> palette.semantic.income
+                    false -> palette.semantic.expense
+                    null -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val arrow = when (trend.direction) {
+                    ChartTrendDirection.UP -> "▲ "
+                    ChartTrendDirection.DOWN -> "▼ "
+                    ChartTrendDirection.NEUTRAL -> ""
+                }
+                Text(arrow + trend.label, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 2)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaceRow(name: String, amount: String, fraction: Float, marker: Float, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(amount, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        }
+        val track = MaterialTheme.colorScheme.surfaceContainerHighest
+        val markerColor = MaterialTheme.colorScheme.onSurfaceVariant
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+            val radius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+            drawRoundRect(track, cornerRadius = radius)
+            drawRoundRect(color, size = size.copy(width = size.width * fraction.coerceIn(0f, 1f)), cornerRadius = radius)
+            val x = size.width * marker.coerceIn(0f, 1f)
+            drawLine(markerColor, androidx.compose.ui.geometry.Offset(x, -2f), androidx.compose.ui.geometry.Offset(x, size.height + 2f), strokeWidth = 2.dp.toPx())
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Spending
+
+private fun LazyListScope.spendingItems(
+    engine: InsightsEngine,
+    period: InsightsPeriod,
+    groupBy: InsightsGroupBy,
+    onGroupBy: (InsightsGroupBy) -> Unit,
+    hideDecimals: Boolean,
+    onDrill: (ReportCategory) -> Unit,
+) {
+    item(key = "groupBy") {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            InsightsGroupBy.entries.forEach { option ->
+                InsightsChip(option == groupBy, groupByLabel(option)) { onGroupBy(option) }
+            }
+        }
+    }
+    item(key = "spending") {
+        val breakdown = rememberComputed(engine, period, groupBy) { engine.spending(period, groupBy) }
+        if (breakdown == null) Loading() else SpendingCards(breakdown, hideDecimals, onDrill)
+    }
+}
+
+@Composable
+private fun SpendingCards(b: SpendingBreakdown, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+    val palette = rememberChartPalette()
+    val otherLabel = stringResource(R.string.insights_other)
+    val named = b.slices.map { it.copy(name = sliceName(it.key, it.name)) }
+    val segments = remember(named, otherLabel) {
+        groupSmallCategories(named.map { ReportCategory(it.name, it.cents, it.transactionIds) }, PIE_SLICES, otherLabel)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        if (b.slices.isEmpty()) {
+            InsightsCard(stringResource(R.string.insights_tab_spending)) {
+                Text(stringResource(R.string.insights_no_spending), style = MaterialTheme.typography.bodyMedium)
+            }
+            return
+        }
+        ChartCard(title = stringResource(R.string.insights_spent)) {
+            DonutChart(categories = segments, hideDecimals = hideDecimals, onDrillDown = onDrill, showBreakdown = false)
+            Text(
+                stringResource(R.string.insights_tap_slice),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(vertical = Spacing.sm)) {
+                val total = segments.sumOf { it.spentCents }.coerceAtLeast(1)
+                segments.forEachIndexed { i, segment ->
+                    val color = palette.categorical[i % palette.categorical.size]
+                    SliceRow(
+                        color = color,
+                        name = segment.name,
+                        share = "${(segment.spentCents * 100.0 / total).roundToInt()}%",
+                        amount = formatMoneyCents(segment.spentCents, hideDecimals),
+                        onClick = { onDrill(segment) },
+                    )
+                }
+            }
+        }
+        val changes = b.changes.take(4)
+        if (changes.isNotEmpty()) {
+            InsightsCard(stringResource(R.string.insights_compare_title)) {
+                changes.forEach { change ->
+                    val up = change.deltaCents > 0
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(sliceName(change.key, change.name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            (if (up) "▲ " else "▼ ") + formatMoneyCents(change.deltaCents.absoluteValue, hideDecimalPlaces = true),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (up) palette.semantic.expense else palette.semantic.income,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SliceRow(color: Color, name: String, share: String?, amount: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.lg, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(Spacing.md))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            if (share != null) {
+                Spacer(Modifier.width(Spacing.sm))
+                Text(share, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.width(Spacing.sm))
+        Text(amount, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+// ---------------------------------------------------------------- Trends
+
+private fun LazyListScope.trendItems(
+    engine: InsightsEngine,
+    period: InsightsPeriod,
+    category: String?,
+    onCategory: (String?) -> Unit,
+    hideDecimals: Boolean,
+    onDrill: (ReportCategory) -> Unit,
+) {
+    item(key = "trend") {
+        val choices = rememberComputed(engine) { engine.trendCategories() }
+        val chosen = category?.takeIf { id -> choices?.any { it.first == id } != false }
+        val trend = rememberComputed(engine, chosen, choices != null) { if (choices == null) null else engine.categoryTrend(chosen) }
+        if (trend == null || choices == null) Loading() else TrendCard(trend, choices, onCategory, hideDecimals)
+    }
+    item(key = "heatmap") {
+        val month = YearMonth.now()
+        val days = rememberComputed(engine) { engine.heatmap(month) }
+        if (days != null) HeatmapCard(month, days, hideDecimals, onDrill)
+    }
+    item(key = "payees") {
+        val payees = rememberComputed(engine, period) { engine.topPayees(period) }
+        if (payees != null) TopPayeesCard(payees, hideDecimals, onDrill)
+    }
+}
+
+@Composable
+private fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>, onCategory: (String?) -> Unit, hideDecimals: Boolean) {
+    var open by remember { mutableStateOf(false) }
+    val locale = appLocale()
+    val name = if (trend.categoryId == null) stringResource(R.string.insights_all_spending) else sliceName(trend.categoryId, trend.name)
+    val palette = rememberChartPalette()
+    ChartCard(
+        title = stringResource(R.string.insights_category_trend),
+        headlineValue = name,
+        caption = stringResource(R.string.insights_trend_caption, formatMoneyCents(trend.averageCents, hideDecimalPlaces = true)),
+        menuContent = {
+            Box {
+                IconButton(onClick = { open = true }) {
+                    Icon(Icons.Outlined.ArrowDropDown, contentDescription = stringResource(R.string.insights_choose_category))
+                }
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.insights_all_spending)) }, onClick = { open = false; onCategory(null) })
+                    choices.forEach { (id, label) ->
+                        DropdownMenuItem(text = { Text(sliceName(id, label)) }, onClick = { open = false; onCategory(id) })
+                    }
+                }
+            }
+        },
+    ) {
+        LineChart(
+            periods = trend.months.map { monthLabel(it.first, locale) },
+            // This month isn't over, so its point is dashed rather than read as a drop.
+            series = listOf(LineChartSeries(name, palette.semantic.forecast, trend.months.map { it.second }, fill = true, forecastFromIndex = trend.months.lastIndex)),
+            forecastLabel = stringResource(R.string.insights_month_so_far),
+            formatValue = { formatMoneyCents(it, hideDecimals) },
+            formatAxis = { formatCompactMoney(it) },
+            contentDescription = stringResource(R.string.insights_trend_caption, formatMoneyCents(trend.averageCents, hideDecimalPlaces = true)),
+        )
+    }
+}
+
+@Composable
+private fun HeatmapCard(month: YearMonth, days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+    val locale = appLocale()
+    val firstDay = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
+    val max = days.maxOfOrNull { it.cents }?.coerceAtLeast(1) ?: 1
+    val today = java.time.LocalDate.now()
+    val base = MaterialTheme.colorScheme.primary
+    val empty = MaterialTheme.colorScheme.surfaceContainerHighest
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    val dayFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    InsightsCard(stringResource(R.string.insights_heatmap)) {
+        Text(stringResource(R.string.insights_heatmap_caption), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            (0 until 7).forEach { i ->
+                val dow = firstDay.plus(i.toLong())
+                Text(
+                    dow.getDisplayName(TextStyle.NARROW, locale),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        val offset = Math.floorMod(month.atDay(1).dayOfWeek.value - firstDay.value, 7)
+        val cells: List<DaySpend?> = List(offset) { null } + days
+        cells.chunked(7).forEach { week ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                (0 until 7).forEach { i ->
+                    val day = week.getOrNull(i)
+                    Box(Modifier.weight(1f).aspectRatio(1.25f)) {
+                        if (day != null) {
+                            val future = day.date.isAfter(today)
+                            val intensity = if (day.cents > 0) (0.18f + 0.82f * sqrt(day.cents.toFloat() / max)) else 0f
+                            val fill = when {
+                                future -> Color.Transparent
+                                day.cents > 0 -> base.copy(alpha = intensity)
+                                else -> empty
+                            }
+                            val label = day.date.dayOfMonth.toString()
+                            val describe = "${day.date.format(dayFormat)}: ${formatMoneyCents(day.cents, hideDecimals)}"
+                            Box(
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(fill)
+                                    .then(if (future) Modifier.border(1.dp, outline, RoundedCornerShape(8.dp)) else Modifier)
+                                    .clickable(enabled = day.transactionIds.isNotEmpty()) {
+                                        onDrill(ReportCategory(day.date.format(dayFormat), day.cents, day.transactionIds))
+                                    }
+                                    .semantics { contentDescription = describe }
+                                    .padding(4.dp),
+                            ) {
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (intensity > 0.55f) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopPayeesCard(payees: List<SpendingSlice>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+    InsightsCard(stringResource(R.string.insights_top_payees)) {
+        if (payees.isEmpty()) Text(stringResource(R.string.insights_no_spending), style = MaterialTheme.typography.bodyMedium)
+        val max = payees.maxOfOrNull { it.cents }?.coerceAtLeast(1) ?: 1
+        val bar = MaterialTheme.colorScheme.primary
+        val track = MaterialTheme.colorScheme.surfaceContainerHighest
+        payees.forEach { payee ->
+            val name = sliceName(payee.key, payee.name)
+            Column(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
+                    .clickable { onDrill(ReportCategory(name, payee.cents, payee.transactionIds)) }
+                    .padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(formatMoneyCents(payee.cents, hideDecimals), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+                    val radius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+                    drawRoundRect(track, cornerRadius = radius)
+                    drawRoundRect(bar, size = size.copy(width = size.width * payee.cents.toFloat() / max), cornerRadius = radius)
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Net worth
+
+private fun LazyListScope.netWorthItems(data: InsightsData, hideDecimals: Boolean) {
+    item(key = "netWorth") {
+        val engine = remember(data) { InsightsEngine(data) }
+        val netWorth = rememberComputed(engine) { engine.netWorth() }
+        val forecast = rememberComputed(engine) { engine.forecast() }
+        if (netWorth == null) Loading() else NetWorthCards(netWorth, forecast, hideDecimals)
+    }
+}
+
+@Composable
+private fun NetWorthCards(nw: NetWorth, forecast: Forecast?, hideDecimals: Boolean) {
+    val palette = rememberChartPalette()
+    val locale = appLocale()
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        ChartCard(
+            title = stringResource(R.string.insights_net_worth),
+            headlineValue = formatMoneyCents(nw.totalCents, hideDecimals),
+            trend = ChartTrend(
+                direction(nw.quarterChangeCents),
+                stringResource(R.string.insights_net_worth_change, formatMoneyCents(nw.quarterChangeCents.absoluteValue, hideDecimalPlaces = true)),
+                isPositiveGood = true,
+            ),
+        ) {
+            LineChart(
+                periods = nw.months.map { monthLabel(it.first, locale) },
+                series = listOf(LineChartSeries(stringResource(R.string.insights_net_worth), MaterialTheme.colorScheme.primary, nw.months.map { it.second }, fill = true)),
+                formatValue = { formatMoneyCents(it, hideDecimals) },
+                formatAxis = { formatCompactMoney(it) },
+                contentDescription = stringResource(R.string.insights_net_worth),
+            )
+        }
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(vertical = Spacing.md)) {
+                Text(
+                    stringResource(R.string.insights_assets_debts),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs).semantics { heading() },
+                )
+                TotalRow(palette.semantic.income, stringResource(R.string.insights_assets), formatMoneyCents(nw.assetsCents, hideDecimals))
+                TotalRow(palette.semantic.expense, stringResource(R.string.insights_debts), formatMoneyCents(nw.debtsCents, hideDecimals))
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
+                nw.accounts.forEach { account ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 38.dp, end = Spacing.lg, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(account.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (account.offBudget) {
+                                Text(stringResource(R.string.insights_off_budget), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Text(
+                            formatMoneyCents(account.cents, hideDecimals),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (account.cents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        }
+        if (forecast != null) {
+            val dateText = forecast.date.format(DateTimeFormatter.ofPattern("MMM d", locale))
+            InsightsCard(stringResource(R.string.insights_forecast)) {
+                Text(
+                    if (forecast.occurrences > 0) {
+                        pluralStringResource(R.plurals.insights_forecast_caption, forecast.occurrences, forecast.occurrences)
+                    } else {
+                        stringResource(R.string.insights_forecast_none)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(formatMoneyCents(forecast.endCents, hideDecimals), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(Spacing.sm))
+                    Text(
+                        stringResource(R.string.insights_forecast_on, dateText),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
+                if (forecast.lowCents < forecast.startCents && forecast.lowCents < forecast.endCents) {
+                    Text(
+                        stringResource(R.string.insights_forecast_low, formatMoneyCents(forecast.lowCents, hideDecimals)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (forecast.lowCents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TotalRow(color: Color, label: String, amount: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(Spacing.md))
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(amount, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+    }
+}
+

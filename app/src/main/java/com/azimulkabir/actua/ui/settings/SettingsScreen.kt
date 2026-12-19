@@ -130,6 +130,9 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Language
 
+private const val REPORTS_INSIGHTS = "insights"
+private const val REPORTS_DASHBOARDS = "dashboards"
+
 internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     Manage(R.string.settings_page_manage, 0),
     Tags(R.string.settings_page_tags, 1),
@@ -1000,6 +1003,20 @@ fun SettingsScreen(
                             onChange = {
                                 keypadLayout = KeypadLayout.fromStored(it)
                                 DisplayPreferences(context).keypadLayout = keypadLayout
+                            },
+                        )
+                        SettingsDivider()
+                        var reportsShowInsights by remember { mutableStateOf(DisplayPreferences(context).reportsShowInsights) }
+                        SettingsChoice(
+                            stringResource(R.string.insights_settings_reports_tab),
+                            if (reportsShowInsights) REPORTS_INSIGHTS else REPORTS_DASHBOARDS,
+                            listOf(
+                                SettingsChoiceOption(REPORTS_INSIGHTS, stringResource(R.string.insights_settings_insights)),
+                                SettingsChoiceOption(REPORTS_DASHBOARDS, stringResource(R.string.insights_settings_dashboards)),
+                            ),
+                            onChange = {
+                                reportsShowInsights = it == REPORTS_INSIGHTS
+                                DisplayPreferences(context).reportsShowInsights = reportsShowInsights
                             },
                         )
                         SettingsDivider()
