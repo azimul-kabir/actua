@@ -52,6 +52,8 @@ data class InsightAccount(
     val offBudget: Boolean,
     val closed: Boolean,
     val balanceCents: Long,
+    val groupId: String? = null,
+    val groupName: String? = null,
 )
 
 data class InsightCategory(val id: String, val name: String, val groupId: String, val groupName: String, val isIncome: Boolean)
@@ -153,7 +155,26 @@ data class CategoryTrend(
 
 data class DaySpend(val date: LocalDate, val cents: Long, val transactionIds: List<String>)
 
-data class AccountBalance(val id: String, val name: String, val cents: Long, val offBudget: Boolean)
+data class AccountBalance(
+    val id: String,
+    val name: String,
+    val cents: Long,
+    val offBudget: Boolean,
+    val groupId: String? = null,
+    val groupName: String? = null,
+)
+
+/**
+ * Net worth accounts folded together. [key] is [KEY_ON_BUDGET], [KEY_OFF_BUDGET] or [KEY_OTHER] (named
+ * by the screen, so [name] is null), or `group:<id>` with the account group's [name].
+ */
+data class NetWorthGroup(val key: String, val name: String?, val totalCents: Long, val accounts: List<AccountBalance>) {
+    companion object {
+        const val KEY_ON_BUDGET = "on-budget"
+        const val KEY_OFF_BUDGET = "off-budget"
+        const val KEY_OTHER = "other"
+    }
+}
 
 data class NetWorth(
     val totalCents: Long,
@@ -162,7 +183,26 @@ data class NetWorth(
     val assetsCents: Long,
     val debtsCents: Long,
     val accounts: List<AccountBalance>,
-)
+) {
+    /**
+     * The accounts in the groups the Accounts tab uses, largest total first, with any account that has no
+     * group last under "other"; or on and off budget when no account is in a group. A group's total is
+     * what its accounts add up to, so debts count against it.
+     */
+    fun grouped(): List<NetWorthGroup> {
+        if (accounts.none { it.groupId != null }) {
+            return listOf(
+                NetWorthGroup.KEY_ON_BUDGET to accounts.filter { !it.offBudget },
+                NetWorthGroup.KEY_OFF_BUDGET to accounts.filter { it.offBudget },
+            ).filter { it.second.isNotEmpty() }.map { (key, rows) -> NetWorthGroup(key, null, rows.sumOf { it.cents }, rows) }
+        }
+        val named = accounts.filter { it.groupId != null }.groupBy { it.groupId!! }.map { (id, rows) ->
+            NetWorthGroup("group:$id", rows.first().groupName.orEmpty(), rows.sumOf { it.cents }, rows)
+        }.sortedByDescending { it.totalCents }
+        val rest = accounts.filter { it.groupId == null }
+        return if (rest.isEmpty()) named else named + NetWorthGroup(NetWorthGroup.KEY_OTHER, null, rest.sumOf { it.cents }, rest)
+    }
+}
 
 data class Forecast(val date: LocalDate, val startCents: Long, val endCents: Long, val lowCents: Long, val occurrences: Int)
 
@@ -400,7 +440,7 @@ class InsightsEngine(
             month to if (back == 0) total else valueAt(monthRange(month).endInclusive)
         }
         val balances = accounts.filter { it.balanceCents != 0L || !it.closed }
-            .map { AccountBalance(it.id, it.name, it.balanceCents, it.offBudget) }
+            .map { AccountBalance(it.id, it.name, it.balanceCents, it.offBudget, it.groupId, it.groupName) }
             .sortedByDescending { it.cents }
         return NetWorth(
             totalCents = total,

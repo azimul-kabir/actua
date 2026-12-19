@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">Attività e debiti</string>
     <string name="insights_assets">Attività</string>
     <string name="insights_debts">Debiti</string>
+    <string name="insights_on_budget">Nel budget</string>
     <string name="insights_off_budget">Fuori budget</string>
     <string name="insights_forecast">Previsione del saldo</string>
     <string name="insights_forecast_none">Nessuna transazione pianificata fino ad allora</string>

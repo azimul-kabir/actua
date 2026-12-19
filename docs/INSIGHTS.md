@@ -27,7 +27,7 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
   - The other highlights are overspent categories, payments due in the next 7 days, and the category whose spending rose most.
 - **Spending:** a donut of the period's spending by category, group, payee, tag or account, with the top five and Other, and the biggest changes against the last period. A tag group is the exact set of `#tags` in the note, so the groups add up to the total. Tapping a row or slice opens its transactions.
 - **Trends:** 12 months of spending for one category, or all spending, with this month dashed because it isn't over. Also a calendar of this month's spending by day, and the period's top payees.
-- **Net worth:** every open account (plus closed ones with a balance). The line walks back from today's balances by later transactions, so it agrees with the balances shown. The balance forecast adds this month's remaining scheduled transactions to the budget accounts' balance. A transfer between two budget accounts moves nothing.
+- **Net worth:** every open account (plus closed ones with a balance). The line walks back from today's balances by later transactions, so it agrees with the balances shown. The balance forecast adds this month's remaining scheduled transactions to the budget accounts' balance. A transfer between two budget accounts moves nothing. Accounts fold into the groups the Accounts tab uses (or On budget and Off budget when none are grouped), each with its total and share of assets; tap a group to see its accounts.
 
 ## Not yet
 

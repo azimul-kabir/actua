@@ -2009,6 +2009,7 @@ class ActuaRepository(context: Context) {
         val budget = runCatching { db.fetchBudgetMonth(month) }.getOrNull()?.categories.orEmpty().map {
             com.azimulkabir.actua.data.insights.InsightBudgetLine(it.categoryId, it.categoryName, it.budgetedCents, it.spentCents)
         }
+        val accountGroups = db.fetchAccountGroups().associate { it.id to it.name }
         val payees = db.fetchPayees()
         val transferAccountByPayee = payees.mapNotNull { payee -> payee.transferAccountId?.let { payee.id to it } }.toMap()
         val payeeNames = payees.associate { it.id to it.name }
@@ -2034,7 +2035,9 @@ class ActuaRepository(context: Context) {
         return com.azimulkabir.actua.data.insights.InsightsData(
             transactions = db.fetchTransactionsForReports(),
             accounts = db.fetchAccounts().map {
-                com.azimulkabir.actua.data.insights.InsightAccount(it.id, it.name, it.offBudget, it.closed, it.balanceCents)
+                com.azimulkabir.actua.data.insights.InsightAccount(
+                    it.id, it.name, it.offBudget, it.closed, it.balanceCents, it.groupId, it.groupId?.let(accountGroups::get),
+                )
             },
             categories = categories,
             budget = budget,

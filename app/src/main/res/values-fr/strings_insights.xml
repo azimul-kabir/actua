@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">Actifs et dettes</string>
     <string name="insights_assets">Actifs</string>
     <string name="insights_debts">Dettes</string>
+    <string name="insights_on_budget">Dans le budget</string>
     <string name="insights_off_budget">Hors budget</string>
     <string name="insights_forecast">Prévision de solde</string>
     <string name="insights_forecast_none">Aucune opération planifiée d’ici là</string>

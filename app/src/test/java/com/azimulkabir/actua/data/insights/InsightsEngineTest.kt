@@ -254,4 +254,24 @@ class InsightsEngineTest {
         assertEquals(LocalDate.of(2027, 1, 9), e.forecast().date)
         assertEquals(listOf(8_000L, 7_000L), e.categoryTrend("food", 2).months.map { it.second })
     }
+    @Test
+    fun `net worth groups follow account groups, or on and off budget without any`() {
+        val plain = engine(emptyList()).netWorth(accountIds = null).grouped()
+        assertEquals(listOf("on-budget"), plain.map { it.key })
+        assertEquals(412_000L - 129_000L, plain.single().totalCents)
+
+        val grouped = accounts.map {
+            when (it.id) {
+                "chq" -> it.copy(groupId = "cash", groupName = "Cash")
+                "card" -> it.copy(groupId = "cash", groupName = "Cash")
+                else -> it
+            }
+        }
+        val e = InsightsEngine(InsightsData(emptyList(), grouped, categories, emptyList(), emptyList(), today), accountIds = setOf("chq", "card", "inv"))
+        val groups = e.netWorth(accountIds = setOf("chq", "card", "inv")).grouped()
+        assertEquals(listOf("group:cash", "other"), groups.map { it.key })
+        assertEquals("Cash", groups.first().name)
+        assertEquals(283_000L, groups.first().totalCents)
+        assertEquals(2_240_000L, groups.last().totalCents)
+    }
 }

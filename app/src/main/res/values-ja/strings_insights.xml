@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">資産と負債</string>
     <string name="insights_assets">資産</string>
     <string name="insights_debts">負債</string>
+    <string name="insights_on_budget">予算内</string>
     <string name="insights_off_budget">予算外</string>
     <string name="insights_forecast">残高予測</string>
     <string name="insights_forecast_none">それまでに予定された取引はありません</string>

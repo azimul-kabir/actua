@@ -53,6 +53,7 @@
     <string name="insights_assets_debts">Vermögen und Schulden</string>
     <string name="insights_assets">Vermögen</string>
     <string name="insights_debts">Schulden</string>
+    <string name="insights_on_budget">Im Budget</string>
     <string name="insights_off_budget">Außerbudgetär</string>
     <string name="insights_forecast">Kontostandsprognose</string>
     <string name="insights_forecast_none">Bis dahin keine geplanten Transaktionen</string>
