@@ -10,6 +10,8 @@ enum class BankSyncFlag(val prefix: String, val default: Boolean) {
     ImportTransactions("sync-import-transactions", true),
     UpdateDates("sync-update-dates", false),
     ReimportDeleted("sync-reimport-deleted", true),
+    /** Actua only, stored under the `actuali:` prefix that other Actua-only synced preferences use. */
+    AppendNotes("actuali:sync-append-notes", false),
     ;
 
     fun preferenceId(accountId: String) = "$prefix-$accountId"

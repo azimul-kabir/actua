@@ -475,6 +475,8 @@
     <string name="fs_sync_update_dates_desc">Déplace une opération correspondante à la date indiquée par la banque.</string>
     <string name="fs_sync_reimport_deleted">Réimporter les opérations supprimées</string>
     <string name="fs_sync_reimport_deleted_desc">Rétablit une opération bancaire que vous avez supprimée si elle est téléchargée à nouveau.</string>
+    <string name="fs_sync_append_notes">Ajouter les notes de la banque aux notes existantes</string>
+    <string name="fs_sync_append_notes_desc">Si une opération bancaire correspond à une opération qui a déjà des notes, ajoute la description de la banque à la suite.</string>
     <string name="fs_pluggyai_per_budget">Stocker pour ce budget uniquement</string>
     <string name="fs_pluggyai_per_budget_desc">Conserve ces identifiants sur le serveur pour ce budget plutôt que pour tout le monde. Nécessite l’accès au budget, pas d’être administrateur du serveur.</string>
     <string name="fs_shared_credentials_note">Les identifiants enregistrés ici sont stockés sur votre serveur Actual, et toutes les personnes qui l’utilisent peuvent synchroniser avec.</string>

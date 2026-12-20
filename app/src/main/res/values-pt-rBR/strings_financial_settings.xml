@@ -445,6 +445,8 @@
     <string name="fs_sync_update_dates_desc">Move a transação correspondente para a data informada pelo banco.</string>
     <string name="fs_sync_reimport_deleted">Reimportar transações excluídas</string>
     <string name="fs_sync_reimport_deleted_desc">Traz de volta uma transação do banco que você excluiu se ela for baixada novamente.</string>
+    <string name="fs_sync_append_notes">Acrescentar as notas do banco às existentes</string>
+    <string name="fs_sync_append_notes_desc">Quando uma transação do banco corresponde a uma que já tem notas, acrescenta a descrição do banco depois delas.</string>
     <string name="fs_pluggyai_per_budget">Guardar só para este orçamento</string>
     <string name="fs_pluggyai_per_budget_desc">Mantém estas credenciais no servidor apenas para este orçamento, e não para todos. Exige acesso ao orçamento, não administrador do servidor.</string>
     <string name="fs_shared_credentials_note">As credenciais salvas aqui ficam armazenadas no seu servidor Actual, e todas as pessoas que usam esse servidor podem sincronizar com elas.</string>

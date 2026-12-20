@@ -221,7 +221,7 @@ class BankSyncService(
                     financialId = row.importedId,
                     payeeId = original.payeeId ?: payeeId(prepared),
                     categoryId = original.categoryId ?: bank.categoryId,
-                    notes = original.notes ?: bank.notes,
+                    notes = mergedNotes(original.notes, bank.notes, settings.appendNotes),
                     importedPayee = bank.importedPayee,
                     cleared = cleared,
                     pending = !row.row.booked && !cleared,
@@ -362,6 +362,8 @@ class BankSyncService(
         val importTransactions: Boolean,
         val updateDates: Boolean,
         val reimportDeleted: Boolean,
+        /** Actua only: add the bank's notes after the notes a matched transaction already has. */
+        val appendNotes: Boolean,
         /** Provider field for `date`, `payee` and `notes`, for payments and for deposits. */
         val payment: Map<String, String>,
         val deposit: Map<String, String>,
@@ -395,6 +397,7 @@ class BankSyncService(
                     importTransactions = flags[BankSyncFlag.ImportTransactions],
                     updateDates = flags[BankSyncFlag.UpdateDates],
                     reimportDeleted = flags[BankSyncFlag.ReimportDeleted],
+                    appendNotes = flags[BankSyncFlag.AppendNotes],
                     payment = mappings?.get("payment") ?: DEFAULT_MAPPING,
                     deposit = mappings?.get("deposit") ?: DEFAULT_MAPPING,
                 )
@@ -421,6 +424,18 @@ class BankSyncService(
     internal class BankSyncFailure(val problem: String, val status: String?) : Exception(problem)
 
     internal companion object {
+        /**
+         * Notes of a matched transaction. Actual only fills empty notes (`original ?? bank`); with
+         * [append] on, the bank's text follows notes already there (a name or tag), once, so a
+         * repeated sync does not add it again.
+         */
+        fun mergedNotes(original: String?, bank: String?, append: Boolean): String? = when {
+            original == null -> bank
+            !append || bank.isNullOrBlank() || original.contains(bank) -> original
+            original.isBlank() -> bank
+            else -> "${original.trimEnd()} · $bank"
+        }
+
         /**
          * Actual's `amountToInteger` (`Math.round(amount * 100)`), which upstream #9612 now uses for a
          * SimpleFIN amount instead of `parseInt(text.replace('.', ''))`, so `12.5`, `12` and `12.250` are

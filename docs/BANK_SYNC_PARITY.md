@@ -191,6 +191,7 @@ Actua: `BankSyncService.sync` (`data/bank/BankSyncService.kt:107-211`), `ImportR
 | New rows' `sort_order` | `now − index × 1024`, download order; split children `0 − index` | same | Match ([#1007](https://github.com/azimul-kabir/actua/issues/1007)) |
 | Category learning | `learnCategories = false` for imports | not run | Match |
 | Per-account preferences (`sync-import-pending`, `sync-import-notes`, `sync-import-transactions`, `sync-update-dates`, `sync-reimport-deleted`, `custom-sync-mappings`) | read from synced `preferences` | read and applied the same way; editable per account from Manage Bank Sync | Match ([#1006](https://github.com/azimul-kabir/actua/issues/1006)) |
+| Bank notes on a matched row that already has notes | fill-only: existing notes are kept and the bank's are dropped | optional per-account **Add bank notes to existing notes** (off by default, `actuali:sync-append-notes-<id>`): the bank's text follows existing notes once | Actua extension ([#2223](https://github.com/azimul-kabir/actua/issues/2223)) |
 
 ## 6. File import
 
