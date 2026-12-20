@@ -481,6 +481,8 @@
     <string name="fs_sync_update_dates_desc">将已匹配的交易移到银行报告的日期。</string>
     <string name="fs_sync_reimport_deleted">重新导入已删除的交易</string>
     <string name="fs_sync_reimport_deleted_desc">如果您删除的银行交易再次被下载，则将其恢复。</string>
+    <string name="fs_sync_append_notes">将银行备注追加到现有备注</string>
+    <string name="fs_sync_append_notes_desc">当银行交易与已有备注的交易匹配时，在其后追加银行的说明。</string>
     <string name="fs_pluggyai_per_budget">仅为此预算存储</string>
     <string name="fs_pluggyai_per_budget_desc">将这些凭据在服务器上仅保存给此预算，而不是所有人。需要预算的访问权限，而非服务器管理员权限。</string>
     <string name="fs_shared_credentials_note">在此保存的凭据存储在你的 Actual 服务器上，使用该服务器的所有人都可以用它们同步。</string>

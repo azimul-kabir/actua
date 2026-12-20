@@ -504,6 +504,8 @@
     <string name="fs_sync_update_dates_desc">Eine zugeordnete Transaktion auf das von der Bank gemeldete Datum verschieben.</string>
     <string name="fs_sync_reimport_deleted">Gelöschte Transaktionen erneut importieren</string>
     <string name="fs_sync_reimport_deleted_desc">Eine von dir gelöschte Banktransaktion wiederherstellen, wenn sie erneut heruntergeladen wird.</string>
+    <string name="fs_sync_append_notes">Bankhinweise an vorhandene Notizen anhängen</string>
+    <string name="fs_sync_append_notes_desc">Passt eine Banktransaktion zu einer mit Notizen, wird die Bankbeschreibung dahinter ergänzt.</string>
     <string name="fs_pluggyai_per_budget">Nur für dieses Budget speichern</string>
     <string name="fs_pluggyai_per_budget_desc">Diese Zugangsdaten auf dem Server nur für dieses Budget statt für alle aufbewahren. Erfordert Zugriff auf das Budget, keine Server-Administration.</string>
     <string name="fs_shared_credentials_note">Hier gespeicherte Zugangsdaten liegen auf deinem Actual-Server, und alle, die diesen Server nutzen, können damit synchronisieren.</string>

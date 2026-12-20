@@ -128,7 +128,8 @@ are off by default and apply to captured notifications, shared or pasted alert t
 broadcasts, including the Tasker plugin; `payee` and `notes` sent by an automation app always win.
 **Note text for imports** (shown while notes are on) replaces "Imported from <source>" with your own
 text, up to 100 characters; `{app}` is replaced by the source name, so two people sharing a budget can
-each use "Sam: {app}". It is saved on this device only, not synced, and left empty it keeps the default.
+each use "Sam: {app}". The text can be a tag, such as `#sam`. With **Add bank notes to existing notes** on for
+the account in Manage Bank Sync, a later bank sync that matches the row adds the bank's description after it. It is saved on this device only, not synced, and left empty it keeps the default.
 Rows already waiting in review keep their values. A row with no payee imports without one, as in
 Actual. Statement files are not affected.
 

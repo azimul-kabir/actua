@@ -481,6 +481,8 @@
     <string name="fs_sync_update_dates_desc">一致した取引を、銀行が報告する日付に移動します。</string>
     <string name="fs_sync_reimport_deleted">削除した取引を再インポート</string>
     <string name="fs_sync_reimport_deleted_desc">削除した銀行取引が再度ダウンロードされた場合に、元に戻します。</string>
+    <string name="fs_sync_append_notes">銀行のメモを既存のメモに追加</string>
+    <string name="fs_sync_append_notes_desc">銀行の取引がメモのある取引と一致した場合、そのメモの後ろに銀行の説明を追加します。</string>
     <string name="fs_pluggyai_per_budget">この予算専用に保存</string>
     <string name="fs_pluggyai_per_budget_desc">この認証情報を、全員用ではなくこの予算用としてサーバーに保存します。サーバー管理者ではなく、予算へのアクセス権が必要です。</string>
     <string name="fs_shared_credentials_note">ここで保存した認証情報は Actual サーバーに保存され、そのサーバーを使うすべての人がこれを使って同期できます。</string>

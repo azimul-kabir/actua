@@ -550,6 +550,8 @@
     <string name="fs_sync_update_dates_desc">Переносить сопоставленную транзакцию на дату, указанную банком.</string>
     <string name="fs_sync_reimport_deleted">Повторно импортировать удалённые транзакции</string>
     <string name="fs_sync_reimport_deleted_desc">Возвращать удалённую вами банковскую транзакцию, если она загружается снова.</string>
+    <string name="fs_sync_append_notes">Добавлять заметки банка к существующим</string>
+    <string name="fs_sync_append_notes_desc">Если банковская транзакция совпала с транзакцией, у которой уже есть заметки, описание банка добавляется после них.</string>
     <string name="fs_pluggyai_per_budget">Хранить только для этого бюджета</string>
     <string name="fs_pluggyai_per_budget_desc">Хранить эти учётные данные на сервере для этого бюджета, а не для всех. Нужен доступ к бюджету, а не права администратора сервера.</string>
     <string name="fs_shared_credentials_note">Сохранённые здесь данные хранятся на вашем сервере Actual, и синхронизировать с ними может каждый, кто пользуется этим сервером.</string>

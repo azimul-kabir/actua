@@ -727,6 +727,7 @@ private fun SyncSettingsSheet(
         Triple(BankSyncFlag.ImportTransactions, R.string.fs_sync_import_transactions, R.string.fs_sync_import_transactions_desc),
         Triple(BankSyncFlag.UpdateDates, R.string.fs_sync_update_dates, R.string.fs_sync_update_dates_desc),
         Triple(BankSyncFlag.ReimportDeleted, R.string.fs_sync_reimport_deleted, R.string.fs_sync_reimport_deleted_desc),
+        Triple(BankSyncFlag.AppendNotes, R.string.fs_sync_append_notes, R.string.fs_sync_append_notes_desc),
     )
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
