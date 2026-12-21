@@ -12,7 +12,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added other accounts to the payee picker when reviewing captured and imported transactions, so a row can be made a transfer ([#PR](https://github.com/azimul-kabir/actua/pull/PR))
+- Added other accounts to the payee picker when reviewing captured and imported transactions, so a row can be made a transfer ([#2228](https://github.com/azimul-kabir/actua/pull/2228))
 - Added an optional Bank Sync setting, off by default, that adds the bank's notes after the notes a matched transaction already has ([#2224](https://github.com/azimul-kabir/actua/pull/2224))
 - Added Insights, ready-made reports worked out on your device, as an alternative to Actual dashboards on the Reports tab ([#2205](https://github.com/azimul-kabir/actua/pull/2205))
 - The category picker now lists the categories that match an expense or income first and folds the rest behind "Show other categories" ([#2200](https://github.com/azimul-kabir/actua/pull/2200))
