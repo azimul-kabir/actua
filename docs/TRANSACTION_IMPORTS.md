@@ -133,6 +133,9 @@ the account in Manage Bank Sync, a later bank sync that matches the row adds the
 Rows already waiting in review keep their values. A row with no payee imports without one, as in
 Actual. Statement files are not affected.
 
+In the review, the payee picker also lists **Transfer: <account>** for each other open account. Choosing one
+imports the row as a transfer to that account, with its other leg created, as when a rule sets a transfer payee.
+
 ### Custom capture patterns
 
 In **Import transactions → Capture patterns**, add a pattern for any source or one of the apps

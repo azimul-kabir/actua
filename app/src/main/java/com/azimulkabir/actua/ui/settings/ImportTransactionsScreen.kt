@@ -1021,7 +1021,9 @@ fun ImportTransactionsScreen(
                             isError = invalid, singleLine = true, modifier = Modifier.fillMaxWidth())
                         PickerTextField(
                             label = stringResource(R.string.payee), value = row.payee,
-                            options = distinctPayeeOptions,
+                            // Other accounts are offered as transfer payees (#2227), except the row's own account.
+                            options = distinctPayeeOptions + openAccounts
+                                .filter { it.id != row.targetAccountId() }.map { TRANSFER_PAYEE_PREFIX + it.name },
                             onValueChange = { rows[index] = row.copy(payee = it) },
                             allowCustom = true,
                             placeholder = stringResource(R.string.transaction_choose_payee),
@@ -1054,7 +1056,9 @@ fun ImportTransactionsScreen(
             }
             val selected = rows.filter(ReviewRow::selected)
             val reviewed = selected.mapNotNull { row ->
-                row.toCandidateOrNull()?.let { ReviewedCandidate(it, row.targetAccountId(), row.addAsNew) }
+                row.toCandidateOrNull()?.let { candidate ->
+                    ReviewedCandidate(candidate.asTransferPayee(openAccounts), row.targetAccountId(), row.addAsNew)
+                }
             }
             val importPlan = groupImportRows(reviewed)
             val waiting = importPlan.unassigned.size
@@ -1211,6 +1215,16 @@ internal fun importProblemMessage(problem: ImportProblem): String = when (proble
     ImportProblemCode.AMOUNT_TOO_LARGE -> stringResource(R.string.import_problem_amount_too_large)
     ImportProblemCode.INVALID_TYPE -> stringResource(R.string.import_problem_type)
     ImportProblemCode.INVALID_DATE -> stringResource(R.string.import_problem_date_format)
+}
+
+/**
+ * A payee chosen as "Transfer: <account>" becomes that account's name, which is its transfer payee's
+ * name, so the import creates the transfer and its other leg like any payee-driven transfer (#1007).
+ */
+internal fun ImportCandidate.asTransferPayee(accounts: List<Account>): ImportCandidate {
+    if (!payee.startsWith(TRANSFER_PAYEE_PREFIX)) return this
+    val name = payee.removePrefix(TRANSFER_PAYEE_PREFIX).trim()
+    return accounts.firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { copy(payee = it.name) } ?: this
 }
 
 private fun ReviewRow.toCandidateOrNull(): ImportCandidate? = runCatching {
