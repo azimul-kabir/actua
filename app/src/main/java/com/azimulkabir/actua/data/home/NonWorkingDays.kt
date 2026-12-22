@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 /**
  * The days that are not working days for the user: the weekend days plus any listed holidays.
- * Device-local and display-only; Actual keeps its own Saturday/Sunday handling.
+ * Display-only; Actual keeps its own Saturday/Sunday handling.
  */
 data class NonWorkingDays(
     val weekend: Set<DayOfWeek> = MonthStartRule.DEFAULT_WEEKEND_DAYS,

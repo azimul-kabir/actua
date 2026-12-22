@@ -979,8 +979,9 @@ fun AppNavigation(
     var hideIncomeGroupInBudget by settingsPreferenceState.hideIncomeGroupInBudget
     SyncDisplaySettingsEffect(
         repository, activeBudgetId, dataVersion,
-        syncedDisplayValues(budgetDisplay, hideIncomeGroupInBudget, showRunningBalance, conventionalAmountEntry),
+        syncedDisplayValues(budgetDisplay, hideIncomeGroupInBudget, showRunningBalance, conventionalAmountEntry, homeMonthStart),
     ) { applied ->
+        homeBudgetPreferencesState.applySynced(applied)
         budgetDisplay.withSynced(applied).let { if (it != budgetDisplay) onBudgetDisplayChange(it) }
         applied[SyncedSettings.HIDE_INCOME_GROUP]?.toBooleanStrictOrNull()?.let {
             displayPreferences.hideIncomeGroupInBudget = it

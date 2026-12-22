@@ -370,13 +370,13 @@
     <string name="home_summary_start_title">Le mois commence le jour</string>
     <string name="home_summary_start_earlier">Commencer la période un jour plus tôt</string>
     <string name="home_summary_start_later">Commencer la période un jour plus tard</string>
-    <string name="home_summary_start_description">Le jour 1 correspond au mois civil. Choisissez un autre jour si vous êtes payé en milieu de mois : le résumé de l’accueil, les périodes prédéfinies des rapports personnalisés (Ce mois-ci, Mois dernier, N derniers mois) et la période par défaut des cartes Résumé, Flux de trésorerie et Sankey vont alors de ce jour à la veille du suivant. Ce réglage ne s’applique qu’à cet appareil ; Actual affiche des mois civils. Les mois courts utilisent leur dernier jour.</string>
+    <string name="home_summary_start_description">Le jour 1 correspond au mois civil. Choisissez un autre jour si vous êtes payé en milieu de mois : le résumé de l’accueil, les périodes prédéfinies des rapports personnalisés (Ce mois-ci, Mois dernier, N derniers mois) et la période par défaut des cartes Résumé, Flux de trésorerie et Sankey vont alors de ce jour à la veille du suivant. Ce réglage est synchronisé avec ce budget ; Actual affiche des mois civils. Les mois courts utilisent leur dernier jour.</string>
     <string name="home_summary_start_adjustment_title">Si le jour de début tombe un jour de week-end</string>
     <string name="home_summary_adjustment_none">Conserver ce jour</string>
     <string name="home_summary_adjustment_previous">Jour ouvré précédent</string>
     <string name="home_summary_adjustment_next">Jour ouvré suivant</string>
     <string name="home_summary_weekend_title">Jours de week-end</string>
-    <string name="home_summary_weekend_description">Les jours de week-end sont ignorés lorsque le début du mois est ramené à un jour ouvré ; c’est aussi à ces jours que sont affichés comme échus les échéanciers qui évitent les week-ends. Actual conserve toujours le samedi et le dimanche : cela ne modifie donc que ce que vous voyez sur cet appareil. Les jours fériés que vous listez ci-dessous sont ignorés de la même façon.</string>
+    <string name="home_summary_weekend_description">Les jours de week-end sont ignorés lorsque le début du mois est ramené à un jour ouvré ; c’est aussi à ces jours que sont affichés comme échus les échéanciers qui évitent les week-ends. Actual conserve toujours le samedi et le dimanche : cela ne modifie donc que ce que vous voyez dans cette application. Les jours fériés que vous listez ci-dessous sont ignorés de la même façon.</string>
     <string name="settings_holidays_row_title">Jours fériés</string>
     <string name="settings_holidays_row_none">Aucun</string>
     <string name="settings_holidays_row_count">%1$d dans la liste</string>
