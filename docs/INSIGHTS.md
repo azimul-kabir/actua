@@ -1,12 +1,12 @@
 # Insights
 
-Insights is a second view of the Reports tab: ready-made reports worked out on the device, with nothing to set up. Actual's dashboards and custom reports are still there, and the Reports tab shows one or the other.
+Insights is a second view of the Reports tab: ready-made reports worked out on the device, with nothing to set up, and reports you save yourself. Actual's dashboards and custom reports are still there, and the Reports tab shows one or the other.
 
 - **Switch:** Show Insights in the dashboard picker, ⋮ → Show Actual dashboards in Insights, or Manage → Appearance → Reports tab. Actual dashboards is the default.
 - **Storage:** the choice is a device setting (`reports_show_insights` in `display_preferences`). It isn't synced, so each device can show a different view.
-- **Writes:** none. Insights reads the budget and never changes it, including Actual's `dashboard`, `dashboard_pages` and `custom_reports` tables.
+- **Writes:** only saved reports, and only when you add, edit, move or delete one. Nothing else in the budget changes, including Actual's `dashboard`, `dashboard_pages` and `custom_reports` tables.
 
-Code: `data/insights/Insights.kt` (the calculations, `InsightsEngine`), `ActuaRepository.insightsData()` (one read of transactions, accounts, categories, this month's budget and schedules) and `ui/reports/insights/InsightsScreen.kt`. Tests: `src/test/.../data/insights/InsightsEngineTest.kt`.
+Code: `data/insights/Insights.kt` (the calculations, `InsightsEngine`) and `SavedReports.kt` (the saved report rows), `ActuaRepository.insightsData()` (one read of transactions, accounts, categories, this month's budget and schedules) and `savedInsightsReports()`, and `InsightsScreen.kt` and `SavedReportsTab.kt` in `ui/reports/insights/`. Tests: `InsightsEngineTest.kt` and `SavedReportsTest.kt` in `src/test/.../data/insights/`, and `ActuaRepositorySavedInsightsReportsTest.kt` in `src/androidTest`.
 
 ## What counts
 
@@ -29,7 +29,13 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 - **Trends:** 12 months of spending for one category, or all spending, with this month dashed because it isn't over. Also a calendar of this month's spending by day (tap a day for its income and spending, then the summary for its transactions), and the period's top payees.
 - **Net worth:** every open account (plus closed ones with a balance). The line walks back from today's balances by later transactions, so it agrees with the balances shown. The balance forecast adds this month's remaining scheduled transactions to the budget accounts' balance. A transfer between two budget accounts moves nothing. Accounts fold into the groups the Accounts tab uses (or On budget and Off budget when none are grouped), each with its total and share of assets; tap a group to see its accounts.
 
+- **Saved:** your own reports, each one of eight types (cash flow, spending, category trend, spending by day, top payees, net worth, balance forecast or budget pace) with an optional name and its own period, accounts, grouping and categories, as far as the type uses them. Add one with Add report; ⋮ on a report edits, moves or deletes it.
+
+## Saved reports
+
+Saved reports are rows in the budget's synced `preferences` table, so they follow the budget to every device. The format is shared with Actuali: [SHARED_REPORTS_FORMAT.md](SHARED_REPORTS_FORMAT.md). Actuali doesn't read it yet. The period, account and grouping chips on the other tabs stay on the device and reset.
+
 ## Not yet
 
-- Cards can't be customized, and there are no saved Insights reports.
-- Report setups don't sync. Syncing them through the budget's `preferences` table, in a format shared with Actuali, is tracked in [#2204](https://github.com/azimul-kabir/actua/issues/2204).
+- The cards on the four ready-made tabs can't be customized.
+- A saved report can't be given fixed dates in Actua. One set in another app is shown and kept.

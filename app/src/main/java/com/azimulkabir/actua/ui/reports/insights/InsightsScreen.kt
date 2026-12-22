@@ -64,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.insights.CashFlow
 import com.azimulkabir.actua.data.insights.CategoryTrend
 import com.azimulkabir.actua.data.insights.DaySpend
 import com.azimulkabir.actua.data.insights.Forecast
@@ -74,8 +75,10 @@ import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.insights.InsightsGroupBy
 import com.azimulkabir.actua.data.insights.InsightsOverview
 import com.azimulkabir.actua.data.insights.InsightsPeriod
+import com.azimulkabir.actua.data.insights.MonthFlow
 import com.azimulkabir.actua.data.insights.NetWorth
 import com.azimulkabir.actua.data.insights.NetWorthGroup
+import com.azimulkabir.actua.data.insights.SavedReportList
 import com.azimulkabir.actua.data.insights.SpendingBreakdown
 import com.azimulkabir.actua.data.insights.SpendingSlice
 import com.azimulkabir.actua.model.ReportCategory
@@ -113,6 +116,7 @@ private enum class InsightsTab(val label: Int) {
     SPENDING(R.string.insights_tab_spending),
     TRENDS(R.string.insights_tab_trends),
     NET_WORTH(R.string.insights_tab_net_worth),
+    SAVED(R.string.insights_tab_saved),
 }
 
 private const val ALL_ACCOUNTS = "all"
@@ -120,7 +124,8 @@ private const val PIE_SLICES = 6
 
 /**
  * Insights: the Reports tab's on-device mode. Four fixed views worked out from transactions, budgets,
- * accounts and schedules; nothing is read from or written to Actual's dashboards.
+ * accounts and schedules, and the budget's saved reports; nothing is read from or written to Actual's
+ * dashboards.
  */
 @Composable
 fun InsightsScreen(
@@ -133,6 +138,8 @@ fun InsightsScreen(
     onEditTransaction: ((Transaction) -> Unit)? = null,
     hasFab: Boolean = true,
     scrollToTopRequest: Int = 0,
+    savedReports: SavedReportList? = null,
+    savedReportActions: SavedReportActions = SavedReportActions(),
 ) {
     val listState = rememberLazyListState()
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
@@ -142,6 +149,9 @@ fun InsightsScreen(
     var groupBy by rememberSaveable { mutableStateOf(InsightsGroupBy.CATEGORY) }
     var trendCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var drill by remember { mutableStateOf<ReportCategory?>(null) }
+
+    // The saved report being edited: its id, "" for a new one, or null when the editor is closed.
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
 
     val accounts = data?.accounts.orEmpty().filterNot { it.closed }
     val accountIds: Set<String>? = when (accountChoice) {
@@ -161,7 +171,8 @@ fun InsightsScreen(
             item { Header(onShowDashboards) }
             item { TabPills(tab) { tab = it } }
             // Net worth always covers every account, and its forecast every budget account.
-            if (tab != InsightsTab.NET_WORTH) item {
+            // A saved report has its own period and accounts.
+            if (tab != InsightsTab.NET_WORTH && tab != InsightsTab.SAVED) item {
                 Filters(
                     period = period,
                     onPeriod = { period = it },
@@ -170,7 +181,7 @@ fun InsightsScreen(
                     onAccountChoice = { accountChoice = it },
                 )
             }
-            if (engine == null) {
+            if (engine == null || (tab == InsightsTab.SAVED && savedReports == null)) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
@@ -181,7 +192,22 @@ fun InsightsScreen(
                 InsightsTab.SPENDING -> spendingItems(engine, period, groupBy, { groupBy = it }, hideDecimals) { drill = it }
                 InsightsTab.TRENDS -> trendItems(engine, period, trendCategory, { trendCategory = it }, hideDecimals) { drill = it }
                 InsightsTab.NET_WORTH -> netWorthItems(data!!, hideDecimals)
+                InsightsTab.SAVED -> savedReportItems(
+                    data!!, monthStart, savedReports!!, savedReportActions, hideDecimals, onEdit = { editing = it },
+                ) { drill = it }
             }
+        }
+    }
+    editing?.let { id ->
+        val report = savedReports?.reports?.firstOrNull { it.id == id }
+        // A report deleted elsewhere while it was open has nothing left to edit.
+        if (data != null && savedReports != null && (id.isEmpty() || report != null)) {
+            SavedReportEditor(
+                report = report,
+                data = data,
+                onSave = { editing = null; savedReportActions.save(it) },
+                onDismiss = { editing = null },
+            )
         }
     }
     drill?.let { segment ->
@@ -198,7 +224,7 @@ fun InsightsScreen(
 
 /** Runs [compute] off the main thread whenever its keys change; null until the first result. */
 @Composable
-private fun <T> rememberComputed(vararg keys: Any?, compute: () -> T): T? {
+internal fun <T> rememberComputed(vararg keys: Any?, compute: () -> T): T? {
     val result by produceState<T?>(null, *keys) { value = withContext(Dispatchers.Default) { compute() } }
     return result
 }
@@ -302,7 +328,7 @@ private fun Filters(
 }
 
 @Composable
-private fun InsightsChip(selected: Boolean, label: String, onClick: () -> Unit) {
+internal fun InsightsChip(selected: Boolean, label: String, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -324,7 +350,7 @@ private fun periodLabel(period: InsightsPeriod): String = stringResource(
 )
 
 @Composable
-private fun groupByLabel(groupBy: InsightsGroupBy): String = stringResource(
+internal fun groupByLabel(groupBy: InsightsGroupBy): String = stringResource(
     when (groupBy) {
         InsightsGroupBy.CATEGORY -> R.string.insights_group_category
         InsightsGroupBy.GROUP -> R.string.insights_group_group
@@ -360,34 +386,37 @@ private fun LazyListScope.overviewItems(engine: InsightsEngine, period: Insights
 }
 
 @Composable
-private fun Loading() {
+internal fun Loading() {
     Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }
 
 @Composable
-private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
-    val palette = rememberChartPalette()
+internal fun CashFlowCard(flow: CashFlow, months: List<MonthFlow>, hideDecimals: Boolean) {
     val locale = appLocale()
+    ChartCard(
+        title = stringResource(R.string.insights_cash_flow),
+        headlineValue = formatMoneyCents(flow.netCents, hideDecimals, showPositiveSign = true),
+        caption = stringResource(
+            R.string.insights_cash_flow_caption,
+            formatMoneyCents(flow.incomeCents, hideDecimals),
+            formatMoneyCents(flow.spentCents, hideDecimals),
+        ),
+    ) {
+        GroupedBarChart(
+            points = months.map { ReportPoint(monthLabel(it.month, locale), it.incomeCents, it.spentCents) },
+            hideDecimals = hideDecimals,
+            onDrillDown = {},
+            primaryLabel = stringResource(R.string.insights_income),
+            secondaryLabel = stringResource(R.string.insights_spent),
+            chartHeight = 140.dp,
+        )
+    }
+}
+
+@Composable
+private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        val net = o.cashFlow.netCents
-        ChartCard(
-            title = stringResource(R.string.insights_cash_flow),
-            headlineValue = formatMoneyCents(net, hideDecimals, showPositiveSign = true),
-            caption = stringResource(
-                R.string.insights_cash_flow_caption,
-                formatMoneyCents(o.cashFlow.incomeCents, hideDecimals),
-                formatMoneyCents(o.cashFlow.spentCents, hideDecimals),
-            ),
-        ) {
-            GroupedBarChart(
-                points = o.months.map { ReportPoint(monthLabel(it.month, locale), it.incomeCents, it.spentCents) },
-                hideDecimals = hideDecimals,
-                onDrillDown = {},
-                primaryLabel = stringResource(R.string.insights_income),
-                secondaryLabel = stringResource(R.string.insights_spent),
-                chartHeight = 140.dp,
-            )
-        }
+        CashFlowCard(o.cashFlow, o.months, hideDecimals)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             val rate = o.cashFlow.savingsRate
             val previousRate = o.previousCashFlow.savingsRate
@@ -410,33 +439,7 @@ private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
                 modifier = Modifier.weight(1f),
             )
         }
-        InsightsCard(stringResource(R.string.insights_budget_pace)) {
-            val monthShare = o.dayOfMonth.toDouble() / o.daysInMonth
-            Text(
-                stringResource(R.string.insights_budget_pace_caption, o.dayOfMonth, o.daysInMonth, (monthShare * 100).roundToInt()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (o.pace.isEmpty()) {
-                Text(stringResource(R.string.insights_budget_pace_empty), style = MaterialTheme.typography.bodyMedium)
-            }
-            o.pace.take(5).forEach { line ->
-                val color = when {
-                    line.isOver -> palette.semantic.expense
-                    // A bill paid in full, or not yet paid, is where it should be.
-                    !line.isEveryday -> MaterialTheme.colorScheme.primary
-                    line.ratio > monthShare * 1.1 -> palette.semantic.overspending
-                    else -> palette.semantic.income
-                }
-                PaceRow(
-                    name = line.name,
-                    amount = "${formatMoneyCents(line.spentCents, hideDecimalPlaces = true)} / ${formatMoneyCents(line.budgetedCents, hideDecimalPlaces = true)}",
-                    fraction = line.ratio.toFloat(),
-                    marker = monthShare.toFloat(),
-                    color = color,
-                )
-            }
-        }
+        BudgetPaceCard(o)
         InsightsCard(stringResource(R.string.insights_highlights)) {
             if (o.insights.isEmpty()) {
                 Text(stringResource(R.string.insights_highlights_empty), style = MaterialTheme.typography.bodyMedium)
@@ -451,6 +454,38 @@ private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
                     Text(insightText(insight, hideDecimals), style = MaterialTheme.typography.bodyMedium)
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun BudgetPaceCard(o: InsightsOverview) {
+    val palette = rememberChartPalette()
+    InsightsCard(stringResource(R.string.insights_budget_pace)) {
+        val monthShare = o.dayOfMonth.toDouble() / o.daysInMonth
+        Text(
+            stringResource(R.string.insights_budget_pace_caption, o.dayOfMonth, o.daysInMonth, (monthShare * 100).roundToInt()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (o.pace.isEmpty()) {
+            Text(stringResource(R.string.insights_budget_pace_empty), style = MaterialTheme.typography.bodyMedium)
+        }
+        o.pace.take(5).forEach { line ->
+            val color = when {
+                line.isOver -> palette.semantic.expense
+                // A bill paid in full, or not yet paid, is where it should be.
+                !line.isEveryday -> MaterialTheme.colorScheme.primary
+                line.ratio > monthShare * 1.1 -> palette.semantic.overspending
+                else -> palette.semantic.income
+            }
+            PaceRow(
+                name = line.name,
+                amount = "${formatMoneyCents(line.spentCents, hideDecimalPlaces = true)} / ${formatMoneyCents(line.budgetedCents, hideDecimalPlaces = true)}",
+                fraction = line.ratio.toFloat(),
+                marker = monthShare.toFloat(),
+                color = color,
+            )
         }
     }
 }
@@ -479,7 +514,7 @@ private fun insightText(insight: Insight, hideDecimals: Boolean): String {
 }
 
 @Composable
-private fun InsightsCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun InsightsCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -565,7 +600,7 @@ private fun LazyListScope.spendingItems(
 }
 
 @Composable
-private fun SpendingCards(b: SpendingBreakdown, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+internal fun SpendingCards(b: SpendingBreakdown, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
     val palette = rememberChartPalette()
     val otherLabel = stringResource(R.string.insights_other)
     val named = b.slices.map { it.copy(name = sliceName(it.key, it.name)) }
@@ -671,7 +706,7 @@ private fun LazyListScope.trendItems(
 }
 
 @Composable
-private fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>, onCategory: (String?) -> Unit, hideDecimals: Boolean) {
+internal fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>, onCategory: (String?) -> Unit, hideDecimals: Boolean) {
     var open by remember { mutableStateOf(false) }
     val locale = appLocale()
     val name = if (trend.categoryId == null) stringResource(R.string.insights_all_spending) else sliceName(trend.categoryId, trend.name)
@@ -680,7 +715,8 @@ private fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>,
         title = stringResource(R.string.insights_category_trend),
         headlineValue = name,
         caption = stringResource(R.string.insights_trend_caption, formatMoneyCents(trend.averageCents, hideDecimalPlaces = true)),
-        menuContent = {
+        // A saved report's category is part of its setup, so its card has nothing to choose.
+        menuContent = if (choices.isEmpty()) null else ({
             Box {
                 IconButton(onClick = { open = true }) {
                     Icon(Icons.Outlined.ArrowDropDown, contentDescription = stringResource(R.string.insights_choose_category))
@@ -692,7 +728,7 @@ private fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>,
                     }
                 }
             }
-        },
+        }),
     ) {
         LineChart(
             periods = trend.months.map { monthLabel(it.first, locale) },
@@ -707,7 +743,7 @@ private fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>,
 }
 
 @Composable
-private fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+internal fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
     val locale = appLocale()
     val firstDay = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val max = days.maxOfOrNull { it.cents }?.coerceAtLeast(1) ?: 1
@@ -796,7 +832,7 @@ private fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (R
 }
 
 @Composable
-private fun TopPayeesCard(payees: List<SpendingSlice>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+internal fun TopPayeesCard(payees: List<SpendingSlice>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
     InsightsCard(stringResource(R.string.insights_top_payees)) {
         if (payees.isEmpty()) Text(stringResource(R.string.insights_no_spending), style = MaterialTheme.typography.bodyMedium)
         val max = payees.maxOfOrNull { it.cents }?.coerceAtLeast(1) ?: 1
@@ -836,7 +872,7 @@ private fun LazyListScope.netWorthItems(data: InsightsData, hideDecimals: Boolea
 }
 
 @Composable
-private fun NetWorthCards(nw: NetWorth, forecast: Forecast?, hideDecimals: Boolean) {
+internal fun NetWorthCards(nw: NetWorth, forecast: Forecast?, hideDecimals: Boolean) {
     val palette = rememberChartPalette()
     val locale = appLocale()
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -935,36 +971,42 @@ private fun NetWorthCards(nw: NetWorth, forecast: Forecast?, hideDecimals: Boole
                 }
             }
         }
-        if (forecast != null) {
-            val dateText = forecast.date.format(DateTimeFormatter.ofPattern("MMM d", locale))
-            InsightsCard(stringResource(R.string.insights_forecast)) {
-                Text(
-                    if (forecast.occurrences > 0) {
-                        pluralStringResource(R.plurals.insights_forecast_caption, forecast.occurrences, forecast.occurrences)
-                    } else {
-                        stringResource(R.string.insights_forecast_none)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(formatMoneyCents(forecast.endCents, hideDecimals), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(
-                        stringResource(R.string.insights_forecast_on, dateText),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
-                }
-                if (forecast.lowCents < forecast.startCents && forecast.lowCents < forecast.endCents) {
-                    Text(
-                        stringResource(R.string.insights_forecast_low, formatMoneyCents(forecast.lowCents, hideDecimals)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (forecast.lowCents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+        if (forecast != null) ForecastCard(forecast, hideDecimals)
+    }
+}
+
+/** [budgetAccounts] is false for a forecast of chosen accounts, which the caption doesn't describe. */
+@Composable
+internal fun ForecastCard(forecast: Forecast, hideDecimals: Boolean, budgetAccounts: Boolean = true) {
+    val palette = rememberChartPalette()
+    val locale = appLocale()
+    val dateText = forecast.date.format(DateTimeFormatter.ofPattern("MMM d", locale))
+    InsightsCard(stringResource(R.string.insights_forecast)) {
+        if (budgetAccounts || forecast.occurrences == 0) Text(
+            if (forecast.occurrences > 0) {
+                pluralStringResource(R.plurals.insights_forecast_caption, forecast.occurrences, forecast.occurrences)
+            } else {
+                stringResource(R.string.insights_forecast_none)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(formatMoneyCents(forecast.endCents, hideDecimals), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.width(Spacing.sm))
+            Text(
+                stringResource(R.string.insights_forecast_on, dateText),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+        if (forecast.lowCents < forecast.startCents && forecast.lowCents < forecast.endCents) {
+            Text(
+                stringResource(R.string.insights_forecast_low, formatMoneyCents(forecast.lowCents, hideDecimals)),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (forecast.lowCents < 0) palette.semantic.expense else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

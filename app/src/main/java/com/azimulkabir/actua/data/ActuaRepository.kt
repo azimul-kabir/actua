@@ -25,6 +25,9 @@ import com.azimulkabir.actua.data.budget.BudgetAverages
 import com.azimulkabir.actua.data.budget.BudgetMovementNote
 import com.azimulkabir.actua.data.budget.PayeeSuggestions
 import com.azimulkabir.actua.data.budget.ActualBudgetWriter
+import com.azimulkabir.actua.data.insights.SavedReport
+import com.azimulkabir.actua.data.insights.SavedReportList
+import com.azimulkabir.actua.data.insights.SavedReports
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.RatingPromptPreferences
 import com.azimulkabir.actua.data.preferences.SupportPromptPreferences
@@ -2044,6 +2047,52 @@ class ActuaRepository(context: Context) {
             schedules = schedules,
             today = today,
         )
+    }
+
+    /** The budget's saved Insights reports in order, see [SavedReports]. */
+    fun savedInsightsReports(): SavedReportList {
+        val db = actualDatabase ?: return SavedReportList.EMPTY
+        return SavedReports.list(db.fetchIconRows(SavedReports.REPORT_PREFIX), savedReportLayout(db))
+    }
+
+    private fun savedReportLayout(db: ActualBudgetDatabase): String? =
+        db.fetchPreferences(listOf(SavedReports.LAYOUT_ID))[SavedReports.LAYOUT_ID]
+
+    /** Adds or updates a saved report. A new one goes last. False when its row can't be edited here. */
+    fun saveInsightsReport(report: SavedReport): Boolean {
+        val db = actualDatabase ?: return false
+        val rows = db.fetchIconRows(SavedReports.REPORT_PREFIX)
+        val existing = rows[report.id]
+        val value = SavedReports.encode(existing, report, java.time.Instant.now()) ?: return false
+        if (value == existing) return true
+        val writes = linkedMapOf<String, String?>(SavedReports.REPORT_PREFIX + report.id to value)
+        if (existing == null) {
+            val layout = savedReportLayout(db)
+            val order = SavedReports.order(rows, layout) - report.id + report.id
+            SavedReports.encodeLayout(layout, order)?.let { writes[SavedReports.LAYOUT_ID] = it }
+        }
+        actualEntities!!.setPreferences(writes)
+        return true
+    }
+
+    /** Deletes a saved report by clearing its row, so the delete syncs. */
+    fun deleteInsightsReport(id: String): Boolean {
+        val db = actualDatabase ?: return false
+        if (db.fetchIconRows(SavedReports.REPORT_PREFIX)[id] == null) return true
+        actualEntities!!.setPreference(SavedReports.REPORT_PREFIX + id, null)
+        return true
+    }
+
+    /** Moves a saved report one place up or down the list. */
+    fun moveInsightsReport(id: String, up: Boolean): Boolean {
+        val db = actualDatabase ?: return false
+        val rows = db.fetchIconRows(SavedReports.REPORT_PREFIX)
+        val layout = savedReportLayout(db)
+        val visible = SavedReports.list(rows, layout).reports.map { it.id }
+        val order = SavedReports.moved(SavedReports.order(rows, layout), visible, id, up) ?: return true
+        val value = SavedReports.encodeLayout(layout, order) ?: return false
+        actualEntities!!.setPreference(SavedReports.LAYOUT_ID, value)
+        return true
     }
 
     /** The dashboard cards the Report card home-screen widget can show, in dashboard order. */

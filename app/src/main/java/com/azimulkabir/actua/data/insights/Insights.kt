@@ -219,13 +219,16 @@ data class Forecast(val date: LocalDate, val startCents: Long, val endCents: Lon
 /**
  * [monthStart] sets where each month begins for periods, the monthly charts, the spending calendar, net
  * worth history and the month-end forecast. Budget pace stays on the budget's calendar month.
+ * [categoryIds] narrows income and spending to those categories; balances and budget pace ignore it.
  */
 class InsightsEngine(
     private val data: InsightsData,
     accountIds: Set<String>? = null,
     private val monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
+    categoryIds: Set<String>? = null,
 ) {
     private val today = data.today
+    private val onlyCategories = categoryIds?.takeIf { it.isNotEmpty() }
 
     /** The month, by the pay period that [today] falls in. */
     val currentMonth: YearMonth = HomeSummaryPeriod.containing(today, monthStart).anchorMonth(monthStart)
@@ -244,6 +247,7 @@ class InsightsEngine(
     private fun kind(t: ActualTransaction): Kind? = when {
         t.startingBalance || t.tombstone || t.isParent -> null
         t.accountId !in scope -> null
+        onlyCategories != null && t.categoryId !in onlyCategories -> null
         t.transferAccountId != null && (t.categoryId == null || t.transferAccountId in scope) -> null
         t.categoryIsIncome == true || data.categories[t.categoryId]?.isIncome == true -> Kind.INCOME
         t.categoryId == null && t.amountCents > 0 -> Kind.INCOME
@@ -436,7 +440,10 @@ class InsightsEngine(
     }
 
     fun topPayees(period: InsightsPeriod, count: Int = 5): List<SpendingSlice> =
-        spending(period.range(today, monthStart), null, InsightsGroupBy.PAYEE).slices.take(count)
+        topPayees(period.range(today, monthStart), count)
+
+    fun topPayees(range: ClosedRange<LocalDate>, count: Int = 5): List<SpendingSlice> =
+        spending(range, null, InsightsGroupBy.PAYEE).slices.take(count)
 
     /**
      * Net worth across the chosen accounts, or every open account. Past month ends are walked back from

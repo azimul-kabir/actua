@@ -683,6 +683,11 @@ lists what was ported, what was only checked by reading, and what is not ported.
   rows `actuali:setting:<key>` (`"true"`/`"false"`), one per setting, for the Budget display and amount-entry
   switches Actua and Actuali both have ([docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md)). Everything else stays device-local.
 
+- **Saved Insights reports** ([#2204](https://github.com/azimul-kabir/actua/issues/2204)) are synced `preferences`
+  rows `actuali:report:<uuid>` and `actuali:report_layout` holding each report's setup and their order, never amounts
+  ([docs/SHARED_REPORTS_FORMAT.md](docs/SHARED_REPORTS_FORMAT.md)). Actual ignores these ids; Actuali doesn't read them yet.
+  Writes go through `ActualEntityWriter`, and only when the user changes a report.
+
 - **Payment account mappings** for shared payment screenshots ([#1861](https://github.com/azimul-kabir/actua/issues/1861))
   are device-local preferences scoped to the local budget ID: words from a screenshot's payer and payment
   method rows and the account they suggest. They never enter the budget database, CRDT messages,

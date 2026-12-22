@@ -57,6 +57,22 @@ class InsightsEngineTest {
     }
 
     @Test
+    fun `chosen categories narrow spending and payees but not balances`() {
+        val data = InsightsData(
+            listOf(
+                tx(20261202, -5_000, "food", payee = "Market"),
+                tx(20261203, -2_000, "dine", payee = "Cafe"),
+                tx(20261204, -900),
+            ),
+            accounts, categories, emptyList(), emptyList(), today,
+        )
+        val engine = InsightsEngine(data, categoryIds = setOf("dine"))
+        assertEquals(2_000, engine.spending(InsightsPeriod.THIS_MONTH, InsightsGroupBy.CATEGORY).totalCents)
+        assertEquals(listOf("Cafe"), engine.topPayees(InsightsPeriod.THIS_MONTH).map { it.name })
+        assertEquals(InsightsEngine(data).netWorth().totalCents, engine.netWorth().totalCents)
+    }
+
+    @Test
     fun `cash flow counts income and net spending but not transfers between budget accounts`() {
         val e = engine(listOf(
             tx(20261201, 400_000, "pay"),
