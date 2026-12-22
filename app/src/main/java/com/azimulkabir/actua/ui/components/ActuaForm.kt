@@ -51,9 +51,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -143,6 +145,7 @@ fun ActuaCardDivider(modifier: Modifier = Modifier, inset: Dp = Sizes.cardDivide
 /**
  * One field or setting as an icon row: label over value, an optional caption, and a trailing
  * value, switch ([checked]) or chevron. A null [value] shows [label] as the row's only line.
+ * [active] highlights the row whose value is being edited elsewhere, such as on the keypad.
  */
 @Composable
 fun ActuaFormRow(
@@ -151,6 +154,7 @@ fun ActuaFormRow(
     value: String?,
     modifier: Modifier = Modifier,
     valueIsPlaceholder: Boolean = false,
+    active: Boolean = false,
     caption: String? = null,
     supportingValue: String? = null,
     enabled: Boolean = true,
@@ -170,6 +174,7 @@ fun ActuaFormRow(
             .fillMaxWidth()
             .heightIn(min = Sizes.formRowMinHeight)
             .then(interaction)
+            .then(if (active) Modifier.semantics { selected = true } else Modifier)
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -184,11 +189,20 @@ fun ActuaFormRow(
             if (value == null) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
             } else {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (active) MaterialTheme.colorScheme.primary else muted,
+                )
                 Text(
                     value,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (valueIsPlaceholder || !enabled) muted else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = if (active) FontWeight.SemiBold else null,
+                    color = when {
+                        active -> MaterialTheme.colorScheme.primary
+                        valueIsPlaceholder || !enabled -> muted
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

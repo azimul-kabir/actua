@@ -141,6 +141,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Collapse a category group on Budget and an account section on Accounts, switch tabs and return, and verify both stay collapsed.
 - [ ] Merge a payee and a category in Actual, sync, and verify transactions on the merged-away payee/category count toward the target in reports and filters; edit one of those transactions (e.g. toggle cleared) and verify its payee and category are not cleared.
 - [ ] Add and edit a split transaction.
+- [ ] On add/edit transaction no cursor shows beside the amount. In a split, tap one line's amount: only that line is highlighted (an empty one shows 0), the highlight moves with the line being edited and clears when the keypad closes.
 - [ ] In a split, verify the split-line payee picker offers no `Transfer: …` entries; leave one line's payee blank, edit only the line amounts and verify that line stays payee-less, then change the parent payee and verify the blank line takes the new payee.
 - [ ] With two accounts sharing a name and a category name repeated in two groups, verify the pickers show disambiguated labels and that a saved transaction, a transfer and bulk Categorize/Move land on the picked account and category in Actual.
 - [ ] Typing `#` (or deleting characters) in a transaction note while suggestions are showing keeps the on-screen keyboard open without flicker.

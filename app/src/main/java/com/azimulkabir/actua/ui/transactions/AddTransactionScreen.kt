@@ -62,11 +62,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -93,9 +88,6 @@ import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.data.security.CredentialStore
@@ -332,14 +324,6 @@ fun AddTransactionScreen(
     LaunchedEffect(walkStep) {
         if (walkStep != autoStep) autoStep = walkStep
     }
-    val cursorTransition = rememberInfiniteTransition(label = "Amount cursor")
-    val cursorAlpha by cursorTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(520), repeatMode = RepeatMode.Reverse),
-        label = "Amount cursor alpha",
-    )
-    val blinkingCursor = if (cursorAlpha > 0.5f) " │" else ""
     // Plain numbers while entering, so multi-number calculations stay readable.
     val currencySymbol = ""
     val signToggleLabel = when {
@@ -641,8 +625,6 @@ fun AddTransactionScreen(
                     if (incoming) stringResource(R.string.transaction_transfer_direction, target, account)
                     else stringResource(R.string.transaction_transfer_direction, account, target)
                 },
-                editing = showCalculator,
-                cursorAlpha = cursorAlpha,
                 toggleLabel = signToggleLabel,
                 hint = when {
                     showForeignInHero -> stringResource(
@@ -817,20 +799,16 @@ fun AddTransactionScreen(
                                     line.amountCents == 0L -> ""
                                     else -> centsToInput(line.amountCents)
                                 }
-                                val splitAmountPresentation = amountFieldPresentation(
-                                    currencySymbol = currencySymbol,
-                                    input = splitAmountInput,
-                                    active = splitCalculatorIndex == index,
-                                    cursor = blinkingCursor,
-                                    amountPlaceholder = stringResource(R.string.transaction_amount_label),
-                                )
                                 ActuaFormRow(
                                     icon = Icons.Outlined.Calculate,
                                     label = stringResource(R.string.transaction_amount_label),
-                                    value = splitAmountPresentation.value.ifEmpty {
-                                        if (splitAmountPresentation.showEmptyCaret) withCurrencySymbol(blinkingCursor.trim(), currencySymbol)
-                                        else stringResource(R.string.transaction_add_amount)
-                                    },
+                                    value = splitAmountText(
+                                        input = splitAmountInput,
+                                        active = splitCalculatorIndex == index,
+                                        currencySymbol = currencySymbol,
+                                        emptyLabel = stringResource(R.string.transaction_add_amount),
+                                    ),
+                                    active = splitCalculatorIndex == index,
                                     valueIsPlaceholder = line.amountCents == 0L,
                                     caption = if (line.amountCents == 0L && remaining > 0) {
                                         stringResource(
@@ -1381,8 +1359,6 @@ private fun AmountHero(
     kind: AmountKind,
     isZero: Boolean,
     direction: String?,
-    editing: Boolean,
-    cursorAlpha: Float,
     toggleLabel: String,
     hint: String?,
     onAmountClick: () -> Unit,
@@ -1413,15 +1389,6 @@ private fun AmountHero(
         contentDescription = stringResource(R.string.transaction_amount_content_description, caption, shown),
         onClickLabel = stringResource(R.string.transaction_edit_amount),
         onClick = onAmountClick,
-        amountTrailing = if (editing) {
-            {
-                Box(
-                    Modifier.padding(start = 3.dp).height(36.dp).width(2.dp)
-                        .clip(RoundedCornerShape(1.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = cursorAlpha)),
-                )
-            }
-        } else null,
         action = {
             AssistChip(
                 onClick = onToggleSign,
@@ -2064,30 +2031,11 @@ internal fun payeeLocationInlineAction(
     else -> null
 }
 
-internal data class AmountFieldPresentation(
-    val value: String,
-    val placeholder: String,
-    val showEmptyCaret: Boolean,
-)
-
-internal fun amountFieldPresentation(
-    currencySymbol: String,
-    input: String,
-    active: Boolean,
-    cursor: String,
-    amountPlaceholder: String,
-): AmountFieldPresentation = if (input.isEmpty()) {
-    AmountFieldPresentation(
-        value = "",
-        placeholder = if (active) "" else amountPlaceholder,
-        showEmptyCaret = active,
-    )
-} else {
-    AmountFieldPresentation(
-        value = withCurrencySymbol(input + if (active) cursor else "", currencySymbol),
-        placeholder = amountPlaceholder,
-        showEmptyCaret = false,
-    )
+/** A split line's amount as shown in its row: 0 while the keypad is [active] on an empty line. */
+internal fun splitAmountText(input: String, active: Boolean, currencySymbol: String, emptyLabel: String): String = when {
+    input.isNotEmpty() -> withCurrencySymbol(input, currencySymbol)
+    active -> withCurrencySymbol("0", currencySymbol)
+    else -> emptyLabel
 }
 
 /** Suggestions in their given order, limited to offered non-transfer options (upstream excludes them from the main list). */
