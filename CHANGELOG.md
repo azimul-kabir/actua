@@ -13,6 +13,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
+- The month start day, working day adjustment and weekend days now sync with the budget across your devices ([#2262](https://github.com/azimul-kabir/actua/pull/2262))
 - Added a Saved tab to Insights for your own reports, which sync with your budget ([#2256](https://github.com/azimul-kabir/actua/pull/2256))
 - Added other accounts to the payee picker when reviewing captured and imported transactions, so a row can be made a transfer ([#2228](https://github.com/azimul-kabir/actua/pull/2228))
 - Added an optional Bank Sync setting, off by default, that adds the bank's notes after the notes a matched transaction already has ([#2224](https://github.com/azimul-kabir/actua/pull/2224))

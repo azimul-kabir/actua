@@ -362,13 +362,13 @@
     <string name="home_summary_start_title">Monat beginnt am Tag</string>
     <string name="home_summary_start_earlier">Zeitraum einen Tag früher beginnen</string>
     <string name="home_summary_start_later">Zeitraum einen Tag später beginnen</string>
-    <string name="home_summary_start_description">Tag 1 entspricht dem Kalendermonat. Wähle einen anderen Tag, wenn du Mitte des Monats bezahlt wirst; die Startübersicht, die Monatsvorgaben benutzerdefinierter Berichte (Dieser Monat, Letzter Monat, Letzte N Monate) und der Standardzeitraum der Karten „Zusammenfassung“, „Cashflow“ und „Sankey“ laufen dann von diesem Tag bis zum Tag vor dem nächsten. Das gilt nur auf diesem Gerät; Actual zeigt Kalendermonate. Kurze Monate nutzen ihren letzten Tag.</string>
+    <string name="home_summary_start_description">Tag 1 entspricht dem Kalendermonat. Wähle einen anderen Tag, wenn du Mitte des Monats bezahlt wirst; die Startübersicht, die Monatsvorgaben benutzerdefinierter Berichte (Dieser Monat, Letzter Monat, Letzte N Monate) und der Standardzeitraum der Karten „Zusammenfassung“, „Cashflow“ und „Sankey“ laufen dann von diesem Tag bis zum Tag vor dem nächsten. Die Einstellung wird mit diesem Budget synchronisiert; Actual zeigt Kalendermonate. Kurze Monate nutzen ihren letzten Tag.</string>
     <string name="home_summary_start_adjustment_title">Wenn der Starttag auf ein Wochenende fällt</string>
     <string name="home_summary_adjustment_none">Diesen Tag beibehalten</string>
     <string name="home_summary_adjustment_previous">Vorheriger Arbeitstag</string>
     <string name="home_summary_adjustment_next">Nächster Arbeitstag</string>
     <string name="home_summary_weekend_title">Wochenendtage</string>
-    <string name="home_summary_weekend_description">Wochenendtage werden übersprungen, wenn der Monatsbeginn auf einen Arbeitstag verschoben wird, und an diesen Tagen werden Zeitpläne, die Wochenenden überspringen, als fällig angezeigt. Actual selbst behält Samstag und Sonntag bei, daher ändert das nur, was du auf diesem Gerät siehst. Feiertage, die du unten einträgst, werden auf die gleiche Weise übersprungen.</string>
+    <string name="home_summary_weekend_description">Wochenendtage werden übersprungen, wenn der Monatsbeginn auf einen Arbeitstag verschoben wird, und an diesen Tagen werden Zeitpläne, die Wochenenden überspringen, als fällig angezeigt. Actual selbst behält Samstag und Sonntag bei, daher ändert das nur, was du in dieser App siehst. Feiertage, die du unten einträgst, werden auf die gleiche Weise übersprungen.</string>
     <string name="settings_holidays_row_title">Feiertage</string>
     <string name="settings_holidays_row_none">Keine eingetragen</string>
     <string name="settings_holidays_row_count">%1$d eingetragen</string>

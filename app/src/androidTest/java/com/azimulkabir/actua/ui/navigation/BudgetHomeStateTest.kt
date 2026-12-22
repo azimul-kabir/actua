@@ -9,6 +9,12 @@ import com.azimulkabir.actua.data.preferences.HomePreferences
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+import com.azimulkabir.actua.data.budget.SyncedSettings
+import com.azimulkabir.actua.data.home.Holiday
+import com.azimulkabir.actua.data.home.MonthStartRule
+import com.azimulkabir.actua.data.home.StartDayAdjustment
+import java.time.DayOfWeek
+import java.time.LocalDate
 
 class BudgetHomeStateTest {
     @get:Rule val compose = createComposeRule()
@@ -31,6 +37,32 @@ class BudgetHomeStateTest {
             assertEquals("category-2", state.reopenBudgetCategory.value)
             assertEquals("category-3", state.transactionsReturnCategory.value)
             assertEquals("category-4", state.editingAutomationCategory.value)
+        }
+    }
+
+    @Test fun a_synced_month_start_is_saved_for_this_budget_and_keeps_its_holidays() {
+        val home = HomePreferences(InstrumentationRegistry.getInstrumentation().targetContext)
+        val favorites = FavoritePreferences(InstrumentationRegistry.getInstrumentation().targetContext)
+        val id = "navigation-state-test-synced"
+        val holiday = Holiday(LocalDate.of(2026, 12, 25), "Christmas")
+        home.setHolidays(id, listOf(holiday))
+        lateinit var state: HomeBudgetPreferencesState
+        try {
+            compose.setContent { state = rememberHomeBudgetPreferencesState(home, favorites, id) }
+            compose.runOnIdle {
+                state.applySynced(mapOf(SyncedSettings.MONTH_START to
+                    """{"day":25,"adjustment":"nextWorkingDay","weekend":["fri","sat"]}"""))
+                val expected = MonthStartRule(25, StartDayAdjustment.NEXT_WORKING_DAY,
+                    setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY), setOf(holiday.date))
+                assertEquals(expected, state.homeMonthStart.value)
+                assertEquals(expected, home.monthStartRule(id))
+                assertEquals(MonthStartRule(), home.monthStartRule("$id-other"))
+            }
+        } finally {
+            home.setHolidays(id, emptyList())
+            home.setSummaryStartDay(id, 1)
+            home.setStartDayAdjustment(id, StartDayAdjustment.NONE)
+            home.setWeekendDays(id, MonthStartRule.DEFAULT_WEEKEND_DAYS)
         }
     }
 

@@ -370,13 +370,13 @@
     <string name="home_summary_start_title">Este Mês começa no dia</string>
     <string name="home_summary_start_earlier">Iniciar o período um dia antes</string>
     <string name="home_summary_start_later">Iniciar o período um dia depois</string>
-    <string name="home_summary_start_description">O dia 1 é o mês civil. Escolha outro dia se você recebe no meio do mês; o resumo do Início então vai desse dia até o dia anterior ao próximo. Meses curtos usam o último dia.</string>
+    <string name="home_summary_start_description">O dia 1 é o mês civil. Escolha outro dia se você recebe no meio do mês; o resumo do Início então vai desse dia até o dia anterior ao próximo. Isso é sincronizado com este orçamento. Meses curtos usam o último dia.</string>
     <string name="home_summary_start_adjustment_title">Se o dia inicial cair em um fim de semana</string>
     <string name="home_summary_adjustment_none">Manter esse dia</string>
     <string name="home_summary_adjustment_previous">Dia útil anterior</string>
     <string name="home_summary_adjustment_next">Próximo dia útil</string>
     <string name="home_summary_weekend_title">Dias de fim de semana</string>
-    <string name="home_summary_weekend_description">Os dias de fim de semana são ignorados ao mover o início do mês para um dia útil e definem quando os agendamentos que evitam fins de semana aparecem como vencidos. O Actual mantém sábado e domingo, então isso muda apenas o que você vê neste dispositivo. Os feriados cadastrados abaixo são ignorados da mesma forma.</string>
+    <string name="home_summary_weekend_description">Os dias de fim de semana são ignorados ao mover o início do mês para um dia útil e definem quando os agendamentos que evitam fins de semana aparecem como vencidos. O Actual mantém sábado e domingo, então isso muda apenas o que você vê neste app. Os feriados cadastrados abaixo são ignorados da mesma forma.</string>
     <string name="settings_holidays_row_title">Feriados</string>
     <string name="settings_holidays_row_none">Nenhum cadastrado</string>
     <string name="settings_holidays_row_count">%1$d cadastrados</string>

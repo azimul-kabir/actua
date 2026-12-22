@@ -1,8 +1,11 @@
 package com.azimulkabir.actua.data.budget
 
+import com.azimulkabir.actua.data.home.MonthStartSync
+
 /**
- * Display settings shared with Actuali through Actual's synced `preferences` table
- * (see docs/SETTINGS_SYNC.md): one row `actuali:setting:<key>` per setting, value `"true"` or `"false"`.
+ * Settings shared with Actuali through Actual's synced `preferences` table
+ * (see docs/SETTINGS_SYNC.md): one row `actuali:setting:<key>` per setting, value `"true"` or `"false"`,
+ * except [MONTH_START], which holds a [MonthStartSync] value.
  */
 internal object SyncedSettings {
     const val PREFIX = "actuali:setting:"
@@ -15,10 +18,11 @@ internal object SyncedSettings {
     const val HIDE_INCOME_GROUP = "hideIncomeGroup"
     const val SHOW_ACCOUNT_RUNNING_BALANCE = "showAccountRunningBalance"
     const val CONVENTIONAL_AMOUNT_ENTRY = "conventionalAmountEntry"
+    const val MONTH_START = "monthStart"
 
     val keys: List<String> = listOf(
         SHOW_HIDDEN_CATEGORIES, SHOW_BUDGET_PROGRESS_BARS, SHOW_GROUP_TOTALS, SHOW_BALANCE_PILLS,
-        SHOW_GOAL_ICONS, HIDE_INCOME_GROUP, SHOW_ACCOUNT_RUNNING_BALANCE, CONVENTIONAL_AMOUNT_ENTRY,
+        SHOW_GOAL_ICONS, HIDE_INCOME_GROUP, SHOW_ACCOUNT_RUNNING_BALANCE, CONVENTIONAL_AMOUNT_ENTRY, MONTH_START,
     )
 
     /**
@@ -34,11 +38,12 @@ internal object SyncedSettings {
         val write = linkedMapOf<String, String>()
         val newBase = linkedMapOf<String, String>()
         for (key in keys) {
-            val l = local[key]?.takeIf(::isValue) ?: continue
-            val r = remote[key]
+            val l = local[key]?.let { normalized(key, it) } ?: continue
+            val row = remote[key]
+            val r = row?.let { normalized(key, it) }
             val b = base[key]
             when {
-                r != null && !isValue(r) -> newBase[key] = b ?: l
+                row != null && r == null -> newBase[key] = b ?: l
                 r == null -> { if (b != null && b != l) write[key] = l; newBase[key] = l }
                 r == l -> newBase[key] = l
                 b == null -> { apply[key] = r; newBase[key] = r }
@@ -49,5 +54,8 @@ internal object SyncedSettings {
         return Plan(apply, write, newBase)
     }
 
-    private fun isValue(value: String) = value == "true" || value == "false"
+    /** [value] in the one form values are compared and written in, or null when it isn't valid for [key]. */
+    private fun normalized(key: String, value: String): String? =
+        if (key == MONTH_START) MonthStartSync.decode(value)?.let(MonthStartSync::encode)
+        else value.takeIf { it == "true" || it == "false" }
 }

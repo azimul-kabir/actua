@@ -370,13 +370,13 @@
     <string name="home_summary_start_title">El mes comienza el día</string>
     <string name="home_summary_start_earlier">Comenzar el período un día antes</string>
     <string name="home_summary_start_later">Comenzar el período un día después</string>
-    <string name="home_summary_start_description">El día 1 corresponde al mes calendario. Elige otro día si cobras a mediados de mes; el resumen de Inicio, los períodos predefinidos de los informes personalizados (Este mes, Mes pasado, Últimos N meses) y el intervalo predeterminado de las tarjetas de Resumen, Flujo de caja y Sankey abarcarán desde ese día hasta el anterior al mismo día del mes siguiente. Esto solo se aplica a este dispositivo; Actual muestra meses calendario. En los meses cortos se utiliza el último día.</string>
+    <string name="home_summary_start_description">El día 1 corresponde al mes calendario. Elige otro día si cobras a mediados de mes; el resumen de Inicio, los períodos predefinidos de los informes personalizados (Este mes, Mes pasado, Últimos N meses) y el intervalo predeterminado de las tarjetas de Resumen, Flujo de caja y Sankey abarcarán desde ese día hasta el anterior al mismo día del mes siguiente. Este ajuste se sincroniza con este presupuesto; Actual muestra meses calendario. En los meses cortos se utiliza el último día.</string>
     <string name="home_summary_start_adjustment_title">Si el día de inicio cae en fin de semana</string>
     <string name="home_summary_adjustment_none">Mantener ese día</string>
     <string name="home_summary_adjustment_previous">Día laborable anterior</string>
     <string name="home_summary_adjustment_next">Día laborable siguiente</string>
     <string name="home_summary_weekend_title">Días de fin de semana</string>
-    <string name="home_summary_weekend_description">Los días de fin de semana se omiten al mover el inicio del mes a un día laborable y son los días en los que aparecen como vencidas las planificaciones que omiten fines de semana. Actual utiliza sábado y domingo, por lo que este cambio solo afecta lo que ves en este dispositivo. Los días festivos que añadas a continuación se omiten del mismo modo.</string>
+    <string name="home_summary_weekend_description">Los días de fin de semana se omiten al mover el inicio del mes a un día laborable y son los días en los que aparecen como vencidas las planificaciones que omiten fines de semana. Actual utiliza sábado y domingo, por lo que este cambio solo afecta lo que ves en esta app. Los días festivos que añadas a continuación se omiten del mismo modo.</string>
     <string name="settings_holidays_row_title">Días festivos</string>
     <string name="settings_holidays_row_none">Ninguno registrado</string>
     <string name="settings_holidays_row_count">%1$d registrados</string>

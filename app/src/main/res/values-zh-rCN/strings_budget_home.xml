@@ -354,13 +354,13 @@
     <string name="home_summary_start_title">每月起始日</string>
     <string name="home_summary_start_earlier">将周期起始日提前一天</string>
     <string name="home_summary_start_later">将周期起始日推后一天</string>
-    <string name="home_summary_start_description">第 1 天即日历月。如果您在月中发薪，请选择其他日期；这样主页摘要、自定义报表的月份预设（本月、上月、最近 N 个月）以及“摘要”“现金流”和“桑基图”卡片的默认范围，就会从该日起算到下一周期起始日的前一天。此设置仅适用于本设备；Actual 显示的是日历月。天数较少的月份使用其最后一天。</string>
+    <string name="home_summary_start_description">第 1 天即日历月。如果您在月中发薪，请选择其他日期；这样主页摘要、自定义报表的月份预设（本月、上月、最近 N 个月）以及“摘要”“现金流”和“桑基图”卡片的默认范围，就会从该日起算到下一周期起始日的前一天。此设置会随此预算同步；Actual 显示的是日历月。天数较少的月份使用其最后一天。</string>
     <string name="home_summary_start_adjustment_title">如果起始日是周末</string>
     <string name="home_summary_adjustment_none">保持该日期</string>
     <string name="home_summary_adjustment_previous">上一个工作日</string>
     <string name="home_summary_adjustment_next">下一个工作日</string>
     <string name="home_summary_weekend_title">周末日</string>
-    <string name="home_summary_weekend_description">将月初调整到工作日时会跳过周末日，跳过周末的计划也会在这些日期显示为到期。Actual 本身以周六和周日为周末，因此这只会改变您在本设备上看到的内容。您在下方列出的假日也会以同样方式跳过。</string>
+    <string name="home_summary_weekend_description">将月初调整到工作日时会跳过周末日，跳过周末的计划也会在这些日期显示为到期。Actual 本身以周六和周日为周末，因此这只会改变您在本应用中看到的内容。您在下方列出的假日也会以同样方式跳过。</string>
     <string name="settings_holidays_row_title">假日</string>
     <string name="settings_holidays_row_none">未列出</string>
     <string name="settings_holidays_row_count">已列出 %1$d 个</string>

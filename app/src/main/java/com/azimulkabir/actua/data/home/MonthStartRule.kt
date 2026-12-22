@@ -9,7 +9,8 @@ enum class StartDayAdjustment { NONE, PREVIOUS_WORKING_DAY, NEXT_WORKING_DAY }
 
 /**
  * When a pay period starts: a day of the month (1..31, clamped to short months) that can move to the
- * previous or next working day when it lands on one of [weekendDays] or [holidays]. Device-local and display-only;
+ * previous or next working day when it lands on one of [weekendDays] or [holidays]. Display-only and
+ * synced per budget apart from the holidays (see [MonthStartSync]);
  * it never changes budget months or stored data. The default rule (day 1, no adjustment) is the
  * calendar month.
  */

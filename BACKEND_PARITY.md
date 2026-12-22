@@ -290,7 +290,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   opens Add Transaction from the bar (suppressing the floating Add Transaction button on tab roots
   and a drilled-into account or budget category while it's enabled), and Restore Defaults; stored as
   a versioned, migration-safe local UI preference
-- The Income and spending home-screen widget (this month's income, spending and what is left with the savings rate, and the last six months as paired bars drawn into a bitmap) counts each month with `SavedReportEngine.monthlyCashFlow`, which the Income vs expenses report now also uses for its totals (`cashFlowRows` and `splitIncomeAndExpenses`): income categories against everything else, transfers between same-status accounts and off-budget accounts left out, refunds netted against their side. The Cash Flow dashboard card counts by the sign of each amount instead, so it can differ from this widget where a refund or an income-category outflow is involved; the widget follows Income vs expenses. It reads the shared report data cache, shows calendar months (the device-local month start day is not applied), and respects hide balances (no amounts, savings rate or spoken text), and tapping opens Reports
+- The Income and spending home-screen widget (this month's income, spending and what is left with the savings rate, and the last six months as paired bars drawn into a bitmap) counts each month with `SavedReportEngine.monthlyCashFlow`, which the Income vs expenses report now also uses for its totals (`cashFlowRows` and `splitIncomeAndExpenses`): income categories against everything else, transfers between same-status accounts and off-budget accounts left out, refunds netted against their side. The Cash Flow dashboard card counts by the sign of each amount instead, so it can differ from this widget where a refund or an income-category outflow is involved; the widget follows Income vs expenses. It reads the shared report data cache, shows calendar months (the month start day is not applied), and respects hide balances (no amounts, savings rate or spoken text), and tapping opens Reports
 - The Spending trend home-screen widget (the last six months of spending, drawn as a bar chart into a bitmap) counts spending with the same code as the synced Spending dashboard widget, `CoreReportEngine.spendingTransactions` and `spentInMonth` (not deleted, not an off-budget account, not an income category, so an on-budget transfer leg counts as in the PWA), so it always agrees with Reports; amounts and labels respect hide balances, and tapping opens Reports
 - The Report card home-screen widget shows one synced dashboard card as a single value, computed by `CoreReportEngine` for just that card over its saved settings and time frame, so it agrees with Reports. It offers the kinds with one headline value (Summary, Formula, Net Worth, Age of Money, Spending and Crossover); the other kinds are not offered. Money respects hide balances and hidden decimals, and the widget is read-only
 - Split rule authoring supports formula amounts using the existing Actual-compatible rule evaluator,
@@ -394,8 +394,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
   assigned amount for synced monthly goals and the balance for Actua's balance-based targets.
   A checkmark takes its place once funded. Envelope income balances use their usual sign-based
   colors. See [Actual #9297](https://github.com/actualbudget/actual/pull/9297).
-- Device-local month start day (Settings → Dates & schedules, per budget, never synced; Actua-specific, Actual
-  has no such setting): Home and Accounts monthly summaries, a custom report's month presets
+- Month start day (Settings → Dates & schedules, per budget, synced between Actua devices with its working-day
+  adjustment and weekend days, see [docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md); Actual has no such setting): Home and Accounts monthly summaries, a custom report's month presets
   (This month, Last month, Last N months) and the Summary, Cash Flow and Spent Sankey cards' default
   ranges use pay periods instead of calendar months. A saved month-shaped time frame (last month or
   a sliding window of months) on the Summary, Cash Flow and Spent Sankey cards follows them too, with
@@ -577,7 +577,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 - Native Income Breakdown for the [Actual Budget Tweaks Text widget marker](https://github.com/aelxxs/actual-budget-tweaks/blob/12ffe437b255c3419801ed510ba53fb7e0f1b56c/src/features/workflows/income-breakdown/dashboard.ts).
   Its Sankey shows payee income, net-positive expense categories, spending by group and
-  category, and net gain or loss. Month presets follow the device-local month start rule.
+  category, and net gain or loss. Month presets follow the month start rule.
   The synced Text widget remains compatible with the browser extension, whose options live
   in browser storage. See [report parity](docs/REPORTS_PARITY.md#income-breakdown-actual-budget-tweaks).
 
@@ -681,7 +681,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
 
 - **Shared display settings** ([#2190](https://github.com/azimul-kabir/actua/issues/2190)) are synced `preferences`
   rows `actuali:setting:<key>` (`"true"`/`"false"`), one per setting, for the Budget display and amount-entry
-  switches Actua and Actuali both have ([docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md)). Everything else stays device-local.
+  switches Actua and Actuali both have, plus `actuali:setting:monthStart` (JSON) for the month start day, working-day
+  adjustment and weekend days ([#2261](https://github.com/azimul-kabir/actua/issues/2261)), which Actuali doesn't read yet ([docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md)). Everything else stays device-local.
 
 - **Saved Insights reports** ([#2204](https://github.com/azimul-kabir/actua/issues/2204)) are synced `preferences`
   rows `actuali:report:<uuid>` and `actuali:report_layout` holding each report's setup and their order, never amounts

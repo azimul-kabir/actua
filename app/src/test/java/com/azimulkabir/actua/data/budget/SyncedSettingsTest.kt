@@ -57,6 +57,32 @@ class SyncedSettingsTest {
         assertEquals(mapOf(key to "true"), plan.base)
     }
 
+    private fun monthStart(local: String, base: String?, remote: String?) = SyncedSettings.MONTH_START.let { key ->
+        SyncedSettings.plan(
+            mapOf(key to local), listOfNotNull(base?.let { key to it }).toMap(), listOfNotNull(remote?.let { key to it }).toMap(),
+        )
+    }
+
+    private val calendarMonth = """{"day":1,"adjustment":"none","weekend":["sat","sun"]}"""
+    private val payday = """{"day":25,"adjustment":"previousWorkingDay","weekend":["fri","sat"]}"""
+
+    @Test fun theMonthStartSyncsAsOneValue() {
+        assertTrue(monthStart(payday, null, null).write.isEmpty())
+        assertEquals(mapOf(SyncedSettings.MONTH_START to payday), monthStart(payday, calendarMonth, calendarMonth).write)
+        assertEquals(mapOf(SyncedSettings.MONTH_START to payday), monthStart(calendarMonth, calendarMonth, payday).apply)
+    }
+
+    @Test fun theSameMonthStartWrittenDifferentlyChangesNothing() {
+        val reordered = """{ "weekend": ["sat", "fri"], "adjustment": "previousWorkingDay", "day": 25 }"""
+        val plan = monthStart(payday, payday, reordered)
+        assertTrue(plan.write.isEmpty() && plan.apply.isEmpty())
+    }
+
+    @Test fun anUnreadableMonthStartIsLeftAlone() {
+        val plan = monthStart(payday, calendarMonth, "true")
+        assertTrue(plan.write.isEmpty() && plan.apply.isEmpty())
+    }
+
     @Test fun ignoresRowsThatAreNotBooleans() {
         val plan = plan("true", "true", "maybe")
         assertTrue(plan.write.isEmpty() && plan.apply.isEmpty())

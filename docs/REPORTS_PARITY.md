@@ -105,10 +105,10 @@ own default. Actua: `CRE.timeFrame` (`:974`).
 | No `timeFrame` or no `mode` (Net Worth, Age of Money, Sankey, Budget Analysis) | last 6 months, sliding | same | Match (#948) |
 | Card ranges widen to whole months (`firstDayOfMonth`/`lastDayOfMonth`) | every card spreadsheet | `CRE.compute` | Match (#948) |
 | No `timeFrame` (Summary, Calendar: this month; Cash Flow: this month; Balance Forecast: this + 11 months) | card default | same | Match |
-| Custom report presets (This month, Last month, Last N months) and the default range of Summary, Cash Flow (no stored `timeFrame` mode) and Spent Sankey (last 6 months; also saved month-shaped time frames and expanded month presets) | calendar months | calendar months at start day 1; pay periods when the device-local month start day (Settings → Dates & schedules) is 2–31 | Deviation: device-local only (#1240) |
-| Monthly interval buckets of custom reports (bars, stacked segments, trimmed intervals, Net Payment/Net Deposit totals, summary average) and the Income vs expenses widget, plus the Spending trend and Income and spending home-screen widgets | calendar months | calendar months at start day 1; one bucket per pay period, labelled by its anchor month, when the device-local month start day is 2–31 or uses a working-day adjustment | Deviation: device-local only (#1867, #1875) |
+| Custom report presets (This month, Last month, Last N months) and the default range of Summary, Cash Flow (no stored `timeFrame` mode) and Spent Sankey (last 6 months; also saved month-shaped time frames and expanded month presets) | calendar months | calendar months at start day 1; pay periods when the month start day (Settings → Dates & schedules) is 2–31 | Deviation: Actua only (#1240) |
+| Monthly interval buckets of custom reports (bars, stacked segments, trimmed intervals, Net Payment/Net Deposit totals, summary average) and the Income vs expenses widget, plus the Spending trend and Income and spending home-screen widgets | calendar months | calendar months at start day 1; one bucket per pay period, labelled by its anchor month, when the month start day is 2–31 or uses a working-day adjustment | Deviation: Actua only (#1867, #1875) |
 
-The month start day is device-local. Actual receives the original saved presets and `timeFrame`
+The month start day syncs between Actua devices ([SETTINGS_SYNC.md](SETTINGS_SYNC.md)), and Actual ignores it. Actual receives the original saved presets and `timeFrame`
 values. Spent Sankey maps fixed `YYYY-MM` bounds to their named pay periods and expanded month
 presets to the rolling pay periods ending in the period containing today (#1958). Explicit date
 ranges retain their existing behavior. Budgeted Sankey, Spending, Budget Analysis and Calendar
@@ -123,7 +123,7 @@ Tests: `TimeFrameTest`, `IntervalPointsTest`, `SavedReportSummaryTest`, `src/and
   Sunday), as upstream's `weekFromDate` does: Match (#953). Tests: `FirstDayOfWeekTest`.
 - **Quarterly interval** (upstream [#9347](https://github.com/actualbudget/actual/pull/9347)): calendar
   quarters (Q1 = Jan-Mar) keyed by their first month and labelled `Q3 '26`, in the builder's Interval
-  choices and the summary ("Per quarter"): Match. With a device-local month start day a quarter holds
+  choices and the summary ("Per quarter"): Match. With a custom month start day a quarter holds
   the pay periods anchored to its three months (extends the monthly deviation above). A Budgeted
   report rolls its monthly budget cells up into quarters. Net worth widgets keep their monthly
   boundaries for a Quarterly saved value (upstream's change did not touch them). Tests:

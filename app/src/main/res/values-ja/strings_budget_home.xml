@@ -354,13 +354,13 @@
     <string name="home_summary_start_title">月の開始日</string>
     <string name="home_summary_start_earlier">期間の開始を1日早める</string>
     <string name="home_summary_start_later">期間の開始を1日遅らせる</string>
-    <string name="home_summary_start_description">1日はカレンダー上の月です。給与が月の途中で支払われる場合は別の日を選んでください。ホームのサマリー、カスタムレポートの月プリセット（今月、先月、直近N か月）、およびサマリー、キャッシュフロー、サンキーの各カードの既定の期間は、その日から次の開始日の前日までになります。この設定はこのデバイスにのみ適用されます。Actualではカレンダー上の月が表示されます。日数の少ない月では最終日が使われます。</string>
+    <string name="home_summary_start_description">1日はカレンダー上の月です。給与が月の途中で支払われる場合は別の日を選んでください。ホームのサマリー、カスタムレポートの月プリセット（今月、先月、直近N か月）、およびサマリー、キャッシュフロー、サンキーの各カードの既定の期間は、その日から次の開始日の前日までになります。この設定はこの予算と同期されます。Actualではカレンダー上の月が表示されます。日数の少ない月では最終日が使われます。</string>
     <string name="home_summary_start_adjustment_title">開始日が週末の場合</string>
     <string name="home_summary_adjustment_none">その日のままにする</string>
     <string name="home_summary_adjustment_previous">前の営業日</string>
     <string name="home_summary_adjustment_next">次の営業日</string>
     <string name="home_summary_weekend_title">週末の曜日</string>
-    <string name="home_summary_weekend_description">月の開始日を営業日に移すときには週末の曜日が除外され、週末を除外するスケジュールでは、その曜日が期限として表示されます。Actual自体は土曜と日曜のままなので、この設定はこのデバイスでの表示のみを変更します。下に登録した祝日も同様に除外されます。</string>
+    <string name="home_summary_weekend_description">月の開始日を営業日に移すときには週末の曜日が除外され、週末を除外するスケジュールでは、その曜日が期限として表示されます。Actual自体は土曜と日曜のままなので、この設定はこのアプリでの表示のみを変更します。下に登録した祝日も同様に除外されます。</string>
     <string name="settings_holidays_row_title">祝日</string>
     <string name="settings_holidays_row_none">登録なし</string>
     <string name="settings_holidays_row_count">%1$d件登録済み</string>

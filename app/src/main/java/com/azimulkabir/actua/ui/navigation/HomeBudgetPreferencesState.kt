@@ -5,7 +5,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.azimulkabir.actua.data.budget.SyncedSettings
 import com.azimulkabir.actua.data.home.MonthStartRule
+import com.azimulkabir.actua.data.home.MonthStartSync
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.HolidayCodec
 import com.azimulkabir.actua.data.preferences.HomePreferences
@@ -27,6 +29,12 @@ internal class HomeBudgetPreferencesState(
         homePreferences.setStartDayAdjustment(favoriteBudgetId, clamped.adjustment)
         homePreferences.setWeekendDays(favoriteBudgetId, clamped.weekendDays)
         homeMonthStart.value = clamped
+    }
+
+    /** Takes over a month start rule changed on another device; the holidays listed here are kept. */
+    fun applySynced(applied: Map<String, String>) {
+        val rule = applied[SyncedSettings.MONTH_START]?.let(MonthStartSync::decode) ?: return
+        setMonthStart(rule.copy(holidays = homeMonthStart.value.holidays))
     }
 
     fun setHolidays(holidays: List<Holiday>) {

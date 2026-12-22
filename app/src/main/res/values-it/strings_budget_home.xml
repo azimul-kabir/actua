@@ -370,13 +370,13 @@
     <string name="home_summary_start_title">Il mese inizia il giorno</string>
     <string name="home_summary_start_earlier">Anticipa l’inizio del periodo di un giorno</string>
     <string name="home_summary_start_later">Posticipa l’inizio del periodo di un giorno</string>
-    <string name="home_summary_start_description">Il giorno 1 è il mese di calendario. Scegli un altro giorno se vieni pagato a metà mese: il riepilogo della Home, i preset del mese dei report personalizzati (Questo mese, Mese scorso, Ultimi N mesi) e l’intervallo predefinito delle schede Riepilogo, Flusso di cassa e Sankey vanno allora da quel giorno al giorno prima del successivo. Vale solo su questo dispositivo; Actual mostra i mesi di calendario. I mesi più corti usano il loro ultimo giorno.</string>
+    <string name="home_summary_start_description">Il giorno 1 è il mese di calendario. Scegli un altro giorno se vieni pagato a metà mese: il riepilogo della Home, i preset del mese dei report personalizzati (Questo mese, Mese scorso, Ultimi N mesi) e l’intervallo predefinito delle schede Riepilogo, Flusso di cassa e Sankey vanno allora da quel giorno al giorno prima del successivo. Si sincronizza con questo budget; Actual mostra i mesi di calendario. I mesi più corti usano il loro ultimo giorno.</string>
     <string name="home_summary_start_adjustment_title">Se il giorno di inizio è un giorno del fine settimana</string>
     <string name="home_summary_adjustment_none">Mantieni quel giorno</string>
     <string name="home_summary_adjustment_previous">Giorno lavorativo precedente</string>
     <string name="home_summary_adjustment_next">Giorno lavorativo successivo</string>
     <string name="home_summary_weekend_title">Giorni del fine settimana</string>
-    <string name="home_summary_weekend_description">I giorni del fine settimana vengono saltati quando l’inizio del mese passa a un giorno lavorativo, e sono quelli in cui le pianificazioni che saltano i fine settimana risultano in scadenza. Actual mantiene sabato e domenica, quindi questo cambia solo ciò che vedi su questo dispositivo. Le festività elencate qui sotto vengono saltate allo stesso modo.</string>
+    <string name="home_summary_weekend_description">I giorni del fine settimana vengono saltati quando l’inizio del mese passa a un giorno lavorativo, e sono quelli in cui le pianificazioni che saltano i fine settimana risultano in scadenza. Actual mantiene sabato e domenica, quindi questo cambia solo ciò che vedi in questa app. Le festività elencate qui sotto vengono saltate allo stesso modo.</string>
     <string name="settings_holidays_row_title">Festività</string>
     <string name="settings_holidays_row_none">Nessuna in elenco</string>
     <string name="settings_holidays_row_count">%1$d in elenco</string>
