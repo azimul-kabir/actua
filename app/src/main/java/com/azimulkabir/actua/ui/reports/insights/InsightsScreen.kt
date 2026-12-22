@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -52,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -256,10 +259,23 @@ private fun Header(onShowDashboards: () -> Unit) {
 
 @Composable
 private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
+    val scrollState = rememberScrollState()
+    val tabWidths = remember { IntArray(InsightsTab.entries.size) }
+    val edge = 4.dp
+    val density = LocalDensity.current
+    // Not every tab fits on a narrow screen: centre the selected one so it is never left clipped.
+    LaunchedEffect(selected, scrollState.viewportSize, scrollState.maxValue) {
+        if (scrollState.viewportSize == 0) return@LaunchedEffect
+        val index = selected.ordinal
+        val start = with(density) { edge.roundToPx() } + tabWidths.take(index).sum()
+        val target = start + tabWidths[index] / 2 - scrollState.viewportSize / 2
+        scrollState.animateScrollTo(target.coerceIn(0, scrollState.maxValue))
+    }
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            Modifier.fillMaxWidth().horizontalScroll(scrollState).padding(edge),
+            // Spreads the tabs to both ends of the bar when they all fit; no effect once it scrolls.
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             InsightsTab.entries.forEach { tab ->
                 val isSelected = tab == selected
@@ -273,11 +289,12 @@ private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
                     color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     modifier = Modifier
+                        .onSizeChanged { tabWidths[tab.ordinal] = it.width }
                         .clip(CircleShape)
                         .background(background)
                         .clickable(role = Role.Tab) { onSelect(tab) }
                         .semantics { this.selected = isSelected }
-                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                        .padding(horizontal = 10.dp, vertical = 9.dp)
                         .testTag("insightsTab_${tab.name}"),
                 )
             }
