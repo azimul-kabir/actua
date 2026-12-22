@@ -63,6 +63,25 @@
     <string name="insights_settings_insights">洞察</string>
     <string name="insights_settings_dashboards">Actual 仪表板</string>
     <string name="insights_month_so_far">截至目前</string>
+    <string name="insights_tab_saved">已保存</string>
+    <string name="insights_period_last_month">上月</string>
+    <string name="insights_period_last_12_months">最近 12 个月</string>
+    <string name="insights_saved_report">报告</string>
+    <string name="insights_saved_add">添加报告</string>
+    <string name="insights_saved_edit">编辑报告</string>
+    <string name="insights_saved_empty">保存带有自己的期间、账户和类别的报告。它们会随预算同步。</string>
+    <string name="insights_saved_unavailable">此版本的 Actua 无法显示此报告。</string>
+    <string name="insights_saved_name">名称（可选）</string>
+    <string name="insights_saved_period">期间</string>
+    <string name="insights_saved_group_by">分组依据</string>
+    <string name="insights_saved_compare">与上期比较</string>
+    <string name="insights_saved_accounts">账户</string>
+    <string name="insights_saved_categories">类别</string>
+    <string name="insights_saved_options">%1$s 的选项</string>
+    <string name="insights_saved_move_up">上移</string>
+    <string name="insights_saved_move_down">下移</string>
+    <string name="insights_saved_delete_question">删除此报告？</string>
+    <string name="insights_saved_delete_message">它会从使用此预算的所有设备上删除。</string>
     <plurals name="insights_schedules_due">
         <item quantity="other">本周有 %1$d 笔计划付款到期（%2$s）</item>
     </plurals>

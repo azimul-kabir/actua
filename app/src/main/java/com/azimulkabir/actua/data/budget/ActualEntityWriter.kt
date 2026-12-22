@@ -638,6 +638,11 @@ class ActualEntityWriter(
     }
 
     fun setPreference(id: String, value: String?) = update("preferences", id, mapOf("value" to value))
+
+    /** Writes several preference rows in one batch, so they apply and sync together. */
+    @Synchronized
+    fun setPreferences(values: Map<String, String?>) =
+        persist(values.flatMap { (id, value) -> fields("preferences", id, mapOf("value" to value)) })
     fun setNote(id: String, note: String) = update("notes", id, mapOf("note" to note))
     fun saveRule(rule: Rule) = update("rules", rule.id, ruleFields(rule))
 

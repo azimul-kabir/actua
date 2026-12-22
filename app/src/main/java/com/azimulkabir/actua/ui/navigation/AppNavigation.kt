@@ -4046,6 +4046,7 @@ private fun NavigationReportsScreen(
     var showInsights by remember { mutableStateOf(reportsPreferences.reportsShowInsights) }
     if (showInsights) {
         val insights = rememberLoaded(repository, dataVersion, initial = null) { repository.insightsData() }
+        val savedInsights = rememberLoaded(repository, dataVersion, initial = null) { repository.savedInsightsReports() }
         com.azimulkabir.actua.ui.reports.insights.InsightsScreen(
             data = insights,
             hideDecimals = hideDecimalPlaces,
@@ -4059,6 +4060,17 @@ private fun NavigationReportsScreen(
             monthStart = monthStart,
             hasFab = hasFab,
             scrollToTopRequest = scrollToTopRequest,
+            savedReports = savedInsights,
+            savedReportActions = com.azimulkabir.actua.ui.reports.insights.SavedReportActions(
+                save = { report ->
+                    val isNew = savedInsights?.reports?.none { it.id == report.id } != false
+                    onMutate(if (isNew) R.string.navigation_creating_custom_report else R.string.navigation_updating_custom_report) {
+                        repository.saveInsightsReport(report)
+                    }
+                },
+                delete = { id -> onMutate(R.string.navigation_deleting_custom_report) { repository.deleteInsightsReport(id) } },
+                move = { id, up -> onMutate(R.string.navigation_reordering_cards) { repository.moveInsightsReport(id, up) } },
+            ),
         )
         return
     }

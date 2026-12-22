@@ -45,7 +45,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - On-device receipt scanning, plus optional AI you enable with your own key or local server, with consent before each request ([what is sent](PRIVACY.md#optional-ai-features))
 - Scheduled transactions, a Bills calendar, credit cards, and loans with a payoff planner
 - Dashboards and custom reports
-- Insights: ready-made cash flow, spending, trend and net worth views worked out on your device
+- Insights: ready-made cash flow, spending, trend and net worth views worked out on your device, plus your own saved reports
 - A customizable Home, home-screen widgets, launcher shortcuts and a Quick Settings tile
 - App lock and encrypted backups to your device, Google Drive or WebDAV
 - Optional cosmetic Supporter extras; budgeting always stays free

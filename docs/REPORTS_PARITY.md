@@ -27,7 +27,8 @@ manage dashboard pages, and add, remove, or reorder dashboard widget cards. All 
 persisted via CRDT (`applyLocalMessages`) to `custom_reports`, `dashboard`, and `dashboard_pages`.
 
 Insights ([docs/INSIGHTS.md](INSIGHTS.md)) is an Actua-only alternative view of the Reports tab. It is
-not an Actual feature, reads only data that already syncs and writes nothing, so it is outside this audit.
+not an Actual feature and never touches Actual's report tables, so it is outside this audit. Its saved reports are
+`preferences` rows that Actual ignores ([SHARED_REPORTS_FORMAT.md](SHARED_REPORTS_FORMAT.md)).
 
 ## 1. Dashboard pages and widgets
 

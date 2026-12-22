@@ -63,6 +63,25 @@
     <string name="insights_settings_insights">インサイト</string>
     <string name="insights_settings_dashboards">Actual のダッシュボード</string>
     <string name="insights_month_so_far">現時点</string>
+    <string name="insights_tab_saved">保存済み</string>
+    <string name="insights_period_last_month">先月</string>
+    <string name="insights_period_last_12_months">過去 12 か月</string>
+    <string name="insights_saved_report">レポート</string>
+    <string name="insights_saved_add">レポートを追加</string>
+    <string name="insights_saved_edit">レポートを編集</string>
+    <string name="insights_saved_empty">期間、口座、カテゴリを指定してレポートを保存できます。予算と一緒に同期されます。</string>
+    <string name="insights_saved_unavailable">このバージョンの Actua ではこのレポートを表示できません。</string>
+    <string name="insights_saved_name">名前（任意）</string>
+    <string name="insights_saved_period">期間</string>
+    <string name="insights_saved_group_by">グループ化</string>
+    <string name="insights_saved_compare">前期間と比較</string>
+    <string name="insights_saved_accounts">口座</string>
+    <string name="insights_saved_categories">カテゴリ</string>
+    <string name="insights_saved_options">%1$s のオプション</string>
+    <string name="insights_saved_move_up">上へ移動</string>
+    <string name="insights_saved_move_down">下へ移動</string>
+    <string name="insights_saved_delete_question">このレポートを削除しますか？</string>
+    <string name="insights_saved_delete_message">この予算を使うすべての端末から削除されます。</string>
     <plurals name="insights_schedules_due">
         <item quantity="other">今週期限の予定支払いが %1$d 件あります（%2$s）</item>
     </plurals>
