@@ -1,0 +1,38 @@
+package com.azimulkabir.actua.ui.transactions
+
+import com.azimulkabir.actua.ui.components.CurrencyDisplay
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SplitAmountTextTest {
+    @After fun resetSymbolPlacement() {
+        CurrencyDisplay.symbolAfterAmount = false
+        CurrencyDisplay.spaceBetweenAmountAndSymbol = false
+    }
+
+    @Test
+    fun activeBlankAmountShowsZero() {
+        assertEquals("0", splitAmountText("", active = true, currencySymbol = "", emptyLabel = "Add amount"))
+        assertEquals("৳0", splitAmountText("", active = true, currencySymbol = "৳", emptyLabel = "Add amount"))
+    }
+
+    @Test
+    fun inactiveBlankAmountShowsTheEmptyLabel() {
+        assertEquals("Add amount", splitAmountText("", active = false, currencySymbol = "৳", emptyLabel = "Add amount"))
+    }
+
+    @Test
+    fun enteredAmountReadsTheSameWhetherOrNotItIsActive() {
+        assertEquals("৳12.34", splitAmountText("12.34", active = true, currencySymbol = "৳", emptyLabel = "Add amount"))
+        assertEquals("৳12.34", splitAmountText("12.34", active = false, currencySymbol = "৳", emptyLabel = "Add amount"))
+    }
+
+    @Test
+    fun enteredAmountKeepsTheSymbolPlacement() {
+        CurrencyDisplay.symbolAfterAmount = true
+        CurrencyDisplay.spaceBetweenAmountAndSymbol = true
+
+        assertEquals("12.34\u202F€", splitAmountText("12.34", active = true, currencySymbol = "€", emptyLabel = "Add amount"))
+    }
+}

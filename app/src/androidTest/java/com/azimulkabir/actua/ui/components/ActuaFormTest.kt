@@ -10,9 +10,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -64,6 +66,27 @@ class ActuaFormTest {
         }
 
         compose.onNodeWithText("Choose or add a payee", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun onlyTheActiveRowIsSelected() {
+        compose.setContent {
+            MaterialTheme {
+                ActuaFormCard {
+                    ActuaFormRow(
+                        icon = Icons.Outlined.CalendarMonth, label = "First", value = "12.00",
+                        active = true, onClick = {},
+                    )
+                    ActuaFormRow(
+                        icon = Icons.Outlined.CalendarMonth, label = "Second", value = "8.00",
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithText("First").assertIsSelected()
+        compose.onNodeWithText("Second")
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
     }
 
     @Test fun switchRowTogglesAsASwitch() {
