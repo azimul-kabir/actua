@@ -2027,7 +2027,9 @@ class ActuaRepository(context: Context) {
         }.associateBy { it.id }
         val month = java.time.YearMonth.from(today).toString()
         val budget = runCatching { db.fetchBudgetMonth(month) }.getOrNull()?.categories.orEmpty().map {
-            com.azimulkabir.actua.data.insights.InsightBudgetLine(it.categoryId, it.categoryName, it.budgetedCents, it.spentCents)
+            com.azimulkabir.actua.data.insights.InsightBudgetLine(
+                it.categoryId, it.categoryName, it.budgetedCents, it.spentCents, it.availableCents,
+            )
         }
         val accountGroups = db.fetchAccountGroups().associate { it.id to it.name }
         val payees = db.fetchPayees()

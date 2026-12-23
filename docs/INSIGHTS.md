@@ -22,7 +22,7 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 ## Tabs
 
 - **Overview:** this period's cash flow with six months of income and spending, the savings rate and daily average spending against the last period, budget pace and highlights.
-  - Budget pace lists budgeted categories this month: overspent first, then everyday ones (three or more payments this month) by how much they've used, then bills.
+  - Budget pace lists budgeted categories this month: overspent first, then everyday ones (three or more payments this month) by how much they've used, then bills. A category is over when its balance on the Budget tab is negative, so money carried over from earlier months counts.
   - A highlight warns that a category is on pace to go over only for everyday spending, so a bill paid in full early isn't flagged.
   - The other highlights are overspent categories, payments due in the next 7 days, and the category whose spending rose most.
 - **Spending:** a donut of the period's spending by category, group, payee, tag or account, with the top five and Other, and the biggest changes against the last period. A tag group is the exact set of `#tags` in the note, so the groups add up to the total. Tapping a row or slice opens its transactions. A split shows as the lines counted, and tapping a line opens the whole split.
