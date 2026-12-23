@@ -17,6 +17,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed a category's Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
 - Fixed the zero on a new transaction or schedule showing in the accent colour, such as green for an expense ([#2266](https://github.com/azimul-kabir/actua/pull/2266))
 - Fixed Insights counting a scheduled payment again after it was entered ([#2275](https://github.com/azimul-kabir/actua/pull/2275))
+- Fixed the Insights Net worth tab ignoring the month start day ([#2280](https://github.com/azimul-kabir/actua/pull/2280))
 
 ### Added
 

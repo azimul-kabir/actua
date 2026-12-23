@@ -194,7 +194,7 @@ fun InsightsScreen(
                 InsightsTab.OVERVIEW -> overviewItems(engine, period, hideDecimals)
                 InsightsTab.SPENDING -> spendingItems(engine, period, groupBy, { groupBy = it }, hideDecimals) { drill = it }
                 InsightsTab.TRENDS -> trendItems(engine, period, trendCategory, { trendCategory = it }, hideDecimals) { drill = it }
-                InsightsTab.NET_WORTH -> netWorthItems(data!!, hideDecimals)
+                InsightsTab.NET_WORTH -> netWorthItems(data!!, monthStart, hideDecimals)
                 InsightsTab.SAVED -> savedReportItems(
                     data!!, monthStart, savedReports!!, savedReportActions, hideDecimals, onEdit = { editing = it },
                 ) { drill = it }
@@ -879,9 +879,9 @@ internal fun TopPayeesCard(payees: List<SpendingSlice>, hideDecimals: Boolean, o
 
 // ---------------------------------------------------------------- Net worth
 
-private fun LazyListScope.netWorthItems(data: InsightsData, hideDecimals: Boolean) {
+private fun LazyListScope.netWorthItems(data: InsightsData, monthStart: MonthStartRule, hideDecimals: Boolean) {
     item(key = "netWorth") {
-        val engine = remember(data) { InsightsEngine(data) }
+        val engine = remember(data, monthStart) { InsightsEngine(data, monthStart = monthStart) }
         val netWorth = rememberComputed(engine) { engine.netWorth() }
         val forecast = rememberComputed(engine) { engine.forecast() }
         if (netWorth == null) Loading() else NetWorthCards(netWorth, forecast, hideDecimals)
