@@ -493,7 +493,7 @@ internal fun BudgetPaceCard(o: InsightsOverview) {
                 line.isOver -> palette.semantic.expense
                 // A bill paid in full, or not yet paid, is where it should be.
                 !line.isEveryday -> MaterialTheme.colorScheme.primary
-                line.ratio > monthShare * 1.1 -> palette.semantic.overspending
+                line.spentCents > line.fundsCents * monthShare * 1.1 -> palette.semantic.overspending
                 else -> palette.semantic.income
             }
             PaceRow(
