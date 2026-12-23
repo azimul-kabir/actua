@@ -48,8 +48,9 @@ class TagAutocompleteFieldTest {
         val accent = Color(0xFFFF00FF)
         compose.setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = accent)) {
-                // A fixed high density keeps the thin cursor from being only anti-aliased pixels.
-                CompositionLocalProvider(LocalDensity provides Density(density = 4f, fontScale = 1f)) {
+                // Dense enough that the thin cursor has fully covered pixels, but low enough that the row still
+                // leaves room for the text on the 320px wide CI emulator.
+                CompositionLocalProvider(LocalDensity provides Density(density = 2f, fontScale = 1f)) {
                     TagAutocompleteField(
                         value = "Lunch",
                         tags = tags,
