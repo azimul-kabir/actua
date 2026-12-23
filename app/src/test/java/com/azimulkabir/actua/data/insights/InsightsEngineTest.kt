@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.insights
 
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.home.MonthStartRule
+import com.azimulkabir.actua.data.home.StartDayAdjustment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -271,6 +272,35 @@ class InsightsEngineTest {
         assertEquals(listOf(next), InsightSchedule.unpaidDates(dates, setOf(today.minusDays(1)), nextDate = today, nextDatePaid = true))
         // Last month's payment settles nothing here.
         assertEquals(dates, InsightSchedule.unpaidDates(dates, setOf(today.minusMonths(1)), nextDate = today, nextDatePaid = false))
+    }
+
+    @Test
+    fun `the previous period is never empty and never overlaps this one`() {
+        val holidays = setOf(LocalDate.of(2026, 12, 25))
+        val rules = (1..31).flatMap { day -> StartDayAdjustment.entries.map { MonthStartRule(day, it, holidays = holidays) } }
+        val days = generateSequence(LocalDate.of(2026, 12, 1)) { it.plusDays(1) }.takeWhile { it.year < 2029 }.toList()
+        rules.forEach { rule ->
+            days.forEach { day ->
+                InsightsPeriod.entries.forEach { period ->
+                    val previous = period.previous(day, rule)
+                    assertTrue("$period on $day with $rule: $previous", !previous.isEmpty())
+                    assertTrue("$period on $day with $rule: $previous", previous.endInclusive < period.range(day, rule).start)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `overview opens on a period's first day when last month's started later`() {
+        // 25 December is a holiday, so this period starts on the 24th and the one before it on 25 November.
+        val rule = MonthStartRule(25, StartDayAdjustment.PREVIOUS_WORKING_DAY, holidays = setOf(LocalDate.of(2026, 12, 25)))
+        val firstDay = LocalDate.of(2026, 12, 24)
+        val overview = InsightsEngine(
+            InsightsData(listOf(tx(20261224, -4_000, "food"), tx(20261125, -3_000, "food")), accounts, categories, emptyList(), emptyList(), firstDay),
+            monthStart = rule,
+        ).overview(InsightsPeriod.THIS_MONTH)
+        assertEquals(4_000L, overview.dailyAverageCents)
+        assertEquals(3_000L, overview.previousDailyAverageCents)
     }
 
     @Test

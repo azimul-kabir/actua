@@ -39,8 +39,10 @@ enum class InsightsPeriod(val months: Int) {
         val shift = months.toLong()
         val anchor = HomeSummaryPeriod.containing(current.start, monthStart).anchorMonth(monthStart)
         val start = monthStart.startFor(anchor.minusMonths(shift))
-        val end = current.endInclusive.minusMonths(shift)
-        return start..end
+        // Start days differ between months (short months, working days), so the same day of the month can
+        // fall before that period starts or after it ends.
+        val end = minOf(current.endInclusive.minusMonths(shift), current.start.minusDays(1))
+        return start..maxOf(start, end)
     }
 }
 
