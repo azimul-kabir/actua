@@ -611,7 +611,6 @@ fun AddTransactionScreen(
             AmountHero(
                 amountText = when {
                     showCalculator && amountExpression != null -> amountExpression.orEmpty()
-                    heroCents == 0L -> "0"
                     else -> centsToInput(heroCents)
                 },
                 currencySymbol = if (showForeignInHero) "${foreignCurrency.orEmpty()} " else currencySymbol,
@@ -2031,10 +2030,10 @@ internal fun payeeLocationInlineAction(
     else -> null
 }
 
-/** A split line's amount as shown in its row: 0 while the keypad is [active] on an empty line. */
+/** A split line's amount as shown in its row: a zero amount while the keypad is [active] on an empty line. */
 internal fun splitAmountText(input: String, active: Boolean, currencySymbol: String, emptyLabel: String): String = when {
     input.isNotEmpty() -> withCurrencySymbol(input, currencySymbol)
-    active -> withCurrencySymbol("0", currencySymbol)
+    active -> withCurrencySymbol(centsToInput(0L), currencySymbol)
     else -> emptyLabel
 }
 

@@ -6,15 +6,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SplitAmountTextTest {
-    @After fun resetSymbolPlacement() {
+    @After fun resetCurrencyDisplay() {
+        CurrencyDisplay.decimalPlaces = 2
         CurrencyDisplay.symbolAfterAmount = false
         CurrencyDisplay.spaceBetweenAmountAndSymbol = false
     }
 
     @Test
     fun activeBlankAmountShowsZero() {
+        assertEquals("0.00", splitAmountText("", active = true, currencySymbol = "", emptyLabel = "Add amount"))
+        assertEquals("৳0.00", splitAmountText("", active = true, currencySymbol = "৳", emptyLabel = "Add amount"))
+    }
+
+    @Test
+    fun activeBlankAmountHasNoCentsInACurrencyWithoutDecimals() {
+        CurrencyDisplay.decimalPlaces = 0
+
         assertEquals("0", splitAmountText("", active = true, currencySymbol = "", emptyLabel = "Add amount"))
-        assertEquals("৳0", splitAmountText("", active = true, currencySymbol = "৳", emptyLabel = "Add amount"))
     }
 
     @Test
