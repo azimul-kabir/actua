@@ -58,8 +58,17 @@ data class InsightAccount(
 
 data class InsightCategory(val id: String, val name: String, val groupId: String, val groupName: String, val isIncome: Boolean)
 
-/** One expense category's month from the budget: amounts as the budget stores them (spent is negative). */
-data class InsightBudgetLine(val categoryId: String, val name: String, val budgetedCents: Long, val spentCents: Long)
+/**
+ * One expense category's month from the budget: amounts as the budget stores them (spent is negative).
+ * [availableCents] is the category's balance, with what was carried into the month.
+ */
+data class InsightBudgetLine(
+    val categoryId: String,
+    val name: String,
+    val budgetedCents: Long,
+    val spentCents: Long,
+    val availableCents: Long,
+)
 
 /** A schedule's occurrences still to come, already resolved to dates. */
 data class InsightSchedule(
@@ -113,9 +122,19 @@ data class CashFlow(val incomeCents: Long, val spentCents: Long) {
  * One budgeted category's month. [transactions] counts this month's spending in it: a category with a
  * few lump payments (rent, a loan) is a bill, so its pace isn't projected from the month's rate.
  */
-data class PaceLine(val categoryId: String, val name: String, val spentCents: Long, val budgetedCents: Long, val transactions: Int = 0) {
+data class PaceLine(
+    val categoryId: String,
+    val name: String,
+    val spentCents: Long,
+    val budgetedCents: Long,
+    val availableCents: Long,
+    val transactions: Int = 0,
+) {
     val ratio: Double get() = if (budgetedCents > 0) spentCents.toDouble() / budgetedCents else 0.0
-    val isOver: Boolean get() = spentCents > budgetedCents
+
+    /** What there was to spend this month, with money carried in, so being over agrees with the Budget tab. */
+    val fundsCents: Long get() = spentCents + availableCents
+    val isOver: Boolean get() = availableCents < 0
     val isEveryday: Boolean get() = transactions >= EVERYDAY_TRANSACTIONS
 
     companion object {
@@ -124,7 +143,7 @@ data class PaceLine(val categoryId: String, val name: String, val spentCents: Lo
 }
 
 sealed interface Insight {
-    /** Spending at this month's rate goes past the budget on [date], [overCents] over by month end. */
+    /** At this month's rate the category's money runs out on [date], [overCents] short by month end. */
     data class OnPaceToOverspend(val name: String, val date: LocalDate, val overCents: Long) : Insight
     data class Overspent(val name: String, val overCents: Long) : Insight
     /** Schedules due in the next 7 days and the money they move out (positive). */
@@ -309,7 +328,7 @@ class InsightsEngine(
         // Overspent first, then everyday spending closest to its budget, then bills.
         val pace = data.budget
             .filter { it.budgetedCents > 0 }
-            .map { PaceLine(it.categoryId, it.name, -it.spentCents, it.budgetedCents, counts[it.categoryId] ?: 0) }
+            .map { PaceLine(it.categoryId, it.name, -it.spentCents, it.budgetedCents, it.availableCents, counts[it.categoryId] ?: 0) }
             .sortedWith(compareByDescending<PaceLine> { it.isOver }.thenByDescending { it.isEveryday }.thenByDescending { it.ratio })
         return InsightsOverview(
             cashFlow = flow,
@@ -329,15 +348,15 @@ class InsightsEngine(
         val month = YearMonth.from(today)
         val day = today.dayOfMonth
         pace.forEach { line ->
-            if (line.spentCents > line.budgetedCents) {
-                out += Insight.Overspent(line.name, line.spentCents - line.budgetedCents)
-            } else if (line.isEveryday && line.spentCents in 1 until line.budgetedCents) {
+            if (line.isOver) {
+                out += Insight.Overspent(line.name, -line.availableCents)
+            } else if (line.isEveryday && line.spentCents > 0) {
                 val projected = line.spentCents * month.lengthOfMonth() / day
-                if (projected > line.budgetedCents) {
-                    // The day the month's daily rate crosses the budget.
-                    val crossDay = (line.budgetedCents * day + line.spentCents - 1) / line.spentCents
+                if (projected > line.fundsCents) {
+                    // The day the month's daily rate uses up the money.
+                    val crossDay = (line.fundsCents * day + line.spentCents - 1) / line.spentCents
                     val date = month.atDay(crossDay.toInt().coerceIn(day, month.lengthOfMonth()))
-                    out += Insight.OnPaceToOverspend(line.name, date, projected - line.budgetedCents)
+                    out += Insight.OnPaceToOverspend(line.name, date, projected - line.fundsCents)
                 }
             }
         }

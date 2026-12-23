@@ -39,6 +39,9 @@ class InsightsEngineTest {
         categoryIsIncome = category?.let { categories[it]?.isIncome },
     )
 
+    private fun budgetLine(id: String, name: String, budgeted: Long, spent: Long, carriedIn: Long = 0) =
+        InsightBudgetLine(id, name, budgeted, spent, budgeted + spent + carriedIn)
+
     private fun engine(
         transactions: List<ActualTransaction>,
         budget: List<InsightBudgetLine> = emptyList(),
@@ -113,10 +116,10 @@ class InsightsEngineTest {
                 tx(20261201, -120_000, "rent"),
             ),
             budget = listOf(
-                InsightBudgetLine("food", "Groceries", 60_000, -20_100),
-                InsightBudgetLine("dine", "Dining", 20_000, -18_800),
-                InsightBudgetLine("rent", "Housing", 100_000, -120_000),
-                InsightBudgetLine("none", "Nothing budgeted", 0, -5_000),
+                budgetLine("food", "Groceries", 60_000, -20_100),
+                budgetLine("dine", "Dining", 20_000, -18_800),
+                budgetLine("rent", "Housing", 100_000, -120_000),
+                budgetLine("none", "Nothing budgeted", 0, -5_000),
             ),
         ).overview(InsightsPeriod.THIS_MONTH)
         assertEquals(listOf("Housing", "Dining", "Groceries"), o.pace.map { it.name })
@@ -132,12 +135,29 @@ class InsightsEngineTest {
         val o = engine(
             listOf(tx(20261201, -110_000, "rent"), tx(20261203, -2_500, "dine")),
             budget = listOf(
-                InsightBudgetLine("rent", "Housing", 110_000, -110_000),
-                InsightBudgetLine("dine", "Dining", 3_000, -2_500),
+                budgetLine("rent", "Housing", 110_000, -110_000),
+                budgetLine("dine", "Dining", 3_000, -2_500),
             ),
         ).overview(InsightsPeriod.THIS_MONTH)
         assertTrue(o.insights.none { it is Insight.OnPaceToOverspend || it is Insight.Overspent })
         assertTrue(o.pace.none { it.isEveryday })
+    }
+
+    @Test
+    fun `budget pace counts money carried into the month`() {
+        val dining = listOf(tx(20261202, -4_000, "dine"), tx(20261206, -4_000, "dine"), tx(20261210, -4_000, "dine"))
+
+        // 500.00 carried in: spending past the month's 100.00 isn't overspending.
+        val ahead = engine(dining, budget = listOf(budgetLine("dine", "Dining", 10_000, -12_000, carriedIn = 50_000)))
+            .overview(InsightsPeriod.THIS_MONTH)
+        assertEquals(listOf(false), ahead.pace.map { it.isOver })
+        assertTrue(ahead.insights.none { it is Insight.OnPaceToOverspend || it is Insight.Overspent })
+
+        // 90.00 overspent last month: within the month's 200.00, but the balance is 10.00 short.
+        val behind = engine(dining, budget = listOf(budgetLine("dine", "Dining", 20_000, -12_000, carriedIn = -9_000)))
+            .overview(InsightsPeriod.THIS_MONTH)
+        assertEquals(listOf(true), behind.pace.map { it.isOver })
+        assertTrue(Insight.Overspent("Dining", 1_000) in behind.insights)
     }
 
     @Test
