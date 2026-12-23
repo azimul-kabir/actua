@@ -64,9 +64,11 @@ class CalculatorAmountState(
             if (hasOperand || expressionParts.isEmpty()) add(operandText())
         }.joinToString(" ")
 
-    private fun operandText(): String = factor ?: signedZero(formatCompact(operandCents))
+    /** Conventional entry types whole units, so its cents only show once there are some. */
+    private fun operandText(): String = factor
+        ?: signedZero(if (conventionalAmountEntry) formatCompact(operandCents) else format(operandCents))
 
-    /** A zero that ± has marked negative reads "−0" until a digit makes it a real amount. */
+    /** A zero that ± has marked negative keeps its sign ("−0.00") until a digit makes it a real amount. */
     private fun signedZero(text: String): String = if (negativeNext && operandCents == 0L) "−$text" else text
 
     fun digit(value: Int) {

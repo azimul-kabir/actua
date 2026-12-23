@@ -3074,7 +3074,7 @@ private fun EditBudgetAmountSheet(
     var enteredAmount by remember(category, moveMode) {
         mutableStateOf(if (moveMode) movePrefill else category.assignedCents)
     }
-    // The typed expression ("12.00 + 3"), so pressing an operator shows up before the next number.
+    // The typed expression ("12.00 + 3.00"), so pressing an operator shows up before the next number.
     var expression by remember(category, moveMode) { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()

@@ -611,7 +611,7 @@ fun AddTransactionScreen(
             AmountHero(
                 amountText = when {
                     showCalculator && amountExpression != null -> amountExpression.orEmpty()
-                    heroCents == 0L -> "0"
+                    heroCents == 0L -> zeroAmountText(conventionalAmountEntry)
                     else -> centsToInput(heroCents)
                 },
                 currencySymbol = if (showForeignInHero) "${foreignCurrency.orEmpty()} " else currencySymbol,
@@ -805,6 +805,7 @@ fun AddTransactionScreen(
                                     value = splitAmountText(
                                         input = splitAmountInput,
                                         active = splitCalculatorIndex == index,
+                                        conventionalAmountEntry = conventionalAmountEntry,
                                         currencySymbol = currencySymbol,
                                         emptyLabel = stringResource(R.string.transaction_add_amount),
                                     ),
@@ -2031,12 +2032,22 @@ internal fun payeeLocationInlineAction(
     else -> null
 }
 
-/** A split line's amount as shown in its row: 0 while the keypad is [active] on an empty line. */
-internal fun splitAmountText(input: String, active: Boolean, currencySymbol: String, emptyLabel: String): String = when {
+/** A split line's amount as shown in its row: a zero amount while the keypad is [active] on an empty line. */
+internal fun splitAmountText(
+    input: String,
+    active: Boolean,
+    conventionalAmountEntry: Boolean,
+    currencySymbol: String,
+    emptyLabel: String,
+): String = when {
     input.isNotEmpty() -> withCurrencySymbol(input, currencySymbol)
-    active -> withCurrencySymbol("0", currencySymbol)
+    active -> withCurrencySymbol(zeroAmountText(conventionalAmountEntry), currencySymbol)
     else -> emptyLabel
 }
+
+/** The zero an empty amount starts from: whole units in conventional entry, otherwise with its cents. */
+internal fun zeroAmountText(conventionalAmountEntry: Boolean): String =
+    if (conventionalAmountEntry) "0" else centsToInput(0L)
 
 /** Suggestions in their given order, limited to offered non-transfer options (upstream excludes them from the main list). */
 internal fun suggestedPickerOptions(options: List<String>, suggested: List<String>): List<String> {

@@ -30,7 +30,7 @@ class CalculatorAmountStateTest {
         state.operator(CalculatorAmountState.Operator.MULTIPLY)
         state.digit(1); state.decimalPoint(); state.digit(5)
         assertEquals("12.00 × 1.5", state.display)
-        assertEquals("12 × 1.5", state.expressionDisplay)
+        assertEquals("12.00 × 1.5", state.expressionDisplay)
         assertEquals(1_800, state.cents)
         state.operator(CalculatorAmountState.Operator.DIVIDE)
         state.decimalPoint(); state.digit(5)
@@ -150,6 +150,33 @@ class CalculatorAmountStateTest {
         assertEquals("100 + 100 + 200", state.expressionDisplay)
         assertEquals(40_000, state.finish())
         assertEquals("400", state.expressionDisplay)
+    }
+
+    @Test fun expressionDisplayKeepsTheCentsFromTheFirstDigitToTheLast() {
+        val state = CalculatorAmountState()
+        val shown = mutableListOf(state.expressionDisplay)
+        listOf(1, 0, 0).forEach { state.digit(it); shown += state.expressionDisplay }
+        repeat(3) { state.backspace(); shown += state.expressionDisplay }
+
+        assertEquals(listOf("0.00", "0.01", "0.10", "1.00", "0.10", "0.01", "0.00"), shown)
+    }
+
+    @Test fun expressionDisplayShowsCentsOnEveryTermWithoutConventionalEntry() {
+        val state = CalculatorAmountState()
+        listOf(1, 0, 0).forEach(state::digit)
+        state.operator(CalculatorAmountState.Operator.ADD)
+        listOf(2, 0, 0).forEach(state::digit)
+
+        assertEquals("1.00 + 2.00", state.expressionDisplay)
+    }
+
+    @Test fun conventionalExpressionShowsCentsOnlyOnceTyped() {
+        val state = CalculatorAmountState(conventionalAmountEntry = true)
+        assertEquals("0", state.expressionDisplay)
+        state.digit(1); state.digit(2)
+        assertEquals("12", state.expressionDisplay)
+        state.decimalPoint(); state.digit(5)
+        assertEquals("12.50", state.expressionDisplay)
     }
 
     @Test fun backspaceRemovesThePendingOperatorFromTheVisibleExpression() {

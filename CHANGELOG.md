@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed cents disappearing from the amount when they are zero while entering a transaction ([#2264](https://github.com/azimul-kabir/actua/pull/2264))
 - Fixed the selected tab being cut off in the Reports tab bar on narrow screens ([#2260](https://github.com/azimul-kabir/actua/pull/2260))
 - Removed the currency symbol from the amount on the add/edit transaction screen so calculations read cleanly ([#2221](https://github.com/azimul-kabir/actua/pull/2221))
 - Fixed the budget move money and To Budget calculators not showing +, −, × and ÷ when tapped ([#2219](https://github.com/azimul-kabir/actua/pull/2219))
