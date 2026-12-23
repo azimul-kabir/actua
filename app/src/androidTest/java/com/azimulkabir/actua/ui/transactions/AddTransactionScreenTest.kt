@@ -86,6 +86,25 @@ class AddTransactionScreenTest {
         }
     }
 
+    @Test fun zeroAmountUsesTheMainTextColorInsteadOfTheTintedOne() {
+        val editing = Transaction(
+            id = "zero", date = "20260920", payee = "Shop", category = "Food", account = "Checking",
+            amountCents = 0L, amount = 0, type = Type.EXPENSE, cleared = false,
+        )
+        val scheme = lightColorScheme(onSurface = Color(0xFF112233), onSurfaceVariant = Color(0xFF00AA44))
+        compose.setContent {
+            MaterialTheme(colorScheme = scheme) {
+                AddTransactionScreen(editing = editing, onBack = {}, onSave = {})
+            }
+        }
+
+        val pixels = compose.onNodeWithText("−0", substring = true, useUnmergedTree = true)
+            .captureToImage().toPixelMap()
+        val colors = (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }
+        assertTrue(scheme.onSurface in colors)
+        assertTrue(scheme.onSurfaceVariant !in colors)
+    }
+
     @Test fun reverseTransferSwapsOnlyTheTransferDirection() {
         val editing = Transaction(
             id = "transfer",
