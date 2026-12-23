@@ -207,7 +207,6 @@ import com.azimulkabir.actua.data.bank.BankSyncOnOpenPreferences
 import com.azimulkabir.actua.data.sync.ActualSyncRunner
 import com.azimulkabir.actua.data.sync.ActualSyncScheduler
 import com.azimulkabir.actua.data.sync.SYNC_TRIGGER_AFTER_CHANGE
-import com.azimulkabir.actua.data.sync.SYNC_TRIGGER_PULL_REFRESH
 import com.azimulkabir.actua.data.sync.SyncRunResult
 import com.azimulkabir.actua.data.sync.SyncSignals
 import com.azimulkabir.actua.data.sync.SyncStatus
@@ -1221,6 +1220,21 @@ fun AppNavigation(
     @SuppressLint("LocalContextGetResourceValueCall")
     fun mutateWithImpactCue(@StringRes labelRes: Int, categories: Set<String>, onChanged: () -> Unit = {}, action: () -> Boolean) { mutations.mutateWithImpactCue(labelRes, categories, onChanged, action) }
 
+    /** Budget sync for a pull to refresh, with [syncBanks] run after it (see [runPullRefreshSync]). */
+    suspend fun syncOnPullRefresh(syncBanks: (suspend () -> Unit)? = null) {
+        val result = runPullRefreshSync(
+            syncBudget = { trigger -> withContext(Dispatchers.IO) { ActualSyncRunner.run(appContext, trigger = trigger) } },
+            syncBanks = syncBanks,
+        )
+        when (result) {
+            is SyncRunResult.Success -> Unit
+            SyncRunResult.NotConfigured -> dataVersion += 1
+            SyncRunResult.EncryptionKeyUnavailable -> {
+                errorMessage = navStrings.unlockBudgetBeforeSync
+            }
+        }
+    }
+
     fun refreshTransactions() {
         if (transactionsRefreshing) return
         transactionsRefreshing = true
@@ -1229,19 +1243,13 @@ fun AppNavigation(
                 val linkedAccount = accounts.firstOrNull {
                     it.name == transactionAccount && it.bankSyncSource != null
                 }
-                if (linkedAccount != null) {
-                    val bankResult = repository.withBackgroundOperation { repository.syncBanks(linkedAccount.id) }
-                    snackbarHostState.showSnackbar(bankResult.summary)
+                val syncLinkedBank: suspend () -> Unit = {
+                    val bankResult = repository.withBackgroundOperation { repository.syncBanks(linkedAccount?.id) }
+                    dataVersion += 1
+                    // Not awaited: the upload that follows must not wait for the message to go away.
+                    launch { snackbarHostState.showSnackbar(bankResult.summary) }
                 }
-                when (withContext(Dispatchers.IO) {
-                    ActualSyncRunner.run(appContext, trigger = SYNC_TRIGGER_PULL_REFRESH)
-                }) {
-                    is SyncRunResult.Success -> Unit
-                    SyncRunResult.NotConfigured -> dataVersion += 1
-                    SyncRunResult.EncryptionKeyUnavailable -> {
-                        errorMessage = navStrings.unlockBudgetBeforeSync
-                    }
-                }
+                syncOnPullRefresh(syncLinkedBank.takeIf { linkedAccount != null })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -1259,15 +1267,7 @@ fun AppNavigation(
         budgetRefreshing = true
         coroutineScope.launch {
             try {
-                when (withContext(Dispatchers.IO) {
-                    ActualSyncRunner.run(appContext, trigger = SYNC_TRIGGER_PULL_REFRESH)
-                }) {
-                    is SyncRunResult.Success -> Unit
-                    SyncRunResult.NotConfigured -> dataVersion += 1
-                    SyncRunResult.EncryptionKeyUnavailable -> {
-                        errorMessage = navStrings.unlockBudgetBeforeSync
-                    }
-                }
+                syncOnPullRefresh()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -1285,8 +1285,9 @@ fun AppNavigation(
         accountsRefreshing = true
         coroutineScope.launch {
             try {
-                if (accounts.any { it.bankSyncSource != null }) {
+                val syncLinkedBanks: suspend () -> Unit = {
                     val bankResult = repository.withBackgroundOperation { repository.syncBanks() }
+                    dataVersion += 1
                     // One account with new rows can be opened from the message (#1066).
                     val viewAccount = bankResult.added.keys.singleOrNull()?.let { id -> accounts.firstOrNull { it.id == id } }
                     launch {
@@ -1302,15 +1303,7 @@ fun AppNavigation(
                         }
                     }
                 }
-                when (withContext(Dispatchers.IO) {
-                    ActualSyncRunner.run(appContext, trigger = SYNC_TRIGGER_PULL_REFRESH)
-                }) {
-                    is SyncRunResult.Success -> Unit
-                    SyncRunResult.NotConfigured -> dataVersion += 1
-                    SyncRunResult.EncryptionKeyUnavailable -> {
-                        errorMessage = navStrings.unlockBudgetBeforeSync
-                    }
-                }
+                syncOnPullRefresh(syncLinkedBanks.takeIf { accounts.any { it.bankSyncSource != null } })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
