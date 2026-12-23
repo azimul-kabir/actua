@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed report transaction lists leaving out split lines, and opening a split line there saving it as a new transaction ([#2276](https://github.com/azimul-kabir/actua/pull/2276))
 - Fixed the cursor being invisible in the transaction Note field on dark themes ([#2270](https://github.com/azimul-kabir/actua/pull/2270))
 - Fixed cents disappearing from the amount when they are zero while entering a transaction ([#2264](https://github.com/azimul-kabir/actua/pull/2264))
 - Fixed the selected tab being cut off in the Reports tab bar on narrow screens ([#2260](https://github.com/azimul-kabir/actua/pull/2260))
