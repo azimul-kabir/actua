@@ -123,6 +123,7 @@ Actua: `BankSyncService.sync` (`data/bank/BankSyncService.kt:39`),
 
 | Behavior | Actual | Actua | Status |
 | --- | --- | --- | --- |
+| Budget sync before the download (stops if it fails) and again after it | `useSyncAndDownloadMutation` ([`mutations.ts#L813-L822`](https://github.com/actualbudget/actual/blob/v26.12.0/packages/desktop-client/src/accounts/mutations.ts#L813-L822)) | same (`runPullRefreshSync`; `syncBanksOnOpen` waits for the app-open sync) | Match ([#2281](https://github.com/azimul-kabir/actua/issues/2281)) |
 | Start date = max(today − 89, oldest row) | oldest row with `date <= today` | same (`oldestTransactionDate(onOrBefore = today)`) | Match ([#1002](https://github.com/azimul-kabir/actua/issues/1002)) |
 | SimpleFIN: one batch request for all linked accounts | `accountId[]`, `startDate[]`, 5-minute timeout | same (`BANK_SYNC_READ_TIMEOUT_MILLIS`) | Match |
 | GoCardless request body | `requisitionId`, `accountId`, `startDate`, `includeBalance = newAccount` | same | Match ([#1003](https://github.com/azimul-kabir/actua/issues/1003)) |

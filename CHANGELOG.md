@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Fixed pull to refresh on Accounts and in linked accounts adding bank transactions that another device had already imported ([#2282](https://github.com/azimul-kabir/actua/pull/2282))
 - Fixed Insights crashing on some days with a custom month start day ([#2279](https://github.com/azimul-kabir/actua/pull/2279))
 - Fixed report transaction lists leaving out split lines, and opening a split line there saving it as a new transaction ([#2276](https://github.com/azimul-kabir/actua/pull/2276))
 - Fixed Insights budget pace ignoring money carried over from earlier months ([#2274](https://github.com/azimul-kabir/actua/pull/2274))

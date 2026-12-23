@@ -157,6 +157,8 @@ lists what was ported, what was only checked by reading, and what is not ported.
   and testing against a live Enable Banking application.
 - Server-hosted SimpleFIN and GoCardless transaction download for linked accounts, triggered by
   pulling down the Accounts list (all linked accounts) or a single linked account's register.
+  The budget syncs first, and nothing is downloaded if that fails, so rows another client already
+  imported are matched instead of added again; a second sync uploads the result.
   Imports preserve provider IDs, pending/cleared state, integer cents, rules, CRDT mutation
   logging, per-account status/last-sync fields, exact-ID deduplication, and Actual's bank-sync
   fuzzy matching (same amount within 7 days, including rows already imported under a different
