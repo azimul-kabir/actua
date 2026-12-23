@@ -147,9 +147,9 @@ class CalculatorAmountStateTest {
         state.operator(CalculatorAmountState.Operator.ADD)
         state.digit(2); state.digit(0); state.digit(0)
 
-        assertEquals("100.00 + 100.00 + 200.00", state.expressionDisplay)
+        assertEquals("100 + 100 + 200", state.expressionDisplay)
         assertEquals(40_000, state.finish())
-        assertEquals("400.00", state.expressionDisplay)
+        assertEquals("400", state.expressionDisplay)
     }
 
     @Test fun expressionDisplayKeepsTheCentsFromTheFirstDigitToTheLast() {
@@ -161,6 +161,24 @@ class CalculatorAmountStateTest {
         assertEquals(listOf("0.00", "0.01", "0.10", "1.00", "0.10", "0.01", "0.00"), shown)
     }
 
+    @Test fun expressionDisplayShowsCentsOnEveryTermWithoutConventionalEntry() {
+        val state = CalculatorAmountState()
+        listOf(1, 0, 0).forEach(state::digit)
+        state.operator(CalculatorAmountState.Operator.ADD)
+        listOf(2, 0, 0).forEach(state::digit)
+
+        assertEquals("1.00 + 2.00", state.expressionDisplay)
+    }
+
+    @Test fun conventionalExpressionShowsCentsOnlyOnceTyped() {
+        val state = CalculatorAmountState(conventionalAmountEntry = true)
+        assertEquals("0", state.expressionDisplay)
+        state.digit(1); state.digit(2)
+        assertEquals("12", state.expressionDisplay)
+        state.decimalPoint(); state.digit(5)
+        assertEquals("12.50", state.expressionDisplay)
+    }
+
     @Test fun backspaceRemovesThePendingOperatorFromTheVisibleExpression() {
         val state = CalculatorAmountState(conventionalAmountEntry = true)
         state.digit(1); state.digit(0); state.digit(0)
@@ -168,13 +186,13 @@ class CalculatorAmountStateTest {
         state.digit(1); state.digit(0); state.digit(0)
 
         state.backspace()
-        assertEquals("100.00 + 10.00", state.expressionDisplay)
+        assertEquals("100 + 10", state.expressionDisplay)
         state.backspace()
-        assertEquals("100.00 + 1.00", state.expressionDisplay)
+        assertEquals("100 + 1", state.expressionDisplay)
         state.backspace()
-        assertEquals("100.00 +", state.expressionDisplay)
+        assertEquals("100 +", state.expressionDisplay)
         state.backspace()
-        assertEquals("100.00", state.expressionDisplay)
+        assertEquals("100", state.expressionDisplay)
     }
 
     @Test fun setCentsReplacesEntryAndPendingExpression() {
@@ -316,7 +334,7 @@ class CalculatorAmountStateTest {
         state.operator(CalculatorAmountState.Operator.SUBTRACT)
         state.digit(0); state.decimalPoint(); state.digit(0); state.digit(1)
 
-        assertEquals("−1.00 − 0.01", state.expressionDisplay)
+        assertEquals("−1 − 0.01", state.expressionDisplay)
         assertEquals(-101, state.finish())
     }
 
@@ -334,7 +352,7 @@ class CalculatorAmountStateTest {
         state.toggleSign()
 
         assertTrue(state.display.startsWith("−"))
-        assertEquals("−0.00", state.expressionDisplay)
+        assertEquals("−0", state.expressionDisplay)
         state.toggleSign()
         assertFalse(state.display.startsWith("−"))
     }
