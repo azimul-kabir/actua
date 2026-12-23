@@ -1903,15 +1903,32 @@ class ActuaRepository(context: Context) {
         }
     }
 
-    /** Read-only drill-down: the transactions behind a report segment, newest first. */
+    /**
+     * Read-only drill-down: the transactions behind a report segment, newest first. Reports count a split's
+     * lines rather than its parent, so split lines are returned too.
+     */
     fun reportTransactions(ids: List<String>): List<Transaction> {
         val db = actualDatabase ?: return emptyList()
         val accounts = db.fetchAccounts()
         val accountNames = accounts.associate { it.id to it.name }
         val offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id }
-        return ids.mapNotNull(db::fetchTransaction).filterNot { it.tombstone }
+        return ids.mapNotNull { db.fetchTransaction(it) ?: db.fetchTransactionRow(it) }.filterNot { it.tombstone }
             .sortedWith(compareByDescending<ActualTransaction> { it.date }.thenBy { it.id })
             .let { rows -> toTransactions(db, rows, accountNames, offBudgetAccountIds) }
+    }
+
+    /**
+     * What to open when [transaction] is tapped in a report's list: the whole split for a split line, because
+     * the editor works on top-level transactions and would save a line as a new one. Null when it's gone.
+     */
+    fun editableReportTransaction(transaction: Transaction): Transaction? {
+        val db = actualDatabase ?: return null
+        val parentId = (db.fetchTransactionRow(transaction.id) ?: return null).parentId ?: return transaction
+        val accounts = db.fetchAccounts()
+        return toTransactions(
+            db, db.fetchTransactionsByIds(listOf(parentId)), accounts.associate { it.id to it.name },
+            accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
+        ).firstOrNull()
     }
 
     /** Resolves transactions for report drill-down on demand via parameterized SQL. */
