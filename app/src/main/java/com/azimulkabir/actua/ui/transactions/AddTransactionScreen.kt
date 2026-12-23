@@ -620,7 +620,7 @@ fun AddTransactionScreen(
                     incoming -> AmountKind.Income
                     else -> AmountKind.Expense
                 },
-                isZero = amountCents == 0L && amountExpression.isNullOrEmpty(),
+                isZero = heroCents == 0L,
                 direction = transferTarget?.let { target ->
                     if (incoming) stringResource(R.string.transaction_transfer_direction, target, account)
                     else stringResource(R.string.transaction_transfer_direction, account, target)
@@ -1383,7 +1383,8 @@ private fun AmountHero(
     ActuaHeroAmount(
         amount = shown,
         caption = caption,
-        amountColor = if (isZero) MaterialTheme.colorScheme.onSurfaceVariant else kindColor,
+        // Not onSurfaceVariant: accents tint it, and a green zero reads as income.
+        amountColor = if (isZero) MaterialTheme.colorScheme.onSurface else kindColor,
         captionColor = kindColor,
         supportingText = direction,
         contentDescription = stringResource(R.string.transaction_amount_content_description, caption, shown),

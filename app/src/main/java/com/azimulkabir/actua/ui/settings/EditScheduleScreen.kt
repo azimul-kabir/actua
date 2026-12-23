@@ -221,7 +221,7 @@ fun EditScheduleScreen(
                 ActuaHeroAmount(
                     amount = shownAmount,
                     caption = caption,
-                    amountColor = if (amountLow == 0L) MaterialTheme.colorScheme.onSurfaceVariant else kindColor,
+                    amountColor = if (amountLow == 0L) MaterialTheme.colorScheme.onSurface else kindColor,
                     captionColor = kindColor,
                     supportingText = when (amountOp) {
                         ScheduleAmountOp.EXACT -> stringResource(R.string.fs_exact_amount)
