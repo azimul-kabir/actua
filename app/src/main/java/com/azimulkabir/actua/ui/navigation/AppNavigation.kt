@@ -2121,10 +2121,17 @@ fun AppNavigation(
             { query -> repository.withBackgroundOperation { repository.drillDownTransactions(query) } }
         }
         val onEditReportTransaction: (Transaction) -> Unit = { tx ->
-            editingTransaction = tx
-            editorReturnsToReports = true
-            editorReturnsToReportsDetail = detail
-            detail = DetailDestination.EditTransaction
+            val returnTo = detail
+            coroutineScope.launch {
+                val editable = repository.withBackgroundOperation { repository.editableReportTransaction(tx) }
+                // Nothing to open if it was deleted, or if the user has already moved on.
+                if (editable != null && detail == returnTo) {
+                    editingTransaction = editable
+                    editorReturnsToReports = true
+                    editorReturnsToReportsDetail = returnTo
+                    detail = DetailDestination.EditTransaction
+                }
+            }
         }
         val onOpenReportSchedule: (String) -> Unit = { scheduleId ->
             editingScheduleId = scheduleId
