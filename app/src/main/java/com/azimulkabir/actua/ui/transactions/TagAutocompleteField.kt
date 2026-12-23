@@ -42,6 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -107,6 +108,8 @@ internal fun TagAutocompleteField(
             singleLine = true,
             textStyle = (if (rowIcon != null) MaterialTheme.typography.bodyLarge else LocalTextStyle.current)
                 .copy(color = MaterialTheme.colorScheme.onSurface),
+            // The default cursor is black, which is invisible on a dark theme.
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             visualTransformation = tagHighlight,
             interactionSource = interactionSource,
             modifier = Modifier
