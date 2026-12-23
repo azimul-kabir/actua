@@ -2019,14 +2019,23 @@ class ActuaRepository(context: Context) {
         val transferAccountByPayee = payees.mapNotNull { payee -> payee.transferAccountId?.let { payee.id to it } }.toMap()
         val payeeNames = payees.associate { it.id to it.name }
         val horizon = today.plusWeeks(6)
-        val schedules = db.fetchScheduleSummaries().filterNot { it.completed }.mapNotNull { schedule ->
-            val dates = when (val condition = schedule.dateCondition) {
+        val openSchedules = db.fetchScheduleSummaries().filterNot { it.completed }
+        val paidScheduleIds = db.fetchPaidScheduleIds(openSchedules)
+        val paymentDates = db.fetchSchedulePaymentDates(openSchedules.map { it.id })
+        val schedules = openSchedules.mapNotNull { schedule ->
+            val occurrences = when (val condition = schedule.dateCondition) {
                 is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed -> listOf(condition.day)
                 is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring -> schedule.nextDate?.let {
                     ScheduleRecurrence.upcomingDates(condition.config, 60, it)
                 }.orEmpty()
                 else -> emptyList()
             }.map { it.localDate }.filter { !it.isBefore(today) && !it.isAfter(horizon) }
+            val dates = com.azimulkabir.actua.data.insights.InsightSchedule.unpaidDates(
+                occurrences,
+                paymentDates = paymentDates[schedule.id].orEmpty().mapTo(mutableSetOf()) { it.localDate },
+                nextDate = schedule.nextDate?.localDate,
+                nextDatePaid = schedule.id in paidScheduleIds,
+            )
             if (dates.isEmpty()) return@mapNotNull null
             com.azimulkabir.actua.data.insights.InsightSchedule(
                 id = schedule.id,

@@ -262,6 +262,18 @@ class InsightsEngineTest {
     }
 
     @Test
+    fun `an occurrence already entered is not still to come`() {
+        val next = today.plusMonths(1)
+        val dates = listOf(today, next)
+        // Entered on its own day.
+        assertEquals(listOf(next), InsightSchedule.unpaidDates(dates, setOf(today), nextDate = today, nextDatePaid = true))
+        // Paid a day early: Actual reads the next date as paid, and later occurrences still count.
+        assertEquals(listOf(next), InsightSchedule.unpaidDates(dates, setOf(today.minusDays(1)), nextDate = today, nextDatePaid = true))
+        // Last month's payment settles nothing here.
+        assertEquals(dates, InsightSchedule.unpaidDates(dates, setOf(today.minusMonths(1)), nextDate = today, nextDatePaid = false))
+    }
+
+    @Test
     fun `a month start day moves periods, months, the calendar and the forecast`() {
         val rule = MonthStartRule(day = 10)
         val e = InsightsEngine(

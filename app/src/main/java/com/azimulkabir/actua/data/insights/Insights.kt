@@ -78,7 +78,21 @@ data class InsightSchedule(
     val transferAccountId: String?,
     val amountCents: Long,
     val dates: List<LocalDate>,
-)
+) {
+    companion object {
+        /**
+         * The [dates] still to come. An occurrence that is already entered is in the balances, so it is left
+         * out: one with a linked transaction on its own day ([paymentDates]), and the schedule's [nextDate]
+         * when Actual reads it as paid ([nextDatePaid]), which includes a payment made a little early.
+         */
+        fun unpaidDates(
+            dates: List<LocalDate>,
+            paymentDates: Set<LocalDate>,
+            nextDate: LocalDate?,
+            nextDatePaid: Boolean,
+        ): List<LocalDate> = dates.filterNot { it in paymentDates || (nextDatePaid && it == nextDate) }
+    }
+}
 
 data class InsightsData(
     val transactions: List<ActualTransaction>,

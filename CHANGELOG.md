@@ -14,6 +14,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed the budget move money and To Budget calculators not showing +, −, × and ÷ when tapped ([#2219](https://github.com/azimul-kabir/actua/pull/2219))
 - Fixed a category's Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
 - Fixed the zero on a new transaction or schedule showing in the accent colour, such as green for an expense ([#2266](https://github.com/azimul-kabir/actua/pull/2266))
+- Fixed Insights counting a scheduled payment again after it was entered ([#2275](https://github.com/azimul-kabir/actua/pull/2275))
 
 ### Added
 
