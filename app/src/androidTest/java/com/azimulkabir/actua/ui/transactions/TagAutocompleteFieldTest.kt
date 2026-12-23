@@ -1,8 +1,16 @@
 package com.azimulkabir.actua.ui.transactions
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -12,10 +20,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.model.ActualTag
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +41,37 @@ class TagAutocompleteFieldTest {
         ActualTag("t2", "groceries", "#00A000", null, hidden = false),
         ActualTag("t3", "archived", "#808080", null, hidden = true),
     )
+
+    /** #2269: the cursor fell back to black, which can't be seen on a dark theme. */
+    @Test
+    fun focusedNoteShowsACursorInTheAccentColorOnADarkTheme() {
+        val accent = Color(0xFFFF00FF)
+        compose.setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = accent)) {
+                // A fixed high density keeps the thin cursor from being only anti-aliased pixels.
+                CompositionLocalProvider(LocalDensity provides Density(density = 4f, fontScale = 1f)) {
+                    TagAutocompleteField(
+                        value = "Lunch",
+                        tags = tags,
+                        onValueChange = {},
+                        onCreateTag = { null },
+                        rowIcon = Icons.AutoMirrored.Outlined.Notes,
+                    )
+                }
+            }
+        }
+        val field = compose.onNode(hasSetTextAction())
+        fun showsAccent(): Boolean {
+            val pixels = field.captureToImage().toPixelMap()
+            return (0 until pixels.height).any { y -> (0 until pixels.width).any { x -> pixels[x, y] == accent } }
+        }
+        assertFalse(showsAccent())
+
+        field.performClick()
+
+        // The cursor blinks, so wait for a frame that has it.
+        compose.waitUntil(timeoutMillis = 10_000) { showsAccent() }
+    }
 
     @Test
     fun typingHashOffersMatchingTags() {
