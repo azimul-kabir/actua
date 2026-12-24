@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.reports
 
+import com.azimulkabir.actua.ui.components.ActuaToggleChip
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.res.stringResource
@@ -1054,33 +1056,38 @@ internal fun DrillDownSheet(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                FilterChip(
-                                    selected = isDateSort,
-                                    onClick = {
-                                        sortOrder = if (sortOrder == DrillDownSortOrder.DATE_DESC) {
-                                            DrillDownSortOrder.DATE_ASC
-                                        } else {
-                                            DrillDownSortOrder.DATE_DESC
-                                        }
-                                    },
-                                    label = { Text(if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓") },
-                                    modifier = Modifier.testTag("sortDateChip"),
-                                )
-                                val isAmount = sortOrder == DrillDownSortOrder.AMOUNT_DESC || sortOrder == DrillDownSortOrder.AMOUNT_ASC
-                                FilterChip(
-                                    selected = isAmount,
-                                    onClick = {
-                                        sortOrder = if (sortOrder == DrillDownSortOrder.AMOUNT_DESC) {
-                                            DrillDownSortOrder.AMOUNT_ASC
-                                        } else {
-                                            DrillDownSortOrder.AMOUNT_DESC
-                                        }
-                                    },
-                                    label = { Text(if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓") },
-                                    modifier = Modifier.testTag("sortAmountChip"),
-                                )
-                                if (isDateSort) {
+                                val sortByDate = {
+                                    sortOrder = if (sortOrder == DrillDownSortOrder.DATE_DESC) DrillDownSortOrder.DATE_ASC else DrillDownSortOrder.DATE_DESC
+                                }
+                                val sortByAmount = {
+                                    sortOrder = if (sortOrder == DrillDownSortOrder.AMOUNT_DESC) DrillDownSortOrder.AMOUNT_ASC else DrillDownSortOrder.AMOUNT_DESC
+                                }
+                                val dateLabel = if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓"
+                                val amountLabel = if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓"
+                                if (isExpressive()) {
+                                    // Choosing the current one again turns the order around.
+                                    ActuaChoiceGroup(
+                                        options = listOf(true to dateLabel, false to amountLabel),
+                                        selected = isDateSort,
+                                        onSelect = { byDate -> if (byDate) sortByDate() else sortByAmount() },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
                                     FilterChip(
+                                        selected = isDateSort,
+                                        onClick = sortByDate,
+                                        label = { Text(dateLabel) },
+                                        modifier = Modifier.testTag("sortDateChip"),
+                                    )
+                                    FilterChip(
+                                        selected = !isDateSort,
+                                        onClick = sortByAmount,
+                                        label = { Text(amountLabel) },
+                                        modifier = Modifier.testTag("sortAmountChip"),
+                                    )
+                                }
+                                if (isDateSort) {
+                                    ActuaToggleChip(
                                         selected = groupByDay,
                                         onClick = { groupByDay = !groupByDay },
                                         label = { Text("Group by day") },
@@ -1276,7 +1283,9 @@ private fun PeriodPickerDialog(
         title = { Text("Choose period") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (isExpressive()) {
+                    ActuaChoiceGroup(listOf(false to "Month", true to "Year"), yearly, { yearly = it })
+                } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !yearly, onClick = { yearly = false }, label = { Text("Month") })
                     FilterChip(selected = yearly, onClick = { yearly = true }, label = { Text("Year") })
                 }
