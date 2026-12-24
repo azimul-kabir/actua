@@ -61,9 +61,10 @@ internal class CardGaps {
         val card = card?.takeIf { it.isAttached && gap.isAttached } ?: return
         // A divider in a dialog or menu opened from the card isn't part of it.
         if (card.findRootCoordinates() != gap.findRootCoordinates()) return
-        val top = card.localPositionOf(gap, Offset.Zero).y
-        val span = CardSpan(top, top + gap.size.height)
-        if (spans[key] != span) spans[key] = span
+        // Rows that are opening or closing clip what they don't show yet, dividers included.
+        val shown = card.localBoundingBoxOf(gap, clipBounds = true)
+        val span = CardSpan(shown.top, shown.bottom)
+        if (shown.height <= 0f) spans.remove(key) else if (spans[key] != span) spans[key] = span
     }
 }
 
