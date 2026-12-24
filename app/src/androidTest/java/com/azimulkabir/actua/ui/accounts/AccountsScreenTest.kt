@@ -33,7 +33,9 @@ import com.azimulkabir.actua.data.preferences.CategoryIcon
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
+import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import org.junit.Assert.assertEquals
@@ -126,6 +128,33 @@ class AccountsScreenTest {
         // Favorite accounts remain in their normal group as well.
         compose.onAllNodesWithText("Checking").assertCountEquals(2)
         compose.onAllNodesWithText("Savings").assertCountEquals(1)
+    }
+
+    @Test fun expressiveScreenLeadsWithNetWorthAndFoldsItsSections() {
+        var opened = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AccountsScreen(
+                        accounts = listOf(
+                            Account("Checking", 10_000, "checking", id = "checking"),
+                            Account("Savings", 20_000, "savings", id = "savings"),
+                        ),
+                        onAllAccountsClick = { opened = true },
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithTag("accountSummaryPeriod", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("netWorthHero").performClick()
+        compose.runOnIdle { assertTrue(opened) }
+
+        compose.onNodeWithText("Checking").assertExists()
+        compose.onNodeWithText("On budget").performClick()
+        compose.onNodeWithText("Checking").assertDoesNotExist()
+        compose.onNodeWithText("On budget").performClick()
+        compose.onNodeWithText("Checking").assertExists()
     }
 
     /** Regression coverage for issue #597: Reorder accounts is reachable from the account options menu. */

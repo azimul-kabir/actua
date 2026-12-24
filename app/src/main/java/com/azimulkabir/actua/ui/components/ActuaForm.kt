@@ -262,7 +262,7 @@ private fun tonalRowIcons(): Boolean = isExpressive() && !isFlatLayout()
 
 /** The space between a row's icon and its text. */
 @Composable
-private fun rowIconGap(): Dp = if (tonalRowIcons()) Spacing.md else Spacing.lg
+internal fun rowIconGap(): Dp = if (tonalRowIcons()) Spacing.md else Spacing.lg
 
 /** The leading icon of a card row, in a tonal circle in an Expressive card. [destructive] uses the error colors. */
 @Composable
@@ -286,7 +286,7 @@ fun ActuaRowIcon(
 
 /** The place of a row's leading icon, for rows that draw something else there, such as an account's own icon. */
 @Composable
-private fun ActuaRowIconSlot(
+internal fun ActuaRowIconSlot(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondaryContainer,
     content: @Composable () -> Unit,
