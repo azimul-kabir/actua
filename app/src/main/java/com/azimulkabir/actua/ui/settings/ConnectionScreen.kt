@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.components.ActuaWorkMark
+import androidx.compose.runtime.mutableIntStateOf
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -364,6 +367,8 @@ fun ConnectionScreen(
     var syncing by remember { mutableStateOf(false) }
     var backups by remember { mutableStateOf<List<BackupItem>>(emptyList()) }
     var backupBusy by remember { mutableStateOf(false) }
+    // How many backups were made here, for the check mark on the row.
+    var backupsMade by remember { mutableIntStateOf(0) }
     var showBackups by remember { mutableStateOf(false) }
     var budgetsExpanded by remember { mutableStateOf(true) }
     var showCreateBudget by remember { mutableStateOf(false) }
@@ -1142,7 +1147,7 @@ fun ConnectionScreen(
             backupBusy = true
             scope.launch {
                 suspendRunCatching { withContext(Dispatchers.IO) { backupService.makeBackup(budgetId) } }
-                    .onSuccess { message = resources.getString(R.string.backup_created) }
+                    .onSuccess { backupsMade++; message = resources.getString(R.string.backup_created) }
                     .onFailure { message = it.message ?: resources.getString(R.string.could_not_create_a_backup) }
                 backupBusy = false; refreshBackups()
             }
@@ -2301,8 +2306,8 @@ fun ConnectionScreen(
                         label = stringResource(if (backupBusy) R.string.working else R.string.create_backup_now),
                         value = null,
                         enabled = !backupBusy && downloadingId == null && !syncing,
-                        trailing = if (backupBusy) {
-                            { ActuaLoading(Modifier.size(18.dp), strokeWidth = 2.dp) }
+                        trailing = if (backupBusy || (isExpressive() && backupsMade > 0)) {
+                            { ActuaWorkMark(backupBusy, backupsMade, size = 18.dp, strokeWidth = 2.dp) }
                         } else null,
                         onClick = {
                             if (backups.any { it is BackupItem.Latest }) {
@@ -2311,7 +2316,7 @@ fun ConnectionScreen(
                                 backupBusy = true; message = null
                                 scope.launch {
                                     suspendRunCatching { withContext(Dispatchers.IO) { backupService.makeBackup(budgetId) } }
-                                        .onSuccess { message = resources.getString(R.string.backup_created) }
+                                        .onSuccess { backupsMade++; message = resources.getString(R.string.backup_created) }
                                         .onFailure { message = it.message ?: resources.getString(R.string.could_not_create_a_backup) }
                                     backupBusy = false; refreshBackups()
                                 }

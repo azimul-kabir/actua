@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.components.ActuaDoneMark
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipDescription
@@ -228,6 +230,8 @@ fun ImportTransactionsScreen(
     var account by remember { mutableStateOf(accounts.firstOrNull()) }
     var problems by remember { mutableStateOf<List<ImportProblem>>(emptyList()) }
     var message by remember { mutableStateOf<String?>(null) }
+    // The message an import ended with, which gets a check mark.
+    var importedMessage by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val credentials = remember(context) { CredentialStore(context) }
     val localNetwork = rememberLocalNetworkGate()
@@ -899,7 +903,18 @@ fun ImportTransactionsScreen(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                message?.let { Text(it, modifier = Modifier.padding(bottom = 8.dp)) }
+                message?.let { shown ->
+                    if (isExpressive() && shown == importedMessage) {
+                        Row(
+                            Modifier.padding(bottom = Spacing.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            ActuaDoneMark(size = 32.dp)
+                            Text(shown)
+                        }
+                    } else Text(shown, modifier = Modifier.padding(bottom = 8.dp))
+                }
                 if (!capturedReviewOnly) {
                     if (history.isNotEmpty()) {
                         ActuaGroupLabel(stringResource(R.string.recent_imports))
@@ -1099,6 +1114,7 @@ fun ImportTransactionsScreen(
                                         R.plurals.still_need_account, waitingForAccount, waitingForAccount,
                                     )
                                 } else ""
+                            importedMessage = message
                             rows.clear(); rows += leftover; problems = emptyList()
                         }
                     },

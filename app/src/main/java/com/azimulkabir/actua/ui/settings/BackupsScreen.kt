@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaWorkMark
+import androidx.compose.runtime.mutableIntStateOf
 import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
@@ -138,11 +140,14 @@ fun BackupsScreen(
         }
     }
 
+    // How many backups were made here, for the check mark on the button.
+    var backupsMade by remember { mutableIntStateOf(0) }
     fun makeBackup() {
         busy = true
         scope.launch {
             suspendRunCatching { withContext(Dispatchers.IO) { service.makeBackup(budgetId) } }
                 .onSuccess {
+                    backupsMade++
                     message = resources.getString(R.string.backup_created)
                     val driveQueued = driveManager.isConnected() && driveManager.hasEncryptionPassphrase()
                     val webDavQueued = webDavStore.isConfigured() && webDavStore.hasPassphrase()
@@ -706,7 +711,7 @@ fun BackupsScreen(
                 shape = MaterialTheme.shapes.large,
                 onClick = { if (backups.any { it is BackupItem.Latest }) confirmBackup = true else makeBackup() },
             ) {
-                if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
+                ActuaWorkMark(busy, backupsMade, Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.back_up_now))
             }
             ActuaSecondaryButton(text = stringResource(R.string.import_backup), enabled = !busy, onClick = {

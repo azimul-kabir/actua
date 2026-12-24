@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.transactions
 
+import androidx.compose.runtime.mutableIntStateOf
 import com.azimulkabir.actua.data.preferences.ForeignRatePreferences
 import com.azimulkabir.actua.model.ForeignAmount
 import com.azimulkabir.actua.ui.components.ActuaLoading
@@ -820,12 +821,20 @@ fun AddTransactionScreen(
                             showSplitPercent = false
                         },
                     )
+                    var leavingSplit by remember { mutableStateOf<Int?>(null) }
+                    var splitGeneration by remember { mutableIntStateOf(0) }
+                    val splitsClose = isExpressive()
                     splitLines.forEachIndexed { index, line ->
+                        fun remove() {
+                            splitLines = splitLines.toMutableList().also { it.removeAt(index) }
+                            leavingSplit = null
+                            splitGeneration++
+                        }
                         fun update(changed: SplitLine) {
                             splitLines = splitLines.toMutableList().also { it[index] = changed }
                         }
                         val remaining = amountCents - splitTotal
-                        ArrivingSection { Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        ArrivingSection(leaving = leavingSplit == index, splitGeneration, onLeft = ::remove) { Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     stringResource(R.string.transaction_split_number, index + 1),
@@ -835,7 +844,8 @@ fun AddTransactionScreen(
                                 )
                                 if (splitLines.size > 2) {
                                     TextButton(colors = destructiveTextButtonColors(), onClick = {
-                                        splitLines = splitLines.toMutableList().also { it.removeAt(index) }
+                                        if (!splitsClose) remove()
+                                        else if (leavingSplit == null) leavingSplit = index
                                     }) { Text(stringResource(R.string.transaction_remove_this_split), color = MaterialTheme.colorScheme.error) }
                                 }
                             }
