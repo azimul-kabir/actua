@@ -85,7 +85,7 @@ and give it that padding together.
 
 Use the committed Gradle wrapper. The daemon toolchain is JDK 25 in
 `gradle/gradle-daemon-jvm.properties`; Java/Kotlin bytecode targets Java 17,
-which is not the Gradle runtime requirement. Install Android SDK 37; minSdk is
+which is not the Gradle runtime requirement. Install Android SDK 37.1; minSdk is
 28. Dependency versions live in `gradle/libs.versions.toml`.
 
 The app has one product flavor, `playstore` (Google Play Billing and receipt

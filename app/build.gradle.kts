@@ -21,7 +21,7 @@ val screenshotTestsOnly = providers.gradleProperty("screenshots").isPresent
 android {
     namespace = "com.azimulkabir.actua"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
