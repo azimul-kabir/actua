@@ -1,11 +1,19 @@
 package com.azimulkabir.actua.ui.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +21,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.coerceAtLeast
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
@@ -37,9 +48,13 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.DemoBudgetManager
+import com.azimulkabir.actua.ui.components.WelcomeBadge
 import com.azimulkabir.actua.ui.settings.ConnectionScreen
+import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.util.suspendRunCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,17 +76,17 @@ internal fun OnboardingScreen(
     modifier: Modifier = Modifier,
 ) {
     var step by rememberSaveable { mutableStateOf(OnboardingStep.Welcome) }
-    when (step) {
+    OnboardingSteps(step, modifier) { shown, stepModifier -> when (shown) {
         OnboardingStep.Welcome -> OnboardingWelcome(
             onContinue = { step = OnboardingStep.GetStarted },
-            modifier = modifier,
+            modifier = stepModifier,
         )
         OnboardingStep.GetStarted -> OnboardingGetStarted(
             onConnect = { step = OnboardingStep.Server },
             onRestore = { step = OnboardingStep.Restore },
             onBeforeBudgetReplacement = onBeforeBudgetReplacement,
             onBudgetInstalled = onBudgetInstalled,
-            modifier = modifier,
+            modifier = stepModifier,
         )
         OnboardingStep.Server -> {
             BackHandler { step = OnboardingStep.GetStarted }
@@ -80,12 +95,12 @@ internal fun OnboardingScreen(
                 onBeforeBudgetReplacement = onBeforeBudgetReplacement,
                 onBudgetInstalled = onBudgetInstalled,
                 onboarding = true,
-                modifier = modifier,
+                modifier = stepModifier,
             )
         }
         OnboardingStep.Restore -> {
             BackHandler { step = OnboardingStep.GetStarted }
-            Column(modifier = modifier.fillMaxSize()) {
+            Column(modifier = stepModifier.fillMaxSize()) {
                 IconButton(onClick = { step = OnboardingStep.GetStarted }) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.fs_back))
                 }
@@ -97,13 +112,68 @@ internal fun OnboardingScreen(
                 )
             }
         }
+    } }
+}
+
+/** In Expressive the steps slide past each other, with dots for the two introduction pages below them. */
+@Composable
+private fun OnboardingSteps(
+    step: OnboardingStep,
+    modifier: Modifier,
+    content: @Composable (OnboardingStep, Modifier) -> Unit,
+) {
+    if (!isExpressive()) {
+        content(step, modifier)
+        return
+    }
+    val motion = actuaMotion()
+    Column(modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = step,
+            transitionSpec = { motion.pageChange(forward = targetState > initialState) },
+            modifier = Modifier.weight(1f),
+            label = "onboardingStep",
+        ) { content(it, Modifier) }
+        AnimatedVisibility(
+            step <= OnboardingStep.GetStarted, enter = motion.expand(0, 0), exit = motion.collapse(0, 0),
+        ) { PageDots(count = 2, current = step.ordinal.coerceAtMost(1)) }
+    }
+}
+
+/** Dots of which the [current] one stretches into a bar. The pages themselves say where the user is. */
+@Composable
+private fun PageDots(count: Int, current: Int) {
+    val motion = actuaMotion()
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = Spacing.lg).clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+    ) {
+        repeat(count) { index ->
+            val width by animateDpAsState(if (index == current) 28.dp else 8.dp, motion.spatial(0), label = "dotWidth")
+            val color by animateColorAsState(
+                if (index == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                motion.effects(0),
+                label = "dotColor",
+            )
+            Box(Modifier.size(width.coerceAtLeast(0.dp), 8.dp).background(color, PillShape))
+        }
     }
 }
 
 @Composable
+private fun onboardingTitleStyle(): TextStyle =
+    if (isExpressive()) MaterialTheme.typography.displaySmallEmphasized else MaterialTheme.typography.headlineMedium
+
+/** Tall enough for a thumb. In Expressive the button also grows with the text size. */
+@Composable
+private fun Modifier.onboardingButtonHeight(): Modifier =
+    if (isExpressive()) heightIn(min = 56.dp) else height(52.dp)
+
+@Composable
 private fun OnboardingWelcome(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     OnboardingPage(modifier) {
-        Icon(
+        if (isExpressive()) WelcomeBadge(Icons.Outlined.AccountBalanceWallet, size = 176.dp)
+        else Icon(
             Icons.Outlined.AccountBalanceWallet,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
@@ -111,7 +181,7 @@ private fun OnboardingWelcome(onContinue: () -> Unit, modifier: Modifier = Modif
         )
         Text(
             stringResource(R.string.onboarding_welcome_title),
-            style = MaterialTheme.typography.headlineMedium,
+            style = onboardingTitleStyle(),
             textAlign = TextAlign.Center,
         )
         Text(
@@ -123,7 +193,7 @@ private fun OnboardingWelcome(onContinue: () -> Unit, modifier: Modifier = Modif
         Button(
             onClick = onContinue,
             shape = actuaButtonShape(),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().onboardingButtonHeight(),
         ) { Text(stringResource(R.string.onboarding_continue)) }
     }
 }
@@ -161,7 +231,7 @@ private fun OnboardingGetStarted(
     OnboardingPage(modifier) {
         Text(
             stringResource(R.string.onboarding_get_started_title),
-            style = MaterialTheme.typography.headlineMedium,
+            style = onboardingTitleStyle(),
             textAlign = TextAlign.Center,
         )
         Text(
@@ -221,7 +291,7 @@ private fun OnboardingChoice(
             if (busy) ActuaLoading(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
             Text(title)
         }
-        val buttonModifier = Modifier.fillMaxWidth().height(52.dp)
+        val buttonModifier = Modifier.fillMaxWidth().onboardingButtonHeight()
         if (primary) {
             Button(onClick = onClick, enabled = enabled, shape = actuaButtonShape(), modifier = buttonModifier, content = content)
         } else {

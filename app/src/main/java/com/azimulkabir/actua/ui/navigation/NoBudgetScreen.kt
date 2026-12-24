@@ -1,6 +1,10 @@
 package com.azimulkabir.actua.ui.navigation
 
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
+import androidx.compose.ui.text.style.TextAlign
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.WelcomeBadge
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -51,6 +55,7 @@ import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveBackupManager
 import com.azimulkabir.actua.data.budget.gdrive.InvalidPassphraseException
 import com.azimulkabir.actua.data.budget.gdrive.PassphraseRequiredException
 import com.azimulkabir.actua.ui.settings.rememberWebDavRestore
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
@@ -311,15 +316,25 @@ internal fun NoBudgetScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val expressive = isExpressive()
+        if (expressive) {
+            WelcomeBadge(
+                if (restoreOnly) Icons.Outlined.SettingsBackupRestore else Icons.Outlined.AccountBalanceWallet,
+                Modifier.padding(bottom = 24.dp),
+                size = 112.dp,
+            )
+        }
         Text(
             stringResource(if (restoreOnly) R.string.onboarding_restore_title else R.string.navigation_no_budget_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = if (expressive) MaterialTheme.typography.headlineLargeEmphasized else MaterialTheme.typography.headlineSmall,
+            textAlign = if (expressive) TextAlign.Center else null,
         )
         Text(
             stringResource(if (restoreOnly) R.string.onboarding_restore_message else R.string.navigation_no_budget_standalone_message),
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = if (expressive) TextAlign.Center else null,
         )
         if (!restoreOnly) {
             Button(shape = actuaButtonShape(), 

@@ -20,26 +20,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
+import com.azimulkabir.actua.ui.theme.DecorativeShape
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.systemAnimatorScale
 import com.azimulkabir.actua.ui.theme.warning
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 /** Starts a celebration if the user may see one; a no-op outside [CelebrationHost]. */
 val LocalCelebrate = staticCompositionLocalOf<() -> Unit> { {} }
 
 private const val DURATION_MILLIS = 1500
 private const val PARTICLES = 90
+private const val SHAPE_PARTICLES = 48
+private const val MORPH_STEPS = 12
+/** The side, in pixels, the shapes are made at before they are scaled to each piece. */
+private const val OUTLINE_SIZE = 100f
 
 /**
  * Provides [LocalCelebrate] and draws the confetti over [content]. Confetti is decoration only: it
@@ -57,7 +71,9 @@ fun CelebrationHost(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalCelebrate provides celebrate) {
         Box(Modifier.fillMaxSize()) {
             content()
-            if (playId > 0) Confetti(playId, Modifier.fillMaxSize())
+            if (playId > 0) {
+                if (isExpressive()) ShapeConfetti(playId, Modifier.fillMaxSize()) else Confetti(playId, Modifier.fillMaxSize())
+            }
         }
     }
 }
@@ -77,6 +93,72 @@ private class Particle(
     val height: Float,
     val color: Color,
 )
+
+private class ShapeParticle(
+    val angle: Float,
+    val speed: Float,
+    val spin: Float,
+    val size: Float,
+    val color: Color,
+    val shape: Int,
+)
+
+/**
+ * [Confetti] in Expressive: fewer, larger pieces in the app's decorative shapes, which spring open and turn into
+ * circles as they fall. Each shape's steps are made once, so drawing a frame allocates no paths.
+ */
+@Composable
+private fun ShapeConfetti(playId: Int, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val colors = listOf(scheme.primary, scheme.tertiary, scheme.secondaryContainer, scheme.success, scheme.warning)
+    val density = LocalDensity.current
+    val shapes = DecorativeShape.entries.map { shape ->
+        List(MORPH_STEPS + 1) { step -> shape.morphToCircle(remember { { step / MORPH_STEPS.toFloat() } }) }
+    }
+    val outlines = remember(density) {
+        shapes.map { steps ->
+            steps.map { it.createOutline(Size(OUTLINE_SIZE, OUTLINE_SIZE), LayoutDirection.Ltr, density) }
+        }
+    }
+    val particles = remember(playId, colors) {
+        val random = Random(playId)
+        List(SHAPE_PARTICLES) {
+            ShapeParticle(
+                angle = (PI * (0.12 + 0.76 * random.nextDouble())).toFloat(),
+                speed = 0.5f + random.nextFloat() * 0.9f,
+                spin = (random.nextFloat() - 0.5f) * 420f,
+                size = 12f + random.nextFloat() * 16f,
+                color = colors[random.nextInt(colors.size)],
+                shape = random.nextInt(shapes.size),
+            )
+        }
+    }
+    val motion = actuaMotion()
+    val progress = remember(playId) { Animatable(0f) }
+    val opening = remember(playId) { Animatable(0f) }
+    LaunchedEffect(playId) {
+        launch { opening.animateTo(1f, motion.spatial(0, MotionSpeed.Slow)) }
+        progress.animateTo(1f, tween(DURATION_MILLIS, easing = LinearEasing))
+    }
+    Canvas(modifier.clearAndSetSemantics {}) {
+        val t = progress.value
+        if (t >= 1f) return@Canvas
+        val unit = size.width.coerceAtLeast(size.height)
+        val fade = if (t > 0.75f) (1f - t) / 0.25f else 1f
+        val step = (t * MORPH_STEPS).roundToInt()
+        particles.forEach { p ->
+            val distance = p.speed * unit * 0.6f * t
+            val x = size.width / 2f + cos(p.angle) * distance
+            val y = -16.dp.toPx() + sin(p.angle) * distance + 0.5f * unit * 1.1f * t * t
+            val scale = p.size.dp.toPx() / OUTLINE_SIZE * opening.value
+            withTransform({
+                translate(x - OUTLINE_SIZE / 2f, y - OUTLINE_SIZE / 2f)
+                rotate(p.spin * t, Offset(OUTLINE_SIZE / 2f, OUTLINE_SIZE / 2f))
+                scale(scale, scale, Offset(OUTLINE_SIZE / 2f, OUTLINE_SIZE / 2f))
+            }) { drawOutline(outlines[p.shape][step], p.color, alpha = fade) }
+        }
+    }
+}
 
 /** A short burst from the top centre that falls under gravity and fades out; plays once per [playId]. */
 @Composable
