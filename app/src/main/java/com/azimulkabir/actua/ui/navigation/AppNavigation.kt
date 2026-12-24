@@ -2360,7 +2360,7 @@ fun AppNavigation(
                     }
                 },
             )
-            DetailDestination.Transactions -> key(registerLaunchNonce) { TransactionsScreen(
+            DetailDestination.Transactions -> NavigationBranch { key(registerLaunchNonce) { TransactionsScreen(
                 focusTransactionId = transferFocusId,
                 onGoToTransferPartner = { from, partner ->
                     transferOrigin = TransferOrigin(transactionAccount, transactionCategory, transactionMonth, from.id)
@@ -2603,8 +2603,8 @@ fun AppNavigation(
                 recurringScheduleIds = upcomingRecurringScheduleIds,
                 onUpcomingAction = ::onUpcomingAction,
                 hasFab = hasFab,
-            ) }
-            DetailDestination.EditTransaction -> {
+            ) } }
+            DetailDestination.EditTransaction -> NavigationBranch {
             // Otherwise these are rebuilt from the whole account/payee lists on every
             // recomposition of this (very broad) composable while the editor is open, e.g. on
             // every keystroke/amount-entry change, instead of only when the underlying data or
@@ -2917,7 +2917,7 @@ fun AppNavigation(
                     },
             ) }
             }
-            DetailDestination.Search -> GlobalSearchScreen(
+            DetailDestination.Search -> NavigationBranch { GlobalSearchScreen(
                 transactions = filteredTransactions,
                 searchTransactions = remember(repository, transactionStatusFilter) {
                     { query, limit, offset ->
@@ -2980,7 +2980,7 @@ fun AppNavigation(
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
-            )
+            ) }
             DetailDestination.Connection -> ConnectionScreen(
                 onBack = { detail = DetailDestination.Main },
                 onBeforeBudgetReplacement = {
@@ -3096,7 +3096,7 @@ fun AppNavigation(
                     )
                 }
             }
-            DetailDestination.BankSync -> com.azimulkabir.actua.ui.banksync.BankSyncScreen(
+            DetailDestination.BankSync -> NavigationBranch { com.azimulkabir.actua.ui.banksync.BankSyncScreen(
                 modifier = contentModifier,
                 onBack = { detail = DetailDestination.Main },
                 simpleFinConfigured = simpleFinConfigured,
@@ -3145,8 +3145,8 @@ fun AppNavigation(
                 onLinkExisting = { discovered, account, source -> linkBankAccount(discovered, account, source) },
                 onCreateAndLink = { discovered, name, offBudget, source -> createAndLinkBankAccount(discovered, name, offBudget, source) },
                 onUnlink = ::unlinkBankAccount,
-            )
-            DetailDestination.Rules -> {
+            ) }
+            DetailDestination.Rules -> NavigationBranch {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
             RulesScreen(
                 rules = rulesData.rules,
@@ -4037,7 +4037,7 @@ fun AppNavigation(
 }
 
 /**
- * Hosts one of the (size-critical) main destinations. The call inside [content] is compiled into its
+ * Hosts one of the (size-critical) destinations. The call inside [content] is compiled into its
  * own method, which keeps its many arguments out of the AnimatedContent content lambda that sits at
  * the JVM's 64 KB method limit.
  */
