@@ -25,6 +25,8 @@ class HomePreferencesTest {
             order = listOf(
                 HomeSection.READY_TO_BUDGET,
                 HomeSection.GREETING,
+                HomeSection.SAFE_TO_SPEND,
+                HomeSection.NEEDS_A_LOOK,
                 HomeSection.RECENT_ACTIVITY,
                 HomeSection.FAVORITE_CATEGORIES,
                 HomeSection.FAVORITE_ACCOUNTS,
