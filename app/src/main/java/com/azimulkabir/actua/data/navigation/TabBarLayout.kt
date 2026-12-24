@@ -146,12 +146,18 @@ object TabBarLayoutPlanner {
      * Hides or shows [tabId]. Refuses (returns [layout] unchanged) if [tabId] is [PINNED], if
      * hiding it would drop the visible tab count below [MIN_VISIBLE_TABS], or if showing it would
      * raise the visible tab count above [MAX_VISIBLE_TABS].
+     *
+     * With [addBesideBar] the + is a button of its own rather than a tab, so [TabItem.ADD] doesn't count toward
+     * either limit. Showing a fifth tab then hides [TabItem.ADD], which keeps the saved layout within
+     * [MAX_VISIBLE_TABS] for a bar that does show it as a tab.
      */
-    fun setHidden(layout: TabBarLayout, tabId: TabItem, hidden: Boolean): TabBarLayout {
+    fun setHidden(layout: TabBarLayout, tabId: TabItem, hidden: Boolean, addBesideBar: Boolean = false): TabBarLayout {
         if (tabId == PINNED) return layout
-        if (hidden && layout.visibleTabs.size <= MIN_VISIBLE_TABS) return layout
-        if (!hidden && tabId in layout.hidden && layout.visibleTabs.size >= MAX_VISIBLE_TABS) return layout
+        val visibleCount = layout.visibleTabs.count { !(addBesideBar && it == TabItem.ADD) }
+        if (hidden && visibleCount <= MIN_VISIBLE_TABS) return layout
+        if (!hidden && tabId in layout.hidden && visibleCount >= MAX_VISIBLE_TABS) return layout
         val updated = layout.hidden.toMutableSet().apply { if (hidden) add(tabId) else remove(tabId) }
+        if (addBesideBar && layout.order.count { it !in updated } > MAX_VISIBLE_TABS) updated += TabItem.ADD
         return layout.copy(hidden = updated)
     }
 }
