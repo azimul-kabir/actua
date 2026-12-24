@@ -78,6 +78,7 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import com.azimulkabir.actua.ui.theme.isExpressive
 import java.math.BigDecimal
@@ -115,9 +116,11 @@ fun LoansScreen(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance()),
             verticalArrangement = cardListSpacing()) {
             if (loans.isEmpty()) item {
-                Text(stringResource(R.string.loans_empty),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(20.dp))
+                ActuaEmptyState(Icons.Outlined.AccountBalance, stringResource(R.string.loans_empty)) {
+                    Text(it,
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(20.dp))
+                }
             }
             if (candidates.isEmpty()) item {
                 Text(stringResource(R.string.loans_off_budget_hint),

@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,7 @@ import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import java.text.DateFormat
 import java.util.Date
 
@@ -68,11 +70,13 @@ fun PayeeLocationsScreen(
             )
         }
         if (locations.isEmpty()) {
-            Text(
-                stringResource(R.string.payee_locations_empty),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(Spacing.screenHorizontal),
-            )
+            ActuaEmptyState(Icons.Outlined.LocationOn, stringResource(R.string.payee_locations_empty)) {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(Spacing.screenHorizontal),
+                )
+            }
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl)) {
                 locations.groupBy { it.payeeId to it.payeeName }.forEach { (payee, entries) ->
