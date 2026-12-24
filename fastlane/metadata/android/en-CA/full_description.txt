@@ -17,7 +17,7 @@ See scheduled transactions in a bills calendar and turn on reminders before paym
 
 SEE WHERE YOUR MONEY GOES
 
-Explore dashboards and spending reports. Tap a chart to see the transactions behind it, or open a full-screen report with a data table.
+Explore dashboards and spending reports, or switch to Insights for ready-made cash flow, spending, trend and net worth views worked out on your device. Tap a chart to see the transactions behind it, or open a full-screen report with a data table.
 
 IMPORT, EXPORT, AND SYNC
 

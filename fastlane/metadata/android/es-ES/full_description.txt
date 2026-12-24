@@ -13,11 +13,11 @@ MANTÉN ORDENADAS TUS TRANSACCIONES
 
 PLANIFICA FACTURAS Y PRÉSTAMOS
 
-Consulta las transacciones programadas en un calendario de facturas y activa recordatorios antes de los vencimientos. Define tus propios fines de semana y festivos para los periodos de pago y las programaciones. Sigue tus préstamos con un planificador de amortización para pagos semanales, quincenales o mensuales y comprueba cómo se comparan tus saldos con tus objetivos.
+Consulta las transacciones programadas en un calendario de facturas y activa recordatorios antes de los vencimientos. Define tus fines de semana y festivos para los periodos de pago y las programaciones. Sigue tus préstamos con un planificador de amortización para pagos semanales, quincenales o mensuales y comprueba cómo se comparan tus saldos con tus objetivos.
 
 DESCUBRE ADÓNDE VA TU DINERO
 
-Explora paneles e informes de gastos. Toca un gráfico para ver las transacciones que lo forman, o abre un informe a pantalla completa con tabla de datos.
+Explora paneles e informes de gastos, o Perspectivas ya preparadas de flujo de caja, tendencias y patrimonio neto. Toca un gráfico para ver sus transacciones, o abre un informe a pantalla completa con sus datos.
 
 IMPORTA, EXPORTA Y SINCRONIZA
 
@@ -28,7 +28,7 @@ IMPORTA, EXPORTA Y SINCRONIZA
 
 HECHA PARA ANDROID
 
-Actua es una aplicación nativa de Android con interfaz Material 3, navegación personalizable y diseño en tarjetas o plano. Incluye widgets y accesos directos. Disponible en 9 idiomas.
+Actua es una aplicación nativa de Android con interfaz Material 3, navegación personalizable y diseño de tarjetas o plano. Incluye widgets y accesos directos. Disponible en 9 idiomas.
 
 IA OPCIONAL
 
@@ -36,9 +36,9 @@ La IA está desactivada hasta que añadas tu clave de API o un servidor local. L
 
 TUS DATOS, TU SERVIDOR
 
-Actua se conecta directamente a tu servidor de Actual Budget y mantiene una copia local para usarla sin conexión. No hace falta una cuenta de Actua aparte. Para probar Actua sin servidor, abre la demostración integrada, crea un presupuesto en el dispositivo o importa un archivo de Actual Budget.
+Actua se conecta directamente a tu servidor de Actual Budget y mantiene una copia local para usarla sin conexión. No hace falta cuenta de Actua. Para probarla sin servidor, abre la demostración integrada, crea un presupuesto en el dispositivo o importa un archivo de Actual Budget.
 
-Crea y restaura copias de seguridad locales, o guarda copias cifradas en tu propio Google Drive o servidor WebDAV. Bloquea Actua con biometría o el PIN del dispositivo y ocúltala en la pantalla de aplicaciones recientes de Android.
+Crea y restaura copias de seguridad locales, o guarda copias cifradas en tu propio Google Drive o servidor WebDAV. Bloquea Actua con biometría o el PIN del dispositivo y ocúltala en las aplicaciones recientes.
 
 GRATUITA Y DE CÓDIGO ABIERTO
 
@@ -49,7 +49,7 @@ https://github.com/azimul-kabir/actua
 
 SOBRE ESTE PROYECTO
 
-Actua es un cliente independiente y no oficial de Actual Budget. No está afiliado ni respaldado por el proyecto Actual Budget.
+Actua es un cliente independiente y no oficial de Actual Budget. No está afiliado al proyecto Actual Budget ni respaldado por él.
 
 El presupuesto conectado requiere acceso a tu propio servidor de Actual Budget. Actua puede escribir cambios en tu presupuesto sincronizado, así que haz una copia de seguridad de los datos importantes antes de conectar un cliente nuevo.
 

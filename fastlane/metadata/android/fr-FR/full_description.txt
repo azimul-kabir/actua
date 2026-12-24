@@ -17,7 +17,7 @@ Consultez les opérations planifiées dans un calendrier des factures et activez
 
 VOYEZ OÙ VA VOTRE ARGENT
 
-Explorez des tableaux de bord et des rapports de dépenses. Touchez un graphique pour voir les opérations qui le composent, ou ouvrez un rapport en plein écran avec un tableau de données.
+Explorez des tableaux de bord, des rapports de dépenses et des aperçus prêts à l’emploi : trésorerie, tendances, valeur nette. Touchez un graphique pour voir ses opérations, ou ouvrez un rapport en plein écran avec ses données.
 
 IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
@@ -28,7 +28,7 @@ IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
 CONÇUE POUR ANDROID
 
-Actua est une application Android native avec une interface Material 3, une navigation personnalisable et un style cartes ou à plat. Widgets d’écran d’accueil et raccourcis inclus. Disponible en 9 langues.
+Actua est une application Android native avec interface Material 3, navigation personnalisable et style cartes ou à plat. Widgets et raccourcis inclus. Disponible en 9 langues.
 
 IA FACULTATIVE
 
@@ -36,7 +36,7 @@ L’IA reste désactivée tant que vous n’ajoutez pas votre clé API ou votre 
 
 VOS DONNÉES, VOTRE SERVEUR
 
-Actua se connecte directement à votre serveur Actual Budget et conserve une copie locale pour une utilisation hors ligne. Aucun compte Actua n’est nécessaire. Pour essayer Actua sans serveur, ouvrez la démo intégrée, créez un budget sur l’appareil ou importez une archive Actual Budget.
+Actua se connecte directement à votre serveur Actual Budget et conserve une copie locale pour une utilisation hors ligne. Aucun compte Actua n’est nécessaire. Pour l’essayer sans serveur, ouvrez la démo intégrée, créez un budget sur l’appareil ou importez une archive Actual Budget.
 
 Créez et restaurez des sauvegardes locales, ou enregistrez des sauvegardes chiffrées sur votre propre Google Drive ou serveur WebDAV. Verrouillez Actua avec la biométrie ou le code de votre appareil et masquez-la des applications récentes.
 
@@ -51,6 +51,6 @@ https://github.com/azimul-kabir/actua
 
 Actua est un client indépendant et non officiel d’Actual Budget. Il n’est ni affilié au projet Actual Budget ni approuvé par celui-ci.
 
-Le budget connecté nécessite l’accès à votre propre serveur Actual Budget. Actua peut écrire des modifications dans votre budget synchronisé : sauvegardez vos données importantes avant de connecter un nouveau client.
+Le budget connecté nécessite votre propre serveur Actual Budget. Actua peut écrire des modifications dans votre budget synchronisé : sauvegardez vos données importantes avant de connecter un nouveau client.
 
 https://actua.azimulkabir.com

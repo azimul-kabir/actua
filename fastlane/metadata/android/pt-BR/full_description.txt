@@ -17,7 +17,7 @@ Veja as transações agendadas em um calendário de contas e ative lembretes ant
 
 VEJA PARA ONDE VAI SEU DINHEIRO
 
-Explore painéis e relatórios de gastos. Toque em um gráfico para ver as transações por trás dele ou abra um relatório em tela cheia com tabela de dados.
+Explore painéis e relatórios de gastos, ou os Insights prontos de fluxo de caixa, tendências e patrimônio líquido. Toque em um gráfico para ver suas transações ou abra um relatório em tela cheia com tabela de dados.
 
 IMPORTE, EXPORTE E SINCRONIZE
 
@@ -36,9 +36,9 @@ A IA fica desligada até você adicionar sua chave de API ou um servidor local. 
 
 SEUS DADOS, SEU SERVIDOR
 
-O Actua se conecta diretamente ao seu servidor do Actual Budget e mantém uma cópia local para uso offline. Não é necessária uma conta separada do Actua. Para experimentar o Actua sem servidor, abra a demonstração integrada, crie um orçamento no dispositivo ou importe um arquivo do Actual Budget.
+O Actua se conecta diretamente ao seu servidor do Actual Budget e mantém uma cópia local para uso offline. Não é preciso ter conta no Actua. Para testar o Actua sem servidor, abra a demonstração integrada, crie um orçamento no dispositivo ou importe um arquivo do Actual Budget.
 
-Crie e restaure backups locais ou salve backups criptografados no seu próprio Google Drive ou servidor WebDAV. Bloqueie o Actua com biometria ou o PIN do dispositivo e oculte-o da tela de apps recentes do Android.
+Crie e restaure backups locais ou salve backups criptografados no seu próprio Google Drive ou servidor WebDAV. Bloqueie o Actua com biometria ou o PIN do dispositivo e oculte-o dos apps recentes do Android.
 
 GRATUITO E DE CÓDIGO ABERTO
 
