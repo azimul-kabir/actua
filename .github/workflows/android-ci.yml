@@ -70,6 +70,7 @@ jobs:
       - uses: ./.github/actions/setup-android-toolchain
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+          use-mirror: ${{ github.event_name == 'workflow_dispatch' }}
       - name: Build debug APK
         run: ./gradlew --no-daemon --stacktrace assembleDebug
       - name: Run JVM regression tests
@@ -102,6 +103,7 @@ jobs:
       - uses: ./.github/actions/setup-android-toolchain
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+          use-mirror: ${{ github.event_name == 'workflow_dispatch' }}
       # Robolectric downloads its Android runtime while the tests run, outside Gradle's own cache.
       - uses: actions/cache@v4
         with:
