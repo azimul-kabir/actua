@@ -1,5 +1,9 @@
 package com.azimulkabir.actua.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Modifier
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -57,3 +61,16 @@ internal fun ScreenBackHandler(preview: BackPreview, enabled: Boolean, onBack: (
 @Composable
 internal fun PageBackHandler(enabled: Boolean = true, onBack: () -> Unit) =
     ScreenBackHandler(LocalBackPreview.current, enabled, onBack)
+
+/** Shrinks and rounds the open screen towards the edge opposite the back gesture. */
+internal fun Modifier.backPreview(preview: BackPreview): Modifier = graphicsLayer {
+    val progress = preview.progress.value.coerceIn(0f, 1f)
+    if (progress == 0f) return@graphicsLayer
+    val scale = 1f - 0.1f * progress
+    scaleX = scale
+    scaleY = scale
+    val direction = if (preview.fromLeftEdge) 1f else -1f
+    translationX = direction * (size.width * (1f - scale) / 2f - 8.dp.toPx() * progress)
+    shape = RoundedCornerShape(32.dp * progress)
+    clip = true
+}

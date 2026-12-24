@@ -2340,6 +2340,10 @@ fun AppNavigation(
         val registerPane = if (usesTwoPanes() && detail == DetailDestination.Transactions && destination == MainDestination.Accounts) {
             ShownScreen(detail, destination, register = transactionAccount.orEmpty())
         } else null
+        // What Manage opens stays beside it in the same way.
+        val pane = registerPane ?: if (usesTwoPanes() && destination == MainDestination.Manage && opensBesideManage(detail)) {
+            ShownScreen(detail, destination)
+        } else null
         if (detail == DetailDestination.Transactions) opened.account = openAccountId.takeIf { registerPane == null }
         opened.show(destination to detail)
         // In Expressive a new transaction opens out of the + button's corner.
@@ -2347,7 +2351,7 @@ fun AppNavigation(
         AnimatedScreens(
             // Keep the category key with the displayed route while the Goals screen slides out.
             targetState = ShownScreen(
-                if (registerPane != null) DetailDestination.Main else detail,
+                if (pane != null) DetailDestination.Main else detail,
                 destination,
                 editingAutomationCategory.takeIf { detail == DetailDestination.BudgetAutomation },
             ),
@@ -2371,7 +2375,7 @@ fun AppNavigation(
             label = "Main navigation motion",
             opened = opened,
             preview = backPreview,
-            pane = registerPane,
+            pane = pane,
         ) { (shownDetail, shownDestination, shownAutomationCategory, shownRegister) ->
         NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened, shownDestination to shownDetail) {
         when (shownDetail) {

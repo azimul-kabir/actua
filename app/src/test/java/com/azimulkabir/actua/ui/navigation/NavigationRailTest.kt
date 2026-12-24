@@ -24,4 +24,12 @@ class NavigationRailTest {
         assertFalse(fitsNavigationRail(891.dp, 411.dp))
         assertFalse(fitsNavigationRail(599.dp, 960.dp))
     }
+
+    @Test fun managePagesOpenBesideManageButTheEditorFillsTheWindow() {
+        assertTrue(opensBesideManage(DetailDestination.Schedules))
+        assertTrue(opensBesideManage(DetailDestination.Rules))
+        assertFalse(opensBesideManage(DetailDestination.EditTransaction))
+        assertFalse(opensBesideManage(DetailDestination.Search))
+        assertFalse(opensBesideManage(DetailDestination.Main))
+    }
 }

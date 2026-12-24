@@ -74,6 +74,17 @@ internal fun usesTwoPanes(): Boolean {
     return with(LocalDensity.current) { fitsTwoPanes(window.width.toDp(), window.height.toDp()) }
 }
 
+/** Whether Manage and [detail] fit side by side: not what fills the window on its own, or leads away from Manage. */
+internal fun opensBesideManage(detail: DetailDestination): Boolean = when (detail) {
+    DetailDestination.Main,
+    DetailDestination.Reports,
+    DetailDestination.Transactions,
+    DetailDestination.EditTransaction,
+    DetailDestination.Search,
+    DetailDestination.BudgetAutomation -> false
+    else -> true
+}
+
 /** What a tab in the rail needs to know about the rail around it. */
 internal class NavigationRailScope(val expanded: Boolean)
 
