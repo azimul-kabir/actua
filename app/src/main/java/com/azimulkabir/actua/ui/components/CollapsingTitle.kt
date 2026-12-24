@@ -49,8 +49,8 @@ fun rememberCollapsingTitleState(): CollapsingTitleState {
 }
 
 /**
- * A main tab in Expressive: a large title that shrinks into a small bar as [content] scrolls. The bar tints once
- * something is scrolled under it. The status bar is already cleared by the app's scaffold.
+ * A main tab in Expressive: a large title that shrinks into a small bar as [content] scrolls. The status bar is
+ * already cleared by the app's scaffold.
  */
 @Composable
 fun CollapsingTitlePage(
@@ -83,7 +83,8 @@ fun CollapsingTitlePage(
             windowInsets = WindowInsets(0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.background,
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                // The strip behind the status bar belongs to the scaffold, so a tint here would stop short of it.
+                scrolledContainerColor = MaterialTheme.colorScheme.background,
             ),
             scrollBehavior = state.behavior,
         )
