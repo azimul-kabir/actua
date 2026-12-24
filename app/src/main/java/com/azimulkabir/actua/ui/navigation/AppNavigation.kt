@@ -161,6 +161,8 @@ import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
+import com.azimulkabir.actua.ui.transactions.LocalReceiptPhotoAccess
+import com.azimulkabir.actua.ui.transactions.ReceiptPhotoAccess
 import com.azimulkabir.actua.ui.transactions.accountPickerSections
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeOption
@@ -968,6 +970,17 @@ fun AppNavigation(
     var receiptPhotoVersion by transactionNavigationState.receiptPhotoVersion
     var receiptPhotoFolderVersion by remember { mutableIntStateOf(0) }
     val receiptPhotoFolder = remember(receiptPhotoFolderVersion) { ReceiptPhotoFolder(context).state() }
+    val receiptPhotoAccess = remember(repository, receiptPhotoVersion, receiptPhotoFolderVersion) {
+        ReceiptPhotoAccess(
+            find = { id -> repository.withBackgroundOperation { repository.receiptPhoto(id) } },
+            remove = { id ->
+                coroutineScope.launch {
+                    repository.withBackgroundOperation { repository.deleteReceiptPhoto(id) }
+                    receiptPhotoVersion += 1
+                }
+            },
+        )
+    }
     val selectedFolderLabel = stringResource(R.string.selected_folder)
     val receiptFolderUnavailableNotice = stringResource(R.string.receipt_photo_folder_unavailable_kept_private)
     val receiptNotKeptNotice = stringResource(R.string.receipt_photo_not_kept)
@@ -2115,6 +2128,7 @@ fun AppNavigation(
             LocalCategoryIconEditor provides categoryIconEditor,
             LocalAccountEmojis provides if (showAccountTypeIcons) accountEmojis else emptyMap(),
             LocalAccountIconEditor provides accountIconEditor,
+            LocalReceiptPhotoAccess provides receiptPhotoAccess,
         ) {
         Box(Modifier.fillMaxSize().then(if (blurTabBar) Modifier.recordsBackdrop(tabBarBackdrop, MaterialTheme.colorScheme.background) else Modifier)) {
         // Root list screens run behind the transparent area around the floating pill and clear it

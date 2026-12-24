@@ -244,7 +244,7 @@ receipt photos" in Manage → Transactions & Accounts → Receipt photos, off by
 it on after each scan:
 - The photo is stored as a compressed copy (longest side 1600 pixels) in Actua's private
   storage on this phone, in a folder per budget, named after the transaction. You can open
-  it again from the transaction and remove it there.
+  it again from the transaction or its details and remove it there.
 - Photos are never synced to an Actual server. Encrypted WebDAV backups include kept photos
   from private storage and the currently accessible receipt folder, and restore them with their
   transactions. Local backups, Export archive and Google Drive backups still exclude photos.
