@@ -32,4 +32,6 @@ Use the images from CI rather than your own computer. Text and shadows are drawn
 
 ## Add a screen
 
+Don't focus a text field: its blinking cursor keeps the test waiting until it times out.
+
 Add a test to `ScreensScreenshotTest` (whole screens) or `ComponentsScreenshotTest` (shared controls). Use the data in `SampleBudget`, never a real budget, and pass fixed dates: anything that shows today's date changes the picture every day.
