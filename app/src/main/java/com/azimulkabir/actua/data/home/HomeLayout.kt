@@ -13,6 +13,10 @@ enum class HomeSection(val title: String, @StringRes val titleRes: Int) {
     READY_TO_BUDGET("Ready to Budget", R.string.home_ready_to_budget),
     /** The supporter greeting; offered to supporters on the Play build only (see [HomeLayoutPlanner.offered]). */
     GREETING("Greeting", R.string.home_greeting),
+    /** What is left to spend each day; the new design only, like [NEEDS_A_LOOK] (see [HomeLayoutPlanner.offered]). */
+    SAFE_TO_SPEND("Safe to Spend", R.string.home_safe_to_spend),
+    /** Categories that are overspent or on pace to run out before the month ends. */
+    NEEDS_A_LOOK("Needs a Look", R.string.home_needs_a_look),
     FAVORITE_CATEGORIES("Favorite Categories", R.string.home_favorite_categories),
     FAVORITE_ACCOUNTS("Favorite Accounts", R.string.home_favorite_accounts),
     UPCOMING("Upcoming", R.string.home_upcoming),
@@ -45,6 +49,8 @@ data class HomeLayout(val order: List<HomeSection>, val hidden: Set<HomeSection>
  */
 object HomeLayoutPlanner {
     private val PINNED = HomeSection.READY_TO_BUDGET
+    private val STARTS_ON_TOP = setOf(HomeSection.GREETING, HomeSection.SAFE_TO_SPEND, HomeSection.NEEDS_A_LOOK)
+    private val EXPRESSIVE_ONLY = setOf(HomeSection.SAFE_TO_SPEND, HomeSection.NEEDS_A_LOOK)
 
     /**
      * Repairs a layout against the current [HomeSection] entries: unknown/removed sections are
@@ -55,17 +61,21 @@ object HomeLayoutPlanner {
         val known = HomeSection.entries
         val existing = layout.order.filter { it in known }.distinct()
         val missing = known.filterNot { it in existing }
-        // A layout saved before the greeting existed gets it at the top, not appended at the bottom.
-        val newGreeting = missing.filter { it == HomeSection.GREETING }
-        val reorderable = (newGreeting + existing + (missing - newGreeting.toSet())).filterNot { it == PINNED }
+        // A layout saved before these existed gets them at the top, not appended at the bottom.
+        val newOnTop = missing.filter { it in STARTS_ON_TOP }
+        val reorderable = (newOnTop + existing + (missing - newOnTop.toSet())).filterNot { it == PINNED }
         val order = listOf(PINNED) + reorderable
         val hidden = layout.hidden.filterNot { it == PINNED }.toSet()
         return HomeLayout(order, hidden)
     }
 
-    /** The sections that exist for this user: everything, minus the supporter-only ones for a non-supporter. */
-    fun offered(supporter: Boolean): Set<HomeSection> =
-        if (supporter) HomeSection.entries.toSet() else HomeSection.entries.toSet() - HomeSection.GREETING
+    /**
+     * The sections that exist for this user: everything, minus the supporter-only ones for a non-supporter and
+     * the ones only the new design draws while [expressive] is off.
+     */
+    fun offered(supporter: Boolean, expressive: Boolean): Set<HomeSection> = HomeSection.entries.toSet() -
+        (if (supporter) emptySet() else setOf(HomeSection.GREETING)) -
+        (if (expressive) emptySet() else EXPRESSIVE_ONLY)
 
     /** [layout] without the sections that aren't [offered], for screens that list only what the user has. */
     fun restrict(layout: HomeLayout, offered: Set<HomeSection>): HomeLayout =

@@ -216,6 +216,7 @@ import com.azimulkabir.actua.data.sync.SyncStatusStore
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
+import com.azimulkabir.actua.data.insights.InsightsEngine
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.HolidayCodec
 import com.azimulkabir.actua.data.home.MonthStartRule
@@ -1867,6 +1868,11 @@ fun AppNavigation(
     // Reports is for reading, so it has no floating Transaction button and reserves no space for one.
     // The Expressive floating bar carries its own + beside the tabs, so no screen has a floating button over it.
     val expressive = isExpressive()
+    val homeOutlook = rememberLoaded(
+        repository, dataVersion, homeToday, initial = null,
+        enabled = expressive && destination == MainDestination.Home &&
+            homeLayout.visibleSections.any { it == HomeSection.SAFE_TO_SPEND || it == HomeSection.NEEDS_A_LOOK },
+    ) { InsightsEngine(repository.insightsData(homeToday)).monthOutlook() }
     // On tablets and unfolded foldables the tabs move to a rail at the side, and the + floats over the screens.
     val navigationRail = usesNavigationRail()
     val addBesideBar = expressive && !tabBarScroll.useRegularBar && !navigationRail
@@ -3243,10 +3249,10 @@ fun AppNavigation(
             )
             DetailDestination.CustomizeHome -> CustomizeHomeScreen(
                 isSupporter = greeting.supporter,
-                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(greeting.supporter)),
+                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(greeting.supporter, expressive)),
                 onBack = { detail = DetailDestination.Main },
                 onLayoutChange = { edited ->
-                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(greeting.supporter))
+                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(greeting.supporter, expressive))
                     homePreferences.save(updated)
                     homeLayout = updated
                 },
@@ -3399,7 +3405,7 @@ fun AppNavigation(
                         budgetData, accounts, schedules, transactions,
                         favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
                         reportSnapshot, homeToday, homeMonthStart, budgetDisplay, hideIncomeGroupInBudget,
-                    ),
+                    ).let { if (it.isOffCurrentMonth) it else it.copy(outlook = homeOutlook) },
                     budgetDisplay = budgetDisplay,
                     showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
@@ -3410,7 +3416,7 @@ fun AppNavigation(
                         homeCollapsed = homePreferences.collapsed()
                     },
                     sections = homeLayout.visibleSections.filter {
-                        it != HomeSection.GREETING || (greeting.show && greetingEnabled)
+                        it in HomeLayoutPlanner.offered(greeting.show && greetingEnabled, expressive)
                     },
                     greetingFigures = greeting.figures,
                     greetingNickname = greetingNickname,

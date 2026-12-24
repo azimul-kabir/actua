@@ -29,11 +29,15 @@ class CustomizeHomeScreenTest {
     private fun sectionTitle(section: HomeSection) =
         InstrumentationRegistry.getInstrumentation().targetContext.getString(section.titleRes)
 
+    /** What Classic, which these tests draw, offers. */
+    private val classicDefault =
+        HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(supporter = true, expressive = false))
+
     @Test fun non_supporter_greeting_is_marked_and_has_no_controls() {
         compose.setContent {
             MaterialTheme {
                 CustomizeHomeScreen(
-                    layout = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(false)),
+                    layout = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(false, expressive = false)),
                     onBack = {}, onLayoutChange = {}, isSupporter = false, showSupporterExtras = true,
                 )
             }
@@ -110,7 +114,7 @@ class CustomizeHomeScreenTest {
             label(R.string.home_move_down, sectionTitle(HomeSection.FAVORITE_CATEGORIES)),
         ).performClick()
 
-        val expected = HomeLayoutPlanner.moveSectionDown(HomeSection.entries.toList(), HomeSection.FAVORITE_CATEGORIES)
+        val expected = HomeLayoutPlanner.moveSectionDown(classicDefault.order, HomeSection.FAVORITE_CATEGORIES)
         assertEquals(expected, requireNotNull(latest).order)
     }
 
@@ -125,7 +129,7 @@ class CustomizeHomeScreenTest {
 
         compose.onNodeWithContentDescription(label(R.string.home_restore_layout)).performClick()
 
-        assertEquals(HomeLayout.default(), latest)
+        assertEquals(classicDefault, latest)
         assertFalse(HomeSection.REPORTS in requireNotNull(latest).hidden)
     }
 }

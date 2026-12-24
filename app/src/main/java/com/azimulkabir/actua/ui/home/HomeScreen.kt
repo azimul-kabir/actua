@@ -222,6 +222,13 @@ fun HomeScreen(
                     HomeSection.READY_TO_BUDGET -> ReadyToBudgetHero(
                         projection.budgetOverview, hideDecimalPlaces,
                         projection.spendingPace.takeUnless { projection.isOffCurrentMonth }, onBudgetClick)
+                    HomeSection.SAFE_TO_SPEND -> projection.outlook?.let {
+                        SafeToSpendCard(it, hideDecimalPlaces, onBudgetClick)
+                    }
+                    HomeSection.NEEDS_A_LOOK -> projection.outlook?.let { outlook ->
+                        DashboardSectionHeader(stringResource(section.titleRes))
+                        CollapsibleBody { NeedsALookCard(outlook, hideDecimalPlaces, onBudgetClick, onCategoryClick) }
+                    }
                     HomeSection.FAVORITE_CATEGORIES -> FavoriteCategoriesSection(
                         projection.favoriteCategories, hideDecimalPlaces, budgetDisplay, scheduleFunding,
                         onBudgetClick, onCategoryClick)

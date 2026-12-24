@@ -448,4 +448,27 @@
     <string name="home_pace_same">Igual que el mes pasado a esta altura</string>
     <string name="home_pace_chart_description">Gasto hasta ahora: %1$s. Mes pasado hasta el mismo día: %2$s.</string>
     <string name="home_view_all_categories">Ver todas las categorías</string>
+    <string name="home_safe_to_spend">Disponible para gastar</string>
+    <string name="home_needs_a_look">Requiere atención</string>
+    <string name="home_safe_to_spend_empty">Cuando gastes con regularidad en algunas categorías, aquí verás cuánto puedes gastar al día.</string>
+    <string name="home_safe_to_spend_detail">Quedan %1$s en tus categorías cotidianas</string>
+    <string name="home_needs_a_look_empty">Presupuesta tus categorías este mes para ver cuáles requieren atención.</string>
+    <string name="home_runs_out">Se agota hacia el %1$s</string>
+    <string name="home_over_by">%1$s de más</string>
+    <string name="home_spent_of">%1$s de %2$s</string>
+    <plurals name="home_safe_to_spend_days">
+        <item quantity="one">al día para el último día del mes</item>
+        <item quantity="many">al día para los próximos %1$d días</item>
+        <item quantity="other">al día para los próximos %1$d días</item>
+    </plurals>
+    <plurals name="home_needs_a_look_on_track">
+        <item quantity="one">%1$d categoría al día</item>
+        <item quantity="many">%1$d categorías al día</item>
+        <item quantity="other">%1$d categorías al día</item>
+    </plurals>
+    <plurals name="home_needs_a_look_more">
+        <item quantity="one">%1$d categoría más requiere atención</item>
+        <item quantity="many">%1$d categorías más requieren atención</item>
+        <item quantity="other">%1$d categorías más requieren atención</item>
+    </plurals>
 </resources>
