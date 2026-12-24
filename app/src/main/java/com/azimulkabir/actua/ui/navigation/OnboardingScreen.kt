@@ -144,8 +144,10 @@ private fun OnboardingSteps(
 @Composable
 private fun PageDots(count: Int, current: Int) {
     val motion = actuaMotion()
+    // This page is drawn behind the floating tab bar, so the dots stay above it.
+    val tabBar = if (LocalFloatingTabBar.current) LocalScaffoldBottomInset.current else 0.dp
     Row(
-        Modifier.fillMaxWidth().padding(vertical = Spacing.lg).clearAndSetSemantics {},
+        Modifier.fillMaxWidth().padding(bottom = tabBar).padding(vertical = Spacing.lg).clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
     ) {
         repeat(count) { index ->

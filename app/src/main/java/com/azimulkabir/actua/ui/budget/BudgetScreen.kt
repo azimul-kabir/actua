@@ -510,7 +510,7 @@ fun BudgetScreen(
     }
 
     CompositionLocalProvider(LocalShowBalancePills provides showBalancePills, LocalShowGoalIcons provides showGoalIcons, LocalTableStyle provides tableStyle,
-        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage()) {
+        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage(covered = categoryDetails != null)) {
         val screenWidth = maxWidth
         Column(modifier = Modifier.fillMaxSize()) {
             BudgetToolbar(

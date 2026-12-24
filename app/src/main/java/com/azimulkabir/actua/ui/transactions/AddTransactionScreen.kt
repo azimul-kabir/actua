@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -616,7 +617,10 @@ fun AddTransactionScreen(
                 val transferOptions = distinctPayeeOptions.filter {
                     transferTargetOf(it) != null && it != TRANSFER_PAYEE_PREFIX + account
                 }
-                var pickingTransfer by remember { mutableStateOf(false) }
+                // A new transfer starts with the other account, as the payee is what makes it a transfer.
+                var pickingTransfer by rememberSaveable {
+                    mutableStateOf(editing == null && prefill == null && defaultType == Type.TRANSFER)
+                }
                 AmountKindGroup(kind, canTransfer = transferOptions.isNotEmpty()) { picked ->
                     when {
                         picked == kind -> Unit
@@ -628,7 +632,7 @@ fun AddTransactionScreen(
                         }
                     }
                 }
-                if (pickingTransfer) SearchableTransactionPicker(
+                if (pickingTransfer && transferOptions.isNotEmpty()) SearchableTransactionPicker(
                     title = stringResource(R.string.transaction_type_transfer),
                     selected = payee,
                     options = transferOptions,
