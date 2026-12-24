@@ -20,6 +20,8 @@ Android CI runs this on every pull request that touches the app. When a screen l
 - `screenshot-differences`: each changed image before, after and compared
 - `recorded-screenshots`: the full set of images as the pull request draws them
 
+While the Material 3 Expressive design is being built, only Classic has reference images. The job still draws every Expressive screen and uploads them as `expressive-screenshots`. Once images are committed under `app/src/test/screenshots/expressive`, it compares them too.
+
 ## Accept a change
 
 Look at every difference first. If they are all intended, copy the `recorded-screenshots` artifact over `app/src/test/screenshots` and commit it with the change that caused it.
@@ -31,5 +33,7 @@ Use the images from CI rather than your own computer. Text and shadows are drawn
 ```
 
 ## Add a screen
+
+Don't focus a text field: its blinking cursor keeps the test waiting until it times out.
 
 Add a test to `ScreensScreenshotTest` (whole screens) or `ComponentsScreenshotTest` (shared controls). Use the data in `SampleBudget`, never a real budget, and pass fixed dates: anything that shows today's date changes the picture every day.
