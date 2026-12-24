@@ -236,5 +236,7 @@
     <string name="navigation_open_budget_to_add">Сначала откройте или создайте бюджет, затем добавьте транзакцию.</string>
     <string name="add_menu_new_account">Новый счёт</string>
     <string name="add_menu_close">Закрыть меню</string>
+    <string name="navigation_rail_expand">Развернуть навигацию</string>
+    <string name="navigation_rail_collapse">Свернуть навигацию</string>
     <string name="add_menu_quick_expense">Добавить расход</string>
 </resources>

@@ -234,5 +234,7 @@
     <string name="navigation_open_budget_to_add">Apri o crea prima un budget, poi aggiungi la transazione.</string>
     <string name="add_menu_new_account">Nuovo conto</string>
     <string name="add_menu_close">Chiudi menu</string>
+    <string name="navigation_rail_expand">Espandi la navigazione</string>
+    <string name="navigation_rail_collapse">Comprimi la navigazione</string>
     <string name="add_menu_quick_expense">Aggiungi una spesa</string>
 </resources>

@@ -1852,9 +1852,11 @@ fun AppNavigation(
     // Reports is for reading, so it has no floating Transaction button and reserves no space for one.
     // The Expressive floating bar carries its own + beside the tabs, so no screen has a floating button over it.
     val expressive = isExpressive()
-    val addBesideBar = expressive && !tabBarScroll.useRegularBar
+    // On tablets and unfolded foldables the tabs move to a rail at the side, and the + floats over the screens.
+    val navigationRail = usesNavigationRail()
+    val addBesideBar = expressive && !tabBarScroll.useRegularBar && !navigationRail
     val hasFab = repository.isUsingActualBudget && !reconcileOpen && !addBesideBar &&
-        ((onMainTab && destination != MainDestination.Reports) || inAccount) && !showAddTab
+        ((onMainTab && destination != MainDestination.Reports) || inAccount) && (!showAddTab || navigationRail)
 
     // A local budget that couldn't be opened is kept on disk; the banner offers recovery (#1509).
     val unopenedBudget = repository.unopenedBudgets.firstOrNull()
@@ -1910,10 +1912,134 @@ fun AppNavigation(
     val addMenu = rememberAddMenuState()
     val tabBarBackdrop = rememberTabBarBackdrop()
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
-    val regularTabBar = tabBarScroll.useRegularBar
+    val regularTabBar = tabBarScroll.useRegularBar || navigationRail
     val blurTabBar = !regularTabBar && !expressive && tabBarScroll.blur && BackdropBlurSupported
     // Left and right are physical, so the position flips with the layout direction.
     val fabAtStart = tabBarScroll.buttonOnLeft == (LocalLayoutDirection.current == LayoutDirection.Ltr)
+    val shownTabs = tabBarLayout.visibleTabs.filterNot { (addBesideBar || navigationRail) && it == TabItem.ADD }
+    val tabs: @Composable BottomTabBarScope.() -> Unit = {
+        shownTabs.forEachIndexed { index, tabItem ->
+            if (tabItem == TabItem.ADD) {
+                BottomTabBarItem(
+                    regular = regularTabBar,
+                    selected = false,
+                    onClick = {
+                        if (inAccount) openAddTransactionForAccount() else openAddTransaction()
+                    },
+                    icon = {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ) {
+                            Icon(
+                                Icons.Outlined.Add,
+                                contentDescription = stringResource(tabItem.labelRes()),
+                                modifier = Modifier.padding(6.dp).size(28.dp),
+                            )
+                        }
+                    },
+                    // Just the big +, with no text even when tab labels are on; its content
+                    // description above stays the accessibility name.
+                    label = null,
+                    framed = false,
+                )
+                return@forEachIndexed
+            }
+            val item = tabItem.toMainDestination() ?: return@forEachIndexed
+            val tabIcon = if (expressive && selectedTab == item) item.openIcon else item.icon
+            BottomTabBarItem(
+                regular = regularTabBar,
+                selected = selectedTab == item,
+                index = index,
+                onClick = {
+                    if (item != MainDestination.Manage && !repository.isUsingActualBudget) {
+                        tabSwitchJob?.cancel()
+                        selectedTab = MainDestination.Manage
+                        destination = MainDestination.Manage
+                        detail = DetailDestination.Connection
+                        return@BottomTabBarItem
+                    }
+                    if (item == destination) {
+                        tabSwitchJob?.cancel()
+                        selectedTab = destination
+                        if (detail != DetailDestination.Main) {
+                            searchReturnsToReports = false
+                            detail = DetailDestination.Main
+                            editingTransaction = null
+                            transactionAccount = null
+                            transactionCategory = null
+                            transactionMonth = null
+                            transactionSearch = ""
+                            transactionsReturnCategory = null
+                        } else {
+                            rootRequests[item] = (rootRequests[item] ?: 0) + 1
+                        }
+                    } else {
+                        tabSwitchJob?.cancel()
+                        tabSnapshots[destination] = TabSnapshot(
+                            detail = detail.takeUnless {
+                                it == DetailDestination.Search || it == DetailDestination.EditTransaction
+                            } ?: DetailDestination.Main,
+                            transactionAccount = transactionAccount,
+                            transactionCategory = transactionCategory,
+                            transactionMonth = transactionMonth,
+                            transactionSearch = transactionSearch,
+                            activeBudgetCategory = activeBudgetCategory,
+                            transactionsReturnCategory = transactionsReturnCategory,
+                        )
+                        val restored = tabSnapshots[item] ?: TabSnapshot()
+                        selectedTab = item
+                        tabSwitchJob = coroutineScope.launch {
+                            // Let the navigation indicator render before composing the
+                            // target. No artificial delay is introduced: this resumes on
+                            // the very next frame.
+                            withFrameNanos { }
+                            destination = item
+                            detail = restored.detail
+                            transactionAccount = restored.transactionAccount
+                            transactionCategory = restored.transactionCategory
+                            transactionMonth = restored.transactionMonth
+                            transactionSearch = restored.transactionSearch
+                            activeBudgetCategory = restored.activeBudgetCategory
+                            reopenBudgetCategory = restored.activeBudgetCategory
+                            transactionsReturnCategory = restored.transactionsReturnCategory
+                        }
+                    }
+                },
+                icon = {
+                    // Waiting captures show on the Accounts tab from any tab (#1065).
+                    val captures = if (item == MainDestination.Accounts) pendingCaptureCount else 0
+                    if (captures > 0) {
+                        BadgedBox(badge = { Badge(Modifier.clearAndSetSemantics {}) { Text(pendingCaptureBadge(captures)) } }) {
+                            Icon(
+                                tabIcon,
+                                contentDescription = pluralStringResource(
+                                    R.plurals.navigation_tab_captures_waiting,
+                                    captures,
+                                    stringResource(item.labelRes),
+                                    captures,
+                                ),
+                            )
+                        }
+                    } else {
+                        Icon(tabIcon, contentDescription = stringResource(item.labelRes))
+                    }
+                },
+                label = if (showBottomNavigationLabels || rail?.expanded == true) {
+                    {
+                        Text(
+                            text = stringResource(item.labelRes),
+                            maxLines = 1,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (expressive && selectedTab == item) FontWeight.Bold else null,
+                        )
+                    }
+                } else null,
+            )
+        }
+    }
+    BesideNavigationRail(railVisible = navigationRail && detail != DetailDestination.EditTransaction, tabs = tabs) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButtonPosition = if (fabAtStart) FabPosition.Start else FabPosition.End,
@@ -1957,13 +2083,12 @@ fun AppNavigation(
         },
         bottomBar = {
             AnimatedVisibility(
-                visible = tabBarScroll.visible && detail != DetailDestination.EditTransaction,
+                visible = !navigationRail && tabBarScroll.visible && detail != DetailDestination.EditTransaction,
                 enter = tabBarEnter(),
                 // Opening the editor covers the screen, so the bar goes at once instead of sliding down behind it.
-                exit = if (detail == DetailDestination.EditTransaction) ExitTransition.None
+                exit = if (navigationRail || detail == DetailDestination.EditTransaction) ExitTransition.None
                 else tabBarExit(),
             ) {
-            val shownTabs = tabBarLayout.visibleTabs.filterNot { addBesideBar && it == TabItem.ADD }
             BottomTabBar(
                 regular = regularTabBar,
                 showLabels = showBottomNavigationLabels,
@@ -1975,126 +2100,7 @@ fun AppNavigation(
                 } else null,
                 buttonAtStart = fabAtStart,
             ) {
-                shownTabs.forEachIndexed { index, tabItem ->
-                    if (tabItem == TabItem.ADD) {
-                        BottomTabBarItem(
-                            regular = regularTabBar,
-                            selected = false,
-                            onClick = {
-                                if (inAccount) openAddTransactionForAccount() else openAddTransaction()
-                            },
-                            icon = {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Add,
-                                        contentDescription = stringResource(tabItem.labelRes()),
-                                        modifier = Modifier.padding(6.dp).size(28.dp),
-                                    )
-                                }
-                            },
-                            // Just the big +, with no text even when tab labels are on; its content
-                            // description above stays the accessibility name.
-                            label = null,
-                            framed = false,
-                        )
-                        return@forEachIndexed
-                    }
-                    val item = tabItem.toMainDestination() ?: return@forEachIndexed
-                    val tabIcon = if (expressive && selectedTab == item) item.openIcon else item.icon
-                    BottomTabBarItem(
-                        regular = regularTabBar,
-                        selected = selectedTab == item,
-                        index = index,
-                        onClick = {
-                            if (item != MainDestination.Manage && !repository.isUsingActualBudget) {
-                                tabSwitchJob?.cancel()
-                                selectedTab = MainDestination.Manage
-                                destination = MainDestination.Manage
-                                detail = DetailDestination.Connection
-                                return@BottomTabBarItem
-                            }
-                            if (item == destination) {
-                                tabSwitchJob?.cancel()
-                                selectedTab = destination
-                                if (detail != DetailDestination.Main) {
-                                    searchReturnsToReports = false
-                                    detail = DetailDestination.Main
-                                    editingTransaction = null
-                                    transactionAccount = null
-                                    transactionCategory = null
-                                    transactionMonth = null
-                                    transactionSearch = ""
-                                    transactionsReturnCategory = null
-                                } else {
-                                    rootRequests[item] = (rootRequests[item] ?: 0) + 1
-                                }
-                            } else {
-                                tabSwitchJob?.cancel()
-                                tabSnapshots[destination] = TabSnapshot(
-                                    detail = detail.takeUnless {
-                                        it == DetailDestination.Search || it == DetailDestination.EditTransaction
-                                    } ?: DetailDestination.Main,
-                                    transactionAccount = transactionAccount,
-                                    transactionCategory = transactionCategory,
-                                    transactionMonth = transactionMonth,
-                                    transactionSearch = transactionSearch,
-                                    activeBudgetCategory = activeBudgetCategory,
-                                    transactionsReturnCategory = transactionsReturnCategory,
-                                )
-                                val restored = tabSnapshots[item] ?: TabSnapshot()
-                                selectedTab = item
-                                tabSwitchJob = coroutineScope.launch {
-                                    // Let the navigation indicator render before composing the
-                                    // target. No artificial delay is introduced: this resumes on
-                                    // the very next frame.
-                                    withFrameNanos { }
-                                    destination = item
-                                    detail = restored.detail
-                                    transactionAccount = restored.transactionAccount
-                                    transactionCategory = restored.transactionCategory
-                                    transactionMonth = restored.transactionMonth
-                                    transactionSearch = restored.transactionSearch
-                                    activeBudgetCategory = restored.activeBudgetCategory
-                                    reopenBudgetCategory = restored.activeBudgetCategory
-                                    transactionsReturnCategory = restored.transactionsReturnCategory
-                                }
-                            }
-                        },
-                        icon = {
-                            // Waiting captures show on the Accounts tab from any tab (#1065).
-                            val captures = if (item == MainDestination.Accounts) pendingCaptureCount else 0
-                            if (captures > 0) {
-                                BadgedBox(badge = { Badge(Modifier.clearAndSetSemantics {}) { Text(pendingCaptureBadge(captures)) } }) {
-                                    Icon(
-                                        tabIcon,
-                                        contentDescription = pluralStringResource(
-                                            R.plurals.navigation_tab_captures_waiting,
-                                            captures,
-                                            stringResource(item.labelRes),
-                                            captures,
-                                        ),
-                                    )
-                                }
-                            } else {
-                                Icon(tabIcon, contentDescription = stringResource(item.labelRes))
-                            }
-                        },
-                        label = if (showBottomNavigationLabels) {
-                            {
-                                Text(
-                                    text = stringResource(item.labelRes),
-                                    maxLines = 1,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (expressive && selectedTab == item) FontWeight.Bold else null,
-                                )
-                            }
-                        } else null,
-                    )
-                }
+                tabs()
             } }
         },
     ) { innerPadding ->
@@ -4026,6 +4032,7 @@ fun AppNavigation(
         }
         }
         }
+    }
     }
     AddMenuOverlay(
         menu = addMenu,
