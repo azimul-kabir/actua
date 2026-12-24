@@ -19,5 +19,21 @@ val ActuaShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/**
+ * The Expressive corner scale: rounder than [ActuaShapes] at every step, with the extra steps Material 3 Expressive
+ * adds. Controls take `small` and `medium`, cards `large`, hero cards `largeIncreased`, sheets and dialogs
+ * `extraLarge`, and full-screen surfaces `extraExtraLarge`.
+ */
+val ExpressiveShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    largeIncreased = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(32.dp),
+    extraLargeIncreased = RoundedCornerShape(40.dp),
+    extraExtraLarge = RoundedCornerShape(48.dp),
+)
+
 /** Fully rounded, pill shape reserved for chips and compact toggle controls. */
 val PillShape = RoundedCornerShape(percent = 50)

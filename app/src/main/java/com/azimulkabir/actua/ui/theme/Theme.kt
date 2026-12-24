@@ -85,7 +85,7 @@ fun ActuaTheme(
             colorScheme = colorScheme,
             motionScheme = if (design == DesignStyle.Expressive) MotionScheme.expressive() else MotionScheme.standard(),
             typography = Typography,
-            shapes = ActuaShapes,
+            shapes = if (design == DesignStyle.Expressive) ExpressiveShapes else ActuaShapes,
             content = content
         )
     }
