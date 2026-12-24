@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -346,6 +347,27 @@ class AddTransactionScreenTest {
         save.performClick()
         assertEquals(Type.EXPENSE, saved?.type)
         assertEquals(-1_250L, saved?.amountCents)
+    }
+
+    @Test fun expressiveNewTransferStartsWithTheOtherAccount() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AddTransactionScreen(
+                        editing = null, onBack = {}, onSave = {},
+                        defaultType = Type.TRANSFER,
+                        accountOptions = listOf("Checking", "Savings"),
+                        payeeOptions = listOf("Shop", "Transfer: Checking", "Transfer: Savings"),
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithText("Savings").performClick()
+
+        compose.onNode(
+            hasText(strings.getString(R.string.transaction_type_transfer)) and hasAnyAncestor(hasTestTag("amountKind")),
+        ).assertIsOn()
     }
 
     @Test fun expressiveSaveMenuSavesAndAddsAnother() {
