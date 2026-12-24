@@ -37,7 +37,7 @@ def tap(t, exact=True, last=False, tries=5, scroll=False):
         if c: tap_at((c[-1] if last else c[0])[2]); print('tap', t, flush=True); return True
         if scroll: swipe()
         else: time.sleep(1)
-    print('MISSING', t, flush=True); shot('missing-' + re.sub(r'\W', '', t)); return False
+    print('MISSING', t, flush=True); t == 'Close app' or shot('missing-' + re.sub(r'\W', '', t)); return False
 
 SIZE = [1080, 2400]
 def swipe(a=.72, b=.36): sh(f'input swipe {SIZE[0]//2} {int(SIZE[1]*a)} {SIZE[0]//2} {int(SIZE[1]*b)} 900'); time.sleep(1.2)
@@ -85,6 +85,10 @@ def setup():
     prefs(); time.sleep(6)
 
 def onboarding():
+    for _ in range(4):
+        if not tap('Close app', tries=1) and has('Continue'): break
+        time.sleep(3)
+    prefs()
     shot('welcome'); tap('Continue'); shot('get-started'); tap('Try the demo'); time.sleep(12); shot('first-budget')
 
 def add_and_menu():
@@ -158,8 +162,8 @@ def rows():
     return out
 
 def manage():
-    prefs(); tab('Manage'); shot('manage'); seen = {'Reports', 'Home'}
-    for i in range(6):
+    prefs(); tab('Manage'); shot('manage'); seen = {'Reports', 'Home', 'Haptic feedback', 'Close app', 'Wait'}
+    for i in range(5):
         if i: swipe(); shot(f'manage-{i+1}')
         for title, b in rows():
             if title in seen: continue
@@ -171,7 +175,7 @@ def manage():
 
 def manage_deeper():
     prefs(); tab('Manage')
-    for page, items in {'Appearance': ['Accent color', 'App icon', 'Widget style', 'Tab bar', 'Customize Home', 'Category status colors'],}.items():
+    for page, items in {'Appearance': ['Accent color', 'App icon', 'Widget style', 'Tab Bar'],}.items():
         for it in items:
             start(); tab('Manage')
             if tap(page, scroll=True) and tap(it, exact=False, scroll=True, tries=7): time.sleep(2); shot('deeper-' + it.lower().replace(' ', '-'))
