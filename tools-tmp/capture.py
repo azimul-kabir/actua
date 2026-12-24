@@ -89,7 +89,8 @@ def onboarding():
 
 def add_and_menu():
     fab = [n for n in nodes() if n[3] and n[2][0] > SIZE[0] * .7 and n[2][1] > SIZE[1] * .78]
-    print('fab', fab); tap_at(fab[0][2] if fab else [900, 2180, 1040, 2300], 2)
+    fab = [n for n in fab if n[2][3] - n[2][1] > 120 and n[2][2] - n[2][0] < 200]
+    print('fab', fab); tap_at(fab[-1][2] if fab else [890, 2160, 1040, 2310], 2)
 
 def budget():
     tab('Budget'); shot('budget'); swipe(); shot('budget-scrolled'); swipe(.4, .8)
@@ -107,18 +108,19 @@ def budget_views():
 def home(): tab('Home'); shot('home'); swipe(); shot('home-scrolled')
 
 def add():
+    prefs(); tab('Budget')
     add_and_menu(); shot('add-menu')
     if tap('Expense', tries=2): time.sleep(2); shot('add-transaction')
     else: back()
-    start(); widget('ADD_TRANSFER'); shot('add-transfer'); back()
+    prefs(); tab('Budget'); add_and_menu()
+    if tap('Transfer', tries=2): time.sleep(2); shot('add-transfer'); tap('Emergency Savings', tries=2); time.sleep(2); shot('add-transfer-chosen')
 
 def accounts():
     prefs(); tab('Accounts'); shot('accounts'); swipe(); shot('accounts-scrolled'); swipe(.4, .8)
     ns = nodes(); print([n[0] for n in ns])
     if tap('Everyday Checking', tries=2):
         time.sleep(2); shot('account-register')
-        rows = [n for n in nodes() if n[3] and n[2][1] > SIZE[1] * .45 and n[2][3] < SIZE[1] * .9 and n[2][2] - n[2][0] > SIZE[0] * .7]
-        if rows: tap_at(rows[0][2], 3); shot('edit-transaction'); swipe(); shot('edit-transaction-scrolled')
+        if tap('Fresh Market', tries=2): time.sleep(2); shot('edit-transaction'); swipe(); shot('edit-transaction-scrolled')
 
 def reports():
     prefs(reports_show_insights=False); tab('Reports'); time.sleep(3); shot('reports'); swipe(); shot('reports-2'); swipe(); shot('reports-3')
@@ -131,10 +133,21 @@ def search():
 
 def transactions():
     tabs('ADD', 'BILLS', 'HOME'); prefs(); tab('Transactions'); shot('transactions')
-    r = [n for n in nodes() if n[3] and n[2][1] > SIZE[1] * .3 and n[2][3] < SIZE[1] * .8 and n[2][2] - n[2][0] > SIZE[0] * .7]
-    if r:
-        b = r[0][2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2
+    c = [n for n in nodes() if n[0] == 'Slice House']
+    if c:
+        b = c[0][2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2
         sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(2); shot('transactions-selected')
+
+def favorites():
+    for t, names in (('Budget', ['Groceries', 'Transport']), ('Accounts', ['Everyday Checking', 'Emergency Savings'])):
+        for n in names:
+            start(); tab(t)
+            if not tap(n, tries=3): continue
+            time.sleep(1.5)
+            if not tap('avorite', exact=False, tries=1):
+                m = [k for k in nodes() if k[3] and k[2][0] > SIZE[0] * .85 and k[2][3] < SIZE[1] * .15]
+                if m: tap_at(m[-1][2]); tap('avorite', exact=False, tries=2)
+            back(); back()
 
 def rows():
     x = nodes(); out = []
@@ -173,7 +186,9 @@ def tablet():
 
 FAB_TABS = lambda: tabs('ADD', 'BILLS', 'TRANSACTIONS')
 setup(); step(onboarding); FAB_TABS(); prefs()
+if PART in ('main', 'dark'): step(favorites); prefs()
 if PART == 'main': [step(f) for f in (home, budget, budget_views, add, accounts, reports, search, transactions)]
-if PART == 'manage': [step(f) for f in (manage, manage_deeper)]
+if PART == 'manage': step(manage)
+if PART == 'deeper': step(manage_deeper)
 if PART == 'dark': [step(f) for f in (home, budget, add, accounts, reports, search, transactions)]
 if PART == 'tablet': step(tablet)

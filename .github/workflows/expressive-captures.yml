@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: expressive-captures
+  group: expressive-captures-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [main, manage, dark, tablet]
+        part: [main, dark]
     steps:
       - uses: actions/checkout@v7
         with:
