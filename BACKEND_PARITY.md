@@ -275,9 +275,9 @@ lists what was ported, what was only checked by reading, and what is not ported.
   payee deduplication, create-form projection, and selectable Find Schedules UI
 - Dedicated **Bills & Calendar** Automation destination, reusing the monthly recurring/card-bill
   calendar, due-date projection, paid-transaction matching, status totals, filters and safe schedule actions
-- **Manage** bottom-tab hub for Automation, transaction/data tools and financial setup, with
-  general preferences behind a Settings gear and automatic migration of legacy More start-page values
-- **Home** first-class root destination, shown as a bottom tab when enabled in Settings → Tab Bar (the default
+- **Manage** bottom-tab hub for Automation, transaction/data tools, financial setup and
+  preferences, with automatic migration of legacy More start-page values
+- **Home** first-class root destination, shown as a bottom tab when enabled in Manage → Appearance → Tab Bar (the default
   bar is `Budget | Accounts | Add | Reports | Manage`, with Home, Transactions and Bills available to add); a financial command center with Ready to Budget,
   Favorite Categories, Favorite Accounts, Upcoming, This Month, Reports and Recent Activity sections,
   each routing into the existing authoritative screen/calculation rather than duplicating it. Favorite
@@ -286,7 +286,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   reachable from Home and Manage, and can additionally be shown as its own bottom tab
 - The bottom tab bar is by default a floating pill that can optionally slide away while scrolling (off by default) and, on Android 12 and newer, blurs what
   scrolls under it unless "Blur behind the tab bar" is off (both device-local; Manage → Appearance).
-- Customizable bottom tab bar (Settings → Tab Bar), mirroring the Home dashboard customization
+- Customizable bottom tab bar (Manage → Appearance → Tab Bar), mirroring the Home dashboard customization
   pattern: drag or up/down-arrow reorder, per-tab show/hide with Manage pinned and required and a
   3-5 visible-tab range enforced instead of silently no-oping, an optional "+ Add" pseudo-tab that
   opens Add Transaction from the bar (suppressing the floating Add Transaction button on tab roots
@@ -396,7 +396,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   assigned amount for synced monthly goals and the balance for Actua's balance-based targets.
   A checkmark takes its place once funded. Envelope income balances use their usual sign-based
   colors. See [Actual #9297](https://github.com/actualbudget/actual/pull/9297).
-- Month start day (Settings → Dates & schedules, per budget, synced between Actua devices with its working-day
+- Month start day (Manage → Dates & schedules, per budget, synced between Actua devices with its working-day
   adjustment and weekend days, see [docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md); Actual has no such setting): Home and Accounts monthly summaries, a custom report's month presets
   (This month, Last month, Last N months) and the Summary, Cash Flow and Spent Sankey cards' default
   ranges use pay periods instead of calendar months. A saved month-shaped time frame (last month or
@@ -413,7 +413,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   so clients never disagree about stored schedule state. A posted transaction takes the shown date
   (its date is ordinary transaction data) only while it still counts as paying the stored occurrence:
   exact-date and auto-posting schedules, which match from the stored date, keep Actual's date.
-  A device-local, per-budget list of holidays (Settings → Dates & schedules → Holidays, never synced) is skipped
+  A device-local, per-budget list of holidays (Manage → Dates & schedules → Holidays, never synced) is skipped
   like weekend days by the month start adjustment and by the schedule display and posting above;
   no holiday calendar is bundled.
 - Per-budget device-local quick-access favorites for categories, accounts, and report dashboards;
@@ -447,7 +447,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
   into the selected month, leaving hidden categories and groups unchanged
 - The budget type (envelope or tracking) is Actual's synced `budgetType` preference. Changing it from
   the Budget tab's menu (Budget type) asks for confirmation first, saying it applies on every device. The Budget tab's menu
-  lists the local budgets to switch between (shown with more than one), and Settings > Manage no longer
+  lists the local budgets to switch between (shown with more than one), and Manage no longer
   has its own active budget picker
 - Actual's remaining budget actions (`budget/actions.ts`): preview-first "Set budgets to 3/6/12-month
   average" for the month, and per category: copy last month's budget, set to a 3/6/12-month average,

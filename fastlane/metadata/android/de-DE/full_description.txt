@@ -13,11 +13,11 @@ HALTE DEINE TRANSAKTIONEN IN ORDNUNG
 
 PLANE RECHNUNGEN UND DARLEHEN
 
-Sieh geplante Transaktionen in einem Rechnungskalender und aktiviere Erinnerungen vor Fälligkeiten. Lege eigene Wochenend- und Feiertage für Zahlungszeiträume und Zeitpläne fest. Verfolge Darlehen mit einem Tilgungsplaner für wöchentliche, zweiwöchentliche oder monatliche Zahlungen und sieh, wie deine Kontostände zu deinen Zielen passen.
+Sieh geplante Transaktionen in einem Rechnungskalender und aktiviere Erinnerungen vor Fälligkeiten. Lege eigene Wochenend- und Feiertage für Zahlungszeiträume und Zeitpläne fest. Verfolge Darlehen mit einem Tilgungsplaner für wöchentliche, 14-tägige oder monatliche Zahlungen und sieh, wie deine Kontostände zu deinen Zielen passen.
 
 SIEH, WOHIN DEIN GELD FLIESST
 
-Entdecke Dashboards und Ausgabenberichte. Tippe auf ein Diagramm, um die zugrunde liegenden Transaktionen zu sehen, oder öffne einen Vollbildbericht mit Datentabelle.
+Entdecke Dashboards, Ausgabenberichte und fertige Einblicke zu Cashflow, Trends und Vermögen. Tippe auf ein Diagramm für die Transaktionen dahinter oder öffne einen Vollbildbericht mit Datentabelle.
 
 IMPORTIEREN, EXPORTIEREN UND SYNCHRONISIEREN
 
@@ -36,7 +36,7 @@ KI ist aus, bis du deinen API-Schlüssel oder lokalen Server einträgst. Sie lie
 
 DEINE DATEN, DEIN SERVER
 
-Actua verbindet sich direkt mit deinem Actual-Budget-Server und behält eine lokale Kopie für die Offline-Nutzung. Ein separates Actua-Konto ist nicht nötig. Um Actua ohne Server auszuprobieren, öffne die integrierte Demo, lege ein Budget auf dem Gerät an oder importiere ein Actual-Budget-Archiv.
+Actua verbindet sich direkt mit deinem Actual-Budget-Server und behält eine lokale Kopie für die Offline-Nutzung. Ein Actua-Konto ist nicht nötig. Zum Testen ohne Server öffne die Demo, lege ein Budget auf dem Gerät an oder importiere ein Actual-Budget-Archiv.
 
 Erstelle und stelle lokale Backups wieder her oder speichere verschlüsselte Backups in deinem eigenen Google Drive oder auf deinem WebDAV-Server. Sperre Actua mit Biometrie oder deiner Geräte-PIN und blende sie in der Android-Übersicht der zuletzt verwendeten Apps aus.
 

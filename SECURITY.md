@@ -12,7 +12,7 @@ Please report security problems **privately**, not in a public issue, pull reque
 
 Please include:
 
-- the Actua version (Settings → About) and where you installed it from (Google Play or GitHub),
+- the Actua version (Manage → About Actua) and where you installed it from (Google Play or GitHub),
 - your Android version and device,
 - what you did, what you expected and what happened,
 - the impact as you understand it.

@@ -4,45 +4,39 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
-### Fixed
-
-- Fixed pull to refresh on Accounts and in linked accounts adding bank transactions that another device had already imported ([#2282](https://github.com/azimul-kabir/actua/pull/2282))
-- Fixed Insights crashing on some days with a custom month start day ([#2279](https://github.com/azimul-kabir/actua/pull/2279))
-- Fixed report transaction lists leaving out split lines, and opening a split line there saving it as a new transaction ([#2276](https://github.com/azimul-kabir/actua/pull/2276))
-- Fixed Insights budget pace ignoring money carried over from earlier months ([#2274](https://github.com/azimul-kabir/actua/pull/2274))
-- Fixed the cursor being invisible in the transaction Note field on dark themes ([#2270](https://github.com/azimul-kabir/actua/pull/2270))
-- Fixed cents disappearing from the amount when they are zero while entering a transaction ([#2264](https://github.com/azimul-kabir/actua/pull/2264))
-- Fixed the selected tab being cut off in the Reports tab bar on narrow screens ([#2260](https://github.com/azimul-kabir/actua/pull/2260))
-- Removed the currency symbol from the amount on the add/edit transaction screen so calculations read cleanly ([#2221](https://github.com/azimul-kabir/actua/pull/2221))
-- Fixed the budget move money and To Budget calculators not showing +, −, × and ÷ when tapped ([#2219](https://github.com/azimul-kabir/actua/pull/2219))
-- Fixed a category's Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
-- Fixed the zero on a new transaction or schedule showing in the accent colour, such as green for an expense ([#2266](https://github.com/azimul-kabir/actua/pull/2266))
-- Fixed Insights counting a scheduled payment again after it was entered ([#2275](https://github.com/azimul-kabir/actua/pull/2275))
-- Fixed the Insights Net worth tab ignoring the month start day ([#2280](https://github.com/azimul-kabir/actua/pull/2280))
+## [3.3.0] - 2026-12-24
 
 ### Added
 
-- The month start day, working day adjustment and weekend days now sync with the budget across your devices ([#2262](https://github.com/azimul-kabir/actua/pull/2262))
+- Added Insights, ready-made reports worked out on your device, as an alternative to Actual dashboards on the Reports tab. It follows your month start day ([#2205](https://github.com/azimul-kabir/actua/pull/2205), [#2207](https://github.com/azimul-kabir/actua/pull/2207), [#2212](https://github.com/azimul-kabir/actua/pull/2212), [#2213](https://github.com/azimul-kabir/actua/pull/2213))
 - Added a Saved tab to Insights for your own reports, which sync with your budget ([#2256](https://github.com/azimul-kabir/actua/pull/2256))
-- Added other accounts to the payee picker when reviewing captured and imported transactions, so a row can be made a transfer ([#2228](https://github.com/azimul-kabir/actua/pull/2228))
-- Added an optional Bank Sync setting, off by default, that adds the bank's notes after the notes a matched transaction already has ([#2224](https://github.com/azimul-kabir/actua/pull/2224))
-- Added Insights, ready-made reports worked out on your device, as an alternative to Actual dashboards on the Reports tab ([#2205](https://github.com/azimul-kabir/actua/pull/2205))
-- The category picker now lists the categories that match an expense or income first and folds the rest behind "Show other categories" ([#2200](https://github.com/azimul-kabir/actua/pull/2200))
-- Category and account icons chosen from Actuali's SF Symbols now show as a matching Lucide icon ([#2202](https://github.com/azimul-kabir/actua/pull/2202))
-- Upcoming transactions now group into a collapsible section at the top of the account list ([#2198](https://github.com/azimul-kabir/actua/pull/2198))
-- Budget display settings that Actua and Actuali share, such as progress bars and balance pills, now sync across devices and between the apps ([#2191](https://github.com/azimul-kabir/actua/pull/2191))
+- Added first-launch onboarding with a choice between connecting to a server, a standalone budget, restoring a backup and the demo ([#2183](https://github.com/azimul-kabir/actua/pull/2183))
 - Category and account icons now sync across your devices and with Actuali ([#2189](https://github.com/azimul-kabir/actua/pull/2189))
-- Added first-launch onboarding with a welcome screen, a choice between connecting to a server or trying the demo, a simpler server form and a budget chooser ([#2183](https://github.com/azimul-kabir/actua/pull/2183))
+- Category and account icons chosen from Actuali’s SF Symbols now show as a matching Lucide icon ([#2202](https://github.com/azimul-kabir/actua/pull/2202))
+- Budget display settings that Actua and Actuali share, such as progress bars and balance pills, now sync with each budget ([#2191](https://github.com/azimul-kabir/actua/pull/2191), [#2193](https://github.com/azimul-kabir/actua/pull/2193))
+- The month start day, working day adjustment and weekend days now sync with the budget across your devices ([#2262](https://github.com/azimul-kabir/actua/pull/2262))
 - Added a Calculator or Phone layout choice for the amount keypad under Manage > Appearance ([#2180](https://github.com/azimul-kabir/actua/pull/2180))
+- Added other accounts to the payee picker when reviewing captured and imported transactions, so a row can be made a transfer ([#2228](https://github.com/azimul-kabir/actua/pull/2228))
+- Added an optional Bank Sync setting, off by default, that adds the bank’s notes after the notes a matched transaction already has ([#2224](https://github.com/azimul-kabir/actua/pull/2224))
 
 ### Changed
 
-- Removed the blinking cursor from the amount on the add/edit transaction screen; the split line being edited is now highlighted instead ([#2258](https://github.com/azimul-kabir/actua/pull/2258))
-- Tapping a report chart or row now opens its transactions on a full-screen page with a summary, search, sort and grouping by day, instead of a bottom sheet that jumped as it loaded ([#2215](https://github.com/azimul-kabir/actua/pull/2215))
-- Insights net worth now groups accounts like the Accounts tab, or into on and off budget, each with its total and share ([#2213](https://github.com/azimul-kabir/actua/pull/2213))
-- Tapping a day on the Insights spending calendar now shows its income and spending, and tapping that summary opens the day's transactions ([#2212](https://github.com/azimul-kabir/actua/pull/2212))
-- Insights now follow your month start day for periods, monthly charts, the spending calendar, net worth and the month-end forecast ([#2207](https://github.com/azimul-kabir/actua/pull/2207))
-- Display settings that sync with a budget are now kept separately for each budget ([#2193](https://github.com/azimul-kabir/actua/pull/2193))
+- Tapping a report chart or row now opens its transactions on a full-screen page with a summary, search, sort and grouping by day ([#2215](https://github.com/azimul-kabir/actua/pull/2215))
+- Upcoming transactions now group into a collapsible section at the top of the account list ([#2198](https://github.com/azimul-kabir/actua/pull/2198))
+- The category picker now lists the categories that match an expense or income first and folds the rest behind "Show other categories" ([#2200](https://github.com/azimul-kabir/actua/pull/2200))
+- Removed the currency symbol from the amount on the add/edit transaction screen ([#2221](https://github.com/azimul-kabir/actua/pull/2221))
+- Removed the blinking cursor from the amount on the add/edit transaction screen; the split line being edited is highlighted instead ([#2258](https://github.com/azimul-kabir/actua/pull/2258))
+
+### Fixed
+
+- Fixed pull to refresh on Accounts and in linked accounts adding bank transactions that another device had already imported ([#2282](https://github.com/azimul-kabir/actua/pull/2282))
+- Fixed report transaction lists leaving out split lines, and opening a split line there saving it as a new transaction ([#2276](https://github.com/azimul-kabir/actua/pull/2276))
+- Fixed cents disappearing from the amount when they are zero while entering a transaction ([#2264](https://github.com/azimul-kabir/actua/pull/2264))
+- Fixed the zero on a new transaction or schedule showing in the accent color, such as green for an expense ([#2266](https://github.com/azimul-kabir/actua/pull/2266))
+- Fixed the budget move money and To Budget calculators not showing +, −, × and ÷ when tapped ([#2219](https://github.com/azimul-kabir/actua/pull/2219))
+- Fixed the cursor being invisible in the transaction Note field on dark themes ([#2270](https://github.com/azimul-kabir/actua/pull/2270))
+- Fixed a category’s Recent Activity showing transactions from a same-named category in another group ([#2185](https://github.com/azimul-kabir/actua/pull/2185))
+- Fixed the selected tab being cut off in the Reports tab bar on narrow screens ([#2260](https://github.com/azimul-kabir/actua/pull/2260))
 
 ## [3.2.1] - 2026-12-13
 

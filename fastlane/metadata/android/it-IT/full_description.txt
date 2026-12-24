@@ -17,7 +17,7 @@ Vedi le transazioni pianificate in un calendario delle scadenze e attiva i prome
 
 VEDI DOVE VANNO I TUOI SOLDI
 
-Esplora dashboard e report delle spese. Tocca un grafico per vedere le transazioni che lo compongono, oppure apri un report a schermo intero con tabella dei dati.
+Esplora dashboard e report delle spese, o gli approfondimenti già pronti su flusso di cassa, tendenze e patrimonio netto. Tocca un grafico per vedere le transazioni che lo compongono, oppure apri un report a schermo intero con tabella dei dati.
 
 IMPORTA, ESPORTA E SINCRONIZZA
 

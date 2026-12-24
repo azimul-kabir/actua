@@ -1,0 +1,8 @@
+• Einblicke: fertige Berichte
+• Eigene Berichte in Einblicke speichern
+• Neuer geführter Erststart
+• Symbole und Einstellungen synchronisiert
+• Berichtsbuchungen im Vollbild
+• Anstehende Buchungen einklappbar
+• Tastatur wie Telefon oder Rechner
+• Doppelte Bankbuchungen behoben

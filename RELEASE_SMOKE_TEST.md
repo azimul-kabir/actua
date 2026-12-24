@@ -209,6 +209,15 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 3.2.1 Save a new transaction from Add transaction: the screen closes and the transaction is in the register, including with a payee that records its location.
 - [ ] 3.2.1 Open an account's reconcile calculator with the floating tab bar on: the calculator stays fully visible above the bar.
 - [ ] 3.2.1 In Import transactions, open the payee and tag pickers on a row, choose one of each, and verify the imported transaction has them.
+- [ ] 3.3.0 Update from 3.2.1 with a budget downloaded: it opens, balances match, and the icons and display settings chosen earlier are unchanged.
+- [ ] 3.3.0 With upcoming schedules, tap the **Upcoming** header on Transactions and in an account: the section collapses and expands, its count and net amount match the rows, and the posted total is unchanged.
+- [ ] 3.3.0 On an expense, the category picker lists expense categories first and folds income behind **Show other categories**; on an income it is the reverse. Search finds both, and editing a refund still shows its category.
+- [ ] 3.3.0 Tap a report chart and an Insights row: transactions open on a full-screen page with a total, search, sort and Group by day that match the figure tapped. Tap a split line: the whole split opens, and saving changes it without adding a transaction. Back returns to the report.
+- [ ] 3.3.0 In Import transactions, choose **Transfer: <account>** as a row's payee and import: both sides of the transfer are created and linked.
+- [ ] 3.3.0 With **Add bank notes to existing notes** on for a linked account, sync a bank row that matches a transaction with notes: the bank's text is added once, and not again on the next sync. With it off, the notes are unchanged.
+- [ ] 3.3.0 In the move money and To Budget calculators, tap +, −, × and ÷: each shows in the expression and the result is exact.
+- [ ] 3.3.0 With two categories of the same name in different groups, each one's Recent Activity lists only its own transactions.
+- [ ] 3.3.0 On a narrow screen, select each Insights tab: the selected tab is fully visible.
 - [ ] On the main Transactions tab, filter by a search or status chip and tap **Save filter**; the named chip reapplies both, long-press renames or deletes it, and a different budget does not show it.
 - [ ] On the main Transactions tab, tap the **Category** and **Account** chips and pick one of each; only matching rows show (a split matches its lines' categories), **Any** or the clear icon removes the filter, and saving restores both. Rename the category or account and the saved chip still works; delete one and its saved chip shows a warning, opens the rename/delete dialog explaining it is missing instead of applying, and can be deleted.
 - [ ] In Global Search, type a query, pick a type chip and tap **Save filter**; the chip restores both, long-press renames or deletes it, and a different budget does not show it.

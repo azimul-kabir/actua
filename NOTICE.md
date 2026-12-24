@@ -30,7 +30,7 @@ Actual. They are covered by the same MIT license and copyright notice.
 
 ## Catppuccin
 
-The Catppuccin themes under Settings → Supporter extras are based on the
+The Catppuccin themes under Manage → Appearance → Supporter extras are based on the
 [Catppuccin](https://github.com/catppuccin/catppuccin) palette. Actua is not an
 official Catppuccin port and is not endorsed by Catppuccin. The color values come
 from the official palette source, [catppuccin/palette](https://github.com/catppuccin/palette)
