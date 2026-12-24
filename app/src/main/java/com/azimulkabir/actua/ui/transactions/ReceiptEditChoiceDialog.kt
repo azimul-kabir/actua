@@ -1,11 +1,11 @@
 package com.azimulkabir.actua.ui.transactions
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * Asks what a receipt scanned for an existing transaction may change. Attaching the photo leaves every field

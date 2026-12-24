@@ -150,13 +150,18 @@ fun ActuaTextButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     if (isExpressive()) {
-        TextButton(onClick, ButtonDefaults.shapes(shape = shape), modifier, enabled, colors, elevation, border,
+        TextButton(onClick, ButtonDefaults.shapes(shape = shape), modifier, enabled, confirmButtonColors(colors), elevation, border,
             contentPadding, interactionSource, content)
     } else {
         TextButton(onClick, modifier, enabled, shape ?: ButtonDefaults.textShape, colors, elevation, border,
             contentPadding, interactionSource, content)
     }
 }
+
+/** A text button that deletes or discards something. */
+@Composable
+fun destructiveTextButtonColors(): ButtonColors =
+    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
 
 @Composable
 fun ActuaIconButton(

@@ -57,10 +57,7 @@ import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Sync
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
@@ -109,6 +106,9 @@ import com.azimulkabir.actua.data.security.AppLockPreferences
 import com.azimulkabir.actua.widget.WidgetUpdater
 import com.azimulkabir.actua.data.security.AppLockTimeout
 import com.azimulkabir.actua.ui.lock.AppLock
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import kotlinx.coroutines.launch
 import com.azimulkabir.actua.ui.lock.AppLockAuthenticator
 import com.azimulkabir.actua.ui.lock.findFragmentActivity

@@ -29,8 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ExpandMore
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -78,6 +76,8 @@ import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.cardInset
 import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import androidx.compose.ui.graphics.luminance
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 
 /**
  * Building blocks of the Add transaction design, shared so forms, grouped lists and sheets
@@ -390,6 +390,7 @@ fun <T> ActuaMenuRow(
             choices.forEach { (text, choice) ->
                 DropdownMenuItem(
                     text = { optionLabel(text, choice) },
+                    selected = text == value,
                     onClick = { expanded = false; onSelect(choice) },
                 )
             }

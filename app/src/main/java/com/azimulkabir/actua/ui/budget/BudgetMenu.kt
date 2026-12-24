@@ -25,12 +25,10 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.UnfoldLess
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +62,8 @@ import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
 import com.azimulkabir.actua.ui.settings.BudgetSelectionItem
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.menuChevronRotation
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 
 /** A whole-month action from the Budget menu's Budget actions row; each opens its existing preview or runs as before. */
 internal sealed interface BudgetMenuAction {
@@ -267,6 +267,7 @@ private fun BudgetTypeItems(budgetType: String, expanded: Boolean, onToggle: () 
                 onClick = { if (!current) onChange(type) },
                 contentPadding = PaddingValues(start = Spacing.xl, end = Spacing.md),
                 modifier = Modifier.semantics { selected = current },
+                selected = current,
             )
         }
     }

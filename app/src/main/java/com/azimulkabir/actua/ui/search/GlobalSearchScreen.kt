@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
@@ -44,7 +45,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.Role
 import com.azimulkabir.actua.data.search.SavedGlobalSearch

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
@@ -38,6 +37,7 @@ import com.azimulkabir.actua.ui.components.keyboardSafeDialog
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

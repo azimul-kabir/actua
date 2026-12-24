@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -26,6 +25,7 @@ import com.azimulkabir.actua.data.receipts.ReceiptPhotoFolder
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoFolderState
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.theme.Spacing
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * Chooses where kept receipt photos go: Actua's private storage (the default) or a folder picked with the system

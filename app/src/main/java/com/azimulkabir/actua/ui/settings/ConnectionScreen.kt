@@ -42,7 +42,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaLinearLoading
 import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
@@ -79,6 +78,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
@@ -97,6 +97,7 @@ import com.azimulkabir.actua.data.network.ClientCertificateException
 import com.azimulkabir.actua.data.network.ClientCertificateProblem
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.commonNameFromRfc2253
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.text.DateFormat
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
 import com.azimulkabir.actua.data.network.inspectServerCertificate
@@ -1700,6 +1701,7 @@ fun ConnectionScreen(
                                     Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.rename_budget_action, budgetName))
                                 }
                                 TextButton(
+                                    colors = destructiveTextButtonColors(),
                                     enabled = !loading && downloadingId == null && !syncing,
                                     onClick = { pendingDeleteLocal = local; deleteConfirmation = "" },
                                 ) {
@@ -2226,6 +2228,7 @@ fun ConnectionScreen(
                                         Text(stringResource(if (local == null) R.string.download else R.string.open))
                                     }
                                     if (!onboarding) TextButton(
+                                        colors = destructiveTextButtonColors(),
                                         enabled = downloadingId == null && !loading,
                                         onClick = { pendingDelete = remote; deleteConfirmation = "" },
                                     ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }

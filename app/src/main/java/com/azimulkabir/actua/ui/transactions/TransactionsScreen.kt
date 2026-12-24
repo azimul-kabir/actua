@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.transactions
 
 import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
@@ -80,19 +81,14 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Checkbox
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.rememberDateRangePickerState
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -114,6 +110,10 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import com.azimulkabir.actua.ui.components.ActuaAssistChip as AssistChip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
@@ -1288,7 +1288,7 @@ fun TransactionsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = destructiveTextButtonColors(), onClick = {
                     onDeleteMultiple(visible.filter { it.id in selectedIds })
                     confirmBulkDelete = false
                     selectionModeOn = false
@@ -2469,7 +2469,7 @@ fun TransactionDetailsSheet(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.transaction_delete_question)) },
             text = { Text(stringResource(R.string.transaction_delete_message)) },
-            confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) } },
+            confirmButton = { TextButton(colors = destructiveTextButtonColors(), onClick = onDelete) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }

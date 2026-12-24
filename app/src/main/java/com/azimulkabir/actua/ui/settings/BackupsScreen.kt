@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,6 +66,7 @@ import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -352,6 +353,7 @@ fun BackupsScreen(
             },
             confirmButton = {
                 TextButton(
+                    colors = destructiveTextButtonColors(),
                     onClick = {
                         showDisconnectDialog = false
                         driveManager.disconnect()
@@ -388,6 +390,7 @@ fun BackupsScreen(
                     )
                     if (driveManager.preferences.customClientId != null) {
                         TextButton(
+                            colors = destructiveTextButtonColors(),
                             onClick = {
                                 driveManager.preferences.customClientId = null
                                 showClientIdDialog = false
@@ -575,7 +578,7 @@ fun BackupsScreen(
                     }
                     if (destination.uri != null) {
                         HorizontalDivider()
-                        TextButton(enabled = !busy, onClick = {
+                        TextButton(colors = destructiveTextButtonColors(), enabled = !busy, onClick = {
                             destinations.reset()
                             destination = destinations.read()
                             message = resources.getString(R.string.using_private_app_storage)
@@ -623,7 +626,7 @@ fun BackupsScreen(
                                 Text(stringResource(R.string.connect))
                             }
                         } else {
-                            TextButton(enabled = !busy, onClick = { showDisconnectDialog = true }) {
+                            TextButton(colors = destructiveTextButtonColors(), enabled = !busy, onClick = { showDisconnectDialog = true }) {
                                 Text(stringResource(R.string.disconnect), color = MaterialTheme.colorScheme.error)
                             }
                         }

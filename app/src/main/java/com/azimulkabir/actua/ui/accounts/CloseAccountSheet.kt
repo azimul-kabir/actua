@@ -14,10 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
@@ -40,8 +38,11 @@ import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 
 /** What the close sheet needs beyond the account row, loaded off the main thread. */
 data class CloseAccountOptions(
@@ -143,7 +144,7 @@ internal fun CloseAccountSheet(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = { confirmingForce = true }, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(colors = destructiveTextButtonColors(), onClick = { confirmingForce = true }, modifier = Modifier.fillMaxWidth()) {
                         Text("Force close", color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -184,7 +185,7 @@ internal fun CloseAccountSheet(
         text = { Text("This permanently deletes the account and all its transactions. Transfers into other accounts are kept there without a payee.") },
         dismissButton = { TextButton(onClick = { confirmingForce = false }) { Text("Cancel") } },
         confirmButton = {
-            TextButton(onClick = { confirmingForce = false; onForceClose() }) {
+            TextButton(colors = destructiveTextButtonColors(), onClick = { confirmingForce = false; onForceClose() }) {
                 Text("Force close", color = MaterialTheme.colorScheme.error)
             }
         },

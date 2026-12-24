@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
@@ -65,6 +64,7 @@ import com.azimulkabir.actua.data.receipts.ReceiptScanner
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException

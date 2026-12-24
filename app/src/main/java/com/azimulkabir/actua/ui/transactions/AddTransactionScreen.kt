@@ -3,6 +3,7 @@ package com.azimulkabir.actua.ui.transactions
 import com.azimulkabir.actua.data.preferences.ForeignRatePreferences
 import com.azimulkabir.actua.model.ForeignAmount
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.widget.Toast
@@ -37,7 +38,6 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
@@ -46,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.rememberDatePickerState
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.material.icons.outlined.Calculate
@@ -131,6 +130,8 @@ import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.util.suspendRunCatching
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
 import java.time.Instant
 import java.io.File
 import java.time.LocalDate
@@ -765,7 +766,7 @@ fun AddTransactionScreen(
                                     modifier = Modifier.weight(1f).padding(start = Spacing.xs),
                                 )
                                 if (splitLines.size > 2) {
-                                    TextButton(onClick = {
+                                    TextButton(colors = destructiveTextButtonColors(), onClick = {
                                         splitLines = splitLines.toMutableList().also { it.removeAt(index) }
                                     }) { Text(stringResource(R.string.transaction_remove_this_split), color = MaterialTheme.colorScheme.error) }
                                 }
@@ -1200,7 +1201,7 @@ fun AddTransactionScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = destructiveTextButtonColors(), onClick = {
                     confirmDelete = false
                     onDelete(editing)
                 }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }

@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
@@ -23,12 +22,14 @@ import com.azimulkabir.actua.data.security.DisconnectResetManager
 import com.azimulkabir.actua.data.sync.ActualSyncRunner
 import com.azimulkabir.actua.data.sync.SyncRunResult
 import com.azimulkabir.actua.billing.supporterPerksAvailable
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.ui.lock.AppLockActivity
 import com.azimulkabir.actua.ui.lock.AppLockGate
 import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.util.suspendRunCatching
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,7 +104,7 @@ class DisconnectResetActivity : AppLockActivity() {
                                 }
                             },
                             confirmButton = {
-                                TextButton(onClick = ::forceReset) {
+                                TextButton(colors = destructiveTextButtonColors(), onClick = ::forceReset) {
                                     Text(
                                         stringResource(R.string.disconnect_anyway),
                                         color = MaterialTheme.colorScheme.error,

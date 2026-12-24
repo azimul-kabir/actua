@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -50,6 +50,7 @@ import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -304,7 +305,7 @@ fun WebDavBackupSection(
             title = { Text(stringResource(R.string.webdav_disconnect_title)) },
             text = { Text(stringResource(R.string.webdav_disconnect_description)) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = destructiveTextButtonColors(), onClick = {
                     showDisconnect = false
                     manager.disconnect()
                     config = null
@@ -426,7 +427,7 @@ fun WebDavBackupSection(
                         setupInitial = config; setupError = null
                         showSetup = true
                     }) { Text(stringResource(R.string.change)) }
-                    TextButton(enabled = !busy, onClick = { showDisconnect = true }) {
+                    TextButton(colors = destructiveTextButtonColors(), enabled = !busy, onClick = { showDisconnect = true }) {
                         Text(stringResource(R.string.disconnect), color = MaterialTheme.colorScheme.error)
                     }
                 }

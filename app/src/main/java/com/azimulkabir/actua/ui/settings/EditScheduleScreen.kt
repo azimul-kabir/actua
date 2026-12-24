@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.*
@@ -67,6 +68,9 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.transactions.PickerTextField
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -465,7 +469,7 @@ fun EditScheduleScreen(
             title = { Text(stringResource(R.string.fs_delete_schedule_question)) },
             text = { Text(stringResource(R.string.fs_delete_schedule_explanation)) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(colors = destructiveTextButtonColors(), onClick = {
                     showDelete = false
                     onDelete?.invoke()
                 }) { Text(stringResource(R.string.fs_delete_schedule), color = MaterialTheme.colorScheme.error) }

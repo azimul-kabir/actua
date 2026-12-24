@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import androidx.compose.runtime.saveable.rememberSaveable
+import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 @Composable
 fun RenameDialog(title: String, currentName: String, onDismiss: () -> Unit, onSave: (String) -> Unit, extraAction: (@Composable () -> Unit)? = null) {
