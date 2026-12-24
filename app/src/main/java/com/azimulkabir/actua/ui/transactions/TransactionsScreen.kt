@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.transactions
 
+import androidx.annotation.StringRes
+import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -1047,31 +1049,21 @@ fun TransactionsScreen(
                     )
                 }
             }
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.ALL,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.ALL) },
-                label = { Text(stringResource(R.string.transactions_filter_all)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.UNCATEGORIZED) },
-                label = { Text(stringResource(R.string.transactions_filter_uncategorized)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.UNCLEARED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.UNCLEARED) },
-                label = { Text(stringResource(R.string.transactions_filter_uncleared)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.CLEARED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.CLEARED) },
-                label = { Text(stringResource(R.string.transactions_filter_cleared)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.RECONCILED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.RECONCILED) },
-                label = { Text(stringResource(R.string.transactions_filter_reconciled)) }
-            )
+            if (isExpressive()) {
+                ActuaMenuFilterChip(
+                    label = stringResource(R.string.transaction_status),
+                    options = TransactionStatusFilter.entries.map { it to stringResource(it.labelRes()) },
+                    selected = transactionStatusFilter,
+                    default = TransactionStatusFilter.ALL,
+                    onSelect = onTransactionStatusFilterChange,
+                )
+            } else TransactionStatusFilter.entries.forEach { status ->
+                FilterChip(
+                    selected = transactionStatusFilter == status,
+                    onClick = { onTransactionStatusFilterChange(status) },
+                    label = { Text(stringResource(status.labelRes())) },
+                )
+            }
             val rangeLabel = dateRangeLabel(dateRange)
             FilterChip(
                 selected = dateRange.isActive,
@@ -2569,6 +2561,15 @@ private fun RefFilterChip(label: String, selectedLabel: String?, active: Boolean
             }
         } else null,
     )
+}
+
+@StringRes
+private fun TransactionStatusFilter.labelRes(): Int = when (this) {
+    TransactionStatusFilter.ALL -> R.string.transactions_filter_all
+    TransactionStatusFilter.UNCATEGORIZED -> R.string.transactions_filter_uncategorized
+    TransactionStatusFilter.UNCLEARED -> R.string.transactions_filter_uncleared
+    TransactionStatusFilter.CLEARED -> R.string.transactions_filter_cleared
+    TransactionStatusFilter.RECONCILED -> R.string.transactions_filter_reconciled
 }
 
 /** Lists the offered rows of [choices] (plus the current pick, even if hidden) so one can become the filter; "Any" clears it. */

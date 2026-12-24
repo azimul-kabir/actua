@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.coerceAtLeast
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -177,7 +176,7 @@ private fun ForeignEntryRow(label: String, active: Boolean, onToggle: () -> Unit
         Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilterChip(
+        ActuaToggleChip(
             selected = active,
             onClick = onToggle,
             label = { Text(label) },

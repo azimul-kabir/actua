@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.unit.coerceAtLeast
@@ -1572,7 +1573,15 @@ private fun BudgetCategoryFilterRow(
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BudgetCategoryView.entries.forEach { view ->
+        if (isExpressive()) {
+            ActuaMenuFilterChip(
+                label = stringResource(R.string.transaction_status),
+                options = BudgetCategoryView.entries.map { it to stringResource(it.labelRes) },
+                selected = BudgetCategoryView.fromLabel(selected),
+                default = BudgetCategoryView.ALL,
+                onSelect = { onSelect(it.label) },
+            )
+        } else BudgetCategoryView.entries.forEach { view ->
             val isSelected = view.label == selected
             FilterChip(
                 selected = isSelected,
