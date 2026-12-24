@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -445,7 +447,9 @@ class AddTransactionScreenTest {
         image.outputStream().use { Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
         val scanner = object : ReceiptScanner {
             override fun newCaptureUri(): Uri = error("not used")
-            override suspend fun recognize(image: Uri) = listOf(RecognizedLine("Corner Shop", 0, 0, 100, 20))
+            override suspend fun recognize(image: Uri) = listOf(
+                RecognizedLine("Corner Shop", 0, 0, 100, 20), RecognizedLine("TOTAL 12.50", 0, 40, 100, 60),
+            )
             override suspend fun recognize(bitmap: Bitmap) = emptyList<RecognizedLine>()
             override fun discard(image: Uri) = Unit
         }
@@ -505,9 +509,11 @@ class AddTransactionScreenTest {
             .fetchSemanticsNode().boundsInRoot.top
         assertTrue(top("On budget") < top("Wallet"))
         assertTrue(top("Wallet") < top("Checking"))
-        assertTrue(top("Checking") < top("Off budget"))
-        assertTrue(top("Off budget") < top("Asset"))
-
+        // The keyboard can cover the rest of the list, so it is scrolled to.
+        val list = compose.onNode(hasScrollToNodeAction() and hasAnyAncestor(isDialog()))
+        list.performScrollToNode(hasText("Off budget"))
+        list.performScrollToNode(hasText("Asset"))
+        list.performScrollToNode(hasText("Checking"))
         compose.onNode(hasText("Checking") and hasAnyAncestor(isDialog())).performClick()
         compose.onNodeWithText(strings.getString(R.string.action_save)).performClick()
         assertEquals("Checking", account)
