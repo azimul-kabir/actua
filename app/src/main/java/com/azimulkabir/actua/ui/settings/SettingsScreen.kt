@@ -53,6 +53,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -246,6 +247,7 @@ fun SettingsScreen(
     onPayeeLocationsClick: () -> Unit = {},
     onReceiptAccountMappingsClick: () -> Unit = {},
     onManagePayeesClick: () -> Unit = {},
+    onTransactionHistoryClick: () -> Unit = {},
     onReportsClick: () -> Unit = {},
     /** Reports and Home appear under Insights only while they aren't tabs in the bottom bar. */
     showReportsShortcut: Boolean = true,
@@ -601,6 +603,13 @@ fun SettingsScreen(
                         ) {
                             onImportTransactionsClick()
                         }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_history),
+                            stringResource(R.string.settings_history_description),
+                            true,
+                            Icons.Outlined.History,
+                        ) { onTransactionHistoryClick() }
                     }
                     SettingsGroup(stringResource(R.string.settings_section_preferences)) {
                         SettingsRow(

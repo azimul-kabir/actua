@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_history">Histórico</string>
+    <string name="settings_history_description">Veja as alterações recentes nas transações e restaure as excluídas</string>
+    <string name="history_filter_all">Todas as alterações</string>
+    <string name="history_filter_deleted">Excluídas</string>
+    <string name="history_empty">Ainda não há alterações nas transações</string>
+    <string name="history_empty_deleted">Nenhuma transação excluída</string>
+    <string name="history_show_older">Mostrar alterações mais antigas</string>
+    <string name="history_added">Adicionada</string>
+    <string name="history_edited">Editada</string>
+    <string name="history_deleted">Excluída</string>
+    <string name="history_restored">Restaurada</string>
+    <string name="history_undo_change">Desfazer alteração</string>
+    <string name="history_what_changed">O que mudou</string>
+    <string name="history_split_changed">Linhas de divisão alteradas</string>
+    <string name="history_value_empty">(vazio)</string>
+    <string name="history_value_yes">Sim</string>
+    <string name="history_value_no">Não</string>
+    <string name="history_blocked_changed">Esta transação mudou novamente depois, então esta etapa não pode ser desfeita sozinha.</string>
+    <string name="history_blocked_unknown">O registro deste orçamento não tem os valores anteriores, então esta etapa não pode ser desfeita.</string>
+    <string name="history_blocked_reconciled">Esta transação está reconciliada. Desbloqueie-a antes de desfazer uma alteração.</string>
+    <string name="history_blocked_account">A conta foi excluída, então esta transação não pode ser restaurada.</string>
+    <string name="history_done_restored">Transação restaurada</string>
+    <string name="history_done_undone">Alteração desfeita</string>
+    <string name="history_undoing">Desfazendo uma alteração de transação</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s: %2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s: %2$s → %3$s</string>
+</resources>

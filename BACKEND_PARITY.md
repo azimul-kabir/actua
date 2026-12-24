@@ -704,6 +704,14 @@ lists what was ported, what was only checked by reading, and what is not ported.
   the undo window. Undo history stays in memory and expires when the snackbar closes or the budget
   session ends.
 
+- **Transaction history** ([#2333](https://github.com/azimul-kabir/actua/issues/2333))
+  is an Actua screen with no Actual counterpart. It is derived from `messages_crdt` on demand and
+  stores nothing, so it reaches back as far as the budget's log, which a sync reset clears. Undoing a
+  step appends new CRDT messages in one atomic batch. An edit is undone only while nothing newer has
+  changed the transaction, its split lines or its transfer counterpart; a deletion only while the cells
+  it wrote are unchanged. Budget amounts and other entities are not covered, and deleted receipt photos
+  do not come back.
+
 - **Payee and category undo** ([#1356](https://github.com/azimul-kabir/actua/issues/1356))
   shares the transaction undo window. Restoring mappings recovers the original transaction and rule
   references. Category transfers restore previous destination budget amounts and zero new destination

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_history">Cronologia</string>
+    <string name="settings_history_description">Vedi le modifiche recenti alle transazioni e ripristina quelle eliminate</string>
+    <string name="history_filter_all">Tutte le modifiche</string>
+    <string name="history_filter_deleted">Eliminate</string>
+    <string name="history_empty">Ancora nessuna modifica alle transazioni</string>
+    <string name="history_empty_deleted">Nessuna transazione eliminata</string>
+    <string name="history_show_older">Mostra modifiche precedenti</string>
+    <string name="history_added">Aggiunta</string>
+    <string name="history_edited">Modificata</string>
+    <string name="history_deleted">Eliminata</string>
+    <string name="history_restored">Ripristinata</string>
+    <string name="history_undo_change">Annulla modifica</string>
+    <string name="history_what_changed">Cosa è cambiato</string>
+    <string name="history_split_changed">Righe di suddivisione modificate</string>
+    <string name="history_value_empty">(vuoto)</string>
+    <string name="history_value_yes">Sì</string>
+    <string name="history_value_no">No</string>
+    <string name="history_blocked_changed">Questa transazione è cambiata di nuovo in seguito, quindi questo passaggio non può essere annullato da solo.</string>
+    <string name="history_blocked_unknown">Il registro di questo budget non contiene i valori precedenti, quindi questo passaggio non può essere annullato.</string>
+    <string name="history_blocked_reconciled">Questa transazione è riconciliata. Sbloccala prima di annullare una modifica.</string>
+    <string name="history_blocked_account">Il conto è stato eliminato, quindi questa transazione non può essere ripristinata.</string>
+    <string name="history_done_restored">Transazione ripristinata</string>
+    <string name="history_done_undone">Modifica annullata</string>
+    <string name="history_undoing">Annullamento di una modifica alla transazione</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s: %2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s: %2$s → %3$s</string>
+</resources>
