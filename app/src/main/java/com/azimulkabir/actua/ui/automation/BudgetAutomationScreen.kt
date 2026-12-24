@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.azimulkabir.actua.ui.navigation.detailNavigationMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.model.BudgetAutomationDocument
 import com.azimulkabir.actua.model.BudgetCategory
@@ -95,6 +94,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
+import com.azimulkabir.actua.ui.theme.actuaMotion
 
 /**
  * Dedicated full-page Budget Automation editor (issue #265).
@@ -135,10 +135,11 @@ fun BudgetAutomationScreen(
     val listScrollState = rememberScrollState()
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     BackHandler(enabled = active && editor != null, onBack = closeEditor)
+    val motion = actuaMotion()
     AnimatedContent(
         targetState = editor,
         modifier = Modifier.fillMaxSize(),
-        transitionSpec = { detailNavigationMotion(opening = targetState != null, direction = direction) },
+        transitionSpec = { motion.pageChange(forward = targetState != null, direction = direction) },
         label = "Budget automation motion",
     ) { selection ->
         if (selection != null) {

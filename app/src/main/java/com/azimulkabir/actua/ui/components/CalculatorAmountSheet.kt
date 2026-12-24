@@ -5,7 +5,6 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -100,6 +100,7 @@ fun CalculatorAmountSheet(
     }
     // Set by Clear and dropped by the next key, Paste or Undo; while set, the Clear button reads Undo.
     var undoSnapshot by remember { mutableStateOf<CalculatorAmountState.Snapshot?>(null) }
+    val motion = actuaMotion()
     Popup(
         alignment = Alignment.BottomCenter,
         onDismissRequest = onDismiss,
@@ -109,7 +110,8 @@ fun CalculatorAmountSheet(
         // Let the page arrive first, then rise the keypad in.
         AnimatedVisibility(
             visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
-            enter = slideInVertically(tween(260, delayMillis = 120)) { it } + fadeIn(tween(200, delayMillis = 120)),
+            enter = slideInVertically(motion.spatial(260, classicDelayMillis = 120)) { it } +
+                fadeIn(motion.effects(200, classicDelayMillis = 120)),
             exit = ExitTransition.None,
         ) {
             Surface(

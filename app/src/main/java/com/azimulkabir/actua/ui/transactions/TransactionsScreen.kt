@@ -1,9 +1,11 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.ColumnScope
+import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -117,18 +119,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -652,18 +643,13 @@ fun TransactionsScreen(
         }
     }
 
+    val motion = actuaMotion()
     AnimatedContent(
         targetState = reconcileOpen && account != null,
         transitionSpec = {
-            if (targetState) {
-                (fadeIn(tween(220)) + slideInHorizontally(tween(300)) { it / 5 }) togetherWith
-                    (fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { -it / 10 })
-            } else {
-                (fadeIn(tween(220)) + slideInHorizontally(tween(300)) { -it / 5 }) togetherWith
-                    (fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { it / 10 })
             // Reconciliation and the register are both large trees. Only their layers should
             // move during navigation; interpolating bounds causes avoidable list remeasurement.
-            }.using(SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false))
+            motion.pageChange(forward = targetState).using(SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false))
         },
         label = "Reconcile navigation motion",
     ) { showingReconcile ->
@@ -778,8 +764,8 @@ fun TransactionsScreen(
         }
         AnimatedVisibility(
             visible = showSearch,
-            enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-            exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+            enter = motion.reveal(),
+            exit = motion.conceal(),
         ) {
             OutlinedTextField(
                 value = search, onValueChange = { search = it },
@@ -789,8 +775,8 @@ fun TransactionsScreen(
         }
         AnimatedVisibility(
             visible = selectionModeOn,
-            enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-            exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+            enter = motion.reveal(),
+            exit = motion.conceal(),
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -1714,11 +1700,10 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
         balanceExpanded = !balanceExpanded
         detailPreferences.edit().putBoolean("balance_expanded_${account.id}", balanceExpanded).apply()
     }
-    val balanceArrowRotation by animateFloatAsState(
-        targetValue = if (balanceExpanded) 180f else 0f,
-        animationSpec = tween(250),
-        label = "Balance disclosure",
+    val balanceArrowRotation by chevronRotation(
+        balanceExpanded, collapsedDegrees = 0f, expandedDegrees = 180f, classicMillis = 250,
     )
+    val motion = actuaMotion()
     // In Flat the sections reach the screen edges, so only their contents keep the side margins.
     val flat = isFlatLayout()
     // Flat stacks the sections as one continuous block: each opens with a single full-width
@@ -1766,8 +1751,8 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                 }
                 AnimatedVisibility(
                     visible = balanceExpanded,
-                    enter = fadeIn(tween(180)) + expandVertically(tween(260)),
-                    exit = fadeOut(tween(120)) + shrinkVertically(tween(220)),
+                    enter = motion.expand(180, 260),
+                    exit = motion.collapse(120, 220),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         card?.availableCreditCents?.let { DetailAmount(stringResource(R.string.account_available_credit), it, hideDecimals) }

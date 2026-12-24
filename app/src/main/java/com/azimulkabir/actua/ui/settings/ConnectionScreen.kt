@@ -10,8 +10,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -142,6 +140,7 @@ import com.azimulkabir.actua.ui.components.ActuaFormTextField
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.util.suspendRunCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -2105,9 +2104,7 @@ fun ConnectionScreen(
                         )
                     }
                 }
-                val budgetsChevronRotation by animateFloatAsState(
-                    if (budgetsExpanded) 0f else -90f, tween(220), label = "budgets section",
-                )
+                val budgetsChevronRotation by chevronRotation(budgetsExpanded)
                 if (onboarding) {
                     ActuaGroupLabel(stringResource(R.string.onboarding_choose_budget))
                     Text(

@@ -2,15 +2,13 @@ package com.azimulkabir.actua.ui.accounts
 
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.background
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -429,6 +427,7 @@ fun AccountsScreen(
             val creditCardByAccountId = remember(creditCards) { creditCards.associateBy { it.accountId } }
 
             val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
+            val motion = actuaMotion()
             PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = { haptics.refresh(); onRefresh() }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
@@ -466,8 +465,8 @@ fun AccountsScreen(
                                 item(key = "account-group-${section.title}-${chunk.groupName}") {
                                     androidx.compose.animation.AnimatedVisibility(
                                         visible = !collapsed,
-                                        enter = fadeIn(tween(180)),
-                                        exit = fadeOut(tween(120)),
+                                        enter = fadeIn(motion.effects(180)),
+                                        exit = fadeOut(motion.effects(120)),
                                     ) {
                                         AccountGroupHeader(
                                             groupName = chunk.groupName,
@@ -488,8 +487,8 @@ fun AccountsScreen(
                                 item(key = "account-ungrouped-spacer-${section.title}") {
                                     androidx.compose.animation.AnimatedVisibility(
                                         visible = !collapsed,
-                                        enter = fadeIn(tween(180)),
-                                        exit = fadeOut(tween(120)),
+                                        enter = fadeIn(motion.effects(180)),
+                                        exit = fadeOut(motion.effects(120)),
                                     ) {
                                         Spacer(Modifier.height(Spacing.md))
                                     }
@@ -498,8 +497,8 @@ fun AccountsScreen(
                             itemsIndexed(chunk.accounts, key = { _, account -> "${section.title}-${account.id}" }) { index, account ->
                                 androidx.compose.animation.AnimatedVisibility(
                                     visible = !collapsed && (chunk.groupName == null || !isGroupCollapsed),
-                                    enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-                                    exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+                                    enter = motion.reveal(),
+                                    exit = motion.conceal(),
                                 ) {
                                     AccountRow(
                                         account = account,
@@ -693,7 +692,7 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
     hideDecimalPlaces: Boolean, onClick: () -> Unit,
     sortableAccounts: List<ActualAccount> = emptyList(),
     onSort: (AccountSort.Key) -> Unit = {}) {
-    val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "account section")
+    val rotation by chevronRotation(expanded = !collapsed)
     val total = section.accounts.sumOf { it.balanceCents }
     val canSort = sortableAccounts.size > 1
     var sortMenuExpanded by remember { mutableStateOf(false) }
@@ -749,7 +748,7 @@ private fun AccountGroupHeader(
     isFirstGroup: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "account group")
+    val rotation by chevronRotation(expanded = !collapsed)
     val flat = isFlatLayout()
     Row(
         modifier = Modifier

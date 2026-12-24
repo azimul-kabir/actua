@@ -2,8 +2,6 @@ package com.azimulkabir.actua.ui.accounts
 
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -82,6 +80,7 @@ import com.azimulkabir.actua.ui.components.longPressDragReorder
 import com.azimulkabir.actua.ui.components.rememberActuaHaptics
 import com.azimulkabir.actua.ui.components.rememberReorderListDrag
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.chevronRotation
 
 private const val ROW_HEIGHT_DP = 56
 private const val CLOSED_SECTION_TITLE = "Closed accounts"
@@ -544,7 +543,7 @@ private fun ReorderSectionHeader(
     sortableAccounts: List<ActualAccount> = emptyList(),
     onSort: (AccountSort.Key) -> Unit = {},
 ) {
-    val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "reorder section")
+    val rotation by chevronRotation(expanded = !collapsed)
     var menuExpanded by remember { mutableStateOf(false) }
     // Sticky, so it keeps an opaque page background under the label rather than a tinted bar.
     val canSort = sortableAccounts.size > 1
@@ -606,7 +605,7 @@ private fun ReorderGroupHeader(
     onSort: (AccountSort.Key) -> Unit = {},
 ) {
     val canSort = sortableAccounts.size > 1
-    val rotation by animateFloatAsState(if (collapsed) -90f else 0f, tween(220), label = "reorder group")
+    val rotation by chevronRotation(expanded = !collapsed)
     var menuExpanded by remember { mutableStateOf(false) }
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(

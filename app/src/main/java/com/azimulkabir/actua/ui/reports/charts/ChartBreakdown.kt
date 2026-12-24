@@ -1,14 +1,6 @@
 package com.azimulkabir.actua.ui.reports.charts
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.actuaMotion
 
 /**
  * A chart's breakdown list (every slice or node with its share and amount), collapsed under the chart
@@ -46,12 +39,11 @@ internal fun CollapsibleBreakdown(content: @Composable ColumnScope.() -> Unit) {
     }
     // Slides down like a Budget group's rows (same fades, slides and timings), while the card grows
     // from the top to make room; growing sideways too would show the rows cut off at the left.
+    val motion = actuaMotion()
     AnimatedVisibility(
         visible = expanded,
-        enter = fadeIn(tween(180)) + expandVertically(tween(220), expandFrom = Alignment.Top) +
-            slideInVertically(tween(220)) { -it / 3 },
-        exit = fadeOut(tween(120)) + shrinkVertically(tween(180), shrinkTowards = Alignment.Top) +
-            slideOutVertically(tween(180)) { -it / 3 },
+        enter = motion.expandAndReveal(),
+        exit = motion.collapseAndConceal(),
     ) {
         Column(Modifier.fillMaxWidth(), content = content)
     }

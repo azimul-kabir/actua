@@ -1,6 +1,9 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
+import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -8,12 +11,10 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import com.azimulkabir.actua.data.preferences.monochromeRes
 import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
-import com.azimulkabir.actua.ui.navigation.detailNavigationMotion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.RepeatMode
@@ -21,10 +22,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
@@ -449,6 +446,7 @@ fun BudgetScreen(
     var averagePreview by remember { mutableStateOf<Pair<Int, BudgetTemplatePreview>?>(null) }
     var copyToYearEnd by remember { mutableStateOf<BudgetCategory?>(null) }
     val listState = rememberLazyListState()
+    val motion = actuaMotion()
     var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     // The Budget menu's whole-month actions, each opening the same preview or running the same write as before.
     fun runBudgetAction(action: BudgetMenuAction) {
@@ -552,8 +550,8 @@ fun BudgetScreen(
             )
             AnimatedVisibility(
                 visible = showCategoryFilters,
-                enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-                exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+                enter = motion.reveal(),
+                exit = motion.conceal(),
             ) {
                 BudgetCategoryFilterRow(selected = categoryView, onSelect = onCategoryViewChange,
                     favoritesOnly = favoritesOnly, onFavoritesOnlyChange = onFavoritesOnlyChange)
@@ -617,8 +615,8 @@ fun BudgetScreen(
             val categoryRow: @Composable (BudgetGroup, BudgetCategory, Int, Int, Boolean) -> Unit = { group, category, index, count, visible ->
                 AnimatedVisibility(
                     visible = visible,
-                    enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-                    exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+                    enter = motion.reveal(),
+                    exit = motion.conceal(),
                 ) {
                     if (category.isIncome) {
                         IncomeBudgetCategoryRow(
@@ -714,8 +712,8 @@ fun BudgetScreen(
                 item(key = "budget-overview", contentType = "budget-overview") {
                     this@Column.AnimatedVisibility(
                         visible = showOverview,
-                        enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-                        exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+                        enter = motion.reveal(),
+                        exit = motion.conceal(),
                     ) {
                         if (budgetView == "Plan") {
                             PlanBudgetOverview(
@@ -736,8 +734,8 @@ fun BudgetScreen(
                 item(key = "overspent-warning", contentType = "overspent-warning") {
                     this@Column.AnimatedVisibility(
                         visible = showBudgetStatusBanners && overspentCategories.isNotEmpty(),
-                        enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-                        exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+                        enter = motion.reveal(),
+                        exit = motion.conceal(),
                     ) {
                         OverspentWarningBanner(
                             totalOverspentCents = totalOverspentCents,
@@ -757,8 +755,8 @@ fun BudgetScreen(
                 item(key = "uncategorized-warning", contentType = "uncategorized-warning") {
                     this@Column.AnimatedVisibility(
                         visible = showBudgetStatusBanners && uncategorizedTransactions.isNotEmpty(),
-                        enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { -it / 3 },
-                        exit = fadeOut(tween(120)) + slideOutVertically(tween(180)) { -it / 3 },
+                        enter = motion.reveal(),
+                        exit = motion.conceal(),
                     ) {
                         UncategorizedWarningBanner(
                             totalUncategorizedCents = totalUncategorizedCents,
@@ -1196,7 +1194,7 @@ fun BudgetScreen(
         modifier = Modifier.fillMaxSize(),
         contentKey = { it?.second?.categoryKey },
         transitionSpec = {
-            detailNavigationMotion(opening = targetState != null, direction = detailsDirection)
+            motion.pageChange(forward = targetState != null, direction = detailsDirection)
         },
         label = "Category details motion",
     ) { shownDetails ->
@@ -1953,7 +1951,9 @@ private fun PlanBudgetCategoryRow(
     // Every target but the Balance pill shares one press state, so a press lights up the whole row.
     val rowInteraction = remember { MutableInteractionSource() }
     val rowPressed by rowInteraction.collectIsPressedAsState()
-    val pressAlpha by animateFloatAsState(if (rowPressed) PlanRowPressAlpha else 0f, tween(90), label = "planRowPress")
+    val pressAlpha by animateFloatAsState(
+        if (rowPressed) PlanRowPressAlpha else 0f, actuaMotion().effects(90, MotionSpeed.Fast), label = "planRowPress",
+    )
     val pressColor = MaterialTheme.colorScheme.onSurface
     ActuaGroupedItem(position = position, dividerInset = Spacing.lg) {
         Column(Modifier.fillMaxWidth().drawBehind { drawRect(pressColor.copy(alpha = pressAlpha)) }.semantics {
@@ -2557,11 +2557,7 @@ private fun Modifier.budgetGroupHeaderClick(
 
 @Composable
 private fun BudgetGroupName(group: BudgetGroup, collapsed: Boolean, modifier: Modifier, maxLines: Int = 2) {
-    val rotation by animateFloatAsState(
-        targetValue = if (collapsed) -90f else 0f,
-        animationSpec = tween(220),
-        label = "group chevron",
-    )
+    val rotation by chevronRotation(expanded = !collapsed)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             if (group.hidden) stringResource(R.string.budget_hidden_name, group.name) else group.name,
@@ -3155,12 +3151,12 @@ private fun EditBudgetAmountSheet(
                 moveMode -> EditBudgetMode.MOVE
                 else -> EditBudgetMode.NONE
             }
+            val motion = actuaMotion()
             AnimatedContent(
                 targetState = entryMode,
                 transitionSpec = {
-                    (fadeIn(tween(200)) + slideInVertically(tween(220)) { it / 6 }) togetherWith
-                        fadeOut(tween(120)) using
-                            SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false)
+                    motion.formSwap() using
+                        SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false)
                 },
                 label = "Budget entry mode",
             ) { currentMode ->
@@ -3659,12 +3655,12 @@ private fun BudgetSummarySheet(
                     }
                 }
             }
+            val motion = actuaMotion()
             AnimatedContent(
                 targetState = action,
                 transitionSpec = {
-                    (fadeIn(tween(200)) + slideInVertically(tween(220)) { it / 6 }) togetherWith
-                        fadeOut(tween(120)) using
-                            SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false)
+                    motion.formSwap() using
+                        SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false)
                 },
                 label = "Budget summary action",
             ) { currentAction ->
