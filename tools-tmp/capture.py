@@ -186,7 +186,43 @@ def tablet():
     for t in ['Budget', 'Home', 'Accounts', 'Reports', 'Manage']: tab(t); shot('tablet-' + t.lower())
     screen(2560, 1600, 320); prefs(); time.sleep(3)
     for t in ['Budget', 'Home', 'Reports']: tab(t); shot('tablet-wide-' + t.lower())
+    tab('Budget'); tap('Groceries'); time.sleep(3); shot('tablet-wide-budget-pane')
+    prefs(); tab('Reports'); time.sleep(3)
+    r = rows(); print([x[0] for x in r])
+    c = [n for n in nodes() if n[3] and n[2][2] - n[2][0] > 400 and n[2][1] > 250]
+    if c: tap_at(c[0][2], 3); shot('tablet-wide-reports-pane')
     tab('Accounts'); shot('tablet-wide-accounts'); tap('Everyday Checking'); time.sleep(3); shot('tablet-wide-panes')
+
+def record(name, act, secs=7):
+    p = subprocess.Popen(['adb', 'shell', f'screenrecord --time-limit {secs} --size 540x1200 /sdcard/{name}.mp4'])
+    time.sleep(1.5)
+    try: act()
+    finally:
+        p.wait(); time.sleep(1); subprocess.run(['adb', 'pull', f'/sdcard/{name}.mp4', f'out/{name}.mp4'])
+
+def find(t, exact=True):
+    c = [n for n in nodes() if any((s == t) if exact else (t in s) for s in n[:2])]
+    if not c: print('MISSING', t, flush=True); shot('missing-' + re.sub(r'\W', '', t))
+    return c[0][2] if c else None
+
+def quick(b, wait=2.5): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(wait)
+
+def motion():
+    """Clips with animations on, to see how things move. Everything is found before the recording starts."""
+    for s in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'): sh(f'settings put global {s} 1')
+    prefs(); tab('Budget')
+    def in_out(b):
+        if b: quick(b, 2.2); sh('input keyevent 4'); time.sleep(1.8)
+    b = find('Groceries'); record('motion-category', lambda: in_out(b))
+    start(); tab('Budget'); b = find('Search', exact=False); record('motion-search', lambda: in_out(b))
+    start(); tab('Budget'); b = find('Next month', exact=False); record('motion-month', lambda: b and (quick(b, 1.8), quick(b, 1.8)))
+    start(); tab('Home'); c = [n for n in nodes() if n[3] and n[2][2] - n[2][0] > SIZE[0] * .6 and SIZE[1] * .12 < n[2][1] and n[2][3] < SIZE[1] * .85]
+    if c: record('motion-home-card', lambda: in_out(c[0][2]))
+    start(); tabs_ = [find(t) for t in ('Accounts', 'Budget')]; record('motion-tabs', lambda: [quick(b, 1.5) for b in tabs_ if b])
+    prefs(reports_show_insights=True); tab('Reports'); time.sleep(3)
+    bs = [find(t) for t in ('Trends', 'Spending')]; record('motion-insights', lambda: [quick(b, 2.2) for b in bs if b])
+    prefs(); tab('Accounts'); tap('Everyday Checking', tries=2); time.sleep(2); b = find('Fresh Market')
+    record('motion-edit', lambda: in_out(b))
 
 FAB_TABS = lambda: tabs('ADD', 'BILLS', 'TRANSACTIONS')
 setup(); step(onboarding); FAB_TABS(); prefs()
@@ -196,3 +232,4 @@ if PART == 'manage': step(manage)
 if PART == 'deeper': step(manage_deeper)
 if PART == 'dark': [step(f) for f in (home, budget, add, accounts, reports, search, transactions)]
 if PART == 'tablet': step(tablet)
+if PART == 'motion': step(motion)
