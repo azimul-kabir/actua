@@ -445,7 +445,9 @@ class AddTransactionScreenTest {
         image.outputStream().use { Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
         val scanner = object : ReceiptScanner {
             override fun newCaptureUri(): Uri = error("not used")
-            override suspend fun recognize(image: Uri) = listOf(RecognizedLine("Corner Shop", 0, 0, 100, 20))
+            override suspend fun recognize(image: Uri) = listOf(
+                RecognizedLine("Corner Shop", 0, 0, 100, 20), RecognizedLine("TOTAL 12.50", 0, 40, 100, 60),
+            )
             override suspend fun recognize(bitmap: Bitmap) = emptyList<RecognizedLine>()
             override fun discard(image: Uri) = Unit
         }
