@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.search
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -64,7 +65,7 @@ class GlobalSearchScreenTest {
         compose.onAllNodesWithText("Shopping").assertCountEquals(2)
 
         // The chips scroll sideways, and one past the edge isn't there until it is scrolled to.
-        compose.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText("All")))
+        compose.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
             .performScrollToNode(hasText("Payees") and hasClickAction())
         compose.onNode(hasText("Payees") and hasClickAction()).performClick()
         compose.onAllNodesWithText("Shopping").assertCountEquals(0)
