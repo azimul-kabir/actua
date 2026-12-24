@@ -2,7 +2,8 @@ name: Android Compatibility
 
 on:
   pull_request:
-    branches: [main]
+    # Pull requests stacked on another one (the Material 3 Expressive series) target its branch, not main.
+    branches: [main, 'feature/expressive-**']
   push:
     branches: [main]
   workflow_dispatch:
