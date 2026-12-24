@@ -93,31 +93,31 @@ fun FindSchedulesScreen(
                         GroupPosition.of(index, proposals.size), listItemMotion(), dividerInset = 56.dp,
                         classicDivider = { HorizontalDivider(Modifier.padding(start = 56.dp)) },
                     ) {
-                    Row(
-                        Modifier.fillMaxWidth().clickable {
-                            selectedIds = if (checked) selectedIds - item.proposal.id
-                            else selectedIds + item.proposal.id
-                        }.padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(checked = checked, onCheckedChange = null)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(Modifier.fillMaxWidth()) {
-                                Text(item.payeeName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                Text(formatMoneyCents(item.proposal.amount, hideDecimalPlaces))
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                selectedIds = if (checked) selectedIds - item.proposal.id
+                                else selectedIds + item.proposal.id
+                            }.padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = null)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(Modifier.fillMaxWidth()) {
+                                    Text(item.payeeName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                    Text(formatMoneyCents(item.proposal.amount, hideDecimalPlaces))
+                                }
+                                Text(
+                                    recurrenceLabel(item.proposal.config),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    item.accountName,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
-                            Text(
-                                recurrenceLabel(item.proposal.config),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                item.accountName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
-                    }
                     }
                 }
             }
