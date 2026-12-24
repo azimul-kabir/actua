@@ -232,4 +232,7 @@
         <item quantity="other">Ce budget a %d modifications non synchronisées avec le serveur.</item>
     </plurals>
     <string name="navigation_open_budget_to_add">Ouvrez ou créez d’abord un budget, puis ajoutez l’opération.</string>
+    <string name="add_menu_new_account">Nouveau compte</string>
+    <string name="add_menu_close">Fermer le menu</string>
+    <string name="add_menu_quick_expense">Ajouter une dépense</string>
 </resources>

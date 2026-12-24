@@ -208,6 +208,9 @@ fun AccountsScreen(
     onFavoriteAccountChange: (String, Boolean) -> Unit = { _, _ -> },
     onFavoriteFeedback: (accountName: String, favorite: Boolean) -> Unit = { _, _ -> },
     scrollToTopRequest: Int = 0,
+    /** Set when the + menu asked for a new account. */
+    newAccountRequested: Boolean = false,
+    onNewAccountRequestHandled: () -> Unit = {},
     hasFab: Boolean = true,
     pendingCaptureCount: Int = 0,
     onReviewCaptures: () -> Unit = {},
@@ -257,6 +260,12 @@ fun AccountsScreen(
     var selectedAccount by remember { mutableStateOf<Account?>(null) }
     var showAddSheet by remember { mutableStateOf(false) }
     var showNewAccountDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(newAccountRequested) {
+        if (newAccountRequested) {
+            showNewAccountDialog = true
+            onNewAccountRequestHandled()
+        }
+    }
     var accountMenuExpanded by remember { mutableStateOf(false) }
     var isEditMode by rememberSaveable { mutableStateOf(initialEditMode) }
     var showManageGroupsSheet by remember { mutableStateOf(false) }

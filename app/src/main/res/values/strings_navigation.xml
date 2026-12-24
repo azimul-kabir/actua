@@ -231,4 +231,7 @@
         <item quantity="other">This budget has %d changes that haven’t synced to the server.</item>
     </plurals>
     <string name="navigation_open_budget_to_add">Open or create a budget first, then add the transaction.</string>
+    <string name="add_menu_new_account">New account</string>
+    <string name="add_menu_close">Close menu</string>
+    <string name="add_menu_quick_expense">Add an expense</string>
 </resources>

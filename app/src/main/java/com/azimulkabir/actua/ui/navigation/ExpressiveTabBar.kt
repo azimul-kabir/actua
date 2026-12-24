@@ -27,12 +27,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarHorizontalFabPosition
 import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
@@ -49,10 +46,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceAtMost
@@ -255,18 +249,6 @@ internal fun ExpressiveTab(
             }
         }
     }
-}
-
-/** The + beside the Expressive floating bar. */
-@Composable
-internal fun ExpressiveAddButton(onClick: () -> Unit, contentDescription: String) {
-    FloatingToolbarDefaults.StandardFloatingActionButton(
-        onClick = onClick,
-        modifier = Modifier.testTag("transactionFab").semantics { this.contentDescription = contentDescription },
-        shape = layoutAwareShape(16.dp),
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-    ) { Icon(Icons.Outlined.Add, contentDescription = null) }
 }
 
 /** How the tab bar comes back after scrolling: with a spring in Expressive, and Compose's own in Classic. */

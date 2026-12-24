@@ -71,6 +71,7 @@ internal fun NavigationReorderAccountsScreen(
 
 @Composable
 internal fun NavigationAccountsScreen(
+    addMenu: AddMenuState,
     repository: ActuaRepository,
     dataVersion: Int,
     contentModifier: Modifier,
@@ -171,6 +172,8 @@ internal fun NavigationAccountsScreen(
         favoriteAccountIds = favoriteAccountIds,
         onFavoriteAccountChange = onFavoriteAccountChange,
         onFavoriteFeedback = onFavoriteFeedback,
+        newAccountRequested = addMenu.newAccountRequested,
+        onNewAccountRequestHandled = { addMenu.newAccountRequested = false },
         scrollToTopRequest = scrollToTopRequest,
         hasFab = hasFab,
         monthStart = monthStart,

@@ -2,9 +2,11 @@ package com.azimulkabir.actua.screenshots
 
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -38,6 +40,8 @@ import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
+import com.azimulkabir.actua.ui.navigation.AddMenuOverlay
+import com.azimulkabir.actua.ui.navigation.AddMenuState
 import com.azimulkabir.actua.ui.navigation.BottomTabBar
 import com.azimulkabir.actua.ui.navigation.BottomTabBarItem
 import com.azimulkabir.actua.ui.navigation.ExpressiveAddButton
@@ -46,6 +50,7 @@ import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +65,20 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], application = Application::class, qualifiers = SCREENSHOT_DEVICE)
 class ComponentsScreenshotTest(private val look: ScreenshotLook) {
     @get:Rule val screen = ScreenshotRule(look)
+
+    /** Only the Expressive design has this menu. */
+    @Test fun addMenu() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        val menu = AddMenuState()
+        screen.setContent {
+            Box(Modifier.fillMaxSize()) {
+                Box(Modifier.align(Alignment.BottomEnd).padding(24.dp)) { ExpressiveAddButton(menu, onQuickAdd = {}) }
+                AddMenuOverlay(menu, canScan = true, canAddAccount = true, onAdd = {})
+            }
+        }
+        menu.show()
+        screen.capture("add-menu")
+    }
 
     @Test fun rows() {
         screen.setContent {
@@ -127,7 +146,7 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
                 }
                 BottomTabBar(
                     regular = regular, showLabels = true, backdrop = null, selectedIndex = 1, tabCount = 4,
-                    button = { ExpressiveAddButton(onClick = {}, contentDescription = "Add") },
+                    button = { ExpressiveAddButton(AddMenuState(), onQuickAdd = {}) },
                 ) {
                     listOf("Home", "Budget", "Accounts", "Manage").forEachIndexed { index, label ->
                         BottomTabBarItem(

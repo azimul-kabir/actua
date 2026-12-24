@@ -1906,6 +1906,7 @@ fun AppNavigation(
         inAccount -> ::openAddTransactionForAccount
         else -> ::openAddTransaction
     }
+    val addMenu = rememberAddMenuState()
     val tabBarBackdrop = rememberTabBarBackdrop()
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
     val regularTabBar = tabBarScroll.useRegularBar
@@ -1942,7 +1943,9 @@ fun AppNavigation(
             }
         },
         floatingActionButton = {
-            if (hasFab) {
+            if (hasFab && expressive) {
+                ExpressiveAddButton(addMenu, onQuickAdd = addTransactionHere)
+            } else if (hasFab) {
                 TransactionFab(
                     onClick = addTransactionHere,
                     contentDescription = stringResource(R.string.transaction_add),
@@ -1967,7 +1970,7 @@ fun AppNavigation(
                 selectedIndex = shownTabs.indexOfFirst { it.toMainDestination() == selectedTab },
                 tabCount = shownTabs.size,
                 button = if (repository.isUsingActualBudget && !reconcileOpen) {
-                    { ExpressiveAddButton(addTransactionHere, stringResource(R.string.transaction_add)) }
+                    { ExpressiveAddButton(addMenu, onQuickAdd = addTransactionHere) }
                 } else null,
                 buttonAtStart = fabAtStart,
             ) {
@@ -2654,6 +2657,8 @@ fun AppNavigation(
                 prefill = transactionPrefill,
                 sharedReceiptImage = sharedReceiptImage,
                 onSharedReceiptImageRead = { sharedReceiptImage = null },
+                scanRequested = addMenu.scanRequested,
+                onScanRequestHandled = { addMenu.scanRequested = false },
                 receiptAccountMappings = receiptAccountMappings,
                 defaultType = newTransactionType,
                 onBack = leaveEditor,
@@ -3592,6 +3597,7 @@ fun AppNavigation(
                     conventionalAmountEntry = conventionalAmountEntry,
                 ) }
                 MainDestination.Accounts -> NavigationAccountsScreen(
+                    addMenu = addMenu,
                     repository = repository,
                     dataVersion = dataVersion,
                     contentModifier = contentModifier,
@@ -3998,6 +4004,15 @@ fun AppNavigation(
         }
         }
     }
+    AddMenuOverlay(
+        menu = addMenu,
+        canScan = receiptScanner != null,
+        canAddAccount = detail == DetailDestination.Main && destination == MainDestination.Accounts,
+        onAdd = { type ->
+            addTransactionHere()
+            newTransactionType = type
+        },
+    )
     if (budgetReplacementInProgress || repositoryLoading) BudgetSwitchDialog()
     TransactionImpactPopup(
         cues = transactionImpactCues,
