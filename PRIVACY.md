@@ -239,7 +239,9 @@ total:
 
 ### Keeping a receipt photo
 
-After a scan you can turn on "Keep the receipt photo" before saving the transaction:
+After a scan you can turn on "Keep the receipt photo" before saving the transaction. "Keep
+receipt photos" in Manage → Transactions & Accounts → Receipt photos, off by default, starts
+it on after each scan:
 - The photo is stored as a compressed copy (longest side 1600 pixels) in Actua's private
   storage on this phone, in a folder per budget, named after the transaction. You can open
   it again from the transaction and remove it there.

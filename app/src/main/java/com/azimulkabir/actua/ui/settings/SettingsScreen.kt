@@ -274,6 +274,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val balanceImpactPreferences = remember { DisplayPreferences(context) }
     var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
+    var keepReceiptPhotos by remember { mutableStateOf(balanceImpactPreferences.keepReceiptPhotos) }
     val uriHandler = LocalUriHandler.current
     val ratingScope = rememberCoroutineScope()
     // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
@@ -747,6 +748,13 @@ fun SettingsScreen(
                     }
                     if (receiptPhotoFolder != null) {
                         SettingsGroup(stringResource(R.string.receipt_folder_group)) {
+                            SettingsToggle(
+                                stringResource(R.string.settings_keep_receipt_photos),
+                                stringResource(R.string.settings_keep_receipt_photos_description),
+                                keepReceiptPhotos,
+                                { keepReceiptPhotos = it; balanceImpactPreferences.keepReceiptPhotos = it },
+                            )
+                            SettingsDivider()
                             ReceiptPhotoFolderSection(receiptPhotoFolder, onReceiptPhotoFolderChanged)
                             SettingsDivider()
                             SettingsRow(

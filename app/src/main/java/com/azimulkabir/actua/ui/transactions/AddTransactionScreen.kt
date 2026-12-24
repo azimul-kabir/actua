@@ -107,6 +107,7 @@ import com.azimulkabir.actua.model.withChoiceLabels
 import com.azimulkabir.actua.ui.components.centsToInput
 import com.azimulkabir.actua.ui.components.withCurrencySymbol
 import com.azimulkabir.actua.ui.components.CalculatorAmountSheet
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.receipts.ParsedReceipt
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMapping
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
@@ -523,7 +524,7 @@ fun AddTransactionScreen(
     val applyReceipt: (ReceiptScan) -> Unit = { (rows, photo, ai) ->
         scannedPhoto?.delete()
         scannedPhoto = photo
-        keepScannedPhoto = false
+        keepScannedPhoto = photo != null && DisplayPreferences(scanContext).keepReceiptPhotos
         val local = ReceiptTextParser.parse(
             rows = rows,
             decimalPlaces = CurrencyDisplay.decimalPlaces,
