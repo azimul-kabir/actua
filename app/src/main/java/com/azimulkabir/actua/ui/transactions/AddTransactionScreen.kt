@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import com.azimulkabir.actua.ui.components.FullScreenDialogSystemBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1783,12 +1785,15 @@ private fun SearchableTransactionPicker(
     val clearOption = clearOptionLabel?.takeIf { it.contains(query.trim(), ignoreCase = true) }
     val addValueFormat = stringResource(R.string.picker_add_value)
 
+    // The Expressive page reaches behind the system bars, as every other page does.
+    val expressive = isExpressive()
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = !expressive),
     ) {
+        if (expressive) FullScreenDialogSystemBars()
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().imePadding()) {
+            Column(Modifier.fillMaxSize().then(if (expressive) Modifier.safeDrawingPadding() else Modifier.imePadding())) {
                 ActuaScreenHeader(title = title, onBack = onDismiss)
                 OutlinedTextField(
                     value = query,
