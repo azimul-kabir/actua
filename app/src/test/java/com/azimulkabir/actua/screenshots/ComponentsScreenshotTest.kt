@@ -39,7 +39,7 @@ import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
-import com.azimulkabir.actua.ui.components.RenameDialog
+import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.navigation.BottomTabBar
 import com.azimulkabir.actua.ui.navigation.BottomTabBarItem
 import com.azimulkabir.actua.ui.navigation.TransactionFab
@@ -144,7 +144,7 @@ class ComponentsScreenshotTest(look: ScreenshotLook) {
     }
 
     @Test fun dialog() {
-        screen.setContent { RenameDialog("Rename account", "Everyday account", onDismiss = {}, onSave = {}) }
+        screen.setContent { BudgetTypeConfirmDialog("tracking", onConfirm = {}, onDismiss = {}) }
         screen.captureWithDialogs("dialog")
     }
 
