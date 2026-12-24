@@ -2514,7 +2514,12 @@ private fun FullScreenWidget(
                     }
                 }
             }
-            androidx.compose.material3.TabRow(selectedTabIndex = tab) {
+            if (isExpressive()) ActuaChoiceGroup(
+                options = listOf(0 to "Chart", 1 to "Data table"),
+                selected = tab,
+                onSelect = onTabChange,
+                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
+            ) else androidx.compose.material3.TabRow(selectedTabIndex = tab) {
                 androidx.compose.material3.Tab(selected = tab == 0, onClick = { onTabChange(0) }, text = { Text("Chart") })
                 androidx.compose.material3.Tab(selected = tab == 1, onClick = { onTabChange(1) }, text = { Text("Data table") })
             }

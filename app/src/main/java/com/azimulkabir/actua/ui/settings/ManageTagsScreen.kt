@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.isExpressive
+import androidx.compose.material3.animateFloatingActionButton
 import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.activity.compose.BackHandler
@@ -145,7 +147,13 @@ fun ManageTagsScreen(
             })
         }
     }, floatingActionButton = {
-        if (!selecting) FloatingActionButton(onClick = { creating = true }, modifier = Modifier.padding(bottom = floatingBarClearance())) { Icon(Icons.Outlined.Add, stringResource(R.string.fs_create_tag)) }
+        // Material shrinks the Expressive button into its corner instead of taking it away at once.
+        val expressive = isExpressive()
+        if (expressive || !selecting) FloatingActionButton(
+            onClick = { creating = true },
+            modifier = Modifier.padding(bottom = floatingBarClearance())
+                .then(if (expressive) Modifier.animateFloatingActionButton(!selecting, Alignment.BottomEnd) else Modifier),
+        ) { Icon(Icons.Outlined.Add, stringResource(R.string.fs_create_tag)) }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.fs_search_tags)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm))

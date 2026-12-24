@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.automation
 
+import com.azimulkabir.actua.ui.theme.isExpressive
+import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
@@ -194,15 +196,11 @@ fun BudgetAutomationScreen(
                 ) {
                     SectionHeader("Automations")
                     if (contributionEntries.isEmpty()) EmptyAutomationsNote()
-                    contributionEntries.forEach { (index, target) ->
-                        AutomationSummaryCard(target = target, hideDecimalPlaces = hideDecimalPlaces, onClick = { editingIndex = index })
-                    }
+                    AutomationSummaryCards(contributionEntries, hideDecimalPlaces) { editingIndex = it }
                     AddButton(enabled = entries.size < 20, onClick = { addingType = BudgetTarget.Type.FIXED }) { Text("+ Add an automation") }
 
                     SectionHeader("Options", modifier = Modifier.padding(top = Spacing.md))
-                    optionEntries.forEach { (index, target) ->
-                        AutomationSummaryCard(target = target, hideDecimalPlaces = hideDecimalPlaces, onClick = { editingIndex = index })
-                    }
+                    AutomationSummaryCards(optionEntries, hideDecimalPlaces) { editingIndex = it }
                     if (!hasLimit) AddButton(onClick = { addingType = BudgetTarget.Type.LIMIT }) { Text("+ Add balance cap") }
                     if (!hasGoal) AddButton(onClick = { addingType = BudgetTarget.Type.GOAL }) { Text("+ Add long-term goal") }
 
@@ -253,26 +251,45 @@ private fun UnsupportedAutomationNotice(category: BudgetCategory, onBack: () -> 
     }
 }
 
+/** The automations as cards of their own in Classic, and as the rows of one card in Expressive. */
 @Composable
-private fun AutomationSummaryCard(target: BudgetTarget, hideDecimalPlaces: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(target.type.label, fontWeight = FontWeight.SemiBold)
-                Text(
-                    automationSummary(target, hideDecimalPlaces),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+private fun AutomationSummaryCards(
+    entries: List<IndexedValue<BudgetTarget>>,
+    hideDecimalPlaces: Boolean,
+    onEdit: (index: Int) -> Unit,
+) {
+    if (isExpressive()) {
+        if (entries.isNotEmpty()) ActuaFormCard {
+            entries.forEachIndexed { position, (index, target) ->
+                if (position > 0) ActuaCardDivider()
+                AutomationSummaryRow(target, hideDecimalPlaces, Modifier.clickable { onEdit(index) })
             }
-            if (target.type.hasPriority) {
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
-                    Text(
-                        "P${target.priority}",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
+        }
+    } else entries.forEach { (index, target) ->
+        Surface(onClick = { onEdit(index) }, color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large) {
+            AutomationSummaryRow(target, hideDecimalPlaces)
+        }
+    }
+}
+
+@Composable
+private fun AutomationSummaryRow(target: BudgetTarget, hideDecimalPlaces: Boolean, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(target.type.label, fontWeight = FontWeight.SemiBold)
+            Text(
+                automationSummary(target, hideDecimalPlaces),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (target.type.hasPriority) {
+            Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
+                Text(
+                    "P${target.priority}",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
         }
     }

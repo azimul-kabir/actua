@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.components
 
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -113,7 +114,16 @@ internal fun EmojiIconPicker(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = Spacing.lg)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
-            PrimaryTabRow(selectedTabIndex = tab.ordinal) {
+            if (isExpressive()) ActuaChoiceGroup(
+                options = listOf(
+                    IconPickerTab.Emoji to stringResource(R.string.category_icon_emoji),
+                    IconPickerTab.Lucide to stringResource(R.string.category_icon_lucide),
+                    IconPickerTab.None to stringResource(resetTab),
+                ),
+                selected = tab,
+                onSelect = { tab = it },
+                modifier = Modifier.padding(vertical = Spacing.md),
+            ) else PrimaryTabRow(selectedTabIndex = tab.ordinal) {
                 Tab(selected = tab == IconPickerTab.Emoji, onClick = { tab = IconPickerTab.Emoji }, text = { Text(stringResource(R.string.category_icon_emoji)) })
                 Tab(selected = tab == IconPickerTab.Lucide, onClick = { tab = IconPickerTab.Lucide }, text = { Text(stringResource(R.string.category_icon_lucide)) })
                 Tab(selected = tab == IconPickerTab.None, onClick = { tab = IconPickerTab.None }, text = { Text(stringResource(resetTab)) })
