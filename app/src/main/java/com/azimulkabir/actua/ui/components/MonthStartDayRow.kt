@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.components
 
+import com.azimulkabir.actua.ui.theme.isExpressive
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -80,7 +81,13 @@ fun MonthStartDayRow(rule: MonthStartRule, onChange: (MonthStartRule) -> Unit, m
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = Spacing.lg),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (isExpressive()) {
+            ActuaChoiceGroup(
+                options = StartDayAdjustment.entries.map { it to stringResource(it.labelRes()) },
+                selected = rule.adjustment,
+                onSelect = { onChange(rule.copy(adjustment = it)) },
+            )
+        } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StartDayAdjustment.values().forEach { option ->
                 FilterChip(
                     selected = rule.adjustment == option,
