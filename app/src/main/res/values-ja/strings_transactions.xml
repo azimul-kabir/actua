@@ -12,6 +12,8 @@
     <string name="action_not_now">今はしない</string>
     <string name="action_ok">OK</string>
     <string name="action_save">保存</string>
+    <string name="transaction_save_and_add_another">保存して続けて追加</string>
+    <string name="transaction_save_options">その他の保存オプション</string>
 
     <string name="entity_off_budget">予算外</string>
 

@@ -128,6 +128,7 @@ import com.azimulkabir.actua.ui.components.CategoryIconLabel
 import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
@@ -146,6 +147,8 @@ fun AddTransactionScreen(
     editing: Transaction?,
     onBack: () -> Unit,
     onSave: (Transaction) -> Unit,
+    /** Saves a new transaction and starts the next one, from the Expressive Save button's menu; null leaves it out. */
+    onSaveAndAddAnother: ((Transaction) -> Unit)? = null,
     onDelete: (Transaction) -> Unit = {},
     /** Whether [editing] can become a one-time schedule, and how far it is from the upcoming window; null hides the action. */
     oneTimeScheduleInfo: ((Transaction) -> OneTimeScheduleInfo?)? = null,
@@ -224,8 +227,8 @@ fun AddTransactionScreen(
     var confirmOneTimeSchedule by remember(editing) { mutableStateOf(false) }
     val oneTimeInfo = remember(editing) { editing?.let { oneTimeScheduleInfo?.invoke(it) } }
     var confirmReconciledSave by remember(editing) { mutableStateOf(false) }
-    // Like Actual's mobile editor there is no type selector: a `Transfer: <account>` payee makes a
-    // transfer, otherwise the sign decides expense or income. [account] is always the edited
+    // As in Actual's mobile editor the type isn't stored: a `Transfer: <account>` payee makes a
+    // transfer, otherwise the sign decides expense or income. The Expressive type buttons only set these. [account] is always the edited
     // transaction's own account, so either side of a transfer is edited without swapping.
     var payee by remember(editing, prefill) { mutableStateOf(start.payee) }
     var incoming by remember(editing, defaultType) { mutableStateOf(start.incoming) }
@@ -596,21 +599,69 @@ fun AddTransactionScreen(
                 .padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, bottom = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            if (receiptScanner != null && prefill == null) {
+            val expressive = isExpressive()
+            val canScan = receiptScanner != null && prefill == null
+            val canDraft = editing == null && prefill == null && !isSplit && !isTransfer && aiCredentials.receiptAiEnabled
+            val openTextDraft = {
+                showCalculator = false
+                autoStep = null
+                showTextDraft = true
+            }
+            val kind = when {
+                isTransfer -> AmountKind.Transfer
+                incoming -> AmountKind.Income
+                else -> AmountKind.Expense
+            }
+            if (expressive) {
+                val transferOptions = distinctPayeeOptions.filter {
+                    transferTargetOf(it) != null && it != TRANSFER_PAYEE_PREFIX + account
+                }
+                var pickingTransfer by remember { mutableStateOf(false) }
+                AmountKindGroup(kind, canTransfer = transferOptions.isNotEmpty()) { picked ->
+                    when {
+                        picked == kind -> Unit
+                        picked == AmountKind.Transfer -> pickingTransfer = true
+                        else -> {
+                            // A transfer is only its payee, so leaving one clears it.
+                            if (isTransfer) payee = ""
+                            incoming = picked == AmountKind.Income
+                        }
+                    }
+                }
+                if (pickingTransfer) SearchableTransactionPicker(
+                    title = stringResource(R.string.transaction_type_transfer),
+                    selected = payee,
+                    options = transferOptions,
+                    clearOptionLabel = null,
+                    pickerEmojis = transferOptionEmojis,
+                    allowCustom = false,
+                    suggested = emptyList(),
+                    sections = emptyList(),
+                    otherOptions = emptySet(),
+                    supportingValues = accountBalanceLabels.mapKeys { TRANSFER_PAYEE_PREFIX + it.key },
+                    iconCategories = PickerChoices.EMPTY,
+                    onFindNearby = null,
+                    onForgetPayeeLocation = null,
+                    onNearbyResult = {},
+                    onDismiss = { pickingTransfer = false },
+                    onSelect = {
+                        pickingTransfer = false
+                        onPayeeChange(it)
+                        if (editing == null) autoStep = AddStep.Category
+                    },
+                )
+            }
+            if (canScan && !expressive) {
                 ActuaSecondaryButton(
                     text = stringResource(R.string.scan_receipt),
                     onClick = { showReceiptScan = true },
                     icon = Icons.Outlined.CameraAlt,
                 )
             }
-            if (editing == null && prefill == null && !isSplit && !isTransfer && aiCredentials.receiptAiEnabled) {
+            if (canDraft && !expressive) {
                 ActuaSecondaryButton(
                     text = stringResource(R.string.transaction_ai_draft_title),
-                    onClick = {
-                        showCalculator = false
-                        autoStep = null
-                        showTextDraft = true
-                    },
+                    onClick = openTextDraft,
                     icon = Icons.Outlined.AutoAwesome,
                 )
             }
@@ -625,11 +676,7 @@ fun AddTransactionScreen(
                     else -> centsToInput(heroCents)
                 },
                 currencySymbol = if (showForeignInHero) "${foreignCurrency.orEmpty()} " else currencySymbol,
-                kind = when {
-                    isTransfer -> AmountKind.Transfer
-                    incoming -> AmountKind.Income
-                    else -> AmountKind.Expense
-                },
+                kind = kind,
                 isZero = heroCents == 0L,
                 direction = transferTarget?.let { target ->
                     if (incoming) stringResource(R.string.transaction_transfer_direction, target, account)
@@ -650,6 +697,10 @@ fun AddTransactionScreen(
                     showCalculator = true
                 },
                 onToggleSign = { incoming = !incoming },
+            )
+            if (expressive) EntryShortcuts(
+                onScan = if (canScan) ({ showReceiptScan = true }) else null,
+                onDraft = openTextDraft.takeIf { canDraft },
             )
             ActuaFormCard {
                 PickerTextField(
@@ -766,7 +817,7 @@ fun AddTransactionScreen(
                             splitLines = splitLines.toMutableList().also { it[index] = changed }
                         }
                         val remaining = amountCents - splitTotal
-                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        ArrivingSection { Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     stringResource(R.string.transaction_split_number, index + 1),
@@ -872,7 +923,7 @@ fun AddTransactionScreen(
                                     placeholder = stringResource(R.string.transaction_add_note_or_tag),
                                 )
                             }
-                        }
+                        } }
                     }
                     ActuaSecondaryButton(
                         text = stringResource(R.string.transaction_add_another_split),
@@ -1000,7 +1051,11 @@ fun AddTransactionScreen(
                 )
             }
         }
-        ActuaPrimaryActionBar(
+        if (isExpressive() && editing == null && onSaveAndAddAnother != null) SaveSplitButton(
+            enabled = canSave,
+            onSave = saveTransaction,
+            onSaveAndAddAnother = { onSaveAndAddAnother(draft()) },
+        ) else ActuaPrimaryActionBar(
             text = stringResource(R.string.action_save),
             onClick = saveTransaction,
             enabled = canSave,
@@ -1360,8 +1415,6 @@ internal fun transactionFromForm(
     )
 }
 
-private enum class AmountKind { Expense, Income, Transfer }
-
 /** Centered amount with its sign, direction (for transfers) and a switch for the sign. */
 @Composable
 private fun AmountHero(
@@ -1380,11 +1433,9 @@ private fun AmountHero(
         AmountKind.Income -> MaterialTheme.colorScheme.success
         AmountKind.Transfer -> MaterialTheme.colorScheme.onSurface
     }
-    val caption = when (kind) {
-        AmountKind.Expense -> stringResource(R.string.transaction_type_expense)
-        AmountKind.Income -> stringResource(R.string.transaction_type_income)
-        AmountKind.Transfer -> stringResource(R.string.transaction_type_transfer)
-    }
+    val caption = stringResource(kind.labelRes)
+    // The Expressive form names the type in the button group above and switches it there.
+    val expressive = isExpressive()
     val sign = when (kind) {
         AmountKind.Expense -> "−"
         AmountKind.Income -> "+"
@@ -1393,7 +1444,7 @@ private fun AmountHero(
     val shown = sign + withCurrencySymbol(amountText, currencySymbol)
     ActuaHeroAmount(
         amount = shown,
-        caption = caption,
+        caption = caption.takeUnless { expressive },
         // Not onSurfaceVariant: accents tint it, and a green zero reads as income.
         amountColor = if (isZero) MaterialTheme.colorScheme.onSurface else kindColor,
         captionColor = kindColor,
@@ -1401,7 +1452,7 @@ private fun AmountHero(
         contentDescription = stringResource(R.string.transaction_amount_content_description, caption, shown),
         onClickLabel = stringResource(R.string.transaction_edit_amount),
         onClick = onAmountClick,
-        action = {
+        action = if (expressive && kind != AmountKind.Transfer) null else ({
             AssistChip(
                 onClick = onToggleSign,
                 label = { Text(toggleLabel) },
@@ -1409,7 +1460,7 @@ private fun AmountHero(
                     Icon(Icons.Outlined.SwapVert, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
                 },
             )
-        },
+        }),
         footnote = hint,
     )
 }

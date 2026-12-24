@@ -5,9 +5,13 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.coerceAtLeast
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
+import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -60,6 +67,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 @Composable
 fun CalculatorAmountSheet(
@@ -403,13 +411,18 @@ private fun CompactCalculatorKey(
     onClick: () -> Unit,
 ) {
     val haptics = rememberActuaHaptics()
+    val expressive = isExpressive()
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = { haptics.keyPress(); onClick() },
         enabled = enabled,
-        modifier = modifier.height(40.dp)
+        interactionSource = interaction,
+        modifier = modifier.height(if (expressive) ExpressiveKeyHeight else 40.dp)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
-        shape = MaterialTheme.shapes.large,
+        shape = if (expressive) expressiveKeyShape(interaction, round = operator || confirm) else MaterialTheme.shapes.large,
         color = when {
+            confirm && expressive && !enabled -> MaterialTheme.colorScheme.surfaceContainerHigh
+            confirm && expressive -> MaterialTheme.colorScheme.primary
             confirm -> MaterialTheme.colorScheme.primaryContainer
             operator -> MaterialTheme.colorScheme.secondaryContainer
             else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -423,6 +436,7 @@ private fun CompactCalculatorKey(
                 fontWeight = FontWeight.Medium,
                 color = when {
                     !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    confirm && expressive -> MaterialTheme.colorScheme.onPrimary
                     confirm -> MaterialTheme.colorScheme.onPrimaryContainer
                     operator -> MaterialTheme.colorScheme.onSecondaryContainer
                     else -> MaterialTheme.colorScheme.onSurface
@@ -430,6 +444,19 @@ private fun CompactCalculatorKey(
             )
         }
     }
+}
+
+private val ExpressiveKeyHeight = 48.dp
+
+/** Digits are rounded squares and [round] keys are pills; while one is held it takes the other's shape. */
+@Composable
+private fun expressiveKeyShape(interaction: InteractionSource, round: Boolean): Shape {
+    val pressed by interaction.collectIsPressedAsState()
+    val corner by animateDpAsState(
+        if (pressed != round) ExpressiveKeyHeight / 2 else 14.dp, actuaMotion().spatial(0, MotionSpeed.Fast), label = "keyCorner",
+    )
+    // The spring can pass its target, and a corner can't be negative.
+    return RoundedCornerShape(corner.coerceAtLeast(0.dp))
 }
 
 /** Not a real key label: marks the Paste key in the key grid. */
