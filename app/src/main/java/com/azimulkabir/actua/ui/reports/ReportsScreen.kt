@@ -158,6 +158,7 @@ import com.azimulkabir.actua.ui.reports.charts.rememberChartPalette
 import com.azimulkabir.actua.ui.reports.charts.ChartTrendDirection
 import com.azimulkabir.actua.ui.reports.charts.GroupedBarChart
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.components.formatStoredDate
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.time.LocalDate
 import java.time.YearMonth
@@ -869,10 +870,6 @@ internal fun DrillDownSheet(
     val isDateSort = sortOrder == DrillDownSortOrder.DATE_DESC || sortOrder == DrillDownSortOrder.DATE_ASC
     val grouped = isDateSort && groupByDay
     val palette = rememberChartPalette()
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val dayFormatter = remember(locale) {
-        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(locale)
-    }
     // Spend per day, oldest first, for the summary card's bars.
     val dailyBars = remember(loaded) {
         loaded.orEmpty().groupBy { it.date }.toSortedMap().entries.toList().takeLast(14)
@@ -1093,9 +1090,8 @@ internal fun DrillDownSheet(
                                     Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    val label = runCatching { LocalDate.parse(date).format(dayFormatter) }.getOrDefault(date)
                                     Text(
-                                        label,
+                                        formatStoredDate(date),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,

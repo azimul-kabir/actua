@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Fixed the day headings in report transaction lists showing raw dates such as 20261222 ([#2286](https://github.com/azimul-kabir/actua/pull/2286))
+
 ## [3.3.0] - 2026-12-24
 
 ### Added

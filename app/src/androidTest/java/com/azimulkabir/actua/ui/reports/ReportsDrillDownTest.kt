@@ -23,6 +23,8 @@ import com.azimulkabir.actua.model.ReportSnapshot
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.components.formatDate
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -304,6 +306,37 @@ class ReportsDrillDownTest {
 
         compose.onNodeWithText("Bakery").assertDoesNotExist()
         compose.onNodeWithText("Coffee Shop").assertExists()
+    }
+
+    @Test fun dayHeadingsFormatStoredDates() {
+        val widget = ReportWidget(
+            id = "income-expense",
+            kind = ReportWidgetKind.INCOME_EXPENSE,
+            name = "Income vs expenses",
+            valueCents = 300_00,
+            points = listOf(ReportPoint("2026-05", 300_00, 100_00)),
+            categories = listOf(ReportCategory("Income", 300_00, listOf("tx-1"))),
+        )
+        val overview = ReportDashboardPage("overview", "Overview", listOf(widget))
+
+        compose.setContent {
+            MaterialTheme {
+                ReportsScreen(
+                    snapshot = ReportSnapshot(emptyList(), emptyList(), 0, listOf(overview)),
+                    hideDecimalPlaces = false,
+                    loadTransactions = {
+                        // The database stores dates as yyyyMMdd.
+                        listOf(Transaction("tx-1", "20260510", "Bakery", "Food", "Checking", -25_00, cleared = true))
+                    },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Income").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText(formatDate(LocalDate.of(2026, 5, 10))).assertExists()
+        compose.onNodeWithText("20260510").assertDoesNotExist()
     }
 
     @Test fun openInTransactionsButtonInvokesCallback() {
