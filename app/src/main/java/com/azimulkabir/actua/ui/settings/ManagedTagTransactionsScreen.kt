@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Sell
 import com.azimulkabir.actua.ui.components.ActuaAssistChip as AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -49,6 +50,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.budget.model.ActualTag
 import com.azimulkabir.actua.data.sync.SyncSignals
+import com.azimulkabir.actua.ui.components.EmptyStateArt
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatStoredDate
 import com.azimulkabir.actua.ui.transactions.filterByTag
@@ -93,6 +95,7 @@ internal fun ManagedTagTransactionsScreen(tag: ActualTag, onBack: () -> Unit, mo
             ActuaLoading(Modifier.padding(32.dp))
         } else if (shownTransactions.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                if (isExpressive()) EmptyStateArt(Icons.Outlined.Sell, Modifier.padding(bottom = 16.dp))
                 Text(stringResource(R.string.fs_no_tag_transactions, tag.tag), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.fs_tag_matching_note, tag.tag), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
