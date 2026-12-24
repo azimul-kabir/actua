@@ -130,6 +130,8 @@ internal fun BudgetCategorySwipeRow(
     onAction: (BudgetSwipeAction) -> Unit,
     /** The row's place in its card, or null for a full-width row. */
     cardPosition: GroupPosition?,
+    /** The corners of a full-width row in the rounded edge-to-edge table, or null where rows are square. */
+    bandShape: Shape? = null,
     content: @Composable (swipeActions: List<CustomAccessibilityAction>) -> Unit,
 ) {
     val right = swipeRight.takeIf { budgetSwipeApplies(it, category) } ?: BudgetSwipeAction.NONE
@@ -161,6 +163,8 @@ internal fun BudgetCategorySwipeRow(
         val shape = if (isExpressive()) expressiveGroupShape(cardPosition)
         else groupedItemShape(cardPosition, MaterialTheme.shapes.large)
         Modifier.clip(InsetShape(shape, cardInset, if (isExpressive()) expressiveRowGap(cardPosition) else 0.dp))
+    } else if (bandShape != null) {
+        Modifier.clip(bandShape)
     } else {
         Modifier
     }
@@ -187,8 +191,8 @@ internal fun BudgetCategorySwipeRow(
             }
         },
     ) {
-        // A card row is opaque itself; painting behind its margins would leave a strip beside the reveal.
-        val rowBackground = if (cardPosition == null) Modifier.background(MaterialTheme.colorScheme.background) else Modifier
+        // A card row and a rounded row are opaque themselves; painting behind its margins would leave a strip beside the reveal.
+        val rowBackground = if (cardPosition == null && bandShape == null) Modifier.background(MaterialTheme.colorScheme.background) else Modifier
         Box(rowBackground) { content(customActions) }
     }
 }

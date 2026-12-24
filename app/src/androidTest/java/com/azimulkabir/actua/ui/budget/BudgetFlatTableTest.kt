@@ -36,6 +36,8 @@ import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
+import com.azimulkabir.actua.ui.theme.DesignStyle
+import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -87,6 +89,46 @@ class BudgetFlatTableTest {
         val planWithoutTotals = height(expense)
         compose.runOnIdle { view = "Table" }
         assertEquals(planWithoutTotals, height(expense), 0.5f)
+    }
+
+    @Test fun expressiveGroupsAreRoundedButKeepWidthAndRowHeight() {
+        val food = BudgetGroup("Food", listOf(BudgetCategory("Groceries", 100, 50), BudgetCategory("Dining", 80, 20)))
+        val home = BudgetGroup("Home", listOf(BudgetCategory("Rent", 900, 900)))
+        var design by mutableStateOf(DesignStyle.Classic)
+        val colors = lightColorScheme()
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides design) {
+                MaterialTheme(colorScheme = colors) {
+                    Box(Modifier.width(360.dp)) {
+                        BudgetScreen(
+                            groups = listOf(food, home),
+                            overview = BudgetOverview(0L, 0L, 0L, 0L),
+                            budgetView = "Table",
+                            displayOptions = BudgetDisplayOptions(
+                                flatTable = true, showOverview = false, showCategoryFilters = false,
+                                showBudgetStatusBanners = false, showGroupTotals = true, showProgressBars = true,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+        fun bounds(name: String) = compose.onNode(hasText(name) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+
+        val classicRow = bounds("Dining")
+        compose.runOnIdle { design = DesignStyle.Expressive }
+        val row = bounds("Dining")
+        assertEquals(classicRow.left, row.left, 0.5f)
+        assertEquals(classicRow.right, row.right, 0.5f)
+        assertEquals(classicRow.height, row.height, 0.5f)
+        with(compose.density) {
+            assertEquals(BandGap.toPx(), bounds("Groceries").top - bounds("Food").bottom, 1f)
+            assertEquals(BandGroupGap.toPx(), bounds("Home").top - row.bottom, 1f)
+        }
+        // The page shows in the corners of a block's last row.
+        val pixels = compose.onNode(hasText("Rent") and hasClickAction()).captureToImage().toPixelMap()
+        assertEquals(colors.surfaceContainer.toArgb(), pixels[0, pixels.height - 1].toArgb())
+        assertEquals(colors.background.toArgb(), pixels[pixels.width / 2, pixels.height - 1].toArgb())
     }
 
     private fun checkFlatTable(dark: Boolean, stacked: Boolean, progress: Boolean) {
