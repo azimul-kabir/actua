@@ -6,8 +6,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.ui.graphics.Shape
 import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
-import com.azimulkabir.actua.ui.components.CollapsingTitlePage
-import com.azimulkabir.actua.ui.components.CollapsingTitleState
+import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.theme.ActuaMotion
@@ -683,7 +682,7 @@ fun TransactionsScreen(
             onReconcile = { onReconcileAccount(account) { reconcileOpen = false; celebrate() } },
             onCreateAdjustment = { difference, onCreated -> onCreateReconciliationAdjustment(account, difference, onCreated) },
         )
-    } else TransactionsPage(
+    } else ActuaTabPage(
             modifier = modifier,
             titleState = titleState,
             title = categoryName ?: accountName
@@ -2642,25 +2641,6 @@ private fun Amount(value: Long, weight: FontWeight, hideDecimalPlaces: Boolean, 
         textAlign = TextAlign.End,
         color = if (muted) baseColor.copy(alpha = 0.7f) else baseColor,
         modifier = modifier)
-}
-
-/** The register's frame: as a main tab in Expressive its title is large and shrinks as the list scrolls. */
-@Composable
-private fun TransactionsPage(
-    title: String,
-    onBack: (() -> Unit)?,
-    titleEmoji: String?,
-    titleState: CollapsingTitleState,
-    modifier: Modifier,
-    actions: @Composable () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    if (isExpressive() && onBack == null) {
-        CollapsingTitlePage(title, titleState, modifier, actions = { actions() }) { Column(content = content) }
-    } else Column(modifier.fillMaxSize()) {
-        ActuaScreenHeader(title = title, onBack = onBack, titleEmoji = titleEmoji) { actions() }
-        content()
-    }
 }
 
 /** A row springs to its new place, and fades in and out, as the list changes. Classic rows just appear. */

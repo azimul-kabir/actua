@@ -5,6 +5,7 @@ package com.azimulkabir.actua.ui.components
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 /** How far a main tab's large title has collapsed. */
 @Stable
@@ -111,5 +113,29 @@ fun CollapsingTitlePage(
             scrollBehavior = state.behavior,
         )
         CompositionLocalProvider(LocalCollapsingTitle provides state) { content() }
+    }
+}
+
+/**
+ * A screen under its title: [CollapsingTitlePage] for a main tab in Expressive, and [ActuaScreenHeader] in Classic
+ * and wherever there is a way back ([onBack]).
+ */
+@Composable
+fun ActuaTabPage(
+    title: String,
+    titleState: CollapsingTitleState,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    titleEmoji: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (isExpressive() && onBack == null) {
+        CollapsingTitlePage(title, titleState, modifier, actions = actions) { Column(content = content) }
+        return
+    }
+    Column(modifier.fillMaxSize()) {
+        ActuaScreenHeader(title = title, onBack = onBack, titleEmoji = titleEmoji, actions = actions)
+        content()
     }
 }
