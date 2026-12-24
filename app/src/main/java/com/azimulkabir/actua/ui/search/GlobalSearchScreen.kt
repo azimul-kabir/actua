@@ -31,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
-import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -170,16 +169,7 @@ fun GlobalSearchScreen(
             singleLine = true,
             shape = if (expressive) PillShape else MaterialTheme.shapes.extraLarge,
         )
-        if (expressive) {
-            ActuaChoiceGroup(
-                options = SearchFilter.entries.map { it to it.label },
-                selected = filter,
-                onSelect = { filter = it },
-                modifier = Modifier.padding(horizontal = 12.dp),
-                maxLines = 1,
-                scrolls = true,
-            )
-        } else androidx.compose.foundation.lazy.LazyRow(
+        androidx.compose.foundation.lazy.LazyRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
