@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
@@ -47,7 +45,6 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.highlightMatches
-import com.azimulkabir.actua.ui.theme.DecorativeShape
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.actuaMotion
@@ -75,6 +72,7 @@ import androidx.compose.ui.semantics.Role
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.components.EmptyStateArt
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import com.azimulkabir.actua.ui.transactions.rememberClearedToggle
@@ -370,18 +368,7 @@ private fun ClearButton(visible: Boolean, onClick: () -> Unit) {
 @Composable
 private fun SearchArt() {
     Box(Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(112.dp)
-                .background(MaterialTheme.colorScheme.secondaryContainer, DecorativeShape.EmptyState.toShape()),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Outlined.Search,
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-        }
+        EmptyStateArt(Icons.Outlined.Search)
     }
 }
 

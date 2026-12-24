@@ -141,6 +141,7 @@ import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.outlined.ViewColumn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 /** The selected statement document could not be opened at all; localized at display. */
 private class SelectedStatementUnreadableException : Exception()
@@ -1062,7 +1063,10 @@ fun ImportTransactionsScreen(
             }
             val importPlan = groupImportRows(reviewed)
             val waiting = importPlan.unassigned.size
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = floatingBarClearance())
+            // In Expressive the page doesn't show again between the button and the floating bar.
+            Column(Modifier.align(Alignment.BottomCenter)
+                .then(if (isExpressive()) Modifier.background(MaterialTheme.colorScheme.background) else Modifier)
+                .padding(bottom = floatingBarClearance())
                 .onSizeChanged { actionHeight = with(density) { it.height.toDp() } }
                     .background(MaterialTheme.colorScheme.background)) {
                 ActuaPrimaryActionBar(

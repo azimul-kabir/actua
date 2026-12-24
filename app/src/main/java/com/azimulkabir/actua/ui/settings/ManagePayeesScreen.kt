@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Checkbox
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.Icon
@@ -63,6 +64,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 
 /** Ordinary payees, then transfer payees, each filtered by name (case-insensitive substring). */
 internal data class ManagedPayeeSections(
@@ -196,15 +198,20 @@ internal fun ManagePayeesScreen(
             item(key = "payees-header") { ActuaSectionHeader(stringResource(R.string.fs_payees_title)) }
             if (sections.ordinary.isEmpty()) {
                 item(key = "payees-empty") {
-                    Text(
+                    ActuaEmptyState(
+                        Icons.Outlined.Storefront,
                         stringResource(
                             if (payees.none { it.transferAccountId == null }) R.string.fs_no_payees_yet
                             else if (unusedOnly && query.isBlank()) R.string.fs_no_unused_payees
                             else R.string.fs_no_payees_match,
                         ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal + Spacing.xs, vertical = Spacing.sm),
-                    )
+                    ) {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(horizontal = Spacing.screenHorizontal + Spacing.xs, vertical = Spacing.sm),
+                        )
+                    }
                 }
             }
             itemsIndexed(sections.ordinary, key = { _, payee -> payee.id }) { index, payee ->

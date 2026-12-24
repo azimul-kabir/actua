@@ -82,6 +82,8 @@ import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.EmptyStateArt
+import com.azimulkabir.actua.ui.theme.isExpressive
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -166,6 +168,7 @@ fun SchedulesScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (isExpressive()) EmptyStateArt(Icons.Outlined.CalendarMonth, Modifier.padding(bottom = 8.dp))
                 Text(
                     stringResource(
                         when {
