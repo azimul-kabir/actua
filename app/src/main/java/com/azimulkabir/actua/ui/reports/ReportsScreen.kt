@@ -2505,7 +2505,17 @@ private fun FullScreenWidget(
                 )
                 if (loading) ActuaLoading(Modifier.size(20.dp).padding(end = 4.dp), strokeWidth = 2.dp)
             }
-            if (rangeAvailable) {
+            if (rangeAvailable && isExpressive()) {
+                ActuaChoiceGroup(
+                    options = listOf<Pair<ReportRange?, String>>(null to if (isIncomeBreakdown) "This month" else "As saved") +
+                        rangeOptions.map { it to it.label },
+                    selected = range,
+                    onSelect = onRangeChange,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
+                    maxLines = 1,
+                    scrolls = true,
+                )
+            } else if (rangeAvailable) {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.screenHorizontal),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
