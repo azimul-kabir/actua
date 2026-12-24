@@ -69,6 +69,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 
 // Mirrors Actual's web tag color picker (packages/component-library/src/ColorPicker.tsx DEFAULT_COLOR_SET)
 // so tag colors created/edited on Android match the swatches shown in the web app.
@@ -158,9 +159,10 @@ fun ManageTagsScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.fs_search_tags)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm))
             if (filtered.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
+                ActuaEmptyState(
+                    Icons.Outlined.Sell,
                     stringResource(if (tags.isEmpty()) R.string.fs_no_managed_tags else R.string.fs_no_matching_tags),
-                )
+                ) { Text(it) }
             }
             else LazyColumn(contentPadding = PaddingValues(top = Spacing.sm, bottom = floatingBarClearance() + 88.dp)) { itemsIndexed(filtered, key = { _, tag -> tag.id }) { index, tag ->
                 val isSelected = tag.id in selectedIds

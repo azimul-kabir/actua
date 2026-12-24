@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import com.azimulkabir.actua.model.TransactionHistoryEntry
 import com.azimulkabir.actua.model.TransactionHistoryPage
 import com.azimulkabir.actua.model.UndoBlock
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import com.azimulkabir.actua.ui.components.ActuaFilterChip
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaListRow
@@ -98,11 +101,16 @@ fun TransactionHistoryScreen(
         ) {
             if (days.isEmpty()) {
                 item(key = "empty") {
-                    Text(
+                    ActuaEmptyState(
+                        Icons.Outlined.History,
                         stringResource(if (deletedOnly) R.string.history_empty_deleted else R.string.history_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(Spacing.screenHorizontal),
-                    )
+                    ) {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(Spacing.screenHorizontal),
+                        )
+                    }
                 }
             }
             days.forEach { (day, entries) ->
