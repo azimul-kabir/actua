@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Check
@@ -82,6 +83,7 @@ import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.time.LocalDate
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 
 @Composable
 fun RulesScreen(
@@ -245,10 +247,15 @@ fun RulesScreen(
                 }
             }
             if (filtered.isEmpty()) item {
-                Text(
+                ActuaEmptyState(
+                    Icons.Outlined.AutoAwesome,
                     stringResource(if (search.isBlank()) R.string.fs_no_rules else R.string.fs_no_matching_rules),
-                    modifier = Modifier.padding(horizontal = 36.dp, vertical = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                ) {
+                    Text(
+                        it,
+                        modifier = Modifier.padding(horizontal = 36.dp, vertical = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
