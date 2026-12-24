@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -1858,7 +1859,11 @@ private fun SettingsToggle(
     ActuaListRow(
         title = { Text(label, style = MaterialTheme.typography.bodyLarge) },
         subtitle = { Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+        trailing = {
+            // Keeps a long description from running into the switch.
+            if (isExpressive()) Spacer(Modifier.width(Spacing.md))
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        },
         onClick = { onCheckedChange(!checked) },
     )
 }
