@@ -2,7 +2,7 @@
 
 The screenshot tests draw the main screens and the shared controls with an invented budget and compare them with reference images in the repository. They run on the JVM with Robolectric and [Roborazzi](https://github.com/takahirom/roborazzi), so they need no emulator.
 
-Each picture is taken in both layout styles (Card and Flat), each in light, dark and light with 200% text.
+Each picture is taken in both designs (Classic and Expressive) and both layout styles (Card and Flat), each in light, dark and light with 200% text. Classic must not change while Expressive is being built.
 
 - Tests: `app/src/test/java/com/azimulkabir/actua/screenshots/`
 - Reference images: `app/src/test/screenshots/<design>/<screen>/<look>.png`

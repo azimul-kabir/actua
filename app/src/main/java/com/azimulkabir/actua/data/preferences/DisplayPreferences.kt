@@ -10,6 +10,7 @@ import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CustomAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
 import com.azimulkabir.actua.ui.theme.CatppuccinTheme
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
 
@@ -231,6 +232,11 @@ class DisplayPreferences(context: Context) {
     var layoutStyle: LayoutStyle
         get() = LayoutStyle.fromStored(preferences.getString(LAYOUT_STYLE, null))
         set(value) { preferences.edit().putString(LAYOUT_STYLE, value.stored).apply() }
+
+    /** Material 3 Expressive or the Classic design it replaces; temporary, see [DesignStyle]. */
+    var designStyle: DesignStyle
+        get() = DesignStyle.fromStored(preferences.getString(DESIGN_STYLE, null))
+        set(value) { preferences.edit().putString(DESIGN_STYLE, value.stored).apply() }
 
     var useDynamicColor: Boolean
         get() = preferences.getBoolean(USE_DYNAMIC_COLOR, false)
@@ -528,6 +534,7 @@ class DisplayPreferences(context: Context) {
         const val HIDE_BALANCES = "hide_balances"
         const val APPEARANCE = "appearance"
         const val LAYOUT_STYLE = "layout_style"
+        const val DESIGN_STYLE = "design_style"
         const val USE_DYNAMIC_COLOR = "use_dynamic_color"
         const val ACCENT = "accent"
         const val CUSTOM_ACCENT_COLOR = "custom_accent_color"

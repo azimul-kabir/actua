@@ -31,7 +31,9 @@ import androidx.compose.runtime.setValue
 import com.azimulkabir.actua.ui.navigation.AppNavigation
 import com.azimulkabir.actua.ui.celebrations.CelebrationHost
 import com.azimulkabir.actua.ui.theme.ActuaLayoutShapes
+import com.azimulkabir.actua.ui.theme.DesignStyleState
 import com.azimulkabir.actua.ui.theme.LayoutStyleState
+import com.azimulkabir.actua.ui.theme.LocalDesignStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeState
@@ -77,6 +79,7 @@ class MainActivity : AppCompatActivity() {
             var useDynamicColor by remember { mutableStateOf(DisplayPreferences(this).useDynamicColor) }
             val categoryStatusColorState = remember { CategoryStatusColorState(this) }
             val layoutStyleState = remember { LayoutStyleState(this) }
+            val designStyleState = remember { DesignStyleState(this) }
             val budgetSwipeState = remember { BudgetSwipeState(this) }
             var accent by remember { mutableStateOf(DisplayPreferences(this).accent) }
             var customAccent by remember { mutableStateOf(DisplayPreferences(this).customAccentColor) }
@@ -98,11 +101,13 @@ class MainActivity : AppCompatActivity() {
                 accent = if (supporterPerksAvailable()) accent else AccentPalette.Violet,
                 customAccent = if (supporterPerksAvailable()) customAccent else null,
                 catppuccin = if (supporterPerksAvailable()) catppuccin else null,
+                design = designStyleState.style,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
                     CompositionLocalProvider(
                         LocalCategoryStatusColors provides categoryStatusColorState,
                         LocalLayoutStyleState provides layoutStyleState,
+                        LocalDesignStyleState provides designStyleState,
                         LocalBudgetSwipeState provides budgetSwipeState,
                         LocalLayoutStyle provides layoutStyleState.style,
                     ) {

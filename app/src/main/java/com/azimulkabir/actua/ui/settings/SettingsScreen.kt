@@ -6,6 +6,8 @@ import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
+import com.azimulkabir.actua.ui.theme.DesignStyle
+import com.azimulkabir.actua.ui.theme.LocalDesignStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
@@ -959,6 +961,14 @@ fun SettingsScreen(
                 }
                 SettingsPage.Display -> {
                     SettingsGroup(stringResource(R.string.settings_look_and_feel)) {
+                        LocalDesignStyleState.current?.let { design ->
+                            SettingsToggle(
+                                stringResource(R.string.settings_new_design),
+                                stringResource(R.string.settings_new_design_description),
+                                design.style == DesignStyle.Expressive,
+                            ) { on -> design.update(if (on) DesignStyle.Expressive else DesignStyle.Classic) }
+                            SettingsDivider()
+                        }
                         LocalLayoutStyleState.current?.let { layoutStyle ->
                             LayoutStylePicker(layoutStyle.style, layoutStyle::update)
                             SettingsDivider()

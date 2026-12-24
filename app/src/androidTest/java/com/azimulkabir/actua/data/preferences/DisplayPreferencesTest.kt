@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
 import org.junit.Assert.assertEquals
@@ -263,6 +264,15 @@ class DisplayPreferencesTest {
         preferences.layoutStyle = LayoutStyle.Card
         assertEquals(LayoutStyle.Card, DisplayPreferences(context).layoutStyle)
         assertFalse(DisplayPreferences(context).flatBudgetTable)
+    }
+
+    @Test fun designStyleDefaultsToClassicAndPersists() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals(DesignStyle.Classic, DisplayPreferences(context).designStyle)
+
+        DisplayPreferences(context).designStyle = DesignStyle.Expressive
+
+        assertEquals(DesignStyle.Expressive, DisplayPreferences(context).designStyle)
     }
 
     @Test fun formatChoicesAreKeptPerBudget() {

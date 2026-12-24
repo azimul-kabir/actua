@@ -16,6 +16,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.azimulkabir.actua.ui.theme.ActuaLayoutShapes
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
@@ -33,7 +34,7 @@ import org.robolectric.RuntimeEnvironment
 const val SCREENSHOT_DEVICE = "en-rUS-w411dp-h891dp-hdpi"
 
 /** One way the app can look. Every screenshot is taken in each of [all]. */
-data class ScreenshotLook(val layout: LayoutStyle, val dark: Boolean, val fontScale: Float) {
+data class ScreenshotLook(val design: DesignStyle, val layout: LayoutStyle, val dark: Boolean, val fontScale: Float) {
     /** The reference image's file name, e.g. `card-light` or `flat-light-200`. */
     val fileName = buildString {
         append(layout.stored)
@@ -41,16 +42,18 @@ data class ScreenshotLook(val layout: LayoutStyle, val dark: Boolean, val fontSc
         if (fontScale != 1f) append("-${(fontScale * 100).toInt()}")
     }
 
-    override fun toString() = fileName
+    override fun toString() = "${design.stored}-$fileName"
 
     companion object {
-        /** Light, dark and 200% text in both layouts. Text size doesn't depend on the theme, so 200% is light only. */
-        fun all(): List<Array<Any>> = LayoutStyle.entries.flatMap { layout ->
-            listOf(
-                ScreenshotLook(layout, dark = false, fontScale = 1f),
-                ScreenshotLook(layout, dark = true, fontScale = 1f),
-                ScreenshotLook(layout, dark = false, fontScale = 2f),
-            )
+        /** Light, dark and 200% text in both designs and both layouts. Text size doesn't depend on the theme, so 200% is light only. */
+        fun all(): List<Array<Any>> = DesignStyle.entries.flatMap { design ->
+            LayoutStyle.entries.flatMap { layout ->
+                listOf(
+                    ScreenshotLook(design, layout, dark = false, fontScale = 1f),
+                    ScreenshotLook(design, layout, dark = true, fontScale = 1f),
+                    ScreenshotLook(design, layout, dark = false, fontScale = 2f),
+                )
+            }
         }.map { arrayOf(it) }
     }
 }
@@ -77,7 +80,7 @@ class ScreenshotRule(private val look: ScreenshotLook) : TestRule {
     fun setContent(content: @Composable () -> Unit) {
         compose.setContent {
             val context = LocalContext.current
-            ActuaTheme {
+            ActuaTheme(design = look.design) {
                 CompositionLocalProvider(
                     LocalLayoutStyle provides look.layout,
                     LocalCategoryStatusColors provides remember { CategoryStatusColorState(context) },
@@ -99,5 +102,5 @@ class ScreenshotRule(private val look: ScreenshotLook) : TestRule {
     @OptIn(ExperimentalRoborazziApi::class)
     fun captureWithDialogs(name: String) = captureScreenRoboImage(path(name))
 
-    private fun path(name: String) = "src/test/screenshots/classic/$name/${look.fileName}.png"
+    private fun path(name: String) = "src/test/screenshots/${look.design.stored}/$name/${look.fileName}.png"
 }
