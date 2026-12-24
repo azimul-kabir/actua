@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.budget
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
@@ -82,12 +83,23 @@ internal fun rememberRoundedBands(edgeToEdge: Boolean, headerless: Boolean): Rou
 @Composable
 internal fun budgetPageColor(): Color = LocalRoundedBands.current?.page ?: MaterialTheme.colorScheme.background
 
-/** Tints the page behind rounded blocks, up to the top of the screen: the scaffold pads this page below the status bar. */
+/**
+ * Tints the page behind rounded blocks, up to the top of the screen: the scaffold pads this page below the status bar.
+ * While a page without the tint is open over it ([covered]), the status bar takes that page's color.
+ */
 @Composable
-internal fun Modifier.budgetPage(): Modifier {
+internal fun Modifier.budgetPage(covered: Boolean): Modifier {
     val page = LocalRoundedBands.current?.page ?: return this
     val statusBar = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
-    return drawBehind { drawRect(page, Offset(0f, -statusBar), Size(size.width, size.height + statusBar)) }
+    val behindStatusBar by animateColorAsState(
+        if (covered) MaterialTheme.colorScheme.background else page,
+        actuaMotion().effects(0),
+        label = "budgetStatusBar",
+    )
+    return drawBehind {
+        drawRect(page)
+        drawRect(behindStatusBar, Offset(0f, -statusBar), Size(size.width, statusBar))
+    }
 }
 
 /** The corners of a category row; the header above it, if any, carries the block's top corners. */
