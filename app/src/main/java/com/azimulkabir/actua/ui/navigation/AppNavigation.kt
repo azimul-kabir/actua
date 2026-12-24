@@ -1,5 +1,11 @@
 package com.azimulkabir.actua.ui.navigation
 
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.ui.text.font.FontWeight
 import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.data.preferences.AppIcons
 import com.azimulkabir.actua.data.preferences.AppIcon
@@ -21,10 +27,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -115,6 +117,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.util.suspendRunCatching
 import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
@@ -302,13 +305,15 @@ internal enum class MainDestination(
     val label: String,
     @StringRes val labelRes: Int,
     val icon: ImageVector,
+    /** The icon of the open tab in Expressive; the same one where Material has no filled version of it. */
+    val openIcon: ImageVector = icon,
 ) {
-    Home("Home", R.string.navigation_home, Icons.Outlined.Home),
-    Budget("Budget", R.string.navigation_budget, Icons.Outlined.PieChartOutline),
-    Transactions("Transactions", R.string.navigation_transactions, Icons.Outlined.ReceiptLong),
-    Accounts("Accounts", R.string.navigation_accounts, Icons.Outlined.AccountBalanceWallet),
+    Home("Home", R.string.navigation_home, Icons.Outlined.Home, Icons.Filled.Home),
+    Budget("Budget", R.string.navigation_budget, Icons.Outlined.PieChartOutline, Icons.Filled.PieChart),
+    Transactions("Transactions", R.string.navigation_transactions, Icons.Outlined.ReceiptLong, Icons.Filled.ReceiptLong),
+    Accounts("Accounts", R.string.navigation_accounts, Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
     Reports("Reports", R.string.navigation_reports, Icons.Outlined.BarChart),
-    Bills("Bills", R.string.fs_bills, Icons.Outlined.CalendarMonth),
+    Bills("Bills", R.string.fs_bills, Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
     Manage("Manage", R.string.navigation_manage, Icons.Outlined.Tune),
 }
 
@@ -1844,7 +1849,10 @@ fun AppNavigation(
     // scroll padding each screen otherwise reserves to clear the FAB collapses to zero.
     val showAddTab = TabItem.ADD in tabBarLayout.visibleTabs
     // Reports is for reading, so it has no floating Transaction button and reserves no space for one.
-    val hasFab = repository.isUsingActualBudget && !reconcileOpen &&
+    // The Expressive floating bar carries its own + beside the tabs, so no screen has a floating button over it.
+    val expressive = isExpressive()
+    val addBesideBar = expressive && !tabBarScroll.useRegularBar
+    val hasFab = repository.isUsingActualBudget && !reconcileOpen && !addBesideBar &&
         ((onMainTab && destination != MainDestination.Reports) || inAccount) && !showAddTab
 
     // A local budget that couldn't be opened is kept on disk; the banner offers recovery (#1509).
@@ -1893,10 +1901,15 @@ fun AppNavigation(
             onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
         )
     }
+    val addTransactionHere: () -> Unit = when {
+        inBudgetCategory -> ::openAddTransactionForCategory
+        inAccount -> ::openAddTransactionForAccount
+        else -> ::openAddTransaction
+    }
     val tabBarBackdrop = rememberTabBarBackdrop()
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
     val regularTabBar = tabBarScroll.useRegularBar
-    val blurTabBar = !regularTabBar && tabBarScroll.blur && BackdropBlurSupported
+    val blurTabBar = !regularTabBar && !expressive && tabBarScroll.blur && BackdropBlurSupported
     // Left and right are physical, so the position flips with the layout direction.
     val fabAtStart = tabBarScroll.buttonOnLeft == (LocalLayoutDirection.current == LayoutDirection.Ltr)
     Scaffold(
@@ -1931,11 +1944,7 @@ fun AppNavigation(
         floatingActionButton = {
             if (hasFab) {
                 TransactionFab(
-                    onClick = when {
-                        inBudgetCategory -> ::openAddTransactionForCategory
-                        inAccount -> ::openAddTransactionForAccount
-                        else -> ::openAddTransaction
-                    },
+                    onClick = addTransactionHere,
                     contentDescription = stringResource(R.string.transaction_add),
                     backdrop = tabBarBackdrop.takeIf { blurTabBar },
                     modifier = Modifier.testTag("transactionFab"),
@@ -1945,16 +1954,24 @@ fun AppNavigation(
         bottomBar = {
             AnimatedVisibility(
                 visible = tabBarScroll.visible && detail != DetailDestination.EditTransaction,
-                enter = slideInVertically { it } + expandVertically(),
+                enter = tabBarEnter(),
                 // Opening the editor covers the screen, so the bar goes at once instead of sliding down behind it.
                 exit = if (detail == DetailDestination.EditTransaction) ExitTransition.None
-                else slideOutVertically { it } + shrinkVertically(),
-            ) { BottomTabBar(
+                else tabBarExit(),
+            ) {
+            val shownTabs = tabBarLayout.visibleTabs.filterNot { addBesideBar && it == TabItem.ADD }
+            BottomTabBar(
                 regular = regularTabBar,
                 showLabels = showBottomNavigationLabels,
                 backdrop = tabBarBackdrop.takeIf { blurTabBar },
+                selectedIndex = shownTabs.indexOfFirst { it.toMainDestination() == selectedTab },
+                tabCount = shownTabs.size,
+                button = if (repository.isUsingActualBudget && !reconcileOpen) {
+                    { ExpressiveAddButton(addTransactionHere, stringResource(R.string.transaction_add)) }
+                } else null,
+                buttonAtStart = fabAtStart,
             ) {
-                tabBarLayout.visibleTabs.forEach { tabItem ->
+                shownTabs.forEachIndexed { index, tabItem ->
                     if (tabItem == TabItem.ADD) {
                         BottomTabBarItem(
                             regular = regularTabBar,
@@ -1980,12 +1997,14 @@ fun AppNavigation(
                             label = null,
                             framed = false,
                         )
-                        return@forEach
+                        return@forEachIndexed
                     }
-                    val item = tabItem.toMainDestination() ?: return@forEach
+                    val item = tabItem.toMainDestination() ?: return@forEachIndexed
+                    val tabIcon = if (expressive && selectedTab == item) item.openIcon else item.icon
                     BottomTabBarItem(
                         regular = regularTabBar,
                         selected = selectedTab == item,
+                        index = index,
                         onClick = {
                             if (item != MainDestination.Manage && !repository.isUsingActualBudget) {
                                 tabSwitchJob?.cancel()
@@ -2047,7 +2066,7 @@ fun AppNavigation(
                             if (captures > 0) {
                                 BadgedBox(badge = { Badge(Modifier.clearAndSetSemantics {}) { Text(pendingCaptureBadge(captures)) } }) {
                                     Icon(
-                                        item.icon,
+                                        tabIcon,
                                         contentDescription = pluralStringResource(
                                             R.plurals.navigation_tab_captures_waiting,
                                             captures,
@@ -2057,7 +2076,7 @@ fun AppNavigation(
                                     )
                                 }
                             } else {
-                                Icon(item.icon, contentDescription = stringResource(item.labelRes))
+                                Icon(tabIcon, contentDescription = stringResource(item.labelRes))
                             }
                         },
                         label = if (showBottomNavigationLabels) {
@@ -2066,6 +2085,7 @@ fun AppNavigation(
                                     text = stringResource(item.labelRes),
                                     maxLines = 1,
                                     style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (expressive && selectedTab == item) FontWeight.Bold else null,
                                 )
                             }
                         } else null,

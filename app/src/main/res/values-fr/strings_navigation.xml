@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">Personnaliser la barre d’onglets</string>
     <string name="navigation_restore_default_tab_bar">Rétablir la barre d’onglets par défaut</string>
     <string name="navigation_customize_tab_bar_hint">Faites glisser une poignée pour réorganiser, ou utilisez les flèches haut/bas. Gérer reste toujours disponible, et 3 à 5 onglets doivent rester visibles.</string>
+    <string name="navigation_customize_tab_bar_add_beside">Le bouton + se trouve toujours à côté de la barre flottante ; il n\'est donc pas dans cette liste.</string>
     <string name="navigation_drag_to_reorder">Faire glisser pour réorganiser %1$s</string>
     <string name="navigation_add_tab_hint">Remplace le bouton flottant + Opération</string>
     <string name="navigation_move_tab_up">Déplacer %1$s vers le haut</string>

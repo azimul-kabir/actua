@@ -40,7 +40,9 @@ import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.navigation.BottomTabBar
 import com.azimulkabir.actua.ui.navigation.BottomTabBarItem
+import com.azimulkabir.actua.ui.navigation.ExpressiveAddButton
 import com.azimulkabir.actua.ui.navigation.TransactionFab
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
@@ -56,7 +58,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = Application::class, qualifiers = SCREENSHOT_DEVICE)
-class ComponentsScreenshotTest(look: ScreenshotLook) {
+class ComponentsScreenshotTest(private val look: ScreenshotLook) {
     @get:Rule val screen = ScreenshotRule(look)
 
     @Test fun rows() {
@@ -116,14 +118,20 @@ class ComponentsScreenshotTest(look: ScreenshotLook) {
     private fun tabBar(name: String, regular: Boolean) {
         screen.setContent {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom)) {
-                TransactionFab(
-                    onClick = {}, contentDescription = "Add", backdrop = null,
-                    modifier = Modifier.align(Alignment.End).padding(end = 16.dp),
-                )
-                BottomTabBar(regular = regular, showLabels = true, backdrop = null) {
+                // The Expressive floating bar has the button beside it instead of above it.
+                if (regular || look.design == DesignStyle.Classic) {
+                    TransactionFab(
+                        onClick = {}, contentDescription = "Add", backdrop = null,
+                        modifier = Modifier.align(Alignment.End).padding(end = 16.dp),
+                    )
+                }
+                BottomTabBar(
+                    regular = regular, showLabels = true, backdrop = null, selectedIndex = 1, tabCount = 4,
+                    button = { ExpressiveAddButton(onClick = {}, contentDescription = "Add") },
+                ) {
                     listOf("Home", "Budget", "Accounts", "Manage").forEachIndexed { index, label ->
                         BottomTabBarItem(
-                            regular = regular, selected = index == 1, onClick = {},
+                            regular = regular, selected = index == 1, onClick = {}, index = index,
                             icon = { Icon(Icons.Outlined.Home, contentDescription = null) },
                             label = { Text(label) },
                         )

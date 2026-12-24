@@ -59,6 +59,7 @@ import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.dragReorderHandle
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlinx.coroutines.delay
 
 private const val ROW_HEIGHT_DP = 64
@@ -204,12 +205,22 @@ fun CustomizeTabBarScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
+        val addBesideBar = isExpressive() && LocalFloatingTabBar.current
+        if (addBesideBar) {
+            Text(
+                stringResource(R.string.navigation_customize_tab_bar_add_beside),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = Spacing.sm, bottom = floatingBarClearance() + Spacing.xl),
         ) {
             itemsIndexed(localOrder, key = { _, tabItem -> tabItem.name }) { index, tabItem ->
+                if (addBesideBar && tabItem == TabItem.ADD) return@itemsIndexed
                 val isDragging = draggingTab == tabItem
                 val reorderIndex = reorderable.indexOf(tabItem)
                 val hidden = tabItem in localHidden

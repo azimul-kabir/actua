@@ -70,6 +70,8 @@ The floating tab bar (`ui/navigation/FloatingTabBar.kt`) blurs what scrolls unde
 it on Android 12 and newer. "Blur behind the tab bar" in Manage → Appearance (on by
 default) turns that off and makes the bar and Transaction button opaque; with it off,
 nothing records the screen for the blur, so keep that path free of per-frame work.
+In the Expressive design the floating bar (`ExpressiveTabBar.kt`) is always solid, has the + beside the tabs,
+and hides that setting; the blur code goes away with Classic.
 `drawsBehindTabBar` in `AppNavigation.kt` decides which
 screens run behind it: the main tabs, plus the detail screens listed in
 `DetailsBehindTabBar`; any other detail screen still ends above the bar and needs

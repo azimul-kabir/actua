@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">Personalizar barra de pestañas</string>
     <string name="navigation_restore_default_tab_bar">Restaurar barra de pestañas predeterminada</string>
     <string name="navigation_customize_tab_bar_hint">Arrastra el controlador para cambiar el orden o usa las flechas arriba y abajo. Gestionar siempre estará disponible y deben permanecer visibles entre 3 y 5 pestañas.</string>
+    <string name="navigation_customize_tab_bar_add_beside">El botón + siempre está junto a la barra flotante, por eso no aparece en esta lista.</string>
     <string name="navigation_drag_to_reorder">Arrastrar para cambiar el orden de %1$s</string>
     <string name="navigation_add_tab_hint">Sustituye el botón flotante + Transacción</string>
     <string name="navigation_move_tab_up">Mover %1$s hacia arriba</string>
