@@ -1,6 +1,5 @@
 package com.azimulkabir.actua.ui.navigation
 
-import com.azimulkabir.actua.ui.components.SEARCH_ELEMENT
 import com.azimulkabir.actua.ui.components.ScreenBackHandler
 import com.azimulkabir.actua.ui.components.LocalBackPreview
 import com.azimulkabir.actua.ui.components.BackPreview
@@ -3647,7 +3646,7 @@ fun AppNavigation(
                     onApplyCleanup = { preview ->
                         mutate(R.string.navigation_applying_month_end_cleanup) { repository.applyCleanup(preview) }
                     },
-                    onSearch = { opened.open(SEARCH_ELEMENT); detail = DetailDestination.Search },
+                    onSearch = { detail = DetailDestination.Search },
                     onCreateGroup = { name ->
                         mutate(R.string.navigation_creating_group) { repository.createCategoryGroup(name) }
                     },
@@ -3741,7 +3740,7 @@ fun AppNavigation(
                     pendingCaptureCount = pendingCaptureCount,
                     onReviewCaptures = { openCapturedReview() },
                     newTransactionCounts = newBankTransactionCounts,
-                    onSearch = { opened.open(SEARCH_ELEMENT); detail = DetailDestination.Search },
+                    onSearch = { detail = DetailDestination.Search },
                     onSetUpBankSync = { loadBankSyncProviderStatus(); detail = DetailDestination.BankSync },
                     isRefreshing = accountsRefreshing,
                     onRefresh = ::refreshAccounts,

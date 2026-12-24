@@ -4,6 +4,7 @@ import com.azimulkabir.actua.ui.navigation.usesTwoPanes
 import com.azimulkabir.actua.ui.components.SidePane
 import com.azimulkabir.actua.ui.components.firstPane
 import com.azimulkabir.actua.ui.components.animatedPaneShare
+import com.azimulkabir.actua.ui.components.LocalOpenedElements
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -1531,7 +1532,8 @@ private fun BudgetToolbar(
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_month))
             }
         }
-        IconButton(onClick = onSearch, modifier = Modifier.align(Alignment.CenterEnd).sharedContainer(SEARCH_ELEMENT, CircleShape)) {
+        val opened = LocalOpenedElements.current
+        IconButton(onClick = { opened.open(SEARCH_ELEMENT); onSearch() }, modifier = Modifier.align(Alignment.CenterEnd).sharedContainer(SEARCH_ELEMENT, CircleShape)) {
             Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.common_search_actua))
         }
     }
