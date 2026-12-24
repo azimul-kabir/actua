@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">Akzentverlauf</string>
     <string name="settings_widget_style_outline">Kontur</string>
     <string name="settings_widget_style_midnight">Mitternacht</string>
+    <string name="settings_widget_style_expressive">Expressiv</string>
     <string name="settings_widget_all_widgets">Alle Widgets</string>
     <string name="settings_widget_radius">Eckenradius</string>
     <string name="settings_widget_radius_system">System</string>

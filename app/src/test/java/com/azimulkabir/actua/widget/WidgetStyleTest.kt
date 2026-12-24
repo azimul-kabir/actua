@@ -86,8 +86,10 @@ class WidgetStyleTest {
     fun accentTintedIsReadableForEveryAccentInLightAndDark() {
         for (accent in AccentPalette.entries) {
             for (dark in listOf(false, true)) {
-                val colors = WidgetStyle.AccentTinted.colors(dark, accent.colorScheme(dark))!!
-                assertReadable("AccentTinted $accent ${if (dark) "dark" else "light"}", colors, backdrop = 0xFFFFFFFF.toInt())
+                for (style in listOf(WidgetStyle.AccentTinted, WidgetStyle.Expressive)) {
+                    val colors = style.colors(dark, accent.colorScheme(dark))!!
+                    assertReadable("$style $accent ${if (dark) "dark" else "light"}", colors, backdrop = 0xFFFFFFFF.toInt())
+                }
             }
         }
     }
@@ -106,6 +108,7 @@ class WidgetStyleTest {
 
     @Test
     fun accentTintedWithoutAnAccentChangesNothing() {
+        assertNull(WidgetStyle.Expressive.colors(night = false, accent = null))
         assertNull(WidgetStyle.AccentTinted.colors(night = false, accent = null))
         assertNotNull(WidgetStyle.AccentTinted.colors(night = false, accent = AccentPalette.Teal.colorScheme(false)))
     }
@@ -302,7 +305,7 @@ class WidgetStyleTest {
                 assertTrue("$name chart bars follow the accent", tealChart.highlight != violetChart.highlight)
                 assertTrue("$name earlier chart bars are visible", contrast(tealChart.bar, teal.background) >= 3.0)
                 assertTrue("$name actions follow the accent", teal.button != violet.button || teal.buttonText != violet.buttonText)
-                if (style != WidgetStyle.AccentTinted && style != WidgetStyle.GradientAccent) {
+                if (style != WidgetStyle.AccentTinted && style != WidgetStyle.GradientAccent && style != WidgetStyle.Expressive) {
                     assertEquals("$name background stays the same", teal.background, violet.background)
                     assertEquals("$name warning stays the same", teal.warning, violet.warning)
                     assertEquals("$name overspent stays the same", teal.danger, violet.danger)

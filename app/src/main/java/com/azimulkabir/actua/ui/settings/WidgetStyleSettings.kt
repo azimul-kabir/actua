@@ -74,6 +74,7 @@ internal fun widgetStyleLabelRes(style: WidgetStyle): Int = when (style) {
     WidgetStyle.GradientAccent -> R.string.settings_widget_style_gradient
     WidgetStyle.Outline -> R.string.settings_widget_style_outline
     WidgetStyle.Midnight -> R.string.settings_widget_style_midnight
+    WidgetStyle.Expressive -> R.string.settings_widget_style_expressive
 }
 
 @StringRes

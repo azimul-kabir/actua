@@ -61,13 +61,16 @@ enum class WidgetStyle {
 
     /** Pure black for AMOLED screens, with soft violet values; needs Android 12. */
     Midnight,
+
+    /** The app's new design: a neutral card with accent tiles and round buttons; needs Android 12. */
+    Expressive,
     ;
 
     /** Whether this style is drawn from the app's accent, so a new accent has to reach the widgets. */
     val followsAccent: Boolean get() = this != Default
 
     /** Styles that tint the widget's background, which RemoteViews can only do from Android 12. */
-    val needsAndroid12: Boolean get() = this == AccentTinted || this == GradientAccent || this == Outline || this == Midnight
+    val needsAndroid12: Boolean get() = this == AccentTinted || this == GradientAccent || this == Outline || this == Midnight || this == Expressive
 
     /**
      * The colors for this style, or null for [Default], which changes nothing. [night] is the device's
@@ -115,10 +118,11 @@ enum class WidgetStyle {
         // Always drawn from the light scheme's primary, a saturated tone, in both device themes: the gradient
         // only darkens it, so the text is chosen to read on both ends.
         GradientAccent -> accent?.let { scheme -> gradientColors(scheme.primary.toArgb(), scheme.onPrimary.toArgb()) }
-        AccentTinted -> accent?.let { scheme ->
-            val background = scheme.primaryContainer.toArgb()
-            val onBackground = scheme.onPrimaryContainer.toArgb()
-            val tile = blendArgb(onBackground, background, 0.08f)
+        AccentTinted, Expressive -> accent?.let { scheme ->
+            val tinted = this == AccentTinted
+            val background = (if (tinted) scheme.primaryContainer else scheme.surfaceContainerHigh).toArgb()
+            val onBackground = (if (tinted) scheme.onPrimaryContainer else scheme.onSurface).toArgb()
+            val tile = if (tinted) blendArgb(onBackground, background, 0.08f) else blendArgb(scheme.primary.toArgb(), background, 0.16f)
             // The accent for values, progress bars and chart bars. Where it does not read at 4.5:1 on both the
             // background and the tiles (a pale accent on a light widget), it is moved towards the text color only as
             // far as needed, so it keeps its hue. The buttons keep the exact accent.
@@ -154,7 +158,7 @@ enum class WidgetStyle {
             )
         }
     }?.let { colors ->
-        if (accent == null || this == AccentTinted) colors else colors.withForegroundAccent(accent.primary.toArgb())
+        if (accent == null || this == AccentTinted || this == Expressive) colors else colors.withForegroundAccent(accent.primary.toArgb())
     }
 
     companion object {
