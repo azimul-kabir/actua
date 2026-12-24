@@ -8,6 +8,7 @@ import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
 import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.highlightMatches
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.theme.ActuaMotion
 import com.azimulkabir.actua.ui.theme.DecorativeShape
@@ -2061,7 +2062,9 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
     showDivider: Boolean = true, isNew: Boolean = false, highlighted: Boolean = false,
     swipeActions: List<CustomAccessibilityAction> = emptyList(),
     /** Opens the other side of a transfer when its pill is tapped; null leaves the pill inert. */
-    onGoToOtherSide: (() -> Unit)? = null) {
+    onGoToOtherSide: (() -> Unit)? = null,
+    /** A searched term to mark in the title. */
+    highlight: String = "") {
     val presentation = transactionRowPresentation(transaction, showAccount, transactionRowLabels())
     val effectiveTagColors = tagColors ?: rememberActualTagColors(transaction)
     val upcoming = transaction.isUpcoming
@@ -2092,7 +2095,7 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                 reconciled = transaction.reconciled)
         }
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(presentation.title,
+            Text(highlightMatches(presentation.title, highlight),
                 style = MaterialTheme.typography.bodyLarge.copy(fontStyle = if (upcoming) FontStyle.Italic else FontStyle.Normal),
                 fontWeight = FontWeight.SemiBold,
                 color = if (upcoming) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,

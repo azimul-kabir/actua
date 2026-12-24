@@ -1,9 +1,13 @@
 package com.azimulkabir.actua.ui.search
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.theme.DesignStyle
+import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,5 +40,35 @@ class GlobalSearchScreenTest {
         compose.onNodeWithText("Parent for child-only").assertDoesNotExist()
         compose.onNodeWithText("Parent for different").assertIsDisplayed()
         assertEquals(listOf("child-only", "different"), requests)
+    }
+
+    @Test
+    fun expressiveFiltersResultsAndKeepsTheQueryWhenRecreated() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    GlobalSearchScreen(
+                        transactions = emptyList(), accounts = emptyList(),
+                        payees = listOf("Shop"), categories = listOf("Shopping", "Shopping"),
+                        searchTransactions = { _, _, _ -> emptyList() },
+                        hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
+                        onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
+                        onAccountClick = {}, onCategoryClick = {}, onPayeeClick = {},
+                    )
+                }
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("shop")
+        compose.onNodeWithText("Shop").assertIsDisplayed()
+        compose.onAllNodesWithText("Shopping").assertCountEquals(2)
+
+        compose.onNode(hasText("Payees") and hasClickAction()).performClick()
+        compose.onAllNodesWithText("Shopping").assertCountEquals(0)
+        compose.onNodeWithText("Shop").assertIsDisplayed()
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNode(hasSetTextAction()).assertTextContains("shop")
+        compose.onAllNodesWithText("Shopping").assertCountEquals(0)
     }
 }
