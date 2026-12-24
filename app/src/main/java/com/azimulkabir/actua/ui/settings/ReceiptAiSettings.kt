@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
 import com.azimulkabir.actua.data.receipts.ReceiptAiClient
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
 import com.azimulkabir.actua.data.receipts.ReceiptAiCost
@@ -90,8 +92,28 @@ import kotlinx.coroutines.withContext
 /** Start of the text in an [ActuaFormRow]: its padding, its 24 dp icon and the gap after it. */
 private val formRowTextStart = Spacing.lg + 24.dp + Spacing.lg
 
+/** The AI assistant page: only the switch while it is off, and the whole setup below it while it is on. */
 @Composable
 internal fun ReceiptAiSettings() {
+    val context = LocalContext.current
+    val assistant = remember(context) { AiAssistantPreferences(context) }
+    var on by remember { mutableStateOf(assistant.enabled) }
+    Spacer(Modifier.height(Spacing.md))
+    ActuaSectionCard {
+        SettingsToggle(
+            stringResource(R.string.receipt_ai_title),
+            stringResource(R.string.receipt_ai_settings_description),
+            on,
+        ) { checked ->
+            assistant.enabled = checked
+            on = checked
+        }
+    }
+    if (on) ReceiptAiSetup()
+}
+
+@Composable
+private fun ReceiptAiSetup() {
     val context = LocalContext.current
     val store = remember(context) { CredentialStore(context) }
     val scope = rememberCoroutineScope()

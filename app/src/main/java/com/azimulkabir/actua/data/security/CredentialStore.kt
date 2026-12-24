@@ -8,6 +8,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.azimulkabir.actua.DisconnectResetActivity
+import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
 import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import org.json.JSONObject
@@ -87,7 +88,11 @@ class CredentialStore(context: Context) {
         appContext.getSharedPreferences("receipt_ai", Context.MODE_PRIVATE)
     }
 
-    internal val receiptAiEnabled: Boolean get() = receiptAiPreferences.getBoolean(RECEIPT_AI_ENABLED, false)
+    private val aiAssistant by lazy { AiAssistantPreferences(appContext) }
+
+    /** Whether AI features may be offered: a provider is set up and on, and the AI assistant switch is on. */
+    internal val receiptAiEnabled: Boolean
+        get() = receiptAiPreferences.getBoolean(RECEIPT_AI_ENABLED, false) && aiAssistant.enabled
 
     internal fun receiptAiConfig(): ReceiptAiConfig? = runCatching {
         val values = receiptAiPreferences.all
@@ -107,6 +112,7 @@ class CredentialStore(context: Context) {
         val (encrypted, iv) = encrypt(json.toString(), RECEIPT_AI_KEY_ALIAS)
         receiptAiPreferences.edit().putString(RECEIPT_AI_CONFIG, encrypted).putString(RECEIPT_AI_IV, iv)
             .putBoolean(RECEIPT_AI_ENABLED, true).apply()
+        aiAssistant.enabled = true
     }
 
     internal fun disableReceiptAi() {
