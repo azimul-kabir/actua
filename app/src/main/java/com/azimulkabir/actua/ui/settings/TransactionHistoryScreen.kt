@@ -48,6 +48,7 @@ import com.azimulkabir.actua.ui.components.MonetaryText
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatStoredDate
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.time.Instant
@@ -107,7 +108,7 @@ fun TransactionHistoryScreen(
             days.forEach { (day, entries) ->
                 item(key = "day-$day") { ActuaSectionHeader(formatDate(day)) }
                 itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
-                    ActuaGroupedItem(GroupPosition.of(index, entries.size), dividerInset = Spacing.lg) {
+                    ActuaGroupedItem(GroupPosition.of(index, entries.size), listItemMotion(), dividerInset = Spacing.lg) {
                         HistoryRow(entry, hideDecimalPlaces, onClick = { shown = entry }, onUndo = { onUndo(entry) })
                     }
                 }

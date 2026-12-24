@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
@@ -490,6 +491,70 @@ fun ActuaGroupedItem(
         if (!position.isFirst) ActuaCardDivider(inset = dividerInset)
         content()
     }
+}
+
+/**
+ * One row of a list that Classic draws across the page with [classicDivider] under it. In Expressive it is an
+ * [ActuaGroupedItem], like the rows of every other list.
+ */
+@Composable
+fun ActuaPageListItem(
+    position: GroupPosition,
+    modifier: Modifier = Modifier,
+    dividerInset: Dp = Sizes.cardDividerInset,
+    classicDivider: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (isExpressive()) {
+        ActuaGroupedItem(position, modifier, dividerInset, content = content)
+    } else {
+        Column(modifier.fillMaxWidth()) {
+            content()
+            classicDivider()
+        }
+    }
+}
+
+/**
+ * One card of a list whose cards stand apart in Classic. In Expressive they close up into a group. The space between
+ * Classic's cards is the list's own, so use [cardListSpacing] there.
+ */
+@Composable
+fun ActuaCardListItem(
+    position: GroupPosition,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (isExpressive()) {
+        ActuaGroupedItem(position, modifier) {
+            Box(Modifier.fillMaxWidth().clickable(onClick = onClick)) { content() }
+        }
+    } else {
+        Surface(
+            onClick = onClick,
+            modifier = modifier.padding(horizontal = Spacing.screenHorizontal).fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            content = content,
+        )
+    }
+}
+
+/** The space between the items of a list of [ActuaCardListItem]s. */
+@Composable
+fun cardListSpacing(): Arrangement.Vertical = if (isExpressive()) Arrangement.Top else Arrangement.spacedBy(10.dp)
+
+/** Lets a row of a lazy list spring to its new place, and fade in and out, as the list changes. Classic rows just move. */
+@Composable
+fun LazyItemScope.listItemMotion(): Modifier {
+    if (!isExpressive()) return Modifier
+    val motion = actuaMotion()
+    return Modifier.animateItem(
+        fadeInSpec = motion.effects(0),
+        placementSpec = motion.spatial(0),
+        fadeOutSpec = motion.effects(0),
+    )
 }
 
 enum class ActuaHeroSize { Large, Medium }

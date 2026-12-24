@@ -2,12 +2,16 @@ package com.azimulkabir.actua.ui.reports
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaPageListItem
 import com.azimulkabir.actua.ui.components.CollapsingTitlePage
 import com.azimulkabir.actua.ui.components.CollapsingTitleState
+import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.reports.charts.rememberChartReveal
 import com.azimulkabir.actua.ui.theme.actuaPillShape
@@ -46,6 +50,7 @@ import com.azimulkabir.actua.model.ReportViewFilter
 import com.azimulkabir.actua.data.reports.DashboardPeriod
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.transactions.TRANSACTION_DIVIDER_INSET
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -1142,23 +1147,29 @@ internal fun DrillDownSheet(
                                     )
                                 }
                             }
-                            items(day, key = { it.id }) { tx ->
-                                TransactionRow(
-                                    tx, hideDecimals,
-                                    showDate = false, showAccount = true,
-                                    onClick = { onEditTransaction?.invoke(tx) },
-                                    onLongClick = {},
-                                )
+                            itemsIndexed(day, key = { _, tx -> tx.id }) { index, tx ->
+                                ActuaPageListItem(GroupPosition.of(index, day.size), listItemMotion(), TRANSACTION_DIVIDER_INSET) {
+                                    TransactionRow(
+                                        tx, hideDecimals,
+                                        showDate = false, showAccount = true,
+                                        onClick = { onEditTransaction?.invoke(tx) },
+                                        onLongClick = {},
+                                        showDivider = !isExpressive(),
+                                    )
+                                }
                             }
                         }
                     } else {
-                        items(filteredRows, key = { it.id }) { tx ->
-                            TransactionRow(
-                                tx, hideDecimals,
-                                showDate = true, showAccount = true,
-                                onClick = { onEditTransaction?.invoke(tx) },
-                                onLongClick = {},
-                            )
+                        itemsIndexed(filteredRows, key = { _, tx -> tx.id }) { index, tx ->
+                            ActuaPageListItem(GroupPosition.of(index, filteredRows.size), listItemMotion(), TRANSACTION_DIVIDER_INSET) {
+                                TransactionRow(
+                                    tx, hideDecimals,
+                                    showDate = true, showAccount = true,
+                                    onClick = { onEditTransaction?.invoke(tx) },
+                                    onLongClick = {},
+                                    showDivider = !isExpressive(),
+                                )
+                            }
                         }
                     }
                 }

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Checkbox
@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaPageListItem
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +32,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.RecurConfig
@@ -84,8 +87,12 @@ fun FindSchedulesScreen(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
-                items(proposals, key = { it.proposal.id }) { item ->
+                itemsIndexed(proposals, key = { _, item -> item.proposal.id }) { index, item ->
                     val checked = item.proposal.id in selectedIds
+                    ActuaPageListItem(
+                        GroupPosition.of(index, proposals.size), listItemMotion(), dividerInset = 56.dp,
+                        classicDivider = { HorizontalDivider(Modifier.padding(start = 56.dp)) },
+                    ) {
                     Row(
                         Modifier.fillMaxWidth().clickable {
                             selectedIds = if (checked) selectedIds - item.proposal.id
@@ -111,7 +118,7 @@ fun FindSchedulesScreen(
                             )
                         }
                     }
-                    HorizontalDivider(Modifier.padding(start = 56.dp))
+                    }
                 }
             }
         }

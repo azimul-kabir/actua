@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.transactions
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import com.azimulkabir.actua.ui.components.ActuaProgress
@@ -10,10 +9,10 @@ import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
 import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.highlightMatches
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.components.sharedContainer
 import com.azimulkabir.actua.ui.components.transactionElement
-import com.azimulkabir.actua.ui.theme.ActuaMotion
 import com.azimulkabir.actua.ui.theme.DecorativeShape
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
@@ -1227,7 +1226,7 @@ fun TransactionsScreen(
                     }
                     if (upcomingExpanded) {
                         itemsIndexed(upcomingVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            transactionRow(transaction, index, upcomingVisible.size, true, rowMotion(motion))
+                            transactionRow(transaction, index, upcomingVisible.size, true, listItemMotion())
                         }
                     }
                 }
@@ -1248,12 +1247,12 @@ fun TransactionsScreen(
                                 })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            transactionRow(transaction, index, transactions.size, false, rowMotion(motion))
+                            transactionRow(transaction, index, transactions.size, false, listItemMotion())
                         }
                     }
                 } else {
                     itemsIndexed(postedVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                        transactionRow(transaction, index, postedVisible.size, true, rowMotion(motion))
+                        transactionRow(transaction, index, postedVisible.size, true, listItemMotion())
                     }
                 }
             }
@@ -2056,7 +2055,7 @@ internal fun hiddenAsReconciled(
 ): Boolean = hideReconciled && statusFilter == TransactionStatusFilter.ALL && transaction.reconciled
 
 /** Card divider inset lining up with a transaction row's text, after its cleared indicator. */
-private val TRANSACTION_DIVIDER_INSET = Spacing.screenHorizontal + 18.dp + 10.dp
+internal val TRANSACTION_DIVIDER_INSET = Spacing.screenHorizontal + 18.dp + 10.dp
 private val TransactionRowVerticalPadding = 10.dp
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -2673,11 +2672,6 @@ private fun Amount(value: Long, weight: FontWeight, hideDecimalPlaces: Boolean, 
         color = if (muted) baseColor.copy(alpha = 0.7f) else baseColor,
         modifier = modifier)
 }
-
-/** A row springs to its new place, and fades in and out, as the list changes. Classic rows just appear. */
-@Composable
-private fun LazyItemScope.rowMotion(motion: ActuaMotion): Modifier =
-    if (isExpressive()) Modifier.animateItem(motion.effects(0), motion.spatial(0), motion.effects(0)) else Modifier
 
 /** A text-only choice row in a picker sheet's card. */
 @Composable

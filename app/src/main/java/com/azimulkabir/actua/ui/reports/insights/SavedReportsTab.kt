@@ -74,6 +74,7 @@ import com.azimulkabir.actua.data.insights.SavedReportType
 import com.azimulkabir.actua.data.insights.SpendingBreakdown
 import com.azimulkabir.actua.data.insights.SpendingSlice
 import com.azimulkabir.actua.model.ReportCategory
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
@@ -108,7 +109,7 @@ internal fun LazyListScope.savedReportItems(
         )
     }
     itemsIndexed(saved.reports, key = { _, report -> "saved_${report.id}" }) { index, report ->
-        Column(Modifier.testTag("savedReport_${report.id}"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Column(listItemMotion().testTag("savedReport_${report.id}"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             SavedReportHeader(
                 report = report,
                 data = data,

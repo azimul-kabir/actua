@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -137,18 +136,6 @@ fun ActuaSuggestionChip(
     } else {
         SuggestionChip(onClick, label, modifier, enabled, icon)
     }
-}
-
-/** Lets a chip in a lazy row spring to its new place as others come and go. Classic chips just move. */
-@Composable
-fun LazyItemScope.chipPlacement(): Modifier {
-    if (!isExpressive()) return Modifier
-    val motion = actuaMotion()
-    return Modifier.animateItem(
-        fadeInSpec = motion.effects(0),
-        placementSpec = motion.spatial(0),
-        fadeOutSpec = motion.effects(0),
-    )
 }
 
 /** The corners Material gives an unselected filter chip, which tighten while pressed as the filter chip's do. */
