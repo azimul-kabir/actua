@@ -479,7 +479,7 @@ class AddTransactionScreenTest {
             compose.waitUntil(10_000) { kept != null }
 
             // The choice still belongs to the transaction.
-            compose.onNodeWithText(keepLabel).performScrollTo().performClick()
+            compose.onNodeWithText(keepLabel).performClick()
             compose.runOnIdle { assertNull(kept) }
         } finally {
             preferences.keepReceiptPhotos = false
