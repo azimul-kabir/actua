@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -335,8 +336,9 @@ class AddTransactionScreenTest {
         assertEquals("Shop", saved?.payee)
 
         kind(R.string.transaction_type_transfer).performClick()
-        compose.onNodeWithText("Transfer: Checking").assertDoesNotExist()
-        compose.onNodeWithText("Transfer: Savings").performClick()
+        // The picker offers the other accounts by name, and not the transaction's own.
+        compose.onNode(hasText("Checking") and hasAnyAncestor(hasAnyDescendant(hasText("Savings")))).assertDoesNotExist()
+        compose.onNodeWithText("Savings").performClick()
         save.performClick()
         assertEquals(Type.TRANSFER, saved?.type)
 
