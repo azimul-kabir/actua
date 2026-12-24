@@ -72,6 +72,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.cardInset
+import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import androidx.compose.ui.graphics.luminance
 
 /**
@@ -429,10 +430,12 @@ fun ActuaHeroAmount(
     action: (@Composable () -> Unit)? = null,
     footnote: String? = null,
 ) {
-    val style = when (size) {
-        ActuaHeroSize.Large -> AmountTypography.heroAmount
-        ActuaHeroSize.Medium -> AmountTypography.mediumHeroAmount
-    }.let { base -> heroAmountFontSize(amount.length, size)?.let { base.copy(fontSize = it) } ?: base }
+    val style = keyAmountStyle(
+        when (size) {
+            ActuaHeroSize.Large -> AmountTypography.heroAmount
+            ActuaHeroSize.Medium -> AmountTypography.mediumHeroAmount
+        },
+    ).let { base -> heroAmountFontSize(amount.length, size)?.let { base.copy(fontSize = it) } ?: base }
     val amountScroll = rememberScrollState()
     // Keep the newest characters (and the editing cursor beside them) in view when the text is
     // still wider than the row at the smallest size.
@@ -454,8 +457,10 @@ fun ActuaHeroAmount(
                 .semantics(mergeDescendants = true) { this.contentDescription = contentDescription },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                amount, style = style, color = amountColor, maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+            RollingAmountText(
+                amount, style = style, color = amountColor, textAlign = TextAlign.Center,
+                // Amounts being typed (the large ones, and any with a cursor) show each key at once.
+                rolls = size == ActuaHeroSize.Medium && amountTrailing == null,
                 modifier = Modifier.weight(1f, fill = false).horizontalScroll(amountScroll),
             )
             amountTrailing?.invoke()

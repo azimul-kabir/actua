@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.screenTitleStyle
 
 /**
  * Shared screen-title header used by top-level and drilled-in screens alike,
@@ -59,7 +60,7 @@ fun ActuaScreenHeader(
             title,
             emoji = titleEmoji,
             reserveSlot = titleEmoji != null,
-            style = MaterialTheme.typography.titleLarge,
+            style = screenTitleStyle(),
             modifier = Modifier
                 .weight(1f)
                 .padding(start = if (onBack != null) Spacing.xs else Spacing.none),
