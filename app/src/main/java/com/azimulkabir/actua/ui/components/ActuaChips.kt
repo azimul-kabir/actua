@@ -5,13 +5,17 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,10 +30,17 @@ import com.azimulkabir.actua.ui.theme.isExpressive
 
 /*
  * Material's chips, imported under their usual names like the buttons in ActuaButtons.kt. In Classic each one is
- * exactly Material's chip. In Expressive a chosen filter turns fully round, and every chip changes shape when pressed.
+ * exactly Material's chip. In Expressive chips are filled and a little taller than Material's default, so that a chosen
+ * filter visibly turns fully round, in the colors of ActuaChoiceGroup. Every chip changes shape when pressed.
  */
 
-/** In Expressive a check mark grows in when it is selected, unless the chip already carries an icon. */
+/** Material's 32 dp leaves its 12 dp corners looking almost fully round, chosen or not. */
+private val ExpressiveChipHeight = 40.dp
+
+/**
+ * In Expressive a check mark grows in when it is selected, unless the chip already carries an icon.
+ * [classicColors] applies to Classic only.
+ */
 @Composable
 fun ActuaFilterChip(
     selected: Boolean,
@@ -39,7 +50,7 @@ fun ActuaFilterChip(
     enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    colors: SelectableChipColors? = null,
+    classicColors: SelectableChipColors? = null,
 ) {
     if (isExpressive()) {
         FilterChip(
@@ -56,11 +67,18 @@ fun ActuaFilterChip(
                 }
             },
             shapes = FilterChipDefaults.shapes(),
-            modifier = modifier,
+            modifier = modifier.heightIn(min = ExpressiveChipHeight),
             enabled = enabled,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
-            colors = colors ?: FilterChipDefaults.tonalFilterChipColors(),
+            colors = FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+            border = null,
         )
     } else {
         FilterChip(
@@ -71,7 +89,7 @@ fun ActuaFilterChip(
             enabled = enabled,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
-            colors = colors ?: FilterChipDefaults.filterChipColors(),
+            colors = classicColors ?: FilterChipDefaults.filterChipColors(),
         )
     }
 }
@@ -88,8 +106,11 @@ fun ActuaAssistChip(
     if (isExpressive()) {
         val interactionSource = remember { MutableInteractionSource() }
         AssistChip(
-            onClick, label, modifier, enabled, leadingIcon, trailingIcon,
-            shape = expressiveChipShape(interactionSource), interactionSource = interactionSource,
+            onClick, label, modifier.heightIn(min = ExpressiveChipHeight), enabled, leadingIcon, trailingIcon,
+            shape = expressiveChipShape(interactionSource),
+            colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            border = null,
+            interactionSource = interactionSource,
         )
     } else {
         AssistChip(onClick, label, modifier, enabled, leadingIcon, trailingIcon)
@@ -107,8 +128,11 @@ fun ActuaSuggestionChip(
     if (isExpressive()) {
         val interactionSource = remember { MutableInteractionSource() }
         SuggestionChip(
-            onClick, label, modifier, enabled, icon,
-            shape = expressiveChipShape(interactionSource), interactionSource = interactionSource,
+            onClick, label, modifier.heightIn(min = ExpressiveChipHeight), enabled, icon,
+            shape = expressiveChipShape(interactionSource),
+            colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            border = null,
+            interactionSource = interactionSource,
         )
     } else {
         SuggestionChip(onClick, label, modifier, enabled, icon)
