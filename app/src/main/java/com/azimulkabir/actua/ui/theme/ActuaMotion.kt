@@ -74,13 +74,15 @@ class ActuaMotion internal constructor(private val scheme: MotionScheme?) {
         if (scheme == null) tween(classicMillis, easing = FastOutSlowInEasing)
         else spring(Spring.DampingRatioNoBouncy, Spring.StiffnessLow)
 
-    /** A row, bar or banner arriving from just above its place. */
+    /** A row, bar or banner arriving from just above its place. In Expressive it opens the space it needs too. */
     fun reveal(): EnterTransition =
-        fadeIn(effects(180)) + slideInVertically(spatial(220)) { -it / 3 }
+        if (scheme != null) expandAndReveal()
+        else fadeIn(effects(180)) + slideInVertically(spatial(220)) { -it / 3 }
 
     /** The reverse of [reveal]. */
     fun conceal(): ExitTransition =
-        fadeOut(effects(120)) + slideOutVertically(spatial(180)) { -it / 3 }
+        if (scheme != null) collapseAndConceal()
+        else fadeOut(effects(120)) + slideOutVertically(spatial(180)) { -it / 3 }
 
     /** Content opening downwards, pushing what is below it. */
     fun expand(classicFadeMillis: Int, classicSizeMillis: Int): EnterTransition =

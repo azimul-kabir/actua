@@ -60,6 +60,7 @@ import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.CreditCardCycle
 import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaFormTextField
@@ -118,9 +119,11 @@ fun CreditCardsScreen(
                 }
             }
             if (cards.isEmpty()) item {
-                Text(stringResource(R.string.fs_no_credit_cards),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(20.dp))
+                ActuaEmptyState(Icons.Outlined.CreditCard, stringResource(R.string.fs_no_credit_cards)) {
+                    Text(it,
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(20.dp))
+                }
             }
             itemsIndexed(cards, key = { _, card -> card.accountId }) { index, card ->
                 ActuaCardListItem(GroupPosition.of(index, cards.size), onClick = { editing = card }, listItemMotion()) {

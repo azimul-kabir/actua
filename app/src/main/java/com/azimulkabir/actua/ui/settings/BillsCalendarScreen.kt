@@ -87,6 +87,7 @@ import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.EmptyStateArt
 import java.time.Month
 import java.time.format.TextStyle
 import kotlinx.coroutines.Dispatchers
@@ -229,7 +230,8 @@ fun BillsCalendarScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (isExpressive()) EmptyStateArt(Icons.Outlined.EventAvailable)
+                        else Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             stringResource(
                                 if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due

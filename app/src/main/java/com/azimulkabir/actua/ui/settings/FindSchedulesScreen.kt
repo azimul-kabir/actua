@@ -39,7 +39,9 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.RecurConfig
 import com.azimulkabir.actua.data.schedules.ScheduleDiscovery
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import com.azimulkabir.actua.ui.components.EmptyStateArt
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 @Composable
 fun FindSchedulesScreen(
@@ -73,7 +75,8 @@ fun FindSchedulesScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (isExpressive()) EmptyStateArt(Icons.Outlined.Search)
+                else Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.fs_nothing_found), style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(R.string.fs_no_repeating_found),
