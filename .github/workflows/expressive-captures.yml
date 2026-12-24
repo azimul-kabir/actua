@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [manage, deeper]
+        part: [main, dark, manage, deeper, tablet]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,4 +67,4 @@ jobs:
         with:
           name: captures-${{ matrix.part }}
           path: out/
-          retention-days: 7
+          retention-days: 30
