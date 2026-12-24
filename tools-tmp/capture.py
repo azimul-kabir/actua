@@ -188,9 +188,8 @@ def tablet():
     for t in ['Budget', 'Home', 'Reports']: tab(t); shot('tablet-wide-' + t.lower())
     tab('Budget'); tap('Groceries'); time.sleep(3); shot('tablet-wide-budget-pane')
     prefs(); tab('Reports'); time.sleep(3)
-    r = rows(); print([x[0] for x in r])
-    c = [n for n in nodes() if n[3] and n[2][2] - n[2][0] > 400 and n[2][1] > 250]
-    if c: tap_at(c[0][2], 3); shot('tablet-wide-reports-pane')
+    if tap('Net Worth', tries=2): time.sleep(3); shot('tablet-wide-reports-pane')
+    prefs()
     tab('Accounts'); shot('tablet-wide-accounts'); tap('Everyday Checking'); time.sleep(3); shot('tablet-wide-panes')
 
 def record(name, act, secs=7):
