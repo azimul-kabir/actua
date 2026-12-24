@@ -350,7 +350,8 @@ internal fun BottomTabBarScope.BottomTabBarItem(
             label = label,
             colors = ShortNavigationBarItemDefaults.colors(
                 selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+                selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
                 selectedIndicatorColor = MaterialTheme.colorScheme.primary,
             ),
         )
