@@ -720,6 +720,10 @@ fun BudgetScreen(
             // The summary and the banners under it are one block, rounded at its ends.
             val overspentShown = showBudgetStatusBanners && overspentCategories.isNotEmpty()
             val uncategorizedShown = showBudgetStatusBanners && uncategorizedTransactions.isNotEmpty()
+            // A banner on its way out keeps what it said, rather than counting down to nothing first.
+            val overspentBanner = lastWhile(overspentCategories.isNotEmpty(), totalOverspentCents to overspentCategories.size)
+            val uncategorizedBanner =
+                lastWhile(uncategorizedTransactions.isNotEmpty(), totalUncategorizedCents to uncategorizedTransactions.size)
             CompositionLocalProvider(LocalTableLayout provides tableLayout) { LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().slidesInOnMonthChange(month),
@@ -757,8 +761,8 @@ fun BudgetScreen(
                         exit = motion.conceal(),
                     ) {
                         OverspentWarningBanner(
-                            totalOverspentCents = totalOverspentCents,
-                            categoryCount = overspentCategories.size,
+                            totalOverspentCents = overspentBanner.first,
+                            categoryCount = overspentBanner.second,
                             hideDecimalPlaces = hideDecimalPlaces,
                             place = BandPlace(first = !showOverview, last = !uncategorizedShown),
                             onClick = {
@@ -779,8 +783,8 @@ fun BudgetScreen(
                         exit = motion.conceal(),
                     ) {
                         UncategorizedWarningBanner(
-                            totalUncategorizedCents = totalUncategorizedCents,
-                            transactionCount = uncategorizedTransactions.size,
+                            totalUncategorizedCents = uncategorizedBanner.first,
+                            transactionCount = uncategorizedBanner.second,
                             hideDecimalPlaces = hideDecimalPlaces,
                             place = BandPlace(first = !showOverview && !overspentShown, last = true),
                             onClick = onShowUncategorizedTransactions,
@@ -1810,6 +1814,15 @@ private fun PlanBudgetOverview(
             }
         }
     }
+}
+
+/** [value] while [current] is true, and after that the last one from when it was. */
+@Composable
+private fun <T : Any> lastWhile(current: Boolean, value: T): T {
+    val last = remember { arrayOf<Any>(value) }
+    if (current) last[0] = value
+    @Suppress("UNCHECKED_CAST")
+    return last[0] as T
 }
 
 @Composable
