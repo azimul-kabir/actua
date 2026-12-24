@@ -19,6 +19,9 @@ val ExpressiveGroupOuterCorner: Dp = 24.dp
 /** Corners between two rows of an Expressive group. */
 val ExpressiveGroupInnerCorner: Dp = 6.dp
 
+/** The gap above the row at [position]; the first row has none. */
+internal fun expressiveRowGap(position: GroupPosition): Dp = if (position.isFirst) 0.dp else ExpressiveGroupGap
+
 /** The top and bottom corner radii of one row in a group. */
 internal data class GroupCorners(val top: Dp, val bottom: Dp)
 

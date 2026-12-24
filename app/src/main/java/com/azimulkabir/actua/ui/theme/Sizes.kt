@@ -17,6 +17,9 @@ object Sizes {
     /** Start inset of a divider inside a card, lining it up with the text after a row icon. */
     val cardDividerInset: Dp = 56.dp
 
+    /** The tonal circle behind a row's icon in an Expressive card. */
+    val rowIconContainer: Dp = 40.dp
+
     /** Height of the full-width primary action pinned at the bottom of a form. */
     val primaryButtonHeight: Dp = 56.dp
 

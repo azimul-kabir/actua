@@ -3,8 +3,6 @@ package com.azimulkabir.actua.ui.transactions
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CheckCircleOutline
@@ -12,7 +10,6 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -20,15 +17,14 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
+import com.azimulkabir.actua.ui.components.SwipeReveal
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 
 /**
@@ -124,17 +120,14 @@ internal fun TransactionSwipeRow(
             }
             if (action != TransactionSwipeAction.NONE) {
                 val destructive = action == TransactionSwipeAction.DELETE
-                Box(
-                    Modifier.fillMaxSize()
-                        .background(if (destructive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
-                        .padding(horizontal = 20.dp),
-                    contentAlignment = if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd,
-                ) {
-                    Icon(
-                        action.icon(), contentDescription = null,
-                        tint = if (destructive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
+                val colors = MaterialTheme.colorScheme
+                SwipeReveal(
+                    state = state,
+                    icon = action.icon(),
+                    label = null,
+                    containerColor = if (destructive) colors.errorContainer else colors.secondaryContainer,
+                    contentColor = if (destructive) colors.onErrorContainer else colors.onSecondaryContainer,
+                )
             }
         },
     ) {
