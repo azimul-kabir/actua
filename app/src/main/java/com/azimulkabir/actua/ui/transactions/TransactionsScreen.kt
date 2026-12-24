@@ -1,8 +1,10 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
+import androidx.annotation.StringRes
+import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import com.azimulkabir.actua.ui.components.ActuaProgress
@@ -10,10 +12,10 @@ import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
 import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.highlightMatches
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.components.sharedContainer
 import com.azimulkabir.actua.ui.components.transactionElement
-import com.azimulkabir.actua.ui.theme.ActuaMotion
 import com.azimulkabir.actua.ui.theme.DecorativeShape
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
@@ -27,7 +29,6 @@ import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -53,6 +54,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.MoreVert
@@ -218,6 +220,8 @@ import kotlin.math.absoluteValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.data.receipts.ReceiptPhoto
+import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
@@ -1047,31 +1051,21 @@ fun TransactionsScreen(
                     )
                 }
             }
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.ALL,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.ALL) },
-                label = { Text(stringResource(R.string.transactions_filter_all)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.UNCATEGORIZED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.UNCATEGORIZED) },
-                label = { Text(stringResource(R.string.transactions_filter_uncategorized)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.UNCLEARED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.UNCLEARED) },
-                label = { Text(stringResource(R.string.transactions_filter_uncleared)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.CLEARED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.CLEARED) },
-                label = { Text(stringResource(R.string.transactions_filter_cleared)) }
-            )
-            FilterChip(
-                selected = transactionStatusFilter == TransactionStatusFilter.RECONCILED,
-                onClick = { onTransactionStatusFilterChange(TransactionStatusFilter.RECONCILED) },
-                label = { Text(stringResource(R.string.transactions_filter_reconciled)) }
-            )
+            if (isExpressive()) {
+                ActuaMenuFilterChip(
+                    label = stringResource(R.string.transaction_status),
+                    options = TransactionStatusFilter.entries.map { it to stringResource(it.labelRes()) },
+                    selected = transactionStatusFilter,
+                    default = TransactionStatusFilter.ALL,
+                    onSelect = onTransactionStatusFilterChange,
+                )
+            } else TransactionStatusFilter.entries.forEach { status ->
+                FilterChip(
+                    selected = transactionStatusFilter == status,
+                    onClick = { onTransactionStatusFilterChange(status) },
+                    label = { Text(stringResource(status.labelRes())) },
+                )
+            }
             val rangeLabel = dateRangeLabel(dateRange)
             FilterChip(
                 selected = dateRange.isActive,
@@ -1224,7 +1218,7 @@ fun TransactionsScreen(
                     }
                     if (upcomingExpanded) {
                         itemsIndexed(upcomingVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            transactionRow(transaction, index, upcomingVisible.size, true, rowMotion(motion))
+                            transactionRow(transaction, index, upcomingVisible.size, true, listItemMotion())
                         }
                     }
                 }
@@ -1245,12 +1239,12 @@ fun TransactionsScreen(
                                 })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            transactionRow(transaction, index, transactions.size, false, rowMotion(motion))
+                            transactionRow(transaction, index, transactions.size, false, listItemMotion())
                         }
                     }
                 } else {
                     itemsIndexed(postedVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                        transactionRow(transaction, index, postedVisible.size, true, rowMotion(motion))
+                        transactionRow(transaction, index, postedVisible.size, true, listItemMotion())
                     }
                 }
             }
@@ -1494,7 +1488,7 @@ private fun ReconcileAccountScreen(
     // into the bank-balance calculator and every reviewExpanded toggle.
     val uncleared = remember(transactions) { transactions.filter { !it.cleared && !it.reconciled } }
     val difference = bankBalance?.minus(account.clearedCents)
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
@@ -2053,7 +2047,7 @@ internal fun hiddenAsReconciled(
 ): Boolean = hideReconciled && statusFilter == TransactionStatusFilter.ALL && transaction.reconciled
 
 /** Card divider inset lining up with a transaction row's text, after its cleared indicator. */
-private val TRANSACTION_DIVIDER_INSET = Spacing.screenHorizontal + 18.dp + 10.dp
+internal val TRANSACTION_DIVIDER_INSET = Spacing.screenHorizontal + 18.dp + 10.dp
 private val TransactionRowVerticalPadding = 10.dp
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -2459,6 +2453,13 @@ fun TransactionDetailsSheet(
     var confirmDelete by remember(transaction.id) { mutableStateOf(false) }
     val presentation = transactionRowPresentation(transaction, showAccount = true, transactionRowLabels())
     val effectiveTagColors = tagColors ?: rememberActualTagColors(transaction)
+    val photoAccess = LocalReceiptPhotoAccess.current
+    var receiptPhoto by remember(transaction.id) { mutableStateOf<ReceiptPhoto?>(null) }
+    var showReceiptPhoto by remember(transaction.id) { mutableStateOf(false) }
+    LaunchedEffect(transaction.id, photoAccess) {
+        receiptPhoto = transaction.id.takeIf(String::isNotBlank)
+            ?.let { id -> suspendRunCatching { photoAccess?.find?.invoke(id) }.getOrNull() }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
             Row(Modifier.fillMaxWidth().padding(end = Spacing.xl), verticalAlignment = Alignment.CenterVertically) {
@@ -2490,6 +2491,11 @@ fun TransactionDetailsSheet(
                 }
             }
             ActuaSheetCard {
+                if (receiptPhoto != null) {
+                    ActuaSheetAction(stringResource(R.string.receipt_photo_title), icon = Icons.Outlined.CameraAlt,
+                        onClick = { showReceiptPhoto = true })
+                    ActuaCardDivider()
+                }
                 onGoToOtherSide?.let {
                     ActuaSheetAction(stringResource(R.string.transaction_go_to_other_side), icon = Icons.Outlined.SwapHoriz, onClick = it)
                     ActuaCardDivider()
@@ -2502,6 +2508,17 @@ fun TransactionDetailsSheet(
                     onClick = { confirmDelete = true })
             }
         }
+    }
+    receiptPhoto?.takeIf { showReceiptPhoto }?.let { photo ->
+        ReceiptPhotoDialog(
+            photo = photo,
+            onDismiss = { showReceiptPhoto = false },
+            onRemove = {
+                showReceiptPhoto = false
+                receiptPhoto = null
+                photoAccess?.remove?.invoke(transaction.id)
+            },
+        )
     }
     if (confirmDelete) {
         AlertDialog(
@@ -2569,6 +2586,15 @@ private fun RefFilterChip(label: String, selectedLabel: String?, active: Boolean
             }
         } else null,
     )
+}
+
+@StringRes
+private fun TransactionStatusFilter.labelRes(): Int = when (this) {
+    TransactionStatusFilter.ALL -> R.string.transactions_filter_all
+    TransactionStatusFilter.UNCATEGORIZED -> R.string.transactions_filter_uncategorized
+    TransactionStatusFilter.UNCLEARED -> R.string.transactions_filter_uncleared
+    TransactionStatusFilter.CLEARED -> R.string.transactions_filter_cleared
+    TransactionStatusFilter.RECONCILED -> R.string.transactions_filter_reconciled
 }
 
 /** Lists the offered rows of [choices] (plus the current pick, even if hidden) so one can become the filter; "Any" clears it. */
@@ -2647,11 +2673,6 @@ private fun Amount(value: Long, weight: FontWeight, hideDecimalPlaces: Boolean, 
         color = if (muted) baseColor.copy(alpha = 0.7f) else baseColor,
         modifier = modifier)
 }
-
-/** A row springs to its new place, and fades in and out, as the list changes. Classic rows just appear. */
-@Composable
-private fun LazyItemScope.rowMotion(motion: ActuaMotion): Modifier =
-    if (isExpressive()) Modifier.animateItem(motion.effects(0), motion.spatial(0), motion.effects(0)) else Modifier
 
 /** A text-only choice row in a picker sheet's card. */
 @Composable

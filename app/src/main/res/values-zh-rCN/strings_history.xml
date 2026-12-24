@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_history">历史记录</string>
+    <string name="settings_history_description">查看最近的交易更改并恢复已删除的交易</string>
+    <string name="history_filter_all">所有更改</string>
+    <string name="history_filter_deleted">已删除</string>
+    <string name="history_empty">暂无交易更改</string>
+    <string name="history_empty_deleted">没有已删除的交易</string>
+    <string name="history_show_older">显示更早的更改</string>
+    <string name="history_added">已添加</string>
+    <string name="history_edited">已编辑</string>
+    <string name="history_deleted">已删除</string>
+    <string name="history_restored">已恢复</string>
+    <string name="history_undo_change">撤销更改</string>
+    <string name="history_what_changed">更改内容</string>
+    <string name="history_split_changed">拆分明细已更改</string>
+    <string name="history_value_empty">（空）</string>
+    <string name="history_value_yes">是</string>
+    <string name="history_value_no">否</string>
+    <string name="history_blocked_changed">此交易之后又有更改，因此无法单独撤销这一步。</string>
+    <string name="history_blocked_unknown">此预算的日志中没有之前的值，因此无法撤销这一步。</string>
+    <string name="history_blocked_reconciled">此交易已对账。请先解锁，再撤销更改。</string>
+    <string name="history_blocked_account">该账户已删除，因此无法恢复此交易。</string>
+    <string name="history_done_restored">交易已恢复</string>
+    <string name="history_done_undone">更改已撤销</string>
+    <string name="history_undoing">正在撤销交易更改</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s：%2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s：%2$s → %3$s</string>
+</resources>

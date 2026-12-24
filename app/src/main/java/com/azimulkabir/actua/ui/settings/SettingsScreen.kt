@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
@@ -19,7 +20,6 @@ import com.azimulkabir.actua.ui.theme.LocalDesignStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -53,6 +53,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -246,6 +247,7 @@ fun SettingsScreen(
     onPayeeLocationsClick: () -> Unit = {},
     onReceiptAccountMappingsClick: () -> Unit = {},
     onManagePayeesClick: () -> Unit = {},
+    onTransactionHistoryClick: () -> Unit = {},
     onReportsClick: () -> Unit = {},
     /** Reports and Home appear under Insights only while they aren't tabs in the bottom bar. */
     showReportsShortcut: Boolean = true,
@@ -274,6 +276,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val balanceImpactPreferences = remember { DisplayPreferences(context) }
     var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
+    var keepReceiptPhotos by remember { mutableStateOf(balanceImpactPreferences.keepReceiptPhotos) }
     val uriHandler = LocalUriHandler.current
     val ratingScope = rememberCoroutineScope()
     // The manager reports isAvailable only once Play answers, so the Support row stays hidden until then.
@@ -441,7 +444,7 @@ fun SettingsScreen(
             titleState.expand()
         }
     }
-    BackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
+    PageBackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
     val motion = actuaMotion()
     AnimatedContent(
         targetState = destination,
@@ -600,6 +603,13 @@ fun SettingsScreen(
                         ) {
                             onImportTransactionsClick()
                         }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.settings_history),
+                            stringResource(R.string.settings_history_description),
+                            true,
+                            Icons.Outlined.History,
+                        ) { onTransactionHistoryClick() }
                     }
                     SettingsGroup(stringResource(R.string.settings_section_preferences)) {
                         SettingsRow(
@@ -747,6 +757,13 @@ fun SettingsScreen(
                     }
                     if (receiptPhotoFolder != null) {
                         SettingsGroup(stringResource(R.string.receipt_folder_group)) {
+                            SettingsToggle(
+                                stringResource(R.string.settings_keep_receipt_photos),
+                                stringResource(R.string.settings_keep_receipt_photos_description),
+                                keepReceiptPhotos,
+                                { keepReceiptPhotos = it; balanceImpactPreferences.keepReceiptPhotos = it },
+                            )
+                            SettingsDivider()
                             ReceiptPhotoFolderSection(receiptPhotoFolder, onReceiptPhotoFolderChanged)
                             SettingsDivider()
                             SettingsRow(

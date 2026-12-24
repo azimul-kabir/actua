@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.reports.insights
 
+import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -259,6 +261,10 @@ private fun Header(onShowDashboards: () -> Unit) {
 
 @Composable
 private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
+    if (isExpressive()) {
+        ActuaChoiceGroup(InsightsTab.entries.map { it to stringResource(it.label) }, selected, onSelect, maxLines = 1, scrolls = true)
+        return
+    }
     val scrollState = rememberScrollState()
     val tabWidths = remember { IntArray(InsightsTab.entries.size) }
     val edge = 4.dp
@@ -310,7 +316,13 @@ private fun Filters(
     accountNames: List<Pair<String, String>>,
     onAccountChoice: (String?) -> Unit,
 ) {
-    var accountsOpen by remember { mutableStateOf(false) }
+    if (isExpressive()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            ActuaChoiceGroup(InsightsPeriod.entries.map { it to periodLabel(it) }, period, onPeriod)
+            AccountsChip(accountChoice, accountNames, onAccountChoice)
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -319,26 +331,37 @@ private fun Filters(
         InsightsPeriod.entries.forEach { option ->
             InsightsChip(option == period, periodLabel(option)) { onPeriod(option) }
         }
-        Box {
-            val label = when (accountChoice) {
-                null -> stringResource(R.string.insights_accounts_budget)
-                ALL_ACCOUNTS -> stringResource(R.string.insights_accounts_all)
-                else -> accountNames.firstOrNull { it.first == accountChoice }?.second ?: stringResource(R.string.insights_accounts_budget)
-            }
-            FilterChip(
-                selected = false,
-                onClick = { accountsOpen = true },
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                modifier = Modifier.testTag("insightsAccounts"),
-            )
-            DropdownMenu(expanded = accountsOpen, onDismissRequest = { accountsOpen = false }) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_budget)) }, onClick = { accountsOpen = false; onAccountChoice(null) })
-                DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_all)) }, onClick = { accountsOpen = false; onAccountChoice(ALL_ACCOUNTS) })
-                if (accountNames.isNotEmpty()) HorizontalDivider()
-                accountNames.forEach { (id, name) ->
-                    DropdownMenuItem(text = { Text(name) }, onClick = { accountsOpen = false; onAccountChoice(id) })
-                }
+        AccountsChip(accountChoice, accountNames, onAccountChoice)
+    }
+}
+
+/** Opens a menu of which accounts the page counts. */
+@Composable
+private fun AccountsChip(
+    accountChoice: String?,
+    accountNames: List<Pair<String, String>>,
+    onAccountChoice: (String?) -> Unit,
+) {
+    var accountsOpen by remember { mutableStateOf(false) }
+    Box {
+        val label = when (accountChoice) {
+            null -> stringResource(R.string.insights_accounts_budget)
+            ALL_ACCOUNTS -> stringResource(R.string.insights_accounts_all)
+            else -> accountNames.firstOrNull { it.first == accountChoice }?.second ?: stringResource(R.string.insights_accounts_budget)
+        }
+        FilterChip(
+            selected = false,
+            onClick = { accountsOpen = true },
+            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            modifier = Modifier.testTag("insightsAccounts"),
+        )
+        DropdownMenu(expanded = accountsOpen, onDismissRequest = { accountsOpen = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_budget)) }, onClick = { accountsOpen = false; onAccountChoice(null) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_all)) }, onClick = { accountsOpen = false; onAccountChoice(ALL_ACCOUNTS) })
+            if (accountNames.isNotEmpty()) HorizontalDivider()
+            accountNames.forEach { (id, name) ->
+                DropdownMenuItem(text = { Text(name) }, onClick = { accountsOpen = false; onAccountChoice(id) })
             }
         }
     }
@@ -604,7 +627,9 @@ private fun LazyListScope.spendingItems(
     onDrill: (ReportCategory) -> Unit,
 ) {
     item(key = "groupBy") {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        if (isExpressive()) {
+            ActuaChoiceGroup(InsightsGroupBy.entries.map { it to groupByLabel(it) }, groupBy, onGroupBy, maxLines = 1, scrolls = true)
+        } else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             InsightsGroupBy.entries.forEach { option ->
                 InsightsChip(option == groupBy, groupByLabel(option)) { onGroupBy(option) }
             }

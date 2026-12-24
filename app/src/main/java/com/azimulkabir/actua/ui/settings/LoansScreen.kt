@@ -1,9 +1,12 @@
 package com.azimulkabir.actua.ui.settings
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.azimulkabir.actua.ui.components.ActuaCardListItem
 import com.azimulkabir.actua.ui.components.ActuaProgress
+import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
+import com.azimulkabir.actua.ui.components.cardListSpacing
 import com.azimulkabir.actua.ui.components.centsToInput
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -35,7 +37,6 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.DayDate
@@ -77,6 +79,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.theme.isExpressive
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
@@ -100,6 +103,7 @@ fun LoansScreen(
 ) {
     var editing by remember { mutableStateOf<LoanStatus?>(null) }
     var adding by remember { mutableStateOf(false) }
+    val expressive = isExpressive()
     val candidates = loanCandidates(accounts, loans.mapTo(mutableSetOf()) { it.accountId })
 
     Column(modifier.fillMaxSize()) {
@@ -109,7 +113,7 @@ fun LoansScreen(
             }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            verticalArrangement = cardListSpacing()) {
             if (loans.isEmpty()) item {
                 Text(stringResource(R.string.loans_empty),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -118,10 +122,12 @@ fun LoansScreen(
             if (candidates.isEmpty()) item {
                 Text(stringResource(R.string.loans_off_budget_hint),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp))
+                    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = if (expressive) Spacing.md else 0.dp))
             }
-            items(loans, key = { it.accountId }) { loan ->
-                LoanRow(loan, hideDecimalPlaces, Modifier.padding(horizontal = 16.dp).clickable { editing = loan })
+            itemsIndexed(loans, key = { _, loan -> loan.accountId }) { index, loan ->
+                ActuaCardListItem(GroupPosition.of(index, loans.size), onClick = { editing = loan }, listItemMotion()) {
+                    LoanRow(loan, hideDecimalPlaces)
+                }
             }
         }
     }
@@ -148,7 +154,7 @@ internal fun payoffMonthText(month: DayDate): String =
     )
 
 @Composable
-private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier = Modifier) {
+private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean) {
     val balance = formatMoneyCents(loan.balanceCents, hideDecimals)
     val percent = if (loan.isPaidOff) stringResource(R.string.loans_paid_off)
         else stringResource(R.string.loans_paid_off_percent, paidOffPercentText(loan.paidOffPermille))
@@ -166,31 +172,29 @@ private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier 
     }
     val description = stringResource(R.string.loans_row_description, loan.accountName, balance, percent, paymentText) +
         (payoff?.let { ", $it" }.orEmpty())
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(
-            Modifier.padding(12.dp).clearAndSetSemantics { contentDescription = description },
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(Modifier.fillMaxWidth()) {
-                Text(loan.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text(
-                    balance,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (loan.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
-                )
-            }
-            ActuaProgress(loan.paidOffPermille / 1000f, Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth()) {
-                Text(percent, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text(paymentText,
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            payoff?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall,
-                    color = if (loan.payoffMonth() == null) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    Column(
+        Modifier.padding(12.dp).clearAndSetSemantics { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(loan.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(
+                balance,
+                fontWeight = FontWeight.SemiBold,
+                color = if (loan.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
+            )
+        }
+        ActuaProgress(loan.paidOffPermille / 1000f, Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth()) {
+            Text(percent, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(paymentText,
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        payoff?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall,
+                color = if (loan.payoffMonth() == null) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

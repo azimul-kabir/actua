@@ -29,7 +29,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextFieldDefaults
-import com.azimulkabir.actua.ui.components.chipPlacement
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.components.expressiveFieldColors
 import com.azimulkabir.actua.ui.components.expressiveFieldShape
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -184,7 +184,7 @@ internal fun TagAutocompleteField(
             ) {
                 items(matches, key = { it.id }) { tag ->
                     SuggestionChip(
-                        modifier = chipPlacement(),
+                        modifier = listItemMotion(),
                         onClick = insert@{
                             val current = activeTagToken(fieldValue.text, fieldValue.selection.end) ?: return@insert
                             val (text, cursor) = replaceActiveTag(fieldValue.text, current, tag.tag)
@@ -204,7 +204,7 @@ internal fun TagAutocompleteField(
                 }
                 if (showCreate && token != null) item(key = "create") {
                     SuggestionChip(
-                        modifier = chipPlacement(),
+                        modifier = listItemMotion(),
                         onClick = insert@{
                             val current = activeTagToken(fieldValue.text, fieldValue.selection.end) ?: return@insert
                             val created = onCreateTag(current.name) ?: return@insert

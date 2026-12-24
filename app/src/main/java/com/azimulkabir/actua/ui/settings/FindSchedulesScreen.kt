@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Checkbox
@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaPageListItem
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +32,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.RecurConfig
@@ -48,7 +51,7 @@ fun FindSchedulesScreen(
 ) {
     var selectedIds by remember(proposals) { mutableStateOf(emptySet<String>()) }
     val selected = proposals.orEmpty().filter { it.proposal.id in selectedIds }.map { it.proposal }
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_find_schedules), onBack = onBack) {
             TextButton(onClick = { onCreate(selected) }, enabled = selected.isNotEmpty()) {
@@ -84,34 +87,38 @@ fun FindSchedulesScreen(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
-                items(proposals, key = { it.proposal.id }) { item ->
+                itemsIndexed(proposals, key = { _, item -> item.proposal.id }) { index, item ->
                     val checked = item.proposal.id in selectedIds
-                    Row(
-                        Modifier.fillMaxWidth().clickable {
-                            selectedIds = if (checked) selectedIds - item.proposal.id
-                            else selectedIds + item.proposal.id
-                        }.padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    ActuaPageListItem(
+                        GroupPosition.of(index, proposals.size), listItemMotion(), dividerInset = 56.dp,
+                        classicDivider = { HorizontalDivider(Modifier.padding(start = 56.dp)) },
                     ) {
-                        Checkbox(checked = checked, onCheckedChange = null)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(Modifier.fillMaxWidth()) {
-                                Text(item.payeeName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                Text(formatMoneyCents(item.proposal.amount, hideDecimalPlaces))
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                selectedIds = if (checked) selectedIds - item.proposal.id
+                                else selectedIds + item.proposal.id
+                            }.padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = null)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(Modifier.fillMaxWidth()) {
+                                    Text(item.payeeName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                    Text(formatMoneyCents(item.proposal.amount, hideDecimalPlaces))
+                                }
+                                Text(
+                                    recurrenceLabel(item.proposal.config),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    item.accountName,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
-                            Text(
-                                recurrenceLabel(item.proposal.config),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                item.accountName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
                     }
-                    HorizontalDivider(Modifier.padding(start = 56.dp))
                 }
             }
         }

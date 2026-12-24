@@ -107,15 +107,15 @@ class ActuaMotion internal constructor(private val scheme: MotionScheme?) {
             (fadeOut(effects(140)) + slideOutHorizontally(spatial(220, MotionSpeed.Slow)) { -from * it / 10 })
     }
 
-    /** A screen opening out of the button at [origin], and [closeTo] it again. */
-    fun openFrom(origin: TransformOrigin): ContentTransform =
-        (fadeIn(effects(220)) + scaleIn(spatial(300, MotionSpeed.Slow), initialScale = 0.4f, transformOrigin = origin)) togetherWith
+    /** A screen opening out of what was tapped at [origin], and [closeTo] it again. It starts at [scale] of its size. */
+    fun openFrom(origin: TransformOrigin, scale: Float = 0.4f): ContentTransform =
+        (fadeIn(effects(220)) + scaleIn(spatial(300, MotionSpeed.Slow), initialScale = scale, transformOrigin = origin)) togetherWith
             fadeOut(effects(140))
 
     /** The reverse of [openFrom]. */
-    fun closeTo(origin: TransformOrigin): ContentTransform =
+    fun closeTo(origin: TransformOrigin, scale: Float = 0.4f): ContentTransform =
         fadeIn(effects(220)) togetherWith
-            (fadeOut(effects(140)) + scaleOut(effects(220), targetScale = 0.4f, transformOrigin = origin))
+            (fadeOut(effects(140)) + scaleOut(effects(220), targetScale = scale, transformOrigin = origin))
 
     /** Switching between two top-level screens, neither of which is deeper than the other. */
     fun screenSwitch(): ContentTransform =

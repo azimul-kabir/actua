@@ -8,27 +8,23 @@ import org.junit.Test
 
 class TabWidthsTest {
     @Test
-    fun fourTabsKeepTheirLabelsOnAPhone() {
-        assertEquals(TabLabels.All, tabWidths(411.dp, 4, hasButton = true, showLabels = true, fontScale = 1f).labels)
-    }
-
-    @Test
-    fun onlyTheOpenTabIsLabelledWithFiveTabsOrLargeText() {
-        val five = tabWidths(411.dp, 5, hasButton = true, showLabels = true, fontScale = 1f)
-        assertEquals(TabLabels.OpenTabOnly, five.labels)
-        assertTrue(five.open > five.closed)
-        assertEquals(TabLabels.OpenTabOnly, tabWidths(360.dp, 4, hasButton = true, showLabels = true, fontScale = 1.3f).labels)
+    fun onlyTheOpenTabIsLabelledForAnyNumberOfTabs() {
+        for (tabs in 2..5) {
+            val widths = tabWidths(411.dp, tabs, hasButton = true, showLabels = true)
+            assertEquals(TabLabels.OpenTabOnly, widths.labels)
+            assertTrue("the open one of $tabs tabs is wider", widths.open > widths.closed)
+        }
     }
 
     @Test
     fun labelsStayOffWhenTheUserTurnedThemOff() {
-        assertEquals(TabLabels.None, tabWidths(411.dp, 3, hasButton = true, showLabels = false, fontScale = 1f).labels)
+        assertEquals(TabLabels.None, tabWidths(411.dp, 3, hasButton = true, showLabels = false).labels)
     }
 
     @Test
     fun twoToFiveTabsAndTheButtonFitA320DpScreen() {
-        for (tabs in 2..5) for (labels in listOf(true, false)) for (scale in listOf(1f, 1.3f)) {
-            val widths = tabWidths(320.dp, tabs, hasButton = true, showLabels = labels, fontScale = scale)
+        for (tabs in 2..5) for (labels in listOf(true, false)) {
+            val widths = tabWidths(320.dp, tabs, hasButton = true, showLabels = labels)
             assertTrue("$tabs tabs are at least 48 dp wide", minOf(widths.closed, widths.open) >= 48.dp)
             val bar: Dp = widths.total(tabs) + (widths.sideMargin + widths.edgePadding) * 2 + 64.dp
             assertTrue("$tabs tabs take $bar", bar <= 320.01.dp)

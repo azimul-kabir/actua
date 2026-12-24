@@ -68,6 +68,8 @@
     <string name="settings_keep_last_transaction_date_description">New transactions start with the date of the last one you added, until you close the app</string>
     <string name="settings_show_balance_impact">Show balance impact</string>
     <string name="settings_show_balance_impact_description">Briefly show how a transaction changed its category balance</string>
+    <string name="settings_keep_receipt_photos">Keep receipt photos</string>
+    <string name="settings_keep_receipt_photos_description">Start with the photo kept after each scan. You can still turn it off for a transaction before saving.</string>
     <string name="settings_account_monthly_summary">Account monthly summary</string>
     <string name="settings_account_monthly_summary_description">Show Income, Expenses and Net at the top of Accounts</string>
     <string name="settings_current_balance_summary">Current balance summary</string>

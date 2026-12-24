@@ -1,13 +1,25 @@
 package com.azimulkabir.actua.ui.reports
 
+import com.azimulkabir.actua.ui.navigation.usesTwoPanes
+import com.azimulkabir.actua.ui.components.SidePane
+import com.azimulkabir.actua.ui.components.firstPane
+import com.azimulkabir.actua.ui.components.animatedPaneShare
+import com.azimulkabir.actua.ui.components.PageBackHandler
+import com.azimulkabir.actua.ui.reports.charts.rememberChartMorph
+import com.azimulkabir.actua.ui.components.ActuaToggleChip
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaPageListItem
 import com.azimulkabir.actua.ui.components.CollapsingTitlePage
 import com.azimulkabir.actua.ui.components.CollapsingTitleState
+import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.reports.charts.rememberChartReveal
 import com.azimulkabir.actua.ui.theme.actuaPillShape
@@ -46,6 +58,7 @@ import com.azimulkabir.actua.model.ReportViewFilter
 import com.azimulkabir.actua.data.reports.DashboardPeriod
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.transactions.TRANSACTION_DIVIDER_INSET
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -368,10 +381,13 @@ fun ReportsScreen(
         }
     }
     // While the full-screen view covers the dashboard, hide it from accessibility services.
-    val covered = expandedWidgetId != null || isCreatingReport || editingReport != null
+    // On a wide window the report opens beside the dashboard instead of over it.
+    val twoPanes = usesTwoPanes()
+    val paneShare = animatedPaneShare(twoPanes && expandedWidgetId != null)
+    val covered = (expandedWidgetId != null && !twoPanes) || isCreatingReport || editingReport != null
     val pageModifier = if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()
     Box(modifier.fillMaxSize()) {
-    ReportsPage(expressive, titleState, pageModifier, actions = {
+    ReportsPage(expressive, titleState, Modifier.firstPane(paneShare).then(pageModifier), actions = {
         // As in the toolbar below, there is nothing to manage until a dashboard has loaded.
         if (!isLoading || selected != null) {
             if (showManage) manageButton()
@@ -555,7 +571,7 @@ fun ReportsScreen(
                     loading = false
                 }
             }
-            FullScreenWidget(
+            SidePane(twoPanes, paneShare) { FullScreenWidget(
                 widget = ranged ?: base,
                 hideDecimals = hideDecimalPlaces,
                 showSummary = showReportSummary,
@@ -570,7 +586,7 @@ fun ReportsScreen(
                 onBack = { expandedWidgetId = null },
                 backEnabled = currentDrill == null,
                 onExportCsv = onExportReportCsv,
-            )
+            ) }
         }
     }
     if (describingReport) {
@@ -584,7 +600,7 @@ fun ReportsScreen(
         )
     }
     if (isCreatingReport || editingReport != null) {
-        androidx.activity.compose.BackHandler {
+        PageBackHandler {
             isCreatingReport = false
             editingReport = null
         }
@@ -1054,33 +1070,38 @@ internal fun DrillDownSheet(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                FilterChip(
-                                    selected = isDateSort,
-                                    onClick = {
-                                        sortOrder = if (sortOrder == DrillDownSortOrder.DATE_DESC) {
-                                            DrillDownSortOrder.DATE_ASC
-                                        } else {
-                                            DrillDownSortOrder.DATE_DESC
-                                        }
-                                    },
-                                    label = { Text(if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓") },
-                                    modifier = Modifier.testTag("sortDateChip"),
-                                )
-                                val isAmount = sortOrder == DrillDownSortOrder.AMOUNT_DESC || sortOrder == DrillDownSortOrder.AMOUNT_ASC
-                                FilterChip(
-                                    selected = isAmount,
-                                    onClick = {
-                                        sortOrder = if (sortOrder == DrillDownSortOrder.AMOUNT_DESC) {
-                                            DrillDownSortOrder.AMOUNT_ASC
-                                        } else {
-                                            DrillDownSortOrder.AMOUNT_DESC
-                                        }
-                                    },
-                                    label = { Text(if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓") },
-                                    modifier = Modifier.testTag("sortAmountChip"),
-                                )
-                                if (isDateSort) {
+                                val sortByDate = {
+                                    sortOrder = if (sortOrder == DrillDownSortOrder.DATE_DESC) DrillDownSortOrder.DATE_ASC else DrillDownSortOrder.DATE_DESC
+                                }
+                                val sortByAmount = {
+                                    sortOrder = if (sortOrder == DrillDownSortOrder.AMOUNT_DESC) DrillDownSortOrder.AMOUNT_ASC else DrillDownSortOrder.AMOUNT_DESC
+                                }
+                                val dateLabel = if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓"
+                                val amountLabel = if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓"
+                                if (isExpressive()) {
+                                    // Choosing the current one again turns the order around.
+                                    ActuaChoiceGroup(
+                                        options = listOf(true to dateLabel, false to amountLabel),
+                                        selected = isDateSort,
+                                        onSelect = { byDate -> if (byDate) sortByDate() else sortByAmount() },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
                                     FilterChip(
+                                        selected = isDateSort,
+                                        onClick = sortByDate,
+                                        label = { Text(dateLabel) },
+                                        modifier = Modifier.testTag("sortDateChip"),
+                                    )
+                                    FilterChip(
+                                        selected = !isDateSort,
+                                        onClick = sortByAmount,
+                                        label = { Text(amountLabel) },
+                                        modifier = Modifier.testTag("sortAmountChip"),
+                                    )
+                                }
+                                if (isDateSort) {
+                                    ActuaToggleChip(
                                         selected = groupByDay,
                                         onClick = { groupByDay = !groupByDay },
                                         label = { Text("Group by day") },
@@ -1142,23 +1163,29 @@ internal fun DrillDownSheet(
                                     )
                                 }
                             }
-                            items(day, key = { it.id }) { tx ->
-                                TransactionRow(
-                                    tx, hideDecimals,
-                                    showDate = false, showAccount = true,
-                                    onClick = { onEditTransaction?.invoke(tx) },
-                                    onLongClick = {},
-                                )
+                            itemsIndexed(day, key = { _, tx -> tx.id }) { index, tx ->
+                                ActuaPageListItem(GroupPosition.of(index, day.size), listItemMotion(), TRANSACTION_DIVIDER_INSET) {
+                                    TransactionRow(
+                                        tx, hideDecimals,
+                                        showDate = false, showAccount = true,
+                                        onClick = { onEditTransaction?.invoke(tx) },
+                                        onLongClick = {},
+                                        showDivider = !isExpressive(),
+                                    )
+                                }
                             }
                         }
                     } else {
-                        items(filteredRows, key = { it.id }) { tx ->
-                            TransactionRow(
-                                tx, hideDecimals,
-                                showDate = true, showAccount = true,
-                                onClick = { onEditTransaction?.invoke(tx) },
-                                onLongClick = {},
-                            )
+                        itemsIndexed(filteredRows, key = { _, tx -> tx.id }) { index, tx ->
+                            ActuaPageListItem(GroupPosition.of(index, filteredRows.size), listItemMotion(), TRANSACTION_DIVIDER_INSET) {
+                                TransactionRow(
+                                    tx, hideDecimals,
+                                    showDate = true, showAccount = true,
+                                    onClick = { onEditTransaction?.invoke(tx) },
+                                    onLongClick = {},
+                                    showDivider = !isExpressive(),
+                                )
+                            }
                         }
                     }
                 }
@@ -1276,7 +1303,9 @@ private fun PeriodPickerDialog(
         title = { Text("Choose period") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (isExpressive()) {
+                    ActuaChoiceGroup(listOf(false to "Month", true to "Year"), yearly, { yearly = it })
+                } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !yearly, onClick = { yearly = false }, label = { Text("Month") })
                     FilterChip(selected = yearly, onClick = { yearly = true }, label = { Text("Year") })
                 }
@@ -1874,7 +1903,9 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     val rounded = isExpressive()
-    val reveal = rememberChartReveal(points)
+    val morph = rememberChartMorph(
+        remember(points) { listOf(points.map { it.primaryCents.absoluteValue.toFloat() / maximum }) }, growFrom = 0f,
+    )
     Canvas(
         Modifier.fillMaxWidth().height(140.dp)
             .semantics { contentDescription = "Bar chart with ${points.size} periods. Tap a bar to read its value." }
@@ -1889,7 +1920,7 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
         val barWidth = (slot * 0.7f).coerceAtLeast(1f)
         points.forEachIndexed { i, p ->
             val full = p.primaryCents.absoluteValue.toFloat() / maximum * size.height
-            val h = if (rounded) full * reveal.value else full
+            val h = morph?.let { it[0, i] * size.height } ?: full
             val color = if (p.primaryCents < 0) expenseColor else incomeColor
             val shown = if (i == active) color else color.copy(alpha = 0.6f)
             val topLeft = Offset(slot * i + (slot - barWidth) / 2, size.height - h)
@@ -1941,6 +1972,8 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
     var selected by rememberSaveable(points.size) { mutableStateOf<Int?>(null) }
     val active = selected?.takeIf { it in points.indices }
     val scale = remember(points) { StackedBarScale.of(points) }
+    // The stacks grow out of the zero line in Expressive.
+    val reveal = rememberChartReveal(points).takeIf { isExpressive() }
 
     active?.let { i ->
         val point = points[i]
@@ -1988,7 +2021,7 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
             var up = size.height * scale.zeroFraction
             var down = up
             point.segments.forEach { segment ->
-                val h = scale.fraction(segment.spentCents) * size.height
+                val h = scale.fraction(segment.spentCents) * size.height * (reveal?.value ?: 1f)
                 val top = if (scale.growsUp(segment.spentCents)) up - h else down
                 if (h > 0f) {
                     val color = colorByName[segment.name] ?: fallbackColor
@@ -2453,7 +2486,7 @@ private fun FullScreenWidget(
     backEnabled: Boolean,
     onExportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
 ) {
-    androidx.activity.compose.BackHandler(enabled = backEnabled, onBack = onBack)
+    PageBackHandler(enabled = backEnabled, onBack = onBack)
     val isIncomeBreakdown = widget.sourceType == IncomeBreakdown.SOURCE_TYPE
     val rangeOptions = if (isIncomeBreakdown) ReportRange.incomeBreakdownOptions else ReportRange.dashboardOptions
     val table = remember(widget, hideDecimals) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }
@@ -2479,7 +2512,17 @@ private fun FullScreenWidget(
                 )
                 if (loading) ActuaLoading(Modifier.size(20.dp).padding(end = 4.dp), strokeWidth = 2.dp)
             }
-            if (rangeAvailable) {
+            if (rangeAvailable && isExpressive()) {
+                ActuaChoiceGroup(
+                    options = listOf<Pair<ReportRange?, String>>(null to if (isIncomeBreakdown) "This month" else "As saved") +
+                        rangeOptions.map { it to it.label },
+                    selected = range,
+                    onSelect = onRangeChange,
+                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal),
+                    maxLines = 1,
+                    scrolls = true,
+                )
+            } else if (rangeAvailable) {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.screenHorizontal),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2494,7 +2537,12 @@ private fun FullScreenWidget(
                     }
                 }
             }
-            androidx.compose.material3.TabRow(selectedTabIndex = tab) {
+            if (isExpressive()) ActuaChoiceGroup(
+                options = listOf(0 to "Chart", 1 to "Data table"),
+                selected = tab,
+                onSelect = onTabChange,
+                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
+            ) else androidx.compose.material3.TabRow(selectedTabIndex = tab) {
                 androidx.compose.material3.Tab(selected = tab == 0, onClick = { onTabChange(0) }, text = { Text("Chart") })
                 androidx.compose.material3.Tab(selected = tab == 1, onClick = { onTabChange(1) }, text = { Text("Data table") })
             }

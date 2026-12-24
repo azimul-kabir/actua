@@ -1,5 +1,13 @@
 package com.azimulkabir.actua.ui.transactions
 
+import kotlinx.coroutines.delay
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Arrangement
@@ -89,22 +97,37 @@ private fun Shortcut(text: String, icon: ImageVector, onClick: () -> Unit) {
 @Composable
 internal fun SaveSplitButton(enabled: Boolean, onSave: () -> Unit, onSaveAndAddAnother: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
+    // The button is down to its check mark for a moment after saving.
+    var saves by remember { mutableIntStateOf(0) }
+    var saved by remember { mutableStateOf(false) }
+    LaunchedEffect(saves) {
+        if (saves == 0) return@LaunchedEffect
+        saved = true
+        delay(SAVED_MILLIS)
+        saved = false
+    }
     val chevron by chevronRotation(menuOpen, collapsedDegrees = 180f, expandedDegrees = 0f)
     val height = Sizes.primaryButtonHeight
+    val motion = actuaMotion()
     val options = stringResource(R.string.transaction_save_options)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(SplitButtonDefaults.Spacing),
     ) {
         SplitButtonDefaults.LeadingButton(
-            onClick = onSave,
+            onClick = { saves++; onSave() },
             modifier = Modifier.weight(1f).height(height),
             enabled = enabled,
             shapes = SplitButtonDefaults.leadingButtonShapesFor(height),
             contentPadding = SplitButtonDefaults.leadingButtonContentPaddingFor(height),
         ) {
-            Icon(Icons.Outlined.Check, contentDescription = null)
-            Text(stringResource(R.string.action_save), Modifier.padding(start = Spacing.sm))
+            Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.action_save).takeIf { saved })
+            // The words fold away towards the check mark.
+            AnimatedVisibility(
+                visible = !saved,
+                enter = fadeIn(motion.effects(0)) + expandHorizontally(motion.spatial(0)),
+                exit = fadeOut(motion.effects(0, MotionSpeed.Fast)) + shrinkHorizontally(motion.effects(0, MotionSpeed.Fast)),
+            ) { Text(stringResource(R.string.action_save), Modifier.padding(start = Spacing.sm), maxLines = 1) }
         }
         Box {
             SplitButtonDefaults.TrailingButton(
@@ -121,6 +144,7 @@ internal fun SaveSplitButton(enabled: Boolean, onSave: () -> Unit, onSaveAndAddA
             ActuaDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 ActuaMenuItem(stringResource(R.string.transaction_save_and_add_another), Icons.Outlined.Add) {
                     menuOpen = false
+                    saves++
                     onSaveAndAddAnother()
                 }
             }
@@ -128,15 +152,28 @@ internal fun SaveSplitButton(enabled: Boolean, onSave: () -> Unit, onSaveAndAddA
     }
 }
 
-/** A part of the form that opens into place when it is added; in Classic it is just there. */
+/**
+ * A part of the form that opens into place when it is added, and closes when [leaving] before [onLeft] takes it away.
+ * In Classic it is just there. Sections are told apart by their position only, so change [generation] whenever one is
+ * taken away: the sections that moved up then stay as they are.
+ */
 @Composable
-internal fun ArrivingSection(content: @Composable () -> Unit) {
+internal fun ArrivingSection(leaving: Boolean, generation: Int, onLeft: () -> Unit, content: @Composable () -> Unit) {
     if (!isExpressive()) {
         content()
         return
     }
+    val firstGeneration = remember { generation }
+    val state = remember(generation) { MutableTransitionState(generation != firstGeneration) }
+    state.targetState = !leaving
+    val motion = actuaMotion()
     AnimatedVisibility(
-        visibleState = remember { MutableTransitionState(false).apply { targetState = true } },
-        enter = actuaMotion().expandAndReveal(),
+        visibleState = state,
+        enter = motion.expandAndReveal(),
+        exit = motion.collapseAndConceal(),
     ) { content() }
+    val left = leaving && state.isIdle && !state.currentState
+    LaunchedEffect(left) { if (left) onLeft() }
 }
+
+private const val SAVED_MILLIS = 1_200L

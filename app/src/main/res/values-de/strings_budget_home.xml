@@ -435,4 +435,24 @@
     <string name="home_pace_same">Gleich viel wie im Vormonat zum selben Zeitpunkt</string>
     <string name="home_pace_chart_description">Bisherige Ausgaben: %1$s. Vormonat bis zum selben Tag: %2$s.</string>
     <string name="home_view_all_categories">Alle Kategorien anzeigen</string>
+    <string name="home_safe_to_spend">Verfügbar pro Tag</string>
+    <string name="home_needs_a_look">Im Blick behalten</string>
+    <string name="home_safe_to_spend_empty">Sobald du aus einigen Kategorien regelmäßig Geld ausgibst, siehst du hier, wie viel du pro Tag ausgeben kannst.</string>
+    <string name="home_safe_to_spend_detail">Noch %1$s in deinen Alltagskategorien</string>
+    <string name="home_needs_a_look_empty">Budgetiere diesen Monat deine Kategorien, um zu sehen, welche Aufmerksamkeit brauchen.</string>
+    <string name="home_runs_out">Reicht etwa bis %1$s</string>
+    <string name="home_over_by">%1$s überzogen</string>
+    <string name="home_spent_of">%1$s von %2$s</string>
+    <plurals name="home_safe_to_spend_days">
+        <item quantity="one">pro Tag für den letzten Tag des Monats</item>
+        <item quantity="other">pro Tag für die nächsten %1$d Tage</item>
+    </plurals>
+    <plurals name="home_needs_a_look_on_track">
+        <item quantity="one">%1$d Kategorie im Plan</item>
+        <item quantity="other">%1$d Kategorien im Plan</item>
+    </plurals>
+    <plurals name="home_needs_a_look_more">
+        <item quantity="one">%1$d weitere Kategorie braucht Aufmerksamkeit</item>
+        <item quantity="other">%1$d weitere Kategorien brauchen Aufmerksamkeit</item>
+    </plurals>
 </resources>

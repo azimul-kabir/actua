@@ -239,10 +239,12 @@ total:
 
 ### Keeping a receipt photo
 
-After a scan you can turn on "Keep the receipt photo" before saving the transaction:
+After a scan you can turn on "Keep the receipt photo" before saving the transaction. "Keep
+receipt photos" in Manage → Transactions & Accounts → Receipt photos, off by default, starts
+it on after each scan:
 - The photo is stored as a compressed copy (longest side 1600 pixels) in Actua's private
   storage on this phone, in a folder per budget, named after the transaction. You can open
-  it again from the transaction and remove it there.
+  it again from the transaction or its details and remove it there.
 - Photos are never synced to an Actual server. Encrypted WebDAV backups include kept photos
   from private storage and the currently accessible receipt folder, and restore them with their
   transactions. Local backups, Export archive and Google Drive backups still exclude photos.
@@ -281,7 +283,8 @@ off by default.
 
 Actua has no AI service of its own and includes no API key. These features stay
 off until you set up a provider in Manage → AI assistant with your own API key
-or your own server.
+or your own server. On a new install the AI assistant itself is off, and no AI
+feature is shown until you turn it on there.
 
 - **You start every request.** Each feature first shows where the data goes and
   asks you to confirm. Nothing is sent in the background.

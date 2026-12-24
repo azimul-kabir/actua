@@ -7,11 +7,23 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Added
 
 - Added a "Try the new design" switch under Manage > Appearance, off by default, for an early look at Actua’s Material 3 Expressive design ([#2291](https://github.com/azimul-kabir/actua/pull/2291))
+- Added an on/off switch for the AI assistant under Manage > AI assistant, off on new installs ([#2318](https://github.com/azimul-kabir/actua/pull/2318))
 - Added an Expressive widget style to the Supporter extras, with round buttons and accent tiles ([#2311](https://github.com/azimul-kabir/actua/pull/2311))
+- Added a "Keep receipt photos" setting under Manage > Transactions & Accounts, off by default, that keeps the photo of every scanned receipt ([#2323](https://github.com/azimul-kabir/actua/pull/2323))
+- Added a Receipt photo row to the transaction details, so a kept photo can be viewed without editing ([#2325](https://github.com/azimul-kabir/actua/pull/2325))
+- Added a History screen under Manage that lists recent transaction changes, restores deleted transactions and undoes edits ([#2334](https://github.com/azimul-kabir/actua/pull/2334))
+- Home in the new design shows what is safe to spend each day and which categories won’t last the month ([#2332](https://github.com/azimul-kabir/actua/pull/2332))
+
+### Changed
+
+- The account picker on the transaction form now lists on-budget accounts first, then off-budget ones, in the Accounts screen order ([#2324](https://github.com/azimul-kabir/actua/pull/2324))
+- The floating tab bar in the new design now labels only the open tab ([#2331](https://github.com/azimul-kabir/actua/pull/2331))
 
 ### Fixed
 
 - Fixed the day headings in report transaction lists showing raw dates such as 20261222 ([#2286](https://github.com/azimul-kabir/actua/pull/2286))
+- Scan receipt now asks Samsung’s camera app for the rear camera instead of the selfie camera ([#2326](https://github.com/azimul-kabir/actua/pull/2326))
+- Fixed Customize Tab Bar not letting a fifth tab be added in the new design ([#2330](https://github.com/azimul-kabir/actua/pull/2330))
 
 ## [3.3.0] - 2026-12-24
 

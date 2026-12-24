@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="settings_history">History</string>
+    <string name="settings_history_description">See recent transaction changes and restore deleted ones</string>
+    <string name="history_filter_all">All changes</string>
+    <string name="history_filter_deleted">Deleted</string>
+    <string name="history_empty">No changes to transactions yet</string>
+    <string name="history_empty_deleted">No deleted transactions</string>
+    <string name="history_show_older">Show older changes</string>
+    <string name="history_added">Added</string>
+    <string name="history_edited">Edited</string>
+    <string name="history_deleted">Deleted</string>
+    <string name="history_restored">Restored</string>
+    <string name="history_undo_change">Undo change</string>
+    <string name="history_what_changed">What changed</string>
+    <string name="history_split_changed">Split lines changed</string>
+    <string name="history_value_empty">(empty)</string>
+    <string name="history_value_yes">Yes</string>
+    <string name="history_value_no">No</string>
+    <string name="history_blocked_changed">This transaction changed again later, so this step can’t be undone on its own.</string>
+    <string name="history_blocked_unknown">This budget’s log doesn’t have the earlier values, so this step can’t be undone.</string>
+    <string name="history_blocked_reconciled">This transaction is reconciled. Unlock it before undoing a change.</string>
+    <string name="history_blocked_account">The account was deleted, so this transaction can’t be brought back.</string>
+    <string name="history_done_restored">Transaction restored</string>
+    <string name="history_done_undone">Change undone</string>
+    <string name="history_undoing">Undoing a transaction change</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s: %2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s: %2$s → %3$s</string>
+</resources>

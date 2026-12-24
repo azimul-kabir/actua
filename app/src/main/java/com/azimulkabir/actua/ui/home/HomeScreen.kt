@@ -1,5 +1,10 @@
 package com.azimulkabir.actua.ui.home
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.azimulkabir.actua.ui.components.sharedContainer
+import com.azimulkabir.actua.ui.components.accountElement
+import com.azimulkabir.actua.ui.components.homeCardElement
+import com.azimulkabir.actua.ui.components.LocalOpenedElements
 import com.azimulkabir.actua.ui.components.ActuaProgressBar
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.CollapsingTitlePage
@@ -173,6 +178,7 @@ fun HomeScreen(
     val expressive = isExpressive()
     val titleState = rememberCollapsingTitleState()
     val arrival = rememberHomeArrival()
+    val opened = LocalOpenedElements.current
     RootRequestEffect(returnToRootRequest) {
         listState.animateScrollToItem(0)
         titleState.expand()
@@ -212,8 +218,20 @@ fun HomeScreen(
             }
         }
         sections.forEachIndexed { index, section ->
+            // The card grows into the screen that it opens.
+            val element = homeCardElement(section.name)
+            val openBudget = { opened.open(element); onBudgetClick() }
+            val openCategory = { category: String -> opened.open(element); onCategoryClick(category) }
+            val openAccounts = { opened.open(element); onAccountsClick() }
+            val openSchedules = { opened.open(element); onSchedulesClick() }
+            val openTransactions = { opened.open(element); onTransactionsClick() }
+            val openReport = { id: String -> opened.open(element); onReportClick(id) }
+            val openReports = { opened.open(element); onReportsClick() }
             item(key = section.name) {
-                Column(arrival?.card(index) ?: Modifier) {
+                Column(
+                    (arrival?.card(index) ?: Modifier)
+                        .sharedContainer(element.takeIf { section in HeaderlessSections }, HomeCardShape),
+                ) {
                 CompositionLocalProvider(
                     LocalSectionCollapse provides SectionCollapse(section, section in collapsedSections, onToggleCollapsed),
                 ) {
@@ -221,27 +239,34 @@ fun HomeScreen(
                     HomeSection.GREETING -> GreetingCard(greetingFigures, greetingNickname)
                     HomeSection.READY_TO_BUDGET -> ReadyToBudgetHero(
                         projection.budgetOverview, hideDecimalPlaces,
-                        projection.spendingPace.takeUnless { projection.isOffCurrentMonth }, onBudgetClick)
+                        projection.spendingPace.takeUnless { projection.isOffCurrentMonth }, openBudget)
+                    HomeSection.SAFE_TO_SPEND -> projection.outlook?.let {
+                        SafeToSpendCard(it, hideDecimalPlaces, openBudget)
+                    }
+                    HomeSection.NEEDS_A_LOOK -> projection.outlook?.let { outlook ->
+                        DashboardSectionHeader(stringResource(section.titleRes))
+                        CollapsibleBody { NeedsALookCard(outlook, hideDecimalPlaces, openBudget, openCategory) }
+                    }
                     HomeSection.FAVORITE_CATEGORIES -> FavoriteCategoriesSection(
                         projection.favoriteCategories, hideDecimalPlaces, budgetDisplay, scheduleFunding,
-                        onBudgetClick, onCategoryClick)
+                        openBudget, openCategory)
                     HomeSection.FAVORITE_ACCOUNTS -> FavoriteAccountsSection(
-                        projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, creditCardAccountIds, onAccountsClick, onAccountClick)
+                        projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, creditCardAccountIds, openAccounts, onAccountClick)
                     HomeSection.UPCOMING -> UpcomingSection(
-                        projection.upcomingSchedules, hideDecimalPlaces, onSchedulesClick)
+                        projection.upcomingSchedules, hideDecimalPlaces, openSchedules)
                     HomeSection.THIS_MONTH -> ThisMonthSection(
-                        projection.monthTransactions, hideDecimalPlaces, onTransactionsClick, projection.summaryPeriod,
+                        projection.monthTransactions, hideDecimalPlaces, openTransactions, projection.summaryPeriod,
                         monthLabel.takeIf { projection.isOffCurrentMonth },
                     )
                     HomeSection.TOP_SPENDING -> TopSpendingSection(
                         projection.topSpending, hideDecimalPlaces, budgetDisplay.showCategoryIcons,
-                        onBudgetClick, onCategoryClick)
+                        openBudget, openCategory)
                     HomeSection.SPENDING_PACE -> SpendingPaceSection(
-                        projection.spendingPace, hideDecimalPlaces, onTransactionsClick)
+                        projection.spendingPace, hideDecimalPlaces, openTransactions)
                     HomeSection.REPORTS -> ReportsSection(
-                        projection.favoriteReports, onReportClick, onReportsClick)
+                        projection.favoriteReports, openReport, openReports)
                     HomeSection.RECENT_ACTIVITY -> RecentActivitySection(
-                        projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
+                        projection.recentTransactions, hideDecimalPlaces, openTransactions)
                 }
                 }
                 }
@@ -413,7 +438,7 @@ private fun FavoriteAccountsSection(accounts: List<Account>, hideDecimals: Boole
 private fun AccountRow(account: Account, hideDecimals: Boolean, showTypeIcon: Boolean, showTypeLabel: Boolean, isCreditCard: Boolean, rowHeight: Dp, onClick: () -> Unit) {
     val nameStyle = MaterialTheme.typography.bodyLarge
     val icon = resolveAccountIcon(showTypeIcon, LocalAccountEmojis.current[account.id], account.type, isCreditCard = isCreditCard)
-    DashboardRow(onClick, Modifier.height(rowHeight)) {
+    DashboardRow(onClick, Modifier.height(rowHeight).sharedContainer(accountElement(account.id), HomeCardShape)) {
         if (icon != null) {
             // A bare glyph, as on the Accounts tab.
             AccountIconGlyph(icon, nameStyle, accountIconSize(nameStyle), tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -454,6 +479,10 @@ private fun FiveRowScroller(count: Int, tag: String, rowHeightSp: Int = ROW_HEIG
 }
 
 private const val ROW_HEIGHT_SP = 64
+
+/** The sections that are a card alone, with no header above it. */
+private val HeaderlessSections = setOf(HomeSection.READY_TO_BUDGET, HomeSection.SAFE_TO_SPEND)
+private val HomeCardShape = RoundedCornerShape(28.dp)
 private val CategoryDotSize = 8.dp
 private val CategoryDotGap = 6.dp
 private const val VISIBLE_ROWS = 5
@@ -808,7 +837,10 @@ private fun CollapsibleBody(content: @Composable ColumnScope.() -> Unit) {
         visible = !LocalSectionCollapse.current.collapsed,
         enter = motion.expand(250, 250),
         exit = motion.collapse(150, 220),
-    ) { Column(content = content) }
+    ) {
+        val card = LocalSectionCollapse.current.section?.let { homeCardElement(it.name) }
+        Column(Modifier.sharedContainer(card, HomeCardShape), content = content)
+    }
 }
 
 /** The shared form-card surface, inset to the screen gutter. */

@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -30,6 +30,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaPageListItem
+import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.listItemMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
@@ -61,10 +66,11 @@ internal fun ManagedTagTransactionsScreen(tag: ActualTag, onBack: () -> Unit, mo
         }
     }
     val shownTransactions = transactions.orEmpty()
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
 
     Column(modifier.fillMaxSize()) {
-        TopAppBar(
+        if (isExpressive()) ActuaScreenHeader(title = stringResource(R.string.fs_tag_transactions_title), onBack = onBack)
+        else TopAppBar(
             title = { Text(stringResource(R.string.fs_tag_transactions_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.fs_back)) }
@@ -91,19 +97,23 @@ internal fun ManagedTagTransactionsScreen(tag: ActualTag, onBack: () -> Unit, mo
                 Text(stringResource(R.string.fs_tag_matching_note, tag.tag), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
         } else LazyColumn(Modifier.fillMaxSize()) {
-            items(shownTransactions, key = { it.id }) { transaction ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(transaction.payee.ifBlank { stringResource(R.string.fs_no_payee) }, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(transaction.category, transaction.account).filter(String::isNotBlank).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            itemsIndexed(shownTransactions, key = { _, transaction -> transaction.id }) { index, transaction ->
+                ActuaPageListItem(
+                    GroupPosition.of(index, shownTransactions.size), listItemMotion(), dividerInset = 20.dp,
+                    classicDivider = { HorizontalDivider() },
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(transaction.payee.ifBlank { stringResource(R.string.fs_no_payee) }, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(listOf(transaction.category, transaction.account).filter(String::isNotBlank).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(formatMoneyCents(transaction.amountCents, false), fontWeight = FontWeight.SemiBold)
                         }
-                        Text(formatMoneyCents(transaction.amountCents, false), fontWeight = FontWeight.SemiBold)
+                        transaction.notes.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
+                        Text(formatStoredDate(transaction.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
-                    transaction.notes.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
-                    Text(formatStoredDate(transaction.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 }
-                HorizontalDivider()
             }
         }
     }

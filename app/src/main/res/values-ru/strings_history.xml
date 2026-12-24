@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_history">История</string>
+    <string name="settings_history_description">Последние изменения транзакций и восстановление удалённых</string>
+    <string name="history_filter_all">Все изменения</string>
+    <string name="history_filter_deleted">Удалённые</string>
+    <string name="history_empty">Изменений транзакций пока нет</string>
+    <string name="history_empty_deleted">Нет удалённых транзакций</string>
+    <string name="history_show_older">Показать более ранние изменения</string>
+    <string name="history_added">Добавлена</string>
+    <string name="history_edited">Изменена</string>
+    <string name="history_deleted">Удалена</string>
+    <string name="history_restored">Восстановлена</string>
+    <string name="history_undo_change">Отменить изменение</string>
+    <string name="history_what_changed">Что изменилось</string>
+    <string name="history_split_changed">Изменены строки разделения</string>
+    <string name="history_value_empty">(пусто)</string>
+    <string name="history_value_yes">Да</string>
+    <string name="history_value_no">Нет</string>
+    <string name="history_blocked_changed">Позже эта транзакция снова изменилась, поэтому отменить только этот шаг нельзя.</string>
+    <string name="history_blocked_unknown">В журнале этого бюджета нет прежних значений, поэтому отменить этот шаг нельзя.</string>
+    <string name="history_blocked_reconciled">Эта транзакция сверена. Разблокируйте её, прежде чем отменять изменение.</string>
+    <string name="history_blocked_account">Счёт удалён, поэтому восстановить эту транзакцию нельзя.</string>
+    <string name="history_done_restored">Транзакция восстановлена</string>
+    <string name="history_done_undone">Изменение отменено</string>
+    <string name="history_undoing">Отмена изменения транзакции</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s: %2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s: %2$s → %3$s</string>
+</resources>

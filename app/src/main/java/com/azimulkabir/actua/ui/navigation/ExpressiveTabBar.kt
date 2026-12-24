@@ -77,32 +77,25 @@ internal data class TabWidths(val closed: Dp, val open: Dp, val sideMargin: Dp, 
     fun total(tabCount: Int): Dp = if (tabCount == 0) 0.dp else closed * (tabCount - 1) + open
 }
 
-internal enum class TabLabels { All, OpenTabOnly, None }
+internal enum class TabLabels { OpenTabOnly, None }
 
 /**
- * Fits [tabCount] tabs into [barWidth], less the button when there is one. With five tabs, or where the labels
- * don't fit, only the open tab keeps its label and takes the spare width. Tabs never get narrower than 48 dp:
- * past that the bar gives up its own margins.
+ * Fits [tabCount] tabs into [barWidth], less the button when there is one. Only the open tab has a label, and it takes
+ * the spare width. Tabs never get narrower than 48 dp: past that the bar gives up its own margins.
  */
-internal fun tabWidths(barWidth: Dp, tabCount: Int, hasButton: Boolean, showLabels: Boolean, fontScale: Float): TabWidths {
+internal fun tabWidths(barWidth: Dp, tabCount: Int, hasButton: Boolean, showLabels: Boolean): TabWidths {
     val inner = barWidth - if (hasButton) ButtonAndGap else 0.dp
     val tight = (inner - 24.dp) < MinTabWidth * tabCount
     val margin = if (tight) 4.dp else 8.dp
     val edge = 4.dp
     val available = inner - (margin + edge) * 2
-    val even = available / tabCount.coerceAtLeast(1)
-    val labels = when {
-        !showLabels -> TabLabels.None
-        tabCount < 5 && even >= 68.dp * fontScale.coerceAtLeast(1f) -> TabLabels.All
-        else -> TabLabels.OpenTabOnly
-    }
-    if (labels != TabLabels.OpenTabOnly) {
-        val width = even.coerceIn(MinTabWidth, 96.dp)
-        return TabWidths(width, width, margin, edge, labels)
+    if (!showLabels) {
+        val width = (available / tabCount.coerceAtLeast(1)).coerceIn(MinTabWidth, 96.dp)
+        return TabWidths(width, width, margin, edge, TabLabels.None)
     }
     val closed = (available / (tabCount + 0.6f)).coerceIn(MinTabWidth, 72.dp)
     val open = (available - closed * (tabCount - 1)).coerceIn(MinTabWidth, 104.dp)
-    return TabWidths(closed, open, margin, edge, labels)
+    return TabWidths(closed, open, margin, edge, TabLabels.OpenTabOnly)
 }
 
 /** What a tab of the bar needs to know about the bar around it. */
@@ -120,7 +113,6 @@ internal fun ExpressiveFloatingBar(
     selectedIndex: Int,
     tabCount: Int,
     showLabels: Boolean,
-    fontScale: Float,
     modifier: Modifier = Modifier,
     button: (@Composable () -> Unit)? = null,
     buttonAtStart: Boolean = false,
@@ -132,8 +124,8 @@ internal fun ExpressiveFloatingBar(
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
         contentAlignment = Alignment.Center,
     ) {
-        val widths = remember(maxWidth, tabCount, button != null, showLabels, fontScale) {
-            tabWidths(maxWidth, tabCount, button != null, showLabels, fontScale)
+        val widths = remember(maxWidth, tabCount, button != null, showLabels) {
+            tabWidths(maxWidth, tabCount, button != null, showLabels)
         }
         val colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
             toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -221,7 +213,6 @@ internal fun ExpressiveTab(
     val openness = bar.openness(index)
     val widths = bar.widths
     val labelShown = when (widths.labels) {
-        TabLabels.All -> 1f
         TabLabels.OpenTabOnly -> openness
         TabLabels.None -> 0f
     }

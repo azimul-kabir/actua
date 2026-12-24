@@ -1,5 +1,21 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.navigation.usesTwoPanes
+import com.azimulkabir.actua.ui.components.SidePane
+import com.azimulkabir.actua.ui.components.firstPane
+import com.azimulkabir.actua.ui.components.animatedPaneShare
+import com.azimulkabir.actua.ui.components.LocalOpenedElements
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.runtime.mutableFloatStateOf
+import com.azimulkabir.actua.ui.components.SEARCH_ELEMENT
+import com.azimulkabir.actua.ui.components.sharedContainer
+import com.azimulkabir.actua.ui.components.PageBackHandler
+import androidx.compose.ui.draw.scale
+import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.unit.coerceAtLeast
@@ -18,7 +34,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import com.azimulkabir.actua.data.preferences.monochromeRes
 import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -393,6 +408,7 @@ fun BudgetScreen(
         if (CelebrationPolicy.readyToBudgetReachedZero(baselineMonth, baselineCents, month, overview.toBudgetCents)) celebrate()
         celebrationBaseline = month to overview.toBudgetCents
     }
+    val moneyFlights = rememberMoneyFlights()
     val showHidden = displayOptions.showHidden
     val showSpent = displayOptions.showSpent
     val showProgressBars = displayOptions.showProgressBars
@@ -453,6 +469,12 @@ fun BudgetScreen(
     var copyToYearEnd by remember { mutableStateOf<BudgetCategory?>(null) }
     val listState = rememberLazyListState()
     val motion = actuaMotion()
+    val expressive = isExpressive()
+    // On a wide window a category opens beside the table instead of over it.
+    val twoPanes = usesTwoPanes()
+    val paneShare = animatedPaneShare(twoPanes && categoryDetails != null)
+    // Where the last tap was, as a fraction of the height: a category grows out of the row that was tapped.
+    var lastTap by remember { mutableFloatStateOf(0.5f) }
     var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     // The Budget menu's whole-month actions, each opening the same preview or running the same write as before.
     fun runBudgetAction(action: BudgetMenuAction) {
@@ -510,9 +532,22 @@ fun BudgetScreen(
     }
 
     CompositionLocalProvider(LocalShowBalancePills provides showBalancePills, LocalShowGoalIcons provides showGoalIcons, LocalTableStyle provides tableStyle,
-        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage(covered = categoryDetails != null)) {
+        LocalBudgetMonth provides month,
+        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(
+            Modifier.firstPane(paneShare).then(modifier).fillMaxSize().budgetPage(covered = categoryDetails != null && !twoPanes),
+        ) {
         val screenWidth = maxWidth
-        Column(modifier = Modifier.fillMaxSize()) {
+        moneyFlights?.Overlay(hideDecimalPlaces, this)
+        Column(
+            modifier = Modifier.fillMaxSize().then(
+                if (expressive) Modifier.pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        if (size.height > 0) lastTap = (down.position.y / size.height).coerceIn(0f, 1f)
+                    }
+                } else Modifier,
+            ),
+        ) {
             BudgetToolbar(
                 month = month,
                 onMonthChange = onMonthChange,
@@ -622,6 +657,7 @@ fun BudgetScreen(
             val categoryRow: @Composable (BudgetGroup, BudgetCategory, Int, Int, Boolean) -> Unit = { group, category, index, count, visible ->
                 AnimatedVisibility(
                     visible = visible,
+                    modifier = moneyFlights?.place(group.name, category.name) ?: Modifier,
                     enter = motion.reveal(),
                     exit = motion.conceal(),
                 ) {
@@ -723,6 +759,7 @@ fun BudgetScreen(
                 item(key = "budget-overview", contentType = "budget-overview") {
                     this@Column.AnimatedVisibility(
                         visible = showOverview,
+                        modifier = moneyFlights?.place(null, null) ?: Modifier,
                         enter = motion.reveal(),
                         exit = motion.conceal(),
                     ) {
@@ -926,6 +963,7 @@ fun BudgetScreen(
             hideDecimalPlaces = hideDecimalPlaces,
             onFundGoal = { amount ->
                 selectedCategory = null
+                moneyFlights?.start(null, null, parent.name, category.name, amount)
                 onSummaryMove(parent.name, category.name, amount, false)
             },
             budgetActions = category.id != null && (!category.isIncome || overview.toBudgetCents == null),
@@ -1150,6 +1188,7 @@ fun BudgetScreen(
                 editingBudget = null
             },
             onMove = { fromGroup, fromCategory, toGroup, toCategory, amount ->
+                moneyFlights?.start(fromGroup, fromCategory, toGroup, toCategory, amount)
                 onTransferBudget(fromGroup, fromCategory, toGroup, toCategory, amount)
                 editingBudget = null
             },
@@ -1185,7 +1224,10 @@ fun BudgetScreen(
             hideDecimalPlaces = hideDecimalPlaces,
             onDismiss = { budgetSummaryOpen = false },
             onMoveToCategory = { group, category, amount ->
-                onSummaryMove(group, category, amount, (overview.toBudgetCents ?: 0L) < 0L)
+                val covering = (overview.toBudgetCents ?: 0L) < 0L
+                if (covering) moneyFlights?.start(group, category, null, null, amount)
+                else moneyFlights?.start(null, null, group, category, amount)
+                onSummaryMove(group, category, amount, covering)
                 budgetSummaryOpen = false
             },
             onHoldForNextMonth = { amount ->
@@ -1203,12 +1245,18 @@ fun BudgetScreen(
         )
     }
     val detailsDirection = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
-    AnimatedContent(
+    SidePane(twoPanes, paneShare) { AnimatedContent(
         targetState = categoryDetails,
         modifier = Modifier.fillMaxSize(),
         contentKey = { it?.second?.categoryKey },
         transitionSpec = {
-            motion.pageChange(forward = targetState != null, direction = detailsDirection)
+            val row = TransformOrigin(0.5f, lastTap)
+            when {
+                twoPanes -> motion.screenSwitch()
+                !expressive -> motion.pageChange(forward = targetState != null, direction = detailsDirection)
+                targetState != null -> motion.openFrom(row, CATEGORY_ROW_SCALE)
+                else -> motion.closeTo(row, CATEGORY_ROW_SCALE)
+            }
         },
         label = "Category details motion",
     ) { shownDetails ->
@@ -1255,7 +1303,7 @@ fun BudgetScreen(
             scheduleFunding = scheduleFunding,
             showNotes = showNotes,
         )
-    }
+    } }
     movingBudget?.let { (group, category) ->
         EditBudgetAmountSheet(
             conventionalAmountEntry = conventionalAmountEntry,
@@ -1275,6 +1323,7 @@ fun BudgetScreen(
                 movingBudget = null
             },
             onMove = { fromGroup, fromCategory, toGroup, toCategory, amount ->
+                moneyFlights?.start(fromGroup, fromCategory, toGroup, toCategory, amount)
                 onTransferBudget(fromGroup, fromCategory, toGroup, toCategory, amount)
                 movingBudget = null
             },
@@ -1310,6 +1359,7 @@ fun BudgetScreen(
                 autoAssignBudget = null
             },
             onMove = { fromGroup, fromCategory, toGroup, toCategory, amount ->
+                moneyFlights?.start(fromGroup, fromCategory, toGroup, toCategory, amount)
                 onTransferBudget(fromGroup, fromCategory, toGroup, toCategory, amount)
                 autoAssignBudget = null
             },
@@ -1482,7 +1532,8 @@ private fun BudgetToolbar(
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_month))
             }
         }
-        IconButton(onClick = onSearch, modifier = Modifier.align(Alignment.CenterEnd)) {
+        val opened = LocalOpenedElements.current
+        IconButton(onClick = { opened.open(SEARCH_ELEMENT); onSearch() }, modifier = Modifier.align(Alignment.CenterEnd).sharedContainer(SEARCH_ELEMENT, CircleShape)) {
             Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.common_search_actua))
         }
     }
@@ -1572,7 +1623,15 @@ private fun BudgetCategoryFilterRow(
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BudgetCategoryView.entries.forEach { view ->
+        if (isExpressive()) {
+            ActuaMenuFilterChip(
+                label = stringResource(R.string.transaction_status),
+                options = BudgetCategoryView.entries.map { it to stringResource(it.labelRes) },
+                selected = BudgetCategoryView.fromLabel(selected),
+                default = BudgetCategoryView.ALL,
+                onSelect = { onSelect(it.label) },
+            )
+        } else BudgetCategoryView.entries.forEach { view ->
             val isSelected = view.label == selected
             FilterChip(
                 selected = isSelected,
@@ -2857,13 +2916,15 @@ private fun AmountColumn(
         horizontalAlignment = Alignment.End,
     ) {
         if (showLabel) ColumnLabel(label, MaterialTheme.typography.labelSmall)
-        TableAmountText(formatMoneyCents(amount, hideDecimalPlaces),
-            fontWeight = if (balance) FontWeight.Bold else FontWeight.SemiBold,
-            color = when {
-                showLabel && balance && amount != 0L -> statusTextColor(signedBalanceColor(amount)!!, tinted = false)
-                muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                else -> MaterialTheme.colorScheme.onSurface
-            }, modifier = Modifier.padding(start = TableAmountGap))
+        AmountChange(amount) { shown ->
+            TableAmountText(formatMoneyCents(shown, hideDecimalPlaces),
+                fontWeight = if (balance) FontWeight.Bold else FontWeight.SemiBold,
+                color = when {
+                    showLabel && balance && shown != 0L -> statusTextColor(signedBalanceColor(shown)!!, tinted = false)
+                    muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                    else -> MaterialTheme.colorScheme.onSurface
+                }, modifier = Modifier.padding(start = TableAmountGap))
+        }
     }
 }
 
@@ -3415,13 +3476,15 @@ private fun InlineCalculatorAmount(label: String, amount: String, modifier: Modi
 
 @Composable
 private fun CategoryAmount(amount: Long, hideDecimalPlaces: Boolean, muted: Boolean = false) {
-    TableAmountText(
-        formatMoneyCents(amount, hideDecimalPlaces),
-        fontWeight = FontWeight.Normal,
-        color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-        else MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.End,
-    )
+    AmountChange(amount) { shown ->
+        TableAmountText(
+            formatMoneyCents(shown, hideDecimalPlaces),
+            fontWeight = FontWeight.Normal,
+            color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+            else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.End,
+        )
+    }
 }
 
 private val MinShrinkFontSize = 9.sp
@@ -3493,12 +3556,12 @@ internal fun BalancePill(
         BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
     }
     val shownFill by animateColorAsState(pillFill, actuaMotion().effects(0), label = "balancePill")
+    val crossing = zeroCrossing(amount)
     Surface(
-        modifier = modifier,
-        shape = shape,
+        modifier = if (crossing > 0f) modifier.scale(1f + 0.12f * crossing) else modifier,
+        shape = if (crossing > 0f) RoundedCornerShape(percent = (50 - 30 * crossing).toInt().coerceIn(0, 50)) else shape,
         color = if (isExpressive()) shownFill else pillFill,
     ) {
-        val text = formatMoneyCents(amount, hideDecimalPlaces)
         val weight = if (tone == BalancePillTone.EMPTY) FontWeight.Normal else fontWeight
         val padding = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding)
         val funding = targetFunding.takeIf { LocalShowGoalIcons.current }
@@ -3516,14 +3579,28 @@ internal fun BalancePill(
                         tint = color,
                     )
                 }
-                if (tableAmount) TableAmountText(text, fontWeight = weight, color = color, style = textStyle)
-                else ShrinkToFitText(text = text, style = textStyle, fontWeight = weight, color = color)
+                BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color)
             }
-        } else if (tableAmount) {
-            TableAmountText(text, fontWeight = weight, color = color, style = textStyle, modifier = padding)
         } else {
-            ShrinkToFitText(text = text, style = textStyle, fontWeight = weight, color = color, modifier = padding)
+            BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color, padding)
         }
+    }
+}
+
+@Composable
+private fun BalancePillAmount(
+    amount: Long,
+    hideDecimalPlaces: Boolean,
+    tableAmount: Boolean,
+    style: androidx.compose.ui.text.TextStyle,
+    fontWeight: FontWeight,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    AmountChange(amount) { shown ->
+        val text = formatMoneyCents(shown, hideDecimalPlaces)
+        if (tableAmount) TableAmountText(text, fontWeight = fontWeight, color = color, style = style, modifier = modifier)
+        else ShrinkToFitText(text = text, style = style, fontWeight = fontWeight, color = color, modifier = modifier)
     }
 }
 
@@ -3862,7 +3939,7 @@ private fun CategoryDetailsScreen(
     var deleteConfirmOpen by remember(category) { mutableStateOf(false) }
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
     var overflowOpen by remember(category) { mutableStateOf(false) }
-    BackHandler(enabled = active, onBack = onDismiss)
+    PageBackHandler(enabled = active, onBack = onDismiss)
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
             ActuaScreenHeader(title = category.name, onBack = onDismiss) {
@@ -4683,3 +4760,6 @@ internal fun uniqueLazyKeys(keys: List<String>): List<String> {
         if (count == 1) key else "$key#$count"
     }
 }
+
+/** The size a category's page starts from as it grows out of its row. */
+private const val CATEGORY_ROW_SCALE = 0.75f

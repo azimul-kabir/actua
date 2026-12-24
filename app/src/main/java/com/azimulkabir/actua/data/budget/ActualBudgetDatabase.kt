@@ -22,6 +22,8 @@ import com.azimulkabir.actua.data.budget.model.ActualCategoryBudget
 import com.azimulkabir.actua.data.budget.model.ActualIncomeBudget
 import com.azimulkabir.actua.data.budget.model.ActualManagedPayee
 import com.azimulkabir.actua.data.sync.CrdtMessage
+import com.azimulkabir.actua.model.HistoryUndoResult
+import com.azimulkabir.actua.model.TransactionHistoryPage
 import com.azimulkabir.actua.data.sync.CrdtValue
 import com.azimulkabir.actua.data.sync.HlcTimestamp
 import com.azimulkabir.actua.data.rules.CategoryLearning
@@ -2634,6 +2636,24 @@ class ActualBudgetDatabase private constructor(
         if (conflict) return@localWrite false
         applyLocalMessages(undo.inverse.map { it.copy(timestamp = timestamp()) })
         true
+    }
+
+    private val history = TransactionHistoryReader(database)
+
+    /** Recent transaction changes from the message log, newest first; see [TransactionHistory]. */
+    fun transactionHistory(limit: Int, deletedOnly: Boolean): TransactionHistoryPage = history.page(limit, deletedOnly)
+
+    /** Undoes one history step with new messages, unless anything it touched has changed since. */
+    internal fun undoHistoryStep(
+        transactionId: String, stepId: String, timestamp: () -> HlcTimestamp,
+    ): HistoryUndoResult = localWrite {
+        val step = history.step(transactionId, stepId)
+        if (step == null || step.block != null || step.inverse.isEmpty()) return@localWrite HistoryUndoResult.CHANGED
+        if (!history.accountsExist(step)) return@localWrite HistoryUndoResult.ACCOUNT_DELETED
+        applyLocalMessages(step.inverse.map { (cell, value) ->
+            CrdtMessage(timestamp(), "transactions", cell.row, cell.column, value)
+        })
+        HistoryUndoResult.DONE
     }
 
     /**

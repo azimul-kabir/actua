@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.components.ScreenBackHandler
+import com.azimulkabir.actua.ui.components.LocalBackPreview
+import com.azimulkabir.actua.ui.components.BackPreview
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
@@ -159,8 +162,12 @@ import com.azimulkabir.actua.ui.settings.BillsCalendarScreen
 import com.azimulkabir.actua.ui.settings.ImportTransactionsScreen
 import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
+import com.azimulkabir.actua.ui.settings.historyUndoMessage
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
+import com.azimulkabir.actua.ui.transactions.LocalReceiptPhotoAccess
+import com.azimulkabir.actua.ui.transactions.ReceiptPhotoAccess
+import com.azimulkabir.actua.ui.transactions.accountPickerSections
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeOption
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeSearchResult
@@ -213,6 +220,7 @@ import com.azimulkabir.actua.data.sync.SyncStatusStore
 import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
+import com.azimulkabir.actua.data.insights.InsightsEngine
 import com.azimulkabir.actua.data.home.Holiday
 import com.azimulkabir.actua.data.home.HolidayCodec
 import com.azimulkabir.actua.data.home.MonthStartRule
@@ -350,7 +358,7 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.Transactions, DetailDestination.Reports, DetailDestination.Connection,
     DetailDestination.CreditCards, DetailDestination.CreditCardStatements, DetailDestination.Loans,
     DetailDestination.Rules, DetailDestination.Schedules, DetailDestination.ManagePayees,
-    DetailDestination.PayeeLocations, DetailDestination.BankSync,
+    DetailDestination.PayeeLocations, DetailDestination.BankSync, DetailDestination.TransactionHistory,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
     DetailDestination.EditSchedule, DetailDestination.FindSchedules,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
@@ -358,7 +366,7 @@ private val DetailsBehindTabBar = setOf(
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -967,6 +975,17 @@ fun AppNavigation(
     var receiptPhotoVersion by transactionNavigationState.receiptPhotoVersion
     var receiptPhotoFolderVersion by remember { mutableIntStateOf(0) }
     val receiptPhotoFolder = remember(receiptPhotoFolderVersion) { ReceiptPhotoFolder(context).state() }
+    val receiptPhotoAccess = remember(repository, receiptPhotoVersion, receiptPhotoFolderVersion) {
+        ReceiptPhotoAccess(
+            find = { id -> repository.withBackgroundOperation { repository.receiptPhoto(id) } },
+            remove = { id ->
+                coroutineScope.launch {
+                    repository.withBackgroundOperation { repository.deleteReceiptPhoto(id) }
+                    receiptPhotoVersion += 1
+                }
+            },
+        )
+    }
     val selectedFolderLabel = stringResource(R.string.selected_folder)
     val receiptFolderUnavailableNotice = stringResource(R.string.receipt_photo_folder_unavailable_kept_private)
     val receiptNotKeptNotice = stringResource(R.string.receipt_photo_not_kept)
@@ -1786,7 +1805,7 @@ fun AppNavigation(
 
     val inBudgetCategory = detail == DetailDestination.Main &&
         destination == MainDestination.Budget && activeBudgetCategory != null
-    val backPreview = remember { BackPreview() }
+    val backPreview = remember { BackPreview(coroutineScope) }
     ScreenBackHandler(backPreview, enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
         when {
             detail == DetailDestination.EditTransaction -> leaveEditor()
@@ -1853,6 +1872,11 @@ fun AppNavigation(
     // Reports is for reading, so it has no floating Transaction button and reserves no space for one.
     // The Expressive floating bar carries its own + beside the tabs, so no screen has a floating button over it.
     val expressive = isExpressive()
+    val homeOutlook = rememberLoaded(
+        repository, dataVersion, homeToday, initial = null,
+        enabled = expressive && destination == MainDestination.Home &&
+            homeLayout.visibleSections.any { it == HomeSection.SAFE_TO_SPEND || it == HomeSection.NEEDS_A_LOOK },
+    ) { InsightsEngine(repository.insightsData(homeToday)).monthOutlook() }
     // On tablets and unfolded foldables the tabs move to a rail at the side, and the + floats over the screens.
     val navigationRail = usesNavigationRail()
     val addBesideBar = expressive && !tabBarScroll.useRegularBar && !navigationRail
@@ -2114,6 +2138,8 @@ fun AppNavigation(
             LocalCategoryIconEditor provides categoryIconEditor,
             LocalAccountEmojis provides if (showAccountTypeIcons) accountEmojis else emptyMap(),
             LocalAccountIconEditor provides accountIconEditor,
+            LocalReceiptPhotoAccess provides receiptPhotoAccess,
+            LocalBackPreview provides backPreview,
         ) {
         Box(Modifier.fillMaxSize().then(if (blurTabBar) Modifier.recordsBackdrop(tabBarBackdrop, MaterialTheme.colorScheme.background) else Modifier)) {
         // Root list screens run behind the transparent area around the floating pill and clear it
@@ -2313,13 +2339,18 @@ fun AppNavigation(
         val registerPane = if (usesTwoPanes() && detail == DetailDestination.Transactions && destination == MainDestination.Accounts) {
             ShownScreen(detail, destination, register = transactionAccount.orEmpty())
         } else null
+        // What Manage opens stays beside it in the same way.
+        val pane = registerPane ?: if (usesTwoPanes() && destination == MainDestination.Manage && opensBesideManage(detail)) {
+            ShownScreen(detail, destination)
+        } else null
         if (detail == DetailDestination.Transactions) opened.account = openAccountId.takeIf { registerPane == null }
+        opened.show(destination to detail)
         // In Expressive a new transaction opens out of the + button's corner.
         val addCorner = TransformOrigin(if (tabBarScroll.buttonOnLeft) 0.1f else 0.9f, 0.95f)
         AnimatedScreens(
             // Keep the category key with the displayed route while the Goals screen slides out.
             targetState = ShownScreen(
-                if (registerPane != null) DetailDestination.Main else detail,
+                if (pane != null) DetailDestination.Main else detail,
                 destination,
                 editingAutomationCategory.takeIf { detail == DetailDestination.BudgetAutomation },
             ),
@@ -2343,9 +2374,9 @@ fun AppNavigation(
             label = "Main navigation motion",
             opened = opened,
             preview = backPreview,
-            pane = registerPane,
+            pane = pane,
         ) { (shownDetail, shownDestination, shownAutomationCategory, shownRegister) ->
-        NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened) {
+        NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened, shownDestination to shownDetail) {
         when (shownDetail) {
             DetailDestination.Reports -> NavigationReportsScreen(
                 snapshot = reportSnapshot,
@@ -2640,6 +2671,11 @@ fun AppNavigation(
             val nonClosedAccounts = remember(accounts) { accounts.filterNot { it.closed } }
             // Options, off-budget flags and balances are keyed by picker label, not name (#747).
             val accountOptions = accountChoices.labels
+            val onBudgetHeading = stringResource(R.string.insights_on_budget)
+            val offBudgetHeading = stringResource(R.string.insights_off_budget)
+            val accountSections = remember(nonClosedAccounts, accountChoices, onBudgetHeading, offBudgetHeading) {
+                accountPickerSections(nonClosedAccounts, accountChoices, onBudgetHeading, offBudgetHeading)
+            }
             val offBudgetAccountOptions = remember(nonClosedAccounts, accountChoices) {
                 nonClosedAccounts.filter { it.offBudget }.mapTo(mutableSetOf()) { accountChoices.labelOf(it.id, it.name) }
             }
@@ -2808,6 +2844,7 @@ fun AppNavigation(
                 },
                 modifier = contentModifier,
                     accountOptions = accountOptions,
+                    accountSections = accountSections,
                     offBudgetAccountOptions = offBudgetAccountOptions,
                     accountBalanceLabels = accountBalanceLabels,
                     categoryBalanceLabels = categoryBalanceLabels,
@@ -3174,6 +3211,32 @@ fun AppNavigation(
                 onCreateAndLink = { discovered, name, offBudget, source -> createAndLinkBankAccount(discovered, name, offBudget, source) },
                 onUnlink = ::unlinkBankAccount,
             ) }
+            DetailDestination.TransactionHistory -> NavigationBranch {
+                TransactionHistoryDestination(
+                    repository = repository,
+                    dataVersion = dataVersion,
+                    hideDecimalPlaces = hideDecimalPlaces,
+                    onBack = { detail = DetailDestination.Main },
+                    onUndo = { entry ->
+                        coroutineScope.launch {
+                            val label = resources.getString(R.string.history_undoing)
+                            suspendRunCatching {
+                                repository.withBackgroundOperation { repository.undoTransactionChange(entry) }
+                            }.onSuccess { result ->
+                                // Refused means the list on screen is out of date, so reload it either way.
+                                dataVersion += 1
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                snackbarHostState.showSnackbar(resources.getString(historyUndoMessage(entry.kind, result)))
+                            }.onFailure { error ->
+                                if (error is CancellationException) throw error
+                                DiagnosticsLog.actionFailed(label, error)
+                                mutationFeedback.error.value = navStrings.mutationFailedFormat.format(label)
+                            }
+                        }
+                    },
+                    modifier = contentModifier,
+                )
+            }
             DetailDestination.Rules -> NavigationBranch {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
             RulesScreen(
@@ -3222,10 +3285,10 @@ fun AppNavigation(
             )
             DetailDestination.CustomizeHome -> CustomizeHomeScreen(
                 isSupporter = greeting.supporter,
-                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(greeting.supporter)),
+                layout = HomeLayoutPlanner.restrict(homeLayout, HomeLayoutPlanner.offered(greeting.supporter, expressive)),
                 onBack = { detail = DetailDestination.Main },
                 onLayoutChange = { edited ->
-                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(greeting.supporter))
+                    val updated = HomeLayoutPlanner.restore(homeLayout, edited, HomeLayoutPlanner.offered(greeting.supporter, expressive))
                     homePreferences.save(updated)
                     homeLayout = updated
                 },
@@ -3378,7 +3441,7 @@ fun AppNavigation(
                         budgetData, accounts, schedules, transactions,
                         favoriteCategoryIds, favoriteAccountIds, favoriteReportIds,
                         reportSnapshot, homeToday, homeMonthStart, budgetDisplay, hideIncomeGroupInBudget,
-                    ),
+                    ).let { if (it.isOffCurrentMonth) it else it.copy(outlook = homeOutlook) },
                     budgetDisplay = budgetDisplay,
                     showAccountTypeLabels = showAccountTypeLabels,
                     showAccountTypeIcons = showAccountTypeIcons,
@@ -3389,7 +3452,7 @@ fun AppNavigation(
                         homeCollapsed = homePreferences.collapsed()
                     },
                     sections = homeLayout.visibleSections.filter {
-                        it != HomeSection.GREETING || (greeting.show && greetingEnabled)
+                        it in HomeLayoutPlanner.offered(greeting.show && greetingEnabled, expressive)
                     },
                     greetingFigures = greeting.figures,
                     greetingNickname = greetingNickname,
@@ -4017,6 +4080,7 @@ fun AppNavigation(
                     onPayeeLocationsClick = { detail = DetailDestination.PayeeLocations },
                     onReceiptAccountMappingsClick = { detail = DetailDestination.ReceiptAccountMappings },
                     onManagePayeesClick = { detail = DetailDestination.ManagePayees },
+                    onTransactionHistoryClick = { detail = DetailDestination.TransactionHistory },
                     onReportsClick = { detail = DetailDestination.Reports },
                     showReportsShortcut = TabItem.REPORTS !in tabBarLayout.visibleTabs,
                     showHomeShortcut = TabItem.HOME !in tabBarLayout.visibleTabs,

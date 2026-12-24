@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.transactions
 
+import androidx.compose.runtime.mutableIntStateOf
 import com.azimulkabir.actua.data.preferences.ForeignRatePreferences
 import com.azimulkabir.actua.model.ForeignAmount
 import com.azimulkabir.actua.ui.components.ActuaLoading
@@ -107,6 +108,7 @@ import com.azimulkabir.actua.model.withChoiceLabels
 import com.azimulkabir.actua.ui.components.centsToInput
 import com.azimulkabir.actua.ui.components.withCurrencySymbol
 import com.azimulkabir.actua.ui.components.CalculatorAmountSheet
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.receipts.ParsedReceipt
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMapping
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
@@ -157,6 +159,8 @@ fun AddTransactionScreen(
     modifier: Modifier = Modifier,
     accountOptions: List<String> = listOf("Everyday account", "Cash", "Credit card"),
     offBudgetAccountOptions: Set<String> = emptySet(),
+    /** [accountOptions] under their On budget and Off budget headings; see [accountPickerSections]. Empty lists them A–Z. */
+    accountSections: List<Pair<String, List<String>>> = emptyList(),
     categoryOptions: List<String> = listOf("Groceries", "Dining", "Transport", "Rent"),
     payeeOptions: List<String> = emptyList(),
     /** Actual's Suggested Payees (favorites, then frequent payees), shown first in the payee picker. */
@@ -523,7 +527,7 @@ fun AddTransactionScreen(
     val applyReceipt: (ReceiptScan) -> Unit = { (rows, photo, ai) ->
         scannedPhoto?.delete()
         scannedPhoto = photo
-        keepScannedPhoto = false
+        keepScannedPhoto = photo != null && DisplayPreferences(scanContext).keepReceiptPhotos
         val local = ReceiptTextParser.parse(
             rows = rows,
             decimalPlaces = CurrencyDisplay.decimalPlaces,
@@ -640,7 +644,7 @@ fun AddTransactionScreen(
                     pickerEmojis = transferOptionEmojis,
                     allowCustom = false,
                     suggested = emptyList(),
-                    sections = emptyList(),
+                    sections = accountSections.map { (heading, labels) -> heading to labels.map { TRANSFER_PAYEE_PREFIX + it } },
                     otherOptions = emptySet(),
                     supportingValues = accountBalanceLabels.mapKeys { TRANSFER_PAYEE_PREFIX + it.key },
                     iconCategories = PickerChoices.EMPTY,
@@ -763,6 +767,7 @@ fun AddTransactionScreen(
                 PickerTextField(
                     label = stringResource(R.string.transaction_account),
                     value = account, options = accountOptions.filterNot { it == transferTarget },
+                    sections = accountSections,
                     supportingValues = accountBalanceLabels,
                     pickerEmojis = accountOptionEmojis,
                     onValueChange = {
@@ -816,12 +821,20 @@ fun AddTransactionScreen(
                             showSplitPercent = false
                         },
                     )
+                    var leavingSplit by remember { mutableStateOf<Int?>(null) }
+                    var splitGeneration by remember { mutableIntStateOf(0) }
+                    val splitsClose = isExpressive()
                     splitLines.forEachIndexed { index, line ->
+                        fun remove() {
+                            splitLines = splitLines.toMutableList().also { it.removeAt(index) }
+                            leavingSplit = null
+                            splitGeneration++
+                        }
                         fun update(changed: SplitLine) {
                             splitLines = splitLines.toMutableList().also { it[index] = changed }
                         }
                         val remaining = amountCents - splitTotal
-                        ArrivingSection { Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        ArrivingSection(leaving = leavingSplit == index, splitGeneration, onLeft = ::remove) { Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     stringResource(R.string.transaction_split_number, index + 1),
@@ -831,7 +844,8 @@ fun AddTransactionScreen(
                                 )
                                 if (splitLines.size > 2) {
                                     TextButton(colors = destructiveTextButtonColors(), onClick = {
-                                        splitLines = splitLines.toMutableList().also { it.removeAt(index) }
+                                        if (!splitsClose) remove()
+                                        else if (leavingSplit == null) leavingSplit = index
                                     }) { Text(stringResource(R.string.transaction_remove_this_split), color = MaterialTheme.colorScheme.error) }
                                 }
                             }
@@ -1478,7 +1492,7 @@ internal fun PickerTextField(
     allowCustom: Boolean = false,
     /** Options shown in a "Suggested" group above the alphabetical list while the search is empty. */
     suggested: List<String> = emptyList(),
-    /** Headed option groups (e.g. category groups) listed in order instead of A–Z; see [browsePickerGroups]. */
+    /** Headed option groups (e.g. category groups, or on and off budget accounts) listed in order instead of A–Z; see [browsePickerGroups]. */
     sections: List<Pair<String, List<String>>> = emptyList(),
     /** Options folded behind a "Show other categories" row while the search is empty; see [browsePickerGroups]. */
     otherOptions: Set<String> = emptySet(),
@@ -1742,8 +1756,10 @@ private fun SearchableTransactionPicker(
     // Only `grouped` (query.isBlank()) or `transferOptions` (also query.isBlank()) are ever
     // shown at once, but both were being sorted/grouped on every keystroke regardless of which
     // (if either) is actually visible; remember them keyed on the option list instead.
-    val transferOptions = remember(uniqueOptions) {
-        alphabetizePickerOptions(uniqueOptions.filter { it.startsWith("Transfer: ") })
+    // Transfers a section holds are browsed there; the rest get their own A–Z group.
+    val sectioned = remember(sections) { sections.flatMapTo(mutableSetOf()) { it.second } }
+    val transferOptions = remember(uniqueOptions, sectioned) {
+        alphabetizePickerOptions(uniqueOptions.filter { it.startsWith("Transfer: ") && it !in sectioned })
     }
     val suggestedOptions = remember(uniqueOptions, suggested) { suggestedPickerOptions(uniqueOptions, suggested) }
     // Options in [otherOptions] stay out of the browse list until asked for, unless one is already picked.
@@ -1751,7 +1767,7 @@ private fun SearchableTransactionPicker(
     val foldedOptions = if (showOther || selected in otherOptions) emptySet() else otherOptions.intersect(uniqueOptions.toSet())
     val grouped = remember(uniqueOptions, suggestedOptions, sections, foldedOptions) {
         browsePickerGroups(
-            uniqueOptions.filterNot { it.startsWith("Transfer: ") || it in suggestedOptions || it in foldedOptions },
+            uniqueOptions.filterNot { (it.startsWith("Transfer: ") && it !in sectioned) || it in suggestedOptions || it in foldedOptions },
             sections,
         )
     }
@@ -1946,7 +1962,8 @@ private fun SearchableTransactionPicker(
                             item(key = "browse-heading-$index") { ActuaGroupLabel(heading) }
                             item(key = "browse-group-$index") {
                                 PickerGroup(
-                                    entries, selected, supportingValues = supportingValues,
+                                    entries, selected, displayText = { it.removePrefix("Transfer: ") },
+                                    supportingValues = supportingValues,
                                     optionEmojis = optionEmojis, reserveIconSlot = reserveIconSlot,
                                     onSelect = onSelect,
                                 )

@@ -203,7 +203,7 @@ internal fun ReceiptScanHost(
         }
     }
 
-    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+    val takePicture = rememberLauncherForActivityResult(remember { TakeReceiptPhoto() }) { saved ->
         val image = pendingCapture
         pendingCapture = null
         if (image != null) {

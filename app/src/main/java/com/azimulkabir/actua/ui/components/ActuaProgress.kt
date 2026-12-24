@@ -1,5 +1,17 @@
 package com.azimulkabir.actua.ui.components
 
+import kotlinx.coroutines.delay
+import com.azimulkabir.actua.ui.theme.DecorativeShape
+import androidx.compose.ui.draw.scale
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -59,6 +71,51 @@ fun ActuaLoading(
         }
     }
 }
+
+/**
+ * The state of a piece of work, for the start of its button or row: [ActuaLoading] while [busy]. In Expressive a check
+ * mark then springs in for a moment, once for each increase of [completions], so count only the runs that succeeded.
+ */
+@Composable
+fun ActuaWorkMark(
+    busy: Boolean,
+    completions: Int,
+    modifier: Modifier = Modifier,
+    size: Dp? = null,
+    strokeWidth: Dp = ProgressIndicatorDefaults.CircularStrokeWidth,
+) {
+    if (busy) {
+        ActuaLoading(if (size != null) modifier.size(size) else modifier, strokeWidth)
+        return
+    }
+    if (!isExpressive()) return
+    var shown by remember { mutableIntStateOf(completions) }
+    if (completions <= shown) return
+    ActuaDoneMark(modifier, size ?: 24.dp)
+    LaunchedEffect(completions) {
+        delay(DONE_MARK_MILLIS)
+        shown = completions
+    }
+}
+
+/** A check mark on a round badge that springs in, for work that has just finished. The words beside it say what did. */
+@Composable
+fun ActuaDoneMark(modifier: Modifier = Modifier, size: Dp = 24.dp) {
+    val scale = remember { Animatable(0f) }
+    val spec = actuaMotion().spatial<Float>(0)
+    LaunchedEffect(Unit) { scale.animateTo(1f, spec) }
+    Box(
+        modifier.size(size).scale(scale.value).background(MaterialTheme.colorScheme.primary, DecorativeShape.Cleared.toShape()),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(size * 0.65f),
+        )
+    }
+}
+
+private const val DONE_MARK_MILLIS = 1_600L
 
 /** A longer piece of work of unknown length, across the width it is given. */
 @Composable

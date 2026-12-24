@@ -141,7 +141,12 @@ fun LineChart(
     val axisMax = gridlines.last()
     val textMeasurer = rememberTextMeasurer()
     val axis = rememberChartValueAxis(gridlines, labelStyle, textMeasurer, formatAxis)
-    val reveal = rememberChartReveal(series to bands)
+    val shape = remember(series, axisMin, axisMax) {
+        val span = (axisMax - axisMin).coerceAtLeast(1L).toFloat()
+        series.map { s -> s.values.map { (it - axisMin) / span } }
+    }
+    val morph = rememberChartMorph(shape)
+    val reveal = rememberChartReveal(if (morph != null) Unit else series to bands)
     val forecastBoundary = remember(series) { series.firstNotNullOfOrNull { it.forecastFromIndex } }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -189,12 +194,10 @@ fun LineChart(
             val plotH = (totalH - labelBandH - topInset).coerceAtLeast(1f)
             val currentPlotW by rememberUpdatedState(plotW)
 
-            val geometry = remember(series, plotW, plotH, axisMin, axisMax) {
-                val span = (axisMax - axisMin).coerceAtLeast(1L).toFloat()
+            fun geometryOf(fraction: (Int, Int) -> Float): List<LineGeometry> {
                 val step = if (n <= 1) 0f else plotW / (n - 1)
-                fun y(v: Long) = plotH - (v - axisMin) / span * plotH
-                series.map { s ->
-                    val pts = s.values.mapIndexed { i, v -> Offset(step * i, y(v)) }
+                return series.mapIndexed { k, s ->
+                    val pts = s.values.indices.map { i -> Offset(step * i, plotH - fraction(k, i) * plotH) }
                     val segments = computeMonotoneCubicSpline(pts)
                     val boundary = s.forecastFromIndex
                     val solidEnd = if (boundary == null) segments.size else (boundary - 1).coerceIn(0, segments.size)
@@ -214,6 +217,7 @@ fun LineChart(
                     LineGeometry(pts, solid, dashed, fill, fill?.let { Brush.verticalGradient(listOf(s.color.copy(alpha = 0.3f), s.color.copy(alpha = 0f)), 0f, plotH) })
                 }
             }
+            val restingGeometry = remember(series, plotW, plotH, axisMin, axisMax) { geometryOf { k, i -> shape[k][i] } }
 
             val bandPaths = remember(bands, plotW, plotH, axisMin, axisMax) {
                 val span = (axisMax - axisMin).coerceAtLeast(1L).toFloat()
@@ -282,9 +286,11 @@ fun LineChart(
                         val xStep = if (n <= 1) 0f else plotW / (n - 1)
                         val span = (axisMax - axisMin).coerceAtLeast(1L).toFloat()
 
+                        val geometry = if (morph?.isMoving == true) geometryOf { k, i -> morph[k, i] } else restingGeometry
+
                         // The line reveals left to right; the progress is read here so frames only redraw.
                         clipRect(left = -strokeWidth, top = -topInset, right = plotW * reveal.value + strokeWidth, bottom = plotH + strokeWidth) {
-                            bandPaths.forEachIndexed { k, p -> drawPath(p, bands[k].color.copy(alpha = bands[k].alpha)) }
+                            bandPaths.forEachIndexed { k, p -> drawPath(p, bands[k].color.copy(alpha = bands[k].alpha * (morph?.progress?.value ?: 1f))) }
                             geometry.forEachIndexed { k, g ->
                                 g.fill?.let { drawPath(it, g.fillBrush!!) }
                                 drawPath(g.solid, series[k].color, style = solidStroke)

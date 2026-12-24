@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.PayeeLocationSummary
@@ -95,7 +96,7 @@ fun PayeeLocationsScreen(
                         }
                     }
                     itemsIndexed(entries, key = { _, location -> location.id }) { index, location ->
-                        ActuaGroupedItem(GroupPosition.of(index, entries.size), dividerInset = Spacing.lg) {
+                        ActuaGroupedItem(GroupPosition.of(index, entries.size), listItemMotion(), dividerInset = Spacing.lg) {
                         ActuaListRow(
                             title = {
                                 Text("%.5f, %.5f".format(location.latitude, location.longitude),

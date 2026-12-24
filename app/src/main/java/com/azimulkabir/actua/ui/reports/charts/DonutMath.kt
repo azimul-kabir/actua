@@ -69,3 +69,10 @@ fun donutHitSlices(arcs: List<DonutSlice>, minSweepDeg: Float = 10f): List<Donut
  * categories run from its own colour to a lighter tint of it.
  */
 fun categoryShadeFraction(index: Int, count: Int): Float = 0.15f + index.toFloat() / maxOf(count, 1) * 0.5f
+
+/** Where each slice starts and how far it sweeps, for [rememberChartMorph]. */
+internal fun donutAngles(arcs: List<DonutSlice>): List<List<Float>> =
+    listOf(arcs.map { it.startAngleDeg }, arcs.map { it.sweepAngleDeg })
+
+/** A slice that wasn't there before opens at the end of the ring, just left of 12 o'clock. */
+internal val AbsentSlice = listOf(270f, 0f)

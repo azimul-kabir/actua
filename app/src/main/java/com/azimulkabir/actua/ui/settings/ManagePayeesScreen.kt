@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.ai.PayeeCleanup
@@ -212,7 +213,7 @@ internal fun ManagePayeesScreen(
                     if (isSelected) R.string.fs_selected_payee else R.string.fs_not_selected_payee,
                     payee.name,
                 ) else null
-                ActuaGroupedItem(GroupPosition.of(index, sections.ordinary.size)) {
+                ActuaGroupedItem(GroupPosition.of(index, sections.ordinary.size), listItemMotion()) {
                     ActuaListRow(
                         title = {
                             Text(
@@ -298,7 +299,7 @@ internal fun ManagePayeesScreen(
                     )
                 }
                 itemsIndexed(sections.transfers, key = { _, payee -> payee.id }) { index, payee ->
-                    ActuaGroupedItem(GroupPosition.of(index, sections.transfers.size)) {
+                    ActuaGroupedItem(GroupPosition.of(index, sections.transfers.size), listItemMotion()) {
                         ActuaListRow(title = { Text(payee.name, style = MaterialTheme.typography.bodyLarge) })
                     }
                 }

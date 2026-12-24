@@ -78,7 +78,9 @@ fun GroupDonutChart(
     val groupHits = remember(groupArcs) { donutHitSlices(groupArcs) }
     val categoryHits = remember(categoryArcs) { donutHitSlices(categoryArcs) }
 
-    val reveal = rememberChartReveal(groups)
+    val groupMorph = rememberChartMorph(remember(groupArcs) { donutAngles(groupArcs) }, absent = AbsentSlice)
+    val categoryMorph = rememberChartMorph(remember(categoryArcs) { donutAngles(categoryArcs) }, absent = AbsentSlice)
+    val reveal = rememberChartReveal(if (groupMorph != null) Unit else groups)
     var selectedGroup by rememberSaveable(groups.size) { mutableStateOf<Int?>(null) }
     var selectedCategory by rememberSaveable(categories.size) { mutableStateOf<Int?>(null) }
     val activeGroup = selectedGroup?.takeIf { it in groups.indices }
@@ -137,8 +139,8 @@ fun GroupDonutChart(
                 val outerEdge = size.width / 2f - pop
                 val categoryRadius = outerEdge - categoryWidth / 2f
                 val groupRadius = outerEdge - categoryWidth - RingSpacing.toPx() - groupWidth / 2f
-                drawRing(groupArcs, groupColors, groupRadius, groupWidth, reveal.value, activeGroup, pop)
-                drawRing(categoryArcs, categoryColors, categoryRadius, categoryWidth, reveal.value, activeCategory, pop)
+                drawRing(groupArcs, groupMorph, groupColors, groupRadius, groupWidth, reveal.value, activeGroup, pop)
+                drawRing(categoryArcs, categoryMorph, categoryColors, categoryRadius, categoryWidth, reveal.value, activeCategory, pop)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(88.dp)) {
                 Text(
@@ -177,16 +179,17 @@ fun GroupDonutChart(
 }
 
 private fun DrawScope.drawRing(
-    arcs: List<DonutSlice>, colors: List<Color>, radius: Float, width: Float, progress: Float, selected: Int?, pop: Float,
+    arcs: List<DonutSlice>, morph: ChartMorph?, colors: List<Color>, radius: Float, width: Float, progress: Float, selected: Int?, pop: Float,
 ) {
     val center = Offset(size.width / 2f, size.height / 2f)
     arcs.forEachIndexed { i, arc ->
         val gap = if (arcs.size > 1) SliceGapDegrees else 0f
         // Slices sweep round from 12 o'clock; the progress is read here so frames only redraw.
-        val sweep = (arc.sweepAngleDeg - gap).coerceAtLeast(0.5f) * progress
+        val start = morph?.get(0, i) ?: arc.startAngleDeg
+        val sweep = ((morph?.get(1, i) ?: arc.sweepAngleDeg) - gap).coerceAtLeast(0.5f) * progress
         val r = radius + if (i == selected) pop else 0f
         drawArc(
-            colors[i], arc.startAngleDeg * progress + (-90f) * (1f - progress) + gap / 2f, sweep, false,
+            colors[i], start * progress + (-90f) * (1f - progress) + gap / 2f, sweep, false,
             topLeft = Offset(center.x - r, center.y - r), size = Size(2 * r, 2 * r), style = Stroke(width),
         )
     }

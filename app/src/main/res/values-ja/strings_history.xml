@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_history">履歴</string>
+    <string name="settings_history_description">取引の最近の変更を確認し、削除した取引を復元します</string>
+    <string name="history_filter_all">すべての変更</string>
+    <string name="history_filter_deleted">削除済み</string>
+    <string name="history_empty">取引の変更はまだありません</string>
+    <string name="history_empty_deleted">削除された取引はありません</string>
+    <string name="history_show_older">以前の変更を表示</string>
+    <string name="history_added">追加</string>
+    <string name="history_edited">編集</string>
+    <string name="history_deleted">削除</string>
+    <string name="history_restored">復元</string>
+    <string name="history_undo_change">変更を元に戻す</string>
+    <string name="history_what_changed">変更内容</string>
+    <string name="history_split_changed">分割明細を変更</string>
+    <string name="history_value_empty">（空）</string>
+    <string name="history_value_yes">はい</string>
+    <string name="history_value_no">いいえ</string>
+    <string name="history_blocked_changed">この取引はその後さらに変更されたため、この操作だけを元に戻すことはできません。</string>
+    <string name="history_blocked_unknown">この予算の記録に以前の値がないため、この操作は元に戻せません。</string>
+    <string name="history_blocked_reconciled">この取引は照合済みです。変更を元に戻す前にロックを解除してください。</string>
+    <string name="history_blocked_account">口座が削除されているため、この取引は復元できません。</string>
+    <string name="history_done_restored">取引を復元しました</string>
+    <string name="history_done_undone">変更を元に戻しました</string>
+    <string name="history_undoing">取引の変更を元に戻しています</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s: %2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s: %2$s → %3$s</string>
+</resources>

@@ -144,6 +144,28 @@ data class PaceLine(
     }
 }
 
+/** A category that is overspent, or whose money is on pace to run out on [runsOut]. */
+data class CategoryWarning(val line: PaceLine, val runsOut: LocalDate?)
+
+/**
+ * The rest of the budget's calendar month, for Home. [everydayLeftCents] is what is left in the [everydayCount]
+ * categories the user spends from regularly, never negative. Bills have categories of their own, so the money
+ * set aside for them isn't in it.
+ */
+data class MonthOutlook(
+    val everydayLeftCents: Long,
+    val everydayCount: Int,
+    val dayOfMonth: Int,
+    val daysInMonth: Int,
+    val warnings: List<CategoryWarning>,
+    /** Budgeted categories without a warning. */
+    val onTrackCount: Int,
+) {
+    /** The days still to come, today included. */
+    val daysLeft: Int get() = daysInMonth - dayOfMonth + 1
+    val safePerDayCents: Long get() = everydayLeftCents / daysLeft
+}
+
 sealed interface Insight {
     /** At this month's rate the category's money runs out on [date], [overCents] short by month end. */
     data class OnPaceToOverspend(val name: String, val date: LocalDate, val overCents: Long) : Insight
@@ -324,14 +346,7 @@ class InsightsEngine(
         val days = ChronoUnit.DAYS.between(range.start, range.endInclusive) + 1
         val previousDays = ChronoUnit.DAYS.between(previous.start, previous.endInclusive) + 1
         val month = YearMonth.from(today)
-        val monthYmd = month.atDay(1).ymd()..month.atEndOfMonth().ymd()
-        val counts = classified.filter { (t, kind) -> kind == Kind.EXPENSE && t.date in monthYmd && t.amountCents < 0 }
-            .groupingBy { it.first.categoryId }.eachCount()
-        // Overspent first, then everyday spending closest to its budget, then bills.
-        val pace = data.budget
-            .filter { it.budgetedCents > 0 }
-            .map { PaceLine(it.categoryId, it.name, -it.spentCents, it.budgetedCents, it.availableCents, counts[it.categoryId] ?: 0) }
-            .sortedWith(compareByDescending<PaceLine> { it.isOver }.thenByDescending { it.isEveryday }.thenByDescending { it.ratio })
+        val pace = paceLines()
         return InsightsOverview(
             cashFlow = flow,
             previousCashFlow = previousFlow,
@@ -345,21 +360,64 @@ class InsightsEngine(
         )
     }
 
-    private fun insights(period: InsightsPeriod, pace: List<PaceLine>): List<Insight> {
-        val out = mutableListOf<Insight>()
+    /** How many times each category was spent from in the calendar [month]. */
+    private fun expenseCounts(month: YearMonth): Map<String?, Int> {
+        val ymd = month.atDay(1).ymd()..month.atEndOfMonth().ymd()
+        return classified.filter { (t, kind) -> kind == Kind.EXPENSE && t.date in ymd && t.amountCents < 0 }
+            .groupingBy { it.first.categoryId }.eachCount()
+    }
+
+    /** This month's budgeted categories: overspent first, then everyday spending closest to its budget, then bills. */
+    private fun paceLines(): List<PaceLine> {
+        val counts = expenseCounts(YearMonth.from(today))
+        return data.budget
+            .filter { it.budgetedCents > 0 }
+            .map { PaceLine(it.categoryId, it.name, -it.spentCents, it.budgetedCents, it.availableCents, counts[it.categoryId] ?: 0) }
+            .sortedWith(compareByDescending<PaceLine> { it.isOver }.thenByDescending { it.isEveryday }.thenByDescending { it.ratio })
+    }
+
+    /** What is left to spend this month and which categories won't last it. */
+    fun monthOutlook(): MonthOutlook {
+        val month = YearMonth.from(today)
+        val pace = paceLines()
+        val warnings = pace.mapNotNull { line ->
+            if (line.isOver) CategoryWarning(line, null) else runOut(line)?.let { CategoryWarning(line, it.date) }
+        }
+        // Last month counts too: early in a month nothing has been spent often enough to tell yet.
+        val counts = expenseCounts(month)
+        val previousCounts = expenseCounts(month.minusMonths(1))
+        val everyday = data.budget.filter {
+            maxOf(counts[it.categoryId] ?: 0, previousCounts[it.categoryId] ?: 0) >= PaceLine.EVERYDAY_TRANSACTIONS
+        }
+        return MonthOutlook(
+            everydayLeftCents = everyday.sumOf { it.availableCents }.coerceAtLeast(0),
+            everydayCount = everyday.size,
+            dayOfMonth = today.dayOfMonth,
+            daysInMonth = month.lengthOfMonth(),
+            warnings = warnings,
+            onTrackCount = pace.size - warnings.size,
+        )
+    }
+
+    /** When the month's daily rate uses up [line]'s money and how far past it the month would end, or null if it lasts. */
+    private fun runOut(line: PaceLine): Insight.OnPaceToOverspend? {
+        if (line.isOver || !line.isEveryday || line.spentCents <= 0) return null
         val month = YearMonth.from(today)
         val day = today.dayOfMonth
+        val projected = line.spentCents * month.lengthOfMonth() / day
+        if (projected <= line.fundsCents) return null
+        val crossDay = (line.fundsCents * day + line.spentCents - 1) / line.spentCents
+        val date = month.atDay(crossDay.toInt().coerceIn(day, month.lengthOfMonth()))
+        return Insight.OnPaceToOverspend(line.name, date, projected - line.fundsCents)
+    }
+
+    private fun insights(period: InsightsPeriod, pace: List<PaceLine>): List<Insight> {
+        val out = mutableListOf<Insight>()
         pace.forEach { line ->
             if (line.isOver) {
                 out += Insight.Overspent(line.name, -line.availableCents)
-            } else if (line.isEveryday && line.spentCents > 0) {
-                val projected = line.spentCents * month.lengthOfMonth() / day
-                if (projected > line.fundsCents) {
-                    // The day the month's daily rate uses up the money.
-                    val crossDay = (line.fundsCents * day + line.spentCents - 1) / line.spentCents
-                    val date = month.atDay(crossDay.toInt().coerceIn(day, month.lengthOfMonth()))
-                    out += Insight.OnPaceToOverspend(line.name, date, projected - line.fundsCents)
-                }
+            } else {
+                runOut(line)?.let { out += it }
             }
         }
         val week = today..today.plusDays(6)

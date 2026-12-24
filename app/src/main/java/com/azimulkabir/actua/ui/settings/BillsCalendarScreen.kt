@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -124,7 +124,7 @@ fun BillsCalendarScreen(
     val summary = BillsCalendarEngine.summarize(items)
     val visible = BillsCalendarEngine.filter(items, filter, selectedDate)
 
-    if (onBack != null) BackHandler(onBack = onBack)
+    if (onBack != null) PageBackHandler(onBack = onBack)
     ActuaTabPage(
         title = stringResource(R.string.fs_bills),
         titleState = rememberCollapsingTitleState(),

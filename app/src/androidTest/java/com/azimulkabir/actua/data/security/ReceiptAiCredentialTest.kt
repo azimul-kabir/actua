@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.security
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
+import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
 import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.settingsbackup.SettingsBackupPolicy
@@ -33,7 +34,7 @@ class ReceiptAiCredentialTest {
         assertFalse(preferences.all.values.any { key in it.toString() })
         assertTrue("receipt_ai" in SettingsBackupPolicy.excluded)
 
-        store.disableReceiptAi()
+        AiAssistantPreferences(context).enabled = false
         assertFalse(store.receiptAiEnabled)
         assertEquals(key, store.receiptAiConfig()?.apiKey)
 

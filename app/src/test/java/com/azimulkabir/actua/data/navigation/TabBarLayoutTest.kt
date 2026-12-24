@@ -93,6 +93,20 @@ class TabBarLayoutTest {
         assertEquals(5, refused.visibleTabs.size)
     }
 
+    @Test fun the_button_beside_the_bar_does_not_count_toward_the_limits() {
+        // default() shows four tabs and Add, so there is room for a fifth tab when Add isn't one of them.
+        val five = TabBarLayoutPlanner.setHidden(TabBarLayout.default(), TabItem.HOME, hidden = false, addBesideBar = true)
+        assertEquals(
+            listOf(TabItem.HOME, TabItem.BUDGET, TabItem.ACCOUNTS, TabItem.REPORTS, TabItem.MANAGE),
+            five.visibleTabs,
+        )
+        assertEquals(five, TabBarLayoutPlanner.sanitize(five))
+        assertEquals(five, TabBarLayoutPlanner.setHidden(five, TabItem.BILLS, hidden = false, addBesideBar = true))
+
+        val three = TabBarLayoutPlanner.setHidden(TabBarLayout.default(), TabItem.ACCOUNTS, hidden = true, addBesideBar = true)
+        assertEquals(three, TabBarLayoutPlanner.setHidden(three, TabItem.BUDGET, hidden = true, addBesideBar = true))
+    }
+
     @Test fun sanitize_appends_newly_introduced_tabs_deterministically_without_disturbing_saved_order() {
         // Simulates an existing saved layout from before a new tab shipped: it only knows about a
         // subset of today's TabItem entries.
