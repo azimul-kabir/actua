@@ -57,6 +57,7 @@ import com.azimulkabir.actua.model.DrillDownQuery
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
@@ -180,7 +181,7 @@ fun GroupedBarChart(
                 (slotWidthPx * 0.5f).coerceIn(2f, with(density) { 36.dp.toPx() })
             }
             val gapPx = if (bothShown) with(density) { 2.dp.toPx() } else 0f
-            val cornerRadiusPx = min(barWidthPx / 2f, with(density) { 4.dp.toPx() })
+            val cornerRadiusPx = min(barWidthPx / 2f, with(density) { (if (isExpressive()) 10.dp else 4.dp).toPx() })
 
             // Compute hit-test segment bounds
             val segments = remember(points, showIncome, showExpense, chartAreaWidthPx, totalHeightPx, chartMaxVal) {
