@@ -40,7 +40,6 @@ import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.UploadFile
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -48,6 +47,7 @@ import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
@@ -446,7 +446,7 @@ private fun StatusMessage(@StringRes message: Int) {
     ) {
         Row(Modifier.padding(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
             if (icon == null) {
-                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                ActuaLoading(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
             } else {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             }

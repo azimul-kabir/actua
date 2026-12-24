@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.components.ActuaProgress
+import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
@@ -88,7 +90,6 @@ import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.DatePickerDialog
@@ -166,7 +167,6 @@ import java.time.ZoneOffset
 import com.azimulkabir.actua.ui.settings.payoffMonthText
 import com.azimulkabir.actua.ui.settings.paidOffPercentText
 import com.azimulkabir.actua.data.loans.schedule
-import androidx.compose.material3.LinearProgressIndicator
 import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatDate
@@ -1090,7 +1090,6 @@ fun TransactionsScreen(
                 }
             }
         }
-        val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
         val flatLayout = isFlatLayout()
         val transactionRow: @Composable (Transaction, Int, Int, Boolean) -> Unit = { transaction, index, count, showDate ->
             // Every visible row reads the same `selectedIds` set, so a plain
@@ -1128,9 +1127,9 @@ fun TransactionsScreen(
                 }
             }
         }
-        PullToRefreshBox(
+        ActuaPullToRefreshBox(
             isRefreshing = isRefreshing,
-            onRefresh = { haptics.refresh(); onRefresh() },
+            onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize(),
         ) {
             LazyColumn(
@@ -1938,7 +1937,7 @@ private fun LoanOverviewCard(
                     formatMoneyCents(config.originalBalanceCents, hideDecimals)),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            LinearProgressIndicator(progress = { loan.paidOffPermille / 1000f }, modifier = Modifier.fillMaxWidth())
+            ActuaProgress(loan.paidOffPermille / 1000f, Modifier.fillMaxWidth())
             if (!loan.isPaidOff) DetailAmount(stringResource(R.string.account_loan_owed), loan.owedCents, hideDecimals)
             if (loan.totalPaidCents > 0) DetailAmount(stringResource(R.string.account_loan_total_paid), loan.totalPaidCents, hideDecimals)
             val paymentLabel = when (config.paymentFrequency) {

@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.Canvas
@@ -69,7 +70,6 @@ import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
@@ -399,7 +399,7 @@ fun ReportsScreen(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(Modifier.testTag("reportsLoadingIndicator"))
+                    ActuaLoading(Modifier.testTag("reportsLoadingIndicator"))
                 }
             }
         } else if (selected == null) {
@@ -471,7 +471,7 @@ fun ReportsScreen(
             }
             if (shownWidgets == null) item {
                 Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.testTag("reportsPeriodLoadingIndicator"))
+                    ActuaLoading(Modifier.testTag("reportsPeriodLoadingIndicator"))
                 }
             }
             val visible = shownWidgets.orEmpty().filterNot { it.kind == ReportWidgetKind.UNSUPPORTED }
@@ -2417,7 +2417,7 @@ private fun FullScreenWidget(
                     widget.name, style = MaterialTheme.typography.titleLarge, maxLines = 1,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                if (loading) CircularProgressIndicator(Modifier.size(20.dp).padding(end = 4.dp), strokeWidth = 2.dp)
+                if (loading) ActuaLoading(Modifier.size(20.dp).padding(end = 4.dp), strokeWidth = 2.dp)
             }
             if (rangeAvailable) {
                 Row(

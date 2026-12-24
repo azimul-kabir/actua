@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.transactions
 
 import com.azimulkabir.actua.data.preferences.ForeignRatePreferences
 import com.azimulkabir.actua.model.ForeignAmount
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.widget.Toast
@@ -37,7 +38,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
@@ -1518,7 +1518,7 @@ internal fun PickerTextField(
                 enabled = !locationActionLoading,
             ) {
                 if (locationActionLoading) {
-                    CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
+                    ActuaLoading(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
                 } else {
                     Icon(Icons.Outlined.LocationOn, contentDescription = null)
                     Text(
@@ -1771,7 +1771,7 @@ private fun SearchableTransactionPicker(
                                 shape = MaterialTheme.shapes.large,
                             ) {
                                 if (nearbyLoading) {
-                                    CircularProgressIndicator(
+                                    ActuaLoading(
                                         modifier = Modifier.height(22.dp),
                                         strokeWidth = 2.dp,
                                     )
@@ -2143,7 +2143,7 @@ private fun NearbyPickerGroup(
                         enabled = forgettingLocationId == null,
                     ) {
                         if (forgettingLocationId == option.locationId) {
-                            CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
+                            ActuaLoading(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
                         } else {
                             Text(stringResource(R.string.action_forget), color = MaterialTheme.colorScheme.error)
                         }

@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
 import com.azimulkabir.actua.ui.components.centsToInput
 import androidx.compose.foundation.clickable
@@ -34,7 +35,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -178,7 +178,7 @@ private fun LoanRow(loan: LoanStatus, hideDecimals: Boolean, modifier: Modifier 
                     color = if (loan.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
                 )
             }
-            LinearProgressIndicator(progress = { loan.paidOffPermille / 1000f }, modifier = Modifier.fillMaxWidth())
+            ActuaProgress(loan.paidOffPermille / 1000f, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth()) {
                 Text(percent, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))

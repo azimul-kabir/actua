@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
@@ -83,7 +84,7 @@ internal fun ManagedTagTransactionsScreen(tag: ActualTag, onBack: () -> Unit, mo
             )
         }
         if (transactions == null) {
-            androidx.compose.material3.CircularProgressIndicator(Modifier.padding(32.dp))
+            ActuaLoading(Modifier.padding(32.dp))
         } else if (shownTransactions.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.fs_no_tag_transactions, tag.tag), style = MaterialTheme.typography.titleMedium)

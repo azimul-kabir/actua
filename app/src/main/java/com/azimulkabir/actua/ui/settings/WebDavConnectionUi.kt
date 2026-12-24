@@ -13,10 +13,10 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -192,7 +192,7 @@ internal fun WebDavSetupDialog(
                     )
                 },
             ) {
-                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.connect))
             }
         },

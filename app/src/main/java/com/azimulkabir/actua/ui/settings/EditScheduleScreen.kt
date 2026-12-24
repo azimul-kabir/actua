@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.*
 import com.azimulkabir.actua.ui.components.ActuaAssistChip as AssistChip
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaTonalIconButton as FilledTonalIconButton
@@ -365,7 +366,7 @@ fun EditScheduleScreen(
                 if (schedule != null) {
                     ActuaGroupLabel(stringResource(R.string.fs_linked_transactions))
                     if (linkedTransactionsLoading && linkedTransactions.isEmpty()) {
-                        CircularProgressIndicator(Modifier.padding(Spacing.lg))
+                        ActuaLoading(Modifier.padding(Spacing.lg))
                     } else if (linkedTransactions.isEmpty()) {
                         Text(
                             stringResource(R.string.fs_no_linked_transactions),

@@ -13,6 +13,7 @@ import android.provider.OpenableColumns
 import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,7 +30,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -546,7 +546,7 @@ fun ImportTransactionsScreen(
             title = { Text(stringResource(R.string.import_ai_reading)) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    CircularProgressIndicator()
+                    ActuaLoading()
                     Text(
                         if (page == 0) stringResource(R.string.import_ai_preparing)
                         else stringResource(R.string.import_ai_progress, page, aiOffer?.pageCount ?: 1)

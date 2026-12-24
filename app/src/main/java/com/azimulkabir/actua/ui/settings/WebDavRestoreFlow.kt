@@ -12,11 +12,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -233,7 +233,7 @@ fun rememberWebDavRestore(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
+                            ActuaLoading(modifier = Modifier.padding(end = 12.dp))
                             Text(stringResource(if (restoring) R.string.webdav_restore_restoring else R.string.webdav_restore_loading))
                         }
                         listError != null -> Text(listError.orEmpty(), color = MaterialTheme.colorScheme.error)
@@ -327,7 +327,7 @@ fun rememberWebDavRestore(
                         enabled = !restoring && passphraseInput.isNotBlank(),
                         onClick = { restore(chosen, passphraseInput.trim()) },
                     ) {
-                        if (restoring) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                        if (restoring) ActuaLoading(Modifier.padding(end = 8.dp))
                         Text(stringResource(R.string.restore))
                     }
                 },

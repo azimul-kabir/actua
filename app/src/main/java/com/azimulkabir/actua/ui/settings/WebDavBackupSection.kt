@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -357,7 +357,7 @@ fun WebDavBackupSection(
                     enabled = !busy && restorePassphraseInput.isNotBlank(),
                     onClick = { performRestore(pendingRestore!!, restorePassphraseInput.trim()) },
                 ) {
-                    if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                    if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
                     Text(stringResource(R.string.restore))
                 }
             },
@@ -385,7 +385,7 @@ fun WebDavBackupSection(
                         }
                     },
                 ) {
-                    if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                    if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
                     Text(stringResource(R.string.restore))
                 }
             },

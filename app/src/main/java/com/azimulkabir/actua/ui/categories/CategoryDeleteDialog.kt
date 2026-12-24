@@ -10,10 +10,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,7 +54,7 @@ internal fun CategoryDeleteDialog(
         title = { Text(stringResource(R.string.categories_delete_named, categoryName)) },
         text = {
             when {
-                !loaded -> CircularProgressIndicator()
+                !loaded -> ActuaLoading()
                 transfer == null -> Text(stringResource(R.string.categories_delete_permanent, categoryName))
                 else -> Column {
                     Text(
