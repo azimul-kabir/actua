@@ -63,6 +63,9 @@ class GlobalSearchScreenTest {
         compose.onNodeWithText("Shop").assertIsDisplayed()
         compose.onAllNodesWithText("Shopping").assertCountEquals(2)
 
+        // The chips scroll sideways, and one past the edge isn't there until it is scrolled to.
+        compose.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText("All")))
+            .performScrollToNode(hasText("Payees") and hasClickAction())
         compose.onNode(hasText("Payees") and hasClickAction()).performClick()
         compose.onAllNodesWithText("Shopping").assertCountEquals(0)
         compose.onNodeWithText("Shop").assertIsDisplayed()
