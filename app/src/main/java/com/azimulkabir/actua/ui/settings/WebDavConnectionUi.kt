@@ -17,7 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable

@@ -39,6 +39,11 @@ class ActuaHaptics(private val feedback: HapticFeedback, private val enabled: ()
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
     }
 
+    /** A save the form refused. */
+    fun reject() {
+        if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.Reject)
+    }
+
     /** A pull to refresh that has triggered a refresh. */
     fun refresh() {
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.LongPress)

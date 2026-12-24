@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
 import com.azimulkabir.actua.ui.components.centsToInput
@@ -32,7 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -185,7 +186,7 @@ fun RulesScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
         val names = editorData.names
         if (payeeFilterId != null) {
-            androidx.compose.material3.FilterChip(
+            FilterChip(
                 selected = true,
                 onClick = onClearPayeeFilter,
                 label = { Text(stringResource(R.string.fs_rules_payee_filter, names[payeeFilterId].orEmpty())) },
