@@ -1,0 +1,92 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.azimulkabir.actua.ui.components
+
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.actuaMotion
+
+/** How far a main tab's large title has collapsed. */
+@Stable
+class CollapsingTitleState internal constructor(
+    internal val behavior: TopAppBarScrollBehavior,
+    private val spec: AnimationSpec<Float>,
+) {
+    /** Opens the title again, for a tap on the tab that is already open. */
+    suspend fun expand() {
+        val bar = behavior.state
+        bar.contentOffset = 0f
+        animate(bar.heightOffset, 0f, animationSpec = spec) { value, _ -> bar.heightOffset = value.coerceAtMost(0f) }
+    }
+}
+
+@Composable
+fun rememberCollapsingTitleState(): CollapsingTitleState {
+    val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val spec = actuaMotion().effects<Float>(220)
+    return remember(behavior, spec) { CollapsingTitleState(behavior, spec) }
+}
+
+/**
+ * A main tab in Expressive: a large title that shrinks into a small bar as [content] scrolls. The bar tints once
+ * something is scrolled under it. The status bar is already cleared by the app's scaffold.
+ */
+@Composable
+fun CollapsingTitlePage(
+    title: String,
+    state: CollapsingTitleState,
+    modifier: Modifier = Modifier,
+    subtitle: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    // Material's heights are fixed, so make room for larger text.
+    val extraText = (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f)
+    Column(modifier.fillMaxSize().nestedScroll(state.behavior.nestedScrollConnection)) {
+        MediumFlexibleTopAppBar(
+            title = {
+                Text(
+                    title,
+                    Modifier.semantics { heading() },
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            subtitle = subtitle,
+            actions = actions,
+            collapsedHeight = TopAppBarDefaults.MediumAppBarCollapsedHeight + 32.dp * extraText,
+            expandedHeight = 80.dp * extraText +
+                if (subtitle != null) TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight
+                else TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
+            windowInsets = WindowInsets(0),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
+            scrollBehavior = state.behavior,
+        )
+        content()
+    }
+}

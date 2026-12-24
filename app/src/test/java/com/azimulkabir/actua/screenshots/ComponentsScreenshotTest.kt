@@ -40,6 +40,7 @@ import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
+import com.azimulkabir.actua.ui.home.ExpressiveGreeting
 import com.azimulkabir.actua.ui.navigation.AddMenuOverlay
 import com.azimulkabir.actua.ui.navigation.AddMenuState
 import com.azimulkabir.actua.ui.navigation.BottomTabBar
@@ -78,6 +79,22 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
         }
         menu.show()
         screen.capture("add-menu")
+    }
+
+    /** Classic draws the greeting as one plain card. */
+    @Test fun greeting() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        screen.setContent {
+            ExpressiveGreeting(
+                "Good evening",
+                listOf(
+                    "15 of 16 categories on budget", "2 bills due this week",
+                    "11 transactions added this week", "3 transactions need a category",
+                ),
+                inset = 16.dp,
+            )
+        }
+        screen.capture("greeting")
     }
 
     @Test fun rows() {

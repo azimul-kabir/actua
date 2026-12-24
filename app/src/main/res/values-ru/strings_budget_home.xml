@@ -365,6 +365,7 @@
     <string name="home_show_section">Показывать «%1$s» на главном экране</string>
     <string name="home_required">Обязательно</string>
     <string name="home_open_budget">Открыть бюджет</string>
+    <string name="home_day_of_period">День %1$d из %2$d</string>
     <string name="home_available_to_assign">Доступно для распределения</string>
     <string name="home_budget_month">Бюджет за %1$s</string>
     <string name="home_viewing_budget_month">Просмотр бюджета за %1$s</string>

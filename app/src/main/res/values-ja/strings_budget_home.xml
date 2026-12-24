@@ -341,6 +341,7 @@
     <string name="home_show_section">ホームに%1$sを表示</string>
     <string name="home_required">必須</string>
     <string name="home_open_budget">予算を開く</string>
+    <string name="home_day_of_period">%2$d日中%1$d日目</string>
     <string name="home_available_to_assign">割り当て可能額</string>
     <string name="home_budget_month">%1$sの予算</string>
     <string name="home_viewing_budget_month">%1$sの予算を表示中</string>

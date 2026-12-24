@@ -341,6 +341,7 @@
     <string name="home_show_section">在主页上显示 %1$s</string>
     <string name="home_required">必需</string>
     <string name="home_open_budget">打开预算</string>
+    <string name="home_day_of_period">第%1$d天，共%2$d天</string>
     <string name="home_available_to_assign">可分配</string>
     <string name="home_budget_month">%1$s的预算</string>
     <string name="home_viewing_budget_month">正在查看%1$s的预算</string>
