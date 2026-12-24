@@ -350,7 +350,7 @@ internal fun InsightsChip(selected: Boolean, label: String, onClick: () -> Unit)
         selected = selected,
         onClick = onClick,
         label = { Text(label, maxLines = 1) },
-        colors = FilterChipDefaults.filterChipColors(
+        classicColors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
             selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
