@@ -114,6 +114,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.azimulkabir.actua.ui.components.LocalAccountInPane
 import com.azimulkabir.actua.ui.components.OpenedElements
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.actuaMotion
@@ -2107,6 +2108,7 @@ fun AppNavigation(
         CompositionLocalProvider(
             LocalFloatingTabBar provides !regularTabBar,
             LocalBudgetAddTransaction provides ::openAddTransactionFromBudgetRow,
+            LocalAccountInPane provides openAccountId.takeIf { usesTwoPanes() && detail == DetailDestination.Transactions },
             LocalScaffoldBottomInset provides innerPadding.calculateBottomPadding(),
             LocalCategoryEmojis provides if (budgetDisplay.showCategoryIcons) categoryEmojis else emptyMap(),
             LocalCategoryIconEditor provides categoryIconEditor,
@@ -2307,22 +2309,30 @@ fun AppNavigation(
         val motion = actuaMotion()
         val opened = remember { OpenedElements() }
         if (detail == DetailDestination.EditTransaction) opened.transaction = editingTransaction?.id
-        if (detail == DetailDestination.Transactions) opened.account = openAccountId
+        // With room for two panes an account's register opens beside the Accounts tab instead of over it.
+        val registerPane = if (usesTwoPanes() && detail == DetailDestination.Transactions && destination == MainDestination.Accounts) {
+            ShownScreen(detail, destination, register = transactionAccount.orEmpty())
+        } else null
+        if (detail == DetailDestination.Transactions) opened.account = openAccountId.takeIf { registerPane == null }
         // In Expressive a new transaction opens out of the + button's corner.
         val addCorner = TransformOrigin(if (tabBarScroll.buttonOnLeft) 0.1f else 0.9f, 0.95f)
         AnimatedScreens(
             // Keep the category key with the displayed route while the Goals screen slides out.
-            targetState = Triple(detail, destination, editingAutomationCategory.takeIf { detail == DetailDestination.BudgetAutomation }),
-            contentKey = { it.first to it.second },
+            targetState = ShownScreen(
+                if (registerPane != null) DetailDestination.Main else detail,
+                destination,
+                editingAutomationCategory.takeIf { detail == DetailDestination.BudgetAutomation },
+            ),
+            contentKey = { Triple(it.detail, it.destination, it.register) },
             transitionSpec = {
-                val openingDetail = initialState.first == DetailDestination.Main &&
-                    targetState.first != DetailDestination.Main
-                val closingDetail = initialState.first != DetailDestination.Main &&
-                    targetState.first == DetailDestination.Main
+                val openingDetail = initialState.detail == DetailDestination.Main &&
+                    targetState.detail != DetailDestination.Main
+                val closingDetail = initialState.detail != DetailDestination.Main &&
+                    targetState.detail == DetailDestination.Main
                 val adding = expressive && opened.transaction == null
                 when {
-                    adding && targetState.first == DetailDestination.EditTransaction -> motion.openFrom(addCorner)
-                    adding && initialState.first == DetailDestination.EditTransaction -> motion.closeTo(addCorner)
+                    adding && targetState.detail == DetailDestination.EditTransaction -> motion.openFrom(addCorner)
+                    adding && initialState.detail == DetailDestination.EditTransaction -> motion.closeTo(addCorner)
                     openingDetail -> motion.pageChange(forward = true)
                     closingDetail -> motion.pageChange(forward = false)
                     else -> motion.screenSwitch()
@@ -2333,8 +2343,9 @@ fun AppNavigation(
             label = "Main navigation motion",
             opened = opened,
             preview = backPreview,
-        ) { (shownDetail, shownDestination, shownAutomationCategory) ->
-        NavigationScreen("${shownDestination.name}:${shownDetail.name}", tabStateHolder, shownDetail, opened) {
+            pane = registerPane,
+        ) { (shownDetail, shownDestination, shownAutomationCategory, shownRegister) ->
+        NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened) {
         when (shownDetail) {
             DetailDestination.Reports -> NavigationReportsScreen(
                 snapshot = reportSnapshot,

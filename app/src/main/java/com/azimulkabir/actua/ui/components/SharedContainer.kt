@@ -24,6 +24,9 @@ internal val LocalSharedScreens = staticCompositionLocalOf<SharedTransitionScope
 /** The arrival and departure of the screen being drawn; null outside the main navigation. */
 internal val LocalScreenVisibility = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
+/** The account whose register is open beside the list of accounts, on windows with room for both. */
+internal val LocalAccountInPane = compositionLocalOf<String?> { null }
+
 internal val LocalOpenedElements = staticCompositionLocalOf { OpenedElements() }
 
 /**

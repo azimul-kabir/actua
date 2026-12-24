@@ -61,6 +61,19 @@ internal fun usesNavigationRail(): Boolean {
     return with(LocalDensity.current) { fitsNavigationRail(window.width.toDp(), window.height.toDp()) }
 }
 
+/** Material's expanded width, from which there is room for two screens side by side. */
+private val TwoPaneMinWidth = 840.dp
+
+internal fun fitsTwoPanes(width: Dp, height: Dp): Boolean = width >= TwoPaneMinWidth && fitsNavigationRail(width, height)
+
+/** Whether a list and what was opened from it are shown side by side. Classic always shows one at a time. */
+@Composable
+internal fun usesTwoPanes(): Boolean {
+    if (!isExpressive()) return false
+    val window = LocalWindowInfo.current.containerSize
+    return with(LocalDensity.current) { fitsTwoPanes(window.width.toDp(), window.height.toDp()) }
+}
+
 /** What a tab in the rail needs to know about the rail around it. */
 internal class NavigationRailScope(val expanded: Boolean)
 
