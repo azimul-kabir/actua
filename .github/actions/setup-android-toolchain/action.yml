@@ -45,6 +45,22 @@ runs:
           echo 'systemProp.org.gradle.internal.repository.initial.backoff=1000'
         } >> ~/.gradle/gradle.properties
 
+    # Pull requests that add a dependency can't read it from the cache, and a stack of them is throttled for longer
+    # than the retries last. Google's copy of Maven Central isn't. Release builds keep using Maven Central itself.
+    - name: Read Maven Central through Google's mirror
+      if: ${{ inputs.cache-read-only == 'true' }}
+      shell: bash
+      run: |
+        mkdir -p ~/.gradle/init.d
+        cat > ~/.gradle/init.d/maven-central-mirror.init.gradle.kts <<'EOF'
+        val mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+        beforeSettings {
+            pluginManagement.repositories.maven { setUrl(mirror) }
+            @Suppress("UnstableApiUsage")
+            dependencyResolutionManagement.repositories.maven { setUrl(mirror) }
+        }
+        EOF
+
     - uses: gradle/actions/setup-gradle@v6
       with:
         cache-read-only: ${{ inputs.cache-read-only }}
