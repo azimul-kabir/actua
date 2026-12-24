@@ -317,7 +317,7 @@ internal fun BottomTabBar(
     val fontScale = minOf(density.fontScale, MaxLabelFontScale)
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
         if (!regular) {
-            ExpressiveFloatingBar(selectedIndex, tabCount, showLabels, fontScale, modifier, button, buttonAtStart, content)
+            ExpressiveFloatingBar(selectedIndex, tabCount, showLabels, modifier, button, buttonAtStart, content)
             return@CompositionLocalProvider
         }
         val barModifier = modifier
