@@ -34,6 +34,17 @@ runs:
         export PATH="$HOME/.local/bin:$PATH"
         android --sdk="$ANDROID_SDK_ROOT" sdk install --canary platforms/android-37
 
+    # Maven Central answers 429 when many jobs download at once. Gradle gives up after 3 tries in 3 seconds;
+    # 7 tries wait about a minute in all.
+    - name: Keep retrying throttled downloads
+      shell: bash
+      run: |
+        mkdir -p ~/.gradle
+        {
+          echo 'systemProp.org.gradle.internal.repository.max.tentatives=7'
+          echo 'systemProp.org.gradle.internal.repository.initial.backoff=1000'
+        } >> ~/.gradle/gradle.properties
+
     - uses: gradle/actions/setup-gradle@v6
       with:
         cache-read-only: ${{ inputs.cache-read-only }}
