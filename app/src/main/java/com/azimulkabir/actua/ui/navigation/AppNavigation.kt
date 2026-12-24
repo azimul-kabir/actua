@@ -68,8 +68,8 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Button
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
+import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable

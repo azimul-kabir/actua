@@ -25,6 +25,10 @@ import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.*
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaTonalIconButton as FilledTonalIconButton
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -247,23 +251,17 @@ fun EditScheduleScreen(
                         )
                     },
                 )
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ScheduleAmountOp.entries.forEachIndexed { index, op ->
-                        SegmentedButton(
-                            selected = amountOp == op,
-                            onClick = { amountOp = op },
-                            shape = SegmentedButtonDefaults.itemShape(index, ScheduleAmountOp.entries.size),
-                        ) {
-                            Text(
-                                when (op) {
-                                    ScheduleAmountOp.EXACT -> stringResource(R.string.fs_exact)
-                                    ScheduleAmountOp.APPROXIMATE -> stringResource(R.string.fs_approximate)
-                                    ScheduleAmountOp.BETWEEN -> stringResource(R.string.fs_between)
-                                },
-                            )
+                ActuaChoiceGroup(
+                    options = ScheduleAmountOp.entries.map { op ->
+                        op to when (op) {
+                            ScheduleAmountOp.EXACT -> stringResource(R.string.fs_exact)
+                            ScheduleAmountOp.APPROXIMATE -> stringResource(R.string.fs_approximate)
+                            ScheduleAmountOp.BETWEEN -> stringResource(R.string.fs_between)
                         }
-                    }
-                }
+                    },
+                    selected = amountOp,
+                    onSelect = { amountOp = it },
+                )
                 if (amountOp == ScheduleAmountOp.BETWEEN) {
                     ActuaFormCard {
                         ActuaFormRow(
@@ -592,25 +590,21 @@ private fun RepeatEditorScreen(
             }
 
             ActuaGroupLabel(stringResource(R.string.fs_ends))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                repeatEndTokens.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = recurrence.endMode == option,
-                        onClick = {
-                            onChange(recurrence.copy(
-                                endMode = option,
-                                endOccurrences = if (option == "after_n_occurrences") {
-                                    recurrence.endOccurrences ?: 1
-                                } else null,
-                                endDate = if (option == "on_date") {
-                                    recurrence.endDate ?: recurrence.start
-                                } else null,
-                            ))
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(index, repeatEndTokens.size),
-                    ) { Text(repeatEndLabel(option)) }
-                }
-            }
+            ActuaChoiceGroup(
+                options = repeatEndTokens.map { it to repeatEndLabel(it) },
+                selected = recurrence.endMode,
+                onSelect = { option ->
+                    onChange(recurrence.copy(
+                        endMode = option,
+                        endOccurrences = if (option == "after_n_occurrences") {
+                            recurrence.endOccurrences ?: 1
+                        } else null,
+                        endDate = if (option == "on_date") {
+                            recurrence.endDate ?: recurrence.start
+                        } else null,
+                    ))
+                },
+            )
             if (recurrence.endMode == "after_n_occurrences") {
                 ActuaFormCard {
                     StepperRow(

@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -9,11 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
@@ -193,17 +191,13 @@ internal fun WidgetShapeControls(
             Text(stringResource(R.string.settings_widget_radius), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             if (locked) SupporterMarker()
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            WidgetCornerRadius.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == radius,
-                    onClick = { if (locked) onLocked() else onRadiusChange(option) },
-                    enabled = locked || enabled,
-                    shape = SegmentedButtonDefaults.itemShape(index, WidgetCornerRadius.entries.size),
-                    label = { Text(stringResource(widgetRadiusLabelRes(option)), maxLines = 1) },
-                )
-            }
-        }
+        ActuaChoiceGroup(
+            options = WidgetCornerRadius.entries.map { it to stringResource(widgetRadiusLabelRes(it)) },
+            selected = radius,
+            onSelect = { if (locked) onLocked() else onRadiusChange(it) },
+            enabled = locked || enabled,
+            maxLines = 1,
+        )
         val shown = opacity.coerceIn(floor, WidgetLook.FULL_OPACITY)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.settings_widget_opacity), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

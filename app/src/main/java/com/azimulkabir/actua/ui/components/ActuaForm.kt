@@ -28,10 +28,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.Button
+import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
+import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -597,7 +597,7 @@ fun ActuaPrimaryActionBar(
             .fillMaxWidth()
             .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md)
             .height(Sizes.primaryButtonHeight),
-        shape = MaterialTheme.shapes.large,
+        shape = if (isExpressive()) null else MaterialTheme.shapes.large,
     ) {
         icon?.let { Icon(it, contentDescription = null) }
         Text(text, modifier = Modifier.padding(start = if (icon != null) Spacing.sm else Spacing.none))
@@ -617,7 +617,7 @@ fun ActuaSecondaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().height(Sizes.secondaryButtonHeight),
-        shape = MaterialTheme.shapes.large,
+        shape = if (isExpressive()) null else MaterialTheme.shapes.large,
     ) {
         icon?.let { Icon(it, contentDescription = null) }
         Text(text, modifier = Modifier.padding(start = if (icon != null) Spacing.sm else Spacing.none))

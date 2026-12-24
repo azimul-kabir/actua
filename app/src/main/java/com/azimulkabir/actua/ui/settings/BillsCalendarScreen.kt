@@ -33,15 +33,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -128,21 +126,15 @@ fun BillsCalendarScreen(
                 .padding(start = 16.dp, end = 16.dp, bottom = floatingBarClearance() + 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                BillsTabMode.entries.forEachIndexed { index, tab ->
-                    SegmentedButton(
-                        selected = mode == tab,
-                        onClick = { mode = tab; selectedDate = null },
-                        shape = SegmentedButtonDefaults.itemShape(index, BillsTabMode.entries.size),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (tab == BillsTabMode.RECURRING) R.string.fs_recurring else R.string.fs_card_bills,
-                            ),
-                        )
-                    }
-                }
-            }
+            ActuaChoiceGroup(
+                options = BillsTabMode.entries.map { tab ->
+                    tab to stringResource(
+                        if (tab == BillsTabMode.RECURRING) R.string.fs_recurring else R.string.fs_card_bills,
+                    )
+                },
+                selected = mode,
+                onSelect = { mode = it; selectedDate = null },
+            )
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { month = month.addingMonths(-1); selectedDate = null }) {

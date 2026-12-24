@@ -13,20 +13,18 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material3.Button
+import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -97,14 +95,7 @@ class ComponentsScreenshotTest(look: ScreenshotLook) {
                 }
                 ActuaSecondaryButton("Secondary", onClick = {})
                 ActuaPrimaryActionBar("Save", onClick = {})
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf("One", "Two", "Three").forEachIndexed { index, label ->
-                        SegmentedButton(
-                            selected = index == 0, onClick = {},
-                            shape = SegmentedButtonDefaults.itemShape(index, 3),
-                        ) { Text(label) }
-                    }
-                }
+                ActuaChoiceGroup(listOf("One", "Two", "Three").map { it to it }, selected = "One", onSelect = {})
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.Center) {
                     FilterChip(selected = true, onClick = {}, label = { Text("Selected") })
                     FilterChip(selected = false, onClick = {}, label = { Text("Not selected") })

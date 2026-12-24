@@ -19,13 +19,11 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -171,22 +169,16 @@ internal fun CategoryOrderList(
             TextButton(onClick = onDone) { Text(stringResource(R.string.category_order_done)) }
         }
         if (canSwitch) {
-            SingleChoiceSegmentedButtonRow(
-                Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
-            ) {
-                SegmentedButton(
-                    selected = !groupsOnly,
-                    onClick = { showGroups = false },
-                    shape = SegmentedButtonDefaults.itemShape(0, 2),
-                    enabled = drag.key == null,
-                ) { Text(stringResource(R.string.category_order_categories_tab)) }
-                SegmentedButton(
-                    selected = groupsOnly,
-                    onClick = { showGroups = true },
-                    shape = SegmentedButtonDefaults.itemShape(1, 2),
-                    enabled = drag.key == null,
-                ) { Text(stringResource(R.string.category_order_groups_tab)) }
-            }
+            ActuaChoiceGroup(
+                options = listOf(
+                    false to stringResource(R.string.category_order_categories_tab),
+                    true to stringResource(R.string.category_order_groups_tab),
+                ),
+                selected = groupsOnly,
+                onSelect = { showGroups = it },
+                enabled = drag.key == null,
+                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
+            )
         }
         LazyColumn(
             state = listState,
