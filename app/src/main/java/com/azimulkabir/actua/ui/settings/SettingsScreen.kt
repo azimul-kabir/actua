@@ -1850,7 +1850,7 @@ private fun SettingsChoice(
 }
 
 @Composable
-internal fun SettingsToggle(
+private fun SettingsToggle(
     label: String,
     detail: String,
     checked: Boolean,

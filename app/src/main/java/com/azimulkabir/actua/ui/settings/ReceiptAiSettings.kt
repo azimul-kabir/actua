@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Rule
@@ -38,8 +36,6 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -64,14 +60,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
 import com.azimulkabir.actua.data.receipts.ReceiptAiClient
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
 import com.azimulkabir.actua.data.receipts.ReceiptAiCost
-import com.azimulkabir.actua.data.receipts.ReceiptAiModelPrice
 import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
@@ -92,60 +86,61 @@ import kotlinx.coroutines.withContext
 /** Start of the text in an [ActuaFormRow]: its padding, its 24 dp icon and the gap after it. */
 private val formRowTextStart = Spacing.lg + 24.dp + Spacing.lg
 
-/** The AI assistant page: only the switch while it is off, and the whole setup below it while it is on. */
+/**
+ * The AI assistant page. The switch is the only on/off control: off hides everything below it, and on
+ * shows the setup, with the provider and model in use named under the switch.
+ */
 @Composable
 internal fun ReceiptAiSettings() {
     val context = LocalContext.current
     val assistant = remember(context) { AiAssistantPreferences(context) }
+    val store = remember(context) { CredentialStore(context) }
     var on by remember { mutableStateOf(assistant.enabled) }
+    var saved by remember { mutableStateOf<ReceiptAiConfig?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(store) {
+        saved = withContext(Dispatchers.IO) { store.receiptAiConfig() }
+        loading = false
+    }
+
     Spacer(Modifier.height(Spacing.md))
     ActuaSectionCard {
-        SettingsToggle(
-            stringResource(R.string.receipt_ai_title),
-            stringResource(R.string.receipt_ai_settings_description),
-            on,
-        ) { checked ->
-            assistant.enabled = checked
-            on = checked
-        }
+        ActuaFormRow(
+            icon = Icons.Outlined.AutoAwesome,
+            label = stringResource(R.string.receipt_ai_title),
+            value = null,
+            caption = saved?.takeIf { on }?.let { "${it.provider.label} · ${it.model}" }
+                ?: stringResource(R.string.receipt_ai_settings_description),
+            checked = on,
+            onClick = {
+                on = !on
+                assistant.enabled = on
+            },
+        )
     }
-    if (on) ReceiptAiSetup()
+    if (on && !loading) ReceiptAiSetup(store, saved, onSavedChange = { saved = it })
 }
 
 @Composable
-private fun ReceiptAiSetup() {
-    val context = LocalContext.current
-    val store = remember(context) { CredentialStore(context) }
+private fun ReceiptAiSetup(
+    store: CredentialStore,
+    saved: ReceiptAiConfig?,
+    onSavedChange: (ReceiptAiConfig?) -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val localNetwork = rememberLocalNetworkGate()
-    var loading by remember { mutableStateOf(true) }
-    var enabled by remember { mutableStateOf(false) }
-    var saved by remember { mutableStateOf<ReceiptAiConfig?>(null) }
-    var provider by remember { mutableStateOf(ReceiptAiProvider.ANTHROPIC) }
-    var baseUrl by remember { mutableStateOf("") }
-    var model by remember { mutableStateOf(provider.defaultModel) }
+    var provider by remember { mutableStateOf(saved?.provider ?: ReceiptAiProvider.ANTHROPIC) }
+    var baseUrl by remember { mutableStateOf(saved?.baseUrl.orEmpty()) }
+    var model by remember { mutableStateOf(saved?.model ?: provider.defaultModel) }
     var apiKey by remember { mutableStateOf("") }
-    var textOnly by remember { mutableStateOf(false) }
+    var textOnly by remember { mutableStateOf(saved?.textOnly ?: false) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<Int?>(null) }
-
-    LaunchedEffect(store) {
-        val config = withContext(Dispatchers.IO) { store.receiptAiConfig() }
-        saved = config
-        enabled = config != null && store.receiptAiEnabled
-        if (config != null) {
-            provider = config.provider
-            baseUrl = config.baseUrl
-            model = config.model
-            textOnly = config.textOnly
-        }
-        loading = false
-    }
 
     val custom = provider == ReceiptAiProvider.CUSTOM
     val savedKey = saved?.takeIf { it.provider == provider && (!custom || it.baseUrl == baseUrl.trim()) }
         ?.apiKey.orEmpty()
-    val canEdit = !loading && !busy
+    val canEdit = !busy
     fun choose(choice: ReceiptAiProvider, choiceModel: String) {
         if (provider != choice) apiKey = ""
         provider = choice
@@ -158,7 +153,7 @@ private fun ReceiptAiSetup() {
     )
 
     Column(modifier = Modifier.padding(bottom = floatingBarClearance())) {
-        StatusCard(enabled = enabled, config = saved)
+        Footnote(stringResource(R.string.receipt_ai_settings_summary))
 
         ActuaSectionHeader(stringResource(R.string.receipt_ai_connection_title))
         ActuaSectionCard {
@@ -226,7 +221,7 @@ private fun ReceiptAiSetup() {
         if (ReceiptAiCost.priceFor(provider, model) != null) Footnote(stringResource(R.string.receipt_ai_cost_note))
 
         ActuaPrimaryActionBar(
-            text = stringResource(R.string.receipt_ai_save_enable),
+            text = stringResource(R.string.action_save),
             icon = Icons.Outlined.CheckCircle,
             enabled = canEdit,
             modifier = Modifier.padding(top = Spacing.sm),
@@ -238,8 +233,7 @@ private fun ReceiptAiSetup() {
                         runCatching { store.enableReceiptAi(config) }.isSuccess
                     }
                     if (success) {
-                        saved = config
-                        enabled = true
+                        onSavedChange(config)
                         apiKey = ""
                     }
                     status = if (success) R.string.receipt_ai_saved else R.string.receipt_ai_invalid
@@ -283,27 +277,16 @@ private fun ReceiptAiSetup() {
         ActuaSectionHeader(stringResource(R.string.receipt_ai_used_for))
         FeatureList()
 
-        val showRemove = saved != null || store.receiptAiEnabled
-        if (enabled || showRemove) {
+        if (saved != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.Center,
             ) {
-                if (enabled) TextButton(enabled = canEdit, onClick = {
-                    store.disableReceiptAi()
-                    enabled = false
-                    status = null
-                }) {
-                    Icon(Icons.Outlined.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(Spacing.sm))
-                    Text(stringResource(R.string.receipt_ai_disable))
-                }
-                if (showRemove) TextButton(enabled = canEdit, onClick = {
+                TextButton(enabled = canEdit, onClick = {
                     store.removeReceiptAi()
-                    saved = null
-                    enabled = false
+                    onSavedChange(null)
                     apiKey = ""
                     status = null
                 }) {
@@ -321,56 +304,6 @@ private fun ReceiptAiSetup() {
     }
 }
 
-/** Whether AI is on, with which provider and model, and what Actua asks before sending. */
-@Composable
-private fun StatusCard(enabled: Boolean, config: ReceiptAiConfig?) {
-    val colors = MaterialTheme.colorScheme
-    val container = if (enabled) colors.primaryContainer else colors.surfaceContainerHigh
-    Surface(
-        color = container,
-        contentColor = contentColorFor(container),
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.screenHorizontal)
-            .padding(top = Spacing.md),
-    ) {
-        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(if (enabled) colors.primary else colors.surfaceVariant, CircleShape),
-                ) {
-                    Icon(
-                        if (enabled) Icons.Outlined.AutoAwesome else Icons.Outlined.PhoneAndroid,
-                        contentDescription = null,
-                        tint = if (enabled) colors.onPrimary else colors.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.width(Spacing.lg))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(if (enabled) R.string.receipt_ai_active else R.string.receipt_ai_inactive),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (enabled && config != null) {
-                        Text(
-                            "${config.provider.label} · ${config.model}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-            Text(stringResource(R.string.receipt_ai_settings_summary), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-/** The provider as a form row that opens a menu of every provider. */
 @Composable
 private fun ProviderRow(provider: ReceiptAiProvider, enabled: Boolean, onSelect: (ReceiptAiProvider) -> Unit) {
     var expanded by remember { mutableStateOf(false) }

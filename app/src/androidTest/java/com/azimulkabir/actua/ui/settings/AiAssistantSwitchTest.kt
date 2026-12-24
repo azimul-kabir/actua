@@ -7,11 +7,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
@@ -23,6 +26,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalTestApi::class)
 class AiAssistantSwitchTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -46,7 +50,7 @@ class AiAssistantSwitchTest {
         compose.onAllNodesWithText(features).assertCountEquals(0)
 
         compose.onNodeWithText(switch).performClick()
-        compose.onNodeWithText(connection).assertExists()
+        compose.waitUntilAtLeastOneExists(hasText(connection), 10_000)
         compose.onNodeWithText(features).assertExists()
         assertTrue(assistant.enabled)
 

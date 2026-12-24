@@ -85,14 +85,14 @@ class CredentialStore(context: Context) {
     }.getOrNull()
 
     private val receiptAiPreferences by lazy {
-        appContext.getSharedPreferences("receipt_ai", Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(AiAssistantPreferences.SETUP_PREFERENCES_NAME, Context.MODE_PRIVATE)
     }
 
     private val aiAssistant by lazy { AiAssistantPreferences(appContext) }
 
-    /** Whether AI features may be offered: a provider is set up and on, and the AI assistant switch is on. */
+    /** Whether AI features may be offered: the AI assistant switch is on and a provider is set up. */
     internal val receiptAiEnabled: Boolean
-        get() = receiptAiPreferences.getBoolean(RECEIPT_AI_ENABLED, false) && aiAssistant.enabled
+        get() = aiAssistant.enabled && receiptAiPreferences.contains(RECEIPT_AI_CONFIG)
 
     internal fun receiptAiConfig(): ReceiptAiConfig? = runCatching {
         val values = receiptAiPreferences.all
@@ -111,12 +111,8 @@ class CredentialStore(context: Context) {
             .put("model", config.model).put("apiKey", config.apiKey).put("textOnly", config.textOnly)
         val (encrypted, iv) = encrypt(json.toString(), RECEIPT_AI_KEY_ALIAS)
         receiptAiPreferences.edit().putString(RECEIPT_AI_CONFIG, encrypted).putString(RECEIPT_AI_IV, iv)
-            .putBoolean(RECEIPT_AI_ENABLED, true).apply()
+            .apply()
         aiAssistant.enabled = true
-    }
-
-    internal fun disableReceiptAi() {
-        receiptAiPreferences.edit().remove(RECEIPT_AI_ENABLED).apply()
     }
 
     internal fun removeReceiptAi() {
@@ -176,9 +172,9 @@ class CredentialStore(context: Context) {
     }
 
     companion object {
-        private const val RECEIPT_AI_CONFIG = "receipt_ai_config"
+        private const val RECEIPT_AI_CONFIG = AiAssistantPreferences.SETUP_CONFIG
         private const val RECEIPT_AI_IV = "receipt_ai_iv"
-        private const val RECEIPT_AI_ENABLED = "receipt_ai_enabled"
+        private const val RECEIPT_AI_ENABLED = AiAssistantPreferences.SETUP_ENABLED
         private val keyLock = Any()
         private const val RECEIPT_AI_KEY_ALIAS = "actua_receipt_ai"
         private const val KEY_ALIAS = "actua_server_token"

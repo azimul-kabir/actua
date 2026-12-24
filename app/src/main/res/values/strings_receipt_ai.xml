@@ -3,8 +3,6 @@
     <string name="receipt_ai_title">AI assistant</string>
     <string name="receipt_ai_settings_description">Use your own API key or a compatible local server</string>
     <string name="receipt_ai_settings_summary">Actua shows what it will send before each request. Your provider may charge for API usage. Testing sends only a sample prompt.</string>
-    <string name="receipt_ai_active">AI is on</string>
-    <string name="receipt_ai_inactive">AI is off</string>
     <string name="receipt_ai_base_url">API base URL</string>
     <string name="receipt_ai_base_url_hint">For example, http://192.168.1.10:11434/v1. Use HTTPS for public servers. Local HTTP sends data without encryption.</string>
     <string name="receipt_ai_model">Model ID</string>
@@ -19,10 +17,8 @@
     <string name="receipt_ai_test_success">The model responded.</string>
     <string name="receipt_ai_test_failure">Could not reach the model. Check the endpoint, model ID, API key and provider access.</string>
     <string name="receipt_ai_local_permission">Allow Nearby devices access to reach this local server.</string>
-    <string name="receipt_ai_save_enable">Save and enable</string>
     <string name="receipt_ai_saved">AI settings saved.</string>
     <string name="receipt_ai_invalid">Could not save. Check the URL, model ID and API key.</string>
-    <string name="receipt_ai_disable">Turn off AI</string>
     <string name="receipt_ai_remove">Remove AI configuration</string>
     <string name="receipt_ai_send_title">Use AI for this scan?</string>
     <string name="receipt_ai_send_image">Send this receipt image to %1$s (%2$s)? It may contain personal or payment information.</string>

@@ -36,6 +36,17 @@ class AiAssistantPreferencesTest {
     }
 
     @Test
+    fun anUpdatedInstallKeepsItsSetupOnOrOff() {
+        val setup = context.getSharedPreferences(AiAssistantPreferences.SETUP_PREFERENCES_NAME, Context.MODE_PRIVATE)
+        setup.edit().putString(AiAssistantPreferences.SETUP_CONFIG, "synthetic").commit()
+        assertFalse(AiAssistantPreferences(context) { false }.enabled)
+
+        stored.edit().clear().commit()
+        setup.edit().putBoolean(AiAssistantPreferences.SETUP_ENABLED, true).commit()
+        assertTrue(AiAssistantPreferences(context) { false }.enabled)
+    }
+
+    @Test
     fun aStoredChoiceIsKept() {
         AiAssistantPreferences(context) { false }.enabled = false
         val later = AiAssistantPreferences(context) { false }

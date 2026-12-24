@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
 import com.azimulkabir.actua.data.receipts.ReceiptAiConfig
 import com.azimulkabir.actua.data.receipts.ReceiptAiProvider
 import com.azimulkabir.actua.data.security.CredentialStore
@@ -74,7 +75,7 @@ class SpendingExplanationActionTest {
                 if (previous == null) credentials.removeReceiptAi()
                 else {
                     credentials.enableReceiptAi(previous)
-                    if (!previouslyEnabled) credentials.disableReceiptAi()
+                    if (!previouslyEnabled) AiAssistantPreferences(compose.activity).enabled = false
                 }
             }
         }
