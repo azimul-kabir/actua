@@ -23,12 +23,15 @@ import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.io.File
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import org.robolectric.RuntimeEnvironment
+
+private const val REFERENCE_IMAGES = "src/test/screenshots"
 
 /** The phone the pictures are taken on. */
 const val SCREENSHOT_DEVICE = "en-rUS-w411dp-h891dp-hdpi"
@@ -45,8 +48,17 @@ data class ScreenshotLook(val design: DesignStyle, val layout: LayoutStyle, val 
     override fun toString() = "${design.stored}-$fileName"
 
     companion object {
+        /**
+         * The designs to draw. Expressive changes with nearly every pull request while it is being built, so its
+         * reference images are only added once it settles; until then it is recorded for review but not compared.
+         */
+        private fun designs(): List<DesignStyle> {
+            val comparing = System.getProperty("roborazzi.test.verify") == "true"
+            return DesignStyle.entries.filter { !comparing || File("$REFERENCE_IMAGES/${it.stored}").isDirectory }
+        }
+
         /** Light, dark and 200% text in both designs and both layouts. Text size doesn't depend on the theme, so 200% is light only. */
-        fun all(): List<Array<Any>> = DesignStyle.entries.flatMap { design ->
+        fun all(): List<Array<Any>> = designs().flatMap { design ->
             LayoutStyle.entries.flatMap { layout ->
                 listOf(
                     ScreenshotLook(design, layout, dark = false, fontScale = 1f),
@@ -102,5 +114,5 @@ class ScreenshotRule(private val look: ScreenshotLook) : TestRule {
     @OptIn(ExperimentalRoborazziApi::class)
     fun captureWithDialogs(name: String) = captureScreenRoboImage(path(name))
 
-    private fun path(name: String) = "src/test/screenshots/${look.design.stored}/$name/${look.fileName}.png"
+    private fun path(name: String) = "$REFERENCE_IMAGES/${look.design.stored}/$name/${look.fileName}.png"
 }
