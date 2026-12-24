@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.reports
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import com.azimulkabir.actua.ui.reports.charts.rememberChartMorph
 import com.azimulkabir.actua.ui.components.ActuaToggleChip
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
@@ -592,7 +593,7 @@ fun ReportsScreen(
         )
     }
     if (isCreatingReport || editingReport != null) {
-        androidx.activity.compose.BackHandler {
+        PageBackHandler {
             isCreatingReport = false
             editingReport = null
         }
@@ -2478,7 +2479,7 @@ private fun FullScreenWidget(
     backEnabled: Boolean,
     onExportCsv: ((ReportDataTable, android.net.Uri) -> Unit)? = null,
 ) {
-    androidx.activity.compose.BackHandler(enabled = backEnabled, onBack = onBack)
+    PageBackHandler(enabled = backEnabled, onBack = onBack)
     val isIncomeBreakdown = widget.sourceType == IncomeBreakdown.SOURCE_TYPE
     val rangeOptions = if (isIncomeBreakdown) ReportRange.incomeBreakdownOptions else ReportRange.dashboardOptions
     val table = remember(widget, hideDecimals) { reportDataTable(widget, { formatMoneyCents(it, hideDecimals) }) }

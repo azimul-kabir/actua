@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.annotation.StringRes
 import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
@@ -28,7 +29,6 @@ import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -1488,7 +1488,7 @@ private fun ReconcileAccountScreen(
     // into the bank-balance calculator and every reviewExpanded toggle.
     val uncleared = remember(transactions) { transactions.filter { !it.cleared && !it.reconciled } }
     val difference = bankBalance?.minus(account.clearedCents)
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),

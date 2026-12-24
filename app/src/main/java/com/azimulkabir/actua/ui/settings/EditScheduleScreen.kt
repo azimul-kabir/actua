@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -186,7 +186,7 @@ fun EditScheduleScreen(
 
     val density = LocalDensity.current
     var actionHeight by remember { mutableStateOf(0.dp) }
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
     Column(modifier.fillMaxSize().imePadding()) {
         ActuaScreenHeader(
             title = stringResource(if (schedule == null) R.string.fs_new_schedule else R.string.fs_edit_schedule_title),
@@ -520,7 +520,7 @@ private fun RepeatEditorScreen(
     modifier: Modifier = Modifier,
 ) {
     var dateTarget by remember { mutableStateOf<RepeatDateTarget?>(null) }
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_repeat), onBack = onBack)
         Column(

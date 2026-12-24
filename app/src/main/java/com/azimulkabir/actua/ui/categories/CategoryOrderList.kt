@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.categories
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -158,7 +158,7 @@ internal fun CategoryOrderList(
             }
         }
 
-    BackHandler(onBack = onDone)
+    PageBackHandler(onBack = onDone)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(
             title = stringResource(

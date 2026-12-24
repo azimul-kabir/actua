@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.accounts
 
+import androidx.compose.foundation.shape.CircleShape
+import com.azimulkabir.actua.ui.components.SEARCH_ELEMENT
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
@@ -368,7 +370,7 @@ fun AccountsScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)
-                        IconButton(onClick = onSearch) {
+                        IconButton(onClick = onSearch, modifier = Modifier.sharedContainer(SEARCH_ELEMENT, CircleShape)) {
                             Icon(Icons.Outlined.Search, contentDescription = "Search Actua")
                         }
                         IconButton(onClick = { showAddSheet = true }) {

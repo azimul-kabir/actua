@@ -38,12 +38,50 @@ internal class OpenedElements {
     var transaction by mutableStateOf<String?>(null)
     var account by mutableStateOf<String?>(null)
 
+    /** The card or button that [openedScreen] came from. */
+    private var element by mutableStateOf<String?>(null)
+    private var openedScreen by mutableStateOf<Any?>(null)
+    private var origin: Any? = null
+    private var shown: Any? = null
+    private var opening: String? = null
+
+    /** Call when a card or button opens a screen, just before the screen changes. */
+    fun open(element: String) { opening = element }
+
+    /**
+     * Call with every [screen] the navigation shows. A screen opened by [open] belongs to its element until it is
+     * left for anything but the screen it came from, so that opening it from the tab bar doesn't grow it again.
+     */
+    fun show(screen: Any) {
+        if (screen == shown) return
+        val from = shown
+        shown = screen
+        val opener = opening
+        opening = null
+        if (opener != null) {
+            element = opener
+            openedScreen = screen
+            origin = from
+        } else if (screen != origin || from != openedScreen) {
+            element = null
+            openedScreen = null
+            origin = null
+        }
+    }
+
+    /** What [screen] grew out of, or null. */
+    fun elementOf(screen: Any?): String? = element.takeIf { screen != null && screen == openedScreen }
+
     fun isOpened(key: Any): Boolean =
-        transaction?.let { key == transactionElement(it) } == true || account?.let { key == accountElement(it) } == true
+        transaction?.let { key == transactionElement(it) } == true || account?.let { key == accountElement(it) } == true ||
+            key == element
 }
+
+internal const val SEARCH_ELEMENT = "search"
 
 internal fun transactionElement(id: String) = "transaction-$id"
 internal fun accountElement(id: String) = "account-$id"
+internal fun homeCardElement(section: String) = "home-$section"
 
 /**
  * Marks a row, and the screen it opens, as the same element, so that one grows into the other. A null [key] leaves
