@@ -21,7 +21,7 @@ import com.azimulkabir.actua.billing.SupportPurchaseState
 import com.azimulkabir.actua.billing.createSupportBillingManager
 import com.azimulkabir.actua.data.preferences.SupportPromptPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * The one-time "Support Actua" prompt, shown after [SupportPromptPreferences.DAYS_THRESHOLD] days

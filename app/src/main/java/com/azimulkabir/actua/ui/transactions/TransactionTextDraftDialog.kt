@@ -32,7 +32,7 @@ import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

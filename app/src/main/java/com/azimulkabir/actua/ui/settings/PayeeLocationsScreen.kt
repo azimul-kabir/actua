@@ -32,7 +32,7 @@ import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.text.DateFormat
 import java.util.Date
 

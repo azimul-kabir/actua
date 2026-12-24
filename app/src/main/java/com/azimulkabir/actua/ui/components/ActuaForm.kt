@@ -76,8 +76,8 @@ import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.cardInset
 import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import androidx.compose.ui.graphics.luminance
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 
 /**
  * Building blocks of the Add transaction design, shared so forms, grouped lists and sheets

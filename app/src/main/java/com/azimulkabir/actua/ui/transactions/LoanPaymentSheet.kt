@@ -45,7 +45,7 @@ import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.math.BigDecimal
 
 /** A loan payment to record; the date is the day it was entered. */

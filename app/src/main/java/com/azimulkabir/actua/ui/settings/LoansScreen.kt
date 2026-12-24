@@ -75,8 +75,8 @@ import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
-import import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
-import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant

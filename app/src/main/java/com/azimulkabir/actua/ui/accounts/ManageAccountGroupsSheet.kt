@@ -41,8 +41,8 @@ import com.azimulkabir.actua.ui.components.ActuaSheetContent
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.ui.components.RenameDialog
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
-import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -7,7 +7,7 @@ import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * Asks before the budget type changes. The type is a synced Actual preference, so it changes the

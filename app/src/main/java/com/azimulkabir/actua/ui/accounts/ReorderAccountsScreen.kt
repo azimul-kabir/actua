@@ -78,9 +78,9 @@ import com.azimulkabir.actua.ui.components.rememberActuaHaptics
 import com.azimulkabir.actua.ui.components.rememberReorderListDrag
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.chevronRotation
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 
 private const val ROW_HEIGHT_DP = 56
 private const val CLOSED_SECTION_TITLE = "Closed accounts"

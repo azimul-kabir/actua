@@ -5,7 +5,7 @@ import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * Asks what a receipt scanned for an existing transaction may change. Attaching the photo leaves every field

@@ -55,7 +55,7 @@ import com.azimulkabir.actua.ui.reports.charts.ChartCard
 import com.azimulkabir.actua.ui.settings.ConditionEditor
 import com.azimulkabir.actua.ui.settings.defaultValue
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 private val DatePresets = com.azimulkabir.actua.data.reports.CustomReportOptions.DATE_RANGES
 

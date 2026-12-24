@@ -38,7 +38,7 @@ import com.azimulkabir.actua.R
 import androidx.compose.ui.platform.LocalContext
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

@@ -40,7 +40,7 @@ import com.azimulkabir.actua.data.home.HolidayCodec
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset

@@ -97,7 +97,7 @@ import com.azimulkabir.actua.data.network.ClientCertificateException
 import com.azimulkabir.actua.data.network.ClientCertificateProblem
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.commonNameFromRfc2253
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.text.DateFormat
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
 import com.azimulkabir.actua.data.network.inspectServerCertificate

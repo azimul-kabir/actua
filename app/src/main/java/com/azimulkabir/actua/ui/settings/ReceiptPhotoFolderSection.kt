@@ -25,7 +25,7 @@ import com.azimulkabir.actua.data.receipts.ReceiptPhotoFolder
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoFolderState
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * Chooses where kept receipt photos go: Actua's private storage (the default) or a folder picked with the system
