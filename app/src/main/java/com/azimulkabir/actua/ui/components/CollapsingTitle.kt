@@ -15,9 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
@@ -33,6 +38,20 @@ class CollapsingTitleState internal constructor(
     internal val behavior: TopAppBarScrollBehavior,
     private val spec: AnimationSpec<Float>,
 ) {
+    /**
+     * Opens the title before a pull to refresh starts. The refresh box sits inside the page, so it would otherwise
+     * take the whole pull and leave the title small.
+     */
+    internal val openBeforeRefresh = object : NestedScrollConnection {
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (available.y <= 0f) return Offset.Zero
+            val bar = behavior.state
+            val before = bar.heightOffset
+            bar.heightOffset = (before + available.y).coerceAtMost(0f)
+            return Offset(0f, bar.heightOffset - before)
+        }
+    }
+
     /** Opens the title again, for a tap on the tab that is already open. */
     suspend fun expand() {
         val bar = behavior.state
@@ -40,6 +59,9 @@ class CollapsingTitleState internal constructor(
         animate(bar.heightOffset, 0f, animationSpec = spec) { value, _ -> bar.heightOffset = value.coerceAtMost(0f) }
     }
 }
+
+/** The title above the page being drawn, or null where there is none; see [CollapsingTitleState.openBeforeRefresh]. */
+internal val LocalCollapsingTitle = compositionLocalOf<CollapsingTitleState?> { null }
 
 @Composable
 fun rememberCollapsingTitleState(): CollapsingTitleState {
@@ -88,6 +110,6 @@ fun CollapsingTitlePage(
             ),
             scrollBehavior = state.behavior,
         )
-        content()
+        CompositionLocalProvider(LocalCollapsingTitle provides state) { content() }
     }
 }
