@@ -1,0 +1,70 @@
+name: Expressive captures (temporary)
+on:
+  push:
+    branches: [chore/expressive-captures]
+permissions:
+  contents: read
+concurrency:
+  group: expressive-captures
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The app is only built again when it changed, not when the capture script did.
+      - uses: actions/cache@v4
+        id: apk
+        with:
+          path: app/build/outputs/apk/playstore/debug
+          key: expressive-apk-${{ hashFiles('app/src/main/**', 'app/build.gradle.kts', 'gradle/libs.versions.toml') }}
+      - if: steps.apk.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup-android-toolchain
+        with:
+          cache-read-only: true
+      - if: steps.apk.outputs.cache-hit != 'true'
+        run: ./gradlew --no-daemon assemblePlaystoreDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: app/build/outputs/apk/playstore/debug/*.apk
+          retention-days: 3
+  capture:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [main, manage, dark, tablet]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools-tmp/capture.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures-${{ matrix.part }}
+          path: out/
+          retention-days: 7
