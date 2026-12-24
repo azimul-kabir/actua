@@ -54,7 +54,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.CategoryIcon
 import com.azimulkabir.actua.data.preferences.isCategoryEmoji
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 
 internal class CategoryIconEditor(
     val emojis: Map<String, String>,

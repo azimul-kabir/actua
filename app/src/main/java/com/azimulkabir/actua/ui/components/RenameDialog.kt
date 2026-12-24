@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import androidx.compose.runtime.saveable.rememberSaveable
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 @Composable
 fun RenameDialog(title: String, currentName: String, onDismiss: () -> Unit, onSave: (String) -> Unit, extraAction: (@Composable () -> Unit)? = null) {

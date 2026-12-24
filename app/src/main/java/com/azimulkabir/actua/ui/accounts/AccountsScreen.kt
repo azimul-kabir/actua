@@ -126,8 +126,8 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
-import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 
 private data class AccountSection(val title: String, val accounts: List<Account>)
 

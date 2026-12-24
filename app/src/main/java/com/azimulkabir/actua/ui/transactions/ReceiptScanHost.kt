@@ -64,7 +64,7 @@ import com.azimulkabir.actua.data.receipts.ReceiptScanner
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException

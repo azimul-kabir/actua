@@ -107,9 +107,9 @@ import com.azimulkabir.actua.data.security.AppLockPreferences
 import com.azimulkabir.actua.widget.WidgetUpdater
 import com.azimulkabir.actua.data.security.AppLockTimeout
 import com.azimulkabir.actua.ui.lock.AppLock
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import kotlinx.coroutines.launch
 import com.azimulkabir.actua.ui.lock.AppLockAuthenticator
 import com.azimulkabir.actua.ui.lock.findFragmentActivity

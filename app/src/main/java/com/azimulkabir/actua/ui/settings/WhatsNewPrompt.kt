@@ -19,7 +19,7 @@ import com.azimulkabir.actua.BuildConfig
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.WhatsNewNotes
 import com.azimulkabir.actua.data.preferences.WhatsNewPreferences
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * The "What's new" card, shown once on the first open after an update, never on a fresh install.

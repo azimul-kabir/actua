@@ -58,10 +58,10 @@ import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetScheduleFunding
 import com.azimulkabir.actua.model.BudgetTarget
 import com.azimulkabir.actua.ui.components.formatMoneyCents
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
-import import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
-import import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -472,7 +472,8 @@ private fun LimitEditor(
         ActuaChoiceGroup(
             options = BudgetTarget.LimitPeriod.entries.map { it to it.jsonValue.replaceFirstChar(Char::uppercase) },
             selected = period,
-        ) { period = it }
+            onSelect = { period = it },
+        )
         Text(
             "A weekly or daily cap is scaled by the number of weeks/days in the month.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -706,7 +707,8 @@ private fun ContributionEditor(
                     ActuaChoiceGroup(
                         options = listOf(false to "Months", true to "Years"),
                         selected = repeatAnnual,
-                    ) { repeatAnnual = it }
+                        onSelect = { repeatAnnual = it },
+                    )
                 }
                 SwitchCard(
                     icon = Icons.Outlined.Bolt,
@@ -881,7 +883,8 @@ private fun ContributionEditor(
                 ActuaChoiceGroup(
                     options = listOf(true to "Increase", false to "Decrease"),
                     selected = adjustmentIncrease,
-                ) { adjustmentIncrease = it }
+                    onSelect = { adjustmentIncrease = it },
+                )
                 ActuaFormCard {
                     ActuaMenuRow(
                         icon = Icons.Outlined.Tune,

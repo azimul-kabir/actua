@@ -46,7 +46,7 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.reports.charts.LineChart
 import com.azimulkabir.actua.ui.reports.charts.LineChartSeries
 import com.azimulkabir.actua.ui.theme.Spacing
-import import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.math.BigDecimal
 
 private fun centsText(cents: Long): String = centsToInput(cents)

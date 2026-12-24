@@ -24,7 +24,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.SplitDivision
 import com.azimulkabir.actua.ui.components.centsToInput
 import com.azimulkabir.actua.ui.components.withCurrencySymbol
-import import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import java.math.BigDecimal
 
 /**
