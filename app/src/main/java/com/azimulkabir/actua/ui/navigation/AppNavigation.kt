@@ -161,6 +161,7 @@ import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
+import com.azimulkabir.actua.ui.transactions.accountPickerSections
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeOption
 import com.azimulkabir.actua.ui.transactions.NearbyPayeeSearchResult
@@ -2640,6 +2641,11 @@ fun AppNavigation(
             val nonClosedAccounts = remember(accounts) { accounts.filterNot { it.closed } }
             // Options, off-budget flags and balances are keyed by picker label, not name (#747).
             val accountOptions = accountChoices.labels
+            val onBudgetHeading = stringResource(R.string.insights_on_budget)
+            val offBudgetHeading = stringResource(R.string.insights_off_budget)
+            val accountSections = remember(nonClosedAccounts, accountChoices, onBudgetHeading, offBudgetHeading) {
+                accountPickerSections(nonClosedAccounts, accountChoices, onBudgetHeading, offBudgetHeading)
+            }
             val offBudgetAccountOptions = remember(nonClosedAccounts, accountChoices) {
                 nonClosedAccounts.filter { it.offBudget }.mapTo(mutableSetOf()) { accountChoices.labelOf(it.id, it.name) }
             }
@@ -2808,6 +2814,7 @@ fun AppNavigation(
                 },
                 modifier = contentModifier,
                     accountOptions = accountOptions,
+                    accountSections = accountSections,
                     offBudgetAccountOptions = offBudgetAccountOptions,
                     accountBalanceLabels = accountBalanceLabels,
                     categoryBalanceLabels = categoryBalanceLabels,

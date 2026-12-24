@@ -482,4 +482,34 @@ class AddTransactionScreenTest {
             image.delete()
         }
     }
+
+    @Test fun accountPickerListsOnBudgetAccountsFirst() {
+        var account = ""
+        compose.setContent {
+            MaterialTheme {
+                AddTransactionScreen(
+                    editing = Transaction(
+                        id = "t", date = "20260920", payee = "Cafe", category = "", account = "Closed",
+                        amountCents = -450, amount = -4, type = Type.EXPENSE, cleared = false,
+                    ),
+                    onBack = {}, onSave = { account = it.account },
+                    accountOptions = listOf("Asset", "Wallet", "Checking"),
+                    offBudgetAccountOptions = setOf("Asset"),
+                    accountSections = listOf("On budget" to listOf("Wallet", "Checking"), "Off budget" to listOf("Asset")),
+                )
+            }
+        }
+
+        compose.onNodeWithText(strings.getString(R.string.transaction_account)).performScrollTo().performClick()
+        fun top(text: String) = compose.onNode(hasText(text) and hasAnyAncestor(isDialog()))
+            .fetchSemanticsNode().boundsInRoot.top
+        assertTrue(top("On budget") < top("Wallet"))
+        assertTrue(top("Wallet") < top("Checking"))
+        assertTrue(top("Checking") < top("Off budget"))
+        assertTrue(top("Off budget") < top("Asset"))
+
+        compose.onNode(hasText("Checking") and hasAnyAncestor(isDialog())).performClick()
+        compose.onNodeWithText(strings.getString(R.string.action_save)).performClick()
+        assertEquals("Checking", account)
+    }
 }
