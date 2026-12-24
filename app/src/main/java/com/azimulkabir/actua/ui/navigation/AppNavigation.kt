@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.text.font.FontWeight
 import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.data.preferences.AppIcons
@@ -22,9 +23,7 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
@@ -115,6 +114,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.azimulkabir.actua.ui.components.OpenedElements
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -1785,7 +1785,8 @@ fun AppNavigation(
 
     val inBudgetCategory = detail == DetailDestination.Main &&
         destination == MainDestination.Budget && activeBudgetCategory != null
-    BackHandler(enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
+    val backPreview = remember { BackPreview() }
+    ScreenBackHandler(backPreview, enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
         when {
             detail == DetailDestination.EditTransaction -> leaveEditor()
             detail == DetailDestination.CreditCards -> leaveCreditCards()
@@ -2298,7 +2299,12 @@ fun AppNavigation(
             }
         }
         val motion = actuaMotion()
-        AnimatedContent(
+        val opened = remember { OpenedElements() }
+        if (detail == DetailDestination.EditTransaction) opened.transaction = editingTransaction?.id
+        if (detail == DetailDestination.Transactions) opened.account = openAccountId
+        // In Expressive a new transaction opens out of the + button's corner.
+        val addCorner = TransformOrigin(if (tabBarScroll.buttonOnLeft) 0.1f else 0.9f, 0.95f)
+        AnimatedScreens(
             // Keep the category key with the displayed route while the Goals screen slides out.
             targetState = Triple(detail, destination, editingAutomationCategory.takeIf { detail == DetailDestination.BudgetAutomation }),
             contentKey = { it.first to it.second },
@@ -2307,7 +2313,10 @@ fun AppNavigation(
                     targetState.first != DetailDestination.Main
                 val closingDetail = initialState.first != DetailDestination.Main &&
                     targetState.first == DetailDestination.Main
+                val adding = expressive && opened.transaction == null
                 when {
+                    adding && targetState.first == DetailDestination.EditTransaction -> motion.openFrom(addCorner)
+                    adding && initialState.first == DetailDestination.EditTransaction -> motion.closeTo(addCorner)
                     openingDetail -> motion.pageChange(forward = true)
                     closingDetail -> motion.pageChange(forward = false)
                     else -> motion.screenSwitch()
@@ -2316,8 +2325,10 @@ fun AppNavigation(
                 }.using(SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false))
             },
             label = "Main navigation motion",
+            opened = opened,
+            preview = backPreview,
         ) { (shownDetail, shownDestination, shownAutomationCategory) ->
-        tabStateHolder.SaveableStateProvider("${shownDestination.name}:${shownDetail.name}") {
+        NavigationScreen("${shownDestination.name}:${shownDetail.name}", tabStateHolder, shownDetail, opened) {
         when (shownDetail) {
             DetailDestination.Reports -> NavigationReportsScreen(
                 snapshot = reportSnapshot,

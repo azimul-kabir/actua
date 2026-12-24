@@ -29,6 +29,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.TransformOrigin
 
 /** How far a movement goes: small controls are [Fast], cards and expanding content [Default], whole screens [Slow]. */
 enum class MotionSpeed { Fast, Default, Slow }
@@ -105,6 +106,16 @@ class ActuaMotion internal constructor(private val scheme: MotionScheme?) {
         return (fadeIn(effects(220)) + slideInHorizontally(spatial(300, MotionSpeed.Slow)) { from * it / 5 }) togetherWith
             (fadeOut(effects(140)) + slideOutHorizontally(spatial(220, MotionSpeed.Slow)) { -from * it / 10 })
     }
+
+    /** A screen opening out of the button at [origin], and [closeTo] it again. */
+    fun openFrom(origin: TransformOrigin): ContentTransform =
+        (fadeIn(effects(220)) + scaleIn(spatial(300, MotionSpeed.Slow), initialScale = 0.4f, transformOrigin = origin)) togetherWith
+            fadeOut(effects(140))
+
+    /** The reverse of [openFrom]. */
+    fun closeTo(origin: TransformOrigin): ContentTransform =
+        fadeIn(effects(220)) togetherWith
+            (fadeOut(effects(140)) + scaleOut(effects(220), targetScale = 0.4f, transformOrigin = origin))
 
     /** Switching between two top-level screens, neither of which is deeper than the other. */
     fun screenSwitch(): ContentTransform =

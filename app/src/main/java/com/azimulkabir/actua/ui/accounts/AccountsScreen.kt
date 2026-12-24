@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.accounts
 
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.background
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
@@ -9,8 +10,10 @@ import com.azimulkabir.actua.ui.components.ActuaRowIconSlot
 import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.HeroCard
 import com.azimulkabir.actua.ui.components.RollingAmountText
+import com.azimulkabir.actua.ui.components.accountElement
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.components.rowIconGap
+import com.azimulkabir.actua.ui.components.sharedContainer
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.chevronRotation
@@ -908,6 +911,7 @@ private fun AccountRow(
     val iconSize = if (icon != null) accountIconSize(nameStyle) else 0.dp
     ActuaGroupedItem(
         position = position,
+        modifier = Modifier.sharedContainer(accountElement(account.id), RoundedCornerShape(20.dp)),
         dividerInset = if (icon != null) Spacing.lg + iconSize + Spacing.lg else Spacing.lg,
     ) {
         Row(

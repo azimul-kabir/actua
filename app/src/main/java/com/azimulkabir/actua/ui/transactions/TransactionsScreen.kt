@@ -3,6 +3,7 @@ package com.azimulkabir.actua.ui.transactions
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
@@ -10,6 +11,8 @@ import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.highlightMatches
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
+import com.azimulkabir.actua.ui.components.sharedContainer
+import com.azimulkabir.actua.ui.components.transactionElement
 import com.azimulkabir.actua.ui.theme.ActuaMotion
 import com.azimulkabir.actua.ui.theme.DecorativeShape
 import com.azimulkabir.actua.ui.theme.MotionSpeed
@@ -1121,7 +1124,7 @@ fun TransactionsScreen(
             // selection toggle. derivedStateOf only reports a change (and thus only
             // recomposes) the row(s) whose membership actually flipped.
             val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
-            ActuaGroupedItem(GroupPosition.of(index, count), rowModifier, dividerInset = TRANSACTION_DIVIDER_INSET, active = isSelected) {
+            ActuaGroupedItem(GroupPosition.of(index, count), rowModifier.sharedContainer(transactionElement(transaction.id), RoundedCornerShape(20.dp)), dividerInset = TRANSACTION_DIVIDER_INSET, active = isSelected) {
                 SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
                     TransactionRow(transaction, hideDecimalPlaces, showDate = showDate, swipeActions = swipeActions,
                         onClick = {
