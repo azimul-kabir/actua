@@ -6,7 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Added
 
-- Added a "Try the new design" switch under Manage > Appearance, off by default, for an early look at Actua’s Material 3 Expressive design ([#PRNUM](https://github.com/azimul-kabir/actua/pull/PRNUM))
+- Added a "Try the new design" switch under Manage > Appearance, off by default, for an early look at Actua’s Material 3 Expressive design ([#2291](https://github.com/azimul-kabir/actua/pull/2291))
 
 ### Fixed
 
