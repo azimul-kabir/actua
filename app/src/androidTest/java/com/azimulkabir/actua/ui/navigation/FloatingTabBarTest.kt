@@ -2,6 +2,8 @@ package com.azimulkabir.actua.ui.navigation
 
 import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -25,9 +28,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.settings.SettingsScreen
+import com.azimulkabir.actua.ui.theme.DesignStyle
+import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -121,6 +128,50 @@ class FloatingTabBarTest {
         composeRule.onNodeWithContentDescription("Add").assertIsNotSelected().performClick().assertIsSelected()
         composeRule.runOnIdle { regular = false }
         composeRule.onNodeWithContentDescription("Add").assertIsSelected()
+    }
+
+    @Test fun expressiveBarFitsFiveTabsAndTheButtonOnANarrowScreenWithLargeText() {
+        val names = listOf("Home", "Budget", "Transactions", "Accounts", "Manage")
+        var selected by mutableStateOf(0)
+        var added = 0
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDesignStyle provides DesignStyle.Expressive,
+                LocalDensity provides Density(density.density, fontScale = 2f),
+            ) {
+                MaterialTheme {
+                    Box(Modifier.width(320.dp).testTag("screen")) {
+                        BottomTabBar(
+                            regular = false, showLabels = true, backdrop = null,
+                            selectedIndex = selected, tabCount = names.size,
+                            button = { ExpressiveAddButton(onClick = { added++ }, contentDescription = "Add transaction") },
+                        ) {
+                            names.forEachIndexed { index, name ->
+                                BottomTabBarItem(
+                                    regular = false, selected = selected == index, index = index, onClick = { selected = index },
+                                    icon = { Icon(Icons.Outlined.Home, contentDescription = name) },
+                                    label = { Text(name, maxLines = 1) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val screen = composeRule.onNodeWithTag("screen").getUnclippedBoundsInRoot()
+        names.forEach { name ->
+            val tab = composeRule.onNodeWithContentDescription(name).getUnclippedBoundsInRoot()
+            assertTrue("$name is ${tab.right - tab.left} wide", tab.right - tab.left >= 47.5.dp)
+            assertTrue("$name is on the screen", tab.left >= screen.left && tab.right <= screen.right)
+        }
+        composeRule.onNodeWithText("Budget", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Budget").performClick().assertIsSelected()
+        composeRule.onNodeWithText("Budget", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Home", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Add transaction").performClick()
+        composeRule.runOnIdle { assertEquals(1, added) }
     }
 
     @Test fun regularStylePersistsAndKeepsTheBarVisibleWhileScrolling() {
