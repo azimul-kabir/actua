@@ -261,6 +261,10 @@ private fun Header(onShowDashboards: () -> Unit) {
 
 @Composable
 private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
+    if (isExpressive()) {
+        ActuaChoiceGroup(InsightsTab.entries.map { it to stringResource(it.label) }, selected, onSelect, maxLines = 1, scrolls = true)
+        return
+    }
     val scrollState = rememberScrollState()
     val tabWidths = remember { IntArray(InsightsTab.entries.size) }
     val edge = 4.dp

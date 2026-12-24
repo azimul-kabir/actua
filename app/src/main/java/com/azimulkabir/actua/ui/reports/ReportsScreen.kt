@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.reports
 
+import com.azimulkabir.actua.ui.reports.charts.rememberChartMorph
 import com.azimulkabir.actua.ui.components.ActuaToggleChip
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -1894,7 +1895,9 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     val rounded = isExpressive()
-    val reveal = rememberChartReveal(points)
+    val morph = rememberChartMorph(
+        remember(points) { listOf(points.map { it.primaryCents.absoluteValue.toFloat() / maximum }) }, growFrom = 0f,
+    )
     Canvas(
         Modifier.fillMaxWidth().height(140.dp)
             .semantics { contentDescription = "Bar chart with ${points.size} periods. Tap a bar to read its value." }
@@ -1909,7 +1912,7 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
         val barWidth = (slot * 0.7f).coerceAtLeast(1f)
         points.forEachIndexed { i, p ->
             val full = p.primaryCents.absoluteValue.toFloat() / maximum * size.height
-            val h = if (rounded) full * reveal.value else full
+            val h = morph?.let { it[0, i] * size.height } ?: full
             val color = if (p.primaryCents < 0) expenseColor else incomeColor
             val shown = if (i == active) color else color.copy(alpha = 0.6f)
             val topLeft = Offset(slot * i + (slot - barWidth) / 2, size.height - h)
@@ -1961,6 +1964,8 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
     var selected by rememberSaveable(points.size) { mutableStateOf<Int?>(null) }
     val active = selected?.takeIf { it in points.indices }
     val scale = remember(points) { StackedBarScale.of(points) }
+    // The stacks grow out of the zero line in Expressive.
+    val reveal = rememberChartReveal(points).takeIf { isExpressive() }
 
     active?.let { i ->
         val point = points[i]
@@ -2008,7 +2013,7 @@ private fun StackedIntervalBars(points: List<ReportPoint>, hideDecimals: Boolean
             var up = size.height * scale.zeroFraction
             var down = up
             point.segments.forEach { segment ->
-                val h = scale.fraction(segment.spentCents) * size.height
+                val h = scale.fraction(segment.spentCents) * size.height * (reveal?.value ?: 1f)
                 val top = if (scale.growsUp(segment.spentCents)) up - h else down
                 if (h > 0f) {
                     val color = colorByName[segment.name] ?: fallbackColor

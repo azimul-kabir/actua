@@ -89,7 +89,6 @@ fun GroupedBarChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
 
-    val reveal = rememberChartReveal(points)
     var showIncome by rememberSaveable { mutableStateOf(true) }
     var showExpense by rememberSaveable { mutableStateOf(true) }
     var selectedIndex by rememberSaveable(points.size) { mutableStateOf<Int?>(null) }
@@ -108,6 +107,14 @@ fun GroupedBarChart(
 
     val gridlines = calculateNiceGridlines(0L, maxVal, targetSteps = 4)
     val chartMaxVal = gridlines.lastOrNull()?.coerceAtLeast(maxVal) ?: maxVal
+    val heights = remember(points, chartMaxVal) {
+        listOf(
+            points.map { it.primaryCents.absoluteValue.toFloat() / chartMaxVal },
+            points.map { it.secondaryCents.absoluteValue.toFloat() / chartMaxVal },
+        )
+    }
+    val morph = rememberChartMorph(heights, growFrom = 0f)
+    val reveal = rememberChartReveal(if (morph != null) Unit else points)
     val textMeasurer = rememberTextMeasurer()
     val axisMeasurements = rememberChartValueAxis(
         gridlines = gridlines,
@@ -294,7 +301,7 @@ fun GroupedBarChart(
                         val color = if (isIncome) incomeColor else expenseColor
                         val alpha = if (activeIndex == null || activeIndex == seg.groupIndex) 1f else 0.4f
                         // Bars grow up from the baseline; the progress is read here so frames only redraw.
-                        val h = (seg.bottom - seg.top) * reveal.value
+                        val h = morph?.let { it[seg.segmentIndex, seg.groupIndex] * totalHeightPx } ?: ((seg.bottom - seg.top) * reveal.value)
                         if (h > 0f) {
                             val r = min(cornerRadiusPx, h)
                             val path = Path().apply {

@@ -61,6 +61,7 @@ import kotlin.math.roundToInt
 private const val BUDGETED = 0
 private const val SPENT = 1
 private const val OVERSPENDING = 2
+private const val BALANCE = 3
 
 /**
  * Budget Analysis: budgeted (up), spent and overspending (down) bars per month around a zero
@@ -90,7 +91,6 @@ fun BudgetAnalysisChart(
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     val labelStyle = MaterialTheme.typography.labelSmall
 
-    val reveal = rememberChartReveal(points)
     var selectedIndex by rememberSaveable(n) { mutableStateOf<Int?>(null) }
     val activeIndex = selectedIndex?.takeIf { it in 0 until n }
 
@@ -106,6 +106,13 @@ fun BudgetAnalysisChart(
     }
     val axisMin = gridlines.first()
     val axisMax = gridlines.last()
+    val shape = remember(points, axisMin, axisMax) {
+        val span = (axisMax - axisMin).coerceAtLeast(1L).toFloat()
+        listOf<(ReportPoint) -> Long>({ it.primaryCents }, { it.secondaryCents }, { it.overspendingCents }, { it.tertiaryCents - axisMin })
+            .map { value -> points.map { value(it) / span } }
+    }
+    val morph = rememberChartMorph(shape)
+    val reveal = rememberChartReveal(if (morph != null) Unit else points)
     val textMeasurer = rememberTextMeasurer()
     val axis = rememberChartValueAxis(gridlines, labelStyle, textMeasurer) { formatCompactMoney(it, hideDecimals = true) }
 
@@ -222,7 +229,7 @@ fun BudgetAnalysisChart(
                         bars.forEach { seg ->
                             val color = when (seg.segmentIndex) { BUDGETED -> budgetedColor; SPENT -> spentColor; else -> overColor }
                             val alpha = if (activeIndex == null || activeIndex == seg.groupIndex) 1f else 0.4f
-                            val h = (seg.bottom - seg.top) * reveal.value
+                            val h = (morph?.let { it[seg.segmentIndex, seg.groupIndex] * plotH } ?: (seg.bottom - seg.top)) * reveal.value
                             if (h > 0.5f) {
                                 val up = seg.segmentIndex == BUDGETED
                                 val r = min(corner, h)
@@ -243,11 +250,14 @@ fun BudgetAnalysisChart(
                             }
                         }
                         clipRect(right = plotW * reveal.value + 8.dp.toPx(), top = -topInset, bottom = plotH + 8.dp.toPx()) {
-                            drawPath(balancePath, balanceColor, style = balanceStroke)
+                            val path = if (morph?.isMoving == true) Path().apply {
+                                addMonotoneCubicSpline(points.indices.map { Offset(slot * it + slot / 2f, plotH - morph[BALANCE, it] * plotH) })
+                            } else balancePath
+                            drawPath(path, balanceColor, style = balanceStroke)
                         }
                         points.forEachIndexed { i, p ->
                             val r = if (i == activeIndex) 4.5.dp.toPx() else 2.5.dp.toPx()
-                            drawCircle(balanceColor, r, Offset(slot * i + slot / 2f, y(p.tertiaryCents)))
+                            drawCircle(balanceColor, r, Offset(slot * i + slot / 2f, morph?.let { plotH - it[BALANCE, i] * plotH } ?: y(p.tertiaryCents)))
                         }
                         activeIndex?.let { i ->
                             drawLine(textColor.copy(alpha = 0.4f), Offset(slot * i + slot / 2f, 0f), Offset(slot * i + slot / 2f, plotH), 1.5.dp.toPx())
