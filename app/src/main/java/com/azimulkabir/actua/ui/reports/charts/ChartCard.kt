@@ -2,6 +2,9 @@ package com.azimulkabir.actua.ui.reports.charts
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.HorizontalDivider
+import com.azimulkabir.actua.ui.components.RollingAmountText
+import com.azimulkabir.actua.ui.theme.AmountTypography
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
+import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import com.azimulkabir.actua.ui.theme.success
 
 /**
@@ -68,9 +72,11 @@ fun ChartCard(
 ) {
     // Flat drops the card's fill; one divider under each chart keeps stacked charts apart.
     val flat = isFlatLayout()
+    // Expressive gives the figure a line of its own, large, under the title.
+    val expressive = isExpressive()
     Column(modifier.fillMaxWidth()) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = if (expressive) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
         color = if (flat) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -127,7 +133,7 @@ fun ChartCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        if (headlineValue != null) {
+                        if (headlineValue != null && !expressive) {
                             Text(
                                 text = headlineValue,
                                 style = MaterialTheme.typography.titleLarge,
@@ -145,12 +151,19 @@ fun ChartCard(
                     }
                 }
             }
+            if (expressive && headlineValue != null) {
+                RollingAmountText(
+                    headlineValue,
+                    style = keyAmountStyle(AmountTypography.mediumHeroAmount),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             if (!caption.isNullOrBlank()) {
                 Text(
                     text = caption,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End,
+                    textAlign = if (expressive) TextAlign.Start else TextAlign.End,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

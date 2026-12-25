@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.reports.charts
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,12 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlin.math.absoluteValue
 
 private val DonutSize = 200.dp
@@ -78,6 +84,13 @@ fun DonutChart(
     val activeSelected = selected?.takeIf { it in segments.indices }
     val activeFocus = focused?.takeIf { it in segments.indices }
     val shown = activeFocus ?: activeSelected
+
+    // How far each slice stands out: the chosen one springs out in Expressive.
+    val motion = actuaMotion()
+    val popped = segments.indices.map { i ->
+        val target = if (i == activeSelected) 1f else 0f
+        if (isExpressive()) animateFloatAsState(target, motion.spatial(0, MotionSpeed.Fast), label = "slice") else rememberUpdatedState(target)
+    }
 
     fun canDrill(c: ReportCategory) = c.drillDownQuery != null || c.transactionIds.isNotEmpty()
     fun open(i: Int) {
@@ -126,7 +139,7 @@ fun DonutChart(
                     val gap = if (arcs.size > 1) GapDegrees else 0f
                     // Slices sweep round from 12 o'clock; the progress is read here so frames only redraw.
                     val sweep = (arc.sweepAngleDeg - gap).coerceAtLeast(0.5f) * reveal.value
-                    val out = if (i == activeSelected) pop else 0f
+                    val out = popped[i].value * pop
                     val alpha = if (activeFocus != null && activeFocus != i) 0.25f else 1f
                     drawArc(
                         colors[i].copy(alpha = alpha), arc.startAngleDeg * reveal.value + (-90f) * (1f - reveal.value) + gap / 2f, sweep, false,
@@ -143,7 +156,8 @@ fun DonutChart(
                 )
                 Text(
                     formatMoneyCents(shown?.let { segments[it].spentCents } ?: segments.sumOf { it.spentCents }, hideDecimals),
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = if (isExpressive()) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    style = if (isExpressive()) MaterialTheme.typography.titleMedium else LocalTextStyle.current,
                 )
                 if (shown != null) Text(
                     "${"%.1f".format(magnitudes[shown] * 100.0 / total)}%",

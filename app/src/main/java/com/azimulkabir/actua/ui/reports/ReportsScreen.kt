@@ -5,7 +5,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.CollapsingTitlePage
+import com.azimulkabir.actua.ui.components.CollapsingTitleState
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
+import com.azimulkabir.actua.ui.reports.charts.rememberChartReveal
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.Canvas
@@ -41,6 +45,7 @@ import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportViewFilter
 import com.azimulkabir.actua.data.reports.DashboardPeriod
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -306,37 +311,95 @@ fun ReportsScreen(
     LaunchedEffect(initialPageRequest) {
         if (initialPageRequest > 0) selectedPageId = initialPageId
     }
-    RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
+    val expressive = isExpressive()
+    val titleState = rememberCollapsingTitleState()
+    RootRequestEffect(scrollToTopRequest) {
+        listState.animateScrollToItem(0)
+        titleState.expand()
+    }
 
     var expandedWidgetId by rememberSaveable { mutableStateOf<String?>(null) }
     var expandedRange by rememberSaveable { mutableStateOf<String?>(null) }
     var expandedTab by rememberSaveable { mutableStateOf(0) }
     var expandedWidget by remember { mutableStateOf<ReportWidget?>(null) }
+    val showManage = selected != null && selected.widgets.any { it.kind != ReportWidgetKind.UNSUPPORTED }
+    val isSavedPage = selected?.id == SAVED_PAGE_ID
+    val manageButton: @Composable () -> Unit = {
+        IconButton(
+            onClick = { showReorderSheet = true },
+            modifier = Modifier.testTag("dashboardReorderCardsButton"),
+        ) {
+            Icon(
+                Icons.Outlined.DashboardCustomize,
+                contentDescription = if (isSavedPage) "Manage reports" else "Manage cards",
+            )
+        }
+    }
+    val addButton: @Composable () -> Unit = {
+        Box {
+            IconButton(
+                onClick = {
+                    when {
+                        !isSavedPage -> showAddWidgetSheet = true
+                        reportAiEnabled -> createMenuOpen = true
+                        else -> isCreatingReport = true
+                    }
+                },
+                modifier = Modifier.testTag("reportsAddButton"),
+            ) {
+                Icon(
+                    Icons.Outlined.Add,
+                    contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
+                )
+            }
+            DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("Create custom report") },
+                    leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                    onClick = { createMenuOpen = false; isCreatingReport = true },
+                )
+                DropdownMenuItem(
+                    text = { Text(androidx.compose.ui.res.stringResource(R.string.report_ai_action)) },
+                    leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+                    onClick = { createMenuOpen = false; describingReport = true },
+                    modifier = Modifier.testTag("reportsDescribeWithAi"),
+                )
+            }
+        }
+    }
+    // While the full-screen view covers the dashboard, hide it from accessibility services.
+    val covered = expandedWidgetId != null || isCreatingReport || editingReport != null
+    val pageModifier = if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()
     Box(modifier.fillMaxSize()) {
+    ReportsPage(expressive, titleState, pageModifier, actions = {
+        // As in the toolbar below, there is nothing to manage until a dashboard has loaded.
+        if (!isLoading || selected != null) {
+            if (showManage) manageButton()
+            addButton()
+        }
+    }) { listModifier ->
     LazyColumn(
         state = listState,
-        // While the full-screen view covers the dashboard, hide it from accessibility services.
-        modifier = if (expandedWidgetId != null || isCreatingReport || editingReport != null) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize(),
+        modifier = listModifier,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             Spacing.screenHorizontal, Spacing.screenHorizontal, Spacing.screenHorizontal,
             bottomContentInset(hasFab),
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        item {
-            val showManage = selected != null && selected.widgets.any { it.kind != ReportWidgetKind.UNSUPPORTED }
-            val isSavedPage = selected?.id == SAVED_PAGE_ID
-            val manageButton: @Composable () -> Unit = {
-                IconButton(
-                    onClick = { showReorderSheet = true },
-                    modifier = Modifier.testTag("dashboardReorderCardsButton"),
-                ) {
-                    Icon(
-                        Icons.Outlined.DashboardCustomize,
-                        contentDescription = if (isSavedPage) "Manage reports" else "Manage cards",
-                    )
-                }
+        // Expressive has the title and the buttons in the bar above, which leaves the period here.
+        if (expressive) {
+            if (showDashboardPeriod) item {
+                PeriodNavigator(
+                    period = period,
+                    isCurrent = period.isCurrent(today),
+                    onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
+                    onNext = { periodMonth = period.shifted(1, today).month.toString() },
+                    onOpenPicker = { periodPickerOpen = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
+        } else item {
             // Until the first dashboard loads, a title and + would stand in for a page that isn't there yet.
             if (isLoading && selected == null) {
                 Spacer(Modifier.fillMaxWidth().height(48.dp).testTag("reportsToolbarPlaceholder"))
@@ -363,36 +426,7 @@ fun ReportsScreen(
                     Text("Reports", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     if (showManage) manageButton()
                 }
-                Box {
-                    IconButton(
-                        onClick = {
-                            when {
-                                !isSavedPage -> showAddWidgetSheet = true
-                                reportAiEnabled -> createMenuOpen = true
-                                else -> isCreatingReport = true
-                            }
-                        },
-                        modifier = Modifier.testTag("reportsAddButton"),
-                    ) {
-                        Icon(
-                            Icons.Outlined.Add,
-                            contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
-                        )
-                    }
-                    DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Create custom report") },
-                            leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                            onClick = { createMenuOpen = false; isCreatingReport = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(androidx.compose.ui.res.stringResource(R.string.report_ai_action)) },
-                            leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
-                            onClick = { createMenuOpen = false; describingReport = true },
-                            modifier = Modifier.testTag("reportsDescribeWithAi"),
-                        )
-                    }
-                }
+                addButton()
             }
         }
         if (isLoading && selected == null) {
@@ -498,6 +532,7 @@ fun ReportsScreen(
             }
         }
         item { Spacer(Modifier.height(20.dp).testTag("reportsBottomSpacer")) }
+    }
     }
     expandedWidgetId?.let { id ->
         val base = expandedWidget?.takeIf { it.id == id }
@@ -1173,6 +1208,19 @@ private const val SoftBarAlpha = 0.45f
 
 private const val SAVED_PAGE_ID = "saved-reports"
 
+/** The dashboard's frame: in Expressive a large title that shrinks as the cards scroll, and nothing in Classic. */
+@Composable
+private fun ReportsPage(
+    expressive: Boolean,
+    titleState: CollapsingTitleState,
+    modifier: Modifier,
+    actions: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (expressive) CollapsingTitlePage("Reports", titleState, modifier, actions = { actions() }) { content(Modifier.fillMaxSize()) }
+    else content(modifier)
+}
+
 @Composable
 private fun PeriodNavigator(
     period: DashboardPeriod,
@@ -1825,6 +1873,8 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
             ?: "Tap a bar for details",
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    val rounded = isExpressive()
+    val reveal = rememberChartReveal(points)
     Canvas(
         Modifier.fillMaxWidth().height(140.dp)
             .semantics { contentDescription = "Bar chart with ${points.size} periods. Tap a bar to read its value." }
@@ -1838,11 +1888,16 @@ private fun IntervalBars(points: List<ReportPoint>, hideDecimals: Boolean) {
         val slot = size.width / points.size
         val barWidth = (slot * 0.7f).coerceAtLeast(1f)
         points.forEachIndexed { i, p ->
-            val h = p.primaryCents.absoluteValue.toFloat() / maximum * size.height
+            val full = p.primaryCents.absoluteValue.toFloat() / maximum * size.height
+            val h = if (rounded) full * reveal.value else full
             val color = if (p.primaryCents < 0) expenseColor else incomeColor
-            drawRect(if (i == active) color else color.copy(alpha = 0.6f),
-                Offset(slot * i + (slot - barWidth) / 2, size.height - h),
-                androidx.compose.ui.geometry.Size(barWidth, h))
+            val shown = if (i == active) color else color.copy(alpha = 0.6f)
+            val topLeft = Offset(slot * i + (slot - barWidth) / 2, size.height - h)
+            val bar = androidx.compose.ui.geometry.Size(barWidth, h)
+            if (rounded) {
+                val radius = minOf(barWidth / 2, h / 2, 10.dp.toPx())
+                drawRoundRect(shown, topLeft, bar, androidx.compose.ui.geometry.CornerRadius(radius))
+            } else drawRect(shown, topLeft, bar)
         }
     }
     Row(Modifier.fillMaxWidth()) {
