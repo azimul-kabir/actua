@@ -70,6 +70,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.padding
@@ -2538,6 +2541,8 @@ private fun TableAmountText(
     modifier: Modifier = Modifier,
     style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium.asTableAmount(),
     textAlign: TextAlign? = null,
+    /** Called with the size the amount is drawn at, in pixels. */
+    onFontSize: ((Float) -> Unit)? = null,
 ) {
     // Side by side, each amount shrinks on its own to fit its column, as Actuali's do.
     val minScale = if (LocalTableLayout.current != null) TableAmountCellMinScale else LocalTableAmountMinScale.current
@@ -2552,7 +2557,10 @@ private fun TableAmountText(
         maxLines = 1,
         softWrap = false,
         autoSize = TextAutoSize.StepBased(minFontSize = minFontSize, maxFontSize = style.fontSize),
-        onTextLayout = centering?.onTextLayout,
+        onTextLayout = if (onFontSize == null) centering?.onTextLayout else ({ result ->
+            centering?.onTextLayout?.invoke(result)
+            onFontSize(result.fontSizePx)
+        }),
         modifier = if (centering != null) modifier.then(centering.modifier) else modifier,
     )
 }
@@ -3547,6 +3555,8 @@ private fun ShrinkToFitText(
     textAlign: TextAlign? = null,
     /** For an amount: keep its digits in the middle; see [DigitCentering]. */
     centerDigits: Boolean = false,
+    /** Called with the size the text is drawn at, in pixels. */
+    onFontSize: ((Float) -> Unit)? = null,
 ) {
     val centering = if (centerDigits) rememberDigitCentering(text) else null
     val baseSize = style.fontSize
@@ -3563,6 +3573,7 @@ private fun ShrinkToFitText(
         modifier = if (centering != null) modifier.then(centering.modifier) else modifier,
         onTextLayout = { result ->
             centering?.onTextLayout?.invoke(result)
+            onFontSize?.invoke(result.fontSizePx)
             if (result.didOverflowWidth && fontSize.value > MinShrinkFontSize.value) {
                 fontSize = (fontSize.value - 0.5f).coerceAtLeast(MinShrinkFontSize.value).sp
             }
@@ -3619,18 +3630,24 @@ internal fun BalancePill(
         // The table view packs the icon close to the amount to save width.
         val iconGap = if (tableAmount) 1.dp else TargetIconGap
         if (funding != null || ring != null) {
-            Row(padding, verticalAlignment = Alignment.CenterVertically) {
-                if (ring != null) {
-                    GoalProgressRing(ring, ringColor, TargetIconSize, Modifier.padding(end = iconGap))
-                } else if (funding != null) {
-                    Icon(
-                        targetFundingIcon(funding, targetType),
-                        contentDescription = stringResource(targetFundingDescription(funding, targetType)),
-                        modifier = Modifier.padding(end = iconGap).size(TargetIconSize),
-                        tint = color,
-                    )
-                }
-                BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color)
+            AmountWithIcon(
+                text = formatMoneyCents(amount, hideDecimalPlaces),
+                style = textStyle.copy(fontWeight = weight),
+                gap = iconGap,
+                modifier = padding,
+                icon = {
+                    if (ring != null) {
+                        GoalProgressRing(ring, ringColor)
+                    } else if (funding != null) {
+                        Icon(
+                            targetFundingIcon(funding, targetType),
+                            contentDescription = stringResource(targetFundingDescription(funding, targetType)),
+                            tint = color,
+                        )
+                    }
+                },
+            ) { onFontSize ->
+                BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color, onFontSize = onFontSize)
             }
         } else {
             BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color, padding)
@@ -3647,34 +3664,84 @@ private fun BalancePillAmount(
     fontWeight: FontWeight,
     color: Color,
     modifier: Modifier = Modifier,
+    onFontSize: ((Float) -> Unit)? = null,
 ) {
     AmountChange(amount) { shown ->
         val text = formatMoneyCents(shown, hideDecimalPlaces)
-        if (tableAmount) TableAmountText(text, fontWeight = fontWeight, color = color, style = style, modifier = modifier)
+        if (tableAmount) TableAmountText(text, fontWeight = fontWeight, color = color, style = style, modifier = modifier,
+            onFontSize = onFontSize)
         else ShrinkToFitText(text = text, style = style, fontWeight = fontWeight, color = color, modifier = modifier,
-            centerDigits = true)
+            centerDigits = true, onFontSize = onFontSize)
     }
 }
 
+/** The size the text was laid out at, after any shrinking to fit. */
+private val androidx.compose.ui.text.TextLayoutResult.fontSizePx: Float
+    get() = with(layoutInput.density) { layoutInput.style.fontSize.toPx() }
+
+/**
+ * [icon] in front of [amount], as tall as the amount's font size: it grows with large text and shrinks along with an
+ * amount that has to fit. [text] and [style] are the amount's at full size. They say how far the two have to shrink
+ * together, so the room left for the amount doesn't depend on the size it ends up with.
+ */
 @Composable
-private fun GoalProgressRing(
-    fraction: Float,
-    color: Color,
-    diameter: androidx.compose.ui.unit.Dp,
+private fun AmountWithIcon(
+    text: String,
+    style: androidx.compose.ui.text.TextStyle,
+    gap: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+    amount: @Composable (onFontSize: (Float) -> Unit) -> Unit,
 ) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val fullSize = with(density) { style.fontSize.toPx() }
+    val fullWidth = remember(text, style, density, measurer) {
+        measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
+    }
+    var shownSize by remember(fullSize) { mutableFloatStateOf(fullSize) }
+    androidx.compose.ui.layout.Layout(
+        content = {
+            Box(propagateMinConstraints = true) { icon() }
+            Box { amount { shownSize = it } }
+        },
+        modifier = modifier,
+    ) { (iconMeasurable, amountMeasurable), constraints ->
+        val gapWidth = gap.roundToPx()
+        val scale = if (constraints.hasBoundedWidth) {
+            ((constraints.maxWidth - gapWidth) / (fullWidth + fullSize)).coerceIn(TableAmountCellMinScale, 1f)
+        } else 1f
+        val iconRoom = (fullSize * scale).roundToInt()
+        val amountMax = if (constraints.hasBoundedWidth) (constraints.maxWidth - iconRoom - gapWidth).coerceAtLeast(0)
+        else Constraints.Infinity
+        val amountPlaceable = amountMeasurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = amountMax))
+        val iconSize = shownSize.roundToInt().coerceAtMost(iconRoom)
+        val iconPlaceable = iconMeasurable.measure(Constraints.fixed(iconSize, iconSize))
+        val width = constraints.constrainWidth(iconSize + gapWidth + amountPlaceable.width)
+        val height = constraints.constrainHeight(maxOf(iconSize, amountPlaceable.height))
+        layout(width, height) {
+            iconPlaceable.placeRelative(0, (height - iconSize) / 2)
+            amountPlaceable.placeRelative(iconSize + gapWidth, (height - amountPlaceable.height) / 2)
+        }
+    }
+}
+
+/** A goal's progress, drawn as large and as heavy as the circle in Material's 24 dp check circle beside it. */
+@Composable
+private fun GoalProgressRing(fraction: Float, color: Color) {
     val percent = (fraction * 100).toInt().coerceAtMost(99)
     val description = stringResource(R.string.budget_goal_percent_funded, percent)
-    Canvas(modifier.size(diameter).semantics { contentDescription = description }.testTag("goalIcon")) {
-        val stroke = 1.5.dp.toPx()
-        val inset = Offset(stroke / 2, stroke / 2)
-        val bounds = Size(size.width - stroke, size.height - stroke)
-        drawArc(color, startAngle = -90f, sweepAngle = fraction * 360f, useCenter = true, topLeft = inset, size = bounds)
-        drawCircle(color, radius = bounds.width / 2, style = Stroke(stroke))
+    Canvas(Modifier.fillMaxSize().semantics { contentDescription = description }.testTag("goalIcon")) {
+        val unit = size.minDimension / 24f
+        val stroke = 2f * unit
+        // The circle is 20 units across; its outline is drawn on a line half a stroke inside that.
+        val radius = 10f * unit - stroke / 2
+        drawArc(color, startAngle = -90f, sweepAngle = fraction * 360f, useCenter = true,
+            topLeft = Offset(center.x - radius, center.y - radius), size = Size(radius * 2, radius * 2))
+        drawCircle(color, radius = radius, style = Stroke(stroke))
     }
 }
 
-private val TargetIconSize = 14.dp
 private val TargetIconGap = 4.dp
 
 private fun targetFundingIcon(funding: TargetFunding, type: BudgetTarget.Type?) = when (funding) {
