@@ -11,6 +11,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added an Expressive widget style to the Supporter extras, with round buttons and accent tiles ([#2311](https://github.com/azimul-kabir/actua/pull/2311))
 - Added a "Keep receipt photos" setting under Manage > Transactions & Accounts, off by default, that keeps the photo of every scanned receipt ([#2323](https://github.com/azimul-kabir/actua/pull/2323))
 
+### Changed
+
+- The account picker on the transaction form now lists on-budget accounts first, then off-budget ones, in the Accounts screen order ([#2324](https://github.com/azimul-kabir/actua/pull/2324))
+
 ### Fixed
 
 - Fixed the day headings in report transaction lists showing raw dates such as 20261222 ([#2286](https://github.com/azimul-kabir/actua/pull/2286))
