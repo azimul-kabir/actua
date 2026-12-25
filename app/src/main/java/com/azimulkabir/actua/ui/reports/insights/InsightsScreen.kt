@@ -194,7 +194,13 @@ fun InsightsScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag("insightsList"),
-            contentPadding = PaddingValues(Spacing.screenHorizontal, Spacing.screenHorizontal, Spacing.screenHorizontal, bottomContentInset(hasFab)),
+            contentPadding = PaddingValues(
+                start = Spacing.screenHorizontal,
+                // The bar sits where the dashboards have theirs.
+                top = if (isExpressive()) Spacing.sm else Spacing.screenHorizontal,
+                end = Spacing.screenHorizontal,
+                bottom = bottomContentInset(hasFab),
+            ),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             // Net worth always covers every account, and its forecast every budget account.
@@ -275,7 +281,7 @@ internal fun <T> rememberComputed(vararg keys: Any?, compute: () -> T): T? {
     return result
 }
 
-/** The bar at the top: the shown [window], or the title on a tab that has no period, and the menu. */
+/** The bar at the top: the shown [window], or the title on a tab that has no period, and the way to the dashboards. */
 @Composable
 private fun Header(
     window: InsightsWindow?,
@@ -308,7 +314,11 @@ private fun Header(
             style = screenTitleStyle(),
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        Box {
+        if (isExpressive()) {
+            ActuaTopBarButton(onClick = onShowDashboards, modifier = Modifier.testTag("insightsShowDashboards")) {
+                Icon(Icons.Outlined.SpaceDashboard, contentDescription = stringResource(R.string.insights_show_dashboards))
+            }
+        } else Box {
             ActuaTopBarButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("insightsMenu")) {
                 Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.insights_more_options))
             }
