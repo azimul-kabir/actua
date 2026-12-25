@@ -55,6 +55,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.MoreVert
@@ -220,6 +221,8 @@ import kotlin.math.absoluteValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.data.receipts.ReceiptPhoto
+import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
@@ -2451,6 +2454,13 @@ fun TransactionDetailsSheet(
     var confirmDelete by remember(transaction.id) { mutableStateOf(false) }
     val presentation = transactionRowPresentation(transaction, showAccount = true, transactionRowLabels())
     val effectiveTagColors = tagColors ?: rememberActualTagColors(transaction)
+    val photoAccess = LocalReceiptPhotoAccess.current
+    var receiptPhoto by remember(transaction.id) { mutableStateOf<ReceiptPhoto?>(null) }
+    var showReceiptPhoto by remember(transaction.id) { mutableStateOf(false) }
+    LaunchedEffect(transaction.id, photoAccess) {
+        receiptPhoto = transaction.id.takeIf(String::isNotBlank)
+            ?.let { id -> suspendRunCatching { photoAccess?.find?.invoke(id) }.getOrNull() }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
             Row(Modifier.fillMaxWidth().padding(end = Spacing.xl), verticalAlignment = Alignment.CenterVertically) {
@@ -2482,6 +2492,11 @@ fun TransactionDetailsSheet(
                 }
             }
             ActuaSheetCard {
+                if (receiptPhoto != null) {
+                    ActuaSheetAction(stringResource(R.string.receipt_photo_title), icon = Icons.Outlined.CameraAlt,
+                        onClick = { showReceiptPhoto = true })
+                    ActuaCardDivider()
+                }
                 onGoToOtherSide?.let {
                     ActuaSheetAction(stringResource(R.string.transaction_go_to_other_side), icon = Icons.Outlined.SwapHoriz, onClick = it)
                     ActuaCardDivider()
@@ -2494,6 +2509,17 @@ fun TransactionDetailsSheet(
                     onClick = { confirmDelete = true })
             }
         }
+    }
+    receiptPhoto?.takeIf { showReceiptPhoto }?.let { photo ->
+        ReceiptPhotoDialog(
+            photo = photo,
+            onDismiss = { showReceiptPhoto = false },
+            onRemove = {
+                showReceiptPhoto = false
+                receiptPhoto = null
+                photoAccess?.remove?.invoke(transaction.id)
+            },
+        )
     }
     if (confirmDelete) {
         AlertDialog(

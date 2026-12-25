@@ -10,6 +10,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added an on/off switch for the AI assistant under Manage > AI assistant, off on new installs ([#2318](https://github.com/azimul-kabir/actua/pull/2318))
 - Added an Expressive widget style to the Supporter extras, with round buttons and accent tiles ([#2311](https://github.com/azimul-kabir/actua/pull/2311))
 - Added a "Keep receipt photos" setting under Manage > Transactions & Accounts, off by default, that keeps the photo of every scanned receipt ([#2323](https://github.com/azimul-kabir/actua/pull/2323))
+- Added a Receipt photo row to the transaction details, so a kept photo can be viewed without editing ([#2325](https://github.com/azimul-kabir/actua/pull/2325))
 
 ### Changed
 
