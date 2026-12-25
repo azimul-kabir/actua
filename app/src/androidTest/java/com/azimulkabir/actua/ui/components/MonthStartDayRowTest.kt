@@ -2,6 +2,8 @@ package com.azimulkabir.actua.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -75,7 +77,8 @@ class MonthStartDayRowTest {
                 LocalDesignStyle provides DesignStyle.Expressive,
                 LocalDensity provides Density(LocalDensity.current.density, fontScale),
             ) {
-                MaterialTheme { Box(Modifier.width(width)) { MonthStartDayRow(rule, { rule = it }) } }
+                // Scrolls so that the rows keep their height on a short screen.
+                MaterialTheme { Box(Modifier.width(width).verticalScroll(rememberScrollState())) { MonthStartDayRow(rule, { rule = it }) } }
             }
         }
 
