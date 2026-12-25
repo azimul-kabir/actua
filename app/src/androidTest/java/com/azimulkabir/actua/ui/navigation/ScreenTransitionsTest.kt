@@ -101,4 +101,39 @@ class ScreenTransitionsTest {
         compose.waitForIdle()
         compose.onNodeWithText("Taps 1").assertIsDisplayed()
     }
+
+    @Test fun thePaneOpensBesideTheListAndLeavesItAsItWas() {
+        var pane by mutableStateOf<String?>(null)
+        compose.setContent {
+            ActuaTheme(design = DesignStyle.Expressive) {
+                AnimatedScreens(
+                    targetState = "list",
+                    contentKey = { it },
+                    transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+                    label = "test",
+                    opened = remember { OpenedElements() },
+                    preview = remember { BackPreview() },
+                    pane = pane,
+                ) { shown ->
+                    var taps by remember { mutableIntStateOf(0) }
+                    Text("$shown $taps", Modifier.fillMaxSize().clickable { taps++ })
+                }
+            }
+        }
+        compose.onNodeWithText("list 0").performClick()
+
+        compose.runOnIdle { pane = "first" }
+        compose.onNodeWithText("list 1").assertIsDisplayed()
+        compose.onNodeWithText("first 0").performClick()
+        compose.onNodeWithText("first 1").assertIsDisplayed()
+
+        // Another account starts afresh, so nothing selected in the last one carries over.
+        compose.runOnIdle { pane = "second" }
+        compose.onNodeWithText("second 0").assertIsDisplayed()
+        compose.onNodeWithText("first 1").assertDoesNotExist()
+
+        compose.runOnIdle { pane = null }
+        compose.onNodeWithText("second 0").assertDoesNotExist()
+        compose.onNodeWithText("list 1").assertIsDisplayed()
+    }
 }

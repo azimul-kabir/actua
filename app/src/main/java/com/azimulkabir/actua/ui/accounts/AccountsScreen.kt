@@ -10,6 +10,7 @@ import com.azimulkabir.actua.ui.components.ActuaRowIconSlot
 import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.HeroCard
 import com.azimulkabir.actua.ui.components.RollingAmountText
+import com.azimulkabir.actua.ui.components.LocalAccountInPane
 import com.azimulkabir.actua.ui.components.accountElement
 import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.components.rowIconGap
@@ -106,6 +107,8 @@ import com.azimulkabir.actua.ui.components.formatDate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.R
@@ -909,14 +912,20 @@ private fun AccountRow(
     val nameStyle = MaterialTheme.typography.bodyLarge
     val icon = resolveAccountIcon(showTypeIcon, LocalAccountEmojis.current[account.id], account.type, creditCard != null)
     val iconSize = if (icon != null) accountIconSize(nameStyle) else 0.dp
+    val openInPane = LocalAccountInPane.current == account.id
     ActuaGroupedItem(
         position = position,
         modifier = Modifier.sharedContainer(accountElement(account.id), RoundedCornerShape(20.dp)),
+        active = openInPane,
         dividerInset = if (icon != null) Spacing.lg + iconSize + Spacing.lg else Spacing.lg,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = Sizes.compactRowMinHeight)
+                .then(
+                    if (openInPane) Modifier.background(MaterialTheme.colorScheme.secondaryContainer).semantics { selected = true }
+                    else Modifier,
+                )
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,

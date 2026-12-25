@@ -12,6 +12,13 @@ class NavigationRailTest {
         assertTrue(fitsNavigationRail(673.dp, 841.dp))
     }
 
+    @Test fun onlyWideWindowsShowTwoPanes() {
+        assertTrue(fitsTwoPanes(1280.dp, 800.dp))
+        assertTrue(fitsTwoPanes(841.dp, 673.dp))
+        assertFalse(fitsTwoPanes(673.dp, 841.dp))
+        assertFalse(fitsTwoPanes(891.dp, 411.dp))
+    }
+
     @Test fun phonesKeepTheBarHoweverTheyAreHeld() {
         assertFalse(fitsNavigationRail(411.dp, 891.dp))
         assertFalse(fitsNavigationRail(891.dp, 411.dp))
