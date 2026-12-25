@@ -36,6 +36,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Swiping a transaction left now opens Categorize by default instead of deleting it; an action you chose earlier is kept ([#2395](https://github.com/azimul-kabir/actua/pull/2395))
 - Dates & schedules in the new design has even spacing and shows the weekend days in one row ([#2393](https://github.com/azimul-kabir/actua/pull/2393))
 - The To budget amount in the Budget table’s overview is only a little larger than the amounts beside it in the new design ([#2399](https://github.com/azimul-kabir/actua/pull/2399))
+- The month picker in the new design is one connected control with its arrows, and Insights has it at the top of the page ([#2376](https://github.com/azimul-kabir/actua/pull/2376))
 
 ### Fixed
 
