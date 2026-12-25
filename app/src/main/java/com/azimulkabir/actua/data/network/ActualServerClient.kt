@@ -5,6 +5,8 @@ import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import org.json.JSONObject
 import com.azimulkabir.actua.data.security.ClientCertificateStore
 import java.net.HttpURLConnection
+import java.net.MalformedURLException
+import java.net.ProtocolException
 import java.net.URI
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
@@ -155,12 +157,31 @@ class BankSyncProviderException(message: String, val status: String) : Exception
 data class ActualHttpResponse(val status: Int, val body: ByteArray)
 fun interface ActualHttpTransport { fun execute(request: ActualHttpRequest): ActualHttpResponse }
 
+/** The most same-server redirects one request follows. */
+private const val MAX_REDIRECTS = 10
+
+/**
+ * Sends requests with [HttpURLConnection]. Redirects are followed only within the same scheme, host and
+ * port; any other redirect is returned as the response, so headers and bodies stay with the server the
+ * user configured.
+ */
 class UrlConnectionTransport(
     private val certificateStore: TrustedCertificateStore? = null,
     private val clientCertificates: ClientCertificateStore? = null,
 ) : ActualHttpTransport {
     override fun execute(request: ActualHttpRequest): ActualHttpResponse {
+        var current = request
+        repeat(MAX_REDIRECTS + 1) {
+            val (response, location) = send(current)
+            current = sameServerRedirect(current, response.status, location) ?: return response
+        }
+        throw ProtocolException("The server redirected too many times")
+    }
+
+    /** Sends [request] once, without following a redirect, and returns the response with its `Location`. */
+    private fun send(request: ActualHttpRequest): Pair<ActualHttpResponse, String?> {
         val connection = request.url.openConnection() as HttpURLConnection
+        connection.instanceFollowRedirects = false
         if (connection is HttpsURLConnection) {
             val pinnedFingerprint = certificateStore?.fingerprint(request.url.host)
             // The user's client certificate, if any, for servers that require mutual TLS.
@@ -194,12 +215,42 @@ class UrlConnectionTransport(
             }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-            ActualHttpResponse(status, stream?.use { it.readBytes() } ?: byteArrayOf())
+            val body = stream?.use { it.readBytes() } ?: byteArrayOf()
+            ActualHttpResponse(status, body) to connection.getHeaderField("Location")
         } finally {
             connection.disconnect()
         }
     }
 }
+
+/**
+ * The request that follows a redirect answer to [request], or null when there is nothing to follow or
+ * [location] is on another server. 301, 302 and 303 continue as a GET without a body, as
+ * [HttpURLConnection] does; 307 and 308 repeat the request.
+ */
+internal fun sameServerRedirect(request: ActualHttpRequest, status: Int, location: String?): ActualHttpRequest? {
+    if (status !in setOf(301, 302, 303, 307, 308) || location.isNullOrBlank()) return null
+    val target = try {
+        URL(request.url, location)
+    } catch (_: MalformedURLException) {
+        return null
+    }
+    if (!isSameServer(request.url, target)) return null
+    if (status == 307 || status == 308 || request.method == "GET") return request.copy(url = target)
+    return request.copy(
+        url = target,
+        method = "GET",
+        headers = request.headers.filterKeys { !it.equals("Content-Type", ignoreCase = true) },
+        body = null,
+    )
+}
+
+private fun isSameServer(first: URL, second: URL): Boolean =
+    first.protocol.equals(second.protocol, ignoreCase = true) &&
+        first.host.equals(second.host, ignoreCase = true) &&
+        first.effectivePort() == second.effectivePort()
+
+private fun URL.effectivePort(): Int = if (port == -1) defaultPort else port
 
 /** Actual's sign-out waits five seconds for the server before signing out locally anyway. */
 private const val LOGOUT_TIMEOUT_MILLIS = 5_000
@@ -1037,6 +1088,11 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
         if (response.status == 401 || response.status == 403) throw ActualServerException.Unauthorized
     }
     private fun requireSuccess(response: ActualHttpResponse) {
+        if (response.status in 300..399) {
+            throw ActualServerException.Http(
+                response.status, "The server redirects to a different address. Check the server address.",
+            )
+        }
         if (response.status != 200) throw ActualServerException.Http(response.status, response.body.decodeToString())
     }
 
