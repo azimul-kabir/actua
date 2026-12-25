@@ -1,10 +1,20 @@
 package com.azimulkabir.actua.ui.accounts
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.background
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
+import com.azimulkabir.actua.ui.components.ActuaRowIconSlot
+import com.azimulkabir.actua.ui.components.ActuaTabPage
+import com.azimulkabir.actua.ui.components.HeroCard
+import com.azimulkabir.actua.ui.components.RollingAmountText
+import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
+import com.azimulkabir.actua.ui.components.rowIconGap
+import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.chevronRotation
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -108,7 +118,6 @@ import com.azimulkabir.actua.ui.components.ActuaMenuItem
 import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
 import com.azimulkabir.actua.ui.components.ActuaHeroSize
-import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSheetAction
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
@@ -124,6 +133,7 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.danger
+import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
@@ -231,7 +241,11 @@ fun AccountsScreen(
     onSortAccounts: ((orderedIds: List<String>, previousIds: List<String>, message: String) -> Boolean)? = null,
 ) {
     val listState = rememberLazyListState()
-    RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
+    val titleState = rememberCollapsingTitleState()
+    RootRequestEffect(scrollToTopRequest) {
+        listState.animateScrollToItem(0)
+        titleState.expand()
+    }
     val context = LocalContext.current
     val accountsUiPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("budget_ui_preferences", android.content.Context.MODE_PRIVATE)
@@ -323,11 +337,12 @@ fun AccountsScreen(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        ActuaScreenHeader(
-            title = if (isEditMode) "Reorder accounts" else "Accounts",
-            onBack = if (isEditMode) { { isEditMode = false } } else null,
-        ) {
+    ActuaTabPage(
+        title = if (isEditMode) "Reorder accounts" else "Accounts",
+        titleState = titleState,
+        modifier = modifier,
+        onBack = if (isEditMode) { { isEditMode = false } } else null,
+        actions = {
             if (isEditMode) {
                 if (onCreateGroup != null || onMoveGroup != null) {
                     IconButton(onClick = { showManageGroupsSheet = true }) {
@@ -338,11 +353,12 @@ fun AccountsScreen(
                     Text("Done")
                 }
             } else {
+                // Flat and Expressive drop the tinted, raised pill behind the header actions.
+                val bareActions = isFlatLayout() || isExpressive()
                 Surface(
-                    // Flat drops the tinted, raised pill behind the header actions.
                     shape = MaterialTheme.shapes.extraLarge,
-                    color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
+                    color = if (bareActions) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = if (bareActions) 0.dp else 2.dp,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)
@@ -407,8 +423,8 @@ fun AccountsScreen(
                     }
                 }
             }
-        }
-
+        },
+    ) {
         if (isEditMode) {
             ReorderAccountsContent(
                 accounts = reorderAccounts,
@@ -435,6 +451,9 @@ fun AccountsScreen(
             val creditCardByAccountId = remember(creditCards) { creditCards.associateBy { it.accountId } }
 
             val motion = actuaMotion()
+            // Expressive rows open and close the space they take as well.
+            val rowEnter = if (isExpressive()) motion.expandAndReveal() else motion.reveal()
+            val rowExit = if (isExpressive()) motion.collapseAndConceal() else motion.conceal()
             ActuaPullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
@@ -504,8 +523,8 @@ fun AccountsScreen(
                             itemsIndexed(chunk.accounts, key = { _, account -> "${section.title}-${account.id}" }) { index, account ->
                                 androidx.compose.animation.AnimatedVisibility(
                                     visible = !collapsed && (chunk.groupName == null || !isGroupCollapsed),
-                                    enter = motion.reveal(),
-                                    exit = motion.conceal(),
+                                    enter = rowEnter,
+                                    exit = rowExit,
                                 ) {
                                     AccountRow(
                                         account = account,
@@ -637,6 +656,10 @@ private fun AccountsSummary(
         }
     } else null
     val totalText = formatMoneyCents(total, hideDecimalPlaces)
+    if (isExpressive()) {
+        NetWorthHero(total, totalText, summary?.first, summary?.second?.let { summaryPeriodLabel(it) } ?: currentMonthLabel(locale), hideDecimalPlaces, onClick)
+        return
+    }
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm)) {
         ActuaHeroAmount(
             amount = totalText,
@@ -653,11 +676,7 @@ private fun AccountsSummary(
             ActuaSectionCard {
                 Column(Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md)) {
                     Text(
-                        if (period != null) {
-                            "${formatDate(period.start)} – ${formatDate(period.endInclusive)}"
-                        } else {
-                            java.text.SimpleDateFormat("MMMM yyyy", locale).format(java.util.Date())
-                        },
+                        if (period != null) summaryPeriodLabel(period) else currentMonthLabel(locale),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("accountSummaryPeriod"),
@@ -671,6 +690,63 @@ private fun AccountsSummary(
                         SummaryStat("Net", stats.netCents, Alignment.End, hideDecimalPlaces)
                     }
                 }
+            }
+        }
+    }
+}
+
+private fun summaryPeriodLabel(period: HomeSummaryPeriod): String =
+    "${formatDate(period.start)} – ${formatDate(period.endInclusive)}"
+
+private fun currentMonthLabel(locale: java.util.Locale): String =
+    java.text.SimpleDateFormat("MMMM yyyy", locale).format(java.util.Date())
+
+/** All accounts as the screen's hero, red when more is owed than owned, with the month's figures in tiles. */
+@Composable
+private fun NetWorthHero(
+    total: Long,
+    totalText: String,
+    month: AccountMonthlySummary?,
+    periodLabel: String,
+    hideDecimalPlaces: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val owing = total < 0
+    HeroCard(
+        label = "All accounts",
+        amount = totalText,
+        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm).testTag("netWorthHero"),
+        container = if (owing) colors.errorContainer else colors.primaryContainer,
+        onContainer = if (owing) colors.onErrorContainer else colors.onPrimaryContainer,
+        accent = if (owing) colors.error else colors.primary,
+        onClickLabel = "View all transactions",
+        onClick = onClick,
+    ) {
+        if (month != null) {
+            Text(
+                periodLabel, Modifier.padding(top = Spacing.sm).testTag("accountSummaryPeriod"),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            // Side by side while they fit; long amounts and large text move to another line.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                listOf("Income" to month.incomeCents, "Expenses" to month.expenseCents, "Net" to month.netCents)
+                    .forEach { (label, cents) ->
+                        Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.large, color = colors.surface) {
+                            Column(Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
+                                Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                RollingAmountText(
+                                    formatMoneyCents(cents, hideDecimalPlaces),
+                                    style = keyAmountStyle(AmountTypography.rowAmount),
+                                    color = accountBalanceColor(if (label == "Expenses") -cents else cents),
+                                )
+                            }
+                        }
+                    }
             }
         }
     }
@@ -728,7 +804,10 @@ private fun AccountSectionHeader(section: AccountSection, collapsed: Boolean,
         ) {
             Text(section.title, style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            MonetaryText(total, hideDecimalPlaces, color = accountBalanceColor(total))
+            RollingAmountText(
+                formatMoneyCents(total, hideDecimalPlaces), style = keyAmountStyle(AmountTypography.rowAmount),
+                color = accountBalanceColor(total),
+            )
             Icon(Icons.Outlined.KeyboardArrowDown,
                 contentDescription = if (collapsed) "Expand ${section.title}" else "Collapse ${section.title}",
                 tint = MaterialTheme.colorScheme.primary,
@@ -839,11 +918,12 @@ private fun AccountRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                AccountIconGlyph(
-                    icon, nameStyle, iconSize, tint = muted,
+                ActuaRowIconSlot { AccountIconGlyph(
+                    icon, nameStyle, iconSize,
+                    tint = if (isExpressive() && !isFlatLayout()) MaterialTheme.colorScheme.onSecondaryContainer else muted,
                     modifier = Modifier.testTag(if (icon !is AccountIcon.Type) ACCOUNT_EMOJI_ICON_TAG else ACCOUNT_TYPE_ICON_TAG),
-                )
-                Spacer(Modifier.width(Spacing.lg))
+                ) }
+                Spacer(Modifier.width(rowIconGap()))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(account.name, style = nameStyle)
@@ -857,6 +937,7 @@ private fun AccountRow(
                 account.balanceCents,
                 hideDecimalPlaces,
                 modifier = Modifier.padding(start = Spacing.sm),
+                style = keyAmountStyle(AmountTypography.rowAmount),
                 color = accountBalanceColor(account.balanceCents),
             )
             Icon(Icons.Outlined.ChevronRight, contentDescription = "Open ${account.name}", tint = muted)
