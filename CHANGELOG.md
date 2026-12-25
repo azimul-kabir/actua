@@ -18,6 +18,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 - The account picker on the transaction form now lists on-budget accounts first, then off-budget ones, in the Accounts screen order ([#2324](https://github.com/azimul-kabir/actua/pull/2324))
 - The floating tab bar in the new design now labels only the open tab ([#2331](https://github.com/azimul-kabir/actua/pull/2331))
+- Search now matches several words in different fields, such as “coffee march” or a payee and an amount ([#2348](https://github.com/azimul-kabir/actua/pull/2348))
 
 ### Fixed
 

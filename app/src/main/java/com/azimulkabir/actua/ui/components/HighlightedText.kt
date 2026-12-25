@@ -7,16 +7,12 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import com.azimulkabir.actua.data.search.SearchWords
 
-/** Where [term] occurs in [text], ignoring case. */
-internal fun matchRanges(text: String, term: String): List<IntRange> {
-    if (term.isEmpty()) return emptyList()
-    return generateSequence(text.indexOf(term, ignoreCase = true).takeIf { it >= 0 }) { last ->
-        text.indexOf(term, last + term.length, ignoreCase = true).takeIf { it >= 0 }
-    }.map { it until it + term.length }.toList()
-}
+/** Where the words of [term] occur in [text], ignoring case. */
+internal fun matchRanges(text: String, term: String): List<IntRange> = SearchWords.ranges(text, SearchWords.of(term))
 
-/** [text] with every occurrence of the searched [term] marked. */
+/** [text] with every occurrence of the searched [term]'s words marked. */
 @Composable
 fun highlightMatches(text: String, term: String): AnnotatedString {
     val colors = MaterialTheme.colorScheme

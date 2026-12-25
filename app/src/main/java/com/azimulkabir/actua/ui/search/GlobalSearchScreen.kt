@@ -70,6 +70,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.Role
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
+import com.azimulkabir.actua.data.search.SearchWords
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.components.EmptyStateArt
@@ -142,9 +143,10 @@ fun GlobalSearchScreen(
     val lastResults = remember { arrayOf(emptyList<Transaction>()) }
     val shownTransactions = if (expressive && loading && page == 0) lastResults[0] else matchingTransactions
     SideEffect { lastResults[0] = shownTransactions }
-    val matchingAccounts = remember(term, accounts) { if (term.isBlank()) emptyList() else accounts.filter { it.name.contains(term, true) } }
-    val matchingPayees = remember(term, payees) { if (term.isBlank()) emptyList() else payees.filter { it.contains(term, true) }.take(20) }
-    val matchingCategories = remember(term, categories) { if (term.isBlank()) emptyList() else categories.filter { it.contains(term, true) }.take(20) }
+    val words = remember(term) { SearchWords.of(term) }
+    val matchingAccounts = remember(words, accounts) { accounts.filter { SearchWords.matches(it.name, words) } }
+    val matchingPayees = remember(words, payees) { payees.filter { SearchWords.matches(it, words) }.take(20) }
+    val matchingCategories = remember(words, categories) { categories.filter { SearchWords.matches(it, words) }.take(20) }
 
     PageBackHandler(onBack = onBack)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->

@@ -1383,6 +1383,36 @@ class ActualBudgetReadModelTest {
     }
 
     @Test
+    fun everySearchWordCanMatchADifferentField() = withDatabase { db ->
+        val writer = ActualTransactionWriter(db)
+        db.insertTransactions(
+            listOf(
+                transaction("words-march", "checking", -4250, 20270311, "store", "grocery").copy(notes = "beans for espresso"),
+                transaction("words-april", "checking", -4250, 20270411, "store", "grocery").copy(notes = "beans for espresso"),
+                transaction("words-thousand", "checking", -123450, 20270312, "store", "grocery").copy(notes = "machine"),
+            ),
+            emptyList(),
+        )
+        val parent = transaction("words-parent", "checking", -900, 20270313, null, null, parentFlag = true)
+        writer.createSplit(parent, listOf(
+            transaction("words-line-a", "checking", -300, 20270313, "store", "grocery", parent = parent.id).copy(notes = "zucchini"),
+            transaction("words-line-b", "checking", -600, 20270313, "store", "rent", parent = parent.id).copy(notes = "lightbulb"),
+        ))
+        fun ids(query: String) = db.fetchTransactions(query = query, limit = Int.MAX_VALUE).map { it.id }
+
+        assertEquals(listOf("words-april", "words-march"), ids("espresso beans"))
+        assertEquals(listOf("words-april", "words-march"), ids("groceries espresso 42.50"))
+        assertEquals(listOf("words-march"), ids("espresso march"))
+        assertEquals(listOf("words-march"), ids("mar espresso 2027 checking"))
+        assertTrue(ids("espresso march 2026").isEmpty())
+        assertTrue(ids("espresso missing").isEmpty())
+        assertEquals(listOf("words-thousand"), ids("1 234.50"))
+        // One line has each word, so the split as a whole has both.
+        assertEquals(listOf("words-parent"), ids("lightbulb zucchini"))
+        assertEquals(listOf("words-parent"), ids("zucchini 6.00"))
+    }
+
+    @Test
     fun searchFiltersBeforePagingAndFindsOldHistory() = withDatabase { db ->
         val history = (0..600).map { index ->
             transaction("history-${index.toString().padStart(4, '0')}", "checking", -100, 20260904, "store", "grocery")
