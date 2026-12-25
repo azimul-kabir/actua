@@ -115,10 +115,12 @@ class ActuaMotion internal constructor(private val scheme: MotionScheme?) {
     fun formSwap(): ContentTransform =
         (fadeIn(effects(200)) + slideInVertically(spatial(220)) { it / 6 }) togetherWith fadeOut(effects(120))
 
-    /** An amount changing in place: the old value leaves upwards as the new one arrives from below. */
-    fun amountChange(classicMillis: Int): ContentTransform =
-        (slideInVertically(spatial(classicMillis)) { it } + fadeIn(effects(classicMillis))) togetherWith
-            (slideOutVertically(spatial(classicMillis)) { -it } + fadeOut(effects(classicMillis)))
+    /** An amount changing in place: the old value leaves upwards as the new one arrives from below, or the reverse. */
+    fun amountChange(classicMillis: Int, upwards: Boolean = true): ContentTransform {
+        val from = if (upwards) 1 else -1
+        return (slideInVertically(spatial(classicMillis)) { from * it } + fadeIn(effects(classicMillis))) togetherWith
+            (slideOutVertically(spatial(classicMillis)) { -from * it } + fadeOut(effects(classicMillis)))
+    }
 }
 
 /** The motion of the design in effect. Read it in composition and use it inside transition lambdas. */

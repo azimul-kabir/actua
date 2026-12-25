@@ -4,6 +4,7 @@ import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.chevronRotation
+import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -244,6 +245,7 @@ import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
+import com.azimulkabir.actua.ui.components.RollingAmountText
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.PickerTextField
@@ -1734,12 +1736,10 @@ private fun PlanBudgetOverview(
                 )
                 Spacer(Modifier.width(Spacing.md))
                 // The amount never truncates; the caption gives way first.
-                Text(
+                RollingAmountText(
                     amount,
-                    style = AmountTypography.headlineAmount,
+                    style = keyAmountStyle(AmountTypography.headlineAmount),
                     color = amountColor,
-                    maxLines = 1,
-                    softWrap = false,
                 )
             }
             if (overview.bufferedCents != 0L) {

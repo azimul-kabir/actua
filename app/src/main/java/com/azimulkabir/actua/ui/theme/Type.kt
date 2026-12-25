@@ -1,9 +1,12 @@
 package com.azimulkabir.actua.ui.theme
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 // A full Material 3 type scale so equivalent information (titles, section
@@ -103,6 +106,46 @@ val Typography = Typography(
         letterSpacing = 0.5.sp,
     ),
 )
+
+/**
+ * The Expressive type scale: [Typography] plus heavier, slightly tighter emphasized styles. Every emphasized
+ * style is set here, so a Material update can't change them.
+ *
+ * Emphasized type is for the one thing a screen or card is about: the screen's title ([screenTitleStyle]) and its
+ * key number ([keyAmountStyle]). Lists, labels and body text stay regular.
+ */
+val ExpressiveTypography = Typography.copy(
+    displayLargeEmphasized = Typography.displayLarge.emphasized(FontWeight.Bold, (-1).sp),
+    displayMediumEmphasized = Typography.displayMedium.emphasized(FontWeight.Bold, (-0.75).sp),
+    displaySmallEmphasized = Typography.displaySmall.emphasized(FontWeight.Bold, (-0.5).sp),
+    headlineLargeEmphasized = Typography.headlineLarge.emphasized(FontWeight.ExtraBold, (-0.5).sp),
+    headlineMediumEmphasized = Typography.headlineMedium.emphasized(FontWeight.ExtraBold, (-0.5).sp),
+    headlineSmallEmphasized = Typography.headlineSmall.emphasized(FontWeight.ExtraBold, (-0.25).sp),
+    titleLargeEmphasized = Typography.titleLarge.emphasized(FontWeight.ExtraBold, (-0.25).sp),
+    titleMediumEmphasized = Typography.titleMedium.emphasized(FontWeight.Bold, 0.sp),
+    titleSmallEmphasized = Typography.titleSmall.emphasized(FontWeight.Bold, 0.sp),
+    bodyLargeEmphasized = Typography.bodyLarge.emphasized(FontWeight.Medium),
+    bodyMediumEmphasized = Typography.bodyMedium.emphasized(FontWeight.Medium),
+    bodySmallEmphasized = Typography.bodySmall.emphasized(FontWeight.Medium),
+    labelLargeEmphasized = Typography.labelLarge.emphasized(FontWeight.Bold),
+    labelMediumEmphasized = Typography.labelMedium.emphasized(FontWeight.Bold),
+    labelSmallEmphasized = Typography.labelSmall.emphasized(FontWeight.Bold),
+)
+
+private fun TextStyle.emphasized(weight: FontWeight, letterSpacing: TextUnit = this.letterSpacing) =
+    copy(fontWeight = weight, letterSpacing = letterSpacing)
+
+/** The style of a screen's title in its top bar. */
+@Composable
+fun screenTitleStyle(): TextStyle =
+    if (isExpressive()) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleLarge
+
+/** [style], one of [AmountTypography]'s, as the key number of a screen or card: heavier in Expressive. */
+@Composable
+fun keyAmountStyle(style: TextStyle): TextStyle = if (isExpressive()) style.emphasizedAmount() else style
+
+/** Heavier, with the figures still all one width. */
+internal fun TextStyle.emphasizedAmount(): TextStyle = copy(fontWeight = FontWeight.ExtraBold)
 
 /**
  * Monetary amounts get their own small scale on top of [Typography] so every
