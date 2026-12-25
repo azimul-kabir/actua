@@ -30,6 +30,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - The Income and spending and Spending trend widgets show the pay period’s dates when a month start day is set ([#2371](https://github.com/azimul-kabir/actua/pull/2371))
 - The month picker in the new design is one connected control with its arrows, and Insights has it at the top of the page ([#2376](https://github.com/azimul-kabir/actua/pull/2376))
 - The top buttons on every tab and inside an account in the new design have a background, and the Actua icon on Budget no longer has an arrow ([#2381](https://github.com/azimul-kabir/actua/pull/2381))
+- Tab titles in the new design sit in the top row beside the buttons, leaving more room for the page ([#2401](https://github.com/azimul-kabir/actua/pull/2401))
 
 ### Fixed
 
