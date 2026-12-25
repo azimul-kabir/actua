@@ -379,5 +379,4 @@
     <string name="amount_foreign_apply">Apply</string>
     <string name="amount_foreign_change">Change currency or rate</string>
     <string name="amount_foreign_invalid">Enter a currency code and rate</string>
-    <string name="transactions_menu_display">Display</string>
 </resources>

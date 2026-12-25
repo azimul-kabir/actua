@@ -13,14 +13,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** #1969: an account's ⋮ menu is styled and folded like the Budget menu. */
+/** #1969: an account's ⋮ menu is styled like the Budget menu, with its view switches in plain sight. */
 class TransactionsMenuTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val strings get() = compose.activity
 
     @Test
-    fun accountMenuKeepsReconcileOnTopAndFoldsTheViewSwitchesUnderDisplay() {
+    fun accountMenuListsReconcileTheViewSwitchesAndExport() {
         var groupByDate = false
         compose.setContent {
             MaterialTheme {
@@ -40,9 +40,6 @@ class TransactionsMenuTest {
         compose.onNodeWithContentDescription(strings.getString(R.string.transactions_options)).performClick()
         compose.onNodeWithText(strings.getString(R.string.transactions_reconcile)).assertExists()
         compose.onNodeWithText(strings.getString(R.string.transactions_export_csv)).assertExists()
-        compose.onNodeWithText(strings.getString(R.string.transactions_group_by_date)).assertDoesNotExist()
-
-        compose.onNodeWithText(strings.getString(R.string.transactions_menu_display)).performClick()
         compose.onNodeWithText(strings.getString(R.string.transactions_running_balance)).assertExists()
         compose.onNodeWithText(strings.getString(R.string.transactions_group_by_date)).assertIsOff().performClick()
         compose.runOnIdle { assertTrue(groupByDate) }

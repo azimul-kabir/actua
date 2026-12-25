@@ -121,7 +121,6 @@ import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
-import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaMenuItem
 import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
@@ -384,8 +383,7 @@ fun AccountsScreen(
                             IconButton(onClick = { accountMenuExpanded = true }) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
                             }
-                            // Styled and folded like the Budget menu: display switches, then the list's own tools.
-                            var listToolsExpanded by remember(accountMenuExpanded) { mutableStateOf(false) }
+                            // Styled like the Budget menu: display switches, then the list's own tools.
                             ActuaRaisedDropdownMenu(
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
@@ -409,26 +407,18 @@ fun AccountsScreen(
                                     icon = Icons.Outlined.AccountBalance,
                                 )
                                 HorizontalDivider()
-                                ActuaExpandableMenuItem(
-                                    label = stringResource(R.string.account_order_menu_section),
-                                    icon = Icons.Outlined.AccountBalance,
-                                    expanded = listToolsExpanded,
-                                    onToggle = { listToolsExpanded = !listToolsExpanded },
-                                )
-                                if (listToolsExpanded) {
-                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = true) {
-                                        accountMenuExpanded = false
-                                        isEditMode = true
-                                        onReorderAccounts()
-                                    }
-                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = true) {
-                                        saveCollapsedSections(emptySet())
-                                        accountMenuExpanded = false
-                                    }
-                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = true) {
-                                        saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
-                                        accountMenuExpanded = false
-                                    }
+                                ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert) {
+                                    accountMenuExpanded = false
+                                    isEditMode = true
+                                    onReorderAccounts()
+                                }
+                                ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore) {
+                                    saveCollapsedSections(emptySet())
+                                    accountMenuExpanded = false
+                                }
+                                ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess) {
+                                    saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
+                                    accountMenuExpanded = false
                                 }
                             }
                         }
