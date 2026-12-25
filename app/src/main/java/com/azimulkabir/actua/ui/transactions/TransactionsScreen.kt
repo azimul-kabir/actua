@@ -101,6 +101,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
+import com.azimulkabir.actua.ui.components.ActuaTopBarButton
+import com.azimulkabir.actua.ui.components.topBarButtonSpacing
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Surface
@@ -711,12 +713,12 @@ fun TransactionsScreen(
                 color = if (bareActions) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
                 tonalElevation = if (bareActions) 0.dp else 2.dp,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { showSearch = !showSearch }) {
+                Row(horizontalArrangement = topBarButtonSpacing(), verticalAlignment = Alignment.CenterVertically) {
+                    ActuaTopBarButton(onClick = { showSearch = !showSearch }, position = GroupPosition.First) {
                         Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.transactions_search))
                     }
                     androidx.compose.foundation.layout.Box {
-                        IconButton(onClick = { menuOpen = true }) {
+                        ActuaTopBarButton(onClick = { menuOpen = true }, position = GroupPosition.Last) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.transactions_options))
                         }
                         // Styled and folded like the Budget menu: account actions, the view switches (under Display in Classic), then exports.

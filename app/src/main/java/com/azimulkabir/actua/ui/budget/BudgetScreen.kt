@@ -140,6 +140,7 @@ import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
+import com.azimulkabir.actua.ui.components.ActuaTopBarButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -1384,8 +1385,11 @@ fun BudgetScreen(
     }
 }
 
-/** Width of each side of the Budget toolbar, so the month selector stays centred between them. */
+/** Width of each side of the Classic Budget toolbar, so the month selector stays centred between them. */
 private val BudgetToolbarSide = 72.dp
+
+/** The same in Expressive: a round button and the gap beside it. */
+private val ExpressiveBudgetToolbarSide = 48.dp + Spacing.xs
 
 /**
  * The Budget toolbar: the chosen app icon opens the Budget menu, the month selector sits in the
@@ -1440,11 +1444,16 @@ private fun BudgetToolbar(
     val chooseMonthLabel = stringResource(R.string.budget_choose_month)
     val underlineColor = MaterialTheme.colorScheme.onSurface
     Box(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = if (isExpressive()) Spacing.screenHorizontal else Spacing.sm, vertical = Spacing.xs,
+        ),
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.align(Alignment.CenterStart)) {
-            Row(
+            if (isExpressive()) ActuaTopBarButton(onClick = { onMenuOpenChange(true) }) {
+                // The monochrome layer keeps the adaptive-icon safe zone, so it nearly fills the button.
+                Icon(painterResource(appIcon.monochromeRes), contentDescription = menuLabel, modifier = Modifier.size(46.dp))
+            } else Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .width(BudgetToolbarSide)
@@ -1527,7 +1536,7 @@ private fun BudgetToolbar(
             onNext = { onMonthChange(nextMonth.toString()) },
             onOpenPicker = { monthPickerOpen = true },
             tag = "budgetMonth",
-            modifier = Modifier.fillMaxWidth().padding(horizontal = BudgetToolbarSide),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = ExpressiveBudgetToolbarSide),
             previousEnabled = monthRange == null || previousMonth >= monthRange.start,
             nextEnabled = monthRange == null || nextMonth <= monthRange.endInclusive,
         ) else Row(
@@ -1574,7 +1583,7 @@ private fun BudgetToolbar(
             }
         }
         val opened = LocalOpenedElements.current
-        IconButton(onClick = { opened.open(SEARCH_ELEMENT); onSearch() }, modifier = Modifier.align(Alignment.CenterEnd).sharedContainer(SEARCH_ELEMENT, CircleShape)) {
+        ActuaTopBarButton(onClick = { opened.open(SEARCH_ELEMENT); onSearch() }, modifier = Modifier.align(Alignment.CenterEnd).sharedContainer(SEARCH_ELEMENT, CircleShape)) {
             Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.common_search_actua))
         }
     }

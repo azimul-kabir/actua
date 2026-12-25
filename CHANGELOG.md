@@ -37,6 +37,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Dates & schedules in the new design has even spacing and shows the weekend days in one row ([#2393](https://github.com/azimul-kabir/actua/pull/2393))
 - The To budget amount in the Budget table’s overview is only a little larger than the amounts beside it in the new design ([#2399](https://github.com/azimul-kabir/actua/pull/2399))
 - The month picker in the new design is one connected control with its arrows, and Insights has it at the top of the page ([#2376](https://github.com/azimul-kabir/actua/pull/2376))
+- The top buttons on every tab and inside an account in the new design have a background, and the Actua icon on Budget no longer has an arrow ([#2381](https://github.com/azimul-kabir/actua/pull/2381))
 
 ### Fixed
 
