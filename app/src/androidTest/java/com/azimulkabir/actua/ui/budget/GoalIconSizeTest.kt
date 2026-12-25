@@ -2,12 +2,14 @@ package com.azimulkabir.actua.ui.budget
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
@@ -56,7 +58,8 @@ class GoalIconSizeTest {
             MaterialTheme {
                 // A fresh pill each time: an amount that has shrunk does not grow back.
                 key(case) {
-                    Box(case.width?.let { Modifier.width(it) } ?: Modifier) {
+                    // As wide as asked for, whatever the screen: CI's emulator is only 320 px wide.
+                    Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(case.width ?: 1000.dp)) {
                         BalancePill(
                             amount, false,
                             if (case.ring) BudgetProgressState.GOAL_IN_PROGRESS else BudgetProgressState.GOAL_REACHED,

@@ -4,10 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
@@ -77,6 +79,8 @@ class DrillDownPageTest {
         compose.onNodeWithText("Rent").assertDoesNotExist()
 
         compose.onNodeWithTag("drillDownSearchButton").performClick()
+        // The keyboard can still cover the end of the list on a small screen, so scroll to the row.
+        compose.onNodeWithTag("drillDownTransactionList").performScrollToNode(hasText("Rent"))
         compose.onNodeWithText("Rent").assertExists()
     }
 }

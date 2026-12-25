@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.budget
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
@@ -104,9 +105,10 @@ class BudgetOverviewAlignmentTest {
     @Test fun theToBudgetAmountIsAStepLargerThanTheOthersInTheNewDesignOnly() {
         var design by mutableStateOf(DesignStyle.Classic)
         compose.setContent {
-            CompositionLocalProvider(LocalDesignStyle provides design) {
+            // On a low-density screen the digits' widths are rounded to whole pixels, too coarse to compare sizes.
+            CompositionLocalProvider(LocalDesignStyle provides design, LocalDensity provides Density(density = 4f, fontScale = 1f)) {
                 MaterialTheme {
-                    Box(Modifier.requiredWidth(600.dp)) {
+                    Box(Modifier.requiredSize(600.dp, 800.dp)) {
                         BudgetScreen(
                             groups = emptyList(),
                             overview = BudgetOverview(123_456L, 123_456L, 123_456L, 123_456L),
