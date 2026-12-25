@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -80,7 +81,13 @@ import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.TransactionRow
 import com.azimulkabir.actua.ui.transactions.rememberClearedToggle
 
-private enum class SearchFilter(val label: String) { ALL("All"), TRANSACTIONS("Transactions"), ACCOUNTS("Accounts"), PAYEES("Payees"), CATEGORIES("Categories") }
+private enum class SearchFilter(@param:StringRes val label: Int) {
+    ALL(R.string.transactions_filter_all),
+    TRANSACTIONS(R.string.navigation_transactions),
+    ACCOUNTS(R.string.search_section_accounts),
+    PAYEES(R.string.search_section_payees),
+    CATEGORIES(R.string.search_section_categories),
+}
 
 /** The title of the section listing this kind. */
 private val SearchKind.section: Int
@@ -196,6 +203,10 @@ fun GlobalSearchScreen(
     }
     val sectionTitles = SearchKind.entries.associateWith { stringResource(it.section) }
     val topMatchesTitle = stringResource(R.string.search_top_matches)
+    val transactionsTitle = stringResource(R.string.navigation_transactions)
+    val showsTransactions = filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS
+    val nothingFound = topMatches.isEmpty() && sections.values.all { it.isEmpty() } &&
+        (!showsTransactions || (matchingTransactions.isEmpty() && !loading && !searchFailed && !hasMore))
 
     PageBackHandler(onBack = onBack)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -209,11 +220,11 @@ fun GlobalSearchScreen(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).focusRequester(fieldFocus),
-            placeholder = { Text("Search Actua") },
-            leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } },
+            placeholder = { Text(stringResource(R.string.common_search_actua)) },
+            leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) } },
             trailingIcon = {
                 if (expressive) ClearButton(visible = query.isNotEmpty()) { query = "" }
-                else Icon(Icons.Outlined.Search, "Search")
+                else Icon(Icons.Outlined.Search, null)
             },
             singleLine = true,
             shape = if (expressive) PillShape else MaterialTheme.shapes.extraLarge,
@@ -223,7 +234,7 @@ fun GlobalSearchScreen(
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
             items(SearchFilter.entries) { item ->
-                FilterChip(selected = filter == item, onClick = { filter = item }, label = { Text(item.label) })
+                FilterChip(selected = filter == item, onClick = { filter = item }, label = { Text(stringResource(item.label)) })
             }
         }
         if (onSaveSearch != null) {
@@ -268,17 +279,22 @@ fun GlobalSearchScreen(
         }
         if (term.isBlank()) {
             if (expressive) SearchArt()
-            Text("Search transactions, accounts, payees and categories",
+            Text(stringResource(R.string.search_prompt),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = if (expressive) TextAlign.Center else null,
                 modifier = (if (expressive) Modifier.fillMaxWidth() else Modifier).padding(24.dp))
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
+                if (nothingFound) item("no-results") {
+                    ActuaEmptyState(Icons.Outlined.Search, stringResource(R.string.search_no_results, term)) {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
+                    }
+                }
                 searchSection(topMatchesTitle, topMatches, expressive, { "${it.kind}-${it.name}" }) { item ->
                     SearchRow(item.name, term, itemDetail(item, item.kind.label?.let { stringResource(it) }), onClick = { onOpenItem(item) })
                 }
-                if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
-                    searchSection("Transactions", shownTransactions, expressive, { it.id }) { transaction ->
+                if (showsTransactions) {
+                    searchSection(transactionsTitle, shownTransactions, expressive, { it.id }) { transaction ->
                         TransactionRow(
                             transaction = transaction,
                             hideDecimalPlaces = hideDecimalPlaces,
@@ -292,13 +308,13 @@ fun GlobalSearchScreen(
                         )
                     }
                 }
-                if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
+                if (showsTransactions) {
                     item("transaction-search-status") {
                         when {
-                            loading -> Text("Searching…", modifier = Modifier.padding(20.dp))
-                            searchFailed -> Text("Search failed. Change the search to try again.", modifier = Modifier.padding(20.dp))
-                            hasMore -> TextButton(onClick = { page += 1 }) { Text("Load more transactions") }
-                            matchingTransactions.isEmpty() -> Text("No matching transactions", modifier = Modifier.padding(20.dp))
+                            loading -> Text(stringResource(R.string.search_searching), modifier = Modifier.padding(20.dp))
+                            searchFailed -> Text(stringResource(R.string.search_failed), modifier = Modifier.padding(20.dp))
+                            hasMore -> TextButton(onClick = { page += 1 }) { Text(stringResource(R.string.search_load_more)) }
+                            matchingTransactions.isEmpty() && !nothingFound -> Text(stringResource(R.string.search_no_matching_transactions), modifier = Modifier.padding(20.dp))
                         }
                     }
                     if (onExportCsv != null && matchingTransactions.isNotEmpty() && !loading && !searchFailed) {

@@ -31,6 +31,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed global search leaving out transactions hidden by the Transactions tab’s status filter ([#2347](https://github.com/azimul-kabir/actua/pull/2347))
 - Fixed search missing accented letters and capitals outside English, so “cafe” finds “Café” ([#2349](https://github.com/azimul-kabir/actua/pull/2349))
 - Fixed a payee opened from global search also showing similar payees and notes that mention it ([#2351](https://github.com/azimul-kabir/actua/pull/2351))
+- Fixed global search being mostly in English, and going blank when a type has no results ([#2357](https://github.com/azimul-kabir/actua/pull/2357))
 
 ## [3.3.0] - 2026-12-24
 

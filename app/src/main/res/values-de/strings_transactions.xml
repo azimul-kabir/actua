@@ -125,6 +125,9 @@
     <string name="search_kind_tag">Tag</string>
     <string name="search_kind_report">Bericht</string>
     <string name="search_hidden">Ausgeblendet</string>
+    <string name="search_prompt">Suche nach Transaktionen, Konten, Kategorien, Zeitplänen und mehr</string>
+    <string name="search_no_results">Keine Ergebnisse für „%1$s“</string>
+    <string name="search_load_more">Weitere Transaktionen laden</string>
     <string name="search_export_csv">Alle passenden Transaktionen als CSV exportieren</string>
     <string name="search_export_csv_filename">Actua-Suchergebnisse.csv</string>
     <string name="transactions_reconcile">Abgleichen</string>

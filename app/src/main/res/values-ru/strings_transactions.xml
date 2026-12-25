@@ -127,6 +127,9 @@
     <string name="search_kind_tag">Тег</string>
     <string name="search_kind_report">Отчёт</string>
     <string name="search_hidden">Скрыто</string>
+    <string name="search_prompt">Ищите транзакции, счета, категории, расписания и многое другое</string>
+    <string name="search_no_results">По запросу «%1$s» ничего не найдено</string>
+    <string name="search_load_more">Загрузить ещё транзакции</string>
     <string name="search_export_csv">Экспортировать все подходящие транзакции в CSV</string>
     <string name="search_export_csv_filename">Результаты поиска Actua.csv</string>
     <string name="transactions_reconcile">Сверить</string>

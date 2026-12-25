@@ -126,6 +126,9 @@
     <string name="search_kind_tag">Etiqueta</string>
     <string name="search_kind_report">Informe</string>
     <string name="search_hidden">Oculto</string>
+    <string name="search_prompt">Busca transacciones, cuentas, categorías, planificaciones y más</string>
+    <string name="search_no_results">No hay resultados para «%1$s»</string>
+    <string name="search_load_more">Cargar más transacciones</string>
     <string name="search_export_csv">Exportar todas las transacciones coincidentes a CSV</string>
     <string name="search_export_csv_filename">Actua resultados de búsqueda.csv</string>
     <string name="transactions_reconcile">Conciliar</string>
