@@ -373,7 +373,7 @@ private data class TabSnapshot(
     val transactionAccount: String? = null,
     val transactionCategory: String? = null,
     val transactionMonth: String? = null,
-    val transactionSearch: String = "",
+    val transactionPayee: String? = null,
     val activeBudgetCategory: String? = null,
     val transactionsReturnCategory: String? = null,
 )
@@ -479,7 +479,7 @@ private fun BudgetSwitchDialog() {
 }
 
 /** Where "Go to other side" came from, so Back can return to that register and row. */
-private data class TransferOrigin(val account: String?, val category: String?, val month: String?, val transactionId: String)
+private data class TransferOrigin(val account: String?, val category: String?, val month: String?, val payee: String?, val transactionId: String)
 
 /** As the category to reopen after the editor: none, so leaving it returns to the Budget list itself. */
 private const val RETURN_TO_BUDGET_LIST = ""
@@ -763,7 +763,7 @@ fun AppNavigation(
     }
     var transactionCategory by transactionNavigationState.transactionCategory
     var transactionMonth by transactionNavigationState.transactionMonth
-    var transactionSearch by transactionNavigationState.transactionSearch
+    var transactionPayee by transactionNavigationState.transactionPayee
     var searchReturnsToReports by transactionNavigationState.searchReturnsToReports
     // Search may be entered from Reports, but a tab switch must not leave that return target
     // behind for a later search started elsewhere.
@@ -1318,7 +1318,7 @@ fun AppNavigation(
                         )
                         if (action == SnackbarResult.ActionPerformed && viewAccount != null) {
                             transactionAccount = viewAccount.name; transactionCategory = null; transactionMonth = null
-                            transactionSearch = ""
+                            transactionPayee = null
                             destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                         }
                     }
@@ -1517,7 +1517,7 @@ fun AppNavigation(
                     )
                     if (action == SnackbarResult.ActionPerformed && viewAccount != null) {
                         transactionAccount = viewAccount.name; transactionCategory = null; transactionMonth = null
-                        transactionSearch = ""
+                        transactionPayee = null
                         destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                     }
                 }
@@ -1614,7 +1614,7 @@ fun AppNavigation(
                 transactionAccount = null
                 transactionCategory = null
                 transactionMonth = null
-                transactionSearch = ""
+                transactionPayee = null
                 transactionsReturnCategory = null
                 transactionStatusFilter = TransactionStatusFilter.ALL
                 registerLaunchNonce = request.nonce
@@ -1626,7 +1626,7 @@ fun AppNavigation(
                     transactionAccount = null
                     transactionCategory = null
                     transactionMonth = null
-                    transactionSearch = ""
+                    transactionPayee = null
                     transactionsReturnCategory = null
                     transactionStatusFilter = TransactionStatusFilter.UNCATEGORIZED
                     registerLaunchNonce = request.nonce
@@ -1660,7 +1660,7 @@ fun AppNavigation(
                 transactionAccount = request.target
                 transactionCategory = null
                 transactionMonth = null
-                transactionSearch = ""
+                transactionPayee = null
                 detail = if (request.target == null) DetailDestination.Main else DetailDestination.Transactions
             }
             CreditCardDueLaunch.ACTION -> {
@@ -1670,7 +1670,7 @@ fun AppNavigation(
                 transactionAccount = accountName
                 transactionCategory = null
                 transactionMonth = null
-                transactionSearch = ""
+                transactionPayee = null
                 detail = if (accountName == null) DetailDestination.Main else DetailDestination.Transactions
             }
             ScheduleReminderLaunch.ACTION -> {
@@ -1762,6 +1762,7 @@ fun AppNavigation(
             transactionAccount = origin.account
             transactionCategory = origin.category
             transactionMonth = origin.month
+            transactionPayee = origin.payee
             transferFocusId = origin.transactionId
             registerLaunchNonce += 1
             true
@@ -1894,7 +1895,7 @@ fun AppNavigation(
             transactionAccount = null
             transactionCategory = null
             transactionMonth = null
-            transactionSearch = ""
+            transactionPayee = null
         }
         repositoryVersion += 1
         WidgetUpdater.requestAll(context)
@@ -1995,7 +1996,7 @@ fun AppNavigation(
                             transactionAccount = null
                             transactionCategory = null
                             transactionMonth = null
-                            transactionSearch = ""
+                            transactionPayee = null
                             transactionsReturnCategory = null
                         } else {
                             rootRequests[item] = (rootRequests[item] ?: 0) + 1
@@ -2009,7 +2010,7 @@ fun AppNavigation(
                             transactionAccount = transactionAccount,
                             transactionCategory = transactionCategory,
                             transactionMonth = transactionMonth,
-                            transactionSearch = transactionSearch,
+                            transactionPayee = transactionPayee,
                             activeBudgetCategory = activeBudgetCategory,
                             transactionsReturnCategory = transactionsReturnCategory,
                         )
@@ -2025,7 +2026,7 @@ fun AppNavigation(
                             transactionAccount = restored.transactionAccount
                             transactionCategory = restored.transactionCategory
                             transactionMonth = restored.transactionMonth
-                            transactionSearch = restored.transactionSearch
+                            transactionPayee = restored.transactionPayee
                             activeBudgetCategory = restored.activeBudgetCategory
                             reopenBudgetCategory = restored.activeBudgetCategory
                             transactionsReturnCategory = restored.transactionsReturnCategory
@@ -2191,7 +2192,7 @@ fun AppNavigation(
             transactionAccount = null
             transactionCategory = query?.categoryName ?: segment.name.takeUnless { it in setOf("Income", "Expenses", "Remaining", "This month", "Comparison", "Total") || it.matches(Regex("\\d{4}-\\d{2}|\\d{4}-\\d{2}-\\d{2}")) }
             transactionMonth = query?.month ?: segment.name.takeIf { it.matches(Regex("\\d{4}-\\d{2}")) }
-            transactionSearch = ""
+            transactionPayee = null
             detail = DetailDestination.Transactions
         }
         // Settings callbacks live here, not inline in the AnimatedContent lambda below, which is at the
@@ -2323,7 +2324,7 @@ fun AppNavigation(
                 transactionAccount = null
                 transactionCategory = null
                 transactionMonth = null
-                transactionSearch = ""
+                transactionPayee = null
                 repositoryVersion += 1
                 budgetReplacementCompleted = true
                 CreditCardDueNotificationScheduler.refreshAsync(context)
@@ -2422,11 +2423,11 @@ fun AppNavigation(
             DetailDestination.Transactions -> NavigationBranch { key(registerLaunchNonce) { TransactionsScreen(
                 focusTransactionId = transferFocusId,
                 onGoToTransferPartner = { from, partner ->
-                    transferOrigin = TransferOrigin(transactionAccount, transactionCategory, transactionMonth, from.id)
+                    transferOrigin = TransferOrigin(transactionAccount, transactionCategory, transactionMonth, transactionPayee, from.id)
                     transactionAccount = partner.account
                     transactionCategory = null
                     transactionMonth = null
-                    transactionSearch = ""
+                    transactionPayee = null
                     transactionStatusFilter = TransactionStatusFilter.ALL
                     transferFocusId = partner.id
                     registerLaunchNonce += 1
@@ -2472,13 +2473,13 @@ fun AppNavigation(
                     displayPreferences.groupTransactionsByDate = it
                     groupTransactionsByDate = it
                 },
-                hideReconciledTransactions = if (transactionAccount == null && transactionCategory == null && transactionMonth == null) {
+                hideReconciledTransactions = if (transactionAccount == null && transactionCategory == null && transactionMonth == null && transactionPayee == null) {
                     // The All Accounts list uses Actual 26.11's synced `hide-reconciled-all` preference.
                     com.azimulkabir.actua.data.budget.ActualBudgetDatabase.ALL_ACCOUNTS_VIEW_ID in hideReconciledAccountIds
                 } else accounts.firstOrNull { it.name == transactionAccount }
                     ?.let { it.id in hideReconciledAccountIds } == true,
                 onHideReconciledTransactionsChange = { hide ->
-                    val viewId = if (transactionAccount == null && transactionCategory == null && transactionMonth == null) {
+                    val viewId = if (transactionAccount == null && transactionCategory == null && transactionMonth == null && transactionPayee == null) {
                         com.azimulkabir.actua.data.budget.ActualBudgetDatabase.ALL_ACCOUNTS_VIEW_ID
                     } else accounts.firstOrNull { it.name == transactionAccount }?.id
                     viewId?.let { id ->
@@ -2638,7 +2639,7 @@ fun AppNavigation(
                         detail = DetailDestination.CreditCardStatements
                     }
                 },
-                initialSearch = transactionSearch,
+                payeeName = transactionPayee,
                 showCurrentBalanceSummary = showCurrentBalanceSummary,
                 onShowCurrentBalanceSummaryChange = {
                     displayPreferences.showCurrentBalanceSummary = it
@@ -2799,7 +2800,7 @@ fun AppNavigation(
                                 transactionAccount = null
                                 transactionCategory = null
                                 transactionMonth = null
-                                transactionSearch = ""
+                                transactionPayee = null
                                 detail = DetailDestination.Main
                             }
                             // Leave the editor first: finding a location fix can take many seconds and must not keep the form open.
@@ -3030,17 +3031,17 @@ fun AppNavigation(
                     mutate(R.string.navigation_unlocking_transaction) { repository.unlockTransaction(transaction.id) }
                 },
                 onAccountClick = {
-                    transactionAccount = it; transactionCategory = null; transactionMonth = null; transactionSearch = ""
+                    transactionAccount = it; transactionCategory = null; transactionMonth = null; transactionPayee = null
                     transactionStatusFilter = TransactionStatusFilter.ALL
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 onCategoryClick = {
-                    transactionAccount = null; transactionCategory = it; transactionMonth = null; transactionSearch = ""
+                    transactionAccount = null; transactionCategory = it; transactionMonth = null; transactionPayee = null
                     transactionStatusFilter = TransactionStatusFilter.ALL
                     destination = MainDestination.Budget; detail = DetailDestination.Transactions
                 },
                 onPayeeClick = {
-                    transactionAccount = null; transactionCategory = null; transactionMonth = null; transactionSearch = it
+                    transactionAccount = null; transactionCategory = null; transactionMonth = null; transactionPayee = it
                     transactionStatusFilter = TransactionStatusFilter.ALL
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
@@ -3465,7 +3466,7 @@ fun AppNavigation(
                     onAccountsClick = { destination = MainDestination.Accounts },
                     onAccountClick = { account ->
                         transactionAccount = account; transactionCategory = null; transactionMonth = null
-                        transactionSearch = ""
+                        transactionPayee = null
                         destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                     },
                     onSchedulesClick = {
@@ -3571,7 +3572,7 @@ fun AppNavigation(
                         transactionAccount = null
                         transactionCategory = category.name
                         transactionMonth = if (thisMonth) shownBudgetMonth else null
-                        transactionSearch = ""
+                        transactionPayee = null
                         detail = DetailDestination.Transactions
                     },
                     onTransferBudget = { fromGroup, fromCategory, toGroup, toCategory, amount ->
@@ -3662,7 +3663,7 @@ fun AppNavigation(
                         transactionAccount = null
                         transactionCategory = null
                         transactionMonth = shownBudgetMonth
-                        transactionSearch = ""
+                        transactionPayee = null
                         transactionStatusFilter = TransactionStatusFilter.UNCATEGORIZED
                         detail = DetailDestination.Transactions
                     },
@@ -3681,7 +3682,7 @@ fun AppNavigation(
                         transactionAccount = null
                         transactionCategory = transaction.category
                         transactionMonth = null
-                        transactionSearch = ""
+                        transactionPayee = null
                         detail = DetailDestination.EditTransaction
                     },
                     onDeleteTransaction = { transaction ->
@@ -3726,13 +3727,13 @@ fun AppNavigation(
                     onAccountClick = {
                         transactionAccount = it
                         transactionCategory = null; transactionMonth = null
-                        transactionSearch = ""
+                        transactionPayee = null
                         detail = DetailDestination.Transactions
                     },
                     onAllAccountsClick = {
                         transactionAccount = null
                         transactionCategory = null; transactionMonth = null
-                        transactionSearch = ""
+                        transactionPayee = null
                         detail = DetailDestination.Transactions
                     },
                     onMutate = { labelRes, action -> mutate(labelRes, action = action) },

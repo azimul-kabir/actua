@@ -136,6 +136,16 @@ class CategoryRunningBalanceTest {
         assertTrue(categoryRunningBalances(listOf(transaction("1", "Dining", -1)), "Groceries").isEmpty())
     }
 
+    @Test fun `a payee's list has its own transactions and splits with a line for it`() {
+        val own = transaction("1", "Dining", -1).copy(payee = "Market")
+        val split = transaction("s", "Split", -1_000, splits = listOf(SplitLine(payee = "Market", amountCents = 1_000)))
+        val similar = transaction("2", "Dining", -1).copy(payee = "Market Hall", notes = "Market")
+
+        assertTrue(hasPayee(own, "Market"))
+        assertTrue(hasPayee(split, "Market"))
+        assertFalse(hasPayee(similar, "Market"))
+    }
+
     @Test fun `a split with a line in the category belongs in that category's list`() {
         val split = transaction(
             "s", "Split", -1_000,

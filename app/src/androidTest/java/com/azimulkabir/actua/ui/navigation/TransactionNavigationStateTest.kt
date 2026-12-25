@@ -19,7 +19,7 @@ class TransactionNavigationStateTest {
             state.transactionAccount.value = "Synthetic checking"
             state.transactionCategory.value = "Food"
             state.transactionMonth.value = "2026-11"
-            state.transactionSearch.value = "test"
+            state.transactionPayee.value = "Corner Market"
             state.lastOpenAccountId.value = "synthetic-id"
             state.editorReturnsToCategory.value = true
             state.editorReturnCategory.value = "category-id"
@@ -36,7 +36,7 @@ class TransactionNavigationStateTest {
             assertEquals("Synthetic checking", state.transactionAccount.value)
             assertEquals("Food", state.transactionCategory.value)
             assertEquals("2026-11", state.transactionMonth.value)
-            assertEquals("test", state.transactionSearch.value)
+            assertEquals("Corner Market", state.transactionPayee.value)
             assertEquals("synthetic-id", state.lastOpenAccountId.value)
             assertTrue(state.editorReturnsToCategory.value)
             assertEquals("category-id", state.editorReturnCategory.value)
