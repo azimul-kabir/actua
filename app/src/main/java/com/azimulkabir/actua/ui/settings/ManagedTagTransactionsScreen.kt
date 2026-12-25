@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,7 +68,7 @@ internal fun ManagedTagTransactionsScreen(tag: ActualTag, onBack: () -> Unit, mo
         }
     }
     val shownTransactions = transactions.orEmpty()
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
 
     Column(modifier.fillMaxSize()) {
         if (isExpressive()) ActuaScreenHeader(title = stringResource(R.string.fs_tag_transactions_title), onBack = onBack)

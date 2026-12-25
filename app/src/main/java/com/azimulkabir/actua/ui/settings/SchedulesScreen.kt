@@ -1,9 +1,9 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +123,7 @@ fun SchedulesScreen(
         }
     }
 
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_schedules_title), onBack = onBack) {
             IconButton(onClick = { showSearch = !showSearch }) {

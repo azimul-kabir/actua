@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
@@ -19,7 +20,6 @@ import com.azimulkabir.actua.ui.theme.LocalDesignStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -444,7 +444,7 @@ fun SettingsScreen(
             titleState.expand()
         }
     }
-    BackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
+    PageBackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
     val motion = actuaMotion()
     AnimatedContent(
         targetState = destination,

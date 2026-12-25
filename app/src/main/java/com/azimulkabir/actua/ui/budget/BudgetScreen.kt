@@ -1,5 +1,15 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.components.LocalOpenedElements
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.runtime.mutableFloatStateOf
+import com.azimulkabir.actua.ui.components.SEARCH_ELEMENT
+import com.azimulkabir.actua.ui.components.sharedContainer
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.ui.draw.scale
 import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
@@ -20,7 +30,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import com.azimulkabir.actua.data.preferences.monochromeRes
 import com.azimulkabir.actua.data.preferences.AppIcon
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -456,6 +465,9 @@ fun BudgetScreen(
     var copyToYearEnd by remember { mutableStateOf<BudgetCategory?>(null) }
     val listState = rememberLazyListState()
     val motion = actuaMotion()
+    val expressive = isExpressive()
+    // Where the last tap was, as a fraction of the height: a category grows out of the row that was tapped.
+    var lastTap by remember { mutableFloatStateOf(0.5f) }
     var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
     // The Budget menu's whole-month actions, each opening the same preview or running the same write as before.
     fun runBudgetAction(action: BudgetMenuAction) {
@@ -517,7 +529,16 @@ fun BudgetScreen(
         LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage(covered = categoryDetails != null)) {
         val screenWidth = maxWidth
         moneyFlights?.Overlay(hideDecimalPlaces, this)
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize().then(
+                if (expressive) Modifier.pointerInput(Unit) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        if (size.height > 0) lastTap = (down.position.y / size.height).coerceIn(0f, 1f)
+                    }
+                } else Modifier,
+            ),
+        ) {
             BudgetToolbar(
                 month = month,
                 onMonthChange = onMonthChange,
@@ -1224,7 +1245,12 @@ fun BudgetScreen(
         modifier = Modifier.fillMaxSize(),
         contentKey = { it?.second?.categoryKey },
         transitionSpec = {
-            motion.pageChange(forward = targetState != null, direction = detailsDirection)
+            val row = TransformOrigin(0.5f, lastTap)
+            when {
+                !expressive -> motion.pageChange(forward = targetState != null, direction = detailsDirection)
+                targetState != null -> motion.openFrom(row, CATEGORY_ROW_SCALE)
+                else -> motion.closeTo(row, CATEGORY_ROW_SCALE)
+            }
         },
         label = "Category details motion",
     ) { shownDetails ->
@@ -1500,7 +1526,8 @@ private fun BudgetToolbar(
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_month))
             }
         }
-        IconButton(onClick = onSearch, modifier = Modifier.align(Alignment.CenterEnd)) {
+        val opened = LocalOpenedElements.current
+        IconButton(onClick = { opened.open(SEARCH_ELEMENT); onSearch() }, modifier = Modifier.align(Alignment.CenterEnd).sharedContainer(SEARCH_ELEMENT, CircleShape)) {
             Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.common_search_actua))
         }
     }
@@ -3915,7 +3942,7 @@ private fun CategoryDetailsScreen(
     var deleteConfirmOpen by remember(category) { mutableStateOf(false) }
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
     var overflowOpen by remember(category) { mutableStateOf(false) }
-    BackHandler(enabled = active, onBack = onDismiss)
+    PageBackHandler(enabled = active, onBack = onDismiss)
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
             ActuaScreenHeader(title = category.name, onBack = onDismiss) {
@@ -4736,3 +4763,6 @@ internal fun uniqueLazyKeys(keys: List<String>): List<String> {
         if (count == 1) key else "$key#$count"
     }
 }
+
+/** The size a category's page starts from as it grows out of its row. */
+private const val CATEGORY_ROW_SCALE = 0.75f

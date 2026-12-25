@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
-import androidx.activity.compose.BackHandler
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +53,7 @@ fun FindSchedulesScreen(
 ) {
     var selectedIds by remember(proposals) { mutableStateOf(emptySet<String>()) }
     val selected = proposals.orEmpty().filter { it.proposal.id in selectedIds }.map { it.proposal }
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_find_schedules), onBack = onBack) {
             TextButton(onClick = { onCreate(selected) }, enabled = selected.isNotEmpty()) {

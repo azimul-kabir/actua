@@ -1,7 +1,7 @@
 package com.azimulkabir.actua.ui.search
 
+import com.azimulkabir.actua.ui.components.PageBackHandler
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -146,7 +146,7 @@ fun GlobalSearchScreen(
     val matchingPayees = remember(term, payees) { if (term.isBlank()) emptyList() else payees.filter { it.contains(term, true) }.take(20) }
     val matchingCategories = remember(term, categories) { if (term.isBlank()) emptyList() else categories.filter { it.contains(term, true) }.take(20) }
 
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack = onBack)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) onExportCsv?.invoke(term, uri)
     }

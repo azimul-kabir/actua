@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.components.ScreenBackHandler
+import com.azimulkabir.actua.ui.components.LocalBackPreview
+import com.azimulkabir.actua.ui.components.BackPreview
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
@@ -1802,7 +1805,7 @@ fun AppNavigation(
 
     val inBudgetCategory = detail == DetailDestination.Main &&
         destination == MainDestination.Budget && activeBudgetCategory != null
-    val backPreview = remember { BackPreview() }
+    val backPreview = remember { BackPreview(coroutineScope) }
     ScreenBackHandler(backPreview, enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
         when {
             detail == DetailDestination.EditTransaction -> leaveEditor()
@@ -2136,6 +2139,7 @@ fun AppNavigation(
             LocalAccountEmojis provides if (showAccountTypeIcons) accountEmojis else emptyMap(),
             LocalAccountIconEditor provides accountIconEditor,
             LocalReceiptPhotoAccess provides receiptPhotoAccess,
+            LocalBackPreview provides backPreview,
         ) {
         Box(Modifier.fillMaxSize().then(if (blurTabBar) Modifier.recordsBackdrop(tabBarBackdrop, MaterialTheme.colorScheme.background) else Modifier)) {
         // Root list screens run behind the transparent area around the floating pill and clear it
@@ -2336,6 +2340,7 @@ fun AppNavigation(
             ShownScreen(detail, destination, register = transactionAccount.orEmpty())
         } else null
         if (detail == DetailDestination.Transactions) opened.account = openAccountId.takeIf { registerPane == null }
+        opened.show(destination to detail)
         // In Expressive a new transaction opens out of the + button's corner.
         val addCorner = TransformOrigin(if (tabBarScroll.buttonOnLeft) 0.1f else 0.9f, 0.95f)
         AnimatedScreens(
@@ -2367,7 +2372,7 @@ fun AppNavigation(
             preview = backPreview,
             pane = registerPane,
         ) { (shownDetail, shownDestination, shownAutomationCategory, shownRegister) ->
-        NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened) {
+        NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened, shownDestination to shownDetail) {
         when (shownDetail) {
             DetailDestination.Reports -> NavigationReportsScreen(
                 snapshot = reportSnapshot,

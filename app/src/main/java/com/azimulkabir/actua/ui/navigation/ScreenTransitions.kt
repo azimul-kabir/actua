@@ -1,15 +1,12 @@
 package com.azimulkabir.actua.ui.navigation
 
-import androidx.activity.BackEventCompat
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
+import com.azimulkabir.actua.ui.components.BackPreview
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,12 +22,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -49,41 +44,9 @@ import com.azimulkabir.actua.ui.components.transactionElement
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
-import kotlinx.coroutines.launch
 
 /** The second pane gets a little more than half: registers have more in a row than the list of accounts. */
 private const val PaneShare = 0.54f
-
-/** How far a back gesture has pulled the open screen away. */
-@Stable
-internal class BackPreview {
-    val progress = Animatable(0f)
-    var fromLeftEdge by mutableStateOf(true)
-}
-
-/**
- * [BackHandler] for the main navigation. In Expressive the open screen follows the back gesture through [preview]
- * and springs back when the gesture is let go early.
- */
-@Composable
-internal fun ScreenBackHandler(preview: BackPreview, enabled: Boolean, onBack: () -> Unit) {
-    val expressive = isExpressive()
-    val motion = actuaMotion()
-    val scope = rememberCoroutineScope()
-    // Both stay registered: a handler added when the design is switched would come after those of the open screen.
-    BackHandler(enabled = enabled && !expressive, onBack = onBack)
-    PredictiveBackHandler(enabled = enabled && expressive) { events ->
-        try {
-            events.collect { event ->
-                preview.fromLeftEdge = event.swipeEdge == BackEventCompat.EDGE_LEFT
-                preview.progress.snapTo(event.progress)
-            }
-            onBack()
-        } finally {
-            scope.launch { preview.progress.animateTo(0f, motion.spatial(0)) }
-        }
-    }
-}
 
 /** Shrinks and rounds the open screen towards the edge opposite the back gesture. */
 private fun Modifier.backPreview(preview: BackPreview): Modifier = graphicsLayer {
@@ -178,13 +141,17 @@ private fun <S : Any> RowScope.ScreenPane(
     }
 }
 
-/** One screen of [AnimatedScreens] with its saved state. [detail] says which row, if any, it grows out of. */
+/**
+ * One screen of [AnimatedScreens] with its saved state. [detail] says which row, if any, it grows out of; otherwise it
+ * grows out of the card or button that opened [screen].
+ */
 @Composable
 internal fun AnimatedContentScope.NavigationScreen(
     stateKey: String,
     stateHolder: SaveableStateHolder,
     detail: DetailDestination,
     opened: OpenedElements,
+    screen: Any? = null,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalScreenVisibility provides this) {
@@ -192,7 +159,7 @@ internal fun AnimatedContentScope.NavigationScreen(
             DetailDestination.EditTransaction -> opened.transaction?.let(::transactionElement)
             DetailDestination.Transactions -> opened.account?.let(::accountElement)
             else -> null
-        }
+        } ?: opened.elementOf(screen)
         val covers = isExpressive() && (container != null || detail == DetailDestination.EditTransaction)
         Box(
             Modifier.sharedContainer(container, RoundedCornerShape(28.dp))
