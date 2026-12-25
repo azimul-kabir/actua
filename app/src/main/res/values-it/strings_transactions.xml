@@ -126,6 +126,9 @@
     <string name="search_kind_tag">Tag</string>
     <string name="search_kind_report">Report</string>
     <string name="search_hidden">Nascosto</string>
+    <string name="search_prompt">Cerca transazioni, conti, categorie, pianificazioni e altro</string>
+    <string name="search_no_results">Nessun risultato per «%1$s»</string>
+    <string name="search_load_more">Carica altre transazioni</string>
     <string name="search_export_csv">Esporta in CSV tutte le transazioni corrispondenti</string>
     <string name="search_export_csv_filename">Risultati di ricerca Actua.csv</string>
     <string name="transactions_reconcile">Riconcilia</string>
@@ -325,7 +328,7 @@
     <string name="receipt_mapping_move_up">Sposta su “%1$s”</string>
     <string name="receipt_mapping_move_down">Sposta giù “%1$s”</string>
     <string name="receipt_mapping_delete">Elimina “%1$s”</string>
-    <string name="receipt_mapping_delete_confirm">Eliminare l’associazione per “%1$s”?</string>
+    <string name="receipt_mapping_delete_confirm">Eliminare l’associazione per «%1$s»?</string>
     <string name="scan_receipt_failed">Impossibile leggere quell’immagine.</string>
     <string name="scan_receipt_failed_reason">Impossibile leggere quell’immagine (%1$s).</string>
     <string name="scan_receipt_no_camera">Nessuna app della fotocamera disponibile.</string>

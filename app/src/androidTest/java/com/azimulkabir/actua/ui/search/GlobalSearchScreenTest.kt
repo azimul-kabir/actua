@@ -128,4 +128,27 @@ class GlobalSearchScreenTest {
         compose.onNodeWithText("Monthly rent").performClick()
         assertEquals(listOf(rent), opened)
     }
+
+    @Test
+    fun everyTypeSaysWhenNothingMatches() {
+        compose.setContent {
+            MaterialTheme {
+                GlobalSearchScreen(
+                    transactions = emptyList(), searchTransactions = { _, _, _ -> emptyList() },
+                    items = listOf(SearchItem(SearchKind.ACCOUNT, "Savings")), onOpenItem = {},
+                    hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
+                    onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
+                )
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("sav")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("No matching transactions").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("No results for “sav”").assertDoesNotExist()
+
+        compose.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+            .performScrollToNode(hasText("Payees") and hasClickAction())
+        compose.onNode(hasText("Payees") and hasClickAction()).performClick()
+        compose.onNodeWithText("No results for “sav”").assertIsDisplayed()
+        compose.onNodeWithText("Savings").assertDoesNotExist()
+    }
 }

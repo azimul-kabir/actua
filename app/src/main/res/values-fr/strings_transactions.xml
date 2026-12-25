@@ -126,6 +126,9 @@
     <string name="search_kind_tag">Étiquette</string>
     <string name="search_kind_report">Rapport</string>
     <string name="search_hidden">Masqué</string>
+    <string name="search_prompt">Recherchez des opérations, comptes, catégories, échéanciers et plus encore</string>
+    <string name="search_no_results">Aucun résultat pour « %1$s »</string>
+    <string name="search_load_more">Charger plus d’opérations</string>
     <string name="search_export_csv">Exporter toutes les opérations correspondantes au format CSV</string>
     <string name="search_export_csv_filename">Résultats de recherche Actua.csv</string>
     <string name="transactions_reconcile">Rapprocher</string>

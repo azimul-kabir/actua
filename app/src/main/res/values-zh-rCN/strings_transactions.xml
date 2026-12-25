@@ -124,6 +124,9 @@
     <string name="search_kind_tag">标签</string>
     <string name="search_kind_report">报表</string>
     <string name="search_hidden">已隐藏</string>
+    <string name="search_prompt">搜索交易、账户、类别、计划等内容</string>
+    <string name="search_no_results">没有找到“%1$s”的相关结果</string>
+    <string name="search_load_more">加载更多交易</string>
     <string name="search_export_csv">将所有匹配的交易导出为 CSV</string>
     <string name="search_export_csv_filename">Actua 搜索结果.csv</string>
     <string name="transactions_reconcile">对账</string>
