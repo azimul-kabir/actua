@@ -503,7 +503,7 @@ private fun windowLabel(window: InsightsWindow, currentMonth: YearMonth): String
     val locale = appLocale()
     val months = window.months(currentMonth)
     return when (window.period) {
-        InsightsPeriod.THIS_MONTH -> monthYearLabel(months.start, locale, "yMMMM")
+        InsightsPeriod.THIS_MONTH -> monthYearLabel(months.start, locale)
         InsightsPeriod.LAST_3_MONTHS -> "${monthYearLabel(months.start, locale)} – ${monthYearLabel(months.endInclusive, locale)}"
         InsightsPeriod.YEAR_TO_DATE -> months.start.year.toString()
     }

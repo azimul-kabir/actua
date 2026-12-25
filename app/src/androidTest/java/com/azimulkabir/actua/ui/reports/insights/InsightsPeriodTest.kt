@@ -42,18 +42,18 @@ class InsightsPeriodTest {
             }
         }
         val shown = compose.onNodeWithTag("insightsPeriodPicker")
-        shown.assertTextEquals("December 2026")
+        shown.assertTextEquals("Dec 2026")
         compose.onNodeWithTag("insightsPeriodNext").assertIsNotEnabled()
 
         compose.onNodeWithTag("insightsPeriodPrevious").performClick()
-        shown.assertTextEquals("November 2026")
+        shown.assertTextEquals("Nov 2026")
         compose.onNodeWithTag("insightsPeriodCurrent").performClick()
-        shown.assertTextEquals("December 2026")
+        shown.assertTextEquals("Dec 2026")
         compose.onNodeWithTag("insightsPeriodCurrent").assertDoesNotExist()
 
         shown.performClick()
         compose.onNodeWithText("Feb").performClick()
-        shown.assertTextEquals("February 2026")
+        shown.assertTextEquals("Feb 2026")
 
         shown.performClick()
         compose.onNodeWithText("Year").performClick()
