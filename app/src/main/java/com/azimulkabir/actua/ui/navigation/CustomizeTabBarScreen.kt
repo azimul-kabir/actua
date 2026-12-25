@@ -179,8 +179,10 @@ fun CustomizeTabBarScreen(
         onLayoutChange(TabBarLayout(stepped, localHidden))
     }
 
+    val addBesideBar = isExpressive() && LocalFloatingTabBar.current
+
     fun setHidden(tabItem: TabItem, hidden: Boolean) {
-        val updated = TabBarLayoutPlanner.setHidden(TabBarLayout(localOrder, localHidden), tabItem, hidden)
+        val updated = TabBarLayoutPlanner.setHidden(TabBarLayout(localOrder, localHidden), tabItem, hidden, addBesideBar)
         localOrder = updated.order
         localHidden = updated.hidden
         onLayoutChange(updated)
@@ -205,7 +207,6 @@ fun CustomizeTabBarScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
-        val addBesideBar = isExpressive() && LocalFloatingTabBar.current
         if (addBesideBar) {
             Text(
                 stringResource(R.string.navigation_customize_tab_bar_add_beside),
@@ -225,7 +226,7 @@ fun CustomizeTabBarScreen(
                 val reorderIndex = reorderable.indexOf(tabItem)
                 val hidden = tabItem in localHidden
                 val currentLayout = TabBarLayout(localOrder, localHidden)
-                val canToggle = TabBarLayoutPlanner.setHidden(currentLayout, tabItem, !hidden) != currentLayout
+                val canToggle = TabBarLayoutPlanner.setHidden(currentLayout, tabItem, !hidden, addBesideBar) != currentLayout
                 ActuaGroupedItem(
                     position = GroupPosition.of(index, localOrder.size),
                     modifier = Modifier
