@@ -19,13 +19,15 @@ import androidx.graphics.shapes.RoundedPolygon
 
 /**
  * The few Material shapes Actua uses for decoration, by what they are for. They never carry meaning of their own and
- * never hold text. `MaterialShapes` is still experimental, so this file is the only one that names it.
+ * hold no text but a day number. `MaterialShapes` is still experimental, so this file is the only one that names it.
  */
 enum class DecorativeShape {
     /** Behind the icon of a hero card. */
     HeroAccent,
     /** Behind the check mark of a cleared transaction, whose color and icon say what it is. */
     Cleared,
+    /** Behind the chosen day of a calendar, the one shape that holds text. */
+    SelectedDay,
     /** Behind the icon of an empty state. */
     EmptyState,
     /** The welcome and lock screen artwork. */
@@ -35,6 +37,7 @@ enum class DecorativeShape {
         get() = when (this) {
             HeroAccent -> MaterialShapes.Cookie9Sided
             Cleared -> MaterialShapes.Cookie12Sided
+            SelectedDay -> MaterialShapes.Cookie7Sided
             EmptyState -> MaterialShapes.Clover4Leaf
             Welcome -> MaterialShapes.SoftBurst
         }

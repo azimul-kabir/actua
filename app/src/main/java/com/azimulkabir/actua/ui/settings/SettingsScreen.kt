@@ -1,10 +1,15 @@
 package com.azimulkabir.actua.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ScrollState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeLeft
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.CollapsingTitlePage
+import com.azimulkabir.actua.ui.components.CollapsingTitleState
+import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
@@ -30,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -62,7 +68,7 @@ import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
-import androidx.compose.material3.Switch
+import com.azimulkabir.actua.ui.components.ActuaSwitch as Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -426,10 +432,14 @@ fun SettingsScreen(
             page = SettingsPage.Tags
         }
     }
+    val titleState = rememberCollapsingTitleState()
     RootRequestEffect(returnToRootRequest) {
         appearanceFromSupport = false
         if (destination != SettingsPage.Manage) page = SettingsPage.Manage
-        else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
+        else {
+            scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
+            titleState.expand()
+        }
     }
     BackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
     val motion = actuaMotion()
@@ -479,11 +489,12 @@ fun SettingsScreen(
                 },
                 modifier = Modifier.fillMaxSize(),
             )
-        } else Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollStates.getValue(shownPage))) {
-            ActuaScreenHeader(
-                title = stringResource(shownPage.titleRes),
-                onBack = if (shownPage != SettingsPage.Manage) ::navigateBack else null,
-            )
+        } else SettingsPageFrame(
+            title = stringResource(shownPage.titleRes),
+            onBack = if (shownPage != SettingsPage.Manage) ::navigateBack else null,
+            titleState = titleState,
+            scrollState = scrollStates.getValue(shownPage),
+        ) {
             when (shownPage) {
                 SettingsPage.Manage -> {
                     if (showHomeShortcut || showReportsShortcut) SettingsGroup(stringResource(R.string.settings_section_insights)) {
@@ -806,7 +817,7 @@ fun SettingsScreen(
                         ) { selected ->
                             onCurrencyCodeChange(selected)
                         }
-                        if (currencyCode.isNotBlank() && currencyCode != EffectiveDisplayFormats.FOLLOW_BUDGET) {
+                        DependentSettings(currencyCode.isNotBlank() && currencyCode != EffectiveDisplayFormats.FOLLOW_BUDGET) {
                             SettingsDivider()
                             SettingsToggle(
                                 stringResource(R.string.settings_symbol_only),
@@ -818,7 +829,7 @@ fun SettingsScreen(
                         val shownCurrency = if (currencyCode == EffectiveDisplayFormats.FOLLOW_BUDGET) {
                             budgetDisplayFormats.currencyCode
                         } else currencyCode
-                        if (shownCurrency.isNotBlank()) {
+                        DependentSettings(shownCurrency.isNotBlank()) {
                             SettingsDivider()
                             SettingsChoice(
                                 stringResource(R.string.settings_symbol_position),
@@ -1053,7 +1064,7 @@ fun SettingsScreen(
                                 SettingsChoiceOption(NAV_STYLE_REGULAR, stringResource(R.string.settings_bottom_bar_regular)),
                             ),
                         ) { tabBarDisplay?.updateUseRegularBar(it == NAV_STYLE_REGULAR) }
-                        if (tabBarDisplay?.useRegularBar != true) {
+                        DependentSettings(tabBarDisplay?.useRegularBar != true) {
                             SettingsDivider()
                             SettingsToggle(
                                 stringResource(R.string.settings_hide_tab_bar_on_scroll),
@@ -1147,7 +1158,7 @@ fun SettingsScreen(
                             appLockEnabled,
                             ::setAppLockEnabled,
                         )
-                        if (appLockEnabled) {
+                        DependentSettings(appLockEnabled) {
                             SettingsDivider()
                             SettingsChoice(
                                 stringResource(R.string.settings_app_lock_timeout),
@@ -1454,6 +1465,43 @@ private fun currencyLabel(code: String, noneLabel: String): String =
         // The no-currency option's label is a translatable word, not a symbol-plus-code notation.
         if (option.code.isEmpty()) noneLabel else stringResource(option.labelRes)
     } ?: code.ifBlank { noneLabel }
+
+/**
+ * One settings page. Its header scrolls with the rows, except on the Manage page in Expressive, which has the large
+ * title of a main tab.
+ */
+@Composable
+private fun SettingsPageFrame(
+    title: String,
+    onBack: (() -> Unit)?,
+    titleState: CollapsingTitleState,
+    scrollState: ScrollState,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (isExpressive() && onBack == null) {
+        CollapsingTitlePage(title, titleState) {
+            Column(Modifier.fillMaxSize().verticalScroll(scrollState), content = content)
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
+        ActuaScreenHeader(title = title, onBack = onBack)
+        content()
+    }
+}
+
+/** Rows that only apply while another setting is on ([shown]). In Expressive they open and close below it. */
+@Composable
+private fun ColumnScope.DependentSettings(shown: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    if (!isExpressive()) {
+        if (shown) content()
+        return
+    }
+    val motion = actuaMotion()
+    AnimatedVisibility(shown, enter = motion.expand(0, 0), exit = motion.collapse(0, 0)) {
+        Column(content = content)
+    }
+}
 
 /** An optional section [label] over a rounded card holding the section's rows. */
 @Composable
@@ -1811,7 +1859,11 @@ private fun SettingsToggle(
     ActuaListRow(
         title = { Text(label, style = MaterialTheme.typography.bodyLarge) },
         subtitle = { Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+        trailing = {
+            // Keeps a long description from running into the switch.
+            if (isExpressive()) Spacer(Modifier.width(Spacing.md))
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        },
         onClick = { onCheckedChange(!checked) },
     )
 }

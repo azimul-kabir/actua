@@ -1,6 +1,9 @@
 package com.azimulkabir.actua.ui.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -22,12 +25,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -37,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,7 +61,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.ExpressiveCard
+import com.azimulkabir.actua.ui.components.RollingAmountText
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.BillCalendarItem
@@ -64,13 +74,16 @@ import com.azimulkabir.actua.data.schedules.BillsTabMode
 import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
-import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSheetAction
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
 import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.DecorativeShape
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.danger
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
@@ -112,8 +125,12 @@ fun BillsCalendarScreen(
     val visible = BillsCalendarEngine.filter(items, filter, selectedDate)
 
     if (onBack != null) BackHandler(onBack = onBack)
-    Column(modifier.fillMaxSize()) {
-        ActuaScreenHeader(title = stringResource(R.string.fs_bills), onBack = onBack) {
+    ActuaTabPage(
+        title = stringResource(R.string.fs_bills),
+        titleState = rememberCollapsingTitleState(),
+        modifier = modifier,
+        onBack = onBack,
+        actions = {
             IconButton(onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards) {
                 Icon(
                     Icons.Outlined.Add,
@@ -121,7 +138,8 @@ fun BillsCalendarScreen(
                     else stringResource(R.string.fs_configure_cards),
                 )
             }
-        }
+        },
+    ) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, bottom = floatingBarClearance() + 32.dp),
@@ -158,14 +176,16 @@ fun BillsCalendarScreen(
                 }
             }
 
-            BillsCalendarGrid(
-                year = month.year,
-                month = month.month,
-                today = today,
-                selectedDate = selectedDate,
-                items = items,
-                onSelect = { selectedDate = if (selectedDate == it) null else it },
-            )
+            SlidingMonth(month) { shownMonth ->
+                BillsCalendarGrid(
+                    year = shownMonth.year,
+                    month = shownMonth.month,
+                    today = today,
+                    selectedDate = selectedDate,
+                    items = items,
+                    onSelect = { selectedDate = if (selectedDate == it) null else it },
+                )
+            }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SummaryMetric(stringResource(R.string.fs_filter_upcoming), summary.upcomingCents,
@@ -228,8 +248,8 @@ fun BillsCalendarScreen(
                         )
                     }
                 }
-            } else visible.forEach { item ->
-                BillCard(
+            } else BillList(visible) { item ->
+                BillRow(
                     item = item,
                     today = today,
                     hideDecimalPlaces = hideDecimalPlaces,
@@ -270,6 +290,38 @@ fun BillsCalendarScreen(
             },
             dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.fs_cancel)) } },
         )
+    }
+}
+
+/** The [month] grid. In Expressive a new month slides in from the side it lies on. */
+@Composable
+private fun SlidingMonth(month: DayDate, content: @Composable (DayDate) -> Unit) {
+    if (!isExpressive()) {
+        content(month)
+        return
+    }
+    val motion = actuaMotion()
+    AnimatedContent(
+        targetState = month,
+        transitionSpec = { motion.pageChange(forward = initialState.daysUntil(targetState) >= 0) },
+        label = "billsMonth",
+    ) { content(it) }
+}
+
+/** The bills, each in its own card in Classic and as the rows of one card in Expressive. */
+@Composable
+private fun BillList(items: List<BillCalendarItem>, row: @Composable (BillCalendarItem) -> Unit) {
+    if (isExpressive()) {
+        ExpressiveCard {
+            items.forEachIndexed { index, item ->
+                if (index > 0) ActuaCardDivider()
+                row(item)
+            }
+        }
+        return
+    }
+    items.forEach { item ->
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) { row(item) }
     }
 }
 
@@ -319,12 +371,13 @@ private fun CalendarDay(
     modifier: Modifier,
 ) {
     Column(
-        modifier.height(44.dp).combinedClickable(onClick = onClick),
+        modifier.height(44.dp).semantics { selected = isSelected }.combinedClickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.size(28.dp).background(
+            if (isExpressive()) Modifier.size(34.dp).selectedDayBackground(isToday, isSelected)
+            else Modifier.size(28.dp).background(
                 when { isSelected -> MaterialTheme.colorScheme.primary; isToday -> MaterialTheme.colorScheme.primaryContainer
                     else -> Color.Transparent }, CircleShape),
             contentAlignment = Alignment.Center,
@@ -339,6 +392,23 @@ private fun CalendarDay(
     }
 }
 
+/** Today's circle, which turns into a scalloped shape and takes the main color as its day is chosen. */
+@Composable
+private fun Modifier.selectedDayBackground(isToday: Boolean, isSelected: Boolean): Modifier {
+    val motion = actuaMotion()
+    val roundness = animateFloatAsState(if (isSelected) 0f else 1f, motion.spatial(0, MotionSpeed.Fast), label = "dayShape")
+    val color by animateColorAsState(
+        when {
+            isSelected -> MaterialTheme.colorScheme.primary
+            isToday -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.primary.copy(alpha = 0f)
+        },
+        motion.effects(0, MotionSpeed.Fast),
+        label = "dayColor",
+    )
+    return background(color, DecorativeShape.SelectedDay.morphToCircle(remember(roundness) { { roundness.value } }))
+}
+
 @Composable
 private fun SummaryMetric(title: String, cents: Long, color: Color, hideDecimals: Boolean, modifier: Modifier) {
     Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -347,7 +417,13 @@ private fun SummaryMetric(title: String, cents: Long, color: Color, hideDecimals
                 Spacer(Modifier.size(7.dp).background(color, CircleShape))
                 Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.bodySmall,
+            if (isExpressive()) {
+                RollingAmountText(
+                    formatMoneyCents(cents, hideDecimals),
+                    MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    MaterialTheme.colorScheme.onSurface,
+                )
+            } else Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -355,7 +431,7 @@ private fun SummaryMetric(title: String, cents: Long, color: Color, hideDecimals
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BillCard(
+private fun BillRow(
     item: BillCalendarItem,
     today: DayDate,
     hideDecimalPlaces: Boolean,
@@ -363,42 +439,55 @@ private fun BillCard(
     onLongClick: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(
-            Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Row(
+        Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val paid = isExpressive() && (item.status == ScheduleStatus.PAID || item.status == ScheduleStatus.COMPLETED)
+        Surface(
+            shape = if (paid) DecorativeShape.Cleared.toShape() else CircleShape,
+            color = when {
+                paid -> statusColor(item.status).copy(alpha = 0.18f)
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            modifier = Modifier.size(40.dp),
         ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.size(40.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(if (item.isCreditCard) Icons.Outlined.CreditCard else Icons.Outlined.Repeat, null,
-                        tint = statusColor(item.status))
-                }
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    when {
+                        paid -> Icons.Outlined.Check
+                        item.isCreditCard -> Icons.Outlined.CreditCard
+                        else -> Icons.Outlined.Repeat
+                    },
+                    null,
+                    tint = statusColor(item.status),
+                )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(item.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(formatMoneyCents(item.amountCents, hideDecimalPlaces), modifier = Modifier.alignByBaseline(),
-                        color = when {
-                            item.amountCents < 0L -> MaterialTheme.colorScheme.danger
-                            item.amountCents > 0L -> MaterialTheme.colorScheme.success
-                            else -> MaterialTheme.colorScheme.onSurface
-                        },
-                    )
-                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
-                    Text(relativeDueLabel(item, today), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alignByBaseline(),
-                        color = statusColor(item.status))
-                }
-                Text(listOfNotNull(item.categoryName, item.accountName).joinToString(" · "),
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(item.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(formatMoneyCents(item.amountCents, hideDecimalPlaces), modifier = Modifier.alignByBaseline(),
+                    color = when {
+                        item.amountCents < 0L -> MaterialTheme.colorScheme.danger
+                        item.amountCents > 0L -> MaterialTheme.colorScheme.success
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                )
+                Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
+                Text(relativeDueLabel(item, today), style = MaterialTheme.typography.bodySmall, modifier = Modifier.alignByBaseline(),
+                    color = statusColor(item.status))
             }
-            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(item.date.day.toString().padStart(2, '0'), fontWeight = FontWeight.Bold)
-                    Text(Month.of(item.date.month).getDisplayName(TextStyle.SHORT, locale).uppercase(locale),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-                }
+            Text(listOfNotNull(item.categoryName, item.accountName).joinToString(" · "),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(item.date.day.toString().padStart(2, '0'), fontWeight = FontWeight.Bold)
+                Text(Month.of(item.date.month).getDisplayName(TextStyle.SHORT, locale).uppercase(locale),
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
             }
         }
     }
