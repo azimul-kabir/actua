@@ -15,12 +15,10 @@ import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaPageListItem
-import com.azimulkabir.actua.ui.components.CollapsingTitlePage
-import com.azimulkabir.actua.ui.components.CollapsingTitleState
+import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.listItemMotion
-import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.reports.charts.rememberChartReveal
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -325,10 +323,8 @@ fun ReportsScreen(
         if (initialPageRequest > 0) selectedPageId = initialPageId
     }
     val expressive = isExpressive()
-    val titleState = rememberCollapsingTitleState()
     RootRequestEffect(scrollToTopRequest) {
         listState.animateScrollToItem(0)
-        titleState.expand()
     }
 
     var expandedWidgetId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -389,7 +385,7 @@ fun ReportsScreen(
     val covered = (expandedWidgetId != null && !twoPanes) || isCreatingReport || editingReport != null
     val pageModifier = if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()
     Box(modifier.fillMaxSize()) {
-    ReportsPage(expressive, titleState, Modifier.firstPane(paneShare).then(pageModifier), actions = {
+    ReportsPage(expressive, Modifier.firstPane(paneShare).then(pageModifier), actions = {
         // As in the toolbar below, there is nothing to manage until a dashboard has loaded.
         if (!isLoading || selected != null) {
             if (showManage) manageButton()
@@ -1239,16 +1235,15 @@ private const val SoftBarAlpha = 0.45f
 
 private const val SAVED_PAGE_ID = "saved-reports"
 
-/** The dashboard's frame: in Expressive a large title that shrinks as the cards scroll, and nothing in Classic. */
+/** The dashboard's frame: in Expressive the title and buttons in a row above the cards, and nothing in Classic. */
 @Composable
 private fun ReportsPage(
     expressive: Boolean,
-    titleState: CollapsingTitleState,
     modifier: Modifier,
     actions: @Composable () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    if (expressive) CollapsingTitlePage("Reports", titleState, modifier, actions = { actions() }) { content(Modifier.fillMaxSize()) }
+    if (expressive) ActuaTabPage("Reports", modifier, actions = { actions() }) { content(Modifier.fillMaxSize()) }
     else content(modifier)
 }
 
