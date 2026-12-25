@@ -94,6 +94,8 @@ A missing or deleted file returns **400** (not 404), and a user without access g
 The shared helpers `checkAuthorization` and `requireSuccess` (`ActualServerClient.kt:521-529`)
 turn 401/403 into `Unauthorized`, turn any other non-200 into `Http(status, body)`, and let
 `IOException` through as a network failure. Nothing is written locally until a request succeeds.
+Redirects are followed only within the same scheme, host and port. Any other redirect is an
+`Http` error that asks the user to check the server address.
 
 | Reason | Where | Actua behavior | Data safety | Target |
 | --- | --- | --- | --- | --- |
