@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -185,7 +186,7 @@ fun SchedulesScreen(
             }
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = Spacing.sm, bottom = floatingBarClearance() + Spacing.xl)) {
                 itemsIndexed(visible, key = { _, item -> item.schedule.id }) { index, item ->
-                    ActuaGroupedItem(GroupPosition.of(index, visible.size), dividerInset = Spacing.lg) {
+                    ActuaGroupedItem(GroupPosition.of(index, visible.size), listItemMotion(), dividerInset = Spacing.lg) {
                         ScheduleRow(
                             item = item,
                             hideDecimals = hideDecimalPlaces,

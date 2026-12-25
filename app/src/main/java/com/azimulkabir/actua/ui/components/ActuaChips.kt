@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material3.AssistChip
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
 
 /*
@@ -216,16 +214,4 @@ private fun RowScope.ChipButtonContent(
         Spacer(Modifier.size(spacing))
         it()
     }
-}
-
-/** Lets a chip in a lazy row spring to its new place as others come and go. Classic chips just move. */
-@Composable
-fun LazyItemScope.chipPlacement(): Modifier {
-    if (!isExpressive()) return Modifier
-    val motion = actuaMotion()
-    return Modifier.animateItem(
-        fadeInSpec = motion.effects(0),
-        placementSpec = motion.spatial(0),
-        fadeOutSpec = motion.effects(0),
-    )
 }

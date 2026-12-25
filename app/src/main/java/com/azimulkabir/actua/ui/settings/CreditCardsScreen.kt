@@ -1,10 +1,13 @@
 package com.azimulkabir.actua.ui.settings
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.azimulkabir.actua.ui.components.ActuaCardListItem
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
+import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
+import com.azimulkabir.actua.ui.components.cardListSpacing
 import com.azimulkabir.actua.ui.components.centsToInput
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -50,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.DayDate
@@ -101,7 +104,7 @@ fun CreditCardsScreen(
             }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            verticalArrangement = cardListSpacing()) {
             item {
                 ActuaSectionCard(Modifier.padding(vertical = Spacing.sm)) {
                     ActuaFormRow(
@@ -119,10 +122,10 @@ fun CreditCardsScreen(
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(20.dp))
             }
-            items(cards, key = { it.accountId }) { card ->
-                CreditCardRow(card, hideDecimalPlaces,
-                    Modifier.padding(horizontal = 16.dp).clickable { editing = card },
-                    onViewStatements = { onViewStatements(card) })
+            itemsIndexed(cards, key = { _, card -> card.accountId }) { index, card ->
+                ActuaCardListItem(GroupPosition.of(index, cards.size), onClick = { editing = card }, listItemMotion()) {
+                    CreditCardRow(card, hideDecimalPlaces, onViewStatements = { onViewStatements(card) })
+                }
             }
         }
     }
@@ -148,7 +151,7 @@ internal fun creditCardCandidates(accounts: List<Account>, configuredIds: Set<St
 
 @Composable
 private fun CreditCardRow(
-    card: CreditCardStatus, hideDecimals: Boolean, modifier: Modifier = Modifier,
+    card: CreditCardStatus, hideDecimals: Boolean,
     onViewStatements: () -> Unit = {},
 ) {
     val statementDue = card.pendingStatementDue()
@@ -164,69 +167,67 @@ private fun CreditCardRow(
     val priorStatement = !isSettled && statementDue != null && card.cycle.isPriorStatementDue(statementDue.dueDate)
     val pillText = duePillText(statementDue, isSettled, card.cycle, days, hideDecimals, short = true)
     val lastStatementPill = if (priorStatement) stringResource(R.string.fs_last_statement_due, pillText) else null
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.padding(vertical = 0.dp).align(Alignment.CenterVertically)) {
-                Surface(color = urgency, modifier = Modifier.padding(0.dp)) { Box(Modifier.padding(horizontal = 2.dp, vertical = 34.dp)) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.padding(vertical = 0.dp).align(Alignment.CenterVertically)) {
+            Surface(color = urgency, modifier = Modifier.padding(0.dp)) { Box(Modifier.padding(horizontal = 2.dp, vertical = 34.dp)) }
+        }
+        // One spoken element per card, worded like Actuali's row; the long-form due summary
+        // keeps the date the pill drops. The statements button stays its own element.
+        val description = creditCardRowDescription(
+            card.accountName,
+            formatMoneyCents(card.balanceCents, hideDecimals),
+            formatMoneyCents(card.cycleSpendCents, hideDecimals),
+            duePillText(statementDue, isSettled, card.cycle, days, hideDecimals, short = false).let {
+                if (priorStatement) stringResource(R.string.fs_last_statement_due, it) else it
+            },
+            card.availableCreditCents?.let { formatMoneyCents(it, hideDecimals) },
+            stringResource(R.string.fs_row_balance_label),
+            stringResource(R.string.fs_row_cycle_spend_label),
+            stringResource(R.string.fs_row_available_credit_label),
+        )
+        Column(
+            Modifier.padding(12.dp).weight(1f).clearAndSetSemantics { contentDescription = description },
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(Modifier.fillMaxWidth()) {
+                Text(card.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(
+                    formatMoneyCents(card.balanceCents, hideDecimals),
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (card.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
+                )
             }
-            // One spoken element per card, worded like Actuali's row; the long-form due summary
-            // keeps the date the pill drops. The statements button stays its own element.
-            val description = creditCardRowDescription(
-                card.accountName,
-                formatMoneyCents(card.balanceCents, hideDecimals),
-                formatMoneyCents(card.cycleSpendCents, hideDecimals),
-                duePillText(statementDue, isSettled, card.cycle, days, hideDecimals, short = false).let {
-                    if (priorStatement) stringResource(R.string.fs_last_statement_due, it) else it
-                },
-                card.availableCreditCents?.let { formatMoneyCents(it, hideDecimals) },
-                stringResource(R.string.fs_row_balance_label),
-                stringResource(R.string.fs_row_cycle_spend_label),
-                stringResource(R.string.fs_row_available_credit_label),
-            )
-            Column(
-                Modifier.padding(12.dp).weight(1f).clearAndSetSemantics { contentDescription = description },
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Row(Modifier.fillMaxWidth()) {
-                    Text(card.accountName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(
-                        formatMoneyCents(card.balanceCents, hideDecimals),
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (card.balanceCents < 0L) MaterialTheme.colorScheme.danger else Color.Unspecified,
-                    )
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        pluralStringResource(
-                            R.plurals.fs_card_spend_days_left,
-                            card.cycle.daysRemainingInCycle(),
-                            formatMoneyCents(card.cycleSpendCents, hideDecimals),
-                            card.cycle.daysRemainingInCycle(),
-                        ),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (lastStatementPill == null) {
-                        Text(pillText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
-                // A due date that precedes this cycle's closing belongs to the last statement, so it
-                // gets its own line rather than reading as the due date of the spend above.
-                lastStatementPill?.let {
-                    Text(it, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
-                }
-                card.availableCreditCents?.let {
-                    Text(
-                        stringResource(R.string.fs_available_credit, formatMoneyCents(it, hideDecimals)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (it < 0L) MaterialTheme.colorScheme.danger else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    pluralStringResource(
+                        R.plurals.fs_card_spend_days_left,
+                        card.cycle.daysRemainingInCycle(),
+                        formatMoneyCents(card.cycleSpendCents, hideDecimals),
+                        card.cycle.daysRemainingInCycle(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (lastStatementPill == null) {
+                    Text(pillText, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(start = 8.dp))
                 }
             }
-            IconButton(onClick = onViewStatements) {
-                Icon(Icons.Outlined.History, stringResource(R.string.fs_view_recent_statements))
+            // A due date that precedes this cycle's closing belongs to the last statement, so it
+            // gets its own line rather than reading as the due date of the spend above.
+            lastStatementPill?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
             }
+            card.availableCreditCents?.let {
+                Text(
+                    stringResource(R.string.fs_available_credit, formatMoneyCents(it, hideDecimals)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (it < 0L) MaterialTheme.colorScheme.danger else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        IconButton(onClick = onViewStatements) {
+            Icon(Icons.Outlined.History, stringResource(R.string.fs_view_recent_statements))
         }
     }
 }

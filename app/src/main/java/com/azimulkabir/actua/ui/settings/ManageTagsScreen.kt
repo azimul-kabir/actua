@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -158,7 +159,7 @@ fun ManageTagsScreen(
                 val selectionDescription = if (selecting) stringResource(
                     if (isSelected) R.string.fs_selected_tag else R.string.fs_not_selected_tag, tag.tag,
                 ) else null
-                ActuaGroupedItem(GroupPosition.of(index, filtered.size), dividerInset = Spacing.lg + 18.dp + Spacing.md) {
+                ActuaGroupedItem(GroupPosition.of(index, filtered.size), listItemMotion(), dividerInset = Spacing.lg + 18.dp + Spacing.md) {
                 ActuaListRow(
                     title = { Text("#${tag.tag}", style = MaterialTheme.typography.bodyLarge) },
                     subtitle = { val detail = listOfNotNull(tag.description?.takeIf(String::isNotBlank), if (tag.hidden) stringResource(R.string.fs_hidden) else null); if (detail.isNotEmpty()) Text(detail.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },

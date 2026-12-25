@@ -1,17 +1,21 @@
 package com.azimulkabir.actua.ui.settings
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.azimulkabir.actua.ui.components.ActuaCardListItem
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
+import com.azimulkabir.actua.ui.components.cardListSpacing
 import com.azimulkabir.actua.ui.components.centsToInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -47,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.rules.Rule
@@ -199,12 +204,10 @@ fun RulesScreen(
         val filtered = rules.filter {
             (payeeFilterId == null || payeeFilterId in it.referencedPayeeIds()) && ruleSummary(it, names).contains(search, true)
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, bottom = floatingBarClearance()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            filtered.forEach { rule ->
-                Surface(onClick = { editing = rule }, color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = MaterialTheme.shapes.large) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance() + 20.dp),
+            verticalArrangement = cardListSpacing()) {
+            itemsIndexed(filtered, key = { _, rule -> rule.id }) { index, rule ->
+                ActuaCardListItem(GroupPosition.of(index, filtered.size), onClick = { editing = rule }, listItemMotion()) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(
                             Modifier.fillMaxWidth(),
@@ -241,11 +244,12 @@ fun RulesScreen(
                     }
                 }
             }
-            if (filtered.isEmpty()) Text(
-                stringResource(if (search.isBlank()) R.string.fs_no_rules else R.string.fs_no_matching_rules),
-                modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(20.dp))
+            if (filtered.isEmpty()) item {
+                Text(
+                    stringResource(if (search.isBlank()) R.string.fs_no_rules else R.string.fs_no_matching_rules),
+                    modifier = Modifier.padding(horizontal = 36.dp, vertical = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
     editing?.let { rule ->
