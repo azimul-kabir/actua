@@ -2,6 +2,7 @@ package com.azimulkabir.actua.screenshots
 
 import android.app.Application
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -10,6 +11,8 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.insights.CategoryWarning
+import com.azimulkabir.actua.data.insights.InsightAccount
+import com.azimulkabir.actua.data.insights.InsightsData
 import com.azimulkabir.actua.data.insights.MonthOutlook
 import com.azimulkabir.actua.data.insights.PaceLine
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
@@ -22,6 +25,7 @@ import com.azimulkabir.actua.ui.home.TopSpending
 import com.azimulkabir.actua.ui.lock.AppLockScreen
 import com.azimulkabir.actua.ui.navigation.OnboardingScreen
 import com.azimulkabir.actua.ui.reports.ReportsScreen
+import com.azimulkabir.actua.ui.reports.insights.InsightsScreen
 import com.azimulkabir.actua.data.search.SearchItem
 import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.ui.search.GlobalSearchScreen
@@ -121,6 +125,23 @@ class ScreensScreenshotTest(private val look: ScreenshotLook) {
         // The monthly summary is headed by today's month, so it stays out of the picture.
         screen.setContent { AccountsScreen(accounts = SampleBudget.accounts, showMonthlySummary = false) }
         screen.capture("accounts")
+    }
+
+    @Test fun insights() {
+        val today = LocalDate.of(2026, 3, 18)
+        val data = InsightsData(
+            transactions = emptyList(),
+            accounts = listOf(InsightAccount("checking", "Checking", offBudget = false, closed = false, balanceCents = 412_000)),
+            categories = emptyMap(), budget = emptyList(), schedules = emptyList(), today = today,
+        )
+        screen.setContent {
+            InsightsScreen(data = data, hideDecimals = false, onShowDashboards = {}, loadTransactions = { emptyList() })
+        }
+        // The figures are worked out off the main thread.
+        screen.compose.waitUntil(10_000) {
+            screen.compose.onAllNodesWithText(text(R.string.insights_savings_rate)).fetchSemanticsNodes().isNotEmpty()
+        }
+        screen.capture("insights")
     }
 
     @Test fun reports() {

@@ -33,6 +33,8 @@ import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
+import com.azimulkabir.actua.ui.components.MonthGrid
+import com.azimulkabir.actua.ui.components.MonthSwitcher
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -58,6 +60,21 @@ internal fun PeriodNavigator(
     modifier: Modifier = Modifier,
     tag: String = "dashboardPeriod",
 ) {
+    if (isExpressive()) {
+        MonthSwitcher(
+            label = label,
+            previousLabel = stringResource(unit.previous),
+            nextLabel = stringResource(unit.next),
+            pickerLabel = stringResource(R.string.reports_choose_period),
+            onPrevious = onPrevious,
+            onNext = onNext,
+            onOpenPicker = onOpenPicker,
+            tag = tag,
+            modifier = modifier.testTag("${tag}Navigator"),
+            nextEnabled = !isCurrent,
+        )
+        return
+    }
     Row(
         modifier.testTag("${tag}Navigator"),
         verticalAlignment = Alignment.CenterVertically,
@@ -119,7 +136,15 @@ internal fun PeriodPickerDialog(
                         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.budget_next_year))
                     }
                 }
-                if (!yearly) {
+                if (!yearly && isExpressive()) {
+                    MonthGrid(
+                        year = year,
+                        chosen = period.month.takeUnless { period.yearly },
+                        current = latest,
+                        isAvailable = { !it.isAfter(latest) },
+                        onPick = { onPick(DashboardPeriod(it, false)) },
+                    )
+                } else if (!yearly) {
                     @OptIn(ExperimentalLayoutApi::class)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (1..12).forEach { m ->

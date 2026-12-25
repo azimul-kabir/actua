@@ -170,6 +170,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
+import com.azimulkabir.actua.ui.components.MonthGrid
+import com.azimulkabir.actua.ui.components.MonthSwitcher
+import com.azimulkabir.actua.ui.components.ShrinkToFitText
 import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -1514,7 +1517,20 @@ private fun BudgetToolbar(
                 onDismiss = { onMenuOpenChange(false) },
             )
         }
-        Row(
+        if (isExpressive()) MonthSwitcher(
+            label = formatMonth(month),
+            detail = budgetMonths.customPeriod(month)?.let { shortPeriodLabel(it, LocalConfiguration.current.locales[0]) },
+            previousLabel = stringResource(R.string.budget_previous_month),
+            nextLabel = stringResource(R.string.budget_next_month),
+            pickerLabel = chooseMonthLabel,
+            onPrevious = { onMonthChange(previousMonth.toString()) },
+            onNext = { onMonthChange(nextMonth.toString()) },
+            onOpenPicker = { monthPickerOpen = true },
+            tag = "budgetMonth",
+            modifier = Modifier.fillMaxWidth().padding(horizontal = BudgetToolbarSide),
+            previousEnabled = monthRange == null || previousMonth >= monthRange.start,
+            nextEnabled = monthRange == null || nextMonth <= monthRange.endInclusive,
+        ) else Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = BudgetToolbarSide),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
@@ -1714,7 +1730,13 @@ private fun BudgetMonthPicker(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (isExpressive()) MonthGrid(
+                year = displayedYear,
+                chosen = selected,
+                current = remember { currentMonth() },
+                isAvailable = { range == null || it in range },
+                onPick = { onSelect(it.toString()) },
+            ) else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 monthNames.chunked(3).forEachIndexed { rowIndex, rowMonths ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         rowMonths.forEachIndexed { columnIndex, label ->
@@ -3551,45 +3573,6 @@ private fun CategoryAmount(amount: Long, hideDecimalPlaces: Boolean, muted: Bool
     }
 }
 
-private val MinShrinkFontSize = 9.sp
-
-/** Single-line text that steps its font size down (to [MinShrinkFontSize]) until it fits its width. */
-@Composable
-private fun ShrinkToFitText(
-    text: String,
-    style: androidx.compose.ui.text.TextStyle,
-    modifier: Modifier = Modifier,
-    fontWeight: FontWeight? = null,
-    color: Color = Color.Unspecified,
-    textAlign: TextAlign? = null,
-    /** For an amount: keep its digits in the middle; see [DigitCentering]. */
-    centerDigits: Boolean = false,
-    /** Called with the size the text is drawn at, in pixels. */
-    onFontSize: ((Float) -> Unit)? = null,
-) {
-    val centering = if (centerDigits) rememberDigitCentering(text) else null
-    val baseSize = style.fontSize
-    var fontSize by remember(text, baseSize) { mutableStateOf(baseSize) }
-    Text(
-        text = text,
-        style = style,
-        fontSize = fontSize,
-        fontWeight = fontWeight,
-        color = color,
-        textAlign = textAlign,
-        maxLines = 1,
-        softWrap = false,
-        modifier = if (centering != null) modifier.then(centering.modifier) else modifier,
-        onTextLayout = { result ->
-            centering?.onTextLayout?.invoke(result)
-            onFontSize?.invoke(result.fontSizePx)
-            if (result.didOverflowWidth && fontSize.value > MinShrinkFontSize.value) {
-                fontSize = (fontSize.value - 0.5f).coerceAtLeast(MinShrinkFontSize.value).sp
-            }
-        },
-    )
-}
-
 /** A category balance with its status color and optional tonal background. */
 @Composable
 internal fun BalancePill(
@@ -3685,7 +3668,7 @@ private fun BalancePillAmount(
 }
 
 /** The size the text was laid out at, after any shrinking to fit. */
-private val androidx.compose.ui.text.TextLayoutResult.fontSizePx: Float
+internal val androidx.compose.ui.text.TextLayoutResult.fontSizePx: Float
     get() = with(layoutInput.density) { layoutInput.style.fontSize.toPx() }
 
 /**

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -39,6 +40,8 @@ import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.MonthGrid
+import com.azimulkabir.actua.ui.components.MonthSwitcher
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.home.ExpressiveGreeting
 import com.azimulkabir.actua.ui.navigation.AddMenuOverlay
@@ -52,6 +55,7 @@ import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
+import java.time.YearMonth
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -168,6 +172,31 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
             }
         }
         screen.capture("components-controls")
+    }
+
+    /** Classic has the month as underlined text, which the Budget pictures show. */
+    @Test fun monthPicker() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        val december = YearMonth.of(2026, 12)
+        screen.setContent {
+            Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+                listOf("Dec 2026" to null, "Dec 2026" to "Dec 24 – Jan 23", "Oct 2026 – Dec 2026" to null).forEach { (month, dates) ->
+                    MonthSwitcher(
+                        label = month, detail = dates, previousLabel = "Previous", nextLabel = "Next", pickerLabel = "Choose month",
+                        onPrevious = {}, onNext = {}, onOpenPicker = {}, tag = "month", nextEnabled = dates != null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                // About the room Budget's toolbar leaves on a 360 dp phone.
+                MonthSwitcher(
+                    label = "Dec 2026", detail = "Dec 24 – Jan 23", previousLabel = "Previous", nextLabel = "Next",
+                    pickerLabel = "Choose month", onPrevious = {}, onNext = {}, onOpenPicker = {}, tag = "narrow",
+                    modifier = Modifier.width(200.dp),
+                )
+                MonthGrid(2026, YearMonth.of(2026, 10), december, isAvailable = { it <= december && it.monthValue > 1 }, onPick = {})
+            }
+        }
+        screen.capture("month-picker")
     }
 
     @Test fun floatingTabBar() = tabBar("tab-bar-floating", regular = false)
