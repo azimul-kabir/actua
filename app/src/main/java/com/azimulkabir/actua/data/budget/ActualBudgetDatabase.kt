@@ -6,6 +6,7 @@ import android.database.DatabaseErrorHandler
 import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
+import com.azimulkabir.actua.data.search.SearchText
 import com.azimulkabir.actua.data.budget.model.ActualAccount
 import com.azimulkabir.actua.data.budget.model.ActualAccountGroup
 import com.azimulkabir.actua.data.budget.model.ActualAccountType
@@ -1651,8 +1652,7 @@ class ActualBudgetDatabase private constructor(
 
     /** SQL for the rows with [word] in any searched field, or in one of their split lines. Its values are added to [args]. */
     private fun searchWordClause(word: TransactionSearchWords.Word, args: MutableList<String>): String {
-        // Bind a literal substring: %, _ and backslash are user text, not wildcards.
-        val pattern = "%" + word.text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        val pattern = SearchText.containsPattern(word.text)
         val terms = word.terms
         repeat(5) { args += pattern }
         val parentExtra = buildString {
@@ -3000,11 +3000,11 @@ class ActualBudgetDatabase private constructor(
         private const val transactionSearchWordClause = """
             (
                 COALESCE(pa.name, p.name, cpa.name, cp.name,
-                         CASE WHEN t.isParent = 1 THEN 'Split' ELSE '' END) LIKE ? ESCAPE '\'
-                OR COALESCE(c.name, CASE WHEN t.isParent = 1 THEN 'Split' ELSE 'Uncategorized' END) LIKE ? ESCAPE '\'
-                OR t.notes LIKE ? ESCAPE '\'
-                OR t.imported_description LIKE ? ESCAPE '\'
-                OR EXISTS (SELECT 1 FROM accounts a WHERE a.id = t.acct AND a.name LIKE ? ESCAPE '\')
+                         CASE WHEN t.isParent = 1 THEN 'Split' ELSE '' END) GLOB ?
+                OR COALESCE(c.name, CASE WHEN t.isParent = 1 THEN 'Split' ELSE 'Uncategorized' END) GLOB ?
+                OR t.notes GLOB ?
+                OR t.imported_description GLOB ?
+                OR EXISTS (SELECT 1 FROM accounts a WHERE a.id = t.acct AND a.name GLOB ?)
                 /*PARENT_EXTRA*/
                 OR (t.isParent = 1 AND EXISTS (
                     SELECT 1 FROM transactions child
@@ -3017,9 +3017,9 @@ class ActualBudgetDatabase private constructor(
                         AND (sc.tombstone = 0 OR sc.tombstone IS NULL)
                     WHERE child.parent_id = t.id AND child.isChild = 1
                       AND (child.tombstone = 0 OR child.tombstone IS NULL)
-                      AND (sp.name LIKE ? ESCAPE '\' OR child.notes LIKE ? ESCAPE '\'
-                           OR child.imported_description LIKE ? ESCAPE '\'
-                           OR sa.name LIKE ? ESCAPE '\' OR sc.name LIKE ? ESCAPE '\'
+                      AND (sp.name GLOB ? OR child.notes GLOB ?
+                           OR child.imported_description GLOB ?
+                           OR sa.name GLOB ? OR sc.name GLOB ?
                            /*CHILD_EXTRA*/)
                 ))
             )

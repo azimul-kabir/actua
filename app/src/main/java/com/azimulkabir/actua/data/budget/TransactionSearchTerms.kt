@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.budget
 
+import com.azimulkabir.actua.data.search.SearchText
 import com.azimulkabir.actua.data.search.SearchWords
 import java.time.LocalDate
 import java.time.Month
@@ -57,12 +58,12 @@ data class TransactionSearchTerms(
 
         /** Months whose name in [locale] or English is [word], or starts with it once it has three letters. */
         internal fun parseMonths(word: String, locale: Locale): List<Int> {
-            val typed = word.trimEnd('.', ',').lowercase(locale)
+            val typed = SearchText.foldWord(word.trimEnd('.', ','))
             if (typed.isEmpty() || typed.all(Char::isDigit)) return emptyList()
             return Month.entries.filter { month ->
                 setOf(locale, Locale.ENGLISH).any { language ->
                     monthStyles.any { style ->
-                        val name = month.getDisplayName(style, language).trimEnd('.').lowercase(language)
+                        val name = SearchText.foldWord(month.getDisplayName(style, language).trimEnd('.'))
                         name == typed || (typed.length >= 3 && name.startsWith(typed))
                     }
                 }

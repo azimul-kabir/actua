@@ -9,7 +9,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import com.azimulkabir.actua.data.search.SearchWords
 
-/** Where the words of [term] occur in [text], ignoring case. */
+/** Where the words of [term] occur in [text], ignoring case and accents. */
 internal fun matchRanges(text: String, term: String): List<IntRange> = SearchWords.ranges(text, SearchWords.of(term))
 
 /** [text] with every occurrence of the searched [term]'s words marked. */
