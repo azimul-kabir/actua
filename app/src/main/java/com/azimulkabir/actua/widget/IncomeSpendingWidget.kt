@@ -110,8 +110,16 @@ internal object IncomeSpendingWidget {
         val rate = now.savingsRatePercent.takeIf { !hidden }
         views.setTextViewText(
             R.id.widget_is_period,
-            if (rate != null && !small) context.getString(R.string.widget_is_left_rate, rate)
-            else context.getString(R.string.widget_is_left_label),
+            // A pay period isn't "this month", so it is named by its dates; the smallest layout has room for the last one.
+            series.period.let { period ->
+                when {
+                    period != null && small -> context.getString(R.string.widget_is_left_until, shortDate(context, period.endInclusive))
+                    period != null && rate != null -> context.getString(R.string.widget_is_left_period_rate, periodDates(context, period), rate)
+                    period != null -> context.getString(R.string.widget_is_left_period, periodDates(context, period))
+                    rate != null && !small -> context.getString(R.string.widget_is_left_rate, rate)
+                    else -> context.getString(R.string.widget_is_left_label)
+                }
+            },
         )
         if (!small) {
             views.setTextViewText(R.id.widget_is_income, context.getString(R.string.widget_is_income, money(context, now.incomeCents)))
@@ -131,7 +139,7 @@ internal object IncomeSpendingWidget {
             locale = context.resources.configuration.locales[0],
         )
         views.setImageViewBitmap(R.id.widget_is_chart, bitmap)
-        views.setContentDescription(R.id.widget_is_chart, incomeSpendingDescription(context, shown, now, hidden))
+        views.setContentDescription(R.id.widget_is_chart, incomeSpendingDescription(context, shown, now, series.period?.let { periodDates(context, it) }, hidden))
         views.setOnClickPendingIntent(R.id.widget_root, open(context, WidgetActions.REPORTS, widgetId))
         WidgetStyles.apply(context, views, widgetId = widgetId)
         return views
@@ -141,13 +149,13 @@ internal object IncomeSpendingWidget {
      * The chart in words for a screen reader: each month's income and spending, and this month's left over
      * and savings rate. Nothing is read when balances are hidden.
      */
-    private fun incomeSpendingDescription(context: Context, series: IncomeSpending, now: IncomeSpendingMonth, hidden: Boolean): String {
+    private fun incomeSpendingDescription(context: Context, series: IncomeSpending, now: IncomeSpendingMonth, dates: String?, hidden: Boolean): String {
         if (hidden) return context.getString(R.string.widget_cd_income_spending_hidden)
         val locale = context.resources.configuration.locales[0]
         val monthName = DateTimeFormatter.ofPattern("MMMM", locale)
         fun describe(month: IncomeSpendingMonth): String {
             val name = month.month.format(monthName).let {
-                if (month.current) context.getString(R.string.widget_cd_is_this_month, it) else it
+                if (!month.current) it else if (dates != null) "$it ($dates)" else context.getString(R.string.widget_cd_is_this_month, it)
             }
             return context.getString(
                 R.string.widget_cd_is_month, name, money(context, month.incomeCents), money(context, month.spentCents),
@@ -156,7 +164,8 @@ internal object IncomeSpendingWidget {
         val summary = context.getString(
             R.string.widget_cd_income_spending, series.months.size, series.months.joinToString(", ", transform = ::describe),
         )
-        val left = context.getString(R.string.widget_cd_is_left, money(context, now.leftCents))
+        val left = if (dates != null) context.getString(R.string.widget_cd_is_left_period, dates, money(context, now.leftCents))
+            else context.getString(R.string.widget_cd_is_left, money(context, now.leftCents))
         val rate = now.savingsRatePercent?.let { context.getString(R.string.widget_cd_is_rate, it) }
         return listOfNotNull(summary, left, rate).joinToString(" ")
     }

@@ -118,6 +118,10 @@
     <string name="widget_description_income_spending">Einnahmen, Ausgaben und der Rest dieses Monats, mit den letzten sechs Monaten als gepaarte Balken.</string>
     <string name="widget_is_left_label">Übrig in diesem Monat</string>
     <string name="widget_is_left_rate">Übrig in diesem Monat · %1$d %% gespart</string>
+    <string name="widget_is_left_period">Übrig, %1$s</string>
+    <string name="widget_is_left_period_rate">Übrig, %1$s · %2$d %% gespart</string>
+    <string name="widget_is_left_until">Übrig bis %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s: %2$s übrig.</string>
     <string name="widget_is_income">Einnahmen %1$s</string>
     <string name="widget_is_spent">Ausgaben %1$s</string>
     <string name="widget_is_empty">Keine Einnahmen oder Ausgaben in den letzten sechs Monaten</string>

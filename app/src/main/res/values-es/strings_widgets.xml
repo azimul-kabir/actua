@@ -123,6 +123,10 @@
     <string name="widget_description_income_spending">Ingresos, gastos y lo que queda este mes, con los últimos seis meses en barras pareadas.</string>
     <string name="widget_is_left_label">Queda este mes</string>
     <string name="widget_is_left_rate">Queda este mes · %1$d%% ahorrado</string>
+    <string name="widget_is_left_period">Queda, %1$s</string>
+    <string name="widget_is_left_period_rate">Queda, %1$s · %2$d%% ahorrado</string>
+    <string name="widget_is_left_until">Queda hasta el %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s: quedan %2$s.</string>
     <string name="widget_is_income">Ingresos %1$s</string>
     <string name="widget_is_spent">Gastos %1$s</string>
     <string name="widget_is_empty">Sin ingresos ni gastos en los últimos seis meses</string>

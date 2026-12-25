@@ -113,6 +113,10 @@
     <string name="widget_description_income_spending">今月の収入、支出、残りの額を、過去6か月の対になった棒グラフとともに表示します。</string>
     <string name="widget_is_left_label">今月の残り</string>
     <string name="widget_is_left_rate">今月の残り · %1$d%%を貯蓄</string>
+    <string name="widget_is_left_period">残り、%1$s</string>
+    <string name="widget_is_left_period_rate">残り、%1$s · %2$d%%を貯蓄</string>
+    <string name="widget_is_left_until">%1$sまでの残り</string>
+    <string name="widget_cd_is_left_period">%1$sの残りは%2$sです。</string>
     <string name="widget_is_income">収入 %1$s</string>
     <string name="widget_is_spent">支出 %1$s</string>
     <string name="widget_is_empty">過去6か月に収入も支出もありません</string>

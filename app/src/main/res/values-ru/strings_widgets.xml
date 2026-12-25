@@ -128,6 +128,10 @@
     <string name="widget_description_income_spending">Доходы, расходы и остаток за этот месяц, с последними шестью месяцами в виде парных столбцов.</string>
     <string name="widget_is_left_label">Осталось в этом месяце</string>
     <string name="widget_is_left_rate">Осталось в этом месяце · накоплено %1$d%%</string>
+    <string name="widget_is_left_period">Осталось, %1$s</string>
+    <string name="widget_is_left_period_rate">Осталось, %1$s · накоплено %2$d%%</string>
+    <string name="widget_is_left_until">Осталось до %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s: осталось %2$s.</string>
     <string name="widget_is_income">Доход %1$s</string>
     <string name="widget_is_spent">Расходы %1$s</string>
     <string name="widget_is_empty">Нет доходов и расходов за последние шесть месяцев</string>

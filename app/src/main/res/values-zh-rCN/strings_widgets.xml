@@ -113,6 +113,10 @@
     <string name="widget_description_income_spending">本月的收入、支出和剩余金额，并以成对柱形显示最近六个月。</string>
     <string name="widget_is_left_label">本月剩余</string>
     <string name="widget_is_left_rate">本月剩余 · 已储蓄 %1$d%%</string>
+    <string name="widget_is_left_period">剩余，%1$s</string>
+    <string name="widget_is_left_period_rate">剩余，%1$s · 已储蓄 %2$d%%</string>
+    <string name="widget_is_left_until">截至%1$s剩余</string>
+    <string name="widget_cd_is_left_period">%1$s：剩余 %2$s。</string>
     <string name="widget_is_income">收入 %1$s</string>
     <string name="widget_is_spent">支出 %1$s</string>
     <string name="widget_is_empty">最近六个月没有收入或支出</string>

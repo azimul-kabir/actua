@@ -123,6 +123,10 @@
     <string name="widget_description_income_spending">Receitas, gastos e o que sobra neste mês, com os últimos seis meses em barras pareadas.</string>
     <string name="widget_is_left_label">Sobra neste mês</string>
     <string name="widget_is_left_rate">Sobra neste mês · %1$d%% poupado</string>
+    <string name="widget_is_left_period">Sobra, %1$s</string>
+    <string name="widget_is_left_period_rate">Sobra, %1$s · %2$d%% poupado</string>
+    <string name="widget_is_left_until">Sobra até %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s: sobram %2$s.</string>
     <string name="widget_is_income">Receitas %1$s</string>
     <string name="widget_is_spent">Gastos %1$s</string>
     <string name="widget_is_empty">Sem receitas nem gastos nos últimos seis meses</string>

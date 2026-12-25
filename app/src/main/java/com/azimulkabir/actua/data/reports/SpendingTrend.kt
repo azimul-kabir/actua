@@ -10,7 +10,11 @@ import java.time.YearMonth
 data class SpendingTrendMonth(val month: YearMonth, val spentCents: Long, val current: Boolean)
 
 /** The last few months of spending, oldest first, ending with the current month. */
-data class SpendingTrend(val months: List<SpendingTrendMonth>) {
+data class SpendingTrend(
+    val months: List<SpendingTrendMonth>,
+    /** The current pay period's dates, or null for plain calendar months. */
+    val period: HomeSummaryPeriod? = null,
+) {
     val currentCents: Long get() = months.lastOrNull()?.spentCents ?: 0L
 
     /** The month before the current one, or 0 when there is none. */
@@ -50,6 +54,7 @@ object SpendingTrendBuilder {
                     val period = current.shiftedByMonths(monthStart, -back.toLong())
                     SpendingTrendMonth(period.anchorMonth(monthStart), CoreReportEngine.spentInPeriod(spending, period), current = back == 0)
                 },
+                period = current,
             )
         }
         val currentMonth = YearMonth.from(today)

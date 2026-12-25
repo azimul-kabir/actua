@@ -24,7 +24,11 @@ data class IncomeSpendingMonth(
 }
 
 /** The last few months of income and spending, oldest first, ending with the current month. */
-data class IncomeSpending(val months: List<IncomeSpendingMonth>) {
+data class IncomeSpending(
+    val months: List<IncomeSpendingMonth>,
+    /** The current pay period's dates, or null for plain calendar months. */
+    val period: HomeSummaryPeriod? = null,
+) {
     val current: IncomeSpendingMonth? get() = months.lastOrNull()
 
     /** True when there was neither income nor spending in any month, which the widget shows as an empty state. */
@@ -58,6 +62,7 @@ object IncomeSpendingBuilder {
                     val (income, spent) = SavedReportEngine.cashFlowBetween(transactions, period.start, period.endInclusive, aggregator)
                     IncomeSpendingMonth(period.anchorMonth(monthStart), income, spent, current = back == 0)
                 },
+                period = current,
             )
         }
         val currentMonth = YearMonth.from(today)

@@ -123,6 +123,10 @@
     <string name="widget_description_income_spending">Entrate, spese e ciò che resta questo mese, con gli ultimi sei mesi come barre affiancate.</string>
     <string name="widget_is_left_label">Rimasto questo mese</string>
     <string name="widget_is_left_rate">Rimasto questo mese · %1$d%% risparmiato</string>
+    <string name="widget_is_left_period">Rimasto, %1$s</string>
+    <string name="widget_is_left_period_rate">Rimasto, %1$s · %2$d%% risparmiato</string>
+    <string name="widget_is_left_until">Rimasto fino al %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s: rimasti %2$s.</string>
     <string name="widget_is_income">Entrate %1$s</string>
     <string name="widget_is_spent">Spese %1$s</string>
     <string name="widget_is_empty">Nessuna entrata o spesa negli ultimi sei mesi</string>

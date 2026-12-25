@@ -5,6 +5,7 @@ import com.azimulkabir.actua.data.budget.model.ActualAccountType
 import com.azimulkabir.actua.data.budget.model.ActualCategory
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
 import java.time.LocalDate
 import java.time.YearMonth
@@ -148,6 +149,8 @@ class IncomeSpendingTest {
         assertEquals(listOf(400_000L, 500_000L), series.months.map { it.incomeCents })
         assertEquals(listOf(900L, 500L), series.months.map { it.spentCents })
         assertTrue(series.months.last().current)
+        assertEquals(HomeSummaryPeriod(LocalDate.of(2026, 10, 15), LocalDate.of(2026, 11, 14)), series.period)
+        assertNull(series(emptyList()).period)
     }
 
     private fun account(id: String, offBudget: Boolean) = ActualAccount(id, id, ActualAccountType.CHECKING, offBudget, false, 0.0, 0L)

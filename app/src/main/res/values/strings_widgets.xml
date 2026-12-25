@@ -118,6 +118,10 @@
     <string name="widget_description_income_spending">Income, spending and what is left this month, with the last six months as paired bars.</string>
     <string name="widget_is_left_label">Left this month</string>
     <string name="widget_is_left_rate">Left this month · %1$d%% saved</string>
+    <string name="widget_is_left_period">Left, %1$s</string>
+    <string name="widget_is_left_period_rate">Left, %1$s · %2$d%% saved</string>
+    <string name="widget_is_left_until">Left until %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s: %2$s left.</string>
     <string name="widget_is_income">Income %1$s</string>
     <string name="widget_is_spent">Spending %1$s</string>
     <string name="widget_is_empty">No income or spending in the last six months</string>
