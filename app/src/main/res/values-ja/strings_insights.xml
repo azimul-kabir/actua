@@ -43,6 +43,14 @@
     <string name="insights_compare_title">前期間との比較</string>
     <string name="insights_category_trend">カテゴリの推移</string>
     <string name="insights_trend_caption">過去 12 か月 · 平均 %1$s</string>
+    <string name="reports_choose_period">期間を選択</string>
+    <string name="reports_period_month">月</string>
+    <string name="reports_period_year">年</string>
+    <string name="reports_show_year">%1$s年を表示</string>
+    <string name="reports_previous_period">前の期間</string>
+    <string name="reports_next_period">次の期間</string>
+    <string name="reports_back_to_current">現在の期間に戻る</string>
+    <string name="insights_trend_caption_to">%1$sまでの 12 か月 · 平均 %2$s</string>
     <string name="insights_choose_category">カテゴリを選択</string>
     <string name="insights_all_spending">すべての支出</string>
     <string name="insights_heatmap">日別の支出</string>

@@ -43,6 +43,14 @@
     <string name="insights_compare_title">Rispetto al periodo precedente</string>
     <string name="insights_category_trend">Tendenza per categoria</string>
     <string name="insights_trend_caption">Ultimi 12 mesi · media %1$s</string>
+    <string name="reports_choose_period">Scegli il periodo</string>
+    <string name="reports_period_month">Mese</string>
+    <string name="reports_period_year">Anno</string>
+    <string name="reports_show_year">Mostra %1$s</string>
+    <string name="reports_previous_period">Periodo precedente</string>
+    <string name="reports_next_period">Periodo successivo</string>
+    <string name="reports_back_to_current">Torna al periodo attuale</string>
+    <string name="insights_trend_caption_to">12 mesi fino a %1$s · media %2$s</string>
     <string name="insights_choose_category">Scegli una categoria</string>
     <string name="insights_all_spending">Tutte le spese</string>
     <string name="insights_heatmap">Spese per giorno</string>

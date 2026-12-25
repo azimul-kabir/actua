@@ -43,6 +43,14 @@
     <string name="insights_compare_title">与上期相比</string>
     <string name="insights_category_trend">类别趋势</string>
     <string name="insights_trend_caption">最近 12 个月 · 平均 %1$s</string>
+    <string name="reports_choose_period">选择时间段</string>
+    <string name="reports_period_month">月</string>
+    <string name="reports_period_year">年</string>
+    <string name="reports_show_year">显示%1$s年</string>
+    <string name="reports_previous_period">上一时间段</string>
+    <string name="reports_next_period">下一时间段</string>
+    <string name="reports_back_to_current">返回当前时间段</string>
+    <string name="insights_trend_caption_to">截至%1$s的 12 个月 · 平均 %2$s</string>
     <string name="insights_choose_category">选择类别</string>
     <string name="insights_all_spending">所有支出</string>
     <string name="insights_heatmap">每日支出</string>

@@ -46,6 +46,49 @@ enum class InsightsPeriod(val months: Int) {
     }
 }
 
+/**
+ * The period Insights shows: [period] up to today, or, with [month], the whole of an earlier one. [month] is
+ * the last month it covers, so an earlier year ends in December.
+ */
+data class InsightsWindow(val period: InsightsPeriod, val month: YearMonth? = null) {
+    val isCurrent: Boolean get() = month == null
+
+    /** The first and last month covered; [current] is the month today falls in. */
+    fun months(current: YearMonth): ClosedRange<YearMonth> {
+        val last = month ?: current
+        val first = when (period) {
+            InsightsPeriod.THIS_MONTH -> last
+            InsightsPeriod.LAST_3_MONTHS -> last.minusMonths(2)
+            InsightsPeriod.YEAR_TO_DATE -> YearMonth.of(last.year, 1)
+        }
+        return first..last
+    }
+
+    /** One period back ([delta] -1) or forward (+1); never later than the current one. */
+    fun shifted(delta: Int, current: YearMonth): InsightsWindow =
+        ending(period, (month ?: current).plusMonths(delta.toLong() * period.months), current)
+
+    fun range(today: LocalDate, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH): ClosedRange<LocalDate> {
+        if (month == null) return period.range(today, monthStart)
+        return monthStart.startFor(months(month).start)..monthStart.startFor(month.plusMonths(1)).minusDays(1)
+    }
+
+    /** What the period compares with: a whole period with the whole one before it. */
+    fun previous(today: LocalDate, monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH): ClosedRange<LocalDate> {
+        if (month == null) return period.previous(today, monthStart)
+        val first = months(month).start
+        return monthStart.startFor(first.minusMonths(period.months.toLong()))..monthStart.startFor(first).minusDays(1)
+    }
+
+    companion object {
+        /** The [period] with [month] in it as its last month, or the current one when that isn't over yet. */
+        fun ending(period: InsightsPeriod, month: YearMonth, current: YearMonth): InsightsWindow {
+            val last = if (period == InsightsPeriod.YEAR_TO_DATE) YearMonth.of(month.year, 12) else month
+            return InsightsWindow(period, last.takeIf { it < current })
+        }
+    }
+}
+
 enum class InsightsGroupBy { CATEGORY, GROUP, PAYEE, TAG, ACCOUNT }
 
 data class InsightAccount(
@@ -333,33 +376,36 @@ class InsightsEngine(
         return CashFlow(income, spent)
     }
 
-    fun monthFlows(count: Int): List<MonthFlow> {
+    fun monthFlows(count: Int, last: YearMonth = currentMonth): List<MonthFlow> {
         return (count - 1 downTo 0).map { back ->
-            val month = currentMonth.minusMonths(back.toLong())
+            val month = last.minusMonths(back.toLong())
             val flow = cashFlow(monthRange(month))
             MonthFlow(month, flow.incomeCents, flow.spentCents)
         }
     }
 
-    fun overview(period: InsightsPeriod): InsightsOverview {
-        val range = period.range(today, monthStart)
-        val previous = period.previous(today, monthStart)
+    fun overview(period: InsightsPeriod): InsightsOverview = overview(InsightsWindow(period))
+
+    /** An earlier [window] has no budget pace and no payments due, which are about the month under way. */
+    fun overview(window: InsightsWindow): InsightsOverview {
+        val range = window.range(today, monthStart)
+        val previous = window.previous(today, monthStart)
         val flow = cashFlow(range)
         val previousFlow = cashFlow(previous)
         val days = ChronoUnit.DAYS.between(range.start, range.endInclusive) + 1
         val previousDays = ChronoUnit.DAYS.between(previous.start, previous.endInclusive) + 1
         val month = YearMonth.from(today)
-        val pace = paceLines()
+        val pace = if (window.isCurrent) paceLines() else emptyList()
         return InsightsOverview(
             cashFlow = flow,
             previousCashFlow = previousFlow,
-            months = monthFlows(6),
+            months = if (window.month == null) monthFlows(6) else monthFlows(maxOf(6, window.period.months), window.month),
             dailyAverageCents = flow.spentCents / days,
             previousDailyAverageCents = previousFlow.spentCents / previousDays,
             dayOfMonth = today.dayOfMonth,
             daysInMonth = month.lengthOfMonth(),
             pace = pace,
-            insights = insights(period, pace),
+            insights = insights(window, pace),
         )
     }
 
@@ -414,7 +460,7 @@ class InsightsEngine(
         return Insight.OnPaceToOverspend(line.name, date, projected - line.fundsCents)
     }
 
-    private fun insights(period: InsightsPeriod, pace: List<PaceLine>): List<Insight> {
+    private fun insights(window: InsightsWindow, pace: List<PaceLine>): List<Insight> {
         val out = mutableListOf<Insight>()
         pace.forEach { line ->
             if (line.isOver) {
@@ -426,7 +472,7 @@ class InsightsEngine(
         val week = today..today.plusDays(6)
         var dueCount = 0
         var dueOut = 0L
-        data.schedules.forEach { s ->
+        if (window.isCurrent) data.schedules.forEach { s ->
             val counts = s.accountId == null || s.accountId in scope
             if (!counts || (s.transferAccountId != null && s.transferAccountId in scope)) return@forEach
             val hits = s.dates.count { it in week }
@@ -436,7 +482,7 @@ class InsightsEngine(
             }
         }
         if (dueCount > 0) out += Insight.SchedulesDue(dueCount, dueOut)
-        spending(period, InsightsGroupBy.CATEGORY).changes.firstOrNull { it.deltaCents > 0 }?.let {
+        spending(window, InsightsGroupBy.CATEGORY).changes.firstOrNull { it.deltaCents > 0 }?.let {
             out += Insight.SpendingUp(it.name, it.deltaCents)
         }
         return out.take(MAX_INSIGHTS)
@@ -474,7 +520,10 @@ class InsightsEngine(
     }
 
     fun spending(period: InsightsPeriod, groupBy: InsightsGroupBy): SpendingBreakdown =
-        spending(period.range(today, monthStart), period.previous(today, monthStart), groupBy)
+        spending(InsightsWindow(period), groupBy)
+
+    fun spending(window: InsightsWindow, groupBy: InsightsGroupBy): SpendingBreakdown =
+        spending(window.range(today, monthStart), window.previous(today, monthStart), groupBy)
 
     fun spending(range: ClosedRange<LocalDate>, previous: ClosedRange<LocalDate>?, groupBy: InsightsGroupBy): SpendingBreakdown {
         val current = spendingTotals(range, groupBy)
@@ -498,16 +547,16 @@ class InsightsEngine(
         return SpendingBreakdown(total, slices, changes)
     }
 
-    /** Expense categories by spending over the last 12 months, largest first: the trend's choices. */
-    fun trendCategories(): List<Pair<String, String>> {
-        val range = monthRange(currentMonth.minusMonths(11)).start..today
+    /** Expense categories by spending over the 12 months to [last], largest first: the trend's choices. */
+    fun trendCategories(last: YearMonth = currentMonth): List<Pair<String, String>> {
+        val range = monthRange(last.minusMonths(11)).start..minOf(today, monthRange(last).endInclusive)
         return spending(range, null, InsightsGroupBy.CATEGORY).slices.map { it.key to it.name }
     }
 
-    /** Spending in one category (or all spending, for null) per month over the last [count] months. */
-    fun categoryTrend(categoryId: String?, count: Int = 12): CategoryTrend {
+    /** Spending in one category (or all spending, for null) per month over the [count] months to [last]. */
+    fun categoryTrend(categoryId: String?, count: Int = 12, last: YearMonth = currentMonth): CategoryTrend {
         val months = (count - 1 downTo 0).map { back ->
-            val month = currentMonth.minusMonths(back.toLong())
+            val month = last.minusMonths(back.toLong())
             val ymd = monthRange(month).ymd()
             month to classified.filter { (t, kind) ->
                 kind == Kind.EXPENSE && t.date in ymd && (categoryId == null || (t.categoryId ?: UNCATEGORIZED) == categoryId)
@@ -536,7 +585,10 @@ class InsightsEngine(
     }
 
     fun topPayees(period: InsightsPeriod, count: Int = 5): List<SpendingSlice> =
-        topPayees(period.range(today, monthStart), count)
+        topPayees(InsightsWindow(period), count)
+
+    fun topPayees(window: InsightsWindow, count: Int = 5): List<SpendingSlice> =
+        topPayees(window.range(today, monthStart), count)
 
     fun topPayees(range: ClosedRange<LocalDate>, count: Int = 5): List<SpendingSlice> =
         spending(range, null, InsightsGroupBy.PAYEE).slices.take(count)

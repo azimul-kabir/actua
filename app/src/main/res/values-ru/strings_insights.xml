@@ -43,6 +43,14 @@
     <string name="insights_compare_title">По сравнению с прошлым периодом</string>
     <string name="insights_category_trend">Тенденция по категории</string>
     <string name="insights_trend_caption">Последние 12 месяцев · в среднем %1$s</string>
+    <string name="reports_choose_period">Выбрать период</string>
+    <string name="reports_period_month">Месяц</string>
+    <string name="reports_period_year">Год</string>
+    <string name="reports_show_year">Показать %1$s</string>
+    <string name="reports_previous_period">Предыдущий период</string>
+    <string name="reports_next_period">Следующий период</string>
+    <string name="reports_back_to_current">Вернуться к текущему периоду</string>
+    <string name="insights_trend_caption_to">12 месяцев по %1$s · в среднем %2$s</string>
     <string name="insights_choose_category">Выбрать категорию</string>
     <string name="insights_all_spending">Все расходы</string>
     <string name="insights_heatmap">Расходы по дням</string>

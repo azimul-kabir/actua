@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.reports.insights
 
 import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,16 +74,19 @@ import com.azimulkabir.actua.data.insights.Forecast
 import com.azimulkabir.actua.data.insights.Insight
 import com.azimulkabir.actua.data.insights.InsightsData
 import com.azimulkabir.actua.data.insights.InsightsEngine
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.insights.InsightsGroupBy
 import com.azimulkabir.actua.data.insights.InsightsOverview
 import com.azimulkabir.actua.data.insights.InsightsPeriod
+import com.azimulkabir.actua.data.insights.InsightsWindow
 import com.azimulkabir.actua.data.insights.MonthFlow
 import com.azimulkabir.actua.data.insights.NetWorth
 import com.azimulkabir.actua.data.insights.NetWorthGroup
 import com.azimulkabir.actua.data.insights.SavedReportList
 import com.azimulkabir.actua.data.insights.SpendingBreakdown
 import com.azimulkabir.actua.data.insights.SpendingSlice
+import com.azimulkabir.actua.data.reports.DashboardPeriod
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.Transaction
@@ -91,6 +95,9 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.ui.reports.DrillDownSheet
+import com.azimulkabir.actua.ui.reports.PeriodNavigator
+import com.azimulkabir.actua.ui.reports.PeriodPickerDialog
+import com.azimulkabir.actua.ui.reports.PeriodUnit
 import com.azimulkabir.actua.ui.reports.charts.ChartCard
 import com.azimulkabir.actua.ui.reports.charts.ChartTrend
 import com.azimulkabir.actua.ui.reports.charts.ChartTrendDirection
@@ -102,10 +109,12 @@ import com.azimulkabir.actua.ui.reports.charts.formatCompactMoney
 import com.azimulkabir.actua.ui.reports.charts.groupSmallCategories
 import com.azimulkabir.actua.ui.reports.charts.rememberChartPalette
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -150,6 +159,9 @@ fun InsightsScreen(
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
     var tab by rememberSaveable { mutableStateOf(InsightsTab.OVERVIEW) }
     var period by rememberSaveable { mutableStateOf(InsightsPeriod.THIS_MONTH) }
+    // The last month of an earlier period, or null for the current one.
+    var periodMonth by rememberSaveable { mutableStateOf<String?>(null) }
+    var periodPickerOpen by rememberSaveable { mutableStateOf(false) }
     var accountChoice by rememberSaveable { mutableStateOf<String?>(null) }
     var groupBy by rememberSaveable { mutableStateOf(InsightsGroupBy.CATEGORY) }
     var trendCategory by rememberSaveable { mutableStateOf<String?>(null) }
@@ -165,6 +177,13 @@ fun InsightsScreen(
         else -> setOf(accountChoice!!)
     }
     val engine = remember(data, accountIds, monthStart) { data?.let { InsightsEngine(it, accountIds, monthStart) } }
+    val today = data?.today?.takeIf { it != LocalDate.MIN } ?: LocalDate.now()
+    val currentMonth = remember(today, monthStart) { HomeSummaryPeriod.containing(today, monthStart).anchorMonth(monthStart) }
+    val window = periodMonth?.let { InsightsWindow.ending(period, YearMonth.parse(it), currentMonth) } ?: InsightsWindow(period)
+    val show = { shown: InsightsWindow ->
+        period = shown.period
+        periodMonth = shown.month?.toString()
+    }
 
     Box(modifier.fillMaxSize()) {
         LazyColumn(
@@ -179,8 +198,10 @@ fun InsightsScreen(
             // A saved report has its own period and accounts.
             if (tab != InsightsTab.NET_WORTH && tab != InsightsTab.SAVED) item {
                 Filters(
-                    period = period,
-                    onPeriod = { period = it },
+                    window = window,
+                    currentMonth = currentMonth,
+                    onWindow = show,
+                    onOpenPicker = { periodPickerOpen = true },
                     accountChoice = accountChoice,
                     accountNames = accounts.map { it.id to it.name },
                     onAccountChoice = { accountChoice = it },
@@ -193,15 +214,27 @@ fun InsightsScreen(
                     }
                 }
             } else when (tab) {
-                InsightsTab.OVERVIEW -> overviewItems(engine, period, hideDecimals)
-                InsightsTab.SPENDING -> spendingItems(engine, period, groupBy, { groupBy = it }, hideDecimals) { drill = it }
-                InsightsTab.TRENDS -> trendItems(engine, period, trendCategory, { trendCategory = it }, hideDecimals) { drill = it }
+                InsightsTab.OVERVIEW -> overviewItems(engine, window, hideDecimals)
+                InsightsTab.SPENDING -> spendingItems(engine, window, groupBy, { groupBy = it }, hideDecimals) { drill = it }
+                InsightsTab.TRENDS -> trendItems(engine, window, trendCategory, { trendCategory = it }, hideDecimals) { drill = it }
                 InsightsTab.NET_WORTH -> netWorthItems(data!!, monthStart, hideDecimals)
                 InsightsTab.SAVED -> savedReportItems(
                     data!!, monthStart, savedReports!!, savedReportActions, hideDecimals, onEdit = { editing = it },
                 ) { drill = it }
             }
         }
+    }
+    if (periodPickerOpen) {
+        PeriodPickerDialog(
+            period = DashboardPeriod(window.month ?: currentMonth, yearly = period == InsightsPeriod.YEAR_TO_DATE),
+            latest = currentMonth,
+            onPick = { picked ->
+                val span = if (picked.yearly) InsightsPeriod.YEAR_TO_DATE else InsightsPeriod.THIS_MONTH
+                show(InsightsWindow.ending(span, picked.month, currentMonth))
+                periodPickerOpen = false
+            },
+            onDismiss = { periodPickerOpen = false },
+        )
     }
     editing?.let { id ->
         val report = savedReports?.reports?.firstOrNull { it.id == id }
@@ -310,7 +343,46 @@ private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
 
 @Composable
 private fun Filters(
-    period: InsightsPeriod,
+    window: InsightsWindow,
+    currentMonth: YearMonth,
+    onWindow: (InsightsWindow) -> Unit,
+    onOpenPicker: () -> Unit,
+    accountChoice: String?,
+    accountNames: List<Pair<String, String>>,
+    onAccountChoice: (String?) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        PeriodNavigator(
+            label = windowLabel(window, currentMonth),
+            unit = when (window.period) {
+                InsightsPeriod.THIS_MONTH -> PeriodUnit.MONTH
+                InsightsPeriod.LAST_3_MONTHS -> PeriodUnit.THREE_MONTHS
+                InsightsPeriod.YEAR_TO_DATE -> PeriodUnit.YEAR
+            },
+            isCurrent = window.isCurrent,
+            onPrevious = { onWindow(window.shifted(-1, currentMonth)) },
+            onNext = { onWindow(window.shifted(1, currentMonth)) },
+            onOpenPicker = onOpenPicker,
+            modifier = Modifier.fillMaxWidth(),
+            tag = "insightsPeriod",
+        )
+        if (!window.isCurrent) {
+            TextButton(
+                onClick = { onWindow(InsightsWindow(window.period)) },
+                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("insightsPeriodCurrent"),
+            ) { Text(stringResource(R.string.reports_back_to_current)) }
+        }
+        // An earlier period is none of the chips; tapping one goes back to now.
+        FilterChips(
+            window.period.takeIf { window.isCurrent }, { onWindow(InsightsWindow(it)) },
+            accountChoice, accountNames, onAccountChoice,
+        )
+    }
+}
+
+@Composable
+private fun FilterChips(
+    period: InsightsPeriod?,
     onPeriod: (InsightsPeriod) -> Unit,
     accountChoice: String?,
     accountNames: List<Pair<String, String>>,
@@ -318,7 +390,7 @@ private fun Filters(
 ) {
     if (isExpressive()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            ActuaChoiceGroup(InsightsPeriod.entries.map { it to periodLabel(it) }, period, onPeriod)
+            ActuaChoiceGroup<InsightsPeriod?>(InsightsPeriod.entries.map { it to periodLabel(it) }, period, { it?.let(onPeriod) })
             AccountsChip(accountChoice, accountNames, onAccountChoice)
         }
         return
@@ -412,16 +484,31 @@ private fun sliceName(key: String, name: String): String = when (key) {
 private fun monthLabel(month: YearMonth, locale: Locale): String =
     month.month.getDisplayName(TextStyle.SHORT, locale)
 
+/** [month] with its year, in the order the language uses; [skeleton] picks a short or full month name. */
+private fun monthYearLabel(month: YearMonth, locale: Locale, skeleton: String = "yMMM"): String =
+    month.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+
+@Composable
+private fun windowLabel(window: InsightsWindow, currentMonth: YearMonth): String {
+    val locale = appLocale()
+    val months = window.months(currentMonth)
+    return when (window.period) {
+        InsightsPeriod.THIS_MONTH -> monthYearLabel(months.start, locale, "yMMMM")
+        InsightsPeriod.LAST_3_MONTHS -> "${monthYearLabel(months.start, locale)} – ${monthYearLabel(months.endInclusive, locale)}"
+        InsightsPeriod.YEAR_TO_DATE -> months.start.year.toString()
+    }
+}
+
 /** The app's language, read so a change recomposes. */
 @Composable
 private fun appLocale(): Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
 
 // ---------------------------------------------------------------- Overview
 
-private fun LazyListScope.overviewItems(engine: InsightsEngine, period: InsightsPeriod, hideDecimals: Boolean) {
+private fun LazyListScope.overviewItems(engine: InsightsEngine, window: InsightsWindow, hideDecimals: Boolean) {
     item(key = "overview") {
-        val overview = rememberComputed(engine, period) { engine.overview(period) }
-        if (overview == null) Loading() else OverviewCards(overview, hideDecimals)
+        val overview = rememberComputed(engine, window) { engine.overview(window) }
+        if (overview == null) Loading() else OverviewCards(overview, window.isCurrent, hideDecimals)
     }
 }
 
@@ -454,7 +541,7 @@ internal fun CashFlowCard(flow: CashFlow, months: List<MonthFlow>, hideDecimals:
 }
 
 @Composable
-private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
+private fun OverviewCards(o: InsightsOverview, isCurrent: Boolean, hideDecimals: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         CashFlowCard(o.cashFlow, o.months, hideDecimals)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -479,8 +566,9 @@ private fun OverviewCards(o: InsightsOverview, hideDecimals: Boolean) {
                 modifier = Modifier.weight(1f),
             )
         }
-        BudgetPaceCard(o)
-        InsightsCard(stringResource(R.string.insights_highlights)) {
+        // Pace is about the month under way.
+        if (isCurrent) BudgetPaceCard(o)
+        if (isCurrent || o.insights.isNotEmpty()) InsightsCard(stringResource(R.string.insights_highlights)) {
             if (o.insights.isEmpty()) {
                 Text(stringResource(R.string.insights_highlights_empty), style = MaterialTheme.typography.bodyMedium)
             }
@@ -620,7 +708,7 @@ private fun PaceRow(name: String, amount: String, fraction: Float, marker: Float
 
 private fun LazyListScope.spendingItems(
     engine: InsightsEngine,
-    period: InsightsPeriod,
+    window: InsightsWindow,
     groupBy: InsightsGroupBy,
     onGroupBy: (InsightsGroupBy) -> Unit,
     hideDecimals: Boolean,
@@ -636,7 +724,7 @@ private fun LazyListScope.spendingItems(
         }
     }
     item(key = "spending") {
-        val breakdown = rememberComputed(engine, period, groupBy) { engine.spending(period, groupBy) }
+        val breakdown = rememberComputed(engine, window, groupBy) { engine.spending(window, groupBy) }
         if (breakdown == null) Loading() else SpendingCards(breakdown, hideDecimals, onDrill)
     }
 }
@@ -725,38 +813,56 @@ private fun SliceRow(color: Color, name: String, share: String?, amount: String,
 
 private fun LazyListScope.trendItems(
     engine: InsightsEngine,
-    period: InsightsPeriod,
+    window: InsightsWindow,
     category: String?,
     onCategory: (String?) -> Unit,
     hideDecimals: Boolean,
     onDrill: (ReportCategory) -> Unit,
 ) {
+    val last = window.month ?: engine.currentMonth
     item(key = "trend") {
-        val choices = rememberComputed(engine) { engine.trendCategories() }
+        val choices = rememberComputed(engine, last) { engine.trendCategories(last) }
         val chosen = category?.takeIf { id -> choices?.any { it.first == id } != false }
-        val trend = rememberComputed(engine, chosen, choices != null) { if (choices == null) null else engine.categoryTrend(chosen) }
-        if (trend == null || choices == null) Loading() else TrendCard(trend, choices, onCategory, hideDecimals)
+        val trend = rememberComputed(engine, last, chosen, choices != null) {
+            if (choices == null) null else engine.categoryTrend(chosen, last = last)
+        }
+        if (trend == null || choices == null) Loading() else TrendCard(
+            trend, choices, onCategory, hideDecimals, monthSoFar = trend.months.last().first == engine.currentMonth,
+        )
     }
     item(key = "heatmap") {
-        val days = rememberComputed(engine) { engine.heatmap(engine.currentMonth) }
-        if (days != null) HeatmapCard(days, hideDecimals, onDrill)
+        val days = rememberComputed(engine, last) { last to engine.heatmap(last) }
+        if (days != null) HeatmapCard(
+            days.second, hideDecimals, onDrill,
+            month = days.first.takeIf { it != engine.currentMonth }?.let { monthYearLabel(it, appLocale()) },
+        )
     }
     item(key = "payees") {
-        val payees = rememberComputed(engine, period) { engine.topPayees(period) }
+        val payees = rememberComputed(engine, window) { engine.topPayees(window) }
         if (payees != null) TopPayeesCard(payees, hideDecimals, onDrill)
     }
 }
 
+/** [monthSoFar] is false when the last month is over. */
 @Composable
-internal fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>, onCategory: (String?) -> Unit, hideDecimals: Boolean) {
+internal fun TrendCard(
+    trend: CategoryTrend,
+    choices: List<Pair<String, String>>,
+    onCategory: (String?) -> Unit,
+    hideDecimals: Boolean,
+    monthSoFar: Boolean = true,
+) {
     var open by remember { mutableStateOf(false) }
     val locale = appLocale()
     val name = if (trend.categoryId == null) stringResource(R.string.insights_all_spending) else sliceName(trend.categoryId, trend.name)
     val palette = rememberChartPalette()
+    val average = formatMoneyCents(trend.averageCents, hideDecimalPlaces = true)
+    val caption = if (monthSoFar) stringResource(R.string.insights_trend_caption, average)
+    else stringResource(R.string.insights_trend_caption_to, monthYearLabel(trend.months.last().first, locale), average)
     ChartCard(
         title = stringResource(R.string.insights_category_trend),
         headlineValue = name,
-        caption = stringResource(R.string.insights_trend_caption, formatMoneyCents(trend.averageCents, hideDecimalPlaces = true)),
+        caption = caption,
         // A saved report's category is part of its setup, so its card has nothing to choose.
         menuContent = if (choices.isEmpty()) null else ({
             Box {
@@ -775,17 +881,18 @@ internal fun TrendCard(trend: CategoryTrend, choices: List<Pair<String, String>>
         LineChart(
             periods = trend.months.map { monthLabel(it.first, locale) },
             // This month isn't over, so its point is dashed rather than read as a drop.
-            series = listOf(LineChartSeries(name, palette.semantic.forecast, trend.months.map { it.second }, fill = true, forecastFromIndex = trend.months.lastIndex)),
+            series = listOf(LineChartSeries(name, palette.semantic.forecast, trend.months.map { it.second }, fill = true, forecastFromIndex = trend.months.lastIndex.takeIf { monthSoFar })),
             forecastLabel = stringResource(R.string.insights_month_so_far),
             formatValue = { formatMoneyCents(it, hideDecimals) },
             formatAxis = { formatCompactMoney(it) },
-            contentDescription = stringResource(R.string.insights_trend_caption, formatMoneyCents(trend.averageCents, hideDecimalPlaces = true)),
+            contentDescription = caption,
         )
     }
 }
 
+/** [month] names the month in the title when it isn't the current one. */
 @Composable
-internal fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+internal fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit, month: String? = null) {
     val locale = appLocale()
     val firstDay = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val max = days.maxOfOrNull { it.cents }?.coerceAtLeast(1) ?: 1
@@ -796,7 +903,7 @@ internal fun HeatmapCard(days: List<DaySpend>, hideDecimals: Boolean, onDrill: (
     val dayFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     var pickedDay by rememberSaveable(days.first().date) { mutableStateOf<Long?>(null) }
     val picked = days.firstOrNull { it.date.toEpochDay() == pickedDay }
-    InsightsCard(stringResource(R.string.insights_heatmap)) {
+    InsightsCard(listOfNotNull(stringResource(R.string.insights_heatmap), month).joinToString(" · ")) {
         Text(stringResource(R.string.insights_heatmap_caption), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             (0 until 7).forEach { i ->
