@@ -78,7 +78,8 @@ fun DonutChart(
     val arcs = remember(magnitudes) { computeDonutArcs(magnitudes) }
     val hitSlices = remember(arcs) { donutHitSlices(arcs) }
 
-    val reveal = rememberChartReveal(segments)
+    val morph = rememberChartMorph(remember(arcs) { donutAngles(arcs) }, absent = AbsentSlice)
+    val reveal = rememberChartReveal(if (morph != null) Unit else segments)
     var selected by rememberSaveable(segments.size) { mutableStateOf<Int?>(null) }
     var focused by rememberSaveable(segments.size) { mutableStateOf<Int?>(null) }
     val activeSelected = selected?.takeIf { it in segments.indices }
@@ -138,11 +139,12 @@ fun DonutChart(
                 arcs.forEachIndexed { i, arc ->
                     val gap = if (arcs.size > 1) GapDegrees else 0f
                     // Slices sweep round from 12 o'clock; the progress is read here so frames only redraw.
-                    val sweep = (arc.sweepAngleDeg - gap).coerceAtLeast(0.5f) * reveal.value
+                    val start = morph?.get(0, i) ?: arc.startAngleDeg
+                    val sweep = ((morph?.get(1, i) ?: arc.sweepAngleDeg) - gap).coerceAtLeast(0.5f) * reveal.value
                     val out = popped[i].value * pop
                     val alpha = if (activeFocus != null && activeFocus != i) 0.25f else 1f
                     drawArc(
-                        colors[i].copy(alpha = alpha), arc.startAngleDeg * reveal.value + (-90f) * (1f - reveal.value) + gap / 2f, sweep, false,
+                        colors[i].copy(alpha = alpha), start * reveal.value + (-90f) * (1f - reveal.value) + gap / 2f, sweep, false,
                         topLeft = Offset(pad - out, pad - out), size = Size(base + 2 * out, base + 2 * out),
                         style = ring,
                     )
