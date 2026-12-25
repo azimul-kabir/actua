@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">Sfumatura d’accento</string>
     <string name="settings_widget_style_outline">Contorno</string>
     <string name="settings_widget_style_midnight">Mezzanotte</string>
+    <string name="settings_widget_style_expressive">Espressivo</string>
     <string name="settings_widget_all_widgets">Tutti i widget</string>
     <string name="settings_widget_radius">Raggio degli angoli</string>
     <string name="settings_widget_radius_system">Sistema</string>

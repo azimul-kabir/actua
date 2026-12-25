@@ -23,6 +23,7 @@ internal fun WidgetConfigurationTheme(context: Context, content: @Composable () 
         accent = if (supporterPerksAvailable()) display.accent else AccentPalette.Violet,
         customAccent = if (supporterPerksAvailable()) display.customAccentColor else null,
         catppuccin = if (supporterPerksAvailable()) display.catppuccinTheme() else null,
+        design = display.designStyle,
     ) {
         AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock, content = content)
     }

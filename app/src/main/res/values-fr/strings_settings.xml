@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">Accent en dégradé</string>
     <string name="settings_widget_style_outline">Contour</string>
     <string name="settings_widget_style_midnight">Minuit</string>
+    <string name="settings_widget_style_expressive">Expressif</string>
     <string name="settings_widget_all_widgets">Tous les widgets</string>
     <string name="settings_widget_radius">Rayon des coins</string>
     <string name="settings_widget_radius_system">Système</string>

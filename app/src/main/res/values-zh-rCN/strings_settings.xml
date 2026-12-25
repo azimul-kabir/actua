@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">渐变强调色</string>
     <string name="settings_widget_style_outline">轮廓</string>
     <string name="settings_widget_style_midnight">午夜</string>
+    <string name="settings_widget_style_expressive">表现力</string>
     <string name="settings_widget_all_widgets">所有小组件</string>
     <string name="settings_widget_radius">圆角半径</string>
     <string name="settings_widget_radius_system">系统</string>

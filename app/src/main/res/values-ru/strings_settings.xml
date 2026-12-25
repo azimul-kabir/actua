@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">Градиентный акцент</string>
     <string name="settings_widget_style_outline">Контурный</string>
     <string name="settings_widget_style_midnight">Полночь</string>
+    <string name="settings_widget_style_expressive">Выразительный</string>
     <string name="settings_widget_all_widgets">Все виджеты</string>
     <string name="settings_widget_radius">Радиус углов</string>
     <string name="settings_widget_radius_system">Системный</string>

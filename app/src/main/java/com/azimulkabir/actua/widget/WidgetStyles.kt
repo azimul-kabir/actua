@@ -100,7 +100,7 @@ internal object WidgetStyles {
         if (!style.followsAccent) return null
         val preferences = DisplayPreferences(context)
         val scheme = accentScheme(context, preferences, night = night && style != WidgetStyle.GradientAccent)
-        val status = if (style == WidgetStyle.AccentTinted) accentStatus(context, preferences, night) else null
+        val status = if (style == WidgetStyle.AccentTinted || style == WidgetStyle.Expressive) accentStatus(context, preferences, night) else null
         return style.colors(night, scheme, status)
     }
 
@@ -170,6 +170,15 @@ internal object WidgetStyles {
         return ((255 * opacity / 100) shl 24) or (colors.primary and 0xFFFFFF)
     }
 
+    private fun buttonShape(style: WidgetStyle): Int =
+        if (style == WidgetStyle.Expressive) R.drawable.widget_button_expressive else R.drawable.widget_button_background
+
+    private fun tileShape(style: WidgetStyle, viewId: Int): Int = when {
+        style != WidgetStyle.Expressive -> R.drawable.widget_button_background
+        viewId == R.id.widget_tile_ready -> R.drawable.widget_tile_expressive_hero
+        else -> R.drawable.widget_tile_expressive
+    }
+
     private fun showOutline(views: RemoteViews, look: WidgetLook): Boolean {
         val visible = look.style == WidgetStyle.Outline
         views.setViewVisibility(R.id.widget_outline_overlay, if (visible) View.VISIBLE else View.GONE)
@@ -196,11 +205,11 @@ internal object WidgetStyles {
             tint(R.id.widget_outline_overlay, "setBackgroundTintList", outlineTint(look, light), outlineTint(look, dark))
         }
         buttonIds.forEach {
-            views.setInt(it, "setBackgroundResource", R.drawable.widget_button_background)
+            views.setInt(it, "setBackgroundResource", buttonShape(look.style))
             tint(it, "setBackgroundTintList", light.button, dark.button)
         }
         tileIds.forEach {
-            views.setInt(it, "setBackgroundResource", R.drawable.widget_button_background)
+            views.setInt(it, "setBackgroundResource", tileShape(look.style, it))
             tint(it, "setBackgroundTintList", light.tile, dark.tile)
         }
         progressIds.forEach {
@@ -223,11 +232,11 @@ internal object WidgetStyles {
             tint(views, R.id.widget_outline_overlay, "setBackgroundTintList", outlineTint(look, colors))
         }
         buttonIds.forEach {
-            views.setInt(it, "setBackgroundResource", R.drawable.widget_button_background)
+            views.setInt(it, "setBackgroundResource", buttonShape(look.style))
             tint(views, it, "setBackgroundTintList", colors.button)
         }
         tileIds.forEach {
-            views.setInt(it, "setBackgroundResource", R.drawable.widget_button_background)
+            views.setInt(it, "setBackgroundResource", tileShape(look.style, it))
             tint(views, it, "setBackgroundTintList", colors.tile)
         }
         progressIds.forEach {
@@ -294,7 +303,8 @@ internal object WidgetStyles {
         WidgetStyle.SolidDark -> R.drawable.widget_background_solid_dark to R.drawable.widget_button_solid_dark
         WidgetStyle.SolidLight -> R.drawable.widget_background_solid_light to R.drawable.widget_button_solid_light
         // The styles that need a tint never reach here: before Android 12 they are drawn as Default.
-        WidgetStyle.Default, WidgetStyle.AccentTinted, WidgetStyle.GradientAccent, WidgetStyle.Outline, WidgetStyle.Midnight ->
+        WidgetStyle.Default, WidgetStyle.AccentTinted, WidgetStyle.GradientAccent, WidgetStyle.Outline, WidgetStyle.Midnight,
+        WidgetStyle.Expressive ->
             R.drawable.widget_background to R.drawable.widget_button_background
     }
 

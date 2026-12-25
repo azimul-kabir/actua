@@ -238,7 +238,7 @@ Screenshots use a demo budget and follow your GitHub light or dark theme.
 
 ### Supporter extras
 
-Optional and cosmetic, bought in the Google Play version. Under Manage → Appearance → Supporter extras, everyone can preview every app icon, accent color, Catppuccin theme and widget style, with the locked ones marked "Supporter". Budgeting always stays free, and Violet and Material You accents are free for everyone. The Custom accent lets a supporter pick any color, with a full light and dark palette derived from it and kept readable. The widget style pack adds Gradient accent, Outline and Midnight looks, corner radius and background opacity, for all widgets or one at a time. The Lucide icon pack adds about 240 themed line icons for categories and accounts, next to the free emoji: everyone can browse them in the icon picker, and a lapsed supporter's choices are kept and come back when support returns.
+Optional and cosmetic, bought in the Google Play version. Under Manage → Appearance → Supporter extras, everyone can preview every app icon, accent color, Catppuccin theme and widget style, with the locked ones marked "Supporter". Budgeting always stays free, and Violet and Material You accents are free for everyone. The Custom accent lets a supporter pick any color, with a full light and dark palette derived from it and kept readable. The widget style pack adds Gradient accent, Outline, Midnight and Expressive looks, corner radius and background opacity, for all widgets or one at a time. The Lucide icon pack adds about 240 themed line icons for categories and accounts, next to the free emoji: everyone can browse them in the icon picker, and a lapsed supporter's choices are kept and come back when support returns.
 
 <table>
   <tr>

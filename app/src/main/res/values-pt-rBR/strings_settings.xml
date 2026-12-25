@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">Gradiente de destaque</string>
     <string name="settings_widget_style_outline">Contorno</string>
     <string name="settings_widget_style_midnight">Meia-noite</string>
+    <string name="settings_widget_style_expressive">Expressivo</string>
     <string name="settings_widget_all_widgets">Todos os widgets</string>
     <string name="settings_widget_radius">Raio dos cantos</string>
     <string name="settings_widget_radius_system">Sistema</string>

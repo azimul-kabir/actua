@@ -59,6 +59,7 @@ class DisconnectResetActivity : AppLockActivity() {
                 accent = if (supporterPerksAvailable()) DisplayPreferences(this).accent else AccentPalette.Violet,
                 customAccent = if (supporterPerksAvailable()) DisplayPreferences(this).customAccentColor else null,
                 catppuccin = if (supporterPerksAvailable()) DisplayPreferences(this).catppuccinTheme() else null,
+                design = DisplayPreferences(this).designStyle,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
                     when (stage) {

@@ -336,6 +336,7 @@
     <string name="settings_widget_style_gradient">Gradient accent</string>
     <string name="settings_widget_style_outline">Outline</string>
     <string name="settings_widget_style_midnight">Midnight</string>
+    <string name="settings_widget_style_expressive">Expressive</string>
     <string name="settings_widget_all_widgets">All widgets</string>
     <string name="settings_widget_radius">Corner radius</string>
     <string name="settings_widget_radius_system">System</string>

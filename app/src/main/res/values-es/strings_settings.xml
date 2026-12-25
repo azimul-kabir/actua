@@ -323,6 +323,7 @@
 <string name="settings_widget_style_gradient">Degradado de acento</string>
 <string name="settings_widget_style_outline">Contorno</string>
 <string name="settings_widget_style_midnight">Medianoche</string>
+<string name="settings_widget_style_expressive">Expresivo</string>
 <string name="settings_widget_all_widgets">Todos los widgets</string>
 <string name="settings_widget_radius">Radio de las esquinas</string>
 <string name="settings_widget_radius_system">Sistema</string>
