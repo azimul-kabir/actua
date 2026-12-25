@@ -82,6 +82,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import com.azimulkabir.actua.ui.theme.menuChevronRotation
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -1884,7 +1888,12 @@ private fun SettingsChoice(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { it.value == value }?.label ?: value
-    Box {
+    val expressive = isExpressive()
+    val chevron by menuChevronRotation(expressive && expanded)
+    // In Expressive the menu is as wide as its row, so the choices line up under the label.
+    var rowWidth by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    Box(Modifier.onSizeChanged { rowWidth = with(density) { it.width.toDp() } }) {
         ActuaListRow(
             title = { Text(label, style = MaterialTheme.typography.bodyLarge) },
             subtitle = {
@@ -1894,13 +1903,18 @@ private fun SettingsChoice(
                 }
             },
             trailing = {
-                Icon(Icons.Outlined.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.rotate(chevron),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
             },
             onClick = { expanded = true },
         )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = if (expressive && rowWidth > 0.dp) Modifier.width(rowWidth) else Modifier,
+        ) {
             options.distinctBy { it.value }.forEach { option ->
-                DropdownMenuItem(text = { Text(option.label) }, onClick = {
+                DropdownMenuItem(text = { Text(option.label) }, selected = option.value == value, onClick = {
                     expanded = false
                     onChange(option.value)
                 })

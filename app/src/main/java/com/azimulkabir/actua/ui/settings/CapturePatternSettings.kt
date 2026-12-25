@@ -283,7 +283,7 @@ private fun <T> CaptureChoice(label: String, selected: T, choices: List<Pair<T, 
         TextButton(onClick = { open = true }) { Text(stringResource(R.string.capture_pattern_choice, label, selectedLabel)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { (value, name) ->
-                DropdownMenuItem(text = { Text(name) }, onClick = { open = false; onChange(value) })
+                DropdownMenuItem(text = { Text(name) }, selected = value == selected, onClick = { open = false; onChange(value) })
             }
         }
     }
