@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.azimulkabir.actua.ui.theme.Spacing
 import java.time.Month
 import java.time.YearMonth
@@ -72,7 +73,8 @@ internal fun MonthSwitcher(
                 ShrinkToFitText(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, minFontSize = smallest)
                 detail?.let {
                     ShrinkToFitText(
-                        it, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, minFontSize = smallest,
+                        // Spacing in em shrinks along with the letters; the style's own is a fixed size.
+                        it, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.04.em), textAlign = TextAlign.Center, minFontSize = smallest,
                         modifier = Modifier.testTag("${tag}Dates"),
                     )
                 }
