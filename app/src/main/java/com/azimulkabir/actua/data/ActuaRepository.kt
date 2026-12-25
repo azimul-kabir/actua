@@ -93,6 +93,9 @@ import com.azimulkabir.actua.model.CleanupPreview
 import com.azimulkabir.actua.model.CleanupTarget
 import com.azimulkabir.actua.model.CleanupTemplatePlanner
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.model.HistoryUndoResult
+import com.azimulkabir.actua.model.TransactionHistoryEntry
+import com.azimulkabir.actua.model.TransactionHistoryPage
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.SplitLine
@@ -3252,6 +3255,12 @@ class ActuaRepository(context: Context) {
 
     internal fun undoTransactionDeletion(deleted: ActualTransactionWriter.DeletedTransactions): Boolean =
         actualWriter?.undoDeletion(deleted) == true
+
+    fun transactionHistory(limit: Int, deletedOnly: Boolean): TransactionHistoryPage =
+        actualDatabase?.transactionHistory(limit, deletedOnly) ?: TransactionHistoryPage(emptyList(), false)
+
+    internal fun undoTransactionChange(entry: TransactionHistoryEntry): HistoryUndoResult =
+        actualWriter?.undoHistoryStep(entry.transactionId, entry.id) ?: HistoryUndoResult.CHANGED
 
     internal fun finalizeTransactionDeletion(deleted: ActualTransactionWriter.DeletedTransactions) {
         // A sync may already have restored a row. Keep its attachment in that case.

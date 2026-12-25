@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_history">Verlauf</string>
+    <string name="settings_history_description">Letzte Änderungen an Transaktionen ansehen und gelöschte wiederherstellen</string>
+    <string name="history_filter_all">Alle Änderungen</string>
+    <string name="history_filter_deleted">Gelöscht</string>
+    <string name="history_empty">Noch keine Änderungen an Transaktionen</string>
+    <string name="history_empty_deleted">Keine gelöschten Transaktionen</string>
+    <string name="history_show_older">Ältere Änderungen anzeigen</string>
+    <string name="history_added">Hinzugefügt</string>
+    <string name="history_edited">Bearbeitet</string>
+    <string name="history_deleted">Gelöscht</string>
+    <string name="history_restored">Wiederhergestellt</string>
+    <string name="history_undo_change">Änderung rückgängig machen</string>
+    <string name="history_what_changed">Was sich geändert hat</string>
+    <string name="history_split_changed">Aufteilungszeilen geändert</string>
+    <string name="history_value_empty">(leer)</string>
+    <string name="history_value_yes">Ja</string>
+    <string name="history_value_no">Nein</string>
+    <string name="history_blocked_changed">Diese Transaktion wurde später erneut geändert. Dieser Schritt lässt sich nicht einzeln rückgängig machen.</string>
+    <string name="history_blocked_unknown">Die früheren Werte sind im Protokoll dieses Budgets nicht vorhanden. Dieser Schritt lässt sich nicht rückgängig machen.</string>
+    <string name="history_blocked_reconciled">Diese Transaktion ist abgeglichen. Entsperre sie, bevor du eine Änderung rückgängig machst.</string>
+    <string name="history_blocked_account">Das Konto wurde gelöscht. Diese Transaktion kann nicht wiederhergestellt werden.</string>
+    <string name="history_done_restored">Transaktion wiederhergestellt</string>
+    <string name="history_done_undone">Änderung rückgängig gemacht</string>
+    <string name="history_undoing">Transaktionsänderung wird rückgängig gemacht</string>
+    <!-- A field and its value, such as "Amount: 12.50". -->
+    <string name="history_detail">%1$s: %2$s</string>
+    <!-- A field with its old and new value, such as "Amount: 12.50 → 15.00". -->
+    <string name="history_change">%1$s: %2$s → %3$s</string>
+</resources>

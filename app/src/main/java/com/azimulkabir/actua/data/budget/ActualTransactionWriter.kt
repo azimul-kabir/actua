@@ -8,6 +8,7 @@ import com.azimulkabir.actua.data.sync.HybridLogicalClock
 import com.azimulkabir.actua.data.rules.RuleChangeGuard
 import com.azimulkabir.actua.data.rules.RulesEngine
 import com.azimulkabir.actua.data.rules.TransferLegRules
+import com.azimulkabir.actua.model.HistoryUndoResult
 import java.util.UUID
 
 /** Offline-first transaction mutations matching Actual's row/message shapes. */
@@ -351,6 +352,11 @@ class ActualTransactionWriter(
     @Synchronized
     internal fun undoDeletion(deleted: DeletedTransactions): Boolean =
         database.restoreUndo(deleted.undo, clock::send).also { if (it) onWrite() }
+
+    /** Undoes one step of the transaction history (see [TransactionHistory]) in one batch. */
+    @Synchronized
+    internal fun undoHistoryStep(transactionId: String, stepId: String): HistoryUndoResult =
+        database.undoHistoryStep(transactionId, stepId, clock::send).also { if (it == HistoryUndoResult.DONE) onWrite() }
 
     private fun planDeletion(transactions: List<ActualTransaction>): TransferDetach {
         val rows = transactions.flatMap { transaction ->

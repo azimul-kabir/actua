@@ -159,6 +159,7 @@ import com.azimulkabir.actua.ui.settings.BillsCalendarScreen
 import com.azimulkabir.actua.ui.settings.ImportTransactionsScreen
 import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
+import com.azimulkabir.actua.ui.settings.historyUndoMessage
 import com.azimulkabir.actua.ui.accounts.ReorderAccountsScreen
 import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
 import com.azimulkabir.actua.ui.transactions.LocalReceiptPhotoAccess
@@ -354,7 +355,7 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.Transactions, DetailDestination.Reports, DetailDestination.Connection,
     DetailDestination.CreditCards, DetailDestination.CreditCardStatements, DetailDestination.Loans,
     DetailDestination.Rules, DetailDestination.Schedules, DetailDestination.ManagePayees,
-    DetailDestination.PayeeLocations, DetailDestination.BankSync,
+    DetailDestination.PayeeLocations, DetailDestination.BankSync, DetailDestination.TransactionHistory,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
     DetailDestination.EditSchedule, DetailDestination.FindSchedules,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
@@ -362,7 +363,7 @@ private val DetailsBehindTabBar = setOf(
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -3201,6 +3202,32 @@ fun AppNavigation(
                 onCreateAndLink = { discovered, name, offBudget, source -> createAndLinkBankAccount(discovered, name, offBudget, source) },
                 onUnlink = ::unlinkBankAccount,
             ) }
+            DetailDestination.TransactionHistory -> NavigationBranch {
+                TransactionHistoryDestination(
+                    repository = repository,
+                    dataVersion = dataVersion,
+                    hideDecimalPlaces = hideDecimalPlaces,
+                    onBack = { detail = DetailDestination.Main },
+                    onUndo = { entry ->
+                        coroutineScope.launch {
+                            val label = resources.getString(R.string.history_undoing)
+                            suspendRunCatching {
+                                repository.withBackgroundOperation { repository.undoTransactionChange(entry) }
+                            }.onSuccess { result ->
+                                // Refused means the list on screen is out of date, so reload it either way.
+                                dataVersion += 1
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                snackbarHostState.showSnackbar(resources.getString(historyUndoMessage(entry.kind, result)))
+                            }.onFailure { error ->
+                                if (error is CancellationException) throw error
+                                DiagnosticsLog.actionFailed(label, error)
+                                mutationFeedback.error.value = navStrings.mutationFailedFormat.format(label)
+                            }
+                        }
+                    },
+                    modifier = contentModifier,
+                )
+            }
             DetailDestination.Rules -> NavigationBranch {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
             RulesScreen(
@@ -4044,6 +4071,7 @@ fun AppNavigation(
                     onPayeeLocationsClick = { detail = DetailDestination.PayeeLocations },
                     onReceiptAccountMappingsClick = { detail = DetailDestination.ReceiptAccountMappings },
                     onManagePayeesClick = { detail = DetailDestination.ManagePayees },
+                    onTransactionHistoryClick = { detail = DetailDestination.TransactionHistory },
                     onReportsClick = { detail = DetailDestination.Reports },
                     showReportsShortcut = TabItem.REPORTS !in tabBarLayout.visibleTabs,
                     showHomeShortcut = TabItem.HOME !in tabBarLayout.visibleTabs,
