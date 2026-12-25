@@ -41,7 +41,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.components.ActuaTopBarButton
-import com.azimulkabir.actua.ui.components.topBarButtonSpacing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -285,7 +284,7 @@ private fun Header(
     onShowDashboards: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = topBarButtonSpacing(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (isExpressive()) Spacing.xs else 0.dp), verticalAlignment = Alignment.CenterVertically) {
         if (window != null) {
             // As wide as the menu button, so the period stays centred.
             Spacer(Modifier.width(48.dp))

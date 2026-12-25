@@ -341,6 +341,7 @@ fun ReportsScreen(
         ActuaTopBarButton(
             onClick = { showReorderSheet = true },
             modifier = Modifier.testTag("dashboardReorderCardsButton"),
+            position = GroupPosition.First,
         ) {
             Icon(
                 Icons.Outlined.DashboardCustomize,
@@ -359,6 +360,7 @@ fun ReportsScreen(
                     }
                 },
                 modifier = Modifier.testTag("reportsAddButton"),
+                position = if (showManage) GroupPosition.Last else GroupPosition.Only,
             ) {
                 Icon(
                     Icons.Outlined.Add,

@@ -376,14 +376,18 @@ fun AccountsScreen(
                     Row(horizontalArrangement = topBarButtonSpacing(), verticalAlignment = Alignment.CenterVertically) {
                         if (pendingCaptureCount > 0) PendingCapturesButton(pendingCaptureCount, onReviewCaptures)
                         val opened = LocalOpenedElements.current
-                        ActuaTopBarButton(onClick = { opened.open(SEARCH_ELEMENT); onSearch() }, modifier = Modifier.sharedContainer(SEARCH_ELEMENT, CircleShape)) {
+                        ActuaTopBarButton(
+                            onClick = { opened.open(SEARCH_ELEMENT); onSearch() },
+                            modifier = Modifier.sharedContainer(SEARCH_ELEMENT, CircleShape),
+                            position = if (pendingCaptureCount > 0) GroupPosition.Middle else GroupPosition.First,
+                        ) {
                             Icon(Icons.Outlined.Search, contentDescription = "Search Actua")
                         }
-                        ActuaTopBarButton(onClick = { showAddSheet = true }) {
+                        ActuaTopBarButton(onClick = { showAddSheet = true }, position = GroupPosition.Middle) {
                             Icon(Icons.Outlined.Add, contentDescription = "Add account")
                         }
                         Box {
-                            ActuaTopBarButton(onClick = { accountMenuExpanded = true }) {
+                            ActuaTopBarButton(onClick = { accountMenuExpanded = true }, position = GroupPosition.Last) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
                             }
                             // Styled and folded like the Budget menu: display switches, then the list's own tools.
@@ -1048,7 +1052,7 @@ internal fun pendingCaptureBadge(count: Int): String = if (count > 99) "99+" els
 /** Opens the capture review queue; shown only while captured transactions wait to be imported (#1050). */
 @Composable
 private fun PendingCapturesButton(count: Int, onClick: () -> Unit) {
-    ActuaTopBarButton(onClick = onClick) {
+    ActuaTopBarButton(onClick = onClick, position = GroupPosition.First) {
         // The icon's description already says the count, so TalkBack reads it once.
         BadgedBox(badge = { Badge(Modifier.clearAndSetSemantics {}) { Text(pendingCaptureBadge(count)) } }) {
             Icon(
