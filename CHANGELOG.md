@@ -29,6 +29,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Global search finds the pages in Manage, such as Appearance or Bank sync ([#2355](https://github.com/azimul-kabir/actua/pull/2355))
 - The Income and spending and Spending trend widgets show the pay period’s dates when a month start day is set ([#2371](https://github.com/azimul-kabir/actua/pull/2371))
 - The Balance total in the Budget table’s overview is plain text without a pill in the new design ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
+- The To budget amount in the Budget table’s overview is only a little larger than the amounts beside it in the new design ([#2399](https://github.com/azimul-kabir/actua/pull/2399))
 
 ### Fixed
 
