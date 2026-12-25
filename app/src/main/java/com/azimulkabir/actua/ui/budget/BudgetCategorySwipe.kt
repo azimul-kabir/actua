@@ -3,21 +3,15 @@ package com.azimulkabir.actua.ui.budget
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -45,8 +38,12 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.SwipeReveal
+import com.azimulkabir.actua.ui.components.expressiveGroupShape
+import com.azimulkabir.actua.ui.components.expressiveRowGap
 import com.azimulkabir.actua.ui.components.groupedItemShape
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 /** What swiping a budget category row in one direction does (#2147). */
 enum class BudgetSwipeAction(val key: String, @StringRes val labelRes: Int) {
@@ -161,7 +158,9 @@ internal fun BudgetCategorySwipeRow(
     // A card row draws its own screen margins, so the swipe is clipped to the card inside them.
     val cardInset = if (cardPosition != null) Spacing.screenHorizontal else 0.dp
     val clip = if (cardPosition != null) {
-        Modifier.clip(InsetShape(groupedItemShape(cardPosition, MaterialTheme.shapes.large), cardInset))
+        val shape = if (isExpressive()) expressiveGroupShape(cardPosition)
+        else groupedItemShape(cardPosition, MaterialTheme.shapes.large)
+        Modifier.clip(InsetShape(shape, cardInset, if (isExpressive()) expressiveRowGap(cardPosition) else 0.dp))
     } else {
         Modifier
     }
@@ -171,27 +170,20 @@ internal fun BudgetCategorySwipeRow(
         enableDismissFromStartToEnd = right != BudgetSwipeAction.NONE,
         enableDismissFromEndToStart = left != BudgetSwipeAction.NONE,
         backgroundContent = {
-            val fromStart = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
             val action = when (state.dismissDirection) {
                 SwipeToDismissBoxValue.StartToEnd -> right
                 SwipeToDismissBoxValue.EndToStart -> left
                 SwipeToDismissBoxValue.Settled -> BudgetSwipeAction.NONE
             }
             if (action != BudgetSwipeAction.NONE) {
-                val color = MaterialTheme.colorScheme.onSecondaryContainer
-                Row(
-                    Modifier.fillMaxSize()
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .padding(horizontal = cardInset + 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm, if (fromStart) Alignment.Start else Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val icon = @Composable { Icon(action.icon(), contentDescription = null, tint = color) }
-                    if (fromStart) icon()
-                    Text(stringResource(budgetSwipeLabelRes(action, category)), color = color,
-                        style = MaterialTheme.typography.labelLarge)
-                    if (!fromStart) icon()
-                }
+                SwipeReveal(
+                    state = state,
+                    icon = action.icon(),
+                    label = stringResource(budgetSwipeLabelRes(action, category)),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    inset = cardInset,
+                )
             }
         },
     ) {
@@ -201,12 +193,13 @@ internal fun BudgetCategorySwipeRow(
     }
 }
 
-/** [shape] drawn [inset] in from the left and right edges. */
-internal class InsetShape(private val shape: Shape, private val inset: Dp) : Shape {
+/** [shape] drawn [inset] in from the left and right edges and [topInset] down from the top. */
+internal class InsetShape(private val shape: Shape, private val inset: Dp, private val topInset: Dp = 0.dp) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val side = with(density) { inset.toPx() }
-        val inner = Size((size.width - 2 * side).coerceAtLeast(0f), size.height)
-        val offset = Offset(side, 0f)
+        val top = with(density) { topInset.toPx() }
+        val inner = Size((size.width - 2 * side).coerceAtLeast(0f), (size.height - top).coerceAtLeast(0f))
+        val offset = Offset(side, top)
         return when (val outline = shape.createOutline(inner, layoutDirection, density)) {
             is Outline.Rectangle -> Outline.Rectangle(outline.rect.translate(offset))
             is Outline.Rounded -> Outline.Rounded(outline.roundRect.translate(offset))

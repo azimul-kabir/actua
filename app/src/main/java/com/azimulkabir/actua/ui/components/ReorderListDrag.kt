@@ -1,11 +1,14 @@
 package com.azimulkabir.actua.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,8 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.PinnableContainer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 /**
  * A drag swaps adjacent equal-height rows in memory. Only the active row reads the drag offset.
@@ -32,6 +39,10 @@ internal class ReorderListDrag(private val list: LazyListState) {
     private var pointerTop = 0f
     private var blockedDirection = 0
     private var pinnedItem: PinnableContainer.PinnedHandle? = null
+
+    /** How much the dragged row grows as it is picked up, and how its neighbours move aside. */
+    var lift by mutableFloatStateOf(0f)
+    var placementSpec: FiniteAnimationSpec<IntOffset>? = null
 
     fun start(key: String, itemContainer: PinnableContainer?): Boolean {
         if (this.key != null) return false
@@ -97,8 +108,12 @@ internal class ReorderListDrag(private val list: LazyListState) {
 
     fun LazyItemScope.itemModifier(key: String): Modifier =
         if (this@ReorderListDrag.key == key) {
-            Modifier.zIndex(1f).graphicsLayer { translationY = offset }
-        } else Modifier.animateItem()
+            Modifier.zIndex(1f).graphicsLayer {
+                translationY = offset
+                scaleX = 1f + lift
+                scaleY = 1f + lift
+            }
+        } else placementSpec?.let { Modifier.animateItem(placementSpec = it) } ?: Modifier.animateItem()
 }
 
 /**
@@ -119,6 +134,15 @@ internal fun rememberReorderListDrag(
         drag.move(key, delta, fromScroll, { onStep(key, it) }, haptics::reorder)
     }
     val activeKey = drag.key
+    val expressive = isExpressive()
+    val motion = actuaMotion()
+    SideEffect { drag.placementSpec = if (expressive) motion.spatial(0, MotionSpeed.Fast) else null }
+    val lift = remember { Animatable(0f) }
+    LaunchedEffect(activeKey != null, expressive) {
+        // The row drops back into the list as soon as it is let go.
+        if (activeKey == null || !expressive) { lift.snapTo(0f); drag.lift = 0f; return@LaunchedEffect }
+        lift.animateTo(DRAG_LIFT, motion.spatial(0, MotionSpeed.Fast)) { drag.lift = value }
+    }
     val density = LocalDensity.current
     val edge = with(density) { 64.dp.toPx() }
     val speed = with(density) { 900.dp.toPx() }
@@ -144,6 +168,7 @@ internal fun rememberReorderListDrag(
     return drag to { key, delta -> move(key, delta, false) }
 }
 
+private const val DRAG_LIFT = 0.03f
 internal const val MAX_EDGE_SPEED_RAMP = 3f
 private const val EDGE_SPEED_RAMP_SECONDS = 1.5f
 

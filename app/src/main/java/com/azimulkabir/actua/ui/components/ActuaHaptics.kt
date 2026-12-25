@@ -29,6 +29,11 @@ class ActuaHaptics(private val feedback: HapticFeedback, private val enabled: ()
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
+    /** A swiped row has gone far enough for letting go to run its action. */
+    fun swipeArmed() {
+        if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+    }
+
     /** A pull to refresh that has triggered a refresh. */
     fun refresh() {
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.LongPress)

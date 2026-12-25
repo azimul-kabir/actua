@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.text.BasicTextField
@@ -37,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +72,7 @@ import com.azimulkabir.actua.ui.accounts.accountIconSize
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.ui.theme.cardInset
@@ -97,22 +101,29 @@ fun ActuaSectionCard(modifier: Modifier = Modifier, content: @Composable ColumnS
 /** Rows on the surface behind them between two full-width dividers: the Flat form of a card. */
 @Composable
 fun FlatSection(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        content()
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    CompositionLocalProvider(LocalCardGaps provides null) {
+        Column(modifier.fillMaxWidth()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            content()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
     }
 }
 
 /**
  * A rounded, borderless group of [ActuaFormRow]s separated by [ActuaCardDivider]s. In
  * [LayoutStyle.Flat] it drops its fill and corners: the rows sit on the surface behind them
- * between two dividers, inside whatever margins the caller gives it.
+ * between two dividers, inside whatever margins the caller gives it. In Expressive each row stands on
+ * its own surface instead; see [ExpressiveCard].
  */
 @Composable
 fun ActuaFormCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     if (isFlatLayout()) {
         FlatSection(modifier, content)
+        return
+    }
+    if (isExpressive()) {
+        ExpressiveCard(modifier, content)
         return
     }
     Surface(
@@ -134,9 +145,17 @@ fun actuaFlatBandColor(): Color {
     return if (colors.background.luminance() > 0.5f) colors.surfaceContainer else colors.surfaceContainerHighest
 }
 
-/** Divider between rows of a card, inset by [inset] so it lines up with the row text. */
+/**
+ * Divider between rows of a card, inset by [inset] so it lines up with the row text. In an Expressive
+ * card it is the gap between two rows.
+ */
 @Composable
 fun ActuaCardDivider(modifier: Modifier = Modifier, inset: Dp = Sizes.cardDividerInset) {
+    val gaps = LocalCardGaps.current
+    if (gaps != null) {
+        CardGap(gaps, modifier)
+        return
+    }
     HorizontalDivider(
         modifier = modifier.padding(start = inset),
         color = MaterialTheme.colorScheme.outlineVariant,
@@ -180,12 +199,12 @@ fun ActuaFormRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingEmoji == null) {
-            Icon(icon, contentDescription = null, tint = if (enabled) muted else muted.copy(alpha = 0.6f))
+            ActuaRowIcon(icon, enabled = enabled)
         } else {
             val nameStyle = MaterialTheme.typography.bodyLarge
-            AccountIconGlyph(customAccountIcon(leadingEmoji), nameStyle, accountIconSize(nameStyle))
+            ActuaRowIconSlot { AccountIconGlyph(customAccountIcon(leadingEmoji), nameStyle, accountIconSize(nameStyle)) }
         }
-        Spacer(Modifier.width(Spacing.lg))
+        Spacer(Modifier.width(rowIconGap()))
         Column(Modifier.weight(1f)) {
             if (value == null) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -232,6 +251,50 @@ fun ActuaFormRow(
     }
 }
 
+/** Whether row icons sit in a tonal circle: Expressive cards. Flat rows keep the bare icon to stay compact. */
+@Composable
+private fun tonalRowIcons(): Boolean = isExpressive() && !isFlatLayout()
+
+/** The space between a row's icon and its text. */
+@Composable
+private fun rowIconGap(): Dp = if (tonalRowIcons()) Spacing.md else Spacing.lg
+
+/** The leading icon of a card row, in a tonal circle in an Expressive card. [destructive] uses the error colors. */
+@Composable
+fun ActuaRowIcon(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    val tonal = tonalRowIcons()
+    val tint = when {
+        destructive -> if (tonal) colors.onErrorContainer else colors.error
+        tonal -> colors.onSecondaryContainer
+        else -> colors.onSurfaceVariant
+    }
+    ActuaRowIconSlot(modifier, if (destructive) colors.errorContainer else colors.secondaryContainer) {
+        Icon(icon, contentDescription = null, tint = if (enabled) tint else tint.copy(alpha = 0.6f))
+    }
+}
+
+/** The place of a row's leading icon, for rows that draw something else there, such as an account's own icon. */
+@Composable
+private fun ActuaRowIconSlot(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.secondaryContainer,
+    content: @Composable () -> Unit,
+) {
+    if (!tonalRowIcons()) {
+        Box(modifier) { content() }
+        return
+    }
+    Box(modifier.size(Sizes.rowIconContainer).background(color, CircleShape), contentAlignment = Alignment.Center) {
+        content()
+    }
+}
+
 /**
  * A single-line text input styled as an [ActuaFormRow], for free-text fields such as a name
  * inside an [ActuaFormCard]. Tapping anywhere on the row focuses the input. An optional
@@ -271,8 +334,8 @@ fun ActuaFormTextField(
                     .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(icon, contentDescription = null, tint = muted)
-                Spacer(Modifier.width(Spacing.lg))
+                ActuaRowIcon(icon)
+                Spacer(Modifier.width(rowIconGap()))
                 Column(Modifier.weight(1f)) {
                     Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
                     Box {
@@ -379,13 +442,15 @@ internal fun groupedItemShape(position: GroupPosition, base: CornerBasedShape): 
  * item draws its own slice of the card: screen margins, card background, the rounded corners for
  * its [position] and a divider above it inset by [dividerInset] unless it is the first row.
  * In [LayoutStyle.Flat] the item is a full-width row on the page with the same divider, as in the
- * edge-to-edge Budget table.
+ * edge-to-edge Budget table. In Expressive cards a gap takes the divider's place, and the row's corners
+ * spring round when it is pressed, [active] or gets a new [position].
  */
 @Composable
 fun ActuaGroupedItem(
     position: GroupPosition,
     modifier: Modifier = Modifier,
     dividerInset: Dp = Sizes.cardDividerInset,
+    active: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isFlatLayout()) {
@@ -393,6 +458,20 @@ fun ActuaGroupedItem(
             if (!position.isFirst) ActuaCardDivider(inset = dividerInset)
             content()
         }
+        return
+    }
+    if (isExpressive()) {
+        var pressed by remember { mutableStateOf(false) }
+        Column(
+            modifier = modifier
+                .padding(horizontal = Spacing.screenHorizontal)
+                .padding(top = expressiveRowGap(position))
+                .fillMaxWidth()
+                .onRowPress { pressed = it != null }
+                .clip(expressiveGroupShape(position, active || pressed))
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            content = content,
+        )
         return
     }
     Column(
@@ -586,9 +665,8 @@ fun ActuaSheetAction(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null,
-                tint = if (destructive) color else MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(Spacing.lg))
+            ActuaRowIcon(icon, destructive = destructive)
+            Spacer(Modifier.width(rowIconGap()))
         }
         CategoryIconLabel(
             label, categoryEmoji, reserveCategoryIconSlot,
