@@ -157,6 +157,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
@@ -2020,7 +2021,10 @@ private fun PlanBudgetGroupHeader(
 ) {
     val assigned = group.categories.sumOf { it.assignedCents }
     val available = group.categories.sumOf { it.balanceCents }
-    val compactHeader = LocalConfiguration.current.screenWidthDp < 400 || LocalDensity.current.fontScale >= 1.5f
+    val density = LocalDensity.current
+    // Measured in the app's own display size, which the configuration's screen width leaves out.
+    val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val compactHeader = windowWidth < 400.dp || density.fontScale >= 1.5f
     val flat = isFlatLayout()
     Surface(color = budgetPageColor()) {
         Row(

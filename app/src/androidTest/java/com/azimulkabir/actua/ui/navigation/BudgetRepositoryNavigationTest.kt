@@ -51,6 +51,8 @@ class BudgetRepositoryNavigationTest {
             tabs.restoreDefaults()
             display.hideFullySpentCategories = false
             display.favoritesOnly = false
+            // The filter row scrolls too, and waitForText looks for the only scrolling list.
+            display.showCategoryFilters = false
             display.budgetCategoryView = "All"
             compose.setContent { if (showing.value) MaterialTheme { AppNavigation() } }
             compose.waitUntil(15_000) {

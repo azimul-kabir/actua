@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.withAppLanguage
 import com.azimulkabir.actua.ui.settings.WidgetLookSection
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -71,8 +72,9 @@ class ScheduleWidgetConfigurationActivity : WidgetConfigurationBaseActivity() {
         look?.let { WidgetLookPreferences(this).save(widgetId, it) }
         lifecycleScope.launch(Dispatchers.IO) {
             val manager = AppWidgetManager.getInstance(this@ScheduleWidgetConfigurationActivity)
+            // The application context keeps the app's own display size out of the widget.
             WidgetUpdater.update(
-                this@ScheduleWidgetConfigurationActivity, manager, widgetId, ScheduledTransactionsWidgetProvider(),
+                applicationContext.withAppLanguage(), manager, widgetId, ScheduledTransactionsWidgetProvider(),
             )
             withContext(Dispatchers.Main) {
                 setResult(Activity.RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))

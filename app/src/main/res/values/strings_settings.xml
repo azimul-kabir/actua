@@ -459,6 +459,8 @@
     <string name="settings_credit_cards_loans_description">Manage credit cards and track loan payments</string>
     <string name="settings_appearance_description">Theme, navigation, app icon, and visual preferences</string>
     <string name="settings_language_formats_description">Language, currency, and number and date formats</string>
+    <string name="settings_display_size">Display size</string>
+    <string name="settings_display_size_description">Scales text, icons and spacing in Actua. Home screen widgets don’t change</string>
     <string name="settings_theme_mode">Theme mode</string>
     <string name="settings_look_and_feel">Look and feel</string>
     <string name="settings_in_app_display">In-app display</string>

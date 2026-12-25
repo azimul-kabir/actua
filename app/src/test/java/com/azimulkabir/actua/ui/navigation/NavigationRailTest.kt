@@ -1,6 +1,8 @@
 package com.azimulkabir.actua.ui.navigation
 
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.data.preferences.DisplaySize
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +25,17 @@ class NavigationRailTest {
         assertFalse(fitsNavigationRail(411.dp, 891.dp))
         assertFalse(fitsNavigationRail(891.dp, 411.dp))
         assertFalse(fitsNavigationRail(599.dp, 960.dp))
+    }
+
+    @Test fun aSmallerDisplaySizeDoesNotMakeAWindowCountAsLarger() {
+        // 540 dp wide at 100% measures 635 dp at 85%.
+        assertEquals(540f, layoutLength((540 / 0.85f).dp, DisplaySize.Smaller).value, 0.01f)
+        assertEquals(540f, layoutLength(540.dp, DisplaySize.Default).value, 0.01f)
+    }
+
+    @Test fun aLargerDisplaySizeCountsTheRoomItTakes() {
+        // 620 dp wide at 100% measures 564 dp at 110%, too little for the rail.
+        assertEquals(620 / 1.1f, layoutLength((620 / 1.1f).dp, DisplaySize.Large).value, 0.01f)
     }
 
     @Test fun managePagesOpenBesideManageButTheEditorFillsTheWindow() {

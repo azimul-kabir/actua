@@ -233,6 +233,11 @@ class DisplayPreferences(context: Context) {
         get() = LayoutStyle.fromStored(preferences.getString(LAYOUT_STYLE, null))
         set(value) { preferences.edit().putString(LAYOUT_STYLE, value.stored).apply() }
 
+    /** How large Actua is drawn on this device, on top of the phone's own font and display size. Never synced. */
+    var displaySize: DisplaySize
+        get() = DisplaySize.fromStored(preferences.getInt(DISPLAY_SIZE, DisplaySize.Default.percent))
+        set(value) { preferences.edit().putInt(DISPLAY_SIZE, value.percent).apply() }
+
     /** Material 3 Expressive or the Classic design it replaces; temporary, see [DesignStyle]. */
     var designStyle: DesignStyle
         get() = DesignStyle.fromStored(preferences.getString(DESIGN_STYLE, null))
@@ -539,6 +544,7 @@ class DisplayPreferences(context: Context) {
         const val HIDE_BALANCES = "hide_balances"
         const val APPEARANCE = "appearance"
         const val LAYOUT_STYLE = "layout_style"
+        const val DISPLAY_SIZE = "display_size"
         const val DESIGN_STYLE = "design_style"
         const val USE_DYNAMIC_COLOR = "use_dynamic_color"
         const val ACCENT = "accent"

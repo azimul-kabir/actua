@@ -454,6 +454,8 @@
     <string name="settings_credit_cards_loans_description">Gérez vos cartes de crédit et suivez vos remboursements</string>
     <string name="settings_appearance_description">Thème, navigation, icône et préférences visuelles</string>
     <string name="settings_language_formats_description">Langue, devise et formats des nombres et des dates</string>
+    <string name="settings_display_size">Taille d’affichage</string>
+    <string name="settings_display_size_description">Ajuste le texte, les icônes et les espacements dans Actua. Les widgets de l’écran d’accueil ne changent pas</string>
     <string name="settings_theme_mode">Mode du thème</string>
     <string name="settings_look_and_feel">Apparence générale</string>
     <string name="settings_in_app_display">Affichage dans l’application</string>

@@ -18,6 +18,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Insights can show any earlier month or year, with arrows, a period picker and a button back to now ([#2364](https://github.com/azimul-kabir/actua/pull/2364))
 - Insights breaks down income by category, payee and more on the Spending tab ([#2365](https://github.com/azimul-kabir/actua/pull/2365))
 - Added a "Budget follows month start day" switch under Manage > Dates & schedules, so budget months can run from your payday ([#2373](https://github.com/azimul-kabir/actua/pull/2373))
+- Added a Display size setting under Manage > Appearance that makes all of Actua smaller or larger ([#2377](https://github.com/azimul-kabir/actua/pull/2377))
 
 ### Changed
 

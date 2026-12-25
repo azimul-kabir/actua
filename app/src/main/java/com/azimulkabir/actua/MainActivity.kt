@@ -12,6 +12,7 @@ import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.data.security.AppLockPreferences
 import com.azimulkabir.actua.ui.lock.AppLockGate
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -44,6 +45,7 @@ import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.data.sync.ActualSyncScheduler
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
+import com.azimulkabir.actua.data.preferences.withDisplaySize
 import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
 import com.azimulkabir.actua.data.notifications.CreditCardDueLaunch
 import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationScheduler
@@ -61,6 +63,8 @@ const val SHARED_RECEIPT_IMAGE_ACTION = "com.azimulkabir.actua.SCAN_SHARED_IMAGE
 class MainActivity : AppCompatActivity() {
     private var foregroundGeneration by mutableIntStateOf(0)
     private var launchRequest by mutableStateOf<AppLaunchRequest?>(null)
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withDisplaySize())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
