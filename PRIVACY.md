@@ -281,7 +281,8 @@ off by default.
 
 Actua has no AI service of its own and includes no API key. These features stay
 off until you set up a provider in Manage → AI assistant with your own API key
-or your own server.
+or your own server. On a new install the AI assistant itself is off, and no AI
+feature is shown until you turn it on there.
 
 - **You start every request.** Each feature first shows where the data goes and
   asks you to confirm. Nothing is sent in the background.

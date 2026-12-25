@@ -3,8 +3,6 @@
     <string name="receipt_ai_title">AI アシスタント</string>
     <string name="receipt_ai_settings_description">ご自身の API キーまたは互換性のあるローカルサーバーを使用</string>
     <string name="receipt_ai_settings_summary">Actua はリクエストのたびに、送信する内容を事前に表示します。プロバイダによっては API 利用料がかかります。接続テストではサンプルのプロンプトだけを送信します。</string>
-    <string name="receipt_ai_active">AI はオンです</string>
-    <string name="receipt_ai_inactive">AI はオフです</string>
     <string name="receipt_ai_base_url">API のベース URL</string>
     <string name="receipt_ai_base_url_hint">例：http://192.168.1.10:11434/v1。公開サーバーには HTTPS を使用してください。ローカル HTTP ではデータは暗号化されません。</string>
     <string name="receipt_ai_model">モデル ID</string>
@@ -19,10 +17,8 @@
     <string name="receipt_ai_test_success">モデルから応答がありました。</string>
     <string name="receipt_ai_test_failure">モデルに接続できませんでした。エンドポイント、モデル ID、API キー、プロバイダへのアクセス権を確認してください。</string>
     <string name="receipt_ai_local_permission">このローカルサーバーに接続するには、付近のデバイスへのアクセスを許可してください。</string>
-    <string name="receipt_ai_save_enable">保存して有効にする</string>
     <string name="receipt_ai_saved">AI の設定を保存しました。</string>
     <string name="receipt_ai_invalid">保存できませんでした。URL、モデル ID、API キーを確認してください。</string>
-    <string name="receipt_ai_disable">AI をオフにする</string>
     <string name="receipt_ai_remove">AI 設定を削除</string>
     <string name="receipt_ai_send_title">この読み取りに AI を使用しますか？</string>
     <string name="receipt_ai_send_image">このレシート画像を %1$s（%2$s）に送信しますか？個人情報や支払い情報が含まれる場合があります。</string>

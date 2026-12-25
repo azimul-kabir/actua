@@ -3,8 +3,6 @@
     <string name="receipt_ai_title">AI 助手</string>
     <string name="receipt_ai_settings_description">使用自己的 API 密钥或兼容的本地服务器</string>
     <string name="receipt_ai_settings_summary">Actua 每次发送请求前都会显示将要发送的内容。服务提供商可能收取 API 使用费。测试连接时只发送示例提示词。</string>
-    <string name="receipt_ai_active">AI 已开启</string>
-    <string name="receipt_ai_inactive">AI 已关闭</string>
     <string name="receipt_ai_base_url">API 基础网址</string>
     <string name="receipt_ai_base_url_hint">例如 http://192.168.1.10:11434/v1。公共服务器须使用 HTTPS。本地 HTTP 不加密传输数据。</string>
     <string name="receipt_ai_model">模型 ID</string>
@@ -19,10 +17,8 @@
     <string name="receipt_ai_test_success">模型已响应。</string>
     <string name="receipt_ai_test_failure">无法连接到模型。请检查端点、模型 ID、API 密钥和服务访问权限。</string>
     <string name="receipt_ai_local_permission">请允许访问附近设备以连接此本地服务器。</string>
-    <string name="receipt_ai_save_enable">保存并开启</string>
     <string name="receipt_ai_saved">已保存 AI 设置。</string>
     <string name="receipt_ai_invalid">无法保存。请检查网址、模型 ID 和 API 密钥。</string>
-    <string name="receipt_ai_disable">关闭 AI</string>
     <string name="receipt_ai_remove">移除 AI 配置</string>
     <string name="receipt_ai_send_title">对此票据使用 AI？</string>
     <string name="receipt_ai_send_image">要将此票据图片发送给 %1$s（%2$s）吗？图片可能包含个人或付款信息。</string>

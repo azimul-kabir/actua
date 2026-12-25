@@ -3,8 +3,6 @@
     <string name="receipt_ai_title">Assistente IA</string>
     <string name="receipt_ai_settings_description">Usa una chiave API personale o un server locale compatibile</string>
     <string name="receipt_ai_settings_summary">Actua mostra cosa verrà inviato prima di ogni richiesta. Il fornitore potrebbe addebitare il costo di utilizzo dell’API. Il test invia solo una richiesta di esempio.</string>
-    <string name="receipt_ai_active">L’IA è attiva</string>
-    <string name="receipt_ai_inactive">L’IA è disattivata</string>
     <string name="receipt_ai_base_url">URL di base dell’API</string>
     <string name="receipt_ai_base_url_hint">Ad esempio http://192.168.1.10:11434/v1. Usa HTTPS per i server pubblici. L’HTTP locale invia i dati senza cifratura.</string>
     <string name="receipt_ai_model">ID del modello</string>
@@ -19,10 +17,8 @@
     <string name="receipt_ai_test_success">Il modello ha risposto.</string>
     <string name="receipt_ai_test_failure">Impossibile raggiungere il modello. Controlla l’endpoint, l’ID del modello, la chiave API e l’accesso al fornitore.</string>
     <string name="receipt_ai_local_permission">Consenti l’accesso ai dispositivi nelle vicinanze per raggiungere questo server locale.</string>
-    <string name="receipt_ai_save_enable">Salva e attiva</string>
     <string name="receipt_ai_saved">Impostazioni dell’IA salvate.</string>
     <string name="receipt_ai_invalid">Impossibile salvare. Controlla URL, ID del modello e chiave API.</string>
-    <string name="receipt_ai_disable">Disattiva l’IA</string>
     <string name="receipt_ai_remove">Rimuovi configurazione IA</string>
     <string name="receipt_ai_send_title">Usare l’IA per questa scansione?</string>
     <string name="receipt_ai_send_image">Inviare a %1$s (%2$s) l’immagine della ricevuta? Potrebbe contenere dati personali o di pagamento.</string>

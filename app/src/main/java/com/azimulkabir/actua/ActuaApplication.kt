@@ -2,6 +2,7 @@ package com.azimulkabir.actua
 
 import android.app.Application
 import android.content.res.Configuration
+import com.azimulkabir.actua.data.preferences.AiAssistantPreferences
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.widget.WidgetLookWatcher
 import com.azimulkabir.actua.widget.WidgetUpdater
@@ -20,6 +21,7 @@ class ActuaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AiAssistantPreferences(this).recordInitialChoice()
         val configuration = resources.configuration
         widgetLook = WidgetLookWatcher(night(configuration), configuration.locales.toLanguageTags())
         // A per-widget look can use the accent even when the global style is Default.
