@@ -441,6 +441,7 @@
     <string name="home_safe_to_spend_detail">Noch %1$s in deinen Alltagskategorien</string>
     <string name="home_needs_a_look_empty">Budgetiere diesen Monat deine Kategorien, um zu sehen, welche Aufmerksamkeit brauchen.</string>
     <string name="home_runs_out">Reicht etwa bis %1$s</string>
+    <string name="home_all_spent">Aufgebraucht</string>
     <string name="home_over_by">%1$s überzogen</string>
     <string name="home_spent_of">%1$s von %2$s</string>
     <plurals name="home_safe_to_spend_days">

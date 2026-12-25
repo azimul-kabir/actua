@@ -145,7 +145,10 @@ data class PaceLine(
 }
 
 /** A category that is overspent, or whose money is on pace to run out on [runsOut]. */
-data class CategoryWarning(val line: PaceLine, val runsOut: LocalDate?)
+data class CategoryWarning(val line: PaceLine, val runsOut: LocalDate?) {
+    /** The money is gone to the cent: not overspent, but nothing is left to run out later. */
+    val isUsedUp: Boolean get() = !line.isOver && line.availableCents <= 0
+}
 
 /**
  * The rest of the budget's calendar month, for Home. [everydayLeftCents] is what is left in the [everydayCount]

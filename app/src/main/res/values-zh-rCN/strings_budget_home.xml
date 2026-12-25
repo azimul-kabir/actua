@@ -428,6 +428,7 @@
     <string name="home_safe_to_spend_detail">日常类别还剩 %1$s</string>
     <string name="home_needs_a_look_empty">为本月的类别设置预算，即可查看哪些需要关注。</string>
     <string name="home_runs_out">预计 %1$s 左右用完</string>
+    <string name="home_all_spent">已全部用完</string>
     <string name="home_over_by">超支 %1$s</string>
     <string name="home_spent_of">%1$s / %2$s</string>
     <plurals name="home_safe_to_spend_days">

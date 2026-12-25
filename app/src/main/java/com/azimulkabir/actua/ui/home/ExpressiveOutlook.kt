@@ -165,8 +165,11 @@ private fun WarningRow(warning: CategoryWarning, today: Float, hideDecimals: Boo
         )
         Surface(shape = PillShape, color = container, contentColor = content) {
             Text(
-                warning.runsOut?.let { stringResource(R.string.home_runs_out, it.format(dates)) }
-                    ?: stringResource(R.string.home_over_by, formatMoneyCents(-line.availableCents, hideDecimals)),
+                when {
+                    warning.isUsedUp -> stringResource(R.string.home_all_spent)
+                    warning.runsOut != null -> stringResource(R.string.home_runs_out, warning.runsOut.format(dates))
+                    else -> stringResource(R.string.home_over_by, formatMoneyCents(-line.availableCents, hideDecimals))
+                },
                 Modifier.padding(horizontal = Spacing.sm, vertical = 2.dp),
                 style = MaterialTheme.typography.labelMedium,
             )

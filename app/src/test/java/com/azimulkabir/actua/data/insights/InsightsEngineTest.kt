@@ -155,6 +155,16 @@ class InsightsEngineTest {
     }
 
     @Test
+    fun `month outlook tells a used up category from one that is running out or overspent`() {
+        val dining = listOf(tx(20261202, -6_000, "dine"), tx(20261206, -6_000, "dine"), tx(20261210, -6_000, "dine"))
+        fun warning(budgeted: Long) =
+            engine(dining, budget = listOf(budgetLine("dine", "Dining", budgeted, -18_000))).monthOutlook().warnings.single()
+        assertEquals(true, warning(18_000).isUsedUp)
+        assertEquals(false, warning(18_001).isUsedUp)
+        assertEquals(false, warning(17_999).isUsedUp)
+    }
+
+    @Test
     fun `month outlook never offers overspent money`() {
         val dining = listOf(tx(20261202, -4_000, "dine"), tx(20261206, -4_000, "dine"), tx(20261210, -4_000, "dine"))
         val outlook = engine(dining, budget = listOf(budgetLine("dine", "Dining", 10_000, -12_000))).monthOutlook()
