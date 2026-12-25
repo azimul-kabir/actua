@@ -1,10 +1,14 @@
 package com.azimulkabir.actua.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
 import com.azimulkabir.actua.data.search.SearchItem
 import com.azimulkabir.actua.data.search.SearchKind
+import com.azimulkabir.actua.ui.settings.SettingsPage
 import com.azimulkabir.actua.ui.settings.ruleActionsText
 import com.azimulkabir.actua.ui.settings.ruleConditionsText
 
@@ -24,5 +28,31 @@ internal fun rememberSearchItems(repository: ActuaRepository, dataVersion: Int):
     val names = rules.editorData.names
     return items + rules.rules.map { rule ->
         SearchItem(SearchKind.RULE, ruleConditionsText(rule, names), target = rule.id, detail = ruleActionsText(rule, names))
-    }
+    } + ManagePage.entries.map { SearchItem(SearchKind.PAGE, stringResource(it.title), it.name, stringResource(it.description)) }
+}
+
+/** The pages listed in Manage: a screen of their own ([detail]), or a page inside Manage ([settings]). */
+internal enum class ManagePage(
+    @param:StringRes val title: Int,
+    @param:StringRes val description: Int,
+    val detail: DetailDestination = DetailDestination.Main,
+    val settings: SettingsPage? = null,
+) {
+    Connection(R.string.settings_connection_data, R.string.settings_connection_data_description, DetailDestination.Connection),
+    BankSync(R.string.settings_bank_sync, R.string.settings_bank_sync_description, DetailDestination.BankSync),
+    CreditCardsLoans(R.string.settings_credit_cards_loans, R.string.settings_credit_cards_loans_description, settings = SettingsPage.CreditCardsLoans),
+    BillsCalendar(R.string.settings_bills_calendar, R.string.settings_bills_calendar_description, DetailDestination.BillsCalendar),
+    Schedules(R.string.settings_scheduled_transactions, R.string.settings_scheduled_transactions_description, DetailDestination.Schedules),
+    Rules(R.string.settings_rules, R.string.settings_rules_description, DetailDestination.Rules),
+    Assistant(R.string.receipt_ai_title, R.string.receipt_ai_settings_description, settings = SettingsPage.ReceiptAi),
+    Payees(R.string.settings_payees, R.string.settings_payees_description, DetailDestination.ManagePayees),
+    Tags(R.string.settings_tags, R.string.settings_tags_description, settings = SettingsPage.Tags),
+    Import(R.string.settings_import_transactions, R.string.settings_import_transactions_description, DetailDestination.ImportTransactions),
+    History(R.string.settings_history, R.string.settings_history_description, DetailDestination.TransactionHistory),
+    Appearance(R.string.settings_appearance, R.string.settings_appearance_description, settings = SettingsPage.Display),
+    Language(R.string.settings_page_language_formats, R.string.settings_language_formats_description, settings = SettingsPage.LanguageFormats),
+    Transactions(R.string.settings_page_transactions_accounts, R.string.settings_transactions_accounts_description, settings = SettingsPage.Transactions),
+    Dates(R.string.settings_page_dates, R.string.settings_dates_description, settings = SettingsPage.Dates),
+    Privacy(R.string.settings_page_privacy_security, R.string.settings_privacy_description, settings = SettingsPage.Privacy),
+    About(R.string.settings_about_actua, R.string.settings_about_actua_description, settings = SettingsPage.About),
 }

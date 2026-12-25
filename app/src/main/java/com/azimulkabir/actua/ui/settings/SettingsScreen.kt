@@ -163,6 +163,9 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     Diagnostics(R.string.settings_page_diagnostics, 3),
 }
 
+/** A page to open inside Manage, and on the Tags page the tag to open with it. */
+internal data class ManageRequest(val page: SettingsPage, val tag: String? = null) : java.io.Serializable
+
 internal fun isForwardSettingsNavigation(from: SettingsPage, to: SettingsPage): Boolean =
     to.depth > from.depth
 
@@ -187,7 +190,7 @@ data class BudgetSelectionItem(
 )
 
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
     modifier: Modifier = Modifier,
     onConnectionClick: () -> Unit = {},
     decimalPlacesMode: String = EffectiveDisplayFormats.FOLLOW_BUDGET,
@@ -269,9 +272,9 @@ fun SettingsScreen(
     /** True asks Settings to open its Support page (e.g. from the support prompt); [onSupportPageOpened] clears it. */
     openSupportPage: Boolean = false,
     onSupportPageOpened: () -> Unit = {},
-    /** A tag name from an `actua://tag/<name>` link: Settings opens that tag's transactions, then calls [onTagRequestHandled]. */
-    openTagRequest: String? = null,
-    onTagRequestHandled: () -> Unit = {},
+    /** A page to open, from Global Search or an `actua://tag/<name>` link; [onRequestHandled] clears it once open. */
+    openRequest: ManageRequest? = null,
+    onRequestHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val balanceImpactPreferences = remember { DisplayPreferences(context) }
@@ -429,10 +432,12 @@ fun SettingsScreen(
             onSupportPageOpened()
         }
     }
-    LaunchedEffect(openTagRequest) {
-        if (openTagRequest != null) {
+    LaunchedEffect(openRequest) {
+        if (openRequest != null) {
             appearanceFromSupport = false
-            page = SettingsPage.Tags
+            page = openRequest.page
+            // The Tags page reports the request itself, once it has opened the tag.
+            if (openRequest.tag == null) onRequestHandled()
         }
     }
     val titleState = rememberCollapsingTitleState()
@@ -464,8 +469,8 @@ fun SettingsScreen(
                 tags = managedTags,
                 hiddenSupported = tagCapabilities.hidden,
                 onBack = ::navigateBack,
-                openTag = openTagRequest,
-                onOpenTagHandled = onTagRequestHandled,
+                openTag = openRequest?.tag,
+                onOpenTagHandled = onRequestHandled,
                 onCreate = { name, color, description, hidden ->
                     runCatching { tagRepository.create(name, color, description, hidden) }
                         .onSuccess { tagVersion += 1 }

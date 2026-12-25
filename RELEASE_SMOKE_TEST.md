@@ -179,6 +179,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] In Global Search with **All** chosen, type an account’s name: the account comes first under **Top matches** and isn’t repeated below. A type chip shows only that type.
 - [ ] Tap a payee in Global Search: a screen titled with the payee lists only its transactions, reconciled ones and splits with a line for it included. Switch tabs and back: it still shows that payee.
 - [ ] In Global Search, find and open a schedule, a tag, a rule, a report and a hidden category (marked Hidden). A category group’s name lists its categories. Closing a rule opened this way shows the Rules list; a schedule’s **Edit as rule** still returns to the schedule.
+- [ ] In Global Search, type “appearance”, “bank” and “backup”: the Manage page that covers each is listed and opens. Back leads to Manage. An `actua://tag/<name>` link still opens its tag.
 - [ ] Search two words that sit in different fields, such as a payee and a category, a note and an amount, or a payee and a month name: only transactions with both show, in Global Search and in Transactions.
 - [ ] Search “cafe” for a payee or note with “Café”, and a Russian or Greek word in the other case: both are found, and marked in the new design.
 - [ ] In Transactions search, enter an amount with cents (`42.50`) and a whole number (`42`) and verify they match the absolute amount (including expenses and split lines), and enter a date in the budget's date format (full, short year and day-month) and verify that day's transactions appear.
