@@ -2,12 +2,19 @@ package com.azimulkabir.actua.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.ActuaRepository
+import com.azimulkabir.actua.data.search.RecentGlobalSearches
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
 import com.azimulkabir.actua.data.search.SearchItem
 import com.azimulkabir.actua.data.search.SearchKind
+import com.azimulkabir.actua.ui.search.RecentSearchActions
 import com.azimulkabir.actua.ui.settings.SettingsPage
 import com.azimulkabir.actua.ui.settings.ruleActionsText
 import com.azimulkabir.actua.ui.settings.ruleConditionsText
@@ -18,7 +25,27 @@ internal class SavedSearchActions(
     val save: ((name: String, query: String, scope: String) -> Unit)?,
     val rename: (SavedGlobalSearch, String) -> Unit,
     val delete: (SavedGlobalSearch) -> Unit,
+    val recent: RecentSearchActions,
 )
+
+/** The recent searches of [budgetId], kept on this device. */
+@Composable
+internal fun rememberRecentSearches(budgetId: String?): RecentSearchActions {
+    val context = LocalContext.current
+    val store = remember(context) { RecentGlobalSearches(context) }
+    var searches by remember(store, budgetId) { mutableStateOf(budgetId?.let(store::list).orEmpty()) }
+    fun update(changed: List<String>) {
+        if (budgetId == null) return
+        store.save(budgetId, changed)
+        searches = changed
+    }
+    return RecentSearchActions(
+        searches = searches,
+        add = { update(RecentGlobalSearches.added(searches, it)) },
+        remove = { update(searches - it) },
+        clear = { update(emptyList()) },
+    )
+}
 
 /** Everything Global Search finds by name. A rule has no name, so its conditions stand in, in the app's language. */
 @Composable

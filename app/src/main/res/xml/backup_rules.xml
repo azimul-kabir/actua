@@ -17,6 +17,7 @@
     <exclude domain="sharedpref" path="icon_preferences.xml" />
     <exclude domain="sharedpref" path="synced_settings_base.xml" />
     <exclude domain="sharedpref" path="receipt_account_mappings.xml" />
+    <exclude domain="sharedpref" path="recent_global_searches.xml" />
     <!-- Receipt photos are local to this device only. -->
     <exclude domain="file" path="ReceiptPhotos" />
 </full-backup-content>

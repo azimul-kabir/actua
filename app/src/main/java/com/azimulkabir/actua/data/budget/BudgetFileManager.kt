@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.annotation.StringRes
 import com.azimulkabir.actua.data.preferences.withAppLanguage
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
+import com.azimulkabir.actua.data.search.RecentGlobalSearches
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -40,6 +41,7 @@ class BudgetFileManager(context: Context) {
     private val root = File(context.applicationContext.filesDir, "Budgets")
     private val localizedContext = context.applicationContext.withAppLanguage()
     private val receiptPhotos = ReceiptPhotoStore(context)
+    private val recentSearches = RecentGlobalSearches(context)
 
     init {
         check(root.mkdirs() || root.isDirectory) { "Unable to create the budgets directory" }
@@ -138,6 +140,7 @@ class BudgetFileManager(context: Context) {
         check(directory.deleteRecursively()) { "Unable to remove budget from this device" }
         // Receipt photos are local to this device and belong to the budget; they go with it.
         receiptPhotos.deleteAll(budgetId)
+        recentSearches.save(budgetId, emptyList())
     }
 
     fun listLocalBudgets(): List<BudgetMetadata> = root.listFiles()

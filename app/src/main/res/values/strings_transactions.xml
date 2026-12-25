@@ -126,6 +126,8 @@
     <string name="search_kind_report">Report</string>
     <string name="search_hidden">Hidden</string>
     <string name="search_prompt">Search transactions, accounts, categories, schedules and more</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_recent_remove">Remove “%1$s” from recent searches</string>
     <string name="search_no_results">No results for “%1$s”</string>
     <string name="search_load_more">Load more transactions</string>
     <string name="search_export_csv">Export all matching transactions to CSV</string>

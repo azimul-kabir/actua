@@ -2,6 +2,9 @@ package com.azimulkabir.actua.ui.search
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -150,5 +153,35 @@ class GlobalSearchScreenTest {
         compose.onNode(hasText("Payees") and hasClickAction()).performClick()
         compose.onNodeWithText("No results for “sav”").assertIsDisplayed()
         compose.onNodeWithText("Savings").assertDoesNotExist()
+    }
+
+    @Test
+    fun aSearchIsRememberedOnceAResultIsOpenedAndCanBeRemoved() {
+        var searches by mutableStateOf(listOf("coffee"))
+        compose.setContent {
+            MaterialTheme {
+                GlobalSearchScreen(
+                    transactions = emptyList(), searchTransactions = { _, _, _ -> emptyList() },
+                    items = listOf(SearchItem(SearchKind.ACCOUNT, "Savings")), onOpenItem = {},
+                    hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
+                    onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
+                    recent = RecentSearchActions(
+                        searches, add = { searches = listOf(it) + searches }, remove = { searches = searches - it },
+                        clear = { searches = emptyList() },
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithText("coffee").performClick()
+        compose.onNode(hasSetTextAction()).assertTextContains("coffee")
+        compose.onNode(hasSetTextAction()).performTextReplacement("sav")
+        compose.onNodeWithText("Savings").performClick()
+        compose.runOnIdle { assertEquals(listOf("sav", "coffee"), searches) }
+
+        compose.onNode(hasSetTextAction()).performTextReplacement("")
+        compose.onNodeWithContentDescription("Remove “coffee” from recent searches").performClick()
+        compose.runOnIdle { assertEquals(listOf("sav"), searches) }
+        compose.onNodeWithText("Clear all").performClick()
+        compose.onNodeWithText("Recent searches").assertDoesNotExist()
     }
 }

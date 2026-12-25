@@ -128,6 +128,8 @@
     <string name="search_kind_report">Отчёт</string>
     <string name="search_hidden">Скрыто</string>
     <string name="search_prompt">Ищите транзакции, счета, категории, расписания и многое другое</string>
+    <string name="search_recent">Недавние запросы</string>
+    <string name="search_recent_remove">Убрать «%1$s» из недавних запросов</string>
     <string name="search_no_results">По запросу «%1$s» ничего не найдено</string>
     <string name="search_load_more">Загрузить ещё транзакции</string>
     <string name="search_export_csv">Экспортировать все подходящие транзакции в CSV</string>
