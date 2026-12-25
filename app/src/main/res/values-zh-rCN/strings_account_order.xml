@@ -12,4 +12,5 @@
     <string name="account_order_sorted_by_name">已按名称排序%1$s</string>
     <string name="account_order_sorted_by_balance">已按余额排序%1$s</string>
     <string name="account_order_undo">撤销</string>
+    <string name="account_order_menu_section">账户和分组</string>
 </resources>
