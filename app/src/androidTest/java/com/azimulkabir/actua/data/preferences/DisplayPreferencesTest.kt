@@ -9,6 +9,8 @@ import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
+import com.azimulkabir.actua.ui.transactions.DefaultSwipeLeftAction
+import com.azimulkabir.actua.ui.transactions.DefaultSwipeRightAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -225,6 +227,15 @@ class DisplayPreferencesTest {
 
         assertTrue(DisplayPreferences(context).useRegularBottomBar)
         assertTrue(DisplayPreferences(context).hideTabBarOnScroll)
+    }
+
+    @Test fun transactionSwipesDefaultToEditAndCategorizeAndKeepAnEarlierChoice() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals(DefaultSwipeRightAction.key, DisplayPreferences(context).transactionSwipeRight)
+        assertEquals(DefaultSwipeLeftAction.key, DisplayPreferences(context).transactionSwipeLeft)
+
+        DisplayPreferences(context).transactionSwipeLeft = "delete"
+        assertEquals("delete", DisplayPreferences(context).transactionSwipeLeft)
     }
 
     @Test fun budgetSwipeDirectionsHaveDefaultsAndKeepAnEarlierOffChoice() {
