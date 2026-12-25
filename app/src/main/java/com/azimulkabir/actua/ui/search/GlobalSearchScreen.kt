@@ -4,22 +4,41 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextAlign
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
+import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +46,13 @@ import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.highlightMatches
+import com.azimulkabir.actua.ui.theme.DecorativeShape
+import com.azimulkabir.actua.ui.theme.MotionSpeed
+import com.azimulkabir.actua.ui.theme.PillShape
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
@@ -82,8 +108,9 @@ fun GlobalSearchScreen(
     onRenameSearch: (SavedGlobalSearch, String) -> Unit = { _, _ -> },
     onDeleteSearch: (SavedGlobalSearch) -> Unit = {},
 ) {
-    var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf(SearchFilter.ALL) }
+    val expressive = isExpressive()
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(SearchFilter.ALL) }
     var selectedTransaction by remember { mutableStateOf<Transaction?>(null) }
     var savingSearch by remember { mutableStateOf(false) }
     var managingSearch by remember { mutableStateOf<SavedGlobalSearch?>(null) }
@@ -114,6 +141,10 @@ fun GlobalSearchScreen(
             loading = false
         }
     }
+    // In Expressive the last results stay until the new ones arrive, so rows move to their new place.
+    val lastResults = remember { arrayOf(emptyList<Transaction>()) }
+    val shownTransactions = if (expressive && loading && page == 0) lastResults[0] else matchingTransactions
+    SideEffect { lastResults[0] = shownTransactions }
     val matchingAccounts = remember(term, accounts) { if (term.isBlank()) emptyList() else accounts.filter { it.name.contains(term, true) } }
     val matchingPayees = remember(term, payees) { if (term.isBlank()) emptyList() else payees.filter { it.contains(term, true) }.take(20) }
     val matchingCategories = remember(term, categories) { if (term.isBlank()) emptyList() else categories.filter { it.contains(term, true) }.take(20) }
@@ -123,18 +154,32 @@ fun GlobalSearchScreen(
         if (uri != null) onExportCsv?.invoke(term, uri)
     }
     val exportFileName = stringResource(R.string.search_export_csv_filename)
+    val fieldFocus = remember { FocusRequester() }
+    if (expressive) LaunchedEffect(Unit) { if (query.isEmpty()) fieldFocus.requestFocus() }
     Column(modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).focusRequester(fieldFocus),
             placeholder = { Text("Search Actua") },
             leadingIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") } },
-            trailingIcon = { Icon(Icons.Outlined.Search, "Search") },
+            trailingIcon = {
+                if (expressive) ClearButton(visible = query.isNotEmpty()) { query = "" }
+                else Icon(Icons.Outlined.Search, "Search")
+            },
             singleLine = true,
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = if (expressive) PillShape else MaterialTheme.shapes.extraLarge,
         )
-        androidx.compose.foundation.lazy.LazyRow(
+        if (expressive) {
+            ActuaChoiceGroup(
+                options = SearchFilter.entries.map { it to it.label },
+                selected = filter,
+                onSelect = { filter = it },
+                modifier = Modifier.padding(horizontal = 12.dp),
+                maxLines = 1,
+                scrolls = true,
+            )
+        } else androidx.compose.foundation.lazy.LazyRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
@@ -153,7 +198,7 @@ fun GlobalSearchScreen(
                     savedSearches.forEach { saved ->
                         val selected = saved.query == term && saved.scope == filter.name
                         Surface(
-                            shape = MaterialTheme.shapes.small,
+                            shape = if (expressive && selected) PillShape else MaterialTheme.shapes.small,
                             color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
                             border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.combinedClickable(
@@ -183,13 +228,15 @@ fun GlobalSearchScreen(
             }
         }
         if (term.isBlank()) {
+            if (expressive) SearchArt()
             Text("Search transactions, accounts, payees and categories",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(24.dp))
+                textAlign = if (expressive) TextAlign.Center else null,
+                modifier = (if (expressive) Modifier.fillMaxWidth() else Modifier).padding(24.dp))
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
-                    searchSection("Transactions", matchingTransactions) { transaction ->
+                    searchSection("Transactions", shownTransactions, expressive, { it.id }) { transaction ->
                         TransactionRow(
                             transaction = transaction,
                             hideDecimalPlaces = hideDecimalPlaces,
@@ -198,6 +245,8 @@ fun GlobalSearchScreen(
                             onClick = { selectedTransaction = transaction },
                             onLongClick = { selectedTransaction = transaction },
                             onClearedClick = { toggleCleared(transaction) },
+                            showDivider = !expressive,
+                            highlight = if (expressive) term else "",
                         )
                     }
                 }
@@ -219,15 +268,15 @@ fun GlobalSearchScreen(
                     }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.ACCOUNTS) {
-                    searchSection("Accounts", matchingAccounts) { account ->
-                        SearchRow(account.name, account.type, onClick = { onAccountClick(account.name) })
+                    searchSection("Accounts", matchingAccounts, expressive, { it.name }) { account ->
+                        SearchRow(account.name, term, account.type, onClick = { onAccountClick(account.name) })
                     }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.PAYEES) {
-                    searchSection("Payees", matchingPayees) { payee -> SearchRow(payee, onClick = { onPayeeClick(payee) }) }
+                    searchSection("Payees", matchingPayees, expressive, { it }) { payee -> SearchRow(payee, term, onClick = { onPayeeClick(payee) }) }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.CATEGORIES) {
-                    searchSection("Categories", matchingCategories) { category -> SearchRow(category, onClick = { onCategoryClick(category) }) }
+                    searchSection("Categories", matchingCategories, expressive, { it }) { category -> SearchRow(category, term, onClick = { onCategoryClick(category) }) }
                 }
             }
         }
@@ -278,9 +327,19 @@ fun GlobalSearchScreen(
 private fun <T> androidx.compose.foundation.lazy.LazyListScope.searchSection(
     title: String,
     values: List<T>,
+    expressive: Boolean,
+    id: (T) -> String,
     content: @Composable (T) -> Unit,
 ) {
     if (values.isEmpty()) return
+    if (expressive) {
+        item("header-$title") { ActuaSectionHeader(title, Modifier.sectionRowMotion(this)) }
+        val keys = rowKeys(title, values.map(id))
+        itemsIndexed(values, key = { index, _ -> keys[index] }) { index, value ->
+            ActuaGroupedItem(GroupPosition.of(index, values.size), Modifier.sectionRowMotion(this)) { content(value) }
+        }
+        return
+    }
     item("header-$title") {
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
@@ -288,18 +347,67 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.searchSection(
     items(values) { value -> content(value) }
 }
 
+/** A key for each row of the section [title]. Two rows may share a name, so repeats are numbered. */
+internal fun rowKeys(title: String, ids: List<String>): List<String> {
+    val seen = mutableMapOf<String, Int>()
+    return ids.map { id ->
+        val count = seen.getOrDefault(id, 0)
+        seen[id] = count + 1
+        "$title-$count-$id"
+    }
+}
+
+/** Rows fade in and out and spring to their new place as the results change. */
 @Composable
-private fun SearchRow(title: String, subtitle: String = "", trailing: String? = null, onClick: () -> Unit) {
+private fun Modifier.sectionRowMotion(scope: LazyItemScope): Modifier {
+    val motion = actuaMotion()
+    return with(scope) { animateItem(motion.effects(0), motion.spatial(0), motion.effects(0)) }
+}
+
+@Composable
+private fun ClearButton(visible: Boolean, onClick: () -> Unit) {
+    val motion = actuaMotion()
+    AnimatedVisibility(
+        visible,
+        enter = scaleIn(motion.spatial(0, MotionSpeed.Fast)) + fadeIn(motion.effects(0, MotionSpeed.Fast)),
+        exit = scaleOut(motion.effects(0, MotionSpeed.Fast)) + fadeOut(motion.effects(0, MotionSpeed.Fast)),
+    ) {
+        IconButton(onClick = onClick) { Icon(Icons.Outlined.Close, stringResource(R.string.widget_clear_search)) }
+    }
+}
+
+/** Shown until something is typed. */
+@Composable
+private fun SearchArt() {
+    Box(Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(112.dp)
+                .background(MaterialTheme.colorScheme.secondaryContainer, DecorativeShape.EmptyState.toShape()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Outlined.Search,
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchRow(title: String, term: String, subtitle: String = "", trailing: String? = null, onClick: () -> Unit) {
+    val expressive = isExpressive()
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(highlightMatches(title, if (expressive) term else ""), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         trailing?.let { Text(it, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp)) }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+    if (!expressive) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
 }
 
 @Composable

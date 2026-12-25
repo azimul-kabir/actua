@@ -7,6 +7,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -204,6 +206,7 @@ fun ActuaTonalIconButton(
 /**
  * One choice out of [options] (value to label), full width: Material's segmented buttons in Classic, and a connected
  * button group in Expressive, where the chosen button turns fully round and a pressed one widens.
+ * With [scrolls] the Expressive buttons keep the width of their labels and scroll sideways instead.
  */
 @Composable
 fun <T> ActuaChoiceGroup(
@@ -214,6 +217,7 @@ fun <T> ActuaChoiceGroup(
     enabled: Boolean = true,
     labelStyle: TextStyle? = null,
     maxLines: Int = Int.MAX_VALUE,
+    scrolls: Boolean = false,
 ) {
     if (!isExpressive()) {
         SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
@@ -230,7 +234,9 @@ fun <T> ActuaChoiceGroup(
     }
     val haptics = rememberActuaHaptics()
     Row(
-        modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        modifier.fillMaxWidth()
+            .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier.height(IntrinsicSize.Min))
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         options.forEachIndexed { index, (value, label) ->
@@ -253,15 +259,15 @@ fun <T> ActuaChoiceGroup(
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentPadding = PaddingValues(horizontal = Spacing.sm, vertical = Spacing.sm),
+                contentPadding = PaddingValues(horizontal = if (scrolls) Spacing.md else Spacing.sm, vertical = Spacing.sm),
                 interactionSource = interaction,
                 // One of a group, not a checkbox of its own.
-                modifier = Modifier.weight(weight).fillMaxHeight().heightIn(min = 48.dp)
+                modifier = (if (scrolls) Modifier else Modifier.weight(weight).fillMaxHeight()).heightIn(min = 48.dp)
                     .semantics { role = Role.RadioButton },
             ) {
-                if (options.size <= MAX_CHOICES_WITH_CHECK) SelectedCheck(checked)
+                if (scrolls || options.size <= MAX_CHOICES_WITH_CHECK) SelectedCheck(checked)
                 Text(
-                    label, Modifier.weight(1f, fill = false), maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+                    label, if (scrolls) Modifier else Modifier.weight(1f, fill = false), maxLines = maxLines, overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center, style = labelStyle ?: LocalTextStyle.current,
                 )
             }
