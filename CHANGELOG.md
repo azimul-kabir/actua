@@ -35,6 +35,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Settings dropdowns in the new design mark the current choice and open as wide as their row ([#2391](https://github.com/azimul-kabir/actua/pull/2391))
 - Swiping a transaction left now opens Categorize by default instead of deleting it; an action you chose earlier is kept ([#2395](https://github.com/azimul-kabir/actua/pull/2395))
 - Dates & schedules in the new design has even spacing and shows the weekend days in one row ([#2393](https://github.com/azimul-kabir/actua/pull/2393))
+- The To budget amount in the Budget table’s overview is only a little larger than the amounts beside it in the new design ([#2399](https://github.com/azimul-kabir/actua/pull/2399))
 
 ### Fixed
 

@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -17,6 +21,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,6 +33,8 @@ import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.DesignStyle
+import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -91,6 +99,40 @@ class BudgetOverviewAlignmentTest {
             label(R.string.budget_balance),
         ).map(::overviewLabelTop)
         tops.forEach { assertEquals("labels are on different lines: $tops", tops.first(), it, 1f) }
+    }
+
+    @Test fun theToBudgetAmountIsAStepLargerThanTheOthersInTheNewDesignOnly() {
+        var design by mutableStateOf(DesignStyle.Classic)
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides design) {
+                MaterialTheme {
+                    Box(Modifier.requiredWidth(600.dp)) {
+                        BudgetScreen(
+                            groups = emptyList(),
+                            overview = BudgetOverview(123_456L, 123_456L, 123_456L, 123_456L),
+                            budgetView = "Table",
+                            displayOptions = BudgetDisplayOptions(showSpent = true, showBudgetStatusBanners = false),
+                        )
+                    }
+                }
+            }
+        }
+
+        DesignStyle.entries.forEach { style ->
+            compose.runOnIdle { design = style }
+            compose.waitForIdle()
+            val amounts = compose.onAllNodesWithText(formatMoneyCents(123_456L, false), useUnmergedTree = true)
+            val count = amounts.fetchSemanticsNodes().size
+            assertEquals("$style: To budget, Budgeted, Spent and Balance", 4, count)
+            val widths = (0 until count).map { index ->
+                val results = mutableListOf<TextLayoutResult>()
+                amounts[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                results.single().multiParagraph.let { it.getLineRight(0) - it.getLineLeft(0) }
+            }
+            // To budget comes first and Balance last; both have the same weight, so their widths compare their sizes.
+            val expected = if (style == DesignStyle.Expressive) 15f / 13f else 1f
+            assertEquals("$style: $widths", expected, widths.first() / widths.last(), 0.03f)
+        }
     }
 
     @Test fun stackedOverviewUsesOneTappableSummaryLine() {
