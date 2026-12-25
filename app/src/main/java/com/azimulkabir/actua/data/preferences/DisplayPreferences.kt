@@ -19,6 +19,24 @@ class DisplayPreferences(context: Context) {
     private val activeBudget = ActiveBudgetStore(context)
 
     /**
+     * Stores [NEW_INSTALL_DEFAULTS] on the first run of a new install. Reading a switch still falls back to its older
+     * default, so an updated app looks the same to someone who never touched it. Called at app start, before
+     * anything else is stored here.
+     */
+    fun recordNewInstallDefaults(isFirstRun: () -> Boolean) {
+        if (preferences.all.isNotEmpty() || !isFirstRun()) return
+        preferences.edit().apply { NEW_INSTALL_DEFAULTS.forEach { (key, value) -> putBoolean(key, value) } }.apply()
+    }
+
+    /**
+     * Before a settings backup holding [backupKeys] is restored: a switch missing from it was never set there and had
+     * its older default, so this phone's new-install value makes way for that.
+     */
+    fun dropNewInstallDefaultsMissingFrom(backupKeys: Set<String>) {
+        preferences.edit().apply { (NEW_INSTALL_DEFAULTS.keys - backupKeys).forEach(::remove) }.apply()
+    }
+
+    /**
      * Currency, date, number and decimal choices are kept per budget, so switching budgets doesn't carry
      * one budget's formats into another. With no open budget they are kept under the plain [key].
      */
@@ -531,6 +549,13 @@ class DisplayPreferences(context: Context) {
         const val SHOW_BALANCE_PILLS = "show_balance_pills"
         const val SHOW_CATEGORY_ICONS = "show_category_icons"
         const val SHOW_GOAL_ICONS = "show_goal_icons"
+        /** Budget switches that start differently on a new install than on an app that is updated. */
+        val NEW_INSTALL_DEFAULTS = mapOf(
+            SHOW_CATEGORY_STATUS_DOTS to false,
+            SHOW_BALANCE_PILLS to false,
+            SHOW_GOAL_ICONS to false,
+            SHOW_CATEGORY_ICONS to true,
+        )
         const val FLAT_BUDGET_TABLE = "flat_budget_table"
         const val HIDE_FULLY_SPENT_CATEGORIES = "hide_fully_spent_categories"
         const val BUDGET_CATEGORY_VIEW = "budget_category_view"

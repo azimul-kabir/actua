@@ -11,7 +11,8 @@ Backups → Settings backup.
 
 - **Back up settings** asks for a file password and where to save the file. Keep the password: without it the file cannot be read.
 - **Restore settings** asks for the file and its password, shows how many settings it will replace, then applies them.
-  Some changes show after Actua is reopened.
+  Some changes show after Actua is reopened. Budget display options that start differently on a new install go back to
+  their older defaults when the file doesn't have them.
 
 ## File format
 

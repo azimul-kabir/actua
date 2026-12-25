@@ -25,6 +25,12 @@ class WhatsNewPreferences(context: Context) {
         info.firstInstallTime == info.lastUpdateTime
     }.getOrDefault(false)
 
+    /**
+     * Whether this is a new install that hasn't shown its main screen yet. The recorded version also rules out
+     * preferences copied from another phone, where the app itself counts as freshly installed.
+     */
+    fun isFirstRun(): Boolean = isFreshInstall() && lastSeenVersionCode == null
+
     companion object {
         internal const val PREFERENCES_NAME = "whats_new"
         internal const val LAST_SEEN_VERSION_CODE = "last_seen_version_code"

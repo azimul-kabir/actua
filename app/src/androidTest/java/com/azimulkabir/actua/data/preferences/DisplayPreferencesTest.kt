@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
+import com.azimulkabir.actua.data.settingsbackup.SettingsBackupService
+import com.azimulkabir.actua.data.settingsbackup.SettingsSnapshot
 import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
@@ -128,6 +130,53 @@ class DisplayPreferencesTest {
         assertEquals(true, preferences.showSpentColumn)
         assertEquals(true, preferences.showGroupTotals)
         assertEquals(false, preferences.conventionalAmountEntry)
+    }
+
+    private fun DisplayPreferences.budgetLook() =
+        budgetDisplayOptions.run { listOf(showCategoryStatusDots, showBalancePills, showGoalIcons, showCategoryIcons) }
+
+    @Test fun aNewInstallStartsWithTheQuieterBudgetAndKeepsItAfterAnUpdate() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        DisplayPreferences(context).recordNewInstallDefaults { true }
+
+        val updated = DisplayPreferences(context)
+        updated.recordNewInstallDefaults { false }
+        assertEquals(listOf(false, false, false, true), updated.budgetLook())
+        assertEquals(
+            BudgetDisplayOptions(showBalancePills = false, showGoalIcons = false, showCategoryIcons = true),
+            updated.budgetDisplayOptions,
+        )
+    }
+
+    @Test fun anUpdatedInstallKeepsItsBudgetLookWithoutEverHavingSetIt() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = DisplayPreferences(context)
+        preferences.recordNewInstallDefaults { false }
+        assertEquals(listOf(true, true, true, false), preferences.budgetLook())
+    }
+
+    @Test fun settingsAlreadyOnThePhoneAreNotTreatedAsANewInstall() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val preferences = DisplayPreferences(context)
+        preferences.appearance = "Dark"
+        preferences.recordNewInstallDefaults { true }
+        assertEquals(listOf(true, true, true, false), preferences.budgetLook())
+    }
+
+    @Test fun restoringAnOlderInstallsBackupBringsBackItsBudgetLook() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        DisplayPreferences(context).recordNewInstallDefaults { true }
+
+        SettingsBackupService(context).restore(
+            SettingsSnapshot(
+                createdAt = "2026-12-25T00:00:00Z",
+                preferences = mapOf("display_preferences" to mapOf("show_goal_icons" to false)),
+                serverUrl = "", fallbackServerUrl = "", login = null,
+            ),
+            restoreLogin = false,
+        )
+
+        assertEquals(listOf(true, true, false, false), DisplayPreferences(context).budgetLook())
     }
 
     @Test fun balancePillsDefaultOnAndPersistWhenDisabled() {
