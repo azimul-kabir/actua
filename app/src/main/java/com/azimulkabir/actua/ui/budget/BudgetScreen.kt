@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.budget
 
+import androidx.compose.ui.draw.scale
 import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -394,6 +395,7 @@ fun BudgetScreen(
         if (CelebrationPolicy.readyToBudgetReachedZero(baselineMonth, baselineCents, month, overview.toBudgetCents)) celebrate()
         celebrationBaseline = month to overview.toBudgetCents
     }
+    val moneyFlights = rememberMoneyFlights()
     val showHidden = displayOptions.showHidden
     val showSpent = displayOptions.showSpent
     val showProgressBars = displayOptions.showProgressBars
@@ -511,8 +513,10 @@ fun BudgetScreen(
     }
 
     CompositionLocalProvider(LocalShowBalancePills provides showBalancePills, LocalShowGoalIcons provides showGoalIcons, LocalTableStyle provides tableStyle,
+        LocalBudgetMonth provides month,
         LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage(covered = categoryDetails != null)) {
         val screenWidth = maxWidth
+        moneyFlights?.Overlay(hideDecimalPlaces, this)
         Column(modifier = Modifier.fillMaxSize()) {
             BudgetToolbar(
                 month = month,
@@ -623,6 +627,7 @@ fun BudgetScreen(
             val categoryRow: @Composable (BudgetGroup, BudgetCategory, Int, Int, Boolean) -> Unit = { group, category, index, count, visible ->
                 AnimatedVisibility(
                     visible = visible,
+                    modifier = moneyFlights?.place(group.name, category.name) ?: Modifier,
                     enter = motion.reveal(),
                     exit = motion.conceal(),
                 ) {
@@ -715,6 +720,10 @@ fun BudgetScreen(
             // The summary and the banners under it are one block, rounded at its ends.
             val overspentShown = showBudgetStatusBanners && overspentCategories.isNotEmpty()
             val uncategorizedShown = showBudgetStatusBanners && uncategorizedTransactions.isNotEmpty()
+            // A banner on its way out keeps what it said, rather than counting down to nothing first.
+            val overspentBanner = lastWhile(overspentCategories.isNotEmpty(), totalOverspentCents to overspentCategories.size)
+            val uncategorizedBanner =
+                lastWhile(uncategorizedTransactions.isNotEmpty(), totalUncategorizedCents to uncategorizedTransactions.size)
             CompositionLocalProvider(LocalTableLayout provides tableLayout) { LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().slidesInOnMonthChange(month),
@@ -724,6 +733,7 @@ fun BudgetScreen(
                 item(key = "budget-overview", contentType = "budget-overview") {
                     this@Column.AnimatedVisibility(
                         visible = showOverview,
+                        modifier = moneyFlights?.place(null, null) ?: Modifier,
                         enter = motion.reveal(),
                         exit = motion.conceal(),
                     ) {
@@ -751,8 +761,8 @@ fun BudgetScreen(
                         exit = motion.conceal(),
                     ) {
                         OverspentWarningBanner(
-                            totalOverspentCents = totalOverspentCents,
-                            categoryCount = overspentCategories.size,
+                            totalOverspentCents = overspentBanner.first,
+                            categoryCount = overspentBanner.second,
                             hideDecimalPlaces = hideDecimalPlaces,
                             place = BandPlace(first = !showOverview, last = !uncategorizedShown),
                             onClick = {
@@ -773,8 +783,8 @@ fun BudgetScreen(
                         exit = motion.conceal(),
                     ) {
                         UncategorizedWarningBanner(
-                            totalUncategorizedCents = totalUncategorizedCents,
-                            transactionCount = uncategorizedTransactions.size,
+                            totalUncategorizedCents = uncategorizedBanner.first,
+                            transactionCount = uncategorizedBanner.second,
                             hideDecimalPlaces = hideDecimalPlaces,
                             place = BandPlace(first = !showOverview && !overspentShown, last = true),
                             onClick = onShowUncategorizedTransactions,
@@ -927,6 +937,7 @@ fun BudgetScreen(
             hideDecimalPlaces = hideDecimalPlaces,
             onFundGoal = { amount ->
                 selectedCategory = null
+                moneyFlights?.start(null, null, parent.name, category.name, amount)
                 onSummaryMove(parent.name, category.name, amount, false)
             },
             budgetActions = category.id != null && (!category.isIncome || overview.toBudgetCents == null),
@@ -1151,6 +1162,7 @@ fun BudgetScreen(
                 editingBudget = null
             },
             onMove = { fromGroup, fromCategory, toGroup, toCategory, amount ->
+                moneyFlights?.start(fromGroup, fromCategory, toGroup, toCategory, amount)
                 onTransferBudget(fromGroup, fromCategory, toGroup, toCategory, amount)
                 editingBudget = null
             },
@@ -1186,7 +1198,10 @@ fun BudgetScreen(
             hideDecimalPlaces = hideDecimalPlaces,
             onDismiss = { budgetSummaryOpen = false },
             onMoveToCategory = { group, category, amount ->
-                onSummaryMove(group, category, amount, (overview.toBudgetCents ?: 0L) < 0L)
+                val covering = (overview.toBudgetCents ?: 0L) < 0L
+                if (covering) moneyFlights?.start(group, category, null, null, amount)
+                else moneyFlights?.start(null, null, group, category, amount)
+                onSummaryMove(group, category, amount, covering)
                 budgetSummaryOpen = false
             },
             onHoldForNextMonth = { amount ->
@@ -1276,6 +1291,7 @@ fun BudgetScreen(
                 movingBudget = null
             },
             onMove = { fromGroup, fromCategory, toGroup, toCategory, amount ->
+                moneyFlights?.start(fromGroup, fromCategory, toGroup, toCategory, amount)
                 onTransferBudget(fromGroup, fromCategory, toGroup, toCategory, amount)
                 movingBudget = null
             },
@@ -1311,6 +1327,7 @@ fun BudgetScreen(
                 autoAssignBudget = null
             },
             onMove = { fromGroup, fromCategory, toGroup, toCategory, amount ->
+                moneyFlights?.start(fromGroup, fromCategory, toGroup, toCategory, amount)
                 onTransferBudget(fromGroup, fromCategory, toGroup, toCategory, amount)
                 autoAssignBudget = null
             },
@@ -1797,6 +1814,15 @@ private fun PlanBudgetOverview(
             }
         }
     }
+}
+
+/** [value] while [current] is true, and after that the last one from when it was. */
+@Composable
+private fun <T : Any> lastWhile(current: Boolean, value: T): T {
+    val last = remember { arrayOf<Any>(value) }
+    if (current) last[0] = value
+    @Suppress("UNCHECKED_CAST")
+    return last[0] as T
 }
 
 @Composable
@@ -2866,13 +2892,15 @@ private fun AmountColumn(
         horizontalAlignment = Alignment.End,
     ) {
         if (showLabel) ColumnLabel(label, MaterialTheme.typography.labelSmall)
-        TableAmountText(formatMoneyCents(amount, hideDecimalPlaces),
-            fontWeight = if (balance) FontWeight.Bold else FontWeight.SemiBold,
-            color = when {
-                showLabel && balance && amount != 0L -> statusTextColor(signedBalanceColor(amount)!!, tinted = false)
-                muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                else -> MaterialTheme.colorScheme.onSurface
-            }, modifier = Modifier.padding(start = TableAmountGap))
+        AmountChange(amount) { shown ->
+            TableAmountText(formatMoneyCents(shown, hideDecimalPlaces),
+                fontWeight = if (balance) FontWeight.Bold else FontWeight.SemiBold,
+                color = when {
+                    showLabel && balance && shown != 0L -> statusTextColor(signedBalanceColor(shown)!!, tinted = false)
+                    muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                    else -> MaterialTheme.colorScheme.onSurface
+                }, modifier = Modifier.padding(start = TableAmountGap))
+        }
     }
 }
 
@@ -3424,13 +3452,15 @@ private fun InlineCalculatorAmount(label: String, amount: String, modifier: Modi
 
 @Composable
 private fun CategoryAmount(amount: Long, hideDecimalPlaces: Boolean, muted: Boolean = false) {
-    TableAmountText(
-        formatMoneyCents(amount, hideDecimalPlaces),
-        fontWeight = FontWeight.Normal,
-        color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-        else MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.End,
-    )
+    AmountChange(amount) { shown ->
+        TableAmountText(
+            formatMoneyCents(shown, hideDecimalPlaces),
+            fontWeight = FontWeight.Normal,
+            color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+            else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.End,
+        )
+    }
 }
 
 private val MinShrinkFontSize = 9.sp
@@ -3502,12 +3532,12 @@ internal fun BalancePill(
         BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
     }
     val shownFill by animateColorAsState(pillFill, actuaMotion().effects(0), label = "balancePill")
+    val crossing = zeroCrossing(amount)
     Surface(
-        modifier = modifier,
-        shape = shape,
+        modifier = if (crossing > 0f) modifier.scale(1f + 0.12f * crossing) else modifier,
+        shape = if (crossing > 0f) RoundedCornerShape(percent = (50 - 30 * crossing).toInt().coerceIn(0, 50)) else shape,
         color = if (isExpressive()) shownFill else pillFill,
     ) {
-        val text = formatMoneyCents(amount, hideDecimalPlaces)
         val weight = if (tone == BalancePillTone.EMPTY) FontWeight.Normal else fontWeight
         val padding = Modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding)
         val funding = targetFunding.takeIf { LocalShowGoalIcons.current }
@@ -3525,14 +3555,28 @@ internal fun BalancePill(
                         tint = color,
                     )
                 }
-                if (tableAmount) TableAmountText(text, fontWeight = weight, color = color, style = textStyle)
-                else ShrinkToFitText(text = text, style = textStyle, fontWeight = weight, color = color)
+                BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color)
             }
-        } else if (tableAmount) {
-            TableAmountText(text, fontWeight = weight, color = color, style = textStyle, modifier = padding)
         } else {
-            ShrinkToFitText(text = text, style = textStyle, fontWeight = weight, color = color, modifier = padding)
+            BalancePillAmount(amount, hideDecimalPlaces, tableAmount, textStyle, weight, color, padding)
         }
+    }
+}
+
+@Composable
+private fun BalancePillAmount(
+    amount: Long,
+    hideDecimalPlaces: Boolean,
+    tableAmount: Boolean,
+    style: androidx.compose.ui.text.TextStyle,
+    fontWeight: FontWeight,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    AmountChange(amount) { shown ->
+        val text = formatMoneyCents(shown, hideDecimalPlaces)
+        if (tableAmount) TableAmountText(text, fontWeight = fontWeight, color = color, style = style, modifier = modifier)
+        else ShrinkToFitText(text = text, style = style, fontWeight = fontWeight, color = color, modifier = modifier)
     }
 }
 
