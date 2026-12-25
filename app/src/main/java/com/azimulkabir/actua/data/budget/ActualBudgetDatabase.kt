@@ -1635,24 +1635,10 @@ class ActualBudgetDatabase private constructor(
             }
         }
         val searchClause = if (query.isNullOrBlank()) "" else {
-            // Bind a literal substring: %, _ and backslash are user text, not wildcards.
-            val pattern = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-            val terms = TransactionSearchTerms.parse(query, fetchDateFormat(), today)
-            val amountMatch = terms.amountRangeCents?.let { range ->
-                " OR ABS(%s.amount) BETWEEN CAST(? AS INTEGER) AND CAST(? AS INTEGER)" to
-                    listOf(range.first.toString(), range.last.toString())
-            }
-            val dateMatch = terms.dates.takeIf { it.isNotEmpty() }?.let { dates ->
-                " OR t.date IN (${dates.joinToString { "CAST(? AS INTEGER)" }})" to dates.map(Int::toString)
-            }
-            repeat(5) { args += pattern }
-            dateMatch?.let { args += it.second }
-            amountMatch?.let { args += it.second }
-            repeat(5) { args += pattern }
-            amountMatch?.let { args += it.second }
-            transactionSearchClause
-                .replace("/*PARENT_EXTRA*/", (dateMatch?.first.orEmpty()) + (amountMatch?.first?.format("t").orEmpty()))
-                .replace("/*CHILD_EXTRA*/", amountMatch?.first?.format("child").orEmpty())
+            val search = TransactionSearchTerms.parseWords(query, fetchDateFormat(), today)
+            val everyWord = search.words.joinToString(" AND ") { word -> searchWordClause(word, args) }
+            val wholeAmount = search.wholeAmountRangeCents?.let { " OR " + amountClause("t", it, args) }.orEmpty()
+            " AND (($everyWord)$wholeAmount)"
         }
         args += limit.toString()
         args += offset.toString()
@@ -1661,6 +1647,36 @@ class ActualBudgetDatabase private constructor(
             while (cursor.moveToNext()) rows += cursor.toActualTransaction()
         }
         return withSplitPortions(rows)
+    }
+
+    /** SQL for the rows with [word] in any searched field, or in one of their split lines. Its values are added to [args]. */
+    private fun searchWordClause(word: TransactionSearchWords.Word, args: MutableList<String>): String {
+        // Bind a literal substring: %, _ and backslash are user text, not wildcards.
+        val pattern = "%" + word.text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        val terms = word.terms
+        repeat(5) { args += pattern }
+        val parentExtra = buildString {
+            if (terms.dates.isNotEmpty()) append(" OR t.date IN (${integers(terms.dates, args)})")
+            if (terms.months.isNotEmpty()) append(" OR (t.date / 100) % 100 IN (${integers(terms.months, args)})")
+            terms.year?.let { append(" OR t.date / 10000 = ${integers(listOf(it), args)}") }
+            terms.amountRangeCents?.let { append(" OR " + amountClause("t", it, args)) }
+        }
+        repeat(5) { args += pattern }
+        val childExtra = terms.amountRangeCents?.let { " OR " + amountClause("child", it, args) }.orEmpty()
+        return transactionSearchWordClause
+            .replace("/*PARENT_EXTRA*/", parentExtra)
+            .replace("/*CHILD_EXTRA*/", childExtra)
+    }
+
+    private fun integers(values: List<Int>, args: MutableList<String>): String {
+        values.mapTo(args, Int::toString)
+        return values.joinToString { "CAST(? AS INTEGER)" }
+    }
+
+    private fun amountClause(table: String, cents: LongRange, args: MutableList<String>): String {
+        args += cents.first.toString()
+        args += cents.last.toString()
+        return "ABS($table.amount) BETWEEN CAST(? AS INTEGER) AND CAST(? AS INTEGER)"
     }
 
     /** Attaches the live split lines of every split parent in [rows]. */
@@ -2981,8 +2997,8 @@ class ActualBudgetDatabase private constructor(
 
         /** The id Actual 26.11 uses for the All Accounts list: its preference is `hide-reconciled-all`. */
         const val ALL_ACCOUNTS_VIEW_ID = "all"
-        private const val transactionSearchClause = """
-            AND (
+        private const val transactionSearchWordClause = """
+            (
                 COALESCE(pa.name, p.name, cpa.name, cp.name,
                          CASE WHEN t.isParent = 1 THEN 'Split' ELSE '' END) LIKE ? ESCAPE '\'
                 OR COALESCE(c.name, CASE WHEN t.isParent = 1 THEN 'Split' ELSE 'Uncategorized' END) LIKE ? ESCAPE '\'

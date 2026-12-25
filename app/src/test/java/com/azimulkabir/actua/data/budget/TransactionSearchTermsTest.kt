@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Locale
 
 class TransactionSearchTermsTest {
     private val today = LocalDate.of(2026, 9, 15)
@@ -47,6 +48,36 @@ class TransactionSearchTermsTest {
         assertEquals(listOf(20260305), terms("05/03/26").dates)
         assertEquals(listOf(20260305), terms("05/03").dates)
         assertEquals(listOf(20260503), terms("05/03", "MM/dd/yyyy").dates)
+    }
+
+    private fun words(search: String, locale: Locale = Locale.ENGLISH) =
+        TransactionSearchTerms.parseWords(search, "dd/MM/yyyy", today, locale)
+
+    @Test
+    fun monthAndYearWordsAreOnlyDatesNextToOtherWords() {
+        val coffee = words("coffee march 2026").words
+        assertEquals(listOf(emptyList(), listOf(3), emptyList()), coffee.map { it.terms.months })
+        assertEquals(listOf(null, null, 2026), coffee.map { it.terms.year })
+        assertEquals(emptyList<Int>(), words("march").words.single().terms.months)
+        assertNull(words("2026").words.single().terms.year)
+    }
+
+    @Test
+    fun monthsAreReadInTheAppLanguageAndEnglishFromThreeLetters() {
+        assertEquals(listOf(9), TransactionSearchTerms.parseMonths("Sept.", Locale.ENGLISH))
+        assertEquals(emptyList<Int>(), TransactionSearchTerms.parseMonths("ma", Locale.ENGLISH))
+        assertEquals(listOf(6, 7), TransactionSearchTerms.parseMonths("jui", Locale.FRENCH))
+        assertEquals(listOf(3), TransactionSearchTerms.parseMonths("март", Locale.forLanguageTag("ru")))
+        assertEquals(listOf(3), TransactionSearchTerms.parseMonths("march", Locale.GERMAN))
+    }
+
+    @Test
+    fun eachWordIsReadOnItsOwnAndTheWholeTextAsAnAmount() {
+        val search = words("rent 42.50 05/03/2026")
+        assertEquals(4250L..4250L, search.words[1].terms.amountRangeCents)
+        assertEquals(listOf(20260305), search.words[2].terms.dates)
+        assertNull(search.wholeAmountRangeCents)
+        assertEquals(123450L..123450L, words("1 234.50").wholeAmountRangeCents)
     }
 
     @Test

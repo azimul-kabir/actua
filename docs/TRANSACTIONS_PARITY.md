@@ -130,13 +130,14 @@ Upstream: `v_transactions`
 ([`LC/server/aql/schema/index.ts#L385-L432`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/aql/schema/index.ts#L385-L432)),
 `transactionsSearch` and `uncategorizedTransactions`
 ([`DC/queries/index.ts#L83-L136`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/desktop-client/src/queries/index.ts#L83-L136)).
-Actua: `ActualBudgetDatabase.fetchTransactions` (`:963`), `transactionSearchClause` (`:1654`).
+Actua: `ActualBudgetDatabase.fetchTransactions` (`:963`), `transactionSearchWordClause` (`:1654`).
 
 | Behavior | Actual | Actua | Status |
 | --- | --- | --- | --- |
 | Order `date DESC, starting_balance_flag, sort_order DESC, id`; split children follow their parent | `v_transactions` | same `ORDER BY`; children ordered `sort_order DESC` | Match |
 | Rows with no date or account, orphan children and children of deleted parents are hidden | `v_transactions_internal(_alive)` | `transactionSelect` / `transactionChildSelect` | Match (see [DATABASE_ARCHIVE_PARITY.md](DATABASE_ARCHIVE_PARITY.md)) |
 | Search: payee, transfer account, notes, category, account name | `transactionsSearch` | the same fields, plus `imported_description` and split children | Match; the extra fields are **Intentional** |
+| Search of several words | the whole text in one field | every word, each in any field (`TransactionSearchTerms.parseWords`); a split matches when its lines cover the words between them, and next to other words a month name or a year matches the date | **Intentional** ([#2343](https://github.com/azimul-kabir/actua/issues/2343)). Test: `everySearchWordCanMatchADifferentField` |
 | Search by amount or date | `transactionsSearch` | `TransactionSearchTerms`: a decimal such as `42.50` matches that absolute amount in cents, a whole number such as `42` matches 42.00–42.99, and split lines match too; a date reads in the synced `dateFormat` (default `MM/dd/yyyy`), including a short year and day-month (current year) | Match ([#751](https://github.com/azimul-kabir/actua/issues/751)). Tests: `TransactionSearchTermsTest`, `searchMatchesAbsoluteAmountsAndDatesInTheBudgetDateFormat` |
 | Uncategorized: on-budget, no category, not a split parent, and not a transfer (or a transfer to an off-budget account) | `uncategorizedTransactions` | same predicate on the payee's transfer account, showing a split under its parent when an eligible child matches | Match ([#745](https://github.com/azimul-kabir/actua/issues/745)). Test: `TransactionParityTest.uncategorizedFilterIncludesTransfersLeavingTheBudgetOnly` |
 | Saved transaction filters with an "is between" date or amount condition ([#8878](https://github.com/actualbudget/actual/pull/8878)) | `conditionsToAQL`, `FiltersMenu` | Actua has no transaction filter-condition editor or saved-filter reader. The operator is evaluated by the shared rules engine, so rules and custom report conditions understand it, and the shared condition editor offers it for dates and amounts | Match for rules and reports; saved transaction filters are not read |
