@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.model
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
+
 /**
  * Exact schedule facts needed by the budget-template planner.
  *
@@ -20,10 +22,12 @@ data class BudgetScheduleFunding(
     val interval: Int = 1,
     /** The next occurrence on or after the month's first day. */
     val nextDate: java.time.LocalDate? = null,
-    /** Occurrences from [nextDate] to the end of its month, which upstream sums into one target. */
+    /** Occurrences from [nextDate] to the end of its budget month, which upstream sums into one target. */
     val occurrencesInDueMonth: Int = 1,
     /** False when the schedule's rule has no amount condition: it budgets 0 and takes no adjustment. */
     val hasAmount: Boolean = true,
+    /** The days each budget month covers, to tell which month an occurrence is due in. */
+    val budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
 ) {
     val referenceNames: Set<String> = buildSet {
         add(id)

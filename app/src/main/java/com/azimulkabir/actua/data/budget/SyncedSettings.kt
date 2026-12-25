@@ -20,6 +20,12 @@ internal object SyncedSettings {
     const val CONVENTIONAL_AMOUNT_ENTRY = "conventionalAmountEntry"
     const val MONTH_START = "monthStart"
 
+    /**
+     * "Budget follows month start day". Not in [keys]: the budget is calculated straight from the synced row, never
+     * from a copy on this device, so every device counts the same spending in each month (see [BudgetMonths]).
+     */
+    const val BUDGET_FOLLOWS_MONTH_START = "budgetFollowsMonthStart"
+
     val keys: List<String> = listOf(
         SHOW_HIDDEN_CATEGORIES, SHOW_BUDGET_PROGRESS_BARS, SHOW_GROUP_TOTALS, SHOW_BALANCE_PILLS,
         SHOW_GOAL_ICONS, HIDE_INCOME_GROUP, SHOW_ACCOUNT_RUNNING_BALANCE, CONVENTIONAL_AMOUNT_ENTRY, MONTH_START,

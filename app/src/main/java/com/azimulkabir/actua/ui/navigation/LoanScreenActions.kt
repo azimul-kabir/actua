@@ -41,6 +41,6 @@ internal fun rememberLoanTarget(
 ): Long? {
     val categoryId = loans.firstOrNull { it.accountId == loanAccount?.id }?.config?.categoryId ?: return null
     return remember(dataVersion, categoryId) {
-        repository.loanTargetMonthly(categoryId, java.time.YearMonth.now().toString())
+        repository.loanTargetMonthly(categoryId, repository.currentMonth())
     }
 }

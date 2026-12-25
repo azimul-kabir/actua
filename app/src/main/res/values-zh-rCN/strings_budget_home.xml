@@ -357,6 +357,12 @@
     <string name="home_summary_start_earlier">将周期起始日提前一天</string>
     <string name="home_summary_start_later">将周期起始日推后一天</string>
     <string name="home_summary_start_description">第 1 天即日历月。如果您在月中发薪，请选择其他日期；这样主页摘要、自定义报表的月份预设（本月、上月、最近 N 个月）以及“摘要”“现金流”和“桑基图”卡片的默认范围，就会从该日起算到下一周期起始日的前一天。此设置会随此预算同步；Actual 显示的是日历月。天数较少的月份使用其最后一天。</string>
+    <string name="budget_follows_month_start">预算跟随每月起始日</string>
+    <string name="budget_follows_month_start_description">预算月份从您的起始日开始，支出和余额与您的发薪周期一致。适用于您所有设备上的此预算。</string>
+    <string name="budget_follows_month_start_unavailable">请选择 1 日以外的起始日以使用此功能。</string>
+    <string name="budget_follows_month_start_confirm_title">将您的起始日用于预算？</string>
+    <string name="budget_follows_month_start_confirm_body">支出、余额和待分配金额将从您的起始日开始计算，包括过去的月份。使用自然月的应用（例如网页版 Actual）会为此预算显示不同的金额。\n\n您已设定的预算金额不会改变。开启期间由模板或弥补超支填入的金额，在关闭后仍会保留。\n\n节假日列表不会移动预算月份。</string>
+    <string name="budget_follows_month_start_confirm">开启</string>
     <string name="home_summary_start_adjustment_title">如果起始日是周末</string>
     <string name="home_summary_adjustment_none">保持该日期</string>
     <string name="home_summary_adjustment_previous">上一个工作日</string>

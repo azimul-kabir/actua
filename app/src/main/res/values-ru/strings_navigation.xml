@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">Чтение заметок шаблона</string>
     <string name="navigation_updating_automatic_holds">Обновление автоматических откладываний</string>
     <string name="navigation_change_budget_type">Изменить тип бюджета</string>
+    <string name="navigation_change_budget_months">Изменить месяцы бюджета</string>
     <string name="navigation_reopening_account">Повторное открытие счёта</string>
     <string name="navigation_closing_account">Закрытие счёта</string>
     <string name="navigation_force_closing_account">Принудительное закрытие счёта</string>

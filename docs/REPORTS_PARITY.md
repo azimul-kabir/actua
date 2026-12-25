@@ -112,7 +112,9 @@ The month start day syncs between Actua devices ([SETTINGS_SYNC.md](SETTINGS_SYN
 values. Spent Sankey maps fixed `YYYY-MM` bounds to their named pay periods and expanded month
 presets to the rolling pay periods ending in the period containing today (#1958). Explicit date
 ranges retain their existing behavior. Budgeted Sankey, Spending, Budget Analysis and Calendar
-use calendar months because their data uses monthly budget cells or calendar grids.
+use calendar months because their data uses monthly budget cells or calendar grids. With Budget follows month
+start day on ([SETTINGS_SYNC.md](SETTINGS_SYNC.md)), the budget cells they read count pay periods, so Budget Analysis,
+Budgeted Sankey and formula budget queries show each budget month's pay period under its month name.
 
 Tests: `TimeFrameTest`, `IntervalPointsTest`, `SavedReportSummaryTest`, `src/androidTest/.../data/reports/CoreReportEngineTest.slidingWindowKeepsConfiguredMonthCount`,
 `CalendarTest`.

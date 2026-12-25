@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.home
 
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 
 /**
  * The span the Home Income / Spent / Net summary covers: from a [MonthStartRule]'s start day of the
@@ -10,6 +11,9 @@ import java.time.YearMonth
  * previous or next working day. Display-only; it never changes budget months or stored data.
  */
 data class HomeSummaryPeriod(val start: LocalDate, val endInclusive: LocalDate) {
+    /** How many days the period has, both ends included. */
+    val days: Int get() = (ChronoUnit.DAYS.between(start, endInclusive) + 1).toInt()
+
     /** True when [yyyymmdd] (Actual's day integer) falls inside the period. */
     operator fun contains(yyyymmdd: Int): Boolean = yyyymmdd in start.toDayInt()..endInclusive.toDayInt()
 

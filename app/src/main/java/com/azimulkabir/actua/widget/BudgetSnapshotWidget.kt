@@ -46,7 +46,9 @@ internal object BudgetSnapshotWidget {
                 return BudgetData(context.getString(R.string.widget_no_budget), "—", "—", "—", hasBudget = false)
             }
             val overview = repository.budgetOverview()
-            val month = YearMonth.now()
+            val months = repository.budgetMonths()
+            // A budget month that isn't a calendar month is named by its dates, as in the Budget tab.
+            val month = months.customPeriod(months.current().toString())?.let { periodDates(context, it) } ?: YearMonth.now()
                 .format(DateTimeFormatter.ofPattern("MMMM yyyy", context.resources.configuration.locales[0]))
             return BudgetData(
                 month,

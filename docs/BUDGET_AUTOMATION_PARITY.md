@@ -132,7 +132,8 @@ in the same preview and atomic confirmation path. Remainder rows with an embedde
 or monthly cap are now accepted as editable supported definitions and their per-month limit is
 applied before the remainder allocation is finalized. The preview identifies every category with
 such a cap. Daily limits multiply by the selected calendar month's length; weekly limits count
-occurrences from the stored weekly start date that fall in the selected month. If prior-month
+occurrences from the stored weekly start date that fall in the selected month (its pay period with
+[Budget follows month start day](SETTINGS_SYNC.md) on). If prior-month
 carryover already exceeds the cap, `hold=true` preserves it and budgets nothing, while `hold=false`
 emits the negative excess release that Actual uses to return the excess to Ready to Budget.
 Remainder distribution uses integer-cent quotient/remainder allocation in stable category order,

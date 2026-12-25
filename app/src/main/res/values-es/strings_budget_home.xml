@@ -373,6 +373,12 @@
     <string name="home_summary_start_earlier">Comenzar el período un día antes</string>
     <string name="home_summary_start_later">Comenzar el período un día después</string>
     <string name="home_summary_start_description">El día 1 corresponde al mes calendario. Elige otro día si cobras a mediados de mes; el resumen de Inicio, los períodos predefinidos de los informes personalizados (Este mes, Mes pasado, Últimos N meses) y el intervalo predeterminado de las tarjetas de Resumen, Flujo de caja y Sankey abarcarán desde ese día hasta el anterior al mismo día del mes siguiente. Este ajuste se sincroniza con este presupuesto; Actual muestra meses calendario. En los meses cortos se utiliza el último día.</string>
+    <string name="budget_follows_month_start">El presupuesto sigue el día de inicio del mes</string>
+    <string name="budget_follows_month_start_description">Los meses del presupuesto empiezan en tu día de inicio, para que los gastos y saldos coincidan con tu periodo de cobro. Se aplica a este presupuesto en todos tus dispositivos.</string>
+    <string name="budget_follows_month_start_unavailable">Elige un día de inicio distinto del 1 para usar esta opción.</string>
+    <string name="budget_follows_month_start_confirm_title">¿Usar tu día de inicio en el presupuesto?</string>
+    <string name="budget_follows_month_start_confirm_body">Los gastos, los saldos y lo que queda por presupuestar se contarán desde tu día de inicio, también en meses pasados. Las apps que usan meses naturales, como Actual en la web, mostrarán importes distintos para este presupuesto.\n\nLos importes que presupuestaste no cambian. Los que se rellenen con plantillas o al cubrir excesos mientras esté activado se mantienen si lo desactivas.\n\nTu lista de festivos no mueve los meses del presupuesto.</string>
+    <string name="budget_follows_month_start_confirm">Activar</string>
     <string name="home_summary_start_adjustment_title">Si el día de inicio cae en fin de semana</string>
     <string name="home_summary_adjustment_none">Mantener ese día</string>
     <string name="home_summary_adjustment_previous">Día laborable anterior</string>

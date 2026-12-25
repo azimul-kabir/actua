@@ -58,11 +58,14 @@ internal fun SyncDisplaySettingsEffect(
     budgetId: String?,
     dataVersion: Int,
     local: Map<String, String>,
+    /** Called after a changed month start is written: a budget that follows it has to be read again. */
+    onMonthStartWritten: () -> Unit,
     apply: (Map<String, String>) -> Unit,
 ) {
     val context = LocalContext.current
     val store = remember(context) { SyncedSettingsBase(context) }
     val currentApply by rememberUpdatedState(apply)
+    val currentOnMonthStartWritten by rememberUpdatedState(onMonthStartWritten)
     LaunchedEffect(repository, budgetId, dataVersion, local) {
         val id = budgetId?.takeIf { repository.isUsingActualBudget } ?: return@LaunchedEffect
         // Stepping the month start day changes [local] on every tap; only the day it settles on is written.
@@ -74,5 +77,6 @@ internal fun SyncDisplaySettingsEffect(
         if (ActiveBudgetStore(context).budgetId != id) return@LaunchedEffect
         store.save(id, plan.base)
         if (plan.apply.isNotEmpty()) currentApply(plan.apply)
+        if (SyncedSettings.MONTH_START in plan.write) currentOnMonthStartWritten()
     }
 }

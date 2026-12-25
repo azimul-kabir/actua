@@ -365,6 +365,12 @@
     <string name="home_summary_start_earlier">Zeitraum einen Tag früher beginnen</string>
     <string name="home_summary_start_later">Zeitraum einen Tag später beginnen</string>
     <string name="home_summary_start_description">Tag 1 entspricht dem Kalendermonat. Wähle einen anderen Tag, wenn du Mitte des Monats bezahlt wirst; die Startübersicht, die Monatsvorgaben benutzerdefinierter Berichte (Dieser Monat, Letzter Monat, Letzte N Monate) und der Standardzeitraum der Karten „Zusammenfassung“, „Cashflow“ und „Sankey“ laufen dann von diesem Tag bis zum Tag vor dem nächsten. Die Einstellung wird mit diesem Budget synchronisiert; Actual zeigt Kalendermonate. Kurze Monate nutzen ihren letzten Tag.</string>
+    <string name="budget_follows_month_start">Budget folgt dem Monatsbeginn</string>
+    <string name="budget_follows_month_start_description">Budgetmonate beginnen an deinem Starttag, sodass Ausgaben und Salden zu deinem Gehaltszeitraum passen. Gilt für dieses Budget auf allen deinen Geräten.</string>
+    <string name="budget_follows_month_start_unavailable">Wähle einen anderen Starttag als 1, um dies zu nutzen.</string>
+    <string name="budget_follows_month_start_confirm_title">Deinen Starttag für das Budget verwenden?</string>
+    <string name="budget_follows_month_start_confirm_body">Ausgaben, Salden und der noch zu budgetierende Betrag werden ab deinem Starttag gezählt, auch in vergangenen Monaten. Apps mit Kalendermonaten, etwa Actual im Web, zeigen für dieses Budget andere Beträge.\n\nDeine budgetierten Beträge ändern sich nicht. Beträge, die währenddessen durch Vorlagen oder das Decken von Überziehungen eingetragen werden, bleiben nach dem Ausschalten erhalten.\n\nDeine Feiertagsliste verschiebt keine Budgetmonate.</string>
+    <string name="budget_follows_month_start_confirm">Einschalten</string>
     <string name="home_summary_start_adjustment_title">Wenn der Starttag auf ein Wochenende fällt</string>
     <string name="home_summary_adjustment_none">Diesen Tag beibehalten</string>
     <string name="home_summary_adjustment_previous">Vorheriger Arbeitstag</string>

@@ -89,6 +89,7 @@
     <string name="navigation_reading_template_notes">Reading template notes</string>
     <string name="navigation_updating_automatic_holds">Updating automatic holds</string>
     <string name="navigation_change_budget_type">Change budget type</string>
+    <string name="navigation_change_budget_months">Change budget months</string>
     <string name="navigation_reopening_account">Reopening account</string>
     <string name="navigation_closing_account">Closing account</string>
     <string name="navigation_force_closing_account">Force closing account</string>

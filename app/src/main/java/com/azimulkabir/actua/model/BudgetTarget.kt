@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import com.azimulkabir.actua.R
 import org.json.JSONArray
 import org.json.JSONObject
+import com.azimulkabir.actua.data.budget.BudgetMonths
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
@@ -147,15 +149,15 @@ data class BudgetTarget(
         }
     }
 
-    fun limitForMonth(month: String): Long {
+    fun limitForMonth(month: String, months: BudgetMonths = BudgetMonths.CALENDAR): Long {
         val limit = limitAmountCents ?: return 0L
-        return scaledLimitForMonth(limit, month, limitPeriod, limitStartDate)
+        return scaledLimitForMonth(limit, month, limitPeriod, limitStartDate, months)
     }
 
     /** The balance cap amount for [Type.LIMIT] rows, scaled by cadence for this month. */
-    fun capForMonth(month: String): Long {
+    fun capForMonth(month: String, months: BudgetMonths = BudgetMonths.CALENDAR): Long {
         if (type != Type.LIMIT) return 0L
-        return scaledLimitForMonth(amountCents, month, limitPeriod ?: LimitPeriod.MONTHLY, limitStartDate)
+        return scaledLimitForMonth(amountCents, month, limitPeriod ?: LimitPeriod.MONTHLY, limitStartDate, months)
     }
 
     private fun scaledLimitForMonth(
@@ -163,15 +165,16 @@ data class BudgetTarget(
         month: String,
         period: LimitPeriod?,
         startDateRaw: String?,
+        months: BudgetMonths,
     ): Long = when (period ?: LimitPeriod.MONTHLY) {
         LimitPeriod.DAILY -> {
-            val days = runCatching { YearMonth.parse(month).lengthOfMonth().toLong() }.getOrDefault(0L)
+            val days = runCatching { months.periodOf(YearMonth.parse(month)).days.toLong() }.getOrDefault(0L)
             Math.multiplyExact(amount, days)
         }
         LimitPeriod.WEEKLY -> {
             val monthYear = runCatching { YearMonth.parse(month) }.getOrNull() ?: return 0L
-            val monthStart = monthYear.atDay(1)
-            val nextMonthStart = monthYear.plusMonths(1).atDay(1)
+            val monthStart = months.startOf(monthYear)
+            val nextMonthStart = months.startOf(monthYear.plusMonths(1))
             var date = runCatching { LocalDate.parse(startDateRaw ?: monthStart.toString()) }.getOrNull() ?: monthStart
             while (date.isBefore(monthStart)) date = date.plusWeeks(1)
             var weeks = 0L
@@ -196,9 +199,9 @@ data class BudgetTarget(
         today: LocalDate = LocalDate.now(),
     ): Long = when (type) {
         // upstream `runSimple`: the monthly amount, or (for "up to" only) the cap less last month's balance.
-        Type.FIXED -> if (!simple) fixedSuggestedBudget(month)
+        Type.FIXED -> if (!simple) fixedSuggestedBudget(month, category.budgetMonths)
             else if (amountCents > 0L) amountCents
-            else max(0L, limitForMonth(month) - category.carryoverCents)
+            else max(0L, limitForMonth(month, category.budgetMonths) - category.carryoverCents)
         Type.BY_DATE -> byDateSuggestedBudget(category, month)
         Type.HISTORICAL -> when (historicalMode) {
             HistoricalMode.AVERAGE -> max(0L, applyAdjustment(averageSpending(category, month)))
@@ -226,7 +229,7 @@ data class BudgetTarget(
      * the month (matching upstream: "the entire month will be budgeted based on the number of
      * weeks/days in that month"); months/years fire only on cadence-aligned months.
      */
-    private fun fixedSuggestedBudget(month: String): Long {
+    private fun fixedSuggestedBudget(month: String, months: BudgetMonths): Long {
         val selected = runCatching { YearMonth.parse(month) }.getOrNull() ?: return 0L
         val every = everyCount.coerceAtLeast(1)
         return when (period) {
@@ -240,8 +243,8 @@ data class BudgetTarget(
                 val diff = ChronoUnit.MONTHS.between(start, selected)
                 if (diff >= 0 && diff % (every * 12L) == 0L) amountCents else 0L
             }
-            Period.WEEK -> amountCents * countQualifyingDates(selected, every) { it.plusWeeks(1) }
-            Period.DAY -> amountCents * countQualifyingDates(selected, every) { it.plusDays(1) }
+            Period.WEEK -> amountCents * countQualifyingDates(months.periodOf(selected), every) { it.plusWeeks(1) }
+            Period.DAY -> amountCents * countQualifyingDates(months.periodOf(selected), every) { it.plusDays(1) }
         }
     }
 
@@ -254,7 +257,7 @@ data class BudgetTarget(
     internal fun averageSpending(
         category: BudgetCategory,
         month: String,
-        currentMonth: YearMonth = YearMonth.now(),
+        currentMonth: YearMonth = category.budgetMonths.current(),
     ): Long {
         val selected = runCatching { YearMonth.parse(month) }.getOrNull() ?: return 0L
         val previous = selected.minusMonths(1)
@@ -282,14 +285,14 @@ data class BudgetTarget(
     internal fun weeklyAverageBudget(category: BudgetCategory, month: String, today: LocalDate): Long {
         val selected = runCatching { YearMonth.parse(month) }.getOrNull() ?: return 0L
         val day = WeeklyAverage.weekdayOf(weekday) ?: return 0L
-        var average = WeeklyAverage.averageCents(category.weeklyHistory, selected, historicalWeeks.coerceAtLeast(1), today)
+        var average = WeeklyAverage.averageCents(category.weeklyHistory, selected, historicalWeeks.coerceAtLeast(1), today, category.budgetMonths)
         if (average < 0) average = -average
         average = when (adjustmentType) {
             AdjustmentType.PERCENT -> (1.0 + (adjustmentPercent ?: 0.0) / 100.0) * average
             AdjustmentType.FIXED -> average + (adjustmentAmountCents ?: 0L)
             null -> average
         }
-        val total = kotlin.math.floor(average * WeeklyAverage.countWeekday(selected, day) + 0.5).toLong()
+        val total = kotlin.math.floor(average * WeeklyAverage.countWeekday(selected, day, category.budgetMonths) + 0.5).toLong()
         return max(0L, total)
     }
 
@@ -300,16 +303,16 @@ data class BudgetTarget(
         null -> amountCents
     }
 
-    private fun countQualifyingDates(selected: YearMonth, every: Int, advance: (LocalDate) -> LocalDate): Long {
-        val start = runCatching { LocalDate.parse(startingDate) }.getOrNull() ?: selected.atDay(1)
+    private fun countQualifyingDates(period: HomeSummaryPeriod, every: Int, advance: (LocalDate) -> LocalDate): Long {
+        val start = runCatching { LocalDate.parse(startingDate) }.getOrNull() ?: period.start
         var date = start
         var index = 0L
-        while (date.isBefore(selected.atDay(1))) {
+        while (date.isBefore(period.start)) {
             date = advance(date)
             index++
         }
         var count = 0L
-        while (!date.isAfter(selected.atEndOfMonth())) {
+        while (!date.isAfter(period.endInclusive)) {
             if (index % every == 0L) count++
             date = advance(date)
             index++
@@ -790,7 +793,7 @@ object BudgetTemplatePlanner {
                     previousPercentageSources,
                 )
                 val refillCap = if (targets.any { it.type == BudgetTarget.Type.REFILL }) {
-                    capTarget(category)?.capForMonth(month)
+                    capTarget(category)?.capForMonth(month, category.budgetMonths)
                 } else null
                 val cap = listOfNotNull(refillCap, capLimit).minOrNull()
                 val cappedExact = cap?.let { minOf(requested, max(0L, it - category.carryoverCents - before)) } ?: requested
@@ -902,8 +905,8 @@ object BudgetTemplatePlanner {
                 val before = proposed[category] ?: 0L
                 val caps = buildList<Long> {
                     remainderTargets.firstOrNull()?.takeIf { it.limitAmountCents != null }
-                        ?.let { add(it.limitForMonth(month)) }
-                    capTarget(category)?.let { add(it.capForMonth(month)) }
+                        ?.let { add(it.limitForMonth(month, category.budgetMonths)) }
+                    capTarget(category)?.let { add(it.capForMonth(month, category.budgetMonths)) }
                 }
                 val cap = caps.minOrNull()?.let { maxLimit ->
                     val remaining = max(0L, maxLimit - category.carryoverCents - before)
@@ -973,9 +976,9 @@ object BudgetTemplatePlanner {
             .firstOrNull { it.type == BudgetTarget.Type.LIMIT }
 
     private fun effectiveCap(category: BudgetCategory, month: String): Long? = listOfNotNull(
-        remainderLimit(category)?.limitForMonth(month),
-        simpleLimit(category)?.limitForMonth(month),
-        capTarget(category)?.capForMonth(month),
+        remainderLimit(category)?.limitForMonth(month, category.budgetMonths),
+        simpleLimit(category)?.limitForMonth(month, category.budgetMonths),
+        capTarget(category)?.capForMonth(month, category.budgetMonths),
     ).minOrNull()
 
     private fun requestedAtPriority(
@@ -1016,7 +1019,7 @@ object BudgetTemplatePlanner {
             }
         val byAmount = if (by.isEmpty()) 0L else byDateRequest(by, category, month)
         val refill = targets.firstOrNull { it.type == BudgetTarget.Type.REFILL }
-            ?.let { capTarget(category)?.capForMonth(month) }
+            ?.let { capTarget(category)?.capForMonth(month, category.budgetMonths) }
             ?.let { max(0L, it - category.carryoverCents) } ?: 0L
         return max(0L, ordinary + byAmount + refill + percentage + schedule)
     }

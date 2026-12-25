@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.reports
 
 import com.azimulkabir.actua.data.budget.model.ActualAccount
+import com.azimulkabir.actua.data.budget.MonthFilter
 import com.azimulkabir.actua.data.budget.model.ActualBudgetMonth
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
@@ -684,6 +685,7 @@ object CoreReportEngine {
             .orEmpty().filter { it.availableCents < 0 && !it.carryoverEnabled }.sumOf { -it.availableCents }
         val points = monthsInRange.map { month ->
             val categories = selected(month)
+            val period = budgetMonth(month)?.period
             val point = ReportPoint(
                 month.toString(),
                 categories.sumOf { it.budgetedCents },
@@ -694,8 +696,10 @@ object CoreReportEngine {
                 // when nothing is selected: an empty category set would mean "every category".
                 drillDownQuery = categories.map { it.categoryId }.toSet().takeIf { it.isNotEmpty() }?.let { ids ->
                     DrillDownQuery(
-                        startDate = month.atDay(1).toYmd(), endDate = month.atEndOfMonth().toYmd(),
-                        categoryIds = ids, direction = DrillDownDirection.EXPENSE, month = month.toString(),
+                        startDate = (period?.start ?: month.atDay(1)).toYmd(),
+                        endDate = (period?.endInclusive ?: month.atEndOfMonth()).toYmd(),
+                        categoryIds = ids, direction = DrillDownDirection.EXPENSE,
+                        month = period?.let(MonthFilter::of) ?: month.toString(),
                     )
                 },
             )

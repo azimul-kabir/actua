@@ -48,6 +48,8 @@ data class ActualBudgetMonth(
     val autoBufferedCents: Long = 0,
     val fromLastMonthCents: Long = 0,
     val lastMonthOverspentCents: Long = 0,
+    /** The dates [month] covers when the budget follows the month start day, or null for a calendar month. */
+    val period: com.azimulkabir.actua.data.home.HomeSummaryPeriod? = null,
 ) {
     val isTracking: Boolean get() = toBudgetCents == null
 }

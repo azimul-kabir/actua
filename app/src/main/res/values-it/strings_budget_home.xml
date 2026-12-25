@@ -373,6 +373,12 @@
     <string name="home_summary_start_earlier">Anticipa l’inizio del periodo di un giorno</string>
     <string name="home_summary_start_later">Posticipa l’inizio del periodo di un giorno</string>
     <string name="home_summary_start_description">Il giorno 1 è il mese di calendario. Scegli un altro giorno se vieni pagato a metà mese: il riepilogo della Home, i preset del mese dei report personalizzati (Questo mese, Mese scorso, Ultimi N mesi) e l’intervallo predefinito delle schede Riepilogo, Flusso di cassa e Sankey vanno allora da quel giorno al giorno prima del successivo. Si sincronizza con questo budget; Actual mostra i mesi di calendario. I mesi più corti usano il loro ultimo giorno.</string>
+    <string name="budget_follows_month_start">Il budget segue il giorno di inizio mese</string>
+    <string name="budget_follows_month_start_description">I mesi del budget partono dal tuo giorno di inizio, così spese e saldi corrispondono al tuo periodo di paga. Vale per questo budget su tutti i tuoi dispositivi.</string>
+    <string name="budget_follows_month_start_unavailable">Scegli un giorno di inizio diverso da 1 per usare questa opzione.</string>
+    <string name="budget_follows_month_start_confirm_title">Usare il tuo giorno di inizio per il budget?</string>
+    <string name="budget_follows_month_start_confirm_body">Spese, saldi e importo da assegnare saranno contati dal tuo giorno di inizio, anche nei mesi passati. Le app che usano i mesi di calendario, come Actual sul web, mostreranno importi diversi per questo budget.\n\nGli importi assegnati non cambiano. Quelli inseriti da modelli o coprendo uno sforamento mentre è attivo restano se lo disattivi.\n\nIl tuo elenco di festività non sposta i mesi del budget.</string>
+    <string name="budget_follows_month_start_confirm">Attiva</string>
     <string name="home_summary_start_adjustment_title">Se il giorno di inizio è un giorno del fine settimana</string>
     <string name="home_summary_adjustment_none">Mantieni quel giorno</string>
     <string name="home_summary_adjustment_previous">Giorno lavorativo precedente</string>

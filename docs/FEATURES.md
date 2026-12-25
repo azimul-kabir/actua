@@ -42,6 +42,7 @@ Actual Budget, see [BACKEND_PARITY.md](../BACKEND_PARITY.md).
 - CSV export of an account register, of the transactions a filter or search shows, and of every Global Search match, in Actual's account-export layout
 - Choose emoji for individual accounts in the Accounts tab. **Show account icons** controls both custom emoji and account type icons. Choices sync with the budget, so other devices and Actuali show them too.
 - Optional category emoji icons in Budget and category pickers, synced with the budget
+- A "Budget follows month start day" switch, off by default, that counts the Budget tab, budget widgets, templates and safe-to-spend figures from your payday (Actual itself keeps calendar months)
 - Settings that follow each budget to your other devices: the month start day with its working day adjustment and weekend days, and the Budget display, running balance and amount entry switches that Actua shares with Actuali (see [SETTINGS_SYNC.md](SETTINGS_SYNC.md))
 - Lucide icon pack for categories and accounts (Supporter extra): a searchable tab of about 240 line icons in the icon picker, tinted with the theme; everyone can browse it, supporters can choose from it, and a lapsed supporter's choices are kept but hidden until support returns
 - Payee management (rename, merge, delete, favorite, category learning, rule counts and an Unused filter), with suggested and location-aware payees

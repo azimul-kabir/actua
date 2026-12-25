@@ -416,6 +416,12 @@ lists what was ported, what was only checked by reading, and what is not ported.
   A device-local, per-budget list of holidays (Manage → Dates & schedules → Holidays, never synced) is skipped
   like weekend days by the month start adjustment and by the schedule display and posting above;
   no holiday calendar is bundled.
+- **Budget follows month start day** (Manage → Dates & schedules, off by default, synced per budget, Actua only): budget
+  months run from the month start day instead of the 1st, for spending, income, carryover, Ready to Budget, averages,
+  templates, budget widgets, budget pace and safe to spend. Stored amounts keep their month and no new budget data is
+  written, but Actual shows different balances for the same budget, and amounts filled in by templates or by covering
+  overspending while it is on sync like any other. Holidays are left out so every device agrees. The rules both apps
+  need are in [docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md).
 - Per-budget device-local quick-access favorites for categories, accounts, and report dashboards;
   these are intentionally not synced because Actual has no favorite fields. Budget's Favorites
   filter composes with the other category filters, and the Favorites widget reads the same
@@ -684,7 +690,7 @@ lists what was ported, what was only checked by reading, and what is not ported.
 - **Shared display settings** ([#2190](https://github.com/azimul-kabir/actua/issues/2190)) are synced `preferences`
   rows `actuali:setting:<key>` (`"true"`/`"false"`), one per setting, for the Budget display and amount-entry
   switches Actua and Actuali both have, plus `actuali:setting:monthStart` (JSON) for the month start day, working-day
-  adjustment and weekend days ([#2261](https://github.com/azimul-kabir/actua/issues/2261)), which Actuali doesn't read yet ([docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md)). Everything else stays device-local.
+  adjustment and weekend days ([#2261](https://github.com/azimul-kabir/actua/issues/2261)), which Actuali shares ([docs/SETTINGS_SYNC.md](docs/SETTINGS_SYNC.md)). Everything else stays device-local.
 
 - **Saved Insights reports** ([#2204](https://github.com/azimul-kabir/actua/issues/2204)) are synced `preferences`
   rows `actuali:report:<uuid>` and `actuali:report_layout` holding each report's setup and their order, never amounts

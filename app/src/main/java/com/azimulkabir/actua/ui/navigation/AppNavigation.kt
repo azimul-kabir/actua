@@ -576,7 +576,7 @@ fun AppNavigation(
     val syncStatusGeneration by SyncSignals.statusGeneration.collectAsState()
     val syncDataGeneration by SyncSignals.dataGeneration.collectAsState()
     var syncStatus by remember { mutableStateOf(syncStatusStore.read()) }
-    val budgetSelectionState = rememberBudgetSelectionState()
+    val budgetSelectionState = rememberBudgetSelectionState(repository::currentMonth)
     var homeToday by remember { mutableStateOf(java.time.LocalDate.now()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -593,6 +593,7 @@ fun AppNavigation(
     val loadedBudgetMonth = rememberLoaded<BudgetMonthData?>(repository, dataVersion, budgetMonth, initial = null) {
         BudgetMonthData.load(repository, budgetMonth)
     }
+    KeepCurrentBudgetMonthEffect(budgetSelectionState.budgetMonth, loadedBudgetMonth?.months)
     val budgetData = loadedBudgetMonth ?: remember(budgetMonth) { BudgetMonthData.empty(budgetMonth) }
     val shownBudgetMonth = budgetData.month
     val budgetMonthRange = budgetData.monthRange
@@ -706,7 +707,7 @@ fun AppNavigation(
         delay(1_000)
         withContext(Dispatchers.IO) { ScheduleReminderScheduler.refresh(appContext) }
     }
-    val greeting = rememberGreetingState(repository, dataVersion, budgetGroups, schedules, transactions)
+    val greeting = rememberGreetingState(repository, dataVersion, budgetGroups, schedules, transactions, budgetData.months)
     val upcomingTransactions = loadedSchedules?.upcomingTransactions.orEmpty()
     val upcomingRecurringScheduleIds = remember(schedules) { recurringScheduleIds(schedules) }
     val linkableSchedules = remember(schedules) {
@@ -1004,6 +1005,7 @@ fun AppNavigation(
     SyncDisplaySettingsEffect(
         repository, activeBudgetId, dataVersion,
         syncedDisplayValues(budgetDisplay, hideIncomeGroupInBudget, showRunningBalance, conventionalAmountEntry, homeMonthStart),
+        onMonthStartWritten = { dataVersion += 1 },
     ) { applied ->
         homeBudgetPreferencesState.applySynced(applied)
         budgetDisplay.withSynced(applied).let { if (it != budgetDisplay) onBudgetDisplayChange(it) }
@@ -2220,6 +2222,15 @@ fun AppNavigation(
                 repository.setBudgetType(newType)
             }
         }
+        val settingsBudgetMonthsChange: ((Boolean) -> Unit)? = if (!repository.isUsingActualBudget) null else { follows ->
+            mutate(R.string.navigation_change_budget_months) {
+                repository.setBudgetFollowsMonthStart(follows, homeMonthStart)
+            }
+        }
+        val dateSettings = DateSettings(
+            homeMonthStart, onMonthStartChange, homeHolidays, onHolidaysChange,
+            budgetSettings.followsMonthStart, settingsBudgetMonthsChange,
+        )
         val settingsCurrencyCodeChange: (String) -> Unit = { value ->
             displayPreferences.currencyCode = value
             currencyCode = value
@@ -2683,6 +2694,7 @@ fun AppNavigation(
                 loan = loans.firstOrNull { loan -> loan.accountId == transactionLoanAccount?.id },
                 loanTarget = rememberLoanTarget(repository, loans, transactionLoanAccount, dataVersion),
                 onSnoozeLoanTarget = transactionLoanActions::snooze,
+                currentBudgetMonth = budgetData.months.current().toString(),
                 loanFundingAccounts = accounts,
                 onRecordLoanPayment = transactionLoanActions::record,
                 onSaveAccountNote = { note ->
@@ -2921,8 +2933,8 @@ fun AppNavigation(
                     offBudgetAccountOptions = offBudgetAccountOptions,
                     accountBalanceLabels = accountBalanceLabels,
                     categoryBalanceLabels = categoryBalanceLabels,
-                    budgetedCentsByCategory = { month ->
-                        repository.budgetedCentsByCategoryId(month).entries.mapNotNull { (id, cents) ->
+                    budgetedCentsByCategory = { date ->
+                        repository.budgetedCentsByCategoryId(repository.budgetMonths().monthOf(date)).entries.mapNotNull { (id, cents) ->
                             categoryChoices.choiceById(id)?.let { it.label to cents }
                         }.toMap()
                     },
@@ -3539,6 +3551,7 @@ fun AppNavigation(
                     overview = budgetOverview,
                     month = shownBudgetMonth,
                     monthRange = budgetMonthRange,
+                    budgetMonths = budgetData.months,
                     onMonthChange = { budgetMonth = it },
                     hideDecimalPlaces = hideDecimalPlaces,
                     displayOptions = budgetDisplay,
@@ -3620,7 +3633,7 @@ fun AppNavigation(
                         transactionsReturnCategory = category.categoryKey.takeIf { returnToDetails }
                         transactionAccount = null
                         transactionCategory = category.name
-                        transactionMonth = if (thisMonth) shownBudgetMonth else null
+                        transactionMonth = if (thisMonth) budgetData.months.filterFor(shownBudgetMonth) else null
                         transactionPayee = null
                         detail = DetailDestination.Transactions
                     },
@@ -3711,7 +3724,7 @@ fun AppNavigation(
                     onShowUncategorizedTransactions = {
                         transactionAccount = null
                         transactionCategory = null
-                        transactionMonth = shownBudgetMonth
+                        transactionMonth = budgetData.months.filterFor(shownBudgetMonth)
                         transactionPayee = null
                         transactionStatusFilter = TransactionStatusFilter.UNCATEGORIZED
                         detail = DetailDestination.Transactions
@@ -4065,10 +4078,12 @@ fun AppNavigation(
                 )
                 MainDestination.Manage -> NavigationBranch { SettingsScreen(
                     modifier = contentModifier,
-                    monthStart = homeMonthStart,
-                    onMonthStartChange = onMonthStartChange,
-                    holidays = homeHolidays,
-                    onHolidaysChange = onHolidaysChange,
+                    monthStart = dateSettings.monthStart,
+                    onMonthStartChange = dateSettings.onMonthStartChange,
+                    budgetFollowsMonthStart = dateSettings.budgetFollowsMonthStart,
+                    onBudgetFollowsMonthStartChange = dateSettings.onBudgetFollowsMonthStartChange,
+                    holidays = dateSettings.holidays,
+                    onHolidaysChange = dateSettings.onHolidaysChange,
                     greetingFigures = greeting.figures,
                     greetingVisible = greeting.show,
                     greetingNickname = greetingNickname,
@@ -4533,6 +4548,7 @@ private fun rememberHomeProjection(
         hideFullySpentCategories = budgetDisplay.hideFullySpent,
         hideIncomeGroup = hideIncomeGroup,
         creditCards = creditCards,
+        budgetMonths = budgetData.months,
     )
 }
 

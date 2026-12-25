@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.model
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
@@ -20,6 +21,7 @@ object ScheduleTemplateFunding {
         val frequency: String?,
         val numMonths: Long,
         val full: Boolean,
+        val months: BudgetMonths,
     )
 
     /**
@@ -51,7 +53,7 @@ object ScheduleTemplateFunding {
             val amount = if (funding.hasAmount) adjusted(target, funding.amountCents.toDouble()) else 0L
             val repeating = funding.frequency != null
             val nextDate = funding.nextDate
-            val numMonths = nextDate?.let { ChronoUnit.MONTHS.between(current, YearMonth.from(it)) }
+            val numMonths = nextDate?.let { ChronoUnit.MONTHS.between(current, funding.budgetMonths.monthOf(it)) }
                 ?: funding.monthsUntilNextOccurrence.toLong()
             if (numMonths < 0) return@mapNotNull null
             Entry(
@@ -61,6 +63,7 @@ object ScheduleTemplateFunding {
                 frequency = funding.frequency,
                 numMonths = numMonths,
                 full = target.scheduleFull,
+                months = funding.budgetMonths,
             )
         }
         if (entries.isEmpty()) return 0L
@@ -112,7 +115,7 @@ object ScheduleTemplateFunding {
         val target = entry.target.toDouble()
         fun subMonthly(previous: LocalDate?): Double {
             val next = entry.nextDate ?: return target
-            val months = previous?.let { ChronoUnit.MONTHS.between(YearMonth.from(it), YearMonth.from(next)) } ?: 0L
+            val months = previous?.let { ChronoUnit.MONTHS.between(entry.months.monthOf(it), entry.months.monthOf(next)) } ?: 0L
             return target / (if (months == 0L) 1L else months)
         }
         return when (entry.frequency) {

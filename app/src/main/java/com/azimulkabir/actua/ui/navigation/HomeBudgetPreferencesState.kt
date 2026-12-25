@@ -49,6 +49,20 @@ internal class HomeBudgetPreferencesState(
     }
 }
 
+/**
+ * What Dates & schedules shows and changes. One object, because AppNavigation's content lambda captures nearly as many
+ * values as a JVM method can take (255), and the class fails to load past that.
+ */
+internal class DateSettings(
+    val monthStart: MonthStartRule,
+    val onMonthStartChange: (MonthStartRule) -> Unit,
+    val holidays: List<Holiday>,
+    val onHolidaysChange: (List<Holiday>) -> Unit,
+    val budgetFollowsMonthStart: Boolean,
+    /** Null without an open budget. */
+    val onBudgetFollowsMonthStartChange: ((Boolean) -> Unit)?,
+)
+
 @Composable
 internal fun rememberHomeBudgetPreferencesState(homePreferences: HomePreferences, favoritePreferences: FavoritePreferences, favoriteBudgetId: String, onMonthStartSaved: () -> Unit): HomeBudgetPreferencesState =
     HomeBudgetPreferencesState(

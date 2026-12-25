@@ -69,6 +69,7 @@ import com.azimulkabir.actua.data.rules.DraftRuleFields
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.BudgetMetadata
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.data.budget.BudgetOpenProbe
 import com.azimulkabir.actua.data.importing.ImportCandidate
 import com.azimulkabir.actua.data.importing.ImportGroup
@@ -912,6 +913,25 @@ class ActuaRepository(context: Context) {
     }
 
     /** The months Actual has a budget for (`getBudgetRange`); null without an open budget. */
+    /** The days each budget month covers, see [BudgetMonths]. */
+    fun budgetMonths(): BudgetMonths = actualDatabase?.budgetMonths() ?: BudgetMonths.CALENDAR
+
+    /** Whether "Budget follows month start day" is on for the open budget. */
+    fun budgetFollowsMonthStart(): Boolean = actualDatabase?.budgetFollowsMonthStart() ?: false
+
+    /**
+     * Turns "Budget follows month start day" on or off for this budget on every device. Turning it on also writes
+     * [rule], because the budget reads its start day from the synced row and never from this device's copy.
+     */
+    fun setBudgetFollowsMonthStart(enabled: Boolean, rule: com.azimulkabir.actua.data.home.MonthStartRule): Boolean {
+        val entities = actualEntities ?: return false
+        entities.setPreferences(buildMap {
+            if (enabled) put(SyncedSettings.PREFIX + SyncedSettings.MONTH_START, com.azimulkabir.actua.data.home.MonthStartSync.encode(rule))
+            put(SyncedSettings.PREFIX + SyncedSettings.BUDGET_FOLLOWS_MONTH_START, enabled.toString())
+        })
+        return true
+    }
+
     fun budgetMonthRange(): ClosedRange<java.time.YearMonth>? = actualDatabase?.budgetRange()
 
     /**
@@ -932,7 +952,7 @@ class ActuaRepository(context: Context) {
             weeks?.let { row.categoryId to it }
         }
         if (weeksByCategory.isEmpty()) return emptyMap()
-        val widest = com.azimulkabir.actua.model.WeeklyAverage.window(month, weeksByCategory.maxOf { it.second }, today)
+        val widest = com.azimulkabir.actua.model.WeeklyAverage.window(month, weeksByCategory.maxOf { it.second }, today, db.budgetMonths())
         fun java.time.LocalDate.yyyymmdd() = year * 10_000 + monthValue * 100 + dayOfMonth
         return db.weeklySpendingHistory(weeksByCategory.map { it.first }, widest.start.yyyymmdd(), widest.end.yyyymmdd())
     }
@@ -960,6 +980,7 @@ class ActuaRepository(context: Context) {
             val allCategoryIds = (budget.categories + budget.hiddenCategories).map { it.categoryId } +
                 (budget.incomeCategories + budget.hiddenIncomeCategories).map { it.categoryId }
             val notes = db.fetchNotes(allCategoryIds)
+            val budgetMonths = db.budgetMonths()
             val weeklyHistories = weeklyAverageHistories(db, budget, selectedMonth)
             val expenseGroups = (budget.categories + budget.hiddenCategories).groupBy { it.groupId }.values
                 .sortedBy { it.first().groupSortOrder }
@@ -996,6 +1017,7 @@ class ActuaRepository(context: Context) {
                             cleanupTargets = cleanupDefinition.targets,
                             cleanupInvalid = cleanupDefinition.invalid,
                             weeklyHistory = weeklyHistories[it.categoryId],
+                            budgetMonths = budgetMonths,
                         )
                     }, hidden = rows.first().groupHidden)
                 }
@@ -1066,8 +1088,9 @@ class ActuaRepository(context: Context) {
     fun budgetScheduleFunding(month: String = currentMonth()): List<BudgetScheduleFunding> {
         val db = actualDatabase ?: return emptyList()
         val selected = runCatching { java.time.YearMonth.parse(month) }.getOrNull() ?: return emptyList()
-        val monthStart = DayDate(selected.year, selected.monthValue, 1)
-        val monthEnd = DayDate(selected.year, selected.monthValue, selected.lengthOfMonth())
+        val budgetMonths = db.budgetMonths()
+        val monthStart = budgetMonths.startOf(selected).toDayDate()
+        val monthEnd = budgetMonths.endOf(selected).toDayDate()
         return db.fetchScheduleSummaries().mapNotNull { schedule ->
             // A schedule whose rule has no amount condition budgets 0, as upstream does (#9613), instead
             // of leaving the category's automation unresolved.
@@ -1087,8 +1110,8 @@ class ActuaRepository(context: Context) {
             val next = dates.firstOrNull { it >= monthStart }
                 ?: schedule.nextDate
                 ?: return@mapNotNull null
-            val monthsUntil = (next.year - selected.year) * 12 +
-                next.month - selected.monthValue
+            val dueMonth = budgetMonths.monthOf(next.localDate)
+            val monthsUntil = java.time.temporal.ChronoUnit.MONTHS.between(selected, dueMonth).toInt()
             val recurring = condition as? com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring
             BudgetScheduleFunding(
                 id = schedule.id,
@@ -1102,7 +1125,8 @@ class ActuaRepository(context: Context) {
                 frequency = recurring?.config?.frequency?.name?.lowercase(),
                 interval = recurring?.config?.interval ?: 1,
                 nextDate = java.time.LocalDate.of(next.year, next.month, next.day),
-                occurrencesInDueMonth = dates.count { it >= next && it.year == next.year && it.month == next.month },
+                occurrencesInDueMonth = dates.count { it >= next && budgetMonths.monthOf(it.localDate) == dueMonth },
+                budgetMonths = budgetMonths,
             )
         }
     }
@@ -2064,7 +2088,8 @@ class ActuaRepository(context: Context) {
                 com.azimulkabir.actua.data.insights.InsightCategory(it.id, it.name, group.id, group.name, it.isIncome || group.isIncome)
             }
         }.associateBy { it.id }
-        val month = java.time.YearMonth.from(today).toString()
+        val budgetMonths = db.budgetMonths()
+        val month = budgetMonths.monthOf(today).toString()
         val budget = runCatching { db.fetchBudgetMonth(month) }.getOrNull()?.categories.orEmpty().map {
             com.azimulkabir.actua.data.insights.InsightBudgetLine(
                 it.categoryId, it.categoryName, it.budgetedCents, it.spentCents, it.availableCents,
@@ -2113,6 +2138,7 @@ class ActuaRepository(context: Context) {
             budget = budget,
             schedules = schedules,
             today = today,
+            budgetMonths = budgetMonths,
         )
     }
 
@@ -2299,7 +2325,7 @@ class ActuaRepository(context: Context) {
         val onBudgetIds = accounts.filter { !it.offBudget && !it.closed }.mapTo(mutableSetOf()) { it.id }
         val allRows = inputs.rows
         val rows = allRows.filter { it.accountId in onBudgetIds }
-        val currentMonth = currentMonth()
+        val currentMonth = java.time.YearMonth.now().toString()
         val monthRows = rows.filter { it.transferId == null }.groupBy { dateMonth(it.date) }
         val end = java.time.YearMonth.parse(currentMonth)
         val months = (5 downTo 0).map { offset ->
@@ -3011,7 +3037,7 @@ class ActuaRepository(context: Context) {
 
     /** Upstream `getCategoryAverage` (with the expense sign flip) for each category id → is income. */
     private fun categoryAverages(db: ActualBudgetDatabase, month: String, months: Int, categories: Map<String, Boolean>): Map<String, Long> {
-        val now = java.time.YearMonth.now()
+        val now = db.budgetMonths().current()
         val start = BudgetAverages.startMonth(java.time.YearMonth.parse(month), now)
         val activity = db.categoryActivity(start.minusMonths(months - 1L).toString(), start.toString())
         return categories.mapValues { (id, isIncome) ->
@@ -3388,8 +3414,10 @@ class ActuaRepository(context: Context) {
 
     private fun normalizeNote(note: String): String = if (note.isBlank()) "" else note
 
-    private fun currentMonth(): String = java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US)
-        .format(java.util.Date())
+    /** The budget month today falls in, `yyyy-MM`. */
+    fun currentMonth(): String = budgetMonths().current().toString()
+
+    private fun java.time.LocalDate.toDayDate() = DayDate(year, monthValue, dayOfMonth)
 
     private fun dateMonth(date: Int): String = formatIsoMonth(date / 10_000, date / 100 % 100)
 }

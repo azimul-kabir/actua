@@ -57,7 +57,7 @@ The two apps can draw them their own way, but the numbers should agree. Both app
 - Grouped by **tag**, a transaction counts once, under the exact set of `#tags` in its note, so the groups add up to the total.
 - **`net-worth`** is the sum of account balances. Past month ends are today's balances less later transactions.
 - **`balance-forecast`** adds the rest of this month's scheduled transactions to the accounts' balances.
-- **`budget-pace`** compares each budgeted category's spending this calendar month with its budget.
+- **`budget-pace`** compares each budgeted category's spending this budget month with its budget.
 
 ## Reading and writing
 
@@ -71,7 +71,7 @@ The two apps can draw them their own way, but the numbers should agree. Both app
 
 Actuali's copy still lists these as open questions. If the two apps settle on something else, change Actua to match.
 
-- `range` follows the month start setting, like the rest of Insights. `budget-pace` stays on calendar months.
+- `range` follows the month start setting, like the rest of Insights. `budget-pace` uses the budget's own month: a calendar month, unless [Budget follows month start day](SETTINGS_SYNC.md) is on.
 - Only `cash-flow`, `spending` and `top-payees` use `range`. Without one they show this month.
 - `categories` narrows `spending`, `spending-calendar` and `top-payees`, and picks the category for `category-trend`. Other types ignore it.
 - `accounts` applies to every type except `budget-pace`.

@@ -223,6 +223,7 @@ import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.budget.MonthFilter
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
@@ -245,6 +246,7 @@ fun TransactionsScreen(
     /** Transactions bank sync just added to this account, marked until the account is left (#1066). */
     newTransactionIds: Set<String> = emptySet(),
     categoryName: String? = null,
+    /** A [MonthFilter]: a calendar month, or a pay period's dates. */
     month: String? = null,
     /** Shows only this payee's transactions, as opened from Global Search. */
     payeeName: String? = null,
@@ -284,6 +286,8 @@ fun TransactionsScreen(
     loan: LoanStatus? = null,
     loanTarget: Long? = null,
     onSnoozeLoanTarget: ((String?) -> Unit)? = null,
+    /** The budget month under way, `yyyy-MM`: the one a loan target is skipped for. */
+    currentBudgetMonth: String = java.time.YearMonth.now().toString(),
     loanFundingAccounts: List<Account> = emptyList(),
     onRecordLoanPayment: ((LoanPaymentRequest) -> Unit)? = null,
     onSaveAccountNote: (String) -> Unit = {},
@@ -597,7 +601,7 @@ fun TransactionsScreen(
             (accountName == null || it.account == accountName) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
                 (payeeName == null || hasPayee(it, payeeName)) &&
-                (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
+                (month == null || MonthFilter.matches(month, it.date)) &&
                 dateRange.containsStored(it.date) &&
                 refFilter.matches(it) &&
                 amountFilter.matches(it) &&
@@ -1177,7 +1181,7 @@ fun TransactionsScreen(
                             loanFundingAccounts,
                             onRecordLoanPayment,
                             loanTarget,
-                            onSnoozeLoanTarget,
+                            onSnoozeLoanTarget, currentBudgetMonth,
                         )
                     }
                 }
@@ -1709,7 +1713,8 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
     onViewStatements: (() -> Unit)? = null, showCreditCardSection: Boolean = true,
     onPayStatement: ((Long) -> Unit)? = null, loan: LoanStatus? = null,
     loanFundingAccounts: List<Account> = emptyList(), onRecordLoanPayment: ((LoanPaymentRequest) -> Unit)? = null,
-    loanTarget: Long? = null, onSnoozeLoanTarget: ((String?) -> Unit)? = null) {
+    loanTarget: Long? = null, onSnoozeLoanTarget: ((String?) -> Unit)? = null,
+    currentBudgetMonth: String = java.time.YearMonth.now().toString()) {
     val context = LocalContext.current
     val detailPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("account_detail_preferences", android.content.Context.MODE_PRIVATE)
@@ -1785,7 +1790,7 @@ internal fun AccountDetails(account: Account, card: CreditCardStatus?, note: Str
                 }
             }
         }
-        loan?.let { LoanOverviewCard(it, hideDecimals, loanFundingAccounts, onRecordLoanPayment, loanTarget, onSnoozeLoanTarget) }
+        loan?.let { LoanOverviewCard(it, hideDecimals, loanFundingAccounts, onRecordLoanPayment, loanTarget, onSnoozeLoanTarget, currentBudgetMonth) }
         if (showCreditCardSection) card?.let {
             RegisterSection {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1940,7 +1945,7 @@ private fun RegisterSection(divided: Boolean = true, content: @Composable Column
 @Composable
 private fun LoanOverviewCard(
     loan: LoanStatus, hideDecimals: Boolean, fundingAccounts: List<Account>, onRecordPayment: ((LoanPaymentRequest) -> Unit)?,
-    target: Long?, onSnoozeTarget: ((String?) -> Unit)?,
+    target: Long?, onSnoozeTarget: ((String?) -> Unit)?, month: String,
 ) {
     var recording by remember(loan.accountId) { mutableStateOf(false) }
     var planning by remember(loan.accountId) { mutableStateOf(false) }
@@ -1996,7 +2001,6 @@ private fun LoanOverviewCard(
                     DetailAmount(stringResource(R.string.account_loan_remaining_interest), schedule.totalInterest, hideDecimals)
                 }
                 if (target != null) {
-                    val month = remember { java.time.YearMonth.now().toString() }
                     val snoozed = config.targetIsSnoozed(month)
                     DetailAmount(stringResource(R.string.account_loan_target), target, hideDecimals)
                     if (snoozed) Text(stringResource(R.string.account_loan_target_skipped), style = MaterialTheme.typography.bodySmall,

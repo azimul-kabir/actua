@@ -16,7 +16,8 @@ One row per setting, so edits to different settings on different devices converg
 | `hideIncomeGroup` | Hide income group in Budget | same |
 | `showAccountRunningBalance` | Running balance in an account | same |
 | `conventionalAmountEntry` | Conventional amount entry | same |
-| `monthStart` | Dates & schedules: month start day, working day adjustment and weekend days | not read yet |
+| `monthStart` | Dates & schedules: month start day, working day adjustment and weekend days | same |
+| `budgetFollowsMonthStart` | Dates & schedules: Budget follows month start day | not read yet |
 
 `monthStart` holds all three in one value, so two devices never end up with a mix of each other's rule:
 
@@ -31,6 +32,20 @@ One row per setting, so edits to different settings on different devices converg
 The holiday list stays on the device: the apps store it differently. Values are compared after parsing, so key order and spacing don't matter.
 
 Not shared: server and login, encryption, app lock, privacy mode, widgets, theme, tab bar and layout, and anything only one app has. Add a key only when both apps have the same setting with the same meaning.
+
+## Budget follows month start day
+
+With `budgetFollowsMonthStart` set to `"true"`, a budget month runs from its start day to the day before the next month's. With day 25, December is Dec 25 – Jan 24. Both apps have to count the same way, or they show different balances for one budget:
+
+- The month start comes from the `monthStart` row, never from a copy on the device. With no valid row, or day 1 and no adjustment, months are calendar months.
+- A month is named after the calendar month of its unadjusted start day. A day past the end of a short month becomes that month's last day.
+- The working day adjustment uses the row's weekend days only. The holiday list is left out, because it isn't shared.
+- Spending and income count in the month their date falls in. Budgeted amounts, holds, rollover flags and goals keep their stored `YYYYMM` month.
+- The budget range, averages, and templates that count days, weeks or due dates use the same months. A template's own `YYYY-MM` months, and its month and year repeats, are month names and stay as they are.
+
+This row isn't reconciled like the others below: the switch reads it and writes it directly. Turning the switch on writes `monthStart` in the same batch.
+
+Actual ignores both rows and keeps calendar months, so its amounts differ while this is on.
 
 ## On the device
 

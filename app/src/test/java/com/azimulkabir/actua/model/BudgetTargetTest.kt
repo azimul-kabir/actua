@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.model
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
+import com.azimulkabir.actua.data.home.MonthStartRule
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -47,6 +49,17 @@ class BudgetTargetTest {
             BudgetTarget(BudgetTarget.Type.FIXED, 5_000, startingDate = "2026-09-01", period = BudgetTarget.Period.WEEK)
                 .suggestedBudget(category, "2026-09"),
         )
+    }
+
+    @Test fun weeksAndDaysAreCountedInThePayPeriodWhenTheBudgetFollowsIt() {
+        val payday = BudgetMonths(MonthStartRule(25))
+        val weekly = BudgetTarget(BudgetTarget.Type.FIXED, 5_000, startingDate = "2026-12-25", period = BudgetTarget.Period.WEEK)
+        // Dec 25, Jan 1, 8, 15 and 22, against Dec 25 alone in the calendar month.
+        assertEquals(25_000, weekly.suggestedBudget(category().copy(budgetMonths = payday), "2026-12"))
+        assertEquals(5_000, weekly.suggestedBudget(category(), "2026-12"))
+        val daily = BudgetTarget(BudgetTarget.Type.LIMIT, 100, limitPeriod = BudgetTarget.LimitPeriod.DAILY)
+        assertEquals(3_000, daily.capForMonth("2026-11", payday)) // Nov 25 - Dec 24
+        assertEquals(2_800, daily.capForMonth("2027-02", payday)) // Feb 25 - Mar 24
     }
 
     @Test fun historicalAverageUsesRequestedRecentHistory() {
