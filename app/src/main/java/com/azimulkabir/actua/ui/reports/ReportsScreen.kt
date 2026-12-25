@@ -92,6 +92,7 @@ import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
+import com.azimulkabir.actua.ui.components.ActuaTopBarButton
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Surface
@@ -337,7 +338,7 @@ fun ReportsScreen(
     val showManage = selected != null && selected.widgets.any { it.kind != ReportWidgetKind.UNSUPPORTED }
     val isSavedPage = selected?.id == SAVED_PAGE_ID
     val manageButton: @Composable () -> Unit = {
-        IconButton(
+        ActuaTopBarButton(
             onClick = { showReorderSheet = true },
             modifier = Modifier.testTag("dashboardReorderCardsButton"),
         ) {
@@ -349,7 +350,7 @@ fun ReportsScreen(
     }
     val addButton: @Composable () -> Unit = {
         Box {
-            IconButton(
+            ActuaTopBarButton(
                 onClick = {
                     when {
                         !isSavedPage -> showAddWidgetSheet = true

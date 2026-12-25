@@ -6,9 +6,11 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
@@ -20,6 +22,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
 
@@ -99,7 +103,15 @@ fun CollapsingTitlePage(
                 )
             },
             subtitle = subtitle,
-            actions = actions,
+            // Ends where the page's content ends: the bar itself already leaves 4dp.
+            actions = {
+                Row(
+                    Modifier.padding(end = Spacing.screenHorizontal - Spacing.xs),
+                    horizontalArrangement = topBarButtonSpacing(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = actions,
+                )
+            },
             collapsedHeight = TopAppBarDefaults.MediumAppBarCollapsedHeight + 32.dp * extraText,
             expandedHeight = 80.dp * extraText +
                 if (subtitle != null) TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight

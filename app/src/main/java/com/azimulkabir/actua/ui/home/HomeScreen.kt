@@ -66,7 +66,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
-import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
+import com.azimulkabir.actua.ui.components.ActuaTopBarButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -197,7 +197,7 @@ fun HomeScreen(
         }
     }
     val customize: @Composable () -> Unit = {
-        IconButton(onClick = onCustomizeClick) {
+        ActuaTopBarButton(onClick = onCustomizeClick) {
             Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.home_customize))
         }
     }

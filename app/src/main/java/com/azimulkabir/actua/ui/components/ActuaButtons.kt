@@ -207,6 +207,27 @@ fun ActuaTonalIconButton(
 }
 
 /**
+ * A button in the top bar of a tab: a round filled one the size of the arrows in [MonthSwitcher] in Expressive, so it
+ * looks tappable, and a plain icon button in Classic. Not [filled] on a page with a way back, whose back arrow is plain.
+ * Space them with [topBarButtonSpacing].
+ */
+@Composable
+fun ActuaTopBarButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    if (isExpressive() && filled) ActuaTonalIconButton(onClick, modifier.size(48.dp), content = content)
+    else ActuaIconButton(onClick, modifier, content = content)
+}
+
+/** The gap between two [ActuaTopBarButton]s. Plain ones have no background, so they need none. */
+@Composable
+fun topBarButtonSpacing(filled: Boolean = true): Arrangement.Horizontal =
+    if (isExpressive() && filled) Arrangement.spacedBy(Spacing.xs) else Arrangement.Start
+
+/**
  * One choice out of [options] (value to label), full width: Material's segmented buttons in Classic, and a connected
  * button group in Expressive, where the chosen button turns fully round and a pressed one widens.
  * With [scrolls] the Expressive buttons keep the width of their labels and scroll sideways instead.
