@@ -28,6 +28,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Global search also finds schedules, tags, rules, reports and hidden categories, and lists a category group’s categories ([#2353](https://github.com/azimul-kabir/actua/pull/2353))
 - Global search finds the pages in Manage, such as Appearance or Bank sync ([#2355](https://github.com/azimul-kabir/actua/pull/2355))
 - The Income and spending and Spending trend widgets show the pay period’s dates when a month start day is set ([#2371](https://github.com/azimul-kabir/actua/pull/2371))
+- The Balance total in the Budget table’s overview is plain text without a pill in the new design ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
 
 ### Fixed
 
@@ -41,6 +42,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed a favorite account’s row going blank for a moment when the Accounts tab opens in the new design ([#2367](https://github.com/azimul-kabir/actua/pull/2367))
 - Fixed widgets staying out of date after a holiday or a synced month start changes ([#2370](https://github.com/azimul-kabir/actua/pull/2370))
 - Fixed switches being cut off in an account’s ⋮ menu in the new design, and the account menus no longer fold their items away there ([#2387](https://github.com/azimul-kabir/actua/pull/2387))
+- Fixed amounts sitting slightly too high in balance pills with currency signs such as ৳ ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
 
 ## [3.3.0] - 2026-12-24
 

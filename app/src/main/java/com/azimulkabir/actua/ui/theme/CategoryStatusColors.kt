@@ -168,11 +168,11 @@ private const val MinTextContrast = 4.5
 /**
  * A readable version of a status [fill] for text: [fill] itself when it already reaches 4.5:1, else
  * the fill pulled toward black or white until it does. The balance pill tints its background with the
- * fill at 16%, so [tinted] measures against that. Saved overrides and Catppuccin tones go through this too.
+ * fill at 16%, so [tinted] measures against that. [surface] is what the text or its pill sits on.
+ * Saved overrides and Catppuccin tones go through this too.
  */
 @Composable
-fun statusTextColor(fill: Color, tinted: Boolean = true): Color {
-    val surface = MaterialTheme.colorScheme.surface
+fun statusTextColor(fill: Color, tinted: Boolean = true, surface: Color = MaterialTheme.colorScheme.surface): Color {
     val background = if (tinted) fill.copy(alpha = StatusTintAlpha).compositeOver(surface) else surface
     if (contrastRatio(fill, background) >= MinTextContrast) return fill
     val target = if (surface.luminance() > 0.5f) Color.Black else Color.White

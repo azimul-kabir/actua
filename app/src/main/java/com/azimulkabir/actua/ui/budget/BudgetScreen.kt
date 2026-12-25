@@ -221,6 +221,8 @@ import com.azimulkabir.actua.model.budgetTotalCategories
 import com.azimulkabir.actua.model.ZeroBudgetPlanner
 import com.azimulkabir.actua.ui.components.CalculatorAmountState
 import com.azimulkabir.actua.ui.components.CompactCalculatorPad
+import com.azimulkabir.actua.ui.components.DigitCentering
+import com.azimulkabir.actua.ui.components.rememberDigitCentering
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatStoredDate
 import com.azimulkabir.actua.ui.components.ActuaNoteEditorSheet
@@ -2446,6 +2448,7 @@ private fun OverviewCell(
 private fun OverviewPill(
     amount: String,
     cents: Long,
+    /** Classic only: Expressive puts just the [lead] amount on a pill. */
     showFill: Boolean,
     modifier: Modifier = Modifier,
     /** The summary's main amount, which Expressive draws larger. */
@@ -2455,11 +2458,15 @@ private fun OverviewPill(
         // The summary's container is already the accent, so only a shortfall gets a color of its own.
         val colors = MaterialTheme.colorScheme
         val short = cents < 0L
-        Surface(modifier, color = if (short) colors.error else Color.Transparent, shape = TablePillShape) {
+        Surface(modifier, color = if (short && lead) colors.error else Color.Transparent, shape = TablePillShape) {
             TableAmountText(
                 amount,
                 fontWeight = if (lead) FontWeight.ExtraBold else FontWeight.Bold,
-                color = if (short) colors.onError else colors.onPrimaryContainer,
+                color = when {
+                    !short -> colors.onPrimaryContainer
+                    lead -> colors.onError
+                    else -> statusTextColor(signedBalanceColor(cents) ?: colors.error, tinted = false, surface = colors.primaryContainer)
+                },
                 style = if (lead) MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum")
                 else MaterialTheme.typography.bodyMedium.asTableAmount(),
                 modifier = Modifier.padding(horizontal = OverviewPillPadding, vertical = if (lead) 0.dp else 2.dp),
@@ -2535,6 +2542,7 @@ private fun TableAmountText(
     // Side by side, each amount shrinks on its own to fit its column, as Actuali's do.
     val minScale = if (LocalTableLayout.current != null) TableAmountCellMinScale else LocalTableAmountMinScale.current
     val minFontSize = style.fontSize * minScale
+    val centering = rememberDigitCentering(amount)
     Text(
         amount,
         style = style,
@@ -2544,7 +2552,8 @@ private fun TableAmountText(
         maxLines = 1,
         softWrap = false,
         autoSize = TextAutoSize.StepBased(minFontSize = minFontSize, maxFontSize = style.fontSize),
-        modifier = modifier,
+        onTextLayout = centering?.onTextLayout,
+        modifier = if (centering != null) modifier.then(centering.modifier) else modifier,
     )
 }
 
@@ -3536,7 +3545,10 @@ private fun ShrinkToFitText(
     fontWeight: FontWeight? = null,
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
+    /** For an amount: keep its digits in the middle; see [DigitCentering]. */
+    centerDigits: Boolean = false,
 ) {
+    val centering = if (centerDigits) rememberDigitCentering(text) else null
     val baseSize = style.fontSize
     var fontSize by remember(text, baseSize) { mutableStateOf(baseSize) }
     Text(
@@ -3548,8 +3560,9 @@ private fun ShrinkToFitText(
         textAlign = textAlign,
         maxLines = 1,
         softWrap = false,
-        modifier = modifier,
+        modifier = if (centering != null) modifier.then(centering.modifier) else modifier,
         onTextLayout = { result ->
+            centering?.onTextLayout?.invoke(result)
             if (result.didOverflowWidth && fontSize.value > MinShrinkFontSize.value) {
                 fontSize = (fontSize.value - 0.5f).coerceAtLeast(MinShrinkFontSize.value).sp
             }
@@ -3638,7 +3651,8 @@ private fun BalancePillAmount(
     AmountChange(amount) { shown ->
         val text = formatMoneyCents(shown, hideDecimalPlaces)
         if (tableAmount) TableAmountText(text, fontWeight = fontWeight, color = color, style = style, modifier = modifier)
-        else ShrinkToFitText(text = text, style = style, fontWeight = fontWeight, color = color, modifier = modifier)
+        else ShrinkToFitText(text = text, style = style, fontWeight = fontWeight, color = color, modifier = modifier,
+            centerDigits = true)
     }
 }
 
