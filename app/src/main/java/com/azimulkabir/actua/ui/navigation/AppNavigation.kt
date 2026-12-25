@@ -2412,7 +2412,10 @@ fun AppNavigation(
             ShownScreen(detail, destination)
         } else null
         if (detail == DetailDestination.Transactions) opened.account = openAccountId.takeIf { registerPane == null }
-        opened.show(destination to detail)
+        opened.show(
+            destination to detail,
+            fromRow = detail == DetailDestination.Transactions || detail == DetailDestination.EditTransaction,
+        )
         // In Expressive a new transaction opens out of the + button's corner.
         val addCorner = TransformOrigin(if (tabBarScroll.buttonOnLeft) 0.1f else 0.9f, 0.95f)
         AnimatedScreens(

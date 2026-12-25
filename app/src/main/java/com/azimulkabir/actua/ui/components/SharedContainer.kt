@@ -11,6 +11,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -31,7 +32,7 @@ internal val LocalOpenedElements = staticCompositionLocalOf { OpenedElements() }
 
 /**
  * The rows the open screens came from. They are remembered after a screen closes, so it can shrink back into its
- * row. Only these take part in a screen change: a row that is on both of two unrelated screens stays put.
+ * row, and forgotten at the next change between screens that no row opens, such as two tabs. Only these take part in a screen change: a row that is on both of two unrelated screens stays put.
  */
 @Stable
 internal class OpenedElements {
@@ -43,6 +44,7 @@ internal class OpenedElements {
     private var openedScreen by mutableStateOf<Any?>(null)
     private var origin: Any? = null
     private var shown: Any? = null
+    private var shownFromRow = false
     private var opening: String? = null
 
     /** Call when a card or button opens a screen, just before the screen changes. */
@@ -51,11 +53,17 @@ internal class OpenedElements {
     /**
      * Call with every [screen] the navigation shows. A screen opened by [open] belongs to its element until it is
      * left for anything but the screen it came from, so that opening it from the tab bar doesn't grow it again.
+     * [fromRow] says that rows open it: an account's register or a transaction.
      */
-    fun show(screen: Any) {
+    fun show(screen: Any, fromRow: Boolean = false) {
         if (screen == shown) return
         val from = shown
+        if (!fromRow && !shownFromRow) {
+            transaction = null
+            account = null
+        }
         shown = screen
+        shownFromRow = fromRow
         val opener = opening
         opening = null
         if (opener != null) {
@@ -86,19 +94,23 @@ internal fun homeCardElement(section: String) = "home-$section"
 /**
  * Marks a row, and the screen it opens, as the same element, so that one grows into the other. A null [key] leaves
  * the content alone, and so does Classic. Never use it in a dialog or sheet, which is a window of its own.
+ *
+ * Two elements with one [key] on the same screen hide each other while it changes, so at most one of them may
+ * return true from [takesPart].
  */
 @Composable
-internal fun Modifier.sharedContainer(key: String?, shape: Shape): Modifier {
+internal fun Modifier.sharedContainer(key: String?, shape: Shape, takesPart: () -> Boolean = { true }): Modifier {
     val screens = LocalSharedScreens.current
     val visibility = LocalScreenVisibility.current
     if (key == null || screens == null || visibility == null) return this
     val opened = LocalOpenedElements.current
     val motion = actuaMotion()
     val bounds = remember(motion) { BoundsTransform { _, _ -> motion.spatial(0, MotionSpeed.Slow) } }
+    val currentTakesPart by rememberUpdatedState(takesPart)
     val config = remember(opened) {
         object : SharedTransitionScope.SharedContentConfig {
             override val SharedTransitionScope.SharedContentState.isEnabled: Boolean
-                get() = opened.isOpened(this.key)
+                get() = currentTakesPart() && opened.isOpened(this.key)
         }
     }
     return with(screens) {
