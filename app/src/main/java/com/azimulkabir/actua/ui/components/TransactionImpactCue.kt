@@ -148,8 +148,11 @@ private fun TransactionImpactPill(cue: TransactionImpactCue, stage: Int, animate
                     STAGE_AMOUNT -> formatMoneyCents(cue.deltaCents, hideDecimalPlaces, showPositiveSign = true, respectBalanceVisibility = false)
                     else -> formatMoneyCents(cue.balanceAfterCents, hideDecimalPlaces, respectBalanceVisibility = false)
                 }
+                val centering = rememberDigitCentering(text)
                 Text(
                     text,
+                    onTextLayout = centering?.onTextLayout,
+                    modifier = centering?.modifier ?: Modifier,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (value == STAGE_BALANCE) onContainer else accentColor,
