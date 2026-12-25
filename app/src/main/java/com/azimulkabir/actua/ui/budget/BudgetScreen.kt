@@ -1,10 +1,15 @@
 package com.azimulkabir.actua.ui.budget
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.unit.coerceAtLeast
 import com.azimulkabir.actua.ui.components.ActuaProgressBar
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
+import com.azimulkabir.actua.ui.components.HeroCard
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.chevronRotation
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
@@ -504,7 +509,8 @@ fun BudgetScreen(
         uncategorizedTransactions.sumOf { it.amountCents }
     }
 
-    CompositionLocalProvider(LocalShowBalancePills provides showBalancePills, LocalShowGoalIcons provides showGoalIcons, LocalTableStyle provides tableStyle) { BoxWithConstraints(modifier.fillMaxSize()) {
+    CompositionLocalProvider(LocalShowBalancePills provides showBalancePills, LocalShowGoalIcons provides showGoalIcons, LocalTableStyle provides tableStyle,
+        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage(covered = categoryDetails != null)) {
         val screenWidth = maxWidth
         Column(modifier = Modifier.fillMaxSize()) {
             BudgetToolbar(
@@ -633,7 +639,8 @@ fun BudgetScreen(
                         )
                     } else if (budgetView == "Plan") {
                         BudgetCategorySwipeRow(category, swipeRight, swipeLeft, onAction = { runSwipe(it, group, category) },
-                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) { swipeActions ->
+                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards },
+                            bandShape = LocalRoundedBands.current?.let { bandRowShape(GroupPosition.of(index, count)) }) { swipeActions ->
                         PlanBudgetCategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -653,7 +660,8 @@ fun BudgetScreen(
                         }
                     } else {
                         BudgetCategorySwipeRow(category, swipeRight, swipeLeft, onAction = { runSwipe(it, group, category) },
-                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards }) { swipeActions ->
+                            cardPosition = GroupPosition.of(index, count).takeIf { swipeRowsAreCards },
+                            bandShape = LocalRoundedBands.current?.let { bandRowShape(GroupPosition.of(index, count)) }) { swipeActions ->
                         CategoryRow(
                             category = category,
                             emoji = categoryEmojis[category.id],
@@ -703,9 +711,12 @@ fun BudgetScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
+            // The summary and the banners under it are one block, rounded at its ends.
+            val overspentShown = showBudgetStatusBanners && overspentCategories.isNotEmpty()
+            val uncategorizedShown = showBudgetStatusBanners && uncategorizedTransactions.isNotEmpty()
             CompositionLocalProvider(LocalTableLayout provides tableLayout) { LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().slidesInOnMonthChange(month),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = bottomContentInset(hasFab)),
             ) {
                 // The Ready to Budget hero and warnings scroll with the categories; the toolbar stays.
@@ -727,13 +738,14 @@ fun BudgetScreen(
                                 showSpent = showSpent,
                                 hideDecimalPlaces = hideDecimalPlaces,
                                 onToBudgetClick = { budgetSummaryOpen = true },
+                                place = BandPlace(first = true, last = !overspentShown && !uncategorizedShown),
                             )
                         }
                     }
                 }
                 item(key = "overspent-warning", contentType = "overspent-warning") {
                     this@Column.AnimatedVisibility(
-                        visible = showBudgetStatusBanners && overspentCategories.isNotEmpty(),
+                        visible = overspentShown,
                         enter = motion.reveal(),
                         exit = motion.conceal(),
                     ) {
@@ -741,6 +753,7 @@ fun BudgetScreen(
                             totalOverspentCents = totalOverspentCents,
                             categoryCount = overspentCategories.size,
                             hideDecimalPlaces = hideDecimalPlaces,
+                            place = BandPlace(first = !showOverview, last = !uncategorizedShown),
                             onClick = {
                                 if (overspentCategories.size == 1) {
                                     val (group, category) = overspentCategories.first()
@@ -754,7 +767,7 @@ fun BudgetScreen(
                 }
                 item(key = "uncategorized-warning", contentType = "uncategorized-warning") {
                     this@Column.AnimatedVisibility(
-                        visible = showBudgetStatusBanners && uncategorizedTransactions.isNotEmpty(),
+                        visible = uncategorizedShown,
                         enter = motion.reveal(),
                         exit = motion.conceal(),
                     ) {
@@ -762,6 +775,7 @@ fun BudgetScreen(
                             totalUncategorizedCents = totalUncategorizedCents,
                             transactionCount = uncategorizedTransactions.size,
                             hideDecimalPlaces = hideDecimalPlaces,
+                            place = BandPlace(first = !showOverview && !overspentShown, last = true),
                             onClick = onShowUncategorizedTransactions,
                         )
                     }
@@ -1699,6 +1713,28 @@ private fun PlanBudgetOverview(
     val leadCents = overview.leadValue
     val amount = leadCents?.let { formatMoneyCents(it, hideDecimalPlaces) } ?: "—"
     val colors = MaterialTheme.colorScheme
+    if (isExpressive() && !isFlatLayout()) {
+        val short = (leadCents ?: 0L) < 0L
+        HeroCard(
+            label = leadLabel,
+            amount = amount,
+            modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs),
+            container = if (short) colors.errorContainer else colors.primaryContainer,
+            onContainer = if (short) colors.onErrorContainer else colors.onPrimaryContainer,
+            accent = if (short) colors.error else colors.primary,
+            onClick = onClick,
+        ) {
+            if (overview.bufferedCents != 0L) {
+                Text(
+                    stringResource(
+                        R.string.budget_held_for_next_month, formatMoneyCents(overview.bufferedCents, hideDecimalPlaces),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        return
+    }
     val bannerFill = colors.primary
     val contentColor = statusTextColor(bannerFill)
     val amountColor = signedBalanceColor(leadCents ?: 0L)?.let { statusTextColor(it) }
@@ -1759,6 +1795,7 @@ private fun OverspentWarningBanner(
     totalOverspentCents: Long,
     categoryCount: Int,
     hideDecimalPlaces: Boolean,
+    place: BandPlace,
     onClick: () -> Unit,
 ) {
     // Tinted with the (user-configurable) Overspent status color, like an overspent category's
@@ -1771,6 +1808,7 @@ private fun OverspentWarningBanner(
         amount = formatMoneyCents(totalOverspentCents, hideDecimalPlaces),
         containerColor = overspent.copy(alpha = 0.16f),
         contentColor = overspent,
+        place = place,
         onClick = onClick,
     )
 }
@@ -1780,6 +1818,7 @@ private fun UncategorizedWarningBanner(
     totalUncategorizedCents: Long,
     transactionCount: Int,
     hideDecimalPlaces: Boolean,
+    place: BandPlace,
     onClick: () -> Unit,
 ) {
     // A to-do rather than a problem, so it takes the warning tone instead of the overspent red.
@@ -1791,6 +1830,7 @@ private fun UncategorizedWarningBanner(
         amount = formatMoneyCents(totalUncategorizedCents, hideDecimalPlaces),
         containerColor = warning.copy(alpha = 0.16f),
         contentColor = warning,
+        place = place,
         onClick = onClick,
     )
 }
@@ -1804,19 +1844,15 @@ private fun BudgetWarningCard(
     amount: String,
     containerColor: androidx.compose.ui.graphics.Color,
     contentColor: androidx.compose.ui.graphics.Color,
+    place: BandPlace,
     onClick: () -> Unit,
 ) {
-    val flat = budgetSurfacesFlat()
     Surface(
         onClick = onClick,
         color = containerColor,
         contentColor = contentColor,
-        // Match the flat table's full-width, square edges.
-        shape = if (flat) RectangleShape else MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = if (flat) 0.dp else Spacing.screenHorizontal,
-            vertical = if (flat) 0.dp else Spacing.xs,
-        ),
+        shape = budgetBandShape(place),
+        modifier = Modifier.fillMaxWidth().budgetBandMargins(place),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.formRowMinHeight)
@@ -1887,10 +1923,10 @@ private fun PlanBudgetGroupHeader(
     val available = group.categories.sumOf { it.balanceCents }
     val compactHeader = LocalConfiguration.current.screenWidthDp < 400 || LocalDensity.current.fontScale >= 1.5f
     val flat = isFlatLayout()
-    Surface(color = MaterialTheme.colorScheme.background) {
+    Surface(color = budgetPageColor()) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .budgetGroupHeaderSurface(flat)
+                .budgetGroupHeaderSurface(flat, collapsed)
                 .budgetGroupHeaderClick(flat = false, collapsed, group.name, onClick, onLongClick)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
@@ -2114,11 +2150,11 @@ private fun IncomeBudgetGroupHeader(
     onLongClick: () -> Unit,
 ) {
     val received = group.categories.sumOf { it.balanceCents }
-    Surface(color = MaterialTheme.colorScheme.background) {
+    Surface(color = budgetPageColor()) {
         Row(
             modifier = Modifier.fillMaxWidth()
                 // The Plan view keeps its own header layout; the Flat layout only makes it a band.
-                .budgetGroupHeaderSurface(flat || isFlatLayout())
+                .budgetGroupHeaderSurface(flat || isFlatLayout(), collapsed)
                 .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
@@ -2183,15 +2219,15 @@ private fun BudgetOverviewRow(
     showSpent: Boolean,
     hideDecimalPlaces: Boolean,
     onToBudgetClick: () -> Unit,
+    place: BandPlace,
 ) {
-    val flat = budgetSurfacesFlat()
+    val expressive = isExpressive()
+    val labelColor = if (expressive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val amountColor = if (expressive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = if (flat) RectangleShape else MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = if (flat) 0.dp else Spacing.screenHorizontal,
-            vertical = if (flat) 0.dp else Spacing.xs,
-        ),
+        color = if (expressive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        shape = budgetBandShape(place),
+        modifier = Modifier.fillMaxWidth().budgetBandMargins(place),
     ) {
         Column(
             Modifier.fillMaxWidth().padding(
@@ -2211,19 +2247,18 @@ private fun BudgetOverviewRow(
                 .clip(TablePillShape)
                 .clickable(role = Role.Button, onClick = onToBudgetClick)
             val leadValue = @Composable {
-                OverviewPill(leadAmount, leadCents ?: 0L, showFill = true)
+                OverviewPill(leadAmount, leadCents ?: 0L, showFill = true, lead = true)
             }
             val amountCells = @Composable { cell: (Int) -> Modifier ->
-                val colors = MaterialTheme.colorScheme
-                OverviewCell(stringResource(R.string.budget_budgeted), cell(0), Alignment.End) {
-                    TableAmountText(budgeted, FontWeight.SemiBold, colors.onSurface, Modifier.padding(start = TableAmountGap))
+                OverviewCell(stringResource(R.string.budget_budgeted), cell(0), Alignment.End, labelColor) {
+                    TableAmountText(budgeted, FontWeight.SemiBold, amountColor, Modifier.padding(start = TableAmountGap))
                 }
                 if (showSpent) {
-                    OverviewCell(stringResource(R.string.budget_spent), cell(1), Alignment.End) {
-                        TableAmountText(spent, FontWeight.SemiBold, colors.onSurface, Modifier.padding(start = TableAmountGap))
+                    OverviewCell(stringResource(R.string.budget_spent), cell(1), Alignment.End, labelColor) {
+                        TableAmountText(spent, FontWeight.SemiBold, amountColor, Modifier.padding(start = TableAmountGap))
                     }
                 }
-                OverviewCell(stringResource(R.string.budget_balance), cell(2), Alignment.End) {
+                OverviewCell(stringResource(R.string.budget_balance), cell(2), Alignment.End, labelColor) {
                     OverviewPill(
                         balance, overview.availableCents, showFill = LocalShowBalancePills.current,
                         modifier = Modifier.offset(x = OverviewPillPadding),
@@ -2244,7 +2279,7 @@ private fun BudgetOverviewRow(
                 ))
                 if (fits) {
                     Row {
-                        OverviewCell(leadLabel, Modifier.weight(LeadColumnWeight).then(summaryAction), Alignment.Start, leadValue)
+                        OverviewCell(leadLabel, Modifier.weight(LeadColumnWeight).then(summaryAction), Alignment.Start, labelColor, leadValue)
                         // Same columns as the table below, so the totals line up with its amounts.
                         amountCells { column ->
                             when {
@@ -2263,7 +2298,7 @@ private fun BudgetOverviewRow(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(Modifier.weight(1f)) { ColumnLabel(leadLabel, MaterialTheme.typography.labelMedium) }
+                                Box(Modifier.weight(1f)) { ColumnLabel(leadLabel, MaterialTheme.typography.labelMedium, color = labelColor) }
                                 Box(Modifier.widthIn(max = this@BoxWithConstraints.maxWidth * 0.65f)) { leadValue() }
                             }
                             Row { amountCells { Modifier.weight(1f) } }
@@ -2278,7 +2313,7 @@ private fun BudgetOverviewRow(
                         formatMoneyCents(overview.bufferedCents, hideDecimalPlaces),
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = labelColor,
                     modifier = Modifier.padding(top = Spacing.xs),
                 )
             }
@@ -2291,6 +2326,7 @@ private fun OverviewCell(
     label: String,
     modifier: Modifier,
     alignment: Alignment.Horizontal,
+    labelColor: Color,
     value: @Composable () -> Unit,
 ) {
     Column(modifier = modifier, horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -2298,6 +2334,7 @@ private fun OverviewCell(
             label,
             MaterialTheme.typography.labelMedium,
             modifier = if (alignment == Alignment.End) Modifier.padding(start = TableAmountGap) else Modifier,
+            color = labelColor,
         )
         Box(
             Modifier.heightIn(min = OverviewValueHeight),
@@ -2309,7 +2346,30 @@ private fun OverviewCell(
 }
 
 @Composable
-private fun OverviewPill(amount: String, cents: Long, showFill: Boolean, modifier: Modifier = Modifier) {
+private fun OverviewPill(
+    amount: String,
+    cents: Long,
+    showFill: Boolean,
+    modifier: Modifier = Modifier,
+    /** The summary's main amount, which Expressive draws larger. */
+    lead: Boolean = false,
+) {
+    if (isExpressive()) {
+        // The summary's container is already the accent, so only a shortfall gets a color of its own.
+        val colors = MaterialTheme.colorScheme
+        val short = cents < 0L
+        Surface(modifier, color = if (short) colors.error else Color.Transparent, shape = TablePillShape) {
+            TableAmountText(
+                amount,
+                fontWeight = if (lead) FontWeight.ExtraBold else FontWeight.Bold,
+                color = if (short) colors.onError else colors.onPrimaryContainer,
+                style = if (lead) MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum")
+                else MaterialTheme.typography.bodyMedium.asTableAmount(),
+                modifier = Modifier.padding(horizontal = OverviewPillPadding, vertical = if (lead) 0.dp else 2.dp),
+            )
+        }
+        return
+    }
     val signColor = signedBalanceColor(cents)
     val fill = if (showFill && signColor != null) signColor.copy(alpha = 0.16f) else Color.Transparent
     val textColor = if (signColor != null) {
@@ -2393,8 +2453,13 @@ private fun TableAmountText(
 
 /** A column's label over its amount: one line, shrinking to 65% to fit, as Actuali's `minimumScaleFactor(0.65)`. */
 @Composable
-private fun ColumnLabel(label: String, style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier) {
-    Text(label, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false,
+private fun ColumnLabel(
+    label: String,
+    style: androidx.compose.ui.text.TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Text(label, style = style, color = color, maxLines = 1, softWrap = false,
         autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.65f, maxFontSize = style.fontSize),
         modifier = modifier)
 }
@@ -2409,7 +2474,7 @@ private fun BudgetTableColumnLabels(
 ) {
     val style = MaterialTheme.typography.labelSmall
     Row(
-        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+        modifier.fillMaxWidth().background(budgetPageColor())
             .padding(horizontal = inset, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -2507,11 +2572,22 @@ private fun androidx.compose.ui.text.TextStyle.asTableAmount() =
 private val TableProgressBarGap = 8.dp
 private val TableProgressBarHeight = 4.dp
 
+/** Expressive's bar is thicker; the gap above gives the room, so the row keeps its height. */
+private val ExpressiveTableProgressBarHeight = 6.dp
+
 /** A table row's minimum height: denser than the 56 dp [Sizes.compactRowMinHeight] used elsewhere. */
 private val TableRowMinHeight = 48.dp
 
 @Composable
-private fun Modifier.budgetGroupHeaderSurface(flat: Boolean): Modifier {
+private fun Modifier.budgetGroupHeaderSurface(flat: Boolean, collapsed: Boolean): Modifier {
+    LocalRoundedBands.current?.let { bands ->
+        val closed by animateDpAsState(
+            if (collapsed) BandOuterCorner else BandInnerCorner, actuaMotion().spatial(0, MotionSpeed.Fast), label = "bandCorners",
+        )
+        val bottom = closed.coerceAtLeast(0.dp)
+        val shape = RoundedCornerShape(BandOuterCorner, BandOuterCorner, bottom, bottom)
+        return padding(top = BandGroupGap, bottom = BandGap).clip(shape).background(bands.header)
+    }
     if (!flat) {
         return padding(start = Spacing.screenHorizontal, end = Spacing.screenHorizontal, top = Spacing.md)
             .clip(MaterialTheme.shapes.large)
@@ -2529,7 +2605,7 @@ internal fun budgetTableFlat(flatTablePreference: Boolean, layoutStyle: LayoutSt
 
 /** Whether Budget headers, banners and the overview are full-width bands: a flat table, or the Flat layout in any view. */
 @Composable
-private fun budgetSurfacesFlat(): Boolean = LocalTableStyle.current == TableStyle.Flat || isFlatLayout()
+internal fun budgetSurfacesFlat(): Boolean = LocalTableStyle.current == TableStyle.Flat || isFlatLayout()
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -2587,7 +2663,9 @@ private fun TableGroupedItem(
         ActuaGroupedItem(position = position, dividerInset = dividerInset, content = content)
         return
     }
-    Column(Modifier.fillMaxWidth()) {
+    val bands = LocalRoundedBands.current
+    val surface = if (bands == null) Modifier else Modifier.clip(bandRowShape(position)).background(bands.row)
+    Column(Modifier.fillMaxWidth().then(surface)) {
         if (!position.isFirst) ActuaCardDivider(inset = dividerInset)
         content()
     }
@@ -2712,10 +2790,10 @@ private fun BudgetGroupHeader(
     val balance = group.categories.sumOf { it.balanceCents }
     val flat = budgetSurfacesFlat()
 
-    Surface(color = MaterialTheme.colorScheme.background) {
+    Surface(color = budgetPageColor()) {
         Box(
             modifier = Modifier.fillMaxWidth()
-                .budgetGroupHeaderSurface(flat)
+                .budgetGroupHeaderSurface(flat, collapsed)
                 .budgetGroupHeaderClick(flat, collapsed, group.name, onClick, onLongClick)
                 .padding(horizontal = TableRowPadding, vertical = Spacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -2899,7 +2977,12 @@ private fun CategoryRow(
                 }
                 AnimatedVisibility(visible = showProgressBar && category.showsProgressBar) {
                     CategoryProgressBar(category, scheduleFunding,
-                        Modifier.fillMaxWidth().padding(bottom = TableProgressBarGap).height(TableProgressBarHeight))
+                        Modifier.fillMaxWidth().then(
+                            if (isExpressive()) {
+                                Modifier.padding(bottom = TableProgressBarGap + TableProgressBarHeight - ExpressiveTableProgressBarHeight)
+                                    .height(ExpressiveTableProgressBarHeight)
+                            } else Modifier.padding(bottom = TableProgressBarGap).height(TableProgressBarHeight),
+                        ))
                 }
             }
         }
@@ -3409,10 +3492,11 @@ internal fun BalancePill(
         BalancePillTone.NEUTRAL -> colors.onSurfaceVariant
         BalancePillTone.EMPTY -> colors.onSurfaceVariant.copy(alpha = 0.55f)
     }
+    val shownFill by animateColorAsState(pillFill, actuaMotion().effects(0), label = "balancePill")
     Surface(
         modifier = modifier,
         shape = shape,
-        color = pillFill,
+        color = if (isExpressive()) shownFill else pillFill,
     ) {
         val text = formatMoneyCents(amount, hideDecimalPlaces)
         val weight = if (tone == BalancePillTone.EMPTY) FontWeight.Normal else fontWeight
