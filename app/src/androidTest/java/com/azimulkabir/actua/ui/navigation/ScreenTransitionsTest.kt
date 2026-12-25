@@ -1,0 +1,104 @@
+package com.azimulkabir.actua.ui.navigation
+
+import androidx.activity.ComponentActivity
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.azimulkabir.actua.ui.components.OpenedElements
+import com.azimulkabir.actua.ui.components.sharedContainer
+import com.azimulkabir.actua.ui.components.transactionElement
+import com.azimulkabir.actua.ui.theme.ActuaTheme
+import com.azimulkabir.actua.ui.theme.DesignStyle
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ScreenTransitionsTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private var design by mutableStateOf(DesignStyle.Expressive)
+
+    private fun showListAndEditor() {
+        compose.setContent {
+            ActuaTheme(design = design) {
+                var detail by remember { mutableStateOf(DetailDestination.Main) }
+                val opened = remember { OpenedElements() }
+                val preview = remember { BackPreview() }
+                val holder = rememberSaveableStateHolder()
+                ScreenBackHandler(preview, enabled = detail != DetailDestination.Main) { detail = DetailDestination.Main }
+                AnimatedScreens(
+                    targetState = detail,
+                    contentKey = { it },
+                    transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+                    label = "test",
+                    opened = opened,
+                    preview = preview,
+                ) { shown ->
+                    NavigationScreen(shown.name, holder, shown, opened) {
+                        var taps by remember { mutableIntStateOf(0) }
+                        Column(Modifier.fillMaxSize()) {
+                            if (shown == DetailDestination.Main) {
+                                Text("Taps $taps", Modifier.clickable { taps++ })
+                                Text(
+                                    "Row",
+                                    Modifier.sharedContainer(transactionElement("1"), RoundedCornerShape(20.dp)).clickable {
+                                        opened.transaction = "1"
+                                        detail = DetailDestination.EditTransaction
+                                    },
+                                )
+                            } else {
+                                Text("Editor")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun aRowOpensIntoItsScreenAndBackReturnsToTheList() {
+        showListAndEditor()
+
+        compose.onNodeWithText("Row").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Editor").assertIsDisplayed()
+        compose.onNodeWithText("Row").assertDoesNotExist()
+
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Row").assertIsDisplayed()
+        compose.onNodeWithText("Editor").assertDoesNotExist()
+    }
+
+    @Test fun switchingTheDesignKeepsTheOpenScreenAsItWas() {
+        showListAndEditor()
+        compose.onNodeWithText("Taps 0").performClick()
+
+        design = DesignStyle.Classic
+        compose.waitForIdle()
+        compose.onNodeWithText("Taps 1").assertIsDisplayed()
+
+        design = DesignStyle.Expressive
+        compose.waitForIdle()
+        compose.onNodeWithText("Taps 1").assertIsDisplayed()
+    }
+}
