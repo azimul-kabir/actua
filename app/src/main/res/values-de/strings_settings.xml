@@ -454,6 +454,8 @@
     <string name="settings_credit_cards_loans_description">Kreditkarten verwalten und Darlehenszahlungen verfolgen</string>
     <string name="settings_appearance_description">Design, Navigation, App-Symbol und Anzeigeoptionen</string>
     <string name="settings_language_formats_description">Sprache, Währung sowie Zahlen- und Datumsformate</string>
+    <string name="settings_display_size">Anzeigegröße</string>
+    <string name="settings_display_size_description">Skaliert Text, Symbole und Abstände in Actua. Startbildschirm-Widgets ändern sich nicht</string>
     <string name="settings_theme_mode">Designmodus</string>
     <string name="settings_look_and_feel">Erscheinungsbild</string>
     <string name="settings_in_app_display">Anzeige in der App</string>

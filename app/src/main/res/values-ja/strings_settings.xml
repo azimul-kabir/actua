@@ -454,6 +454,8 @@
     <string name="settings_credit_cards_loans_description">クレジットカードを管理し、ローンの返済を確認</string>
     <string name="settings_appearance_description">テーマ、ナビゲーション、アプリアイコン、表示設定</string>
     <string name="settings_language_formats_description">言語、通貨、数値と日付の書式</string>
+    <string name="settings_display_size">表示サイズ</string>
+    <string name="settings_display_size_description">Actua の文字、アイコン、余白をまとめて拡大・縮小します。ホーム画面のウィジェットは変わりません</string>
     <string name="settings_theme_mode">テーマモード</string>
     <string name="settings_look_and_feel">外観の基本設定</string>
     <string name="settings_in_app_display">アプリ内表示</string>

@@ -117,6 +117,11 @@ import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import androidx.activity.compose.LocalActivity
+import androidx.compose.ui.platform.LocalConfiguration
+import java.text.NumberFormat
+import com.azimulkabir.actua.data.preferences.DisplaySize
+import com.azimulkabir.actua.data.preferences.applyDisplaySize
 import kotlinx.coroutines.launch
 import com.azimulkabir.actua.ui.lock.AppLockAuthenticator
 import com.azimulkabir.actua.ui.lock.findFragmentActivity
@@ -1001,6 +1006,8 @@ internal fun SettingsScreen(
                             LayoutStylePicker(layoutStyle.style, layoutStyle::update)
                             SettingsDivider()
                         }
+                        DisplaySizeChoice()
+                        SettingsDivider()
                         SettingsChoice(
                             stringResource(R.string.settings_theme_mode),
                             appearance,
@@ -1818,6 +1825,29 @@ private data class SettingsChoiceOption(
     val value: String,
     val label: String,
 )
+
+/** The size the whole app is drawn at. [onApply] runs once a different one is saved, and opens the app again with it. */
+@Composable
+internal fun DisplaySizeChoice(onApply: Activity?.() -> Unit = { this?.applyDisplaySize() }) {
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    var size by remember { mutableStateOf(DisplayPreferences(context).displaySize) }
+    val percent = NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0])
+    SettingsChoice(
+        stringResource(R.string.settings_display_size),
+        size.name,
+        DisplaySize.entries.map { SettingsChoiceOption(it.name, percent.format(it.percent / 100.0)) },
+        preview = stringResource(R.string.settings_display_size_description),
+        onChange = {
+            val chosen = DisplaySize.valueOf(it)
+            if (chosen != size) {
+                size = chosen
+                DisplayPreferences(context).displaySize = chosen
+                activity.onApply()
+            }
+        },
+    )
+}
 
 /** A row showing the current [value] (and an optional [preview]); tapping it opens a menu of [options]. */
 @Composable

@@ -442,6 +442,8 @@
     <string name="settings_credit_cards_loans_description">Gestiona tarjetas de crédito y sigue los pagos de préstamos</string>
     <string name="settings_appearance_description">Tema, navegación, icono de la app y ajustes visuales</string>
     <string name="settings_language_formats_description">Idioma, moneda y formatos de números y fechas</string>
+    <string name="settings_display_size">Tamaño de visualización</string>
+    <string name="settings_display_size_description">Ajusta el texto, los iconos y los espacios de Actua. Los widgets de la pantalla de inicio no cambian</string>
     <string name="settings_theme_mode">Modo de tema</string>
     <string name="settings_look_and_feel">Aspecto</string>
     <string name="settings_in_app_display">Visualización en la app</string>

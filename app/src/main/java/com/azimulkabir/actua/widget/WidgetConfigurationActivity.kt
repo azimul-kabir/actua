@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.withAppLanguage
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.preferences.FavoritePreferences
@@ -148,7 +149,8 @@ class WidgetConfigurationActivity : WidgetConfigurationBaseActivity() {
                 WidgetKind.SingleAccount -> SingleAccountWidgetProvider()
                 WidgetKind.ReportCard -> ReportCardWidgetProvider()
             }
-            WidgetUpdater.update(this@WidgetConfigurationActivity, manager, widgetId, provider)
+            // The application context keeps the app's own display size out of the widget.
+            WidgetUpdater.update(applicationContext.withAppLanguage(), manager, widgetId, provider)
             withContext(Dispatchers.Main) {
                 setResult(Activity.RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
                 finish()

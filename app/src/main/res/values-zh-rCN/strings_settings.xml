@@ -454,6 +454,8 @@
     <string name="settings_credit_cards_loans_description">管理信用卡并跟踪贷款还款</string>
     <string name="settings_appearance_description">主题、导航、应用图标和显示偏好</string>
     <string name="settings_language_formats_description">语言、货币、数字和日期格式</string>
+    <string name="settings_display_size">显示大小</string>
+    <string name="settings_display_size_description">缩放 Actua 中的文字、图标和间距。主屏幕小组件保持不变</string>
     <string name="settings_theme_mode">主题模式</string>
     <string name="settings_look_and_feel">整体外观</string>
     <string name="settings_in_app_display">应用内显示</string>

@@ -28,17 +28,22 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
+import com.azimulkabir.actua.data.preferences.DisplaySize
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
@@ -53,12 +58,28 @@ private val RailMinHeight = 600.dp
 /** Whether a window this size has room for the tabs in a rail at the side. */
 internal fun fitsNavigationRail(width: Dp, height: Dp): Boolean = width >= RailMinWidth && height >= RailMinHeight
 
+/**
+ * How much of [length], measured at [displaySize], counts when choosing a layout. A smaller display size makes the window
+ * measure larger, which must not turn a phone's layout into a tablet's; a larger one leaves less room, and that counts.
+ */
+internal fun layoutLength(length: Dp, displaySize: DisplaySize): Dp = minOf(length, length * (displaySize.percent / 100f))
+
+@Composable
+private fun layoutWindowSize(): DpSize {
+    val context = LocalContext.current
+    val displaySize = remember(context) { DisplayPreferences(context).displaySize }
+    val window = LocalWindowInfo.current.containerSize
+    return with(LocalDensity.current) {
+        DpSize(layoutLength(window.width.toDp(), displaySize), layoutLength(window.height.toDp(), displaySize))
+    }
+}
+
 /** Whether the tabs are in a rail at the side instead of a bar at the bottom. Classic always has the bar. */
 @Composable
 internal fun usesNavigationRail(): Boolean {
     if (!isExpressive()) return false
-    val window = LocalWindowInfo.current.containerSize
-    return with(LocalDensity.current) { fitsNavigationRail(window.width.toDp(), window.height.toDp()) }
+    val window = layoutWindowSize()
+    return fitsNavigationRail(window.width, window.height)
 }
 
 /** Material's expanded width, from which there is room for two screens side by side. */
@@ -70,8 +91,8 @@ internal fun fitsTwoPanes(width: Dp, height: Dp): Boolean = width >= TwoPaneMinW
 @Composable
 internal fun usesTwoPanes(): Boolean {
     if (!isExpressive()) return false
-    val window = LocalWindowInfo.current.containerSize
-    return with(LocalDensity.current) { fitsTwoPanes(window.width.toDp(), window.height.toDp()) }
+    val window = layoutWindowSize()
+    return fitsTwoPanes(window.width, window.height)
 }
 
 /** Whether Manage and [detail] fit side by side: not what fills the window on its own, or leads away from Manage. */

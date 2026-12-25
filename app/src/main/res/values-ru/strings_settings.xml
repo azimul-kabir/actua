@@ -454,6 +454,8 @@
     <string name="settings_credit_cards_loans_description">Управляйте кредитными картами и отслеживайте выплаты по займам</string>
     <string name="settings_appearance_description">Тема, навигация, значок приложения и настройки внешнего вида</string>
     <string name="settings_language_formats_description">Язык, валюта, форматы чисел и дат</string>
+    <string name="settings_display_size">Размер интерфейса</string>
+    <string name="settings_display_size_description">Меняет размер текста, значков и отступов в Actua. Виджеты на главном экране не меняются</string>
     <string name="settings_theme_mode">Режим темы</string>
     <string name="settings_look_and_feel">Общий вид</string>
     <string name="settings_in_app_display">Отображение в приложении</string>

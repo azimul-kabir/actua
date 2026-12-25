@@ -1,8 +1,10 @@
 package com.azimulkabir.actua.ui.lock
 
+import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.azimulkabir.actua.data.preferences.ScreenPrivacyPreferences
+import com.azimulkabir.actua.data.preferences.withDisplaySize
 import com.azimulkabir.actua.data.security.AppLockPreferences
 
 /**
@@ -12,6 +14,8 @@ import com.azimulkabir.actua.data.security.AppLockPreferences
  * content is not composed at all, and the request it was opened for continues once the user unlocks.
  */
 abstract class AppLockActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withDisplaySize())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ScreenPrivacyPreferences.apply(this)
