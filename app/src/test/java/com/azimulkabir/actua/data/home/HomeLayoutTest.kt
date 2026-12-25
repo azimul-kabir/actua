@@ -7,8 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeLayoutTest {
-    /** The section order from before the greeting existed. */
-    private val withoutGreeting = HomeSection.entries.filterNot { it == HomeSection.GREETING }
+    /** The section order from before the greeting and the month outlook existed. */
+    private val withoutGreeting = HomeSection.entries -
+        setOf(HomeSection.GREETING, HomeSection.SAFE_TO_SPEND, HomeSection.NEEDS_A_LOOK)
 
     @Test fun default_layout_matches_the_agreed_v1_order_with_nothing_hidden() {
         val default = HomeLayout.default()
@@ -78,11 +79,12 @@ class HomeLayoutTest {
         val sanitized = HomeLayoutPlanner.sanitize(HomeLayout(savedOrder, hidden = setOf(HomeSection.FAVORITE_CATEGORIES)))
 
         assertEquals(HomeSection.READY_TO_BUDGET, sanitized.order.first())
-        assertEquals(savedOrder.drop(1), sanitized.order.drop(2).take(2))
-        // Missing sections land at the end, in their declared (default) order.
+        val onTop = listOf(HomeSection.GREETING, HomeSection.SAFE_TO_SPEND, HomeSection.NEEDS_A_LOOK)
+        assertEquals(onTop + savedOrder.drop(1), sanitized.order.drop(1).take(5))
+        // The other missing sections land at the end, in their declared (default) order.
         assertEquals(
-            HomeSection.entries.filterNot { it in savedOrder || it == HomeSection.GREETING },
-            sanitized.order.drop(savedOrder.size + 1),
+            HomeSection.entries.filterNot { it in savedOrder || it in onTop },
+            sanitized.order.drop(savedOrder.size + onTop.size),
         )
         assertEquals(HomeSection.entries.size, sanitized.order.size)
         assertEquals(HomeSection.entries.toSet(), sanitized.order.toSet())
@@ -103,6 +105,8 @@ class HomeLayoutTest {
             order = listOf(
                 HomeSection.READY_TO_BUDGET,
                 HomeSection.GREETING,
+                HomeSection.SAFE_TO_SPEND,
+                HomeSection.NEEDS_A_LOOK,
                 HomeSection.RECENT_ACTIVITY,
                 HomeSection.FAVORITE_CATEGORIES,
                 HomeSection.FAVORITE_ACCOUNTS,
@@ -136,24 +140,29 @@ class HomeLayoutTest {
             .replace("\"GREETING\",", "").replace(",\"GREETING\"", "")
         val decoded = HomeLayoutCodec.decode(saved)
         assertEquals(HomeSection.READY_TO_BUDGET, decoded.order[0])
-        assertEquals(HomeSection.GREETING, decoded.order[1])
+        assertEquals(listOf(HomeSection.GREETING, HomeSection.SAFE_TO_SPEND, HomeSection.NEEDS_A_LOOK), decoded.order.subList(1, 4))
         // The rest keeps the user's saved arrangement.
-        assertEquals(withoutGreeting.drop(1).reversed().filterNot { it == HomeSection.READY_TO_BUDGET }, decoded.order.drop(2))
+        assertEquals(withoutGreeting.drop(1).reversed(), decoded.order.drop(4))
+    }
+
+    @Test fun the_month_outlook_is_offered_in_the_new_design_only() {
+        val outlook = setOf(HomeSection.SAFE_TO_SPEND, HomeSection.NEEDS_A_LOOK)
+        assertEquals(HomeSection.entries.toSet() - outlook, HomeLayoutPlanner.offered(supporter = true, expressive = false))
     }
 
     @Test fun the_greeting_is_offered_to_supporters_only() {
-        assertTrue(HomeSection.GREETING in HomeLayoutPlanner.offered(supporter = true))
-        assertFalse(HomeSection.GREETING in HomeLayoutPlanner.offered(supporter = false))
-        assertEquals(HomeSection.entries.size - 1, HomeLayoutPlanner.offered(supporter = false).size)
-        val restricted = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(supporter = false))
+        assertTrue(HomeSection.GREETING in HomeLayoutPlanner.offered(supporter = true, expressive = true))
+        assertFalse(HomeSection.GREETING in HomeLayoutPlanner.offered(supporter = false, expressive = true))
+        assertEquals(HomeSection.entries.size - 1, HomeLayoutPlanner.offered(supporter = false, expressive = true).size)
+        val restricted = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(supporter = false, expressive = true))
         assertFalse(HomeSection.GREETING in restricted.order)
     }
 
     @Test fun editing_the_layout_without_the_greeting_keeps_its_place_and_visibility() {
-        val offered = HomeLayoutPlanner.offered(supporter = false)
+        val offered = HomeLayoutPlanner.offered(supporter = false, expressive = true)
         val previous = HomeLayout(HomeSection.entries.toList(), hidden = setOf(HomeSection.GREETING))
         val edited = HomeLayoutPlanner.restrict(previous, offered).let {
-            it.copy(order = HomeLayoutPlanner.moveSection(it.order, HomeSection.REPORTS, HomeSection.FAVORITE_CATEGORIES)!!)
+            it.copy(order = HomeLayoutPlanner.moveSection(it.order, HomeSection.REPORTS, HomeSection.SAFE_TO_SPEND)!!)
         }
         val restored = HomeLayoutPlanner.restore(previous, edited, offered)
         assertEquals(HomeSection.GREETING, restored.order[1])

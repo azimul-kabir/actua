@@ -461,4 +461,31 @@
     <string name="home_pace_same">Столько же, сколько в прошлом месяце к этому дню</string>
     <string name="home_pace_chart_description">Расходы на сегодня: %1$s. Прошлый месяц к тому же дню: %2$s.</string>
     <string name="home_view_all_categories">Все категории</string>
+    <string name="home_safe_to_spend">Можно тратить</string>
+    <string name="home_needs_a_look">Требует внимания</string>
+    <string name="home_safe_to_spend_empty">Когда вы начнёте регулярно тратить из нескольких категорий, здесь появится сумма, которую можно тратить в день.</string>
+    <string name="home_safe_to_spend_detail">Осталось в повседневных категориях: %1$s</string>
+    <string name="home_needs_a_look_empty">Распределите бюджет по категориям в этом месяце, чтобы увидеть, какие требуют внимания.</string>
+    <string name="home_runs_out">Закончится примерно %1$s</string>
+    <string name="home_all_spent">Всё потрачено</string>
+    <string name="home_over_by">Перерасход: %1$s</string>
+    <string name="home_spent_of">%1$s из %2$s</string>
+    <plurals name="home_safe_to_spend_days">
+        <item quantity="one">в день, остался %1$d день</item>
+        <item quantity="few">в день, осталось %1$d дня</item>
+        <item quantity="many">в день, осталось %1$d дней</item>
+        <item quantity="other">в день, осталось %1$d дня</item>
+    </plurals>
+    <plurals name="home_needs_a_look_on_track">
+        <item quantity="one">%1$d категория в норме</item>
+        <item quantity="few">%1$d категории в норме</item>
+        <item quantity="many">%1$d категорий в норме</item>
+        <item quantity="other">%1$d категории в норме</item>
+    </plurals>
+    <plurals name="home_needs_a_look_more">
+        <item quantity="one">Ещё %1$d категория требует внимания</item>
+        <item quantity="few">Ещё %1$d категории требуют внимания</item>
+        <item quantity="many">Ещё %1$d категорий требуют внимания</item>
+        <item quantity="other">Ещё %1$d категории требуют внимания</item>
+    </plurals>
 </resources>

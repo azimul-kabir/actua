@@ -7,7 +7,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
+import com.azimulkabir.actua.data.insights.CategoryWarning
+import com.azimulkabir.actua.data.insights.MonthOutlook
+import com.azimulkabir.actua.data.insights.PaceLine
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
 import com.azimulkabir.actua.ui.budget.BudgetScreen
@@ -21,6 +25,7 @@ import com.azimulkabir.actua.ui.reports.ReportsScreen
 import com.azimulkabir.actua.ui.search.GlobalSearchScreen
 import com.azimulkabir.actua.ui.settings.SettingsScreen
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
 import java.time.LocalDate
 import java.time.YearMonth
@@ -35,7 +40,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = Application::class, qualifiers = SCREENSHOT_DEVICE)
-class ScreensScreenshotTest(look: ScreenshotLook) {
+class ScreensScreenshotTest(private val look: ScreenshotLook) {
     @get:Rule val screen = ScreenshotRule(look)
 
     private fun text(id: Int) = screen.compose.activity.getString(id)
@@ -54,8 +59,18 @@ class ScreensScreenshotTest(look: ScreenshotLook) {
                     recentTransactions = SampleBudget.transactions.take(3),
                     topSpending = TopSpending(categories.filter { it.id in setOf("rent", "groceries") }, 221_600),
                     spendingPace = SpendingPace(31, (1..18L).map { it * 9_000 }, (1..28L).map { it * 7_500 }),
+                    outlook = MonthOutlook(
+                        everydayLeftCents = 81_200, everydayCount = 3, dayOfMonth = 18, daysInMonth = 31,
+                        warnings = listOf(
+                            CategoryWarning(PaceLine("fun", "Fun", 13_200, 12_000, -1_200, 4), null),
+                            CategoryWarning(PaceLine("dining", "Dining", 40_500, 42_000, 1_500, 9), LocalDate.of(2026, 3, 19)),
+                        ),
+                        onTrackCount = 9,
+                    ),
                 ),
-                sections = HomeSection.entries - HomeSection.GREETING,
+                sections = HomeSection.entries.filter {
+                    it in HomeLayoutPlanner.offered(supporter = false, expressive = look.design == DesignStyle.Expressive)
+                },
             )
         }
         screen.capture("home")

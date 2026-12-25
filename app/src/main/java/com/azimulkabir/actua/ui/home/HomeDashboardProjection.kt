@@ -3,6 +3,7 @@ package com.azimulkabir.actua.ui.home
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
+import com.azimulkabir.actua.data.insights.MonthOutlook
 import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
@@ -37,6 +38,8 @@ data class HomeDashboardProjection(
     val topSpending: TopSpending = TopSpending(emptyList(), 0L),
     /** Cumulative spending through the summary period against the one before; see [spendingPace]. */
     val spendingPace: SpendingPace? = null,
+    /** The rest of the current month; null until it has loaded, and while another month is being viewed. */
+    val outlook: MonthOutlook? = null,
 ) {
     companion object {
         fun empty(): HomeDashboardProjection = HomeDashboardProjection(

@@ -132,6 +132,47 @@ class InsightsEngineTest {
     }
 
     @Test
+    fun `month outlook spreads what the everyday categories have left over the days to come`() {
+        val outlook = engine(
+            listOf(
+                tx(20261202, -6_000, "dine"), tx(20261206, -6_000, "dine"), tx(20261210, -6_800, "dine"),
+                // Spent from often last month, so it is an everyday category from the first of this one.
+                tx(20261103, -9_000, "food"), tx(20261110, -9_000, "food"), tx(20261117, -9_000, "food"),
+                tx(20261201, -120_000, "rent"),
+            ),
+            budget = listOf(
+                budgetLine("food", "Groceries", 60_000, 0),
+                budgetLine("dine", "Dining", 20_000, -18_800),
+                budgetLine("rent", "Housing", 100_000, -120_000),
+            ),
+        ).monthOutlook()
+        assertEquals(2, outlook.everydayCount)
+        assertEquals(61_200L, outlook.everydayLeftCents)
+        assertEquals(17, outlook.daysLeft) // the 15th through the 31st
+        assertEquals(3_600L, outlook.safePerDayCents)
+        assertEquals(listOf("Housing" to null, "Dining" to LocalDate.of(2026, 12, 16)), outlook.warnings.map { it.line.name to it.runsOut })
+        assertEquals(1, outlook.onTrackCount)
+    }
+
+    @Test
+    fun `month outlook tells a used up category from one that is running out or overspent`() {
+        val dining = listOf(tx(20261202, -6_000, "dine"), tx(20261206, -6_000, "dine"), tx(20261210, -6_000, "dine"))
+        fun warning(budgeted: Long) =
+            engine(dining, budget = listOf(budgetLine("dine", "Dining", budgeted, -18_000))).monthOutlook().warnings.single()
+        assertEquals(true, warning(18_000).isUsedUp)
+        assertEquals(false, warning(18_001).isUsedUp)
+        assertEquals(false, warning(17_999).isUsedUp)
+    }
+
+    @Test
+    fun `month outlook never offers overspent money`() {
+        val dining = listOf(tx(20261202, -4_000, "dine"), tx(20261206, -4_000, "dine"), tx(20261210, -4_000, "dine"))
+        val outlook = engine(dining, budget = listOf(budgetLine("dine", "Dining", 10_000, -12_000))).monthOutlook()
+        assertEquals(0L, outlook.safePerDayCents)
+        assertEquals(0, engine(emptyList()).monthOutlook().everydayCount)
+    }
+
+    @Test
     fun `a bill paid in full early is not on pace to go over`() {
         val o = engine(
             listOf(tx(20261201, -110_000, "rent"), tx(20261203, -2_500, "dine")),

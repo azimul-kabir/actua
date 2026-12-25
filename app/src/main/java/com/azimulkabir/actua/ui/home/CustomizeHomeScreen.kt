@@ -52,6 +52,7 @@ import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.dragReorderHandle
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlinx.coroutines.delay
 
 private const val ROW_HEIGHT_DP = 64
@@ -75,8 +76,9 @@ fun CustomizeHomeScreen(
     isSupporter: Boolean = false,
     showSupporterExtras: Boolean = supporterPerksAvailable(),
 ) {
-    val sanitized = remember(layout, showSupporterExtras) {
-        HomeLayoutPlanner.restrict(HomeLayoutPlanner.sanitize(layout), HomeLayoutPlanner.offered(showSupporterExtras))
+    val expressive = isExpressive()
+    val sanitized = remember(layout, showSupporterExtras, expressive) {
+        HomeLayoutPlanner.restrict(HomeLayoutPlanner.sanitize(layout), HomeLayoutPlanner.offered(showSupporterExtras, expressive))
     }
     var localOrder by remember(sanitized) { mutableStateOf(sanitized.order) }
     var localHidden by remember(sanitized) { mutableStateOf(sanitized.hidden) }
@@ -173,7 +175,7 @@ fun CustomizeHomeScreen(
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.home_customize), onBack = onBack) {
             IconButton(onClick = {
-                val defaults = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(showSupporterExtras))
+                val defaults = HomeLayoutPlanner.restrict(HomeLayout.default(), HomeLayoutPlanner.offered(showSupporterExtras, expressive))
                 localOrder = defaults.order
                 localHidden = defaults.hidden
                 onLayoutChange(defaults)
