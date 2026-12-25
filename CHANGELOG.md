@@ -50,6 +50,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed switches being cut off in an account’s ⋮ menu in the new design, and the account menus no longer fold their items away there ([#2387](https://github.com/azimul-kabir/actua/pull/2387))
 - Fixed amounts sitting slightly too high in balance pills with currency signs such as ৳ ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
 - Redirects from the Actual server are now followed only within the same server address ([#2383](https://github.com/azimul-kabir/actua/pull/2383))
+- Fixed goal icons being smaller or larger than the amounts beside them, also with large text ([#2397](https://github.com/azimul-kabir/actua/pull/2397))
 
 ## [3.3.0] - 2026-12-24
 
