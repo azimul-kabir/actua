@@ -550,7 +550,9 @@ fun AppNavigation(
     val repository = repositoryState.repository
     val activeBudgetId = repository.activeMetadata?.id
     val favoriteBudgetId = activeBudgetId ?: "no-budget"
-    val homeBudgetPreferencesState = rememberHomeBudgetPreferencesState(homePreferences, favoritePreferences, favoriteBudgetId)
+    val homeBudgetPreferencesState = rememberHomeBudgetPreferencesState(homePreferences, favoritePreferences, favoriteBudgetId) {
+        WidgetUpdater.requestAllAsync(context)
+    }
     var homeMonthStart by homeBudgetPreferencesState.homeMonthStart
     var homeHolidays by homeBudgetPreferencesState.homeHolidays
     // Kept out of the screen lambdas below: AppNavigation's content lambda is close to the JVM's

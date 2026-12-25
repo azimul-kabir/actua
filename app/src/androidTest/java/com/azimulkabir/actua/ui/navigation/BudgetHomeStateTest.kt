@@ -47,8 +47,11 @@ class BudgetHomeStateTest {
         val holiday = Holiday(LocalDate.of(2026, 12, 25), "Christmas")
         home.setHolidays(id, listOf(holiday))
         lateinit var state: HomeBudgetPreferencesState
+        var savedDay: Int? = null
         try {
-            compose.setContent { state = rememberHomeBudgetPreferencesState(home, favorites, id) }
+            compose.setContent {
+                state = rememberHomeBudgetPreferencesState(home, favorites, id) { savedDay = home.monthStartRule(id).day }
+            }
             compose.runOnIdle {
                 state.applySynced(mapOf(SyncedSettings.MONTH_START to
                     """{"day":25,"adjustment":"nextWorkingDay","weekend":["fri","sat"]}"""))
@@ -57,6 +60,11 @@ class BudgetHomeStateTest {
                 assertEquals(expected, state.homeMonthStart.value)
                 assertEquals(expected, home.monthStartRule(id))
                 assertEquals(MonthStartRule(), home.monthStartRule("$id-other"))
+                // Widgets are told once the new rule can be read, and again when only the holidays change.
+                assertEquals(25, savedDay)
+                savedDay = null
+                state.setHolidays(emptyList())
+                assertEquals(25, savedDay)
             }
         } finally {
             home.setHolidays(id, emptyList())
@@ -78,7 +86,7 @@ class BudgetHomeStateTest {
         val budget = mutableStateOf(ids.first())
         lateinit var state: HomeBudgetPreferencesState
         try {
-            compose.setContent { state = rememberHomeBudgetPreferencesState(home, favorites, budget.value) }
+            compose.setContent { state = rememberHomeBudgetPreferencesState(home, favorites, budget.value) {} }
             compose.runOnIdle {
                 assertEquals(10, state.homeMonthStart.value.day)
                 budget.value = ids.last()

@@ -22,6 +22,8 @@ internal class HomeBudgetPreferencesState(
     val favoriteCategoryIds: MutableState<Set<String>>,
     val favoriteAccountIds: MutableState<Set<String>>,
     val favoriteReportIds: MutableState<Set<String>>,
+    /** Called after the month start rule or its holidays are saved, here or by another device: widgets follow them. */
+    private val onMonthStartSaved: () -> Unit,
 ) {
     fun setMonthStart(rule: MonthStartRule) {
         val clamped = rule.copy(day = rule.day.coerceIn(1, 31))
@@ -29,6 +31,7 @@ internal class HomeBudgetPreferencesState(
         homePreferences.setStartDayAdjustment(favoriteBudgetId, clamped.adjustment)
         homePreferences.setWeekendDays(favoriteBudgetId, clamped.weekendDays)
         homeMonthStart.value = clamped
+        onMonthStartSaved()
     }
 
     /** Takes over a month start rule changed on another device; the holidays listed here are kept. */
@@ -42,11 +45,12 @@ internal class HomeBudgetPreferencesState(
         homePreferences.setHolidays(favoriteBudgetId, normalized)
         homeHolidays.value = normalized
         homeMonthStart.value = homeMonthStart.value.copy(holidays = normalized.mapTo(mutableSetOf()) { it.date })
+        onMonthStartSaved()
     }
 }
 
 @Composable
-internal fun rememberHomeBudgetPreferencesState(homePreferences: HomePreferences, favoritePreferences: FavoritePreferences, favoriteBudgetId: String): HomeBudgetPreferencesState =
+internal fun rememberHomeBudgetPreferencesState(homePreferences: HomePreferences, favoritePreferences: FavoritePreferences, favoriteBudgetId: String, onMonthStartSaved: () -> Unit): HomeBudgetPreferencesState =
     HomeBudgetPreferencesState(
         homePreferences = homePreferences,
         favoriteBudgetId = favoriteBudgetId,
@@ -61,4 +65,5 @@ internal fun rememberHomeBudgetPreferencesState(homePreferences: HomePreferences
         favoriteReportIds = remember(favoriteBudgetId) {
             mutableStateOf(favoritePreferences.ids(favoriteBudgetId, FavoritePreferences.Type.REPORT))
         },
+        onMonthStartSaved = onMonthStartSaved,
     )
