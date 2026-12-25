@@ -1,5 +1,15 @@
 package com.azimulkabir.actua.ui.lock
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.azimulkabir.actua.ui.components.WelcomeBadge
+import com.azimulkabir.actua.ui.components.rememberActuaHaptics
+import com.azimulkabir.actua.ui.components.shake
+import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.content.Intent
 import android.provider.Settings
@@ -35,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.withResumed
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 
 /**
  * Shows [content] while unlocked. While [locked] the content is not composed at all, so no budget
@@ -44,10 +56,14 @@ import com.azimulkabir.actua.ui.theme.Spacing
  */
 @Composable
 fun AppLockGate(locked: Boolean, onUnlocked: () -> Unit, content: @Composable () -> Unit) {
+    var opening by remember { mutableStateOf(false) }
     if (!locked) {
         content()
+        if (opening) LockOpening(onDone = { opening = false })
         return
     }
+    val expressive = isExpressive()
+    LaunchedEffect(expressive) { opening = expressive }
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var message by remember { mutableStateOf<String?>(null) }
@@ -94,6 +110,37 @@ fun AppLockGate(locked: Boolean, onUnlocked: () -> Unit, content: @Composable ()
     )
 }
 
+/**
+ * The lock screen opening and fading away over the app, which is already there and takes touches underneath.
+ */
+@Composable
+private fun LockOpening(onDone: () -> Unit) {
+    val motion = actuaMotion()
+    val progress = remember { Animatable(0f) }
+    var round by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        round = true
+        progress.animateTo(1f, motion.effects(0, MotionSpeed.Slow))
+        onDone()
+    }
+    Box(
+        Modifier.fillMaxSize().clearAndSetSemantics {}
+            .graphicsLayer { alpha = 1f - progress.value }
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        WelcomeBadge(
+            Icons.Outlined.LockOpen,
+            Modifier.graphicsLayer {
+                scaleX = 1f + progress.value
+                scaleY = 1f + progress.value
+            },
+            round = round,
+            arrives = false,
+        )
+    }
+}
+
 /** The lock screen itself: stateless, so it can be tested and previewed on its own. */
 @Composable
 fun AppLockScreen(
@@ -102,22 +149,33 @@ fun AppLockScreen(
     onOpenSecuritySettings: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val expressive = isExpressive()
+    val shake = remember { Animatable(0f) }
+    val haptics = rememberActuaHaptics()
+    LaunchedEffect(message) {
+        if (expressive && message != null) {
+            haptics.reject()
+            shake.shake()
+        }
+    }
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = Spacing.screenHorizontal),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
+            if (expressive) {
+                WelcomeBadge(Icons.Outlined.Lock, Modifier.graphicsLayer { translationX = shake.value.dp.toPx() })
+            } else Icon(
                 Icons.Outlined.Lock,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(if (expressive) 28.dp else 16.dp))
             Text(
                 stringResource(R.string.app_lock_title),
-                style = MaterialTheme.typography.headlineSmall,
+                style = if (expressive) MaterialTheme.typography.headlineLargeEmphasized else MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(8.dp))

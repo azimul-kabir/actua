@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.interaction.InteractionSource
@@ -128,19 +129,24 @@ private fun Modifier.shakeOnRefusedSave(isError: Boolean, text: String): Modifie
         offset.snapTo(0f)
         if (refused) {
             haptics.reject()
-            offset.animateTo(
-                0f,
-                keyframes {
-                    durationMillis = 360
-                    -8f at 60
-                    7f at 130
-                    -5f at 200
-                    3f at 270
-                },
-            )
+            offset.shake()
         }
     }
     return graphicsLayer { translationX = offset.value.dp.toPx() }
+}
+
+/** One short sideways shake, in dp, ending where it started. */
+internal suspend fun Animatable<Float, AnimationVector1D>.shake() {
+    animateTo(
+        0f,
+        keyframes {
+            durationMillis = 360
+            -8f at 60
+            7f at 130
+            -5f at 200
+            3f at 270
+        },
+    )
 }
 
 internal fun saveWasRefused(wasError: Boolean, textBefore: String, isError: Boolean, text: String): Boolean =

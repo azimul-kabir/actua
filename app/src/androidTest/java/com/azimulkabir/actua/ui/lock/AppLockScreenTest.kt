@@ -1,6 +1,10 @@
 package com.azimulkabir.actua.ui.lock
 
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -9,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.ActuaTheme
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -75,4 +80,28 @@ class AppLockScreenTest {
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTextCount(text: String) =
         onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().size
+
+    @Test
+    fun inExpressiveTheAppCanBeUsedAsSoonAsItUnlocks() {
+        var locked by mutableStateOf(true)
+        var taps = 0
+        compose.setContent {
+            ActuaTheme(design = DesignStyle.Expressive) {
+                AppLockGate(locked = locked, onUnlocked = {}) { TextButton(onClick = { taps++ }) { Text("open") } }
+            }
+        }
+        compose.onNodeWithText("open").assertDoesNotExist()
+
+        compose.mainClock.autoAdvance = false
+        locked = false
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithText("open").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        assertEquals(1, taps)
+
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithText("open").assertIsDisplayed()
+    }
 }
