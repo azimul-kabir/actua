@@ -169,6 +169,9 @@ fun AddTransactionScreen(
     newTransactionDate: () -> LocalDate = { LocalDate.now() },
     /** Reads receipts on the device; null hides every scan entry. */
     receiptScanner: ReceiptScanner? = null,
+    /** Opens the receipt scan right away, for "Scan receipt" in the + menu. */
+    scanRequested: Boolean = false,
+    onScanRequestHandled: () -> Unit = {},
     /** The receipt photo kept with the edited transaction on this device, if any. */
     receiptPhoto: ReceiptPhoto? = null,
     /** Name of the receipt photo folder the user chose, or null while photos are kept in private storage. */
@@ -486,6 +489,12 @@ fun AddTransactionScreen(
     }
 
     var showReceiptScan by remember { mutableStateOf(false) }
+    LaunchedEffect(scanRequested) {
+        if (scanRequested) {
+            showReceiptScan = true
+            onScanRequestHandled()
+        }
+    }
     // A scan of an existing transaction waits here until the user picks what it may change.
     var pendingEditScan by remember { mutableStateOf<ReceiptScan?>(null) }
     var receiptSplitOffer by remember { mutableStateOf<ParsedReceipt?>(null) }

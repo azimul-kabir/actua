@@ -1906,6 +1906,7 @@ fun AppNavigation(
         inAccount -> ::openAddTransactionForAccount
         else -> ::openAddTransaction
     }
+    val addMenu = rememberAddMenuState()
     val tabBarBackdrop = rememberTabBarBackdrop()
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
     val regularTabBar = tabBarScroll.useRegularBar
@@ -1942,7 +1943,9 @@ fun AppNavigation(
             }
         },
         floatingActionButton = {
-            if (hasFab) {
+            if (hasFab && expressive) {
+                ExpressiveAddButton(addMenu, onQuickAdd = addTransactionHere)
+            } else if (hasFab) {
                 TransactionFab(
                     onClick = addTransactionHere,
                     contentDescription = stringResource(R.string.transaction_add),
@@ -1967,7 +1970,7 @@ fun AppNavigation(
                 selectedIndex = shownTabs.indexOfFirst { it.toMainDestination() == selectedTab },
                 tabCount = shownTabs.size,
                 button = if (repository.isUsingActualBudget && !reconcileOpen) {
-                    { ExpressiveAddButton(addTransactionHere, stringResource(R.string.transaction_add)) }
+                    { ExpressiveAddButton(addMenu, onQuickAdd = addTransactionHere) }
                 } else null,
                 buttonAtStart = fabAtStart,
             ) {
@@ -2357,7 +2360,7 @@ fun AppNavigation(
                     }
                 },
             )
-            DetailDestination.Transactions -> key(registerLaunchNonce) { TransactionsScreen(
+            DetailDestination.Transactions -> NavigationBranch { key(registerLaunchNonce) { TransactionsScreen(
                 focusTransactionId = transferFocusId,
                 onGoToTransferPartner = { from, partner ->
                     transferOrigin = TransferOrigin(transactionAccount, transactionCategory, transactionMonth, from.id)
@@ -2600,8 +2603,8 @@ fun AppNavigation(
                 recurringScheduleIds = upcomingRecurringScheduleIds,
                 onUpcomingAction = ::onUpcomingAction,
                 hasFab = hasFab,
-            ) }
-            DetailDestination.EditTransaction -> {
+            ) } }
+            DetailDestination.EditTransaction -> NavigationBranch {
             // Otherwise these are rebuilt from the whole account/payee lists on every
             // recomposition of this (very broad) composable while the editor is open, e.g. on
             // every keystroke/amount-entry change, instead of only when the underlying data or
@@ -2654,6 +2657,8 @@ fun AppNavigation(
                 prefill = transactionPrefill,
                 sharedReceiptImage = sharedReceiptImage,
                 onSharedReceiptImageRead = { sharedReceiptImage = null },
+                scanRequested = addMenu.scanRequested,
+                onScanRequestHandled = { addMenu.scanRequested = false },
                 receiptAccountMappings = receiptAccountMappings,
                 defaultType = newTransactionType,
                 onBack = leaveEditor,
@@ -2900,7 +2905,7 @@ fun AppNavigation(
                     },
             )
             }
-            DetailDestination.Search -> GlobalSearchScreen(
+            DetailDestination.Search -> NavigationBranch { GlobalSearchScreen(
                 transactions = filteredTransactions,
                 searchTransactions = remember(repository, transactionStatusFilter) {
                     { query, limit, offset ->
@@ -2963,7 +2968,7 @@ fun AppNavigation(
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
-            )
+            ) }
             DetailDestination.Connection -> ConnectionScreen(
                 onBack = { detail = DetailDestination.Main },
                 onBeforeBudgetReplacement = {
@@ -3079,7 +3084,7 @@ fun AppNavigation(
                     )
                 }
             }
-            DetailDestination.BankSync -> com.azimulkabir.actua.ui.banksync.BankSyncScreen(
+            DetailDestination.BankSync -> NavigationBranch { com.azimulkabir.actua.ui.banksync.BankSyncScreen(
                 modifier = contentModifier,
                 onBack = { detail = DetailDestination.Main },
                 simpleFinConfigured = simpleFinConfigured,
@@ -3128,8 +3133,8 @@ fun AppNavigation(
                 onLinkExisting = { discovered, account, source -> linkBankAccount(discovered, account, source) },
                 onCreateAndLink = { discovered, name, offBudget, source -> createAndLinkBankAccount(discovered, name, offBudget, source) },
                 onUnlink = ::unlinkBankAccount,
-            )
-            DetailDestination.Rules -> {
+            ) }
+            DetailDestination.Rules -> NavigationBranch {
             val rulesData = rememberLoaded(repository, dataVersion, initial = RulesData.Initial) { RulesData.load(repository) }
             RulesScreen(
                 rules = rulesData.rules,
@@ -3592,6 +3597,7 @@ fun AppNavigation(
                     conventionalAmountEntry = conventionalAmountEntry,
                 ) }
                 MainDestination.Accounts -> NavigationAccountsScreen(
+                    addMenu = addMenu,
                     repository = repository,
                     dataVersion = dataVersion,
                     contentModifier = contentModifier,
@@ -3998,6 +4004,15 @@ fun AppNavigation(
         }
         }
     }
+    AddMenuOverlay(
+        menu = addMenu,
+        canScan = receiptScanner != null,
+        canAddAccount = detail == DetailDestination.Main && destination == MainDestination.Accounts,
+        onAdd = { type ->
+            addTransactionHere()
+            newTransactionType = type
+        },
+    )
     if (budgetReplacementInProgress || repositoryLoading) BudgetSwitchDialog()
     TransactionImpactPopup(
         cues = transactionImpactCues,
@@ -4010,7 +4025,7 @@ fun AppNavigation(
 }
 
 /**
- * Hosts one of the (size-critical) main destinations. The call inside [content] is compiled into its
+ * Hosts one of the (size-critical) destinations. The call inside [content] is compiled into its
  * own method, which keeps its many arguments out of the AnimatedContent content lambda that sits at
  * the JVM's 64 KB method limit.
  */

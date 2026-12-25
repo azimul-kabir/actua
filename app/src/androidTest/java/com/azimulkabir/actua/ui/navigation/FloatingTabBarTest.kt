@@ -22,12 +22,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
@@ -134,6 +136,7 @@ class FloatingTabBarTest {
         val names = listOf("Home", "Budget", "Transactions", "Accounts", "Manage")
         var selected by mutableStateOf(0)
         var added = 0
+        val menu = AddMenuState()
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(
@@ -145,7 +148,7 @@ class FloatingTabBarTest {
                         BottomTabBar(
                             regular = false, showLabels = true, backdrop = null,
                             selectedIndex = selected, tabCount = names.size,
-                            button = { ExpressiveAddButton(onClick = { added++ }, contentDescription = "Add transaction") },
+                            button = { ExpressiveAddButton(menu, onQuickAdd = { added++ }) },
                         ) {
                             names.forEachIndexed { index, name ->
                                 BottomTabBarItem(
@@ -170,8 +173,10 @@ class FloatingTabBarTest {
         composeRule.onNodeWithContentDescription("Budget").performClick().assertIsSelected()
         composeRule.onNodeWithText("Budget", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Home", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Add transaction").performTouchInput { longClick() }
+        composeRule.runOnIdle { assertEquals(1, added); assertFalse(menu.open) }
         composeRule.onNodeWithContentDescription("Add transaction").performClick()
-        composeRule.runOnIdle { assertEquals(1, added) }
+        composeRule.runOnIdle { assertEquals(1, added); assertTrue(menu.open) }
     }
 
     @Test fun regularStylePersistsAndKeepsTheBarVisibleWhileScrolling() {

@@ -228,4 +228,7 @@
         <item quantity="other">此预算有 %d 项更改尚未同步到服务器。</item>
     </plurals>
     <string name="navigation_open_budget_to_add">请先打开或创建预算，然后再添加交易。</string>
+    <string name="add_menu_new_account">新账户</string>
+    <string name="add_menu_close">关闭菜单</string>
+    <string name="add_menu_quick_expense">添加支出</string>
 </resources>
