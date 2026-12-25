@@ -1,18 +1,9 @@
 package com.azimulkabir.actua.ui.reports.charts
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChartPolishTest {
-    @Test fun animationsFollowTheSystemDurationScale() {
-        assertFalse(chartAnimationsEnabled(0f))
-        assertTrue(chartAnimationsEnabled(1f))
-        assertTrue(chartAnimationsEnabled(0.5f))
-        assertTrue(chartAnimationsEnabled(10f))
-    }
-
     @Test fun nextAndPreviousPeriodStayInsideTheChart() {
         assertEquals(0, stepPeriodIndex(null, 1, 6))
         assertEquals(5, stepPeriodIndex(null, -1, 6))

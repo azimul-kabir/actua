@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.celebrations
 
 import android.content.Context
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -29,6 +28,7 @@ import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.ui.theme.success
+import com.azimulkabir.actua.ui.theme.systemAnimatorScale
 import com.azimulkabir.actua.ui.theme.warning
 import kotlin.math.PI
 import kotlin.math.cos
@@ -66,7 +66,7 @@ private fun shouldPlay(context: Context): Boolean = CelebrationPolicy.shouldPlay
     available = supporterPerksAvailable(),
     isSupporter = SupporterPerks(context).isSupporter,
     enabled = DisplayPreferences(context).celebrationsEnabled,
-    animationScale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f),
+    animationScale = systemAnimatorScale(context),
 )
 
 private class Particle(

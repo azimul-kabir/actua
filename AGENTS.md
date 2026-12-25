@@ -61,6 +61,8 @@ coroutine cancellation and resource lifetimes, and use WorkManager for durable
 background work. Preserve synchronization around clocks and database writes.
 Use existing theme/components, accessible labels and Android back navigation;
 check small screens, keyboard/insets and font scaling for UI changes.
+Animate with `actuaMotion()` (`ui/theme/ActuaMotion.kt`), not a direct `tween`; code that
+waits or repeats also checks `systemAnimationsEnabled`.
 Keep changes focused; avoid unrelated refactors, generated files, local IDE
 settings, signing material or versionCode/versionName changes unless requested.
 

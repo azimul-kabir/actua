@@ -1,9 +1,7 @@
 package com.azimulkabir.actua.ui.home
 
 import android.content.res.Resources
-import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
@@ -51,6 +49,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.systemAnimationsEnabled
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
@@ -169,13 +169,14 @@ fun GreetingStrip(
     }
     LaunchedEffect(scrollCount) { if (visible && scrollCount != scrollAtShow) visible = false }
 
-    val animate = remember { animationsEnabled(context) }
+    val animate = remember { systemAnimationsEnabled(context) }
+    val motion = actuaMotion()
     val content: @Composable () -> Unit = {
         StripContent(figures, nickname, budgetId, today, onOpenHome) { visible = false }
     }
     if (animate) {
         // Fade only: animating the height would re-lay out the whole screen below on every frame.
-        AnimatedVisibility(visible = visible && canShow, enter = fadeIn(tween(200)), exit = fadeOut(tween(150))) { content() }
+        AnimatedVisibility(visible = visible && canShow, enter = fadeIn(motion.effects(200)), exit = fadeOut(motion.effects(150))) { content() }
     } else if (visible && canShow) {
         content()
     }
@@ -229,7 +230,3 @@ private fun StripContent(
 
 private const val STRIP_FIGURES = 2
 private const val AUTO_DISMISS_MILLIS = 8_000L
-
-/** False when the system animator scale is 0 ("remove animations"), so the strip then just disappears. */
-private fun animationsEnabled(context: android.content.Context): Boolean =
-    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f

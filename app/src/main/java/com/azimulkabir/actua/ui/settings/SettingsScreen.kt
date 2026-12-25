@@ -4,6 +4,7 @@ import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeLeft
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.DesignStyle
@@ -18,12 +19,6 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -436,20 +431,15 @@ fun SettingsScreen(
         else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
     }
     BackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
+    val motion = actuaMotion()
     AnimatedContent(
         targetState = destination,
         modifier = modifier.fillMaxSize(),
         transitionSpec = {
-            val opening = isForwardSettingsNavigation(initialState, targetState)
-            if (opening) {
-                (fadeIn(tween(220)) + slideInHorizontally(tween(300)) { it / 5 }) togetherWith
-                    (fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { -it / 10 })
-            } else {
-                (fadeIn(tween(220)) + slideInHorizontally(tween(300)) { -it / 5 }) togetherWith
-                    (fadeOut(tween(140)) + slideOutHorizontally(tween(220)) { it / 10 })
             // Settings pages may have very different scrollable heights. Preserve directional
             // motion without animating the layout bounds of two complete page trees.
-            }.using(SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false))
+            motion.pageChange(forward = isForwardSettingsNavigation(initialState, targetState))
+                .using(SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false))
         },
         label = "Settings navigation motion",
     ) { shownPage ->

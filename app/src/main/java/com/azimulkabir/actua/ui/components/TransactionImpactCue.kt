@@ -5,8 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -37,9 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.success
+import com.azimulkabir.actua.ui.theme.systemAnimationsEnabled
 import kotlinx.coroutines.delay
-import android.provider.Settings
 
 /** How long each value of a [TransactionImpactPopup] pill holds before the next one slides in. */
 private const val BALANCE_HOLD_MILLIS = 900L
@@ -100,14 +99,15 @@ fun TransactionImpactPopup(
     }
     val context = LocalContext.current
     val animate = remember(cues) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+        systemAnimationsEnabled(context)
     }
+    val motion = actuaMotion()
     Box(modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 128.dp)) {
         AnimatedVisibility(
             visible = cues.isNotEmpty() && enabled,
             modifier = Modifier.align(Alignment.BottomCenter).testTag("transactionImpactCue"),
-            enter = slideInVertically(animationSpec = tween(SLIDE_MILLIS)) { it } + fadeIn(tween(SLIDE_MILLIS)),
-            exit = slideOutVertically(animationSpec = tween(260)) { it } + fadeOut(tween(260)),
+            enter = slideInVertically(motion.spatial(SLIDE_MILLIS)) { it } + fadeIn(motion.effects(SLIDE_MILLIS)),
+            exit = slideOutVertically(motion.spatial(260)) { it } + fadeOut(motion.effects(260)),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
                 cues.forEach { cue -> TransactionImpactPill(cue, stage, animate, hideDecimalPlaces) }
@@ -120,6 +120,7 @@ fun TransactionImpactPopup(
 private fun TransactionImpactPill(cue: TransactionImpactCue, stage: Int, animate: Boolean, hideDecimalPlaces: Boolean) {
     val accentColor = if (cue.isExpense) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.success
     val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val motion = actuaMotion()
     Card(
         shape = RoundedCornerShape(50),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -135,8 +136,7 @@ private fun TransactionImpactPill(cue: TransactionImpactCue, stage: Int, animate
                 targetState = stage,
                 transitionSpec = {
                     if (animate) {
-                        (slideInVertically(tween(SLIDE_MILLIS)) { it } + fadeIn(tween(SLIDE_MILLIS))) togetherWith
-                            (slideOutVertically(tween(SLIDE_MILLIS)) { -it } + fadeOut(tween(SLIDE_MILLIS)))
+                        motion.amountChange(SLIDE_MILLIS)
                     } else {
                         ContentTransform(EnterTransition.None, ExitTransition.None)
                     }

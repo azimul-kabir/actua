@@ -1,6 +1,5 @@
 package com.azimulkabir.actua.ui.budget
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -64,6 +63,7 @@ import com.azimulkabir.actua.ui.components.ActuaSheetTitle
 import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
 import com.azimulkabir.actua.ui.settings.BudgetSelectionItem
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.menuChevronRotation
 
 /** A whole-month action from the Budget menu's Budget actions row; each opens its existing preview or runs as before. */
 internal sealed interface BudgetMenuAction {
@@ -114,7 +114,7 @@ internal fun BudgetMenu(
     ActuaRaisedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         if (budgetOptions.size > 1) {
             val toggleBudgets = { budgetsExpanded = !budgetsExpanded }
-            val budgetsRotation by animateFloatAsState(if (budgetsExpanded) 180f else 0f, label = "switchBudgetChevron")
+            val budgetsRotation by menuChevronRotation(budgetsExpanded)
             DropdownMenuItem(
                 text = {
                     Column {
@@ -238,7 +238,7 @@ private fun BudgetTypeItems(budgetType: String, expanded: Boolean, onToggle: () 
         "envelope" to stringResource(R.string.settings_budget_type_envelope),
         "tracking" to stringResource(R.string.settings_budget_type_tracking),
     )
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "budgetTypeChevron")
+    val rotation by menuChevronRotation(expanded)
     DropdownMenuItem(
         text = {
             Column {

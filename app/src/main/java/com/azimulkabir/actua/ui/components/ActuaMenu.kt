@@ -1,6 +1,5 @@
 package com.azimulkabir.actua.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.menuChevronRotation
 
 /**
  * A toolbar dropdown in the style of the Budget menu: a raised colour, an outline and a shadow so it
@@ -46,7 +46,7 @@ internal fun ActuaRaisedDropdownMenu(
 /** A row that folds a group of items away; announced as expandable, with its state, by TalkBack. */
 @Composable
 internal fun ActuaExpandableMenuItem(label: String, icon: ImageVector, expanded: Boolean, onToggle: () -> Unit) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "menuSectionChevron")
+    val rotation by menuChevronRotation(expanded)
     DropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },

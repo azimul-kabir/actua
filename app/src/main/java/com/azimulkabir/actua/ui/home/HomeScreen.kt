@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.home
 
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.background
@@ -36,12 +37,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -125,6 +120,7 @@ import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
+import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
 import java.text.NumberFormat
@@ -747,7 +743,9 @@ private fun DashboardSectionHeader(title: String) {
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         if (toggle != null) {
-            val rotation by animateFloatAsState(if (collapse.collapsed) 0f else 180f, tween(250), label = "chevron")
+            val rotation by chevronRotation(
+                !collapse.collapsed, collapsedDegrees = 0f, expandedDegrees = 180f, classicMillis = 250,
+            )
             Icon(Icons.Outlined.ExpandMore, contentDescription = null, Modifier.size(22.dp).rotate(rotation),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -757,10 +755,11 @@ private fun DashboardSectionHeader(title: String) {
 /** A section's body: it grows and shrinks with a fade as the section is expanded or collapsed. */
 @Composable
 private fun CollapsibleBody(content: @Composable ColumnScope.() -> Unit) {
+    val motion = actuaMotion()
     AnimatedVisibility(
         visible = !LocalSectionCollapse.current.collapsed,
-        enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-        exit = shrinkVertically(tween(220)) + fadeOut(tween(150)),
+        enter = motion.expand(250, 250),
+        exit = motion.collapse(150, 220),
     ) { Column(content = content) }
 }
 

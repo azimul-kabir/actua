@@ -27,12 +27,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -121,6 +115,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.util.suspendRunCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -2279,6 +2274,7 @@ fun AppNavigation(
                 ActualSyncScheduler.scheduleMutation(context)
             }
         }
+        val motion = actuaMotion()
         AnimatedContent(
             // Keep the category key with the displayed route while the Goals screen slides out.
             targetState = Triple(detail, destination, editingAutomationCategory.takeIf { detail == DetailDestination.BudgetAutomation }),
@@ -2289,10 +2285,9 @@ fun AppNavigation(
                 val closingDetail = initialState.first != DetailDestination.Main &&
                     targetState.first == DetailDestination.Main
                 when {
-                    openingDetail -> detailNavigationMotion(opening = true)
-                    closingDetail -> detailNavigationMotion(opening = false)
-                    else -> (fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 0.985f)) togetherWith
-                        (fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 1.015f))
+                    openingDetail -> motion.pageChange(forward = true)
+                    closingDetail -> motion.pageChange(forward = false)
+                    else -> motion.screenSwitch()
                 // Detail destinations can differ radically in height. Animating their bounds
                 // repeatedly measures both full-screen trees; keep the motion on layers instead.
                 }.using(SizeTransform(sizeAnimationSpec = { _, _ -> snap() }, clip = false))
