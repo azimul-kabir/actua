@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Added a "Try the new design" switch under Manage > Appearance, off by default, for an early look at Actua’s Material 3 Expressive design ([#2291](https://github.com/azimul-kabir/actua/pull/2291))
+
 ### Fixed
 
 - Fixed the day headings in report transaction lists showing raw dates such as 20261222 ([#2286](https://github.com/azimul-kabir/actua/pull/2286))

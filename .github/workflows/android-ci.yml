@@ -94,7 +94,7 @@ jobs:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.android_changed == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
@@ -111,6 +111,18 @@ jobs:
       - name: Compare screenshots with the reference images
         id: verify
         run: ./gradlew --no-daemon --stacktrace verifyRoborazziPlaystoreInstrumented -Pscreenshots
+      # Expressive has no reference images until it settles, so its screens are only drawn for a person to look at.
+      - name: Record the Expressive screens
+        id: expressive
+        if: ${{ success() && hashFiles('app/src/test/screenshots/expressive/**') == '' }}
+        run: ./gradlew --no-daemon --stacktrace recordRoborazziPlaystoreInstrumented -Pscreenshots
+      - name: Upload the Expressive screens
+        if: ${{ success() && steps.expressive.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: expressive-screenshots
+          path: app/src/test/screenshots/expressive/
+          retention-days: 7
       - name: Record the current screens for review
         if: ${{ failure() && steps.verify.outcome == 'failure' }}
         run: |

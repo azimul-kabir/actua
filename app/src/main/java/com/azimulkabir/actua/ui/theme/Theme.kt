@@ -8,6 +8,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -31,6 +32,8 @@ fun ActuaTheme(
     // A supporter's Catppuccin theme (Play build). It replaces the accent palette's scheme, and choosing it in
     // Settings turns Material You off like choosing an accent does.
     catppuccin: CatppuccinTheme? = null,
+    // The Material 3 Expressive design, or the Classic one it replaces.
+    design: DesignStyle = DesignStyle.Classic,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (appearance) {
@@ -75,9 +78,12 @@ fun ActuaTheme(
         onDispose {}
     }
 
-    CompositionLocalProvider(LocalCatppuccin provides activeCatppuccin) {
+    CompositionLocalProvider(LocalCatppuccin provides activeCatppuccin, LocalDesignStyle provides design) {
+        // MaterialExpressiveTheme would only fill in the defaults for values Actua sets itself. One call for both
+        // designs keeps every screen's state when the design is switched.
         MaterialTheme(
             colorScheme = colorScheme,
+            motionScheme = if (design == DesignStyle.Expressive) MotionScheme.expressive() else MotionScheme.standard(),
             typography = Typography,
             shapes = ActuaShapes,
             content = content
