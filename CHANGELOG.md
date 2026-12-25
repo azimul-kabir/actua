@@ -42,6 +42,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed a favorite account’s row going blank for a moment when the Accounts tab opens in the new design ([#2367](https://github.com/azimul-kabir/actua/pull/2367))
 - Fixed widgets staying out of date after a holiday or a synced month start changes ([#2370](https://github.com/azimul-kabir/actua/pull/2370))
 - Fixed amounts sitting slightly too high in balance pills with currency signs such as ৳ ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
+- Fixed goal icons being smaller or larger than the amounts beside them, also with large text ([#2397](https://github.com/azimul-kabir/actua/pull/2397))
 
 ## [3.3.0] - 2026-12-24
 
