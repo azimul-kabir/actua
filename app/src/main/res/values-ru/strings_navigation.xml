@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">Настройка панели вкладок</string>
     <string name="navigation_restore_default_tab_bar">Восстановить панель вкладок по умолчанию</string>
     <string name="navigation_customize_tab_bar_hint">Перетащите маркер, чтобы изменить порядок, или используйте стрелки вверх и вниз. Вкладка «Управление» всегда доступна, и должны оставаться видимыми от 3 до 5 вкладок.</string>
+    <string name="navigation_customize_tab_bar_add_beside">Кнопка + всегда находится рядом с плавающей панелью, поэтому её нет в этом списке.</string>
     <string name="navigation_drag_to_reorder">Перетащите, чтобы изменить порядок: %1$s</string>
     <string name="navigation_add_tab_hint">Заменяет плавающую кнопку «+ Транзакция»</string>
     <string name="navigation_move_tab_up">Переместить «%1$s» вверх</string>

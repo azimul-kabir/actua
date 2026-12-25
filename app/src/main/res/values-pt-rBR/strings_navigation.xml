@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">Personalizar barra de abas</string>
     <string name="navigation_restore_default_tab_bar">Restaurar barra de abas padrão</string>
     <string name="navigation_customize_tab_bar_hint">Arraste a alça para reordenar ou use as setas para cima/para baixo. Gerenciar está sempre disponível, e 3 a 5 abas devem permanecer visíveis.</string>
+    <string name="navigation_customize_tab_bar_add_beside">O botão + fica sempre ao lado da barra flutuante, por isso não está nesta lista.</string>
     <string name="navigation_drag_to_reorder">Arraste para reordenar %1$s</string>
     <string name="navigation_add_tab_hint">Substitui o botão flutuante + Transação</string>
     <string name="navigation_move_tab_up">Mover %1$s para cima</string>

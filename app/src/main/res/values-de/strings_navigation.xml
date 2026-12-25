@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">Tab-Leiste anpassen</string>
     <string name="navigation_restore_default_tab_bar">Standard-Tab-Leiste wiederherstellen</string>
     <string name="navigation_customize_tab_bar_hint">Ziehe einen Griff zum Umsortieren oder nutze die Pfeile nach oben/unten. „Verwalten“ bleibt immer verfügbar, und 3 bis 5 Tabs müssen sichtbar bleiben.</string>
+    <string name="navigation_customize_tab_bar_add_beside">Die Schaltfläche + steht immer neben der schwebenden Leiste und ist deshalb nicht in dieser Liste.</string>
     <string name="navigation_drag_to_reorder">Ziehen, um %1$s umzusortieren</string>
     <string name="navigation_add_tab_hint">Ersetzt die schwebende Schaltfläche „+ Transaktion“</string>
     <string name="navigation_move_tab_up">%1$s nach oben</string>

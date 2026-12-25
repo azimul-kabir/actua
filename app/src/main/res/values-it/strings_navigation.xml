@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">Personalizza la barra delle schede</string>
     <string name="navigation_restore_default_tab_bar">Ripristina la barra delle schede predefinita</string>
     <string name="navigation_customize_tab_bar_hint">Trascina una maniglia per riordinare, oppure usa le frecce su/giù. Gestisci resta sempre disponibile e devono restare visibili da 3 a 5 schede.</string>
+    <string name="navigation_customize_tab_bar_add_beside">Il pulsante + è sempre accanto alla barra mobile, quindi non è in questo elenco.</string>
     <string name="navigation_drag_to_reorder">Trascina per riordinare %1$s</string>
     <string name="navigation_add_tab_hint">Sostituisce il pulsante mobile + Transazione</string>
     <string name="navigation_move_tab_up">Sposta %1$s su</string>

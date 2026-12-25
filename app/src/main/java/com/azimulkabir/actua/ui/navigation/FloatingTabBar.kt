@@ -1,5 +1,10 @@
 package com.azimulkabir.actua.ui.navigation
 
+import androidx.compose.foundation.layout.LayoutScopeMarker
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -277,40 +282,80 @@ internal fun TransactionFab(
     }
 }
 
+/** Where [BottomTabBarItem]s go: a row they share evenly, or the Expressive floating bar, which sizes them itself. */
+@LayoutScopeMarker
+internal class BottomTabBarScope(val row: RowScope?, val bar: ExpressiveBarState? = null)
+
+/**
+ * The tab bar in the style the user picked. In Expressive the regular bar is Material's short navigation bar and the
+ * floating one is a solid toolbar with [button] beside it, on the side given by [buttonAtStart].
+ */
 @Composable
 internal fun BottomTabBar(
     regular: Boolean,
     showLabels: Boolean,
     backdrop: TabBarBackdrop?,
     modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
+    /** Which of the [tabCount] tabs is open. Only the Expressive floating bar needs these two. */
+    selectedIndex: Int = 0,
+    tabCount: Int = 0,
+    button: (@Composable () -> Unit)? = null,
+    buttonAtStart: Boolean = false,
+    content: @Composable BottomTabBarScope.() -> Unit,
 ) {
-    if (regular) {
-        val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, MaxLabelFontScale))) {
-            NavigationBar(
-                modifier = modifier
-                    .background(NavigationBarDefaults.containerColor)
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                    .then(if (showLabels) Modifier else Modifier.height(RegularTabBarIconOnlyHeight)),
-                windowInsets = WindowInsets(0),
-                content = content,
-            )
+    if (!regular && !isExpressive()) {
+        FloatingNavigationBar(showLabels = showLabels, modifier = modifier, backdrop = backdrop) {
+            BottomTabBarScope(this).content()
         }
-    } else {
-        FloatingNavigationBar(showLabels = showLabels, modifier = modifier, backdrop = backdrop, content = content)
+        return
+    }
+    val density = LocalDensity.current
+    val fontScale = minOf(density.fontScale, MaxLabelFontScale)
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        if (!regular) {
+            ExpressiveFloatingBar(selectedIndex, tabCount, showLabels, fontScale, modifier, button, buttonAtStart, content)
+            return@CompositionLocalProvider
+        }
+        val barModifier = modifier
+            .background(NavigationBarDefaults.containerColor)
+            .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+            .then(if (showLabels) Modifier else Modifier.height(RegularTabBarIconOnlyHeight))
+        if (isExpressive()) {
+            ShortNavigationBar(barModifier, containerColor = NavigationBarDefaults.containerColor, windowInsets = WindowInsets(0)) {
+                BottomTabBarScope(row = null).content()
+            }
+        } else {
+            NavigationBar(barModifier, windowInsets = WindowInsets(0)) { BottomTabBarScope(this).content() }
+        }
     }
 }
 
 @Composable
-internal fun RowScope.BottomTabBarItem(
+internal fun BottomTabBarScope.BottomTabBarItem(
     regular: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
     label: (@Composable () -> Unit)?,
     framed: Boolean = true,
+    /** The tab's place in the bar, matching the bar's `selectedIndex`. */
+    index: Int = 0,
 ) {
-    if (regular) NavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
-    else FloatingNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label, framed = framed)
+    when {
+        bar != null -> ExpressiveTab(bar, index, selected, onClick, icon, label)
+        row == null -> ShortNavigationBarItem(
+            selected = selected,
+            onClick = onClick,
+            icon = icon,
+            label = label,
+            colors = ShortNavigationBarItemDefaults.colors(
+                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+                selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+                selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+            ),
+        )
+        regular -> row.NavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label)
+        else -> row.FloatingNavigationBarItem(selected = selected, onClick = onClick, icon = icon, label = label, framed = framed)
+    }
 }

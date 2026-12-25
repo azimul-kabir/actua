@@ -6,6 +6,7 @@ import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.DesignStyle
@@ -1060,7 +1061,7 @@ fun SettingsScreen(
                                 tabBarDisplay?.hideOnScroll != false,
                                 { tabBarDisplay?.updateHideOnScroll(it) },
                             )
-                            if (com.azimulkabir.actua.ui.navigation.BackdropBlurSupported) {
+                            if (com.azimulkabir.actua.ui.navigation.BackdropBlurSupported && !isExpressive()) {
                                 SettingsDivider()
                                 SettingsToggle(
                                     stringResource(R.string.settings_blur_tab_bar),

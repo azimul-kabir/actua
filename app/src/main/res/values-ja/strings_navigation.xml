@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">タブバーをカスタマイズ</string>
     <string name="navigation_restore_default_tab_bar">デフォルトのタブバーに戻す</string>
     <string name="navigation_customize_tab_bar_hint">ハンドルをドラッグして並べ替えるか、上下の矢印を使います。「管理」は常に利用でき、3〜5個のタブを表示したままにする必要があります。</string>
+    <string name="navigation_customize_tab_bar_add_beside">＋ボタンは常にフローティングバーの横に表示されるため、この一覧にはありません。</string>
     <string name="navigation_drag_to_reorder">ドラッグして%1$sを並べ替え</string>
     <string name="navigation_add_tab_hint">フローティングの「+ 取引」ボタンの代わりになります</string>
     <string name="navigation_move_tab_up">%1$sを上に移動</string>

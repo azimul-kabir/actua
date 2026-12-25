@@ -185,6 +185,7 @@
     <string name="navigation_customize_tab_bar">自定义标签栏</string>
     <string name="navigation_restore_default_tab_bar">恢复默认标签栏</string>
     <string name="navigation_customize_tab_bar_hint">拖动手柄可重新排序，也可使用上下箭头。“管理”始终可用，且必须保持显示 3 到 5 个标签。</string>
+    <string name="navigation_customize_tab_bar_add_beside">“+”按钮始终位于悬浮栏旁边，因此不在此列表中。</string>
     <string name="navigation_drag_to_reorder">拖动以重新排序 %1$s</string>
     <string name="navigation_add_tab_hint">替代悬浮的“+ 交易”按钮</string>
     <string name="navigation_move_tab_up">上移 %1$s</string>

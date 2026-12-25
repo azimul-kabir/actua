@@ -186,6 +186,7 @@
     <string name="navigation_customize_tab_bar">Customize Tab Bar</string>
     <string name="navigation_restore_default_tab_bar">Restore default tab bar</string>
     <string name="navigation_customize_tab_bar_hint">Drag a handle to reorder, or use the up/down arrows. Manage always stays available, and 3 to 5 tabs must stay visible.</string>
+    <string name="navigation_customize_tab_bar_add_beside">The + button always sits beside the floating bar, so it isn\'t in this list.</string>
     <string name="navigation_drag_to_reorder">Drag to reorder %1$s</string>
     <string name="navigation_add_tab_hint">Replaces the floating + Transaction button</string>
     <string name="navigation_move_tab_up">Move %1$s up</string>
