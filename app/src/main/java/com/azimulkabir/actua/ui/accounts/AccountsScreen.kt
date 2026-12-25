@@ -280,6 +280,8 @@ fun AccountsScreen(
         collapsedGroups = value
         accountsUiPreferences.edit().putStringSet(collapsedGroupsKey, value).apply()
     }
+    // A favorite has a row in its own section as well; the register grows out of the one that was tapped.
+    var openedInSection by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedAccount by remember { mutableStateOf<Account?>(null) }
     var showAddSheet by remember { mutableStateOf(false) }
     var showNewAccountDialog by remember { mutableStateOf(false) }
@@ -540,8 +542,11 @@ fun AccountsScreen(
                                         account = account,
                                         creditCard = creditCardByAccountId[account.id],
                                         position = GroupPosition.of(index, chunk.accounts.size),
-                                        onClick = { onAccountClick(account.name) },
+                                        onClick = { openedInSection = section.title; onAccountClick(account.name) },
                                         onLongClick = { selectedAccount = account },
+                                        growsIntoRegister = {
+                                            openedInSection?.let { it == section.title } ?: (section.title != "Favorites")
+                                        },
                                         hideDecimalPlaces = hideDecimalPlaces,
                                         newTransactions = newTransactionCounts[account.id] ?: 0,
                                         showTypeIcon = showAccountTypeIcons,
@@ -907,6 +912,7 @@ private fun AccountRow(
     position: GroupPosition,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    growsIntoRegister: () -> Boolean,
     hideDecimalPlaces: Boolean,
     newTransactions: Int = 0,
     showTypeIcon: Boolean = true,
@@ -919,7 +925,7 @@ private fun AccountRow(
     val openInPane = LocalAccountInPane.current == account.id
     ActuaGroupedItem(
         position = position,
-        modifier = Modifier.sharedContainer(accountElement(account.id), RoundedCornerShape(20.dp)),
+        modifier = Modifier.sharedContainer(accountElement(account.id), RoundedCornerShape(20.dp), growsIntoRegister),
         active = openInPane,
         dividerInset = if (icon != null) Spacing.lg + iconSize + Spacing.lg else Spacing.lg,
     ) {

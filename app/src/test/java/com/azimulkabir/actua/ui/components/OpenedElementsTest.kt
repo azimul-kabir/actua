@@ -35,6 +35,36 @@ class OpenedElementsTest {
         assertFalse(opened.isOpened("card"))
     }
 
+    private fun openAccount() {
+        opened.show("accounts")
+        opened.account = "checking"
+        opened.show("register", fromRow = true)
+    }
+
+    @Test fun closingARegisterKeepsTheRowToShrinkInto() {
+        openAccount()
+        opened.show("accounts")
+        assertTrue(opened.isOpened(accountElement("checking")))
+    }
+
+    @Test fun changingTabsAfterwardsForgetsTheRow() {
+        openAccount()
+        opened.show("accounts")
+        opened.show("budget")
+        assertFalse(opened.isOpened(accountElement("checking")))
+        opened.show("accounts")
+        assertFalse(opened.isOpened(accountElement("checking")))
+    }
+
+    @Test fun aTransactionOpenedFromARegisterKeepsBothRows() {
+        openAccount()
+        opened.transaction = "coffee"
+        opened.show("transaction", fromRow = true)
+        opened.show("register", fromRow = true)
+        assertTrue(opened.isOpened(accountElement("checking")))
+        assertTrue(opened.isOpened(transactionElement("coffee")))
+    }
+
     @Test fun movingOnToAnotherScreenForgetsTheCard() {
         openFromCard("budget")
         opened.show("accounts")
