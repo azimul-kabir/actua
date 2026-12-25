@@ -409,7 +409,7 @@ class DisplayPreferences(context: Context) {
 
     /** Stored action key for swiping a transaction row left. */
     var transactionSwipeLeft: String
-        get() = preferences.getString(TRANSACTION_SWIPE_LEFT, "delete") ?: "delete"
+        get() = preferences.getString(TRANSACTION_SWIPE_LEFT, "categorize") ?: "categorize"
         set(value) { preferences.edit().putString(TRANSACTION_SWIPE_LEFT, value).apply() }
 
     /** Stored [com.azimulkabir.actua.ui.budget.BudgetSwipeAction] key for swiping a budget category row right. */

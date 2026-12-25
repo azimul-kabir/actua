@@ -26,7 +26,7 @@ class TransactionSwipeTest {
     @Test
     fun `defaults follow the issue`() {
         assertEquals(TransactionSwipeAction.EDIT, DefaultSwipeRightAction)
-        assertEquals(TransactionSwipeAction.DELETE, DefaultSwipeLeftAction)
+        assertEquals(TransactionSwipeAction.CATEGORIZE, DefaultSwipeLeftAction)
     }
 
     @Test

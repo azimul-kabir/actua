@@ -249,7 +249,7 @@ internal fun SettingsScreen(
     onGroupTransactionsByDateChange: (Boolean) -> Unit = {},
     transactionSwipeRight: String = TransactionSwipeAction.EDIT.key,
     onTransactionSwipeRightChange: (String) -> Unit = {},
-    transactionSwipeLeft: String = TransactionSwipeAction.DELETE.key,
+    transactionSwipeLeft: String = TransactionSwipeAction.CATEGORIZE.key,
     onTransactionSwipeLeftChange: (String) -> Unit = {},
     showAccountsMonthlySummary: Boolean = true,
     onShowAccountsMonthlySummaryChange: (Boolean) -> Unit = {},

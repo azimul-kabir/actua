@@ -49,7 +49,7 @@ enum class TransactionSwipeAction(val key: String, @StringRes val labelRes: Int)
 
 /** Defaults from #1372: swiping right edits, swiping left deletes (Undo is offered afterwards). */
 val DefaultSwipeRightAction = TransactionSwipeAction.EDIT
-val DefaultSwipeLeftAction = TransactionSwipeAction.DELETE
+val DefaultSwipeLeftAction = TransactionSwipeAction.CATEGORIZE
 
 /**
  * Whether [transaction] can be swiped. Upcoming (scheduled) rows are projections with their own
