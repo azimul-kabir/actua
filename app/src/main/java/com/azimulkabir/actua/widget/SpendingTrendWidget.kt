@@ -95,11 +95,14 @@ internal object SpendingTrendWidget {
 
         val shown = if (small) SpendingTrend(trend.months.takeLast(2)) else trend
         val hidden = balancesHidden(context)
+        // A pay period isn't "this month", so it is named by its dates.
+        val dates = trend.period?.let { periodDates(context, it) }
         val headline = if (small) shown.currentCents else shown.totalCents
         views.setTextViewText(R.id.widget_trend_total, money(context, headline))
         views.setTextViewText(
             R.id.widget_trend_period,
-            context.getString(if (small) R.string.widget_trend_period_this_month else R.string.widget_trend_period_months),
+            if (small && dates != null) dates
+            else context.getString(if (small) R.string.widget_trend_period_this_month else R.string.widget_trend_period_months),
         )
 
         val density = context.resources.displayMetrics.density
@@ -117,20 +120,20 @@ internal object SpendingTrendWidget {
             amountLabel = if (small || hidden) null else money(context, shown.currentCents),
         )
         views.setImageViewBitmap(R.id.widget_trend_chart, bitmap)
-        views.setContentDescription(R.id.widget_trend_chart, trendDescription(context, shown, hidden))
+        views.setContentDescription(R.id.widget_trend_chart, trendDescription(context, shown, dates, hidden))
         views.setOnClickPendingIntent(R.id.widget_root, open(context, WidgetActions.REPORTS, widgetId))
         WidgetStyles.apply(context, views, widgetId = widgetId)
         return views
     }
 
     /** The chart in words for a screen reader: each month and its amount, and the total. Amounts are not read when hidden. */
-    private fun trendDescription(context: Context, trend: SpendingTrend, hidden: Boolean): String {
+    private fun trendDescription(context: Context, trend: SpendingTrend, dates: String?, hidden: Boolean): String {
         if (hidden) return context.getString(R.string.widget_cd_spending_trend_hidden)
         val locale = context.resources.configuration.locales[0]
         val monthName = DateTimeFormatter.ofPattern("MMMM", locale)
         fun describe(month: SpendingTrendMonth): String {
             val name = month.month.format(monthName).let {
-                if (month.current) context.getString(R.string.widget_cd_trend_this_month, it) else it
+                if (!month.current) it else if (dates != null) "$it ($dates)" else context.getString(R.string.widget_cd_trend_this_month, it)
             }
             return context.getString(R.string.widget_cd_trend_month, name, money(context, month.spentCents))
         }

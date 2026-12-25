@@ -408,7 +408,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] In the launcher's widget picker, every Actua widget shows a populated preview with sample figures (never real budget data) and a one-line description of what it shows; on Android 15+ the preview uses the chosen widget style, and changing the style or language updates it.
 - [ ] With TalkBack on, each widget reads as sensible announcements: a Favourite Categories row as name, balance and percent spent, an Account Balances row as name and balance, a schedule row as title, due date and amount, the Budget Snapshot as one summary, and the Quick Transaction buttons as "Add expense/income/transfer"; with hide balances on, no amount is read out.
 - [ ] At 200% font size, no widget on 2x2 or larger shows clipped or overlapping text: names shorten before amounts, and the budget figures shrink to fit.
-- [ ] With a custom month start day set, verify the Spending trend and Income and spending widgets bucket by that pay period, not the calendar month.
+- [ ] With a custom month start day set, verify the Spending trend and Income and spending widgets bucket by that pay period, not the calendar month. Verify Income and spending names the period by its dates, and that changing the start day or a holiday updates both widgets at once.
 - [ ] Send an automation transaction with both `text` and `account` extras and verify the transaction lands in the named account instead of the default.
 - [ ] 3.1.0 Scan a synthetic payment screenshot that names both a wallet or payment channel and a bank card; the card is used as the payment method.
 

@@ -6,12 +6,14 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.text.format.DateFormat
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import com.azimulkabir.actua.MainActivity
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.ActuaRepository
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.withAppLanguage
@@ -21,6 +23,8 @@ import com.azimulkabir.actua.model.categoryKey
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.applyDisplayFormats
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 // Helpers shared by the widget files: layout selection, list and single-item rows, pending intents,
 // and the budget's display formats. Each widget's own bind code lives in its own file.
@@ -286,4 +290,13 @@ internal fun money(context: Context, cents: Long): String {
     applyDisplayFormats(formats)
     return formatMoneyCents(cents, formats.hideDecimals,
         respectBalanceVisibility = false).let { if (formats.hideBalances || AppLockPreferences(context).widgetAmountsHidden) "••••" else it }
+}
+
+/** A pay period's dates without the year, such as Dec 25 – Jan 24, in the app's language. */
+internal fun periodDates(context: Context, period: HomeSummaryPeriod): String =
+    "${shortDate(context, period.start)} – ${shortDate(context, period.endInclusive)}"
+
+internal fun shortDate(context: Context, date: LocalDate): String {
+    val locale = context.resources.configuration.locales[0]
+    return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale))
 }

@@ -1,11 +1,13 @@
 package com.azimulkabir.actua.data.reports
 
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
+import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -109,6 +111,7 @@ class SpendingTrendTest {
         assertEquals(listOf(YearMonth.of(2026, 9), YearMonth.of(2026, 10)), trend.months.map { it.month })
         assertEquals(listOf(900L, 550L), trend.months.map { it.spentCents })
         assertEquals(listOf(false, true), trend.months.map { it.current })
+        assertEquals(HomeSummaryPeriod(LocalDate.of(2026, 10, 15), LocalDate.of(2026, 11, 14)), trend.period)
     }
 
     @Test
@@ -116,5 +119,6 @@ class SpendingTrendTest {
         val rows = listOf(tx("1", 20261015, -300), tx("2", 20261101, -200))
         val calendar = SpendingTrendBuilder.build(rows, offBudget, income, today, 2, MonthStartRule.CALENDAR_MONTH)
         assertEquals(listOf(300L, 200L), calendar.months.map { it.spentCents })
+        assertNull(calendar.period)
     }
 }

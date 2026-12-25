@@ -26,6 +26,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Global search shows the best matching accounts, categories and payees above transactions ([#2350](https://github.com/azimul-kabir/actua/pull/2350))
 - Global search also finds schedules, tags, rules, reports and hidden categories, and lists a category group’s categories ([#2353](https://github.com/azimul-kabir/actua/pull/2353))
 - Global search finds the pages in Manage, such as Appearance or Bank sync ([#2355](https://github.com/azimul-kabir/actua/pull/2355))
+- The Income and spending and Spending trend widgets show the pay period’s dates when a month start day is set ([#2371](https://github.com/azimul-kabir/actua/pull/2371))
 
 ### Fixed
 

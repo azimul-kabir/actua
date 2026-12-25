@@ -123,6 +123,10 @@
     <string name="widget_description_income_spending">Revenus, dépenses et ce qu’il reste ce mois-ci, avec les six derniers mois en barres appariées.</string>
     <string name="widget_is_left_label">Reste ce mois-ci</string>
     <string name="widget_is_left_rate">Reste ce mois-ci · %1$d %% épargné</string>
+    <string name="widget_is_left_period">Reste, %1$s</string>
+    <string name="widget_is_left_period_rate">Reste, %1$s · %2$d %% épargné</string>
+    <string name="widget_is_left_until">Reste jusqu’au %1$s</string>
+    <string name="widget_cd_is_left_period">%1$s : il reste %2$s.</string>
     <string name="widget_is_income">Revenus %1$s</string>
     <string name="widget_is_spent">Dépenses %1$s</string>
     <string name="widget_is_empty">Aucun revenu ni dépense au cours des six derniers mois</string>
