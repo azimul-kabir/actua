@@ -79,12 +79,19 @@ val FlatShapes = Shapes(
 )
 
 /**
- * Swaps in [FlatShapes] while the layout style is Flat, so everything drawn from
- * `MaterialTheme.shapes` flattens at once; Card keeps the theme's own shapes untouched.
+ * Whether controls take square corners: only Classic Flat. Expressive Flat keeps full-width bands and divided rows,
+ * but its buttons, chips, fields, menus and sheets are as round as in Card.
+ */
+@Composable
+private fun squareControls(): Boolean = isFlatLayout() && !isExpressive()
+
+/**
+ * Swaps in [FlatShapes] while controls are square ([squareControls]), so everything drawn from
+ * `MaterialTheme.shapes` flattens at once; otherwise the theme's own shapes stay untouched.
  */
 @Composable
 fun ActuaLayoutShapes(content: @Composable () -> Unit) {
-    if (!isFlatLayout()) {
+    if (!squareControls()) {
         content()
         return
     }
@@ -96,14 +103,14 @@ fun ActuaLayoutShapes(content: @Composable () -> Unit) {
     )
 }
 
-/** [cardRadius] rounded corners in Card, [FlatCorner] in Flat; for surfaces with a fixed radius of their own. */
+/** [cardRadius] rounded corners, or [FlatCorner] where controls are square; for surfaces with a fixed radius of their own. */
 @Composable
-fun layoutAwareShape(cardRadius: Dp): Shape = RoundedCornerShape(if (isFlatLayout()) FlatCorner else cardRadius)
+fun layoutAwareShape(cardRadius: Dp): Shape = RoundedCornerShape(if (squareControls()) FlatCorner else cardRadius)
 
-/** [PillShape] in Card; [FlatCorner] corners in Flat. */
+/** [PillShape], or [FlatCorner] corners where controls are square. */
 @Composable
-fun actuaPillShape(): Shape = if (isFlatLayout()) RoundedCornerShape(FlatCorner) else PillShape
+fun actuaPillShape(): Shape = if (squareControls()) RoundedCornerShape(FlatCorner) else PillShape
 
-/** Material's fully rounded button shape in Card; [FlatCorner] corners in Flat. */
+/** Material's fully rounded button shape, or [FlatCorner] corners where controls are square. */
 @Composable
-fun actuaButtonShape(): Shape = if (isFlatLayout()) RoundedCornerShape(FlatCorner) else ButtonDefaults.shape
+fun actuaButtonShape(): Shape = if (squareControls()) RoundedCornerShape(FlatCorner) else ButtonDefaults.shape
