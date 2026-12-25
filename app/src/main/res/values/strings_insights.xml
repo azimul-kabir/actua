@@ -39,6 +39,7 @@
     <string name="insights_spending_up">Spending on %1$s is up %2$s on the last period</string>
     <string name="insights_other">Other</string>
     <string name="insights_no_spending">No spending in this period.</string>
+    <string name="insights_no_income">No income in this period.</string>
     <string name="insights_tap_slice">Tap a slice to see its transactions</string>
     <string name="insights_compare_title">Against the last period</string>
     <string name="insights_category_trend">Category trend</string>

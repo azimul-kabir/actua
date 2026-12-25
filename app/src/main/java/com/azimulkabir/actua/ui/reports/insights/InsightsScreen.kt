@@ -164,6 +164,7 @@ fun InsightsScreen(
     var periodPickerOpen by rememberSaveable { mutableStateOf(false) }
     var accountChoice by rememberSaveable { mutableStateOf<String?>(null) }
     var groupBy by rememberSaveable { mutableStateOf(InsightsGroupBy.CATEGORY) }
+    var showIncome by rememberSaveable { mutableStateOf(false) }
     var trendCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var drill by remember { mutableStateOf<ReportCategory?>(null) }
 
@@ -215,7 +216,9 @@ fun InsightsScreen(
                 }
             } else when (tab) {
                 InsightsTab.OVERVIEW -> overviewItems(engine, window, hideDecimals)
-                InsightsTab.SPENDING -> spendingItems(engine, window, groupBy, { groupBy = it }, hideDecimals) { drill = it }
+                InsightsTab.SPENDING -> spendingItems(
+                    engine, window, showIncome, { showIncome = it }, groupBy, { groupBy = it }, hideDecimals,
+                ) { drill = it }
                 InsightsTab.TRENDS -> trendItems(engine, window, trendCategory, { trendCategory = it }, hideDecimals) { drill = it }
                 InsightsTab.NET_WORTH -> netWorthItems(data!!, monthStart, hideDecimals)
                 InsightsTab.SAVED -> savedReportItems(
@@ -251,7 +254,7 @@ fun InsightsScreen(
     drill?.let { segment ->
         DrillDownSheet(
             segment = segment,
-            reportName = stringResource(tab.label),
+            reportName = stringResource(if (tab == InsightsTab.SPENDING && showIncome) R.string.insights_income else tab.label),
             hideDecimals = hideDecimals,
             load = loadTransactions,
             onEditTransaction = onEditTransaction,
@@ -709,11 +712,19 @@ private fun PaceRow(name: String, amount: String, fraction: Float, marker: Float
 private fun LazyListScope.spendingItems(
     engine: InsightsEngine,
     window: InsightsWindow,
+    income: Boolean,
+    onIncome: (Boolean) -> Unit,
     groupBy: InsightsGroupBy,
     onGroupBy: (InsightsGroupBy) -> Unit,
     hideDecimals: Boolean,
     onDrill: (ReportCategory) -> Unit,
 ) {
+    item(key = "flow") {
+        ActuaChoiceGroup(
+            listOf(false to stringResource(R.string.insights_tab_spending), true to stringResource(R.string.insights_income)),
+            income, onIncome, Modifier.testTag("insightsFlow"),
+        )
+    }
     item(key = "groupBy") {
         if (isExpressive()) {
             ActuaChoiceGroup(InsightsGroupBy.entries.map { it to groupByLabel(it) }, groupBy, onGroupBy, maxLines = 1, scrolls = true)
@@ -724,13 +735,21 @@ private fun LazyListScope.spendingItems(
         }
     }
     item(key = "spending") {
-        val breakdown = rememberComputed(engine, window, groupBy) { engine.spending(window, groupBy) }
-        if (breakdown == null) Loading() else SpendingCards(breakdown, hideDecimals, onDrill)
+        // The result carries which one it is, so spending is never labelled as income while the other is worked out.
+        val result = rememberComputed(engine, window, groupBy, income) {
+            income to if (income) engine.income(window, groupBy) else engine.spending(window, groupBy)
+        }
+        if (result == null) Loading() else SpendingCards(result.second, hideDecimals, onDrill, income = result.first)
     }
 }
 
 @Composable
-internal fun SpendingCards(b: SpendingBreakdown, hideDecimals: Boolean, onDrill: (ReportCategory) -> Unit) {
+internal fun SpendingCards(
+    b: SpendingBreakdown,
+    hideDecimals: Boolean,
+    onDrill: (ReportCategory) -> Unit,
+    income: Boolean = false,
+) {
     val palette = rememberChartPalette()
     val otherLabel = stringResource(R.string.insights_other)
     val named = b.slices.map { it.copy(name = sliceName(it.key, it.name)) }
@@ -739,12 +758,12 @@ internal fun SpendingCards(b: SpendingBreakdown, hideDecimals: Boolean, onDrill:
     }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         if (b.slices.isEmpty()) {
-            InsightsCard(stringResource(R.string.insights_tab_spending)) {
-                Text(stringResource(R.string.insights_no_spending), style = MaterialTheme.typography.bodyMedium)
+            InsightsCard(stringResource(if (income) R.string.insights_income else R.string.insights_tab_spending)) {
+                Text(stringResource(if (income) R.string.insights_no_income else R.string.insights_no_spending), style = MaterialTheme.typography.bodyMedium)
             }
             return
         }
-        ChartCard(title = stringResource(R.string.insights_spent)) {
+        ChartCard(title = stringResource(if (income) R.string.insights_income else R.string.insights_spent)) {
             DonutChart(categories = segments, hideDecimals = hideDecimals, onDrillDown = onDrill, showBreakdown = false)
             Text(
                 stringResource(R.string.insights_tap_slice),
@@ -780,7 +799,8 @@ internal fun SpendingCards(b: SpendingBreakdown, hideDecimals: Boolean, onDrill:
                             (if (up) "▲ " else "▼ ") + formatMoneyCents(change.deltaCents.absoluteValue, hideDecimalPlaces = true),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (up) palette.semantic.expense else palette.semantic.income,
+                            // More income is good; more spending isn't.
+                            color = if (up == income) palette.semantic.income else palette.semantic.expense,
                         )
                     }
                 }

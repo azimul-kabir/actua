@@ -39,6 +39,7 @@
     <string name="insights_spending_up">%1$s の支出が前期間より %2$s 増えています</string>
     <string name="insights_other">その他</string>
     <string name="insights_no_spending">この期間の支出はありません。</string>
+    <string name="insights_no_income">この期間の収入はありません。</string>
     <string name="insights_tap_slice">スライスをタップすると取引を表示します</string>
     <string name="insights_compare_title">前期間との比較</string>
     <string name="insights_category_trend">カテゴリの推移</string>

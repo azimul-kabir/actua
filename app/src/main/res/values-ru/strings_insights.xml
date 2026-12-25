@@ -39,6 +39,7 @@
     <string name="insights_spending_up">Расходы на «%1$s» выросли на %2$s к прошлому периоду</string>
     <string name="insights_other">Другое</string>
     <string name="insights_no_spending">За этот период расходов нет.</string>
+    <string name="insights_no_income">За этот период доходов нет.</string>
     <string name="insights_tap_slice">Нажмите на сектор, чтобы увидеть его транзакции</string>
     <string name="insights_compare_title">По сравнению с прошлым периодом</string>
     <string name="insights_category_trend">Тенденция по категории</string>
