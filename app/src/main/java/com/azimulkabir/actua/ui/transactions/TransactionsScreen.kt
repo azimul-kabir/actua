@@ -246,6 +246,8 @@ fun TransactionsScreen(
     newTransactionIds: Set<String> = emptySet(),
     categoryName: String? = null,
     month: String? = null,
+    /** Shows only this payee's transactions, as opened from Global Search. */
+    payeeName: String? = null,
     onBack: () -> Unit,
     onEdit: (Transaction) -> Unit,
     modifier: Modifier = Modifier,
@@ -286,7 +288,6 @@ fun TransactionsScreen(
     onRecordLoanPayment: ((LoanPaymentRequest) -> Unit)? = null,
     onSaveAccountNote: (String) -> Unit = {},
     searchTransactions: (suspend (String) -> List<Transaction>)? = null,
-    initialSearch: String = "",
     showBackButton: Boolean = true,
     showCurrentBalanceSummary: Boolean = true,
     onShowCurrentBalanceSummaryChange: (Boolean) -> Unit = {},
@@ -342,7 +343,7 @@ fun TransactionsScreen(
     var revealHiddenReconciled by remember { mutableStateOf(false) }
     var highlightedId by remember { mutableStateOf<String?>(null) }
     var handledFocusId by remember { mutableStateOf<String?>(null) }
-    var search by remember(initialSearch) { mutableStateOf(initialSearch) }
+    var search by remember(payeeName) { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
     var dateRange by remember { mutableStateOf(TransactionDateRange()) }
     var pickingDateRange by remember { mutableStateOf(false) }
@@ -591,10 +592,11 @@ fun TransactionsScreen(
     // `candidatesWithUpcoming`/filters change far less often than this composable recomposes
     // (e.g. every row tap in selection mode), so this needs its own remember rather than
     // recomputing the filter over the whole transaction list on every recomposition.
-    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange, refFilter, amountFilter) {
+    val visible = remember(candidatesWithUpcoming, accountName, categoryName, month, payeeName, hideReconciledTransactions, revealHiddenReconciled, transactionStatusFilter, searchingDatabase, search, dateRange, refFilter, amountFilter) {
         candidatesWithUpcoming.filter {
             (accountName == null || it.account == accountName) &&
                 (categoryName == null || inCategory(it, categoryName)) &&
+                (payeeName == null || hasPayee(it, payeeName)) &&
                 (month == null || it.date.filter(Char::isDigit).startsWith(month.replace("-", ""))) &&
                 dateRange.containsStored(it.date) &&
                 refFilter.matches(it) &&
@@ -614,7 +616,7 @@ fun TransactionsScreen(
     // A single account's whole register already has "Export to CSV"; this entry is for what a
     // filter or search narrowed down, and for views that span accounts or a category.
     val filtersActive = search.isNotBlank() || transactionStatusFilter != TransactionStatusFilter.ALL ||
-        hideReconciledTransactions || categoryName != null || month != null || dateRange.isActive || refFilter.isActive || amountFilter.isActive
+        hideReconciledTransactions || categoryName != null || month != null || payeeName != null || dateRange.isActive || refFilter.isActive || amountFilter.isActive
     // Otherwise re-grouped inside the LazyColumn content block on every recomposition of this
     // screen (e.g. every selection-mode tap), not just when `visible` actually changes.
     // Upcoming rows sit in their own collapsible section above the posted register, so the
@@ -692,7 +694,7 @@ fun TransactionsScreen(
     } else ActuaTabPage(
             modifier = modifier,
             titleState = titleState,
-            title = categoryName ?: accountName
+            title = categoryName ?: accountName ?: payeeName
                 ?: if (showBackButton) stringResource(R.string.transactions_all_accounts)
                 else stringResource(R.string.transactions_title),
             onBack = if (showBackButton) onBack else null,
@@ -734,7 +736,7 @@ fun TransactionsScreen(
                                 ActuaSwitchMenuItem(stringResource(R.string.transactions_show_upcoming), showUpcomingTransactions,
                                     onShowUpcomingTransactionsChange, icon = Icons.Outlined.Upcoming, indented = true)
                                 // The All Accounts list and an account each have a synced hide-reconciled switch (Actual 26.11).
-                                if (account != null || (categoryName == null && month == null)) {
+                                if (account != null || (categoryName == null && month == null && payeeName == null)) {
                                     ActuaSwitchMenuItem(stringResource(R.string.transactions_hide_reconciled), hideReconciledTransactions,
                                         onHideReconciledTransactionsChange, icon = Icons.Outlined.VisibilityOff, indented = true)
                                 }
@@ -2230,6 +2232,10 @@ internal fun accountRunningBalances(transactions: List<Transaction>, accountName
     }
     return balances
 }
+
+/** Whether [transaction], or a line of its split, is for the payee named [payee]. */
+internal fun hasPayee(transaction: Transaction, payee: String): Boolean =
+    transaction.payee == payee || transaction.splits.any { it.payee == payee }
 
 /** Whether [transaction] belongs in a list filtered to [category]: its own category, or any of its split lines'. */
 internal fun inCategory(transaction: Transaction, category: String): Boolean =

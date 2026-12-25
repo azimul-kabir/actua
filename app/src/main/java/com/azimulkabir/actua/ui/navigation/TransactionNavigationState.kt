@@ -14,7 +14,7 @@ internal class TransactionNavigationState(
     val lastOpenAccountId: MutableState<String?>,
     val transactionCategory: MutableState<String?>,
     val transactionMonth: MutableState<String?>,
-    val transactionSearch: MutableState<String>,
+    val transactionPayee: MutableState<String?>,
     /** Restores Back for Search opened from the previous Reports toolbar. */
     val searchReturnsToReports: MutableState<Boolean>,
     val editingTransaction: MutableState<Transaction?>,
@@ -41,7 +41,7 @@ internal fun rememberTransactionNavigationState(): TransactionNavigationState =
         lastOpenAccountId = rememberSaveable { mutableStateOf<String?>(null) },
         transactionCategory = rememberSaveable { mutableStateOf<String?>(null) },
         transactionMonth = rememberSaveable { mutableStateOf<String?>(null) },
-        transactionSearch = rememberSaveable { mutableStateOf("") },
+        transactionPayee = rememberSaveable { mutableStateOf<String?>(null) },
         searchReturnsToReports = rememberSaveable { mutableStateOf(false) },
         editingTransaction = remember { mutableStateOf<Transaction?>(null) },
         newTransactionType = remember { mutableStateOf(com.azimulkabir.actua.model.Type.EXPENSE) },
