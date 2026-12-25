@@ -39,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
+import com.azimulkabir.actua.ui.components.ActuaTopBarButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -132,7 +133,9 @@ fun BillsCalendarScreen(
         modifier = modifier,
         onBack = onBack,
         actions = {
-            IconButton(onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards) {
+            ActuaTopBarButton(
+                onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards,
+            ) {
                 Icon(
                     Icons.Outlined.Add,
                     if (mode == BillsTabMode.RECURRING) stringResource(R.string.fs_add_schedule)
