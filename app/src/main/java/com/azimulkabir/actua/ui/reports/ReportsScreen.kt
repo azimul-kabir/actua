@@ -123,6 +123,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
+import com.azimulkabir.actua.ui.components.topBarButtonSpacing
+import com.azimulkabir.actua.ui.components.HeroCard
+import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
+import com.azimulkabir.actua.ui.components.ActuaScreenHeader
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
@@ -900,6 +909,8 @@ internal fun DrillDownSheet(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var sortOrder by rememberSaveable { mutableStateOf(DrillDownSortOrder.DATE_DESC) }
     var groupByDay by rememberSaveable { mutableStateOf(true) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val expressive = isExpressive()
 
     val rows by produceState<List<Transaction>?>(null, segment) {
         value = if (segment.drillDownQuery != null && loadDrillDown != null) {
@@ -910,7 +921,9 @@ internal fun DrillDownSheet(
         }
     }
 
-    val filteredRows = remember(rows, searchQuery, sortOrder) {
+    // Expressive sorts by size, so the largest expense comes first as the largest income does.
+    val sortAmount = { tx: Transaction -> if (expressive) kotlin.math.abs(tx.amountCents) else tx.amountCents }
+    val filteredRows = remember(rows, searchQuery, sortOrder, expressive) {
         val base = rows.orEmpty().filter { tx ->
             if (searchQuery.isBlank()) true
             else {
@@ -926,8 +939,8 @@ internal fun DrillDownSheet(
         when (sortOrder) {
             DrillDownSortOrder.DATE_DESC -> base.sortedWith(compareByDescending<Transaction> { it.date }.thenByDescending { it.id })
             DrillDownSortOrder.DATE_ASC -> base.sortedWith(compareBy<Transaction> { it.date }.thenBy { it.id })
-            DrillDownSortOrder.AMOUNT_DESC -> base.sortedWith(compareByDescending<Transaction> { it.amountCents }.thenByDescending { it.date })
-            DrillDownSortOrder.AMOUNT_ASC -> base.sortedWith(compareBy<Transaction> { it.amountCents }.thenByDescending { it.date })
+            DrillDownSortOrder.AMOUNT_DESC -> base.sortedWith(compareByDescending<Transaction> { sortAmount(it) }.thenByDescending { it.date })
+            DrillDownSortOrder.AMOUNT_ASC -> base.sortedWith(compareBy<Transaction> { sortAmount(it) }.thenByDescending { it.date })
         }
     }
 
@@ -958,7 +971,23 @@ internal fun DrillDownSheet(
             color = MaterialTheme.colorScheme.background,
         ) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Row(
+                if (expressive) {
+                    DrillDownHeader(
+                        title = title,
+                        // One transaction has nothing to search or sort.
+                        showTools = totalCount > 1,
+                        searchOpen = searchOpen,
+                        onSearchOpenChange = { searchOpen = it; if (!it) searchQuery = "" },
+                        searchQuery = searchQuery,
+                        onSearchQueryChange = { searchQuery = it },
+                        sortOrder = sortOrder,
+                        onSortOrderChange = { sortOrder = it },
+                        groupByDay = groupByDay,
+                        onGroupByDayChange = { groupByDay = it },
+                        onOpenInTransactions = onOpenInTransactions?.let { open -> { open(segment.drillDownQuery, segment); onDismiss() } },
+                        onBack = onDismiss,
+                    )
+                } else Row(
                     Modifier.fillMaxWidth().padding(horizontal = Spacing.xs, vertical = Spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1005,7 +1034,11 @@ internal fun DrillDownSheet(
                     modifier = Modifier.fillMaxWidth().weight(1f).testTag("drillDownTransactionList"),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Spacing.lg),
                 ) {
-                    item(key = "summary") {
+                    if (expressive) item(key = "summary") {
+                        DrillDownSummary(
+                            segment, reportName, totalAmountCents, totalCount, dailyBars, loaded = loaded != null, hideDecimals,
+                        )
+                    } else item(key = "summary") {
                         Column(
                             Modifier
                                 .fillMaxWidth()
@@ -1063,7 +1096,7 @@ internal fun DrillDownSheet(
                             }
                         }
                     }
-                    item(key = "controls") {
+                    if (!expressive) item(key = "controls") {
                         Column(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
                             OutlinedTextField(
                                 value = searchQuery,
@@ -1093,28 +1126,18 @@ internal fun DrillDownSheet(
                                 }
                                 val dateLabel = if (sortOrder == DrillDownSortOrder.DATE_ASC) "Date ↑" else "Date ↓"
                                 val amountLabel = if (sortOrder == DrillDownSortOrder.AMOUNT_ASC) "Amount ↑" else "Amount ↓"
-                                if (isExpressive()) {
-                                    // Choosing the current one again turns the order around.
-                                    ActuaChoiceGroup(
-                                        options = listOf(true to dateLabel, false to amountLabel),
-                                        selected = isDateSort,
-                                        onSelect = { byDate -> if (byDate) sortByDate() else sortByAmount() },
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                } else {
-                                    FilterChip(
-                                        selected = isDateSort,
-                                        onClick = sortByDate,
-                                        label = { Text(dateLabel) },
-                                        modifier = Modifier.testTag("sortDateChip"),
-                                    )
-                                    FilterChip(
-                                        selected = !isDateSort,
-                                        onClick = sortByAmount,
-                                        label = { Text(amountLabel) },
-                                        modifier = Modifier.testTag("sortAmountChip"),
-                                    )
-                                }
+                                FilterChip(
+                                    selected = isDateSort,
+                                    onClick = sortByDate,
+                                    label = { Text(dateLabel) },
+                                    modifier = Modifier.testTag("sortDateChip"),
+                                )
+                                FilterChip(
+                                    selected = !isDateSort,
+                                    onClick = sortByAmount,
+                                    label = { Text(amountLabel) },
+                                    modifier = Modifier.testTag("sortAmountChip"),
+                                )
                                 if (isDateSort) {
                                     ActuaToggleChip(
                                         selected = groupByDay,
@@ -1171,7 +1194,8 @@ internal fun DrillDownSheet(
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    Text(
+                                    // A single transaction shows the same amount right below.
+                                    if (!expressive || day.size > 1) Text(
                                         formatMoneyCents(day.sumOf { it.amountCents }, hideDecimals),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1203,6 +1227,165 @@ internal fun DrillDownSheet(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** The Expressive drill-down's bar: the way back, the title, and search, sorting and Transactions as joined buttons. */
+@Composable
+private fun DrillDownHeader(
+    title: String,
+    showTools: Boolean,
+    searchOpen: Boolean,
+    onSearchOpenChange: (Boolean) -> Unit,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    sortOrder: DrillDownSortOrder,
+    onSortOrderChange: (DrillDownSortOrder) -> Unit,
+    groupByDay: Boolean,
+    onGroupByDayChange: (Boolean) -> Unit,
+    onOpenInTransactions: (() -> Unit)?,
+    onBack: () -> Unit,
+) {
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    ActuaScreenHeader(title = title, onBack = onBack) {
+        Row(
+            // The buttons end where the list ends: the header itself already leaves 8dp.
+            Modifier.padding(end = Spacing.screenHorizontal - Spacing.sm),
+            horizontalArrangement = topBarButtonSpacing(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showTools) {
+                ActuaTopBarButton(
+                    onClick = { onSearchOpenChange(!searchOpen) },
+                    modifier = Modifier.testTag("drillDownSearchButton"),
+                    position = GroupPosition.First,
+                ) {
+                    Icon(
+                        if (searchOpen) Icons.Outlined.Close else Icons.Outlined.Search,
+                        contentDescription = stringResource(if (searchOpen) R.string.widget_clear_search else R.string.transactions_search),
+                    )
+                }
+                Box {
+                    ActuaTopBarButton(
+                        onClick = { sortMenuOpen = true },
+                        modifier = Modifier.testTag("drillDownSortButton"),
+                        position = if (onOpenInTransactions != null) GroupPosition.Middle else GroupPosition.Last,
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = stringResource(R.string.report_transactions_sort))
+                    }
+                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        DrillDownSortOrder.entries.forEach { order ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(order.labelRes)) },
+                                selected = order == sortOrder,
+                                onClick = { sortMenuOpen = false; onSortOrderChange(order) },
+                            )
+                        }
+                        if (sortOrder == DrillDownSortOrder.DATE_DESC || sortOrder == DrillDownSortOrder.DATE_ASC) {
+                            HorizontalDivider()
+                            ActuaSwitchMenuItem(stringResource(R.string.transactions_group_by_date), groupByDay, onGroupByDayChange)
+                        }
+                    }
+                }
+            }
+            if (onOpenInTransactions != null) {
+                ActuaTopBarButton(
+                    onClick = onOpenInTransactions,
+                    modifier = Modifier.testTag("openInTransactionsButton"),
+                    position = if (showTools) GroupPosition.Last else GroupPosition.Only,
+                ) {
+                    Icon(Icons.Outlined.OpenInFull, contentDescription = stringResource(R.string.report_transactions_open))
+                }
+            }
+        }
+    }
+    if (showTools && searchOpen) {
+        LaunchedEffect(Unit) { focus.requestFocus() }
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            placeholder = { Text(stringResource(R.string.transactions_search)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true,
+            shape = androidx.compose.foundation.shape.CircleShape,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs)
+                .focusRequester(focus).testTag("drillDownSearchField"),
+        )
+    }
+}
+
+private val DrillDownSortOrder.labelRes: Int
+    get() = when (this) {
+        DrillDownSortOrder.DATE_DESC -> R.string.report_transactions_newest
+        DrillDownSortOrder.DATE_ASC -> R.string.report_transactions_oldest
+        DrillDownSortOrder.AMOUNT_DESC -> R.string.report_transactions_largest
+        DrillDownSortOrder.AMOUNT_ASC -> R.string.report_transactions_smallest
+    }
+
+/** The Expressive drill-down's total, in the same card as the totals on Home and Accounts. */
+@Composable
+private fun DrillDownSummary(
+    segment: ReportCategory,
+    reportName: String,
+    totalCents: Long,
+    count: Int,
+    dailyBars: List<Long>,
+    loaded: Boolean,
+    hideDecimals: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val income = segment.incomeCents ?: 0L
+    val expense = segment.expenseCents ?: 0L
+    val total = stringResource(
+        when {
+            segment.incomeCents != null && segment.expenseCents != null -> R.string.report_transactions_net
+            totalCents < 0 -> R.string.report_transactions_total_spent
+            else -> R.string.report_transactions_total
+        },
+    )
+    HeroCard(
+        label = "$reportName · $total",
+        amount = formatMoneyCents(totalCents, hideDecimals),
+        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm).testTag("drillDownSummary"),
+    ) {
+        val transactions = pluralStringResource(R.plurals.transactions_count, count, count)
+        Text(
+            if (loaded && count > 1) {
+                "$transactions · " + stringResource(R.string.report_transactions_average, formatMoneyCents(totalCents / count, hideDecimals))
+            } else transactions,
+            style = MaterialTheme.typography.labelLarge,
+        )
+        // With only one of the two, the net above already says it.
+        if (income != 0L && expense != 0L) FlowRow(
+            Modifier.fillMaxWidth().padding(top = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            listOf(R.string.report_transactions_in to income, R.string.report_transactions_out to expense).forEach { (label, cents) ->
+                Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.large, color = colors.surface) {
+                    Column(Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
+                        Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        Text(formatMoneyCents(cents, hideDecimals), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                    }
+                }
+            }
+        }
+        if (dailyBars.size > 1) {
+            val peak = dailyBars.max().coerceAtLeast(1L)
+            Row(
+                Modifier.fillMaxWidth().height(48.dp).padding(top = Spacing.sm).clearAndSetSemantics {},
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                dailyBars.forEach { value ->
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight((value.toFloat() / peak).coerceIn(0.1f, 1f))
+                            .background(colors.primary, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
+                    )
                 }
             }
         }

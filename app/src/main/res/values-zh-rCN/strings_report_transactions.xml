@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_transactions_sort">排序和分组</string>
+    <string name="report_transactions_newest">最新优先</string>
+    <string name="report_transactions_oldest">最早优先</string>
+    <string name="report_transactions_largest">金额从大到小</string>
+    <string name="report_transactions_smallest">金额从小到大</string>
+    <string name="report_transactions_open">在交易中打开</string>
+    <string name="report_transactions_net">净额</string>
+    <string name="report_transactions_total">总计</string>
+    <string name="report_transactions_total_spent">总支出</string>
+    <string name="report_transactions_in">收入</string>
+    <string name="report_transactions_out">支出</string>
+    <string name="report_transactions_average">平均 %1$s</string>
+</resources>

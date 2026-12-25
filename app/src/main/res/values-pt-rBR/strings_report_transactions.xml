@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_transactions_sort">Ordenar e agrupar</string>
+    <string name="report_transactions_newest">Mais recentes primeiro</string>
+    <string name="report_transactions_oldest">Mais antigas primeiro</string>
+    <string name="report_transactions_largest">Maiores primeiro</string>
+    <string name="report_transactions_smallest">Menores primeiro</string>
+    <string name="report_transactions_open">Abrir em Transações</string>
+    <string name="report_transactions_net">Líquido</string>
+    <string name="report_transactions_total">Total</string>
+    <string name="report_transactions_total_spent">Total gasto</string>
+    <string name="report_transactions_in">Entradas</string>
+    <string name="report_transactions_out">Saídas</string>
+    <string name="report_transactions_average">média %1$s</string>
+</resources>

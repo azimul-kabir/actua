@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_transactions_sort">Сортировка и группировка</string>
+    <string name="report_transactions_newest">Сначала новые</string>
+    <string name="report_transactions_oldest">Сначала старые</string>
+    <string name="report_transactions_largest">Сначала крупные</string>
+    <string name="report_transactions_smallest">Сначала мелкие</string>
+    <string name="report_transactions_open">Открыть в разделе «Транзакции»</string>
+    <string name="report_transactions_net">Итог</string>
+    <string name="report_transactions_total">Всего</string>
+    <string name="report_transactions_total_spent">Всего потрачено</string>
+    <string name="report_transactions_in">Поступления</string>
+    <string name="report_transactions_out">Списания</string>
+    <string name="report_transactions_average">в среднем %1$s</string>
+</resources>

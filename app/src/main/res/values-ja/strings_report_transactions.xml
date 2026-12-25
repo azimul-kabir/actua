@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_transactions_sort">並べ替えとグループ化</string>
+    <string name="report_transactions_newest">新しい順</string>
+    <string name="report_transactions_oldest">古い順</string>
+    <string name="report_transactions_largest">金額の大きい順</string>
+    <string name="report_transactions_smallest">金額の小さい順</string>
+    <string name="report_transactions_open">取引で開く</string>
+    <string name="report_transactions_net">純額</string>
+    <string name="report_transactions_total">合計</string>
+    <string name="report_transactions_total_spent">支出合計</string>
+    <string name="report_transactions_in">入金</string>
+    <string name="report_transactions_out">出金</string>
+    <string name="report_transactions_average">平均 %1$s</string>
+</resources>
