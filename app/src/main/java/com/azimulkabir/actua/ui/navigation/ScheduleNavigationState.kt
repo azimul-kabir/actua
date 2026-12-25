@@ -17,10 +17,14 @@ internal class ScheduleNavigationState(
     val scheduleRuleId: MutableState<String?>,
     /** Name of the [DetailDestination] a Reports card opened the schedule editor from; null when it didn't. */
     val scheduleReturnsToReports: MutableState<String?> = mutableStateOf(null),
+    /** The rule Global Search opened, if any. Closing it shows the rules, not a schedule. */
+    val ruleOpenedFromSearch: MutableState<String?> = mutableStateOf(null),
 ) {
     fun returnFromRule(onDetailChange: (DetailDestination) -> Unit) {
+        val fromSearch = scheduleRuleId.value != null && scheduleRuleId.value == ruleOpenedFromSearch.value
         scheduleRuleId.value = null
-        onDetailChange(DetailDestination.EditSchedule)
+        ruleOpenedFromSearch.value = null
+        onDetailChange(if (fromSearch) DetailDestination.Rules else DetailDestination.EditSchedule)
     }
 
     fun returnFromEditor(
@@ -60,6 +64,7 @@ internal fun rememberScheduleNavigationState(): ScheduleNavigationState =
         billsCalendarReturnsToSchedules = rememberSaveable { mutableStateOf(false) },
         scheduleRuleId = rememberSaveable { mutableStateOf<String?>(null) },
         scheduleReturnsToReports = rememberSaveable { mutableStateOf<String?>(null) },
+        ruleOpenedFromSearch = rememberSaveable { mutableStateOf<String?>(null) },
     )
 
 /** Keeps the transaction-derived schedule draft across rotation and process death. */

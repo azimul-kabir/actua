@@ -9,7 +9,6 @@ class RootListDataTest {
         val empty = RootListData.Empty
         assertTrue(empty.accounts.isEmpty())
         assertTrue(empty.hideReconciledAccountIds.isEmpty())
-        assertTrue(empty.categoryNames.isEmpty())
         assertTrue(empty.categoryChoices.labels.isEmpty())
         assertTrue(empty.payeeNames.isEmpty())
         assertTrue(empty.suggestedPayees.isEmpty())

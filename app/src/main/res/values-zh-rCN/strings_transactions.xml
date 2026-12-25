@@ -113,6 +113,17 @@
     <string name="search_kind_account">账户</string>
     <string name="search_kind_category">类别</string>
     <string name="search_kind_payee">收款人</string>
+    <string name="search_section_accounts">账户</string>
+    <string name="search_section_categories">类别</string>
+    <string name="search_section_payees">收款人</string>
+    <string name="search_section_schedules">计划</string>
+    <string name="search_section_tags">标签</string>
+    <string name="search_section_reports">报表</string>
+    <string name="search_section_rules">规则</string>
+    <string name="search_kind_schedule">计划</string>
+    <string name="search_kind_tag">标签</string>
+    <string name="search_kind_report">报表</string>
+    <string name="search_hidden">已隐藏</string>
     <string name="search_export_csv">将所有匹配的交易导出为 CSV</string>
     <string name="search_export_csv_filename">Actua 搜索结果.csv</string>
     <string name="transactions_reconcile">对账</string>

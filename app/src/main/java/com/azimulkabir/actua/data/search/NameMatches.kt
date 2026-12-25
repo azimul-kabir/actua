@@ -3,7 +3,7 @@ package com.azimulkabir.actua.data.search
 /** How well a name matches a search, best first. */
 enum class NameMatch { EXACT, STARTS_WITH, WORD_STARTS_WITH, CONTAINS }
 
-/** Orders accounts, payees and categories by how well their name matches a search. */
+/** Orders accounts, payees, categories and other named things by how well their name matches a search. */
 object NameMatches {
     private val spaces = Regex("\\s+")
     private val wordBreaks = Regex("[^\\p{L}\\p{M}\\p{N}]+")
@@ -23,9 +23,20 @@ object NameMatches {
         }
     }
 
-    /** The [items] whose [name] matches [search], best first. Equal matches keep their order. */
-    fun <T> ranked(items: List<T>, search: String, name: (T) -> String): List<Pair<T, NameMatch>> =
-        items.mapNotNull { item -> of(name(item), search)?.let { item to it } }.sortedBy { it.second }
+    /**
+     * The [items] whose [name] matches [search], best first. Equal matches keep their order. An item that only
+     * matches with the help of its [detail] counts as a loose match.
+     */
+    fun <T> ranked(
+        items: List<T>,
+        search: String,
+        detail: (T) -> String = { "" },
+        name: (T) -> String,
+    ): List<Pair<T, NameMatch>> = items.mapNotNull { item ->
+        val match = of(name(item), search)
+            ?: detail(item).takeIf(String::isNotBlank)?.let { of("${name(item)} $it", search) }?.let { NameMatch.CONTAINS }
+        match?.let { item to it }
+    }.sortedBy { it.second }
 
     /**
      * The first [limit] of several [ranked] lists together, best first, leaving out names that only contain the

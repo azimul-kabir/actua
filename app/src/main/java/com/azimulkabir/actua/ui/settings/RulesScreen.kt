@@ -107,7 +107,8 @@ fun RulesScreen(
     onClearPayeeFilter: () -> Unit = {},
 ) {
     var search by remember { mutableStateOf("") }
-    var editing by remember(initialRuleId, draftRule?.id) {
+    // Rules load after the screen opens, so [initialRuleId] is looked up again once they arrive.
+    var editing by remember(initialRuleId, draftRule?.id, rules.isEmpty()) {
         mutableStateOf(draftRule?.takeIf { supported } ?: initialRuleId?.let { id -> rules.firstOrNull { it.id == id } })
     }
     var ruleToApply by remember { mutableStateOf<Rule?>(null) }
@@ -772,7 +773,19 @@ internal fun defaultValue(field: String, op: String): RuleValue = when {
 
 @Composable
 private fun ruleSummary(rule: Rule, names: Map<String, String>) =
-    (rule.conditions.map { conditionSummary(it, names) } + rule.actions.map { actionSummary(it, names) }).joinToString(" ")
+    ruleConditionsText(rule, names) + " " + ruleActionsText(rule, names)
+
+/** What makes [rule] apply, on one line. */
+@Composable
+internal fun ruleConditionsText(rule: Rule, names: Map<String, String>): String {
+    val separator = " " + stringResource(if (rule.conditionsOp == Rule.ConditionsOp.AND) R.string.fs_and else R.string.fs_or) + " "
+    return rule.conditions.map { conditionSummary(it, names) }.joinToString(separator)
+}
+
+/** What [rule] does, on one line. */
+@Composable
+internal fun ruleActionsText(rule: Rule, names: Map<String, String>): String =
+    rule.actions.map { actionSummary(it, names) }.joinToString(", ")
 
 private val ruleFieldLabelRes = mapOf(
     "imported_payee" to R.string.fs_rule_field_imported_payee,

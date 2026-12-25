@@ -279,6 +279,8 @@ import com.azimulkabir.actua.data.receipts.MatchableAccount
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMappings
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
 import com.azimulkabir.actua.data.search.SavedGlobalSearches
+import com.azimulkabir.actua.data.search.SearchItem
+import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilter
 import com.azimulkabir.actua.data.transactions.SavedTransactionFilters
 import com.azimulkabir.actua.ui.settings.ReceiptAccountMappingsScreen
@@ -671,7 +673,6 @@ fun AppNavigation(
             repository.transactions(query, statusFilter = transactionStatusFilter)
         } }
     }
-    val categoryNames = rootLists.categoryNames
     // Transaction pickers show these labels and save the ids behind them (#747).
     val categoryChoices = rootLists.categoryChoices
     val accountChoices = remember(accounts) {
@@ -2296,6 +2297,57 @@ fun AppNavigation(
             rulesPayeeFilter = null
             detail = DetailDestination.Rules
         }
+        val savedSearchActions = SavedSearchActions(
+            searches = savedGlobalSearches,
+            save = activeBudgetId?.let { id ->
+                { name, query, scope ->
+                    updateSavedSearches(id, savedGlobalSearches + SavedGlobalSearch(java.util.UUID.randomUUID().toString(), name, query, scope))
+                }
+            },
+            rename = { search, name ->
+                activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.map { if (it.id == search.id) it.copy(name = name) else it }) }
+            },
+            delete = { search ->
+                activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.filterNot { it.id == search.id }) }
+            },
+        )
+        val openSearchItem: (SearchItem) -> Unit = { item ->
+            fun openTransactions(tab: MainDestination, account: String? = null, category: String? = null, payee: String? = null) {
+                transactionAccount = account; transactionCategory = category; transactionPayee = payee
+                transactionMonth = null
+                transactionStatusFilter = TransactionStatusFilter.ALL
+                destination = tab; detail = DetailDestination.Transactions
+            }
+            when (item.kind) {
+                SearchKind.ACCOUNT -> openTransactions(MainDestination.Accounts, account = item.target)
+                SearchKind.CATEGORY -> openTransactions(MainDestination.Budget, category = item.target)
+                SearchKind.PAYEE -> openTransactions(MainDestination.Accounts, payee = item.target)
+                SearchKind.SCHEDULE -> {
+                    editingScheduleId = item.target
+                    scheduleReturnsToBills = false
+                    scheduleReturnsToTransactions = false
+                    scheduleReturnsToTransactionsTab = false
+                    destination = MainDestination.Manage; detail = DetailDestination.EditSchedule
+                }
+                SearchKind.TAG -> {
+                    openTagRequest = item.target
+                    destination = MainDestination.Manage; detail = DetailDestination.Main
+                }
+                SearchKind.REPORT -> {
+                    // These reports are on the dashboards side of Reports, not under Insights.
+                    displayPreferences.reportsShowInsights = false
+                    requestedReportPageId = item.target
+                    requestedReportPageRequest += 1
+                    detail = DetailDestination.Reports
+                }
+                SearchKind.RULE -> {
+                    rulesPayeeFilter = null
+                    scheduleRuleId = item.target
+                    scheduleNavigationState.ruleOpenedFromSearch.value = item.target
+                    destination = MainDestination.Manage; detail = DetailDestination.Rules
+                }
+            }
+        }
         val settingsHomeClick: () -> Unit = {                        detail = DetailDestination.Main
             destination = MainDestination.Home
         }
@@ -2990,22 +3042,13 @@ fun AppNavigation(
                         repository.withBackgroundOperation { repository.searchTransactions(query, limit, offset) }
                     }
                 },
-                accounts = accounts,
-                payees = payeeNames,
-                categories = categoryNames,
+                items = rememberSearchItems(repository, dataVersion),
+                onOpenItem = openSearchItem,
                 hideDecimalPlaces = hideDecimalPlaces,
-                savedSearches = savedGlobalSearches,
-                onSaveSearch = activeBudgetId?.let { id ->
-                    { name, query, scope ->
-                        updateSavedSearches(id, savedGlobalSearches + SavedGlobalSearch(java.util.UUID.randomUUID().toString(), name, query, scope))
-                    }
-                },
-                onRenameSearch = { search, name ->
-                    activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.map { if (it.id == search.id) it.copy(name = name) else it }) }
-                },
-                onDeleteSearch = { search ->
-                    activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.filterNot { it.id == search.id }) }
-                },
+                savedSearches = savedSearchActions.searches,
+                onSaveSearch = savedSearchActions.save,
+                onRenameSearch = savedSearchActions.rename,
+                onDeleteSearch = savedSearchActions.delete,
                 onBack = {
                     detail = if (searchReturnsToReports) DetailDestination.Reports else DetailDestination.Main
                     searchReturnsToReports = false
@@ -3029,21 +3072,6 @@ fun AppNavigation(
                 },
                 onTransactionUnlock = { transaction ->
                     mutate(R.string.navigation_unlocking_transaction) { repository.unlockTransaction(transaction.id) }
-                },
-                onAccountClick = {
-                    transactionAccount = it; transactionCategory = null; transactionMonth = null; transactionPayee = null
-                    transactionStatusFilter = TransactionStatusFilter.ALL
-                    destination = MainDestination.Accounts; detail = DetailDestination.Transactions
-                },
-                onCategoryClick = {
-                    transactionAccount = null; transactionCategory = it; transactionMonth = null; transactionPayee = null
-                    transactionStatusFilter = TransactionStatusFilter.ALL
-                    destination = MainDestination.Budget; detail = DetailDestination.Transactions
-                },
-                onPayeeClick = {
-                    transactionAccount = null; transactionCategory = null; transactionMonth = null; transactionPayee = it
-                    transactionStatusFilter = TransactionStatusFilter.ALL
-                    destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
             ) }

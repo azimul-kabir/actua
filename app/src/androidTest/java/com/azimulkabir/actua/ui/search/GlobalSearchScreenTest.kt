@@ -6,7 +6,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.azimulkabir.actua.model.Account
+import com.azimulkabir.actua.data.search.SearchItem
+import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalDesignStyle
@@ -24,14 +25,13 @@ class GlobalSearchScreenTest {
         compose.setContent {
             MaterialTheme {
                 GlobalSearchScreen(
-                    transactions = emptyList(), accounts = emptyList(), payees = emptyList(), categories = emptyList(),
+                    transactions = emptyList(), items = emptyList(), onOpenItem = {},
                     searchTransactions = { query, _, _ ->
                         requests += query
                         listOf(Transaction(query, "20260908", "Parent for $query", "Split", "Checking", -10, false))
                     },
                     hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
                     onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
-                    onAccountClick = {}, onCategoryClick = {}, onPayeeClick = {},
                 )
             }
         }
@@ -52,12 +52,14 @@ class GlobalSearchScreenTest {
             CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
                 MaterialTheme {
                     GlobalSearchScreen(
-                        transactions = emptyList(), accounts = emptyList(),
-                        payees = listOf("Shop"), categories = listOf("Shopping", "Shopping"),
+                        transactions = emptyList(), items = listOf(
+                            SearchItem(SearchKind.PAYEE, "Shop"),
+                            SearchItem(SearchKind.CATEGORY, "Shopping"), SearchItem(SearchKind.CATEGORY, "Shopping"),
+                        ),
+                        onOpenItem = {},
                         searchTransactions = { _, _, _ -> emptyList() },
                         hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
                         onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
-                        onAccountClick = {}, onCategoryClick = {}, onPayeeClick = {},
                     )
                 }
             }
@@ -84,14 +86,12 @@ class GlobalSearchScreenTest {
         compose.setContent {
             MaterialTheme {
                 GlobalSearchScreen(
-                    transactions = emptyList(), accounts = listOf(Account("Savings", 10, "Checking")),
-                    payees = emptyList(), categories = emptyList(),
+                    transactions = emptyList(), items = listOf(SearchItem(SearchKind.ACCOUNT, "Savings")), onOpenItem = { opened += it.name },
                     searchTransactions = { _, _, _ ->
                         listOf(Transaction("t", "20260908", "Interest", "Income", "Savings", 10, false))
                     },
                     hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
                     onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
-                    onAccountClick = { opened += it }, onCategoryClick = {}, onPayeeClick = {},
                 )
             }
         }
@@ -102,5 +102,30 @@ class GlobalSearchScreenTest {
         assertTrue(account.getUnclippedBoundsInRoot().top < transaction.getUnclippedBoundsInRoot().top)
         account.performClick()
         assertEquals(listOf("Savings"), opened)
+    }
+
+    @Test
+    fun schedulesTagsAndHiddenCategoriesAreListedAndOpen() {
+        val opened = mutableListOf<SearchItem>()
+        val rent = SearchItem(SearchKind.SCHEDULE, "Monthly rent", target = "schedule-id")
+        compose.setContent {
+            MaterialTheme {
+                GlobalSearchScreen(
+                    transactions = emptyList(), searchTransactions = { _, _, _ -> emptyList() },
+                    items = listOf(
+                        rent, SearchItem(SearchKind.TAG, "#rent", target = "rent"),
+                        SearchItem(SearchKind.CATEGORY, "Old rent", detail = "Home", hidden = true),
+                    ),
+                    onOpenItem = { opened += it },
+                    hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
+                    onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
+                )
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("rent")
+        compose.onNodeWithText("#rent").assertIsDisplayed()
+        compose.onNodeWithText("Category · Home · Hidden").assertIsDisplayed()
+        compose.onNodeWithText("Monthly rent").performClick()
+        assertEquals(listOf(rent), opened)
     }
 }

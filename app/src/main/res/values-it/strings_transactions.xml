@@ -115,6 +115,17 @@
     <string name="search_kind_account">Conto</string>
     <string name="search_kind_category">Categoria</string>
     <string name="search_kind_payee">Beneficiario</string>
+    <string name="search_section_accounts">Conti</string>
+    <string name="search_section_categories">Categorie</string>
+    <string name="search_section_payees">Beneficiari</string>
+    <string name="search_section_schedules">Pianificazioni</string>
+    <string name="search_section_tags">Tag</string>
+    <string name="search_section_reports">Report</string>
+    <string name="search_section_rules">Regole</string>
+    <string name="search_kind_schedule">Pianificazione</string>
+    <string name="search_kind_tag">Tag</string>
+    <string name="search_kind_report">Report</string>
+    <string name="search_hidden">Nascosto</string>
     <string name="search_export_csv">Esporta in CSV tutte le transazioni corrispondenti</string>
     <string name="search_export_csv_filename">Risultati di ricerca Actua.csv</string>
     <string name="transactions_reconcile">Riconcilia</string>

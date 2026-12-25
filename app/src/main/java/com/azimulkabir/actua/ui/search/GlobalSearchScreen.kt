@@ -70,10 +70,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.Role
-import com.azimulkabir.actua.data.search.NameMatch
 import com.azimulkabir.actua.data.search.NameMatches
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
-import com.azimulkabir.actua.model.Account
+import com.azimulkabir.actua.data.search.SearchItem
+import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.components.EmptyStateArt
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
@@ -82,32 +82,56 @@ import com.azimulkabir.actua.ui.transactions.rememberClearedToggle
 
 private enum class SearchFilter(val label: String) { ALL("All"), TRANSACTIONS("Transactions"), ACCOUNTS("Accounts"), PAYEES("Payees"), CATEGORIES("Categories") }
 
-private enum class ResultKind(@param:StringRes val label: Int) {
-    ACCOUNT(R.string.search_kind_account), CATEGORY(R.string.search_kind_category), PAYEE(R.string.search_kind_payee),
+/** The title of the section listing this kind. */
+private val SearchKind.section: Int
+    @StringRes get() = when (this) {
+        SearchKind.ACCOUNT -> R.string.search_section_accounts
+        SearchKind.CATEGORY -> R.string.search_section_categories
+        SearchKind.PAYEE -> R.string.search_section_payees
+        SearchKind.SCHEDULE -> R.string.search_section_schedules
+        SearchKind.TAG -> R.string.search_section_tags
+        SearchKind.REPORT -> R.string.search_section_reports
+        SearchKind.RULE -> R.string.search_section_rules
+    }
+
+/** What one result of this kind is called, or null for a rule, which is never a top match. */
+private val SearchKind.label: Int?
+    @StringRes get() = when (this) {
+        SearchKind.ACCOUNT -> R.string.search_kind_account
+        SearchKind.CATEGORY -> R.string.search_kind_category
+        SearchKind.PAYEE -> R.string.search_kind_payee
+        SearchKind.SCHEDULE -> R.string.search_kind_schedule
+        SearchKind.TAG -> R.string.search_kind_tag
+        SearchKind.REPORT -> R.string.search_kind_report
+        SearchKind.RULE -> null
+    }
+
+/** The chips that show one kind. The other kinds are listed under All. */
+private fun SearchFilter.shows(kind: SearchKind) = when (this) {
+    SearchFilter.ALL -> true
+    SearchFilter.TRANSACTIONS -> false
+    SearchFilter.ACCOUNTS -> kind == SearchKind.ACCOUNT
+    SearchFilter.PAYEES -> kind == SearchKind.PAYEE
+    SearchFilter.CATEGORIES -> kind == SearchKind.CATEGORY
 }
 
-/** An account, category or payee found by its name. */
-private class NameResult(val kind: ResultKind, val name: String, val detail: String = "")
-
 private const val TOP_MATCHES = 4
+private const val SECTION_LIMIT = 20
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GlobalSearchScreen(
     transactions: List<Transaction>,
     searchTransactions: suspend (String, Int, Int) -> List<Transaction>,
-    accounts: List<Account>,
-    payees: List<String>,
-    categories: List<String>,
+    /** Everything that can be found by its name. */
+    items: List<SearchItem>,
+    onOpenItem: (SearchItem) -> Unit,
     hideDecimalPlaces: Boolean,
     onBack: () -> Unit,
     onTransactionEdit: (Transaction) -> Unit,
     onTransactionDelete: (Transaction) -> Unit,
     onTransactionClearedChange: (Transaction, Boolean) -> Unit,
     onTransactionUnlock: (Transaction) -> Unit,
-    onAccountClick: (String) -> Unit,
-    onCategoryClick: (String) -> Unit,
-    onPayeeClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     /** Writes every transaction matching the given search term (not just the loaded pages) as CSV to the chosen document. */
     onExportCsv: ((String, Uri) -> Unit)? = null,
@@ -154,31 +178,21 @@ fun GlobalSearchScreen(
     val lastResults = remember { arrayOf(emptyList<Transaction>()) }
     val shownTransactions = if (expressive && loading && page == 0) lastResults[0] else matchingTransactions
     SideEffect { lastResults[0] = shownTransactions }
-    val rankedAccounts = remember(term, accounts) {
-        NameMatches.ranked(accounts.map { NameResult(ResultKind.ACCOUNT, it.name, it.type) }, term) { it.name }
-    }
-    val rankedPayees = remember(term, payees) {
-        NameMatches.ranked(payees.map { NameResult(ResultKind.PAYEE, it) }, term) { it.name }
-    }
-    val rankedCategories = remember(term, categories) {
-        NameMatches.ranked(categories.map { NameResult(ResultKind.CATEGORY, it) }, term) { it.name }
+    val ranked = remember(term, items) {
+        items.groupBy { it.kind }.toSortedMap()
+            .mapValues { (_, ofKind) -> NameMatches.ranked(ofKind, term, detail = { it.detail }) { it.name } }
     }
     // Shown above the transactions, which would otherwise bury a name that is what was searched for.
-    val topMatches = remember(rankedAccounts, rankedPayees, rankedCategories, filter) {
+    val topMatches = remember(ranked, filter) {
         if (filter != SearchFilter.ALL) emptyList()
-        else NameMatches.best(listOf(rankedAccounts, rankedCategories, rankedPayees), TOP_MATCHES)
+        else NameMatches.best(ranked.filterKeys { it.label != null }.values.toList(), TOP_MATCHES)
     }
-    fun belowTop(ranked: List<Pair<NameResult, NameMatch>>) = ranked.map { it.first }.filterNot { result -> topMatches.any { it === result } }
-    val matchingAccounts = remember(rankedAccounts, topMatches) { belowTop(rankedAccounts) }
-    val matchingPayees = remember(rankedPayees, topMatches) { belowTop(rankedPayees).take(20) }
-    val matchingCategories = remember(rankedCategories, topMatches) { belowTop(rankedCategories).take(20) }
-    val openName: (NameResult) -> Unit = { result ->
-        when (result.kind) {
-            ResultKind.ACCOUNT -> onAccountClick(result.name)
-            ResultKind.CATEGORY -> onCategoryClick(result.name)
-            ResultKind.PAYEE -> onPayeeClick(result.name)
+    val sections = remember(ranked, topMatches, filter) {
+        ranked.filterKeys(filter::shows).mapValues { (_, matches) ->
+            matches.map { it.first }.filterNot { item -> topMatches.any { it === item } }.take(SECTION_LIMIT)
         }
     }
+    val sectionTitles = SearchKind.entries.associateWith { stringResource(it.section) }
     val topMatchesTitle = stringResource(R.string.search_top_matches)
 
     PageBackHandler(onBack = onBack)
@@ -258,8 +272,8 @@ fun GlobalSearchScreen(
                 modifier = (if (expressive) Modifier.fillMaxWidth() else Modifier).padding(24.dp))
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
-                searchSection(topMatchesTitle, topMatches, expressive, { "${it.kind}-${it.name}" }) { result ->
-                    SearchRow(result.name, term, stringResource(result.kind.label), onClick = { openName(result) })
+                searchSection(topMatchesTitle, topMatches, expressive, { "${it.kind}-${it.name}" }) { item ->
+                    SearchRow(item.name, term, itemDetail(item, item.kind.label?.let { stringResource(it) }), onClick = { onOpenItem(item) })
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
                     searchSection("Transactions", shownTransactions, expressive, { it.id }) { transaction ->
@@ -293,16 +307,10 @@ fun GlobalSearchScreen(
                         }
                     }
                 }
-                if (filter == SearchFilter.ALL || filter == SearchFilter.ACCOUNTS) {
-                    searchSection("Accounts", matchingAccounts, expressive, { it.name }) { account ->
-                        SearchRow(account.name, term, account.detail, onClick = { openName(account) })
+                sections.forEach { (kind, found) ->
+                    searchSection(sectionTitles.getValue(kind), found, expressive, { it.name }) { item ->
+                        SearchRow(item.name, term, itemDetail(item), onClick = { onOpenItem(item) })
                     }
-                }
-                if (filter == SearchFilter.ALL || filter == SearchFilter.PAYEES) {
-                    searchSection("Payees", matchingPayees, expressive, { it.name }) { payee -> SearchRow(payee.name, term, onClick = { openName(payee) }) }
-                }
-                if (filter == SearchFilter.ALL || filter == SearchFilter.CATEGORIES) {
-                    searchSection("Categories", matchingCategories, expressive, { it.name }) { category -> SearchRow(category.name, term, onClick = { openName(category) }) }
                 }
             }
         }
@@ -409,6 +417,12 @@ private fun SearchArt() {
         EmptyStateArt(Icons.Outlined.Search)
     }
 }
+
+/** The line under a result: [label] when given, then the item's own detail, and whether it is hidden. */
+@Composable
+private fun itemDetail(item: SearchItem, label: String? = null): String = listOfNotNull(
+    label, item.detail.takeIf(String::isNotBlank), if (item.hidden) stringResource(R.string.search_hidden) else null,
+).joinToString(" · ")
 
 @Composable
 private fun SearchRow(title: String, term: String, subtitle: String = "", trailing: String? = null, onClick: () -> Unit) {

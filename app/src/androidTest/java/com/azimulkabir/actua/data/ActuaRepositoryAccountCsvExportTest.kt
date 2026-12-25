@@ -4,6 +4,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
 import com.azimulkabir.actua.data.budget.BudgetFileManager
+import com.azimulkabir.actua.data.search.SearchItem
+import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.model.TransactionStatusFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -109,6 +111,20 @@ class ActuaRepositoryAccountCsvExportTest {
 
         assertEquals(120, repository.searchTransactions("Bulk Store", limit = 200, offset = 0).size)
         assertEquals(120, repository.exportSearchTransactionsCsv("Bulk Store", StringBuilder()))
+    }
+
+    @Test
+    fun globalSearchFindsNamedItemsIncludingHiddenCategories() = withSeededRepository(extraSeed = { db ->
+        db.execSQL("UPDATE categories SET hidden = 1 WHERE id = 'household'")
+        db.execSQL("INSERT INTO tags (id, tag, description, tombstone) VALUES ('tag-1', 'holiday', 'Trips', 0)")
+    }) { repository, _ ->
+        val items = repository.searchItems()
+
+        assertTrue(items.contains(SearchItem(SearchKind.CATEGORY, "Household", detail = "Usual Expenses", hidden = true)))
+        assertTrue(items.contains(SearchItem(SearchKind.CATEGORY, "Food", detail = "Usual Expenses")))
+        assertTrue(items.contains(SearchItem(SearchKind.PAYEE, "Corner Shop")))
+        assertTrue(items.contains(SearchItem(SearchKind.TAG, "#holiday", target = "holiday", detail = "Trips")))
+        assertEquals(setOf("Checking", "Savings"), items.filter { it.kind == SearchKind.ACCOUNT }.map { it.name }.toSet())
     }
 
     @Test

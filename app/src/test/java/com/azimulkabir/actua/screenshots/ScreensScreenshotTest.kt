@@ -22,6 +22,8 @@ import com.azimulkabir.actua.ui.home.TopSpending
 import com.azimulkabir.actua.ui.lock.AppLockScreen
 import com.azimulkabir.actua.ui.navigation.OnboardingScreen
 import com.azimulkabir.actua.ui.reports.ReportsScreen
+import com.azimulkabir.actua.data.search.SearchItem
+import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.ui.search.GlobalSearchScreen
 import com.azimulkabir.actua.ui.settings.SettingsScreen
 import com.azimulkabir.actua.ui.transactions.AddTransactionScreen
@@ -143,10 +145,11 @@ class ScreensScreenshotTest(private val look: ScreenshotLook) {
             GlobalSearchScreen(
                 transactions = SampleBudget.transactions,
                 searchTransactions = { _, _, _ -> SampleBudget.transactions.take(2) },
-                accounts = SampleBudget.accounts, payees = listOf("Corner Market"), categories = listOf("Groceries"),
+                items = SampleBudget.accounts.map { SearchItem(SearchKind.ACCOUNT, it.name, detail = it.type) } +
+                    SearchItem(SearchKind.PAYEE, "Corner Market") + SearchItem(SearchKind.CATEGORY, "Groceries", detail = "Food"),
+                onOpenItem = {},
                 hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {}, onTransactionDelete = {},
-                onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {}, onAccountClick = {},
-                onCategoryClick = {}, onPayeeClick = {},
+                onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
             )
         }
         screen.compose.onNode(hasSetTextAction()).performTextInput("market")
