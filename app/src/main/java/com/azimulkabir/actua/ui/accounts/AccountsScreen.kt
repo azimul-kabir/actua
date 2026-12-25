@@ -384,7 +384,8 @@ fun AccountsScreen(
                             IconButton(onClick = { accountMenuExpanded = true }) {
                                 Icon(Icons.Outlined.MoreVert, contentDescription = "Account display options")
                             }
-                            // Styled and folded like the Budget menu: display switches, then the list's own tools.
+                            // Styled and folded like the Budget menu: display switches, then the list's own tools,
+                            // which only Classic folds.
                             var listToolsExpanded by remember(accountMenuExpanded) { mutableStateOf(false) }
                             ActuaRaisedDropdownMenu(
                                 expanded = accountMenuExpanded,
@@ -409,23 +410,23 @@ fun AccountsScreen(
                                     icon = Icons.Outlined.AccountBalance,
                                 )
                                 HorizontalDivider()
-                                ActuaExpandableMenuItem(
+                                if (!isExpressive()) ActuaExpandableMenuItem(
                                     label = stringResource(R.string.account_order_menu_section),
                                     icon = Icons.Outlined.AccountBalance,
                                     expanded = listToolsExpanded,
                                     onToggle = { listToolsExpanded = !listToolsExpanded },
                                 )
-                                if (listToolsExpanded) {
-                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = true) {
+                                if (isExpressive() || listToolsExpanded) {
+                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = !isExpressive()) {
                                         accountMenuExpanded = false
                                         isEditMode = true
                                         onReorderAccounts()
                                     }
-                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = true) {
+                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = !isExpressive()) {
                                         saveCollapsedSections(emptySet())
                                         accountMenuExpanded = false
                                     }
-                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = true) {
+                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = !isExpressive()) {
                                         saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
                                         accountMenuExpanded = false
                                     }

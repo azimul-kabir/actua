@@ -42,6 +42,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Fixed global search being mostly in English, and going blank when a type has no results ([#2357](https://github.com/azimul-kabir/actua/pull/2357))
 - Fixed a favorite account’s row going blank for a moment when the Accounts tab opens in the new design ([#2367](https://github.com/azimul-kabir/actua/pull/2367))
 - Fixed widgets staying out of date after a holiday or a synced month start changes ([#2370](https://github.com/azimul-kabir/actua/pull/2370))
+- Fixed switches being cut off in an account’s ⋮ menu in the new design, and the account menus no longer fold their items away there ([#2387](https://github.com/azimul-kabir/actua/pull/2387))
 - Fixed amounts sitting slightly too high in balance pills with currency signs such as ৳ ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
 
 ## [3.3.0] - 2026-12-24

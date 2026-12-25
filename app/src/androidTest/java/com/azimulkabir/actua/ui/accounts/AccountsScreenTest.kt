@@ -180,6 +180,23 @@ class AccountsScreenTest {
         assert(reorderClicked)
     }
 
+    @Test fun newDesignListsTheAccountToolsWithoutFoldingThem() {
+        var reorderClicked = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AccountsScreen(accounts = emptyList(), showMonthlySummary = false, onReorderAccounts = { reorderClicked = true })
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Account display options").performClick()
+        compose.onNodeWithText("Accounts & groups").assertDoesNotExist()
+        compose.onNodeWithText("Expand all").assertExists()
+        compose.onNodeWithText("Reorder accounts").performClick()
+        assert(reorderClicked)
+    }
+
     /** #1969: long-pressing the On budget header opens its sort menu; confirming saves and passes the previous order. */
     @Test fun longPressingOnBudgetHeaderSortsItsAccounts() {
         var saved: Triple<List<String>, List<String>, String>? = null
