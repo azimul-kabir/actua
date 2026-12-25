@@ -39,6 +39,7 @@
     <string name="insights_spending_up">Le spese per %1$s sono aumentate di %2$s rispetto al periodo precedente</string>
     <string name="insights_other">Altro</string>
     <string name="insights_no_spending">Nessuna spesa in questo periodo.</string>
+    <string name="insights_no_income">Nessuna entrata in questo periodo.</string>
     <string name="insights_tap_slice">Tocca una fetta per vedere le sue transazioni</string>
     <string name="insights_compare_title">Rispetto al periodo precedente</string>
     <string name="insights_category_trend">Tendenza per categoria</string>

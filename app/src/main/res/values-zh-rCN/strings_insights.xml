@@ -39,6 +39,7 @@
     <string name="insights_spending_up">%1$s 的支出较上期增加了 %2$s</string>
     <string name="insights_other">其他</string>
     <string name="insights_no_spending">此期间没有支出。</string>
+    <string name="insights_no_income">此期间没有收入。</string>
     <string name="insights_tap_slice">点按扇区查看其交易</string>
     <string name="insights_compare_title">与上期相比</string>
     <string name="insights_category_trend">类别趋势</string>

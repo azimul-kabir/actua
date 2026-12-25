@@ -500,17 +500,19 @@ class InsightsEngine(
         InsightsGroupBy.ACCOUNT -> t.accountId to (accountsById[t.accountId]?.name ?: t.accountId)
     }
 
-    private fun spendingTotals(range: ClosedRange<LocalDate>, groupBy: InsightsGroupBy): Map<String, Triple<String, Long, List<String>>> {
+    /** Each group's name, total and transactions. Money that adds to [kind] is positive: out for spending, in for income. */
+    private fun totals(kind: Kind, range: ClosedRange<LocalDate>, groupBy: InsightsGroupBy): Map<String, Triple<String, Long, List<String>>> {
         val totals = linkedMapOf<String, Triple<String, Long, MutableList<String>>>()
-        rows(range).forEach { (t, kind) ->
-            if (kind != Kind.EXPENSE) return@forEach
+        rows(range).forEach { (t, rowKind) ->
+            if (rowKind != kind) return@forEach
+            val cents = if (kind == Kind.INCOME) t.amountCents else -t.amountCents
             val (key, name) = keyOf(t, groupBy)
             val current = totals[key]
             if (current == null) {
-                totals[key] = Triple(name, -t.amountCents, mutableListOf(t.id))
+                totals[key] = Triple(name, cents, mutableListOf(t.id))
             } else {
                 current.third += t.id
-                totals[key] = Triple(current.first, current.second - t.amountCents, current.third)
+                totals[key] = Triple(current.first, current.second + cents, current.third)
             }
         }
         return totals
@@ -522,15 +524,24 @@ class InsightsEngine(
     fun spending(window: InsightsWindow, groupBy: InsightsGroupBy): SpendingBreakdown =
         spending(window.range(today, monthStart), window.previous(today, monthStart), groupBy)
 
-    fun spending(range: ClosedRange<LocalDate>, previous: ClosedRange<LocalDate>?, groupBy: InsightsGroupBy): SpendingBreakdown {
-        val current = spendingTotals(range, groupBy)
+    fun spending(range: ClosedRange<LocalDate>, previous: ClosedRange<LocalDate>?, groupBy: InsightsGroupBy): SpendingBreakdown =
+        breakdown(Kind.EXPENSE, range, previous, groupBy)
+
+    /** Where the period's income came from, as [spending] shows where money went. */
+    fun income(window: InsightsWindow, groupBy: InsightsGroupBy): SpendingBreakdown =
+        breakdown(Kind.INCOME, window.range(today, monthStart), window.previous(today, monthStart), groupBy)
+
+    private fun breakdown(
+        kind: Kind, range: ClosedRange<LocalDate>, previous: ClosedRange<LocalDate>?, groupBy: InsightsGroupBy,
+    ): SpendingBreakdown {
+        val current = totals(kind, range, groupBy)
         val positive = current.filter { it.value.second > 0 }
         val total = positive.values.sumOf { it.second }
         val slices = positive.map { (key, value) ->
             SpendingSlice(key, value.first, value.second, if (total > 0) value.second.toDouble() / total else 0.0, value.third)
         }.sortedWith(compareByDescending<SpendingSlice> { it.cents }.thenBy { it.name })
         val changes = previous?.let { prev ->
-            val before = spendingTotals(prev, groupBy)
+            val before = totals(kind, prev, groupBy)
             (current.keys + before.keys).map { key ->
                 SliceChange(
                     key,

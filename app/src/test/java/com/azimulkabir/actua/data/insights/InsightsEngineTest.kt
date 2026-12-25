@@ -113,6 +113,30 @@ class InsightsEngineTest {
     }
 
     @Test
+    fun `income breaks down by category and payee and leaves out spending and transfers`() {
+        val salary = tx(20261201, 400_000, "pay", payee = "Employer")
+        val bonus = tx(20261210, 50_000, "pay", payee = "Employer")
+        val sale = tx(20261205, 30_000, payee = "Buyer")
+        val e = engine(listOf(
+            salary, bonus, sale,
+            tx(20261211, -10_000, "pay", payee = "Employer"), // paid back
+            tx(20261204, 2_000, "food", payee = "Market"), // a refund belongs to spending
+            tx(20261205, 50_000, account = "card", transferTo = "chq"),
+            tx(20261103, 300_000, "pay", payee = "Employer"),
+        ))
+        val window = InsightsWindow(InsightsPeriod.THIS_MONTH)
+        val byCategory = e.income(window, InsightsGroupBy.CATEGORY)
+        assertEquals(470_000L, byCategory.totalCents)
+        assertEquals(e.cashFlow(window.range(today)).incomeCents, byCategory.totalCents)
+        assertEquals(listOf("Salary" to 440_000L, "Uncategorized" to 30_000L), byCategory.slices.map { it.name to it.cents })
+        assertTrue(byCategory.slices.first().transactionIds.containsAll(listOf(salary.id, bonus.id)))
+        assertEquals(SliceChange("pay", "Salary", 440_000, 300_000), byCategory.changes.first())
+        assertEquals(listOf("Employer" to 440_000L, "Buyer" to 30_000L),
+            e.income(window, InsightsGroupBy.PAYEE).slices.map { it.name to it.cents })
+        assertEquals(300_000L, e.income(window.shifted(-1, YearMonth.of(2026, 12)), InsightsGroupBy.CATEGORY).totalCents)
+    }
+
+    @Test
     fun `chosen categories narrow spending and payees but not balances`() {
         val data = InsightsData(
             listOf(
