@@ -26,6 +26,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Scan receipt now asks Samsung’s camera app for the rear camera instead of the selfie camera ([#2326](https://github.com/azimul-kabir/actua/pull/2326))
 - Fixed Customize Tab Bar not letting a fifth tab be added in the new design ([#2330](https://github.com/azimul-kabir/actua/pull/2330))
 - Fixed global search leaving out transactions hidden by the Transactions tab’s status filter ([#2347](https://github.com/azimul-kabir/actua/pull/2347))
+- Fixed search missing accented letters and capitals outside English, so “cafe” finds “Café” ([#2349](https://github.com/azimul-kabir/actua/pull/2349))
 
 ## [3.3.0] - 2026-12-24
 

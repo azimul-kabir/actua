@@ -1413,6 +1413,28 @@ class ActualBudgetReadModelTest {
     }
 
     @Test
+    fun searchIgnoresCaseAndAccentsInEveryAlphabet() = withDatabase { db ->
+        fun row(id: String, notes: String) =
+            transaction(id, "checking", -100, 20270301, "store", "grocery").copy(notes = notes)
+        db.insertTransactions(
+            listOf(
+                row("fold-latin", "Café Łódź"), row("fold-russian", "КОФЕ и Ёлка"), row("fold-greek", "Καφές"),
+                row("fold-kana", "ガソリン"), row("fold-symbols", "a*b?c[d]e^f-g"),
+            ),
+            emptyList(),
+        )
+        fun ids(query: String) = db.fetchTransactions(query = query, limit = Int.MAX_VALUE).map { it.id }
+
+        for (query in listOf("cafe", "CAFÉ", "cafe\u0301", "lodz")) assertEquals(query, listOf("fold-latin"), ids(query))
+        for (query in listOf("кофе", "Кофе", "елка", "ёлка")) assertEquals(query, listOf("fold-russian"), ids(query))
+        for (query in listOf("καφεσ", "ΚΑΦΕΣ")) assertEquals(query, listOf("fold-greek"), ids(query))
+        assertEquals(listOf("fold-kana"), ids("ガソ"))
+        assertTrue(ids("カソ").isEmpty())
+        for (query in listOf("a*b", "b?c", "c[d]e", "e^f-g", "A*B")) assertEquals(query, listOf("fold-symbols"), ids(query))
+        for (query in listOf("a*c", "a?b", "[abc]")) assertTrue(query, ids(query).isEmpty())
+    }
+
+    @Test
     fun searchFiltersBeforePagingAndFindsOldHistory() = withDatabase { db ->
         val history = (0..600).map { index ->
             transaction("history-${index.toString().padStart(4, '0')}", "checking", -100, 20260904, "store", "grocery")

@@ -69,6 +69,7 @@ class TransactionSearchTermsTest {
         assertEquals(listOf(6, 7), TransactionSearchTerms.parseMonths("jui", Locale.FRENCH))
         assertEquals(listOf(3), TransactionSearchTerms.parseMonths("март", Locale.forLanguageTag("ru")))
         assertEquals(listOf(3), TransactionSearchTerms.parseMonths("march", Locale.GERMAN))
+        assertEquals(listOf(2), TransactionSearchTerms.parseMonths("fevrier", Locale.FRENCH))
     }
 
     @Test
