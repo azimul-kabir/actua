@@ -1,9 +1,9 @@
 package com.azimulkabir.actua.data.search
 
 /** What a [SearchItem] is, in the order the sections and equally good top matches are listed. */
-enum class SearchKind { ACCOUNT, CATEGORY, PAYEE, SCHEDULE, TAG, REPORT, RULE }
+enum class SearchKind { ACCOUNT, CATEGORY, PAYEE, SCHEDULE, TAG, REPORT, RULE, PAGE }
 
-/** Something in the budget that Global Search finds by its name. */
+/** Something in the budget, or a page of the app, that Global Search finds by its name. */
 data class SearchItem(
     val kind: SearchKind,
     val name: String,

@@ -148,6 +148,8 @@ import com.azimulkabir.actua.ui.budget.BudgetScreen
 import com.azimulkabir.actua.ui.budget.CategoryBudgetAction
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.azimulkabir.actua.ui.settings.ManageRequest
+import com.azimulkabir.actua.ui.settings.SettingsPage
 import com.azimulkabir.actua.ui.settings.SettingsScreen
 import com.azimulkabir.actua.ui.settings.RatingPrompt
 import com.azimulkabir.actua.ui.settings.SupportPrompt
@@ -736,7 +738,7 @@ fun AppNavigation(
     // Set by the support prompt's "See options"; Settings opens its Support page and clears it.
     var openSupportPage by settingsPreferenceState.openSupportPage
     // Set by an actua://tag/<name> link; Settings opens that tag's transactions and clears it.
-    var openTagRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    var manageRequest by rememberSaveable { mutableStateOf<ManageRequest?>(null) }
     fun openCapturedReview(fromImport: Boolean = false) {
         importNavigationState.openReview(fromImport) { detail = it }
     }
@@ -1641,7 +1643,7 @@ fun AppNavigation(
                     DeepLink.resolveTag(link.name, stored)?.let { tag ->
                         destination = MainDestination.Manage
                         detail = DetailDestination.Main
-                        openTagRequest = tag
+                        manageRequest = ManageRequest(SettingsPage.Tags, tag)
                     }
                 }
                 null -> Unit
@@ -2330,7 +2332,7 @@ fun AppNavigation(
                     destination = MainDestination.Manage; detail = DetailDestination.EditSchedule
                 }
                 SearchKind.TAG -> {
-                    openTagRequest = item.target
+                    manageRequest = ManageRequest(SettingsPage.Tags, item.target)
                     destination = MainDestination.Manage; detail = DetailDestination.Main
                 }
                 SearchKind.REPORT -> {
@@ -2345,6 +2347,18 @@ fun AppNavigation(
                     scheduleRuleId = item.target
                     scheduleNavigationState.ruleOpenedFromSearch.value = item.target
                     destination = MainDestination.Manage; detail = DetailDestination.Rules
+                }
+                SearchKind.PAGE -> {
+                    val page = ManagePage.valueOf(item.target)
+                    destination = MainDestination.Manage
+                    when (page) {
+                        // These also reset where Back goes, or load what the page needs.
+                        ManagePage.BankSync -> settingsBankSyncClick()
+                        ManagePage.BillsCalendar -> settingsBillsCalendarClick()
+                        ManagePage.Rules -> settingsRulesClick()
+                        else -> detail = page.detail
+                    }
+                    manageRequest = page.settings?.let { ManageRequest(it) }
                 }
             }
         }
@@ -4127,8 +4141,8 @@ fun AppNavigation(
                     returnToRootRequest = rootRequests[MainDestination.Manage] ?: 0,
                     openSupportPage = openSupportPage,
                     onSupportPageOpened = { openSupportPage = false },
-                    openTagRequest = openTagRequest,
-                    onTagRequestHandled = { openTagRequest = null },
+                    openRequest = manageRequest,
+                    onRequestHandled = { manageRequest = null },
                 ) }
             }
         }

@@ -92,6 +92,7 @@ private val SearchKind.section: Int
         SearchKind.TAG -> R.string.search_section_tags
         SearchKind.REPORT -> R.string.search_section_reports
         SearchKind.RULE -> R.string.search_section_rules
+        SearchKind.PAGE -> R.string.settings_page_manage
     }
 
 /** What one result of this kind is called, or null for a rule, which is never a top match. */
@@ -103,6 +104,7 @@ private val SearchKind.label: Int?
         SearchKind.SCHEDULE -> R.string.search_kind_schedule
         SearchKind.TAG -> R.string.search_kind_tag
         SearchKind.REPORT -> R.string.search_kind_report
+        SearchKind.PAGE -> R.string.settings_page_manage
         SearchKind.RULE -> null
     }
 
