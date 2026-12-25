@@ -254,7 +254,7 @@ fun <T> ActuaChoiceGroup(
                 modifier = Modifier.weight(weight).fillMaxHeight().heightIn(min = 48.dp)
                     .semantics { role = Role.RadioButton },
             ) {
-                if (options.size <= MAX_CHOICES_WITH_CHECK) ChoiceCheck(checked)
+                if (options.size <= MAX_CHOICES_WITH_CHECK) SelectedCheck(checked)
                 Text(
                     label, Modifier.weight(1f, fill = false), maxLines = maxLines, overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center, style = labelStyle ?: LocalTextStyle.current,
@@ -266,7 +266,7 @@ fun <T> ActuaChoiceGroup(
 
 /** The check mark that grows in beside the chosen label. */
 @Composable
-private fun RowScope.ChoiceCheck(visible: Boolean) {
+internal fun RowScope.SelectedCheck(visible: Boolean) {
     val motion = actuaMotion()
     AnimatedVisibility(
         visible = visible,

@@ -22,12 +22,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.SuggestionChip
+import com.azimulkabir.actua.ui.components.ActuaSuggestionChip as SuggestionChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldDefaults
+import com.azimulkabir.actua.ui.components.chipPlacement
+import com.azimulkabir.actua.ui.components.expressiveFieldColors
+import com.azimulkabir.actua.ui.components.expressiveFieldShape
+import com.azimulkabir.actua.ui.theme.isExpressive
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -145,7 +150,18 @@ internal fun TagAutocompleteField(
                         }
                         insertTag()
                     }
-                } else OutlinedTextFieldDefaults.DecorationBox(
+                } else if (isExpressive()) TextFieldDefaults.DecorationBox(
+                    value = fieldValue.text,
+                    innerTextField = innerTextField,
+                    enabled = true,
+                    singleLine = true,
+                    visualTransformation = tagHighlight,
+                    interactionSource = interactionSource,
+                    label = { Text(label) },
+                    trailingIcon = insertTag,
+                    shape = expressiveFieldShape(interactionSource),
+                    colors = expressiveFieldColors(),
+                ) else OutlinedTextFieldDefaults.DecorationBox(
                     value = fieldValue.text,
                     innerTextField = innerTextField,
                     enabled = true,
@@ -168,8 +184,9 @@ internal fun TagAutocompleteField(
             ) {
                 items(matches, key = { it.id }) { tag ->
                     SuggestionChip(
-                        onClick = {
-                            val current = activeTagToken(fieldValue.text, fieldValue.selection.end) ?: return@SuggestionChip
+                        modifier = chipPlacement(),
+                        onClick = insert@{
+                            val current = activeTagToken(fieldValue.text, fieldValue.selection.end) ?: return@insert
                             val (text, cursor) = replaceActiveTag(fieldValue.text, current, tag.tag)
                             fieldValue = TextFieldValue(text, TextRange(cursor)); onValueChange(text)
                         },
@@ -187,9 +204,10 @@ internal fun TagAutocompleteField(
                 }
                 if (showCreate && token != null) item(key = "create") {
                     SuggestionChip(
-                        onClick = {
-                            val current = activeTagToken(fieldValue.text, fieldValue.selection.end) ?: return@SuggestionChip
-                            val created = onCreateTag(current.name) ?: return@SuggestionChip
+                        modifier = chipPlacement(),
+                        onClick = insert@{
+                            val current = activeTagToken(fieldValue.text, fieldValue.selection.end) ?: return@insert
+                            val created = onCreateTag(current.name) ?: return@insert
                             val (text, cursor) = replaceActiveTag(fieldValue.text, current, created.tag)
                             fieldValue = TextFieldValue(text, TextRange(cursor)); onValueChange(text)
                         },

@@ -28,7 +28,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material3.FilterChip
+import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api

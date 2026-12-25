@@ -72,12 +72,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -1278,7 +1278,7 @@ private fun ViewFilterBar(
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box {
-            androidx.compose.material3.FilterChip(
+            FilterChip(
                 selected = view.datePreset != null, onClick = { dateOpen = true },
                 label = { Text(view.datePreset ?: "As saved") },
             )
@@ -1290,7 +1290,7 @@ private fun ViewFilterBar(
             }
         }
         Box {
-            androidx.compose.material3.FilterChip(
+            FilterChip(
                 selected = view.accountIds.isNotEmpty(), onClick = { accountOpen = true },
                 label = { Text(if (view.accountIds.isEmpty()) "All accounts" else "${view.accountIds.size} accounts") },
             )
@@ -1309,7 +1309,7 @@ private fun ViewFilterBar(
             }
         }
         Box {
-            androidx.compose.material3.FilterChip(
+            FilterChip(
                 selected = view.categoryGroupIds.isNotEmpty(), onClick = { groupOpen = true },
                 label = { Text(if (view.categoryGroupIds.isEmpty()) "All groups" else "${view.categoryGroupIds.size} groups") },
             )
@@ -1327,7 +1327,7 @@ private fun ViewFilterBar(
                 }
             }
         }
-        androidx.compose.material3.FilterChip(
+        FilterChip(
             selected = view.includeOffBudget, onClick = { onOffBudget(!view.includeOffBudget) },
             label = { Text("Off-budget") },
             modifier = Modifier.semantics { contentDescription = "Include off-budget accounts" },
@@ -2424,11 +2424,11 @@ private fun FullScreenWidget(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.screenHorizontal),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    androidx.compose.material3.FilterChip(
+                    FilterChip(
                         selected = range == null, onClick = { onRangeChange(null) }, label = { Text(if (isIncomeBreakdown) "This month" else "As saved") },
                     )
                     rangeOptions.forEach { option ->
-                        androidx.compose.material3.FilterChip(
+                        FilterChip(
                             selected = range == option, onClick = { onRangeChange(option) }, label = { Text(option.label) },
                         )
                     }
