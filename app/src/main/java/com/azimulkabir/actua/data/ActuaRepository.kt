@@ -1584,6 +1584,13 @@ class ActuaRepository(context: Context) {
     }
 
     /**
+     * One page of Global Search. It takes no status filter: the filter chosen on the Transactions
+     * tab isn't shown in Global Search, so it must not hide matches there.
+     */
+    fun searchTransactions(query: String, limit: Int, offset: Int): List<Transaction> =
+        transactions(query, limit, offset)
+
+    /**
      * Writes every live transaction of [accountId], newest first with split lines after their
      * parent, as CSV to [output] (Actual's account export layout). Read-only; returns the number
      * of transactions written. Blocking: call off the main thread.
@@ -1603,13 +1610,13 @@ class ActuaRepository(context: Context) {
     }
 
     /**
-     * Writes every transaction matching the Global Search [query] and [statusFilter] as CSV, not
-     * just the pages loaded on screen: it runs the same query unpaged. Read-only and blocking.
+     * Writes every transaction matching the Global Search [query] as CSV, not just the pages loaded
+     * on screen: it runs the same query as [searchTransactions] unpaged. Read-only and blocking.
      */
-    fun exportSearchTransactionsCsv(query: String, statusFilter: TransactionStatusFilter, output: Appendable): Int {
+    fun exportSearchTransactionsCsv(query: String, output: Appendable): Int {
         require(query.isNotBlank()) { "A search export needs a search term" }
         val db = openBudgetForExport()
-        val rows = db.fetchTransactions(limit = Int.MAX_VALUE, query = query, statusFilter = statusFilter)
+        val rows = db.fetchTransactions(limit = Int.MAX_VALUE, query = query)
         return writeTransactionsCsv(db, rows, output)
     }
 

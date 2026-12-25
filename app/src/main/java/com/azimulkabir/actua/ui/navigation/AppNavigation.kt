@@ -2983,13 +2983,10 @@ fun AppNavigation(
             ) }
             }
             DetailDestination.Search -> NavigationBranch { GlobalSearchScreen(
-                transactions = filteredTransactions,
-                searchTransactions = remember(repository, transactionStatusFilter) {
+                transactions = transactions,
+                searchTransactions = remember(repository) {
                     { query, limit, offset ->
-                        repository.withBackgroundOperation {
-                            repository.transactions(query, limit, offset,
-                                statusFilter = transactionStatusFilter)
-                        }
+                        repository.withBackgroundOperation { repository.searchTransactions(query, limit, offset) }
                     }
                 },
                 accounts = accounts,
@@ -3014,7 +3011,7 @@ fun AppNavigation(
                 },
                 onExportCsv = { term, uri ->
                     exportCsvTo(uri, navStrings.transactionsCsvExported) {
-                        repository.exportSearchTransactionsCsv(term, transactionStatusFilter, it)
+                        repository.exportSearchTransactionsCsv(term, it)
                     }
                 },
                 onTransactionEdit = {
@@ -3034,14 +3031,17 @@ fun AppNavigation(
                 },
                 onAccountClick = {
                     transactionAccount = it; transactionCategory = null; transactionMonth = null; transactionSearch = ""
+                    transactionStatusFilter = TransactionStatusFilter.ALL
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 onCategoryClick = {
                     transactionAccount = null; transactionCategory = it; transactionMonth = null; transactionSearch = ""
+                    transactionStatusFilter = TransactionStatusFilter.ALL
                     destination = MainDestination.Budget; detail = DetailDestination.Transactions
                 },
                 onPayeeClick = {
                     transactionAccount = null; transactionCategory = null; transactionMonth = null; transactionSearch = it
+                    transactionStatusFilter = TransactionStatusFilter.ALL
                     destination = MainDestination.Accounts; detail = DetailDestination.Transactions
                 },
                 modifier = contentModifier,
