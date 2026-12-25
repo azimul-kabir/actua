@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,14 +54,17 @@ class GoalIconSizeTest {
             LocalDensity provides Density(density = 4f, fontScale = case.fontScale),
         ) {
             MaterialTheme {
-                Box(case.width?.let { Modifier.width(it) } ?: Modifier) {
-                    BalancePill(
-                        amount, false,
-                        if (case.ring) BudgetProgressState.GOAL_IN_PROGRESS else BudgetProgressState.GOAL_REACHED,
-                        textStyle = TextStyle(fontSize = case.size.sp), tableAmount = case.table,
-                        targetFunding = if (case.ring) TargetFunding.PARTIAL else TargetFunding.REACHED,
-                        goalFraction = if (case.ring) 0.4f else null,
-                    )
+                // A fresh pill each time: an amount that has shrunk does not grow back.
+                key(case) {
+                    Box(case.width?.let { Modifier.width(it) } ?: Modifier) {
+                        BalancePill(
+                            amount, false,
+                            if (case.ring) BudgetProgressState.GOAL_IN_PROGRESS else BudgetProgressState.GOAL_REACHED,
+                            textStyle = TextStyle(fontSize = case.size.sp), tableAmount = case.table,
+                            targetFunding = if (case.ring) TargetFunding.PARTIAL else TargetFunding.REACHED,
+                            goalFraction = if (case.ring) 0.4f else null,
+                        )
+                    }
                 }
             }
         }
@@ -75,11 +79,20 @@ class GoalIconSizeTest {
 
     private fun iconSize() = icon().fetchSemanticsNode().size.height.toFloat()
 
-    private fun fontSize(): Float {
+    /** How wide the amount's glyphs are drawn. Unlike the style in the layout result, this follows auto-sizing. */
+    private fun drawnWidth(): Float {
         val results = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(formatMoneyCents(amount, false), useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
-        return with(results.single().layoutInput) { with(density) { style.fontSize.toPx() } }
+        return results.single().multiParagraph.let { it.getLineRight(0) - it.getLineLeft(0) }
+    }
+
+    /** The font size the amount is drawn at, from its width next to its width at full size. */
+    private fun fontSize(of: Case): Float {
+        show(of.copy(fontScale = 1f, width = null))
+        val full = drawnWidth()
+        show(of)
+        return of.size * 4f * drawnWidth() / full
     }
 
     /** Home, the Plan view and the table view. */
@@ -94,40 +107,41 @@ class GoalIconSizeTest {
     @Test fun theIconIsAsTallAsTheAmountsFontSize() {
         setContent()
         cases().forEach {
-            show(it)
+            val font = fontSize(it)
             assertEquals(it.name, it.size * 4f, iconSize(), 1f)
-            assertEquals(it.name, fontSize(), iconSize(), 1f)
+            assertEquals(it.name, font, iconSize(), 1f)
         }
     }
 
     @Test fun theIconGrowsWithLargeText() {
         setContent()
         cases(fontScale = 2f).forEach {
-            show(it)
+            val font = fontSize(it)
             assertTrue("${it.name} did not grow", iconSize() > it.size * 4f * 1.3f)
-            assertEquals(it.name, fontSize(), iconSize(), 1f)
+            // Large text scales in uneven steps, so allow a few percent.
+            assertEquals(it.name, font, iconSize(), font * 0.04f)
         }
     }
 
     @Test fun theIconShrinksWithAnAmountThatHasToFit() {
         setContent()
         cases(width = { (it * 5.5f + 16).dp }).forEach {
-            show(it)
-            assertTrue("${it.name} did not shrink", fontSize() < it.size * 4f * 0.95f)
+            val font = fontSize(it)
+            assertTrue("${it.name} did not shrink", font < it.size * 4f * 0.95f)
             // The amount shrinks in steps, so the two can be a step apart.
-            assertEquals(it.name, fontSize(), iconSize(), 3f)
+            assertEquals(it.name, font, iconSize(), 3f)
         }
     }
 
     @Test fun theRingAndTheCheckMarkLookTheSameSize() {
         setContent()
-        fun drawnWidth(ring: Boolean): Int {
+        fun iconWidth(ring: Boolean): Int {
             show(Case("", DesignStyle.Expressive, 16, table = false, ring = ring))
             val pixels = icon().captureToImage().toPixelMap()
             val background = pixels[0, 0]
             val columns = (0 until pixels.width).filter { x -> (0 until pixels.height).any { y -> pixels[x, y] != background } }
             return columns.last() - columns.first() + 1
         }
-        assertEquals(drawnWidth(ring = false).toFloat(), drawnWidth(ring = true).toFloat(), 2f)
+        assertEquals(iconWidth(ring = false).toFloat(), iconWidth(ring = true).toFloat(), 2f)
     }
 }
