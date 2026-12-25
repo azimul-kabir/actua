@@ -47,10 +47,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -233,9 +236,18 @@ fun <T> ActuaChoiceGroup(
         return
     }
     val haptics = rememberActuaHaptics()
+    val scrollState = rememberScrollState()
+    val centers = remember(options.size) { FloatArray(options.size) }
+    val selectedIndex = options.indexOfFirst { it.first == selected }
+    // Not every choice fits on a narrow screen: centre the selected one so it is never left cut off.
+    if (scrolls) LaunchedEffect(selectedIndex, scrollState.viewportSize, scrollState.maxValue) {
+        if (scrollState.viewportSize == 0 || selectedIndex < 0) return@LaunchedEffect
+        val target = centers[selectedIndex].toInt() - scrollState.viewportSize / 2
+        scrollState.animateScrollTo(target.coerceIn(0, scrollState.maxValue))
+    }
     Row(
         modifier.fillMaxWidth()
-            .then(if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier.height(IntrinsicSize.Min))
+            .then(if (scrolls) Modifier.horizontalScroll(scrollState) else Modifier.height(IntrinsicSize.Min))
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
@@ -262,7 +274,8 @@ fun <T> ActuaChoiceGroup(
                 contentPadding = PaddingValues(horizontal = if (scrolls) Spacing.md else Spacing.sm, vertical = Spacing.sm),
                 interactionSource = interaction,
                 // One of a group, not a checkbox of its own.
-                modifier = (if (scrolls) Modifier else Modifier.weight(weight).fillMaxHeight()).heightIn(min = 48.dp)
+                modifier = (if (scrolls) Modifier.onPlaced { centers[index] = it.positionInParent().x + it.size.width / 2f }
+                    else Modifier.weight(weight).fillMaxHeight()).heightIn(min = 48.dp)
                     .semantics { role = Role.RadioButton },
             ) {
                 if (scrolls || options.size <= MAX_CHOICES_WITH_CHECK) SelectedCheck(checked)

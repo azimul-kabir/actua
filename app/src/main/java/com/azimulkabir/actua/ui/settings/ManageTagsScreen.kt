@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.theme.isExpressive
+import androidx.compose.material3.animateFloatingActionButton
 import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.activity.compose.BackHandler
@@ -67,6 +69,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 
 // Mirrors Actual's web tag color picker (packages/component-library/src/ColorPicker.tsx DEFAULT_COLOR_SET)
 // so tag colors created/edited on Android match the swatches shown in the web app.
@@ -145,14 +148,21 @@ fun ManageTagsScreen(
             })
         }
     }, floatingActionButton = {
-        if (!selecting) FloatingActionButton(onClick = { creating = true }, modifier = Modifier.padding(bottom = floatingBarClearance())) { Icon(Icons.Outlined.Add, stringResource(R.string.fs_create_tag)) }
+        // Material shrinks the Expressive button into its corner instead of taking it away at once.
+        val expressive = isExpressive()
+        if (expressive || !selecting) FloatingActionButton(
+            onClick = { creating = true },
+            modifier = Modifier.padding(bottom = floatingBarClearance())
+                .then(if (expressive) Modifier.animateFloatingActionButton(!selecting, Alignment.BottomEnd) else Modifier),
+        ) { Icon(Icons.Outlined.Add, stringResource(R.string.fs_create_tag)) }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.fs_search_tags)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm))
             if (filtered.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
+                ActuaEmptyState(
+                    Icons.Outlined.Sell,
                     stringResource(if (tags.isEmpty()) R.string.fs_no_managed_tags else R.string.fs_no_matching_tags),
-                )
+                ) { Text(it) }
             }
             else LazyColumn(contentPadding = PaddingValues(top = Spacing.sm, bottom = floatingBarClearance() + 88.dp)) { itemsIndexed(filtered, key = { _, tag -> tag.id }) { index, tag ->
                 val isSelected = tag.id in selectedIds

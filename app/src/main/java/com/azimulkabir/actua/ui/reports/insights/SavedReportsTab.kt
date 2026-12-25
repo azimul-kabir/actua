@@ -21,6 +21,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.MoreVert
@@ -79,6 +80,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -102,11 +104,13 @@ internal fun LazyListScope.savedReportItems(
     onDrill: (ReportCategory) -> Unit,
 ) {
     if (saved.reports.isEmpty()) item(key = "savedEmpty") {
-        Text(
-            stringResource(R.string.insights_saved_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ActuaEmptyState(Icons.Outlined.BarChart, stringResource(R.string.insights_saved_empty)) {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     itemsIndexed(saved.reports, key = { _, report -> "saved_${report.id}" }) { index, report ->
         Column(listItemMotion().testTag("savedReport_${report.id}"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -45,6 +46,7 @@ import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaEmptyState
 
 /**
  * Payment screenshot mappings for the open budget: words on a screenshot's payer and payment method rows and
@@ -74,11 +76,13 @@ internal fun ReceiptAccountMappingsScreen(
                 )
             }
             if (mappings.isEmpty()) item {
-                Text(
-                    stringResource(R.string.receipt_mappings_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
-                )
+                ActuaEmptyState(Icons.Outlined.AccountBalanceWallet, stringResource(R.string.receipt_mappings_empty)) {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
+                    )
+                }
             }
             itemsIndexed(mappings) { index, mapping ->
                 ActuaGroupedItem(GroupPosition.of(index, mappings.size), dividerInset = Spacing.lg) {
