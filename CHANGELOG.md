@@ -19,6 +19,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Fixed
 
 - Fixed the day headings in report transaction lists showing raw dates such as 20261222 ([#2286](https://github.com/azimul-kabir/actua/pull/2286))
+- Scan receipt now asks Samsung’s camera app for the rear camera instead of the selfie camera ([#2326](https://github.com/azimul-kabir/actua/pull/2326))
 
 ## [3.3.0] - 2026-12-24
 
