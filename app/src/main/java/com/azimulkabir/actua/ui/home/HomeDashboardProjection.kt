@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.home
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
@@ -87,6 +88,7 @@ data class HomeDashboardProjection(
             hideFullySpentCategories: Boolean = false,
             hideIncomeGroup: Boolean = false,
             creditCards: List<CreditCardStatus> = emptyList(),
+            budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
         ): HomeDashboardProjection {
             val budgetMonth = YearMonth.parse(month)
             val monthDigits = month.replace("-", "")
@@ -118,7 +120,7 @@ data class HomeDashboardProjection(
                 recentTransactions = transactions.take(10),
                 summaryPeriod = period,
                 budgetMonth = budgetMonth,
-                isOffCurrentMonth = budgetMonth != YearMonth.from(today),
+                isOffCurrentMonth = budgetMonth != budgetMonths.monthOf(today),
                 topSpending = topSpending(visibleGroups, showHiddenCategories),
                 spendingPace = (period?.let { it to it.shiftedByMonths(monthStart, -1) } ?: calendarPeriods(budgetMonth))
                     .let { (current, previous) -> spendingPace(transactions, current, previous, today) },
@@ -168,7 +170,6 @@ data class HomeDashboardProjection(
                 HomeSummaryPeriod(previous.atDay(1), previous.atEndOfMonth())
         }
 
-        private val HomeSummaryPeriod.days: Int get() = (ChronoUnit.DAYS.between(start, endInclusive) + 1).toInt()
 
         private fun cumulativeSpending(transactions: List<Transaction>, period: HomeSummaryPeriod): List<Long> {
             val byDay = transactions.asSequence()

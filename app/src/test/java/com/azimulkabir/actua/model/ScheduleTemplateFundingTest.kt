@@ -16,6 +16,17 @@ class ScheduleTemplateFundingTest {
         assertEquals(10_000L, request(quarterly, carryover = 0))
     }
 
+    @Test fun aBillIsDueInThePayPeriodThatHoldsItsDate() {
+        // Due Jan 10, inside Dec 25 - Jan 24: December pays all of it, where calendar months would save half.
+        val yearly = BudgetScheduleFunding(
+            id = "insurance", name = "Insurance", amountCents = 30_000, occurrencesInMonth = 1, monthsUntilNextOccurrence = 0,
+            frequency = "yearly", nextDate = LocalDate.of(2027, 1, 10),
+        )
+        val payday = com.azimulkabir.actua.data.budget.BudgetMonths(com.azimulkabir.actua.data.home.MonthStartRule(25))
+        assertEquals(30_000L, request(yearly.copy(budgetMonths = payday), carryover = 0, month = "2026-12"))
+        assertEquals(15_000L, request(yearly, carryover = 0, month = "2026-12"))
+    }
+
     @Test fun sinkingFundDeductsLastMonthsBalance() {
         assertEquals(3_333L, request(quarterly, carryover = 20_000))
     }

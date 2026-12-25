@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">Vorlagennotizen werden gelesen</string>
     <string name="navigation_updating_automatic_holds">Automatische Rückhaltungen werden aktualisiert</string>
     <string name="navigation_change_budget_type">Budgettyp ändern</string>
+    <string name="navigation_change_budget_months">Budgetmonate ändern</string>
     <string name="navigation_reopening_account">Konto wird wieder geöffnet</string>
     <string name="navigation_closing_account">Konto wird geschlossen</string>
     <string name="navigation_force_closing_account">Konto wird zwangsweise geschlossen</string>

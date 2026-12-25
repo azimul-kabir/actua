@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.insights
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
@@ -146,6 +147,8 @@ data class InsightsData(
     val budget: List<InsightBudgetLine>,
     val schedules: List<InsightSchedule>,
     val today: LocalDate,
+    /** The days the month of [budget] covers. */
+    val budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
 ) {
     companion object {
         val EMPTY = InsightsData(emptyList(), emptyList(), emptyMap(), emptyList(), emptyList(), LocalDate.MIN)
@@ -318,7 +321,7 @@ data class Forecast(val date: LocalDate, val startCents: Long, val endCents: Lon
 
 /**
  * [monthStart] sets where each month begins for periods, the monthly charts, the spending calendar, net
- * worth history and the month-end forecast. Budget pace stays on the budget's calendar month.
+ * worth history and the month-end forecast. Budget pace stays on the budget's own month.
  * [categoryIds] narrows income and spending to those categories; balances and budget pace ignore it.
  */
 class InsightsEngine(
@@ -328,6 +331,11 @@ class InsightsEngine(
     categoryIds: Set<String>? = null,
 ) {
     private val today = data.today
+
+    /** The budget month under way, and how far into it [today] is. */
+    private val budgetMonth = data.budgetMonths.monthOf(today)
+    private val budgetPeriod = data.budgetMonths.periodOf(budgetMonth)
+    private val budgetDay = (ChronoUnit.DAYS.between(budgetPeriod.start, today) + 1).toInt()
     private val onlyCategories = categoryIds?.takeIf { it.isNotEmpty() }
 
     /** The month, by the pay period that [today] falls in. */
@@ -391,7 +399,6 @@ class InsightsEngine(
         val previousFlow = cashFlow(previous)
         val days = ChronoUnit.DAYS.between(range.start, range.endInclusive) + 1
         val previousDays = ChronoUnit.DAYS.between(previous.start, previous.endInclusive) + 1
-        val month = YearMonth.from(today)
         val pace = if (window.isCurrent) paceLines() else emptyList()
         return InsightsOverview(
             cashFlow = flow,
@@ -399,23 +406,23 @@ class InsightsEngine(
             months = if (window.month == null) monthFlows(6) else monthFlows(maxOf(6, window.period.months), window.month),
             dailyAverageCents = flow.spentCents / days,
             previousDailyAverageCents = previousFlow.spentCents / previousDays,
-            dayOfMonth = today.dayOfMonth,
-            daysInMonth = month.lengthOfMonth(),
+            dayOfMonth = budgetDay,
+            daysInMonth = budgetPeriod.days,
             pace = pace,
             insights = insights(window, pace),
         )
     }
 
-    /** How many times each category was spent from in the calendar [month]. */
+    /** How many times each category was spent from in the budget's [month]. */
     private fun expenseCounts(month: YearMonth): Map<String?, Int> {
-        val ymd = month.atDay(1).ymd()..month.atEndOfMonth().ymd()
+        val ymd = data.budgetMonths.startOf(month).ymd()..data.budgetMonths.endOf(month).ymd()
         return classified.filter { (t, kind) -> kind == Kind.EXPENSE && t.date in ymd && t.amountCents < 0 }
             .groupingBy { it.first.categoryId }.eachCount()
     }
 
     /** This month's budgeted categories: overspent first, then everyday spending closest to its budget, then bills. */
     private fun paceLines(): List<PaceLine> {
-        val counts = expenseCounts(YearMonth.from(today))
+        val counts = expenseCounts(budgetMonth)
         return data.budget
             .filter { it.budgetedCents > 0 }
             .map { PaceLine(it.categoryId, it.name, -it.spentCents, it.budgetedCents, it.availableCents, counts[it.categoryId] ?: 0) }
@@ -424,22 +431,21 @@ class InsightsEngine(
 
     /** What is left to spend this month and which categories won't last it. */
     fun monthOutlook(): MonthOutlook {
-        val month = YearMonth.from(today)
         val pace = paceLines()
         val warnings = pace.mapNotNull { line ->
             if (line.isOver) CategoryWarning(line, null) else runOut(line)?.let { CategoryWarning(line, it.date) }
         }
         // Last month counts too: early in a month nothing has been spent often enough to tell yet.
-        val counts = expenseCounts(month)
-        val previousCounts = expenseCounts(month.minusMonths(1))
+        val counts = expenseCounts(budgetMonth)
+        val previousCounts = expenseCounts(budgetMonth.minusMonths(1))
         val everyday = data.budget.filter {
             maxOf(counts[it.categoryId] ?: 0, previousCounts[it.categoryId] ?: 0) >= PaceLine.EVERYDAY_TRANSACTIONS
         }
         return MonthOutlook(
             everydayLeftCents = everyday.sumOf { it.availableCents }.coerceAtLeast(0),
             everydayCount = everyday.size,
-            dayOfMonth = today.dayOfMonth,
-            daysInMonth = month.lengthOfMonth(),
+            dayOfMonth = budgetDay,
+            daysInMonth = budgetPeriod.days,
             warnings = warnings,
             onTrackCount = pace.size - warnings.size,
         )
@@ -448,12 +454,11 @@ class InsightsEngine(
     /** When the month's daily rate uses up [line]'s money and how far past it the month would end, or null if it lasts. */
     private fun runOut(line: PaceLine): Insight.OnPaceToOverspend? {
         if (line.isOver || !line.isEveryday || line.spentCents <= 0) return null
-        val month = YearMonth.from(today)
-        val day = today.dayOfMonth
-        val projected = line.spentCents * month.lengthOfMonth() / day
+        val day = budgetDay
+        val projected = line.spentCents * budgetPeriod.days / day
         if (projected <= line.fundsCents) return null
         val crossDay = (line.fundsCents * day + line.spentCents - 1) / line.spentCents
-        val date = month.atDay(crossDay.toInt().coerceIn(day, month.lengthOfMonth()))
+        val date = budgetPeriod.start.plusDays(crossDay.coerceIn(day.toLong(), budgetPeriod.days.toLong()) - 1)
         return Insight.OnPaceToOverspend(line.name, date, projected - line.fundsCents)
     }
 

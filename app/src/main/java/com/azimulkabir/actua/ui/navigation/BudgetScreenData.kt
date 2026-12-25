@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.navigation
 
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.model.BudgetScheduleFunding
@@ -15,6 +16,8 @@ internal data class BudgetMonthData(
     val overview: BudgetOverview,
     val note: String,
     val monthRange: ClosedRange<YearMonth>?,
+    /** The days each budget month covers. */
+    val months: BudgetMonths = BudgetMonths.CALENDAR,
 ) {
     companion object {
         /** What shows before the first load, and for a budget that has not loaded yet. */
@@ -35,6 +38,7 @@ internal data class BudgetMonthData(
             overview = repository.budgetOverview(month),
             note = repository.monthNote(month),
             monthRange = repository.budgetMonthRange(),
+            months = repository.budgetMonths(),
         )
     }
 }
@@ -44,6 +48,8 @@ internal data class BudgetSettings(
     val type: String,
     val hidesFraction: Boolean,
     val decimalPlaces: Int,
+    /** "Budget follows month start day" is on. */
+    val followsMonthStart: Boolean = false,
 ) {
     companion object {
         val Default = BudgetSettings(ActualBudgetDatabase.BUDGET_TYPE_ENVELOPE, hidesFraction = false, decimalPlaces = 2)
@@ -53,6 +59,7 @@ internal data class BudgetSettings(
             type = repository.budgetType(),
             hidesFraction = repository.budgetHidesFraction(),
             decimalPlaces = repository.budgetDecimalPlaces(),
+            followsMonthStart = repository.budgetFollowsMonthStart(),
         )
     }
 }

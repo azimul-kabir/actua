@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">Lettura delle note del modello</string>
     <string name="navigation_updating_automatic_holds">Aggiornamento degli accantonamenti automatici</string>
     <string name="navigation_change_budget_type">Cambia tipo di budget</string>
+    <string name="navigation_change_budget_months">Cambia mesi del budget</string>
     <string name="navigation_reopening_account">Riapertura del conto</string>
     <string name="navigation_closing_account">Chiusura del conto</string>
     <string name="navigation_force_closing_account">Chiusura forzata del conto</string>

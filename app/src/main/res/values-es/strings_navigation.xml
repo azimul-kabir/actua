@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">Leyendo notas de las plantillas</string>
     <string name="navigation_updating_automatic_holds">Actualizando reservas automáticas</string>
     <string name="navigation_change_budget_type">Cambiar tipo de presupuesto</string>
+    <string name="navigation_change_budget_months">Cambiar meses del presupuesto</string>
     <string name="navigation_reopening_account">Reabriendo cuenta</string>
     <string name="navigation_closing_account">Cerrando cuenta</string>
     <string name="navigation_force_closing_account">Forzando cierre de cuenta</string>

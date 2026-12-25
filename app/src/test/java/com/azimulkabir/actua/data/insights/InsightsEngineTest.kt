@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.insights
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.home.StartDayAdjustment
@@ -49,6 +50,21 @@ class InsightsEngineTest {
         schedules: List<InsightSchedule> = emptyList(),
         accountIds: Set<String>? = null,
     ) = InsightsEngine(InsightsData(transactions, accounts, categories, budget, schedules, today), accountIds)
+
+    @Test
+    fun `month outlook follows a budget that starts on payday`() {
+        // Today is Dec 15, so with day 25 the budget month runs Nov 25 - Dec 24.
+        val data = InsightsData(
+            listOf(tx(20261124, -9_000, "dine"), tx(20261125, -5_000, "dine"), tx(20261201, -5_000, "dine"), tx(20261210, -5_000, "dine")),
+            accounts, categories, listOf(budgetLine("dine", "Dining", 20_000, -15_000)), emptyList(), today,
+            BudgetMonths(MonthStartRule(25)),
+        )
+        val outlook = InsightsEngine(data).monthOutlook()
+        assertEquals(10, outlook.daysLeft) // the 15th through the 24th
+        assertEquals(500L, outlook.safePerDayCents)
+        // 15,000 in 21 days uses up 20,000 on day 28, Dec 22.
+        assertEquals(LocalDate.of(2026, 12, 22), outlook.warnings.single().runsOut)
+    }
 
     @Test
     fun `periods cover this month, three months and the year, against the same span before`() {

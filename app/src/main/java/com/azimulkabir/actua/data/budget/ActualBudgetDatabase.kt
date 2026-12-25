@@ -2168,11 +2168,17 @@ class ActualBudgetDatabase private constructor(
      * keyed by YYYYMM, for months [fromMonth]..[toMonth] (YYYYMM). Deleted categories count toward
      * the category they were merged into.
      */
-    private fun categoryActivity(fromMonth: Int, toMonth: Int): Map<Int, Map<String, Long>> {
+    private fun categoryActivity(fromMonth: Int, toMonth: Int, months: BudgetMonths = budgetMonths()): Map<Int, Map<String, Long>> {
+        // Calendar months group in SQL, as Actual does. Pay periods group by day, because a start day
+        // can be clamped or moved, and each day is then added to the month it falls in.
+        val bucket = if (months.isCalendar) "(t.date / 100)" else "t.date"
+        val first = if (months.isCalendar || fromMonth == 0) fromMonth else months.startOf(yearMonth(fromMonth)).toDayInt()
+        val last = if (months.isCalendar) toMonth else months.endOf(yearMonth(toMonth)).toDayInt()
+        val monthOfBucket = mutableMapOf<Int, Int>()
         val spent = mutableMapOf<Int, MutableMap<String, Long>>()
         database.rawQuery(
             """
-                SELECT (t.date / 100), COALESCE(cm.transferId, t.category), SUM(t.amount)
+                SELECT $bucket, COALESCE(cm.transferId, t.category), SUM(t.amount)
                 FROM transactions t
                 LEFT JOIN category_mapping cm ON cm.id = t.category
                 LEFT JOIN accounts a ON a.id = t.acct
@@ -2183,15 +2189,46 @@ class ActualBudgetDatabase private constructor(
                   AND (t.isParent = 0 OR t.isParent IS NULL)
                   AND t.category IS NOT NULL AND a.offbudget = 0
                   AND (a.tombstone = 0 OR a.tombstone IS NULL)
-                  AND (t.date / 100) >= CAST(? AS INTEGER) AND (t.date / 100) <= CAST(? AS INTEGER)
-                GROUP BY (t.date / 100), COALESCE(cm.transferId, t.category)
-            """.trimIndent(), arrayOf(fromMonth.toString(), toMonth.toString()),
+                  AND $bucket >= CAST(? AS INTEGER) AND $bucket <= CAST(? AS INTEGER)
+                GROUP BY $bucket, COALESCE(cm.transferId, t.category)
+            """.trimIndent(), arrayOf(first.toString(), last.toString()),
         ).use { cursor -> while (cursor.moveToNext()) {
             val category = cursor.stringOrNull(1) ?: continue
-            spent.getOrPut(cursor.getInt(0)) { mutableMapOf() }[category] = cursor.longOrZero(2)
+            val key = cursor.getInt(0)
+            val month = if (months.isCalendar) key else monthOfBucket.getOrPut(key) { months.monthOfDay(key) }
+            spent.getOrPut(month) { mutableMapOf() }.merge(category, cursor.longOrZero(2), Long::plus)
         } }
         return spent
     }
+
+    /** The budget month (YYYYMM) a stored day (YYYYMMDD) falls in; an impossible day counts in the month it names. */
+    private fun BudgetMonths.monthOfDay(day: Int): Int {
+        val date = runCatching { LocalDate.of(day / 10_000, day / 100 % 100, day % 100) }.getOrNull() ?: return day / 100
+        return monthOf(date).let { it.year * 100 + it.monthValue }
+    }
+
+    private fun yearMonth(month: Int) = java.time.YearMonth.of(month / 100, month % 100)
+
+    private fun LocalDate.toDayInt(): Int = year * 10_000 + monthValue * 100 + dayOfMonth
+
+    /** Whether "Budget follows month start day" is on for this budget, on whichever device it was turned on. */
+    @Synchronized
+    fun budgetFollowsMonthStart(): Boolean = syncedSetting(SyncedSettings.BUDGET_FOLLOWS_MONTH_START) == "true"
+
+    /**
+     * The days each budget month covers. Read from the synced rows only, without this device's holidays, so
+     * every device works out the same amounts.
+     */
+    @Synchronized
+    fun budgetMonths(): BudgetMonths {
+        if (!budgetFollowsMonthStart()) return BudgetMonths.CALENDAR
+        val rule = syncedSetting(SyncedSettings.MONTH_START)?.let(com.azimulkabir.actua.data.home.MonthStartSync::decode)
+        return if (rule == null) BudgetMonths.CALENDAR else BudgetMonths(rule.copy(holidays = emptySet()))
+    }
+
+    private fun syncedSetting(key: String): String? = if (!hasTable("preferences")) null else database.rawQuery(
+        "SELECT value FROM preferences WHERE id = ?", arrayOf(SyncedSettings.PREFIX + key),
+    ).use { cursor -> if (cursor.moveToFirst()) cursor.stringOrNull(0) else null }
 
     /**
      * The daily spending behind the weekly-average automation (upstream `getCategoryWeeklyAverage`):
@@ -2259,13 +2296,14 @@ class ActualBudgetDatabase private constructor(
     @Synchronized
     fun firstActivityMonth(categoryId: String, endMonth: String): String? {
         val end = parseMonth(endMonth) ?: return null
+        val months = budgetMonths()
         val table = budgetTable()
         val budgetMonths = if (table == null) null else database.rawQuery(
             "SELECT MIN(month) FROM $table WHERE category = ? AND month <= CAST(? AS INTEGER)", arrayOf(categoryId, end.toString()),
         ).use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getInt(0) else null }
-        val transactionMonth = database.rawQuery(
+        val transactionDay = database.rawQuery(
             """
-                SELECT MIN(t.date / 100)
+                SELECT MIN(t.date)
                 FROM transactions t
                 LEFT JOIN category_mapping cm ON cm.id = t.category
                 LEFT JOIN accounts a ON a.id = t.acct
@@ -2275,9 +2313,10 @@ class ActualBudgetDatabase private constructor(
                        (p.id IS NOT NULL AND (p.tombstone = 0 OR p.tombstone IS NULL)))
                   AND (t.isParent = 0 OR t.isParent IS NULL)
                   AND COALESCE(cm.transferId, t.category) = ? AND a.offbudget = 0
-                  AND (t.date / 100) <= CAST(? AS INTEGER)
-            """.trimIndent(), arrayOf(categoryId, end.toString()),
+                  AND t.date <= CAST(? AS INTEGER)
+            """.trimIndent(), arrayOf(categoryId, (if (months.isCalendar) end * 100 + 99 else months.endOf(yearMonth(end)).toDayInt()).toString()),
         ).use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getInt(0) else null }
+        val transactionMonth = transactionDay?.let { months.monthOfDay(it) }
         val first = listOfNotNull(budgetMonths, transactionMonth).minOrNull() ?: return null
         return String.format(java.util.Locale.ROOT, "%04d-%02d", first / 100, first % 100)
     }
@@ -2287,11 +2326,12 @@ class ActualBudgetDatabase private constructor(
      * off budget included, as upstream `createAllBudgets` queries it.
      */
     @Synchronized
-    fun budgetRange(current: java.time.YearMonth = java.time.YearMonth.now()): ClosedRange<java.time.YearMonth> {
+    fun budgetRange(current: java.time.YearMonth = budgetMonths().current()): ClosedRange<java.time.YearMonth> {
+        val months = budgetMonths()
         val earliest = database.rawQuery(
             "SELECT MIN(date) FROM transactions WHERE isChild = 0 AND date IS NOT NULL", null,
         ).use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null }
-            ?.let { date -> runCatching { java.time.YearMonth.of((date / 10_000).toInt(), (date / 100 % 100).toInt()) }.getOrNull() }
+            ?.let { date -> runCatching { yearMonth(months.monthOfDay(date.toInt())) }.getOrNull() }
         return BudgetRange.of(earliest, current, latestAllocatedMonth())
     }
 
@@ -2314,7 +2354,7 @@ class ActualBudgetDatabase private constructor(
      * non-zero budget amount for it.
      */
     @Synchronized
-    fun categoryDeleteRequiresTransfer(categoryId: String, current: java.time.YearMonth = java.time.YearMonth.now()): Boolean {
+    fun categoryDeleteRequiresTransfer(categoryId: String, current: java.time.YearMonth = budgetMonths().current()): Boolean {
         if (hasTable("category_mapping")) {
             val used = database.rawQuery(
                 """SELECT 1 FROM transactions t
@@ -2363,7 +2403,8 @@ class ActualBudgetDatabase private constructor(
             )
         } }
 
-        val spent = categoryActivity(0, target)
+        val months = budgetMonths()
+        val spent = categoryActivity(0, target, months)
 
         val buffered = mutableMapOf<Int, Long>()
         if (envelope && hasTable("zero_budget_months")) database.rawQuery(
@@ -2460,6 +2501,7 @@ class ActualBudgetDatabase private constructor(
             if (envelope) autoBuffers[target] ?: 0 else 0,
             fromLastMonth,
             lastMonthOverspent,
+            months.customPeriod(month),
         )
     }
 

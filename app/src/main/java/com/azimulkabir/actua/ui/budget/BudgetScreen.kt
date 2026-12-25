@@ -203,6 +203,8 @@ import com.azimulkabir.actua.ui.categories.CategoryDeleteDialog
 import com.azimulkabir.actua.ui.categories.CategoryGroupDeleteDialog
 import com.azimulkabir.actua.data.budget.model.ActualCategoryGroup
 import com.azimulkabir.actua.data.budget.ActiveBudgetStore
+import com.azimulkabir.actua.data.budget.BudgetMonths
+import com.azimulkabir.actua.data.budget.MonthFilter
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetCategoryView
 import com.azimulkabir.actua.model.BudgetGroup
@@ -308,6 +310,7 @@ fun BudgetScreen(
     onMonthChange: (String) -> Unit = {},
     /** Actual's budget months; the month picker offers only these. Null allows any month. */
     monthRange: ClosedRange<java.time.YearMonth>? = null,
+    budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
     hideDecimalPlaces: Boolean = false,
     /** The device-local display switches; defaults match the screen's previous per-switch defaults. */
     displayOptions: BudgetDisplayOptions = BudgetDisplayOptions(showSpent = false, showGroupTotals = false),
@@ -524,8 +527,8 @@ fun BudgetScreen(
     val totalOverspentCents = remember(overspentCategories) {
         overspentCategories.sumOf { it.second.balanceCents }
     }
-    val uncategorizedTransactions = remember(allTransactions, month) {
-        uncategorizedTransactionsForBudgetMonth(allTransactions, month)
+    val uncategorizedTransactions = remember(allTransactions, month, budgetMonths) {
+        uncategorizedTransactionsForBudgetMonth(allTransactions, month, budgetMonths)
     }
     val totalUncategorizedCents = remember(uncategorizedTransactions) {
         uncategorizedTransactions.sumOf { it.amountCents }
@@ -552,6 +555,7 @@ fun BudgetScreen(
                 month = month,
                 onMonthChange = onMonthChange,
                 monthRange = monthRange,
+                budgetMonths = budgetMonths,
                 appIcon = appIcon,
                 menuOpen = budgetMenuOpen,
                 onMenuOpenChange = { budgetMenuOpen = it },
@@ -1383,6 +1387,7 @@ private fun BudgetToolbar(
     month: String,
     onMonthChange: (String) -> Unit,
     monthRange: ClosedRange<java.time.YearMonth>?,
+    budgetMonths: BudgetMonths,
     appIcon: AppIcon,
     menuOpen: Boolean,
     onMenuOpenChange: (Boolean) -> Unit,
@@ -1522,12 +1527,22 @@ private fun BudgetToolbar(
                     .padding(horizontal = Spacing.xs),
                 contentAlignment = Alignment.Center,
             ) {
-                ShrinkToFitText(
-                    formatMonth(month),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.monthPickerUnderline(underlineColor),
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    ShrinkToFitText(
+                        formatMonth(month),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.monthPickerUnderline(underlineColor),
+                    )
+                    budgetMonths.customPeriod(month)?.let { period ->
+                        ShrinkToFitText(
+                            shortPeriodLabel(period, LocalConfiguration.current.locales[0]),
+                            style = MaterialTheme.typography.labelSmall,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.testTag("budgetMonthDates"),
+                        )
+                    }
+                }
             }
             IconButton(
                 onClick = { onMonthChange(nextMonth.toString()) },
@@ -1556,6 +1571,7 @@ private fun BudgetToolbar(
         BudgetMonthPicker(
             selectedMonth = month,
             range = monthRange,
+            currentMonth = { budgetMonths.current() },
             onDismiss = { monthPickerOpen = false },
             onSelect = {
                 onMonthChange(it)
@@ -1658,6 +1674,7 @@ private fun BudgetCategoryFilterRow(
 private fun BudgetMonthPicker(
     selectedMonth: String,
     range: ClosedRange<java.time.YearMonth>?,
+    currentMonth: () -> java.time.YearMonth,
     onDismiss: () -> Unit,
     onSelect: (String) -> Unit,
 ) {
@@ -1717,7 +1734,7 @@ private fun BudgetMonthPicker(
         },
         confirmButton = {
             TextButton(onClick = {
-                onSelect(java.time.YearMonth.now().toString())
+                onSelect(currentMonth().toString())
             }) { Text(stringResource(R.string.budget_current_month)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
@@ -1745,14 +1762,22 @@ internal fun recentTransactionsForCategory(
         if (id != null && transaction.categoryId != null) transaction.categoryId == id else transaction.category == category.name
     }.sortedByDescending { it.date }.take(limit)
 
+/** A pay period's dates without the year, such as Dec 25 – Jan 24. */
+private fun shortPeriodLabel(period: com.azimulkabir.actua.data.home.HomeSummaryPeriod, locale: java.util.Locale): String {
+    val format = java.time.format.DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
+    return "${period.start.format(format)} – ${period.endInclusive.format(format)}"
+}
+
 /**
  * On-budget transactions with no category in [month] ("yyyy-MM"). Actua's category fallback
  * ([Transaction.category] literally "Uncategorized") already excludes off-budget accounts,
  * transfers ("") and split parents ("Split"), so this only needs to match that literal and date.
  */
-internal fun uncategorizedTransactionsForBudgetMonth(transactions: List<Transaction>, month: String): List<Transaction> {
-    val monthDigits = month.replace("-", "")
-    return transactions.filter { it.category == "Uncategorized" && it.date.filter(Char::isDigit).startsWith(monthDigits) }
+internal fun uncategorizedTransactionsForBudgetMonth(
+    transactions: List<Transaction>, month: String, budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
+): List<Transaction> {
+    val filter = budgetMonths.filterFor(month)
+    return transactions.filter { it.category == "Uncategorized" && MonthFilter.matches(filter, it.date) }
 }
 
 /** The overview lead cell's localized label; [toBudgetLabelRes] is the envelope variant's label. */

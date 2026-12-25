@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.model
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
+
 import androidx.annotation.StringRes
 import com.azimulkabir.actua.R
 
@@ -28,6 +30,8 @@ data class BudgetCategory(
     val cleanupInvalid: Boolean = false,
     /** Daily spending behind a weekly-average automation; null for categories without one. */
     val weeklyHistory: WeeklySpendingHistory? = null,
+    /** The days each budget month covers, for templates that count days or weeks. */
+    val budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
 ) {
     val available: Int get() = actualAvailable ?: assigned - spent
     val assignedCents: Long get() = actualAssignedCents ?: assigned.toLong() * 100

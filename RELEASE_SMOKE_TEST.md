@@ -63,6 +63,11 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Month start sync: under Manage > Dates & schedules change the month start day, the working day adjustment
   and the weekend days on one device, sync, and check a second device with the same budget follows after it
   syncs. Its holiday list and other budgets are unchanged. Opening the app without changing anything uploads nothing.
+- [ ] Budget follows month start day: with the start day on 1 the switch under Manage > Dates & schedules can't be turned on.
+  Set the day to 25 and turn it on; it asks first. The Budget tab shows the period's dates under the month, spending
+  before the 25th moves to the month before, tapping Spent lists only those dates, and the Budget widget shows the dates.
+  Change the day and check the Budget tab updates by itself. A second device shows the same amounts after it syncs.
+  Turn it off; every amount returns to what it was before.
 - [ ] Icon sync: choose a category icon and an account icon, sync, and open the same budget on a second
   device or in Actuali; both icons show there. Clear one and sync; it clears on the other device. With an
   icon chosen on an older build, update and check it is still shown and appears on the second device.

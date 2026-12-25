@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.budget.ActualBudgetDatabase
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.model.BudgetGroup
@@ -14,7 +15,6 @@ import com.azimulkabir.actua.ui.budget.uncategorizedTransactionsForBudgetMonth
 import com.azimulkabir.actua.ui.home.GreetingFigure
 import com.azimulkabir.actua.ui.home.GreetingProjection
 import java.time.LocalDate
-import java.time.YearMonth
 
 /**
  * What the supporter greeting needs: whether the user is a supporter, whether there is anything to greet them
@@ -38,6 +38,7 @@ internal fun rememberGreetingState(
     budgetGroups: List<BudgetGroup>,
     schedules: List<ScheduleListItem>,
     transactions: List<Transaction>,
+    budgetMonths: BudgetMonths,
 ): GreetingState {
     val context = LocalContext.current
     val supporter = remember(dataVersion) { supporterPerksAvailable() && SupporterPerks(context).isSupporter }
@@ -47,8 +48,8 @@ internal fun rememberGreetingState(
         val today = LocalDate.now()
         repository.greetingStats(today.minusDays(GreetingProjection.WEEK_DAYS - 1L).toDayInt(), today.toDayInt())
     }
-    val uncategorized = remember(supporter, transactions) {
-        if (supporter) uncategorizedThisMonth(transactions, LocalDate.now()) else 0
+    val uncategorized = remember(supporter, transactions, budgetMonths) {
+        if (supporter) uncategorizedThisMonth(transactions, LocalDate.now(), budgetMonths) else 0
     }
     return remember(supporter, stats, uncategorized, budgetGroups, schedules) {
         when {
@@ -71,7 +72,8 @@ internal fun rememberGreetingState(
  * The transactions to categorize in [today]'s month: exactly what the Budget screen's uncategorized banner counts
  * for that month (on-budget, not a transfer, not a split parent; split lines are not list rows).
  */
-internal fun uncategorizedThisMonth(transactions: List<Transaction>, today: LocalDate): Int =
-    uncategorizedTransactionsForBudgetMonth(transactions, YearMonth.from(today).toString()).size
+internal fun uncategorizedThisMonth(
+    transactions: List<Transaction>, today: LocalDate, budgetMonths: BudgetMonths = BudgetMonths.CALENDAR,
+): Int = uncategorizedTransactionsForBudgetMonth(transactions, budgetMonths.monthOf(today).toString(), budgetMonths).size
 
 private fun LocalDate.toDayInt(): Int = year * 10_000 + monthValue * 100 + dayOfMonth

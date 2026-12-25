@@ -368,6 +368,12 @@
     <string name="home_summary_start_earlier">Start the period one day earlier</string>
     <string name="home_summary_start_later">Start the period one day later</string>
     <string name="home_summary_start_description">Day 1 is the calendar month. Choose another day if you are paid mid-month; the Home summary and the month presets of custom reports (This month, Last month, Last N months) and the default range of the Summary, Cash Flow and Sankey cards then run from that day to the day before the next one. It syncs with this budget; Actual shows calendar months. Short months use their last day.</string>
+    <string name="budget_follows_month_start">Budget follows month start day</string>
+    <string name="budget_follows_month_start_description">Budget months run from your start day, so spending and balances match your pay period. Applies to this budget on all your devices.</string>
+    <string name="budget_follows_month_start_unavailable">Choose a start day other than 1 to use this.</string>
+    <string name="budget_follows_month_start_confirm_title">Use your start day for the budget?</string>
+    <string name="budget_follows_month_start_confirm_body">Spending, balances and Ready to Budget will be counted from your start day, including in past months. Apps that use calendar months, such as Actual on the web, will show different amounts for this budget.\n\nThe amounts you budgeted don\'t change. Amounts filled in by templates or by covering overspending while this is on stay if you turn it off.\n\nYour holiday list doesn\'t move budget months.</string>
+    <string name="budget_follows_month_start_confirm">Turn on</string>
     <string name="home_summary_start_adjustment_title">If the start day is a weekend day</string>
     <string name="home_summary_adjustment_none">Keep that day</string>
     <string name="home_summary_adjustment_previous">Previous working day</string>

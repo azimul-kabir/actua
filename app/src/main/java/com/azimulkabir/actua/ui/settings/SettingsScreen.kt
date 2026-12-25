@@ -134,6 +134,7 @@ import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Language
+import com.azimulkabir.actua.ui.components.BudgetFollowsMonthStartRow
 
 private const val REPORTS_INSIGHTS = "insights"
 private const val REPORTS_DASHBOARDS = "dashboards"
@@ -199,6 +200,9 @@ internal fun SettingsScreen(
     onShowNotesChange: (Boolean) -> Unit = {},
     monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
     onMonthStartChange: (MonthStartRule) -> Unit = {},
+    budgetFollowsMonthStart: Boolean = false,
+    /** Null without an open budget, which leaves the switch out. */
+    onBudgetFollowsMonthStartChange: ((Boolean) -> Unit)? = null,
     holidays: List<Holiday> = emptyList(),
     onHolidaysChange: (List<Holiday>) -> Unit = {},
     greetingFigures: List<GreetingFigure> = emptyList(),
@@ -1252,6 +1256,10 @@ internal fun SettingsScreen(
                 SettingsPage.Dates -> {
                     SettingsGroup {
                         MonthStartDayRow(monthStart, onMonthStartChange)
+                        if (onBudgetFollowsMonthStartChange != null) {
+                            SettingsDivider()
+                            BudgetFollowsMonthStartRow(monthStart, budgetFollowsMonthStart, onBudgetFollowsMonthStartChange)
+                        }
                         SettingsDivider()
                         SettingsRow(
                             stringResource(R.string.settings_holidays_row_title),

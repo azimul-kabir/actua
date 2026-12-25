@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -38,6 +41,17 @@ class BudgetHomeStateTest {
             assertEquals("category-3", state.transactionsReturnCategory.value)
             assertEquals("category-4", state.editingAutomationCategory.value)
         }
+    }
+
+    @Test fun the_budget_stays_on_the_month_under_way_when_its_months_change_but_a_browsed_month_stays() {
+        val payday = BudgetMonths(MonthStartRule(day = 1 + LocalDate.now().dayOfMonth.coerceAtMost(27)))
+        val month = mutableStateOf(BudgetMonths.CALENDAR.current().toString())
+        var months by mutableStateOf<BudgetMonths?>(null)
+        compose.setContent { KeepCurrentBudgetMonthEffect(month, months) }
+        compose.runOnIdle { months = payday }
+        compose.runOnIdle { assertEquals(payday.current().toString(), month.value) }
+        compose.runOnIdle { month.value = "2026-02"; months = BudgetMonths.CALENDAR }
+        compose.runOnIdle { assertEquals("2026-02", month.value) }
     }
 
     @Test fun a_synced_month_start_is_saved_for_this_budget_and_keeps_its_holidays() {

@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">Lendo notas de modelos</string>
     <string name="navigation_updating_automatic_holds">Atualizando os valores guardados automaticamente</string>
     <string name="navigation_change_budget_type">Alterar tipo de orçamento</string>
+    <string name="navigation_change_budget_months">Alterar meses do orçamento</string>
     <string name="navigation_reopening_account">Reabrindo conta</string>
     <string name="navigation_closing_account">Encerrando conta</string>
     <string name="navigation_force_closing_account">Forçando o encerramento da conta</string>

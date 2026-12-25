@@ -373,6 +373,12 @@
     <string name="home_summary_start_earlier">Iniciar o período um dia antes</string>
     <string name="home_summary_start_later">Iniciar o período um dia depois</string>
     <string name="home_summary_start_description">O dia 1 é o mês civil. Escolha outro dia se você recebe no meio do mês; o resumo do Início então vai desse dia até o dia anterior ao próximo. Isso é sincronizado com este orçamento. Meses curtos usam o último dia.</string>
+    <string name="budget_follows_month_start">O orçamento segue o dia de início do mês</string>
+    <string name="budget_follows_month_start_description">Os meses do orçamento começam no seu dia de início, para que gastos e saldos acompanhem seu período de pagamento. Vale para este orçamento em todos os seus dispositivos.</string>
+    <string name="budget_follows_month_start_unavailable">Escolha um dia de início diferente de 1 para usar esta opção.</string>
+    <string name="budget_follows_month_start_confirm_title">Usar seu dia de início no orçamento?</string>
+    <string name="budget_follows_month_start_confirm_body">Gastos, saldos e o valor a orçar serão contados a partir do seu dia de início, inclusive em meses passados. Apps que usam meses do calendário, como o Actual na web, mostrarão valores diferentes para este orçamento.\n\nOs valores que você orçou não mudam. Os preenchidos por modelos ou ao cobrir gastos excedidos enquanto estiver ativado permanecem se você desativar.\n\nSua lista de feriados não muda os meses do orçamento.</string>
+    <string name="budget_follows_month_start_confirm">Ativar</string>
     <string name="home_summary_start_adjustment_title">Se o dia inicial cair em um fim de semana</string>
     <string name="home_summary_adjustment_none">Manter esse dia</string>
     <string name="home_summary_adjustment_previous">Dia útil anterior</string>

@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">正在读取模板备注</string>
     <string name="navigation_updating_automatic_holds">正在更新自动预留</string>
     <string name="navigation_change_budget_type">更改预算类型</string>
+    <string name="navigation_change_budget_months">更改预算月份</string>
     <string name="navigation_reopening_account">正在重新开启账户</string>
     <string name="navigation_closing_account">正在关闭账户</string>
     <string name="navigation_force_closing_account">正在强制关闭账户</string>

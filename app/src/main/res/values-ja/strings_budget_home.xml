@@ -357,6 +357,12 @@
     <string name="home_summary_start_earlier">期間の開始を1日早める</string>
     <string name="home_summary_start_later">期間の開始を1日遅らせる</string>
     <string name="home_summary_start_description">1日はカレンダー上の月です。給与が月の途中で支払われる場合は別の日を選んでください。ホームのサマリー、カスタムレポートの月プリセット（今月、先月、直近N か月）、およびサマリー、キャッシュフロー、サンキーの各カードの既定の期間は、その日から次の開始日の前日までになります。この設定はこの予算と同期されます。Actualではカレンダー上の月が表示されます。日数の少ない月では最終日が使われます。</string>
+    <string name="budget_follows_month_start">予算を月の開始日に合わせる</string>
+    <string name="budget_follows_month_start_description">予算の月が開始日から始まり、支出と残高が給与期間に合います。この予算を使うすべてのデバイスに適用されます。</string>
+    <string name="budget_follows_month_start_unavailable">使うには、1日以外の開始日を選んでください。</string>
+    <string name="budget_follows_month_start_confirm_title">予算に開始日を使いますか？</string>
+    <string name="budget_follows_month_start_confirm_body">支出、残高、予算に使える金額は、過去の月も含めて開始日から集計されます。Web版のActualなど暦月を使うアプリでは、この予算の金額が異なって表示されます。\n\n設定した予算額は変わりません。オンの間にテンプレートや超過分の補填で入力された金額は、オフにしても残ります。\n\n祝日リストで予算の月が動くことはありません。</string>
+    <string name="budget_follows_month_start_confirm">オンにする</string>
     <string name="home_summary_start_adjustment_title">開始日が週末の場合</string>
     <string name="home_summary_adjustment_none">その日のままにする</string>
     <string name="home_summary_adjustment_previous">前の営業日</string>

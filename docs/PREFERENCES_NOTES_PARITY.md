@@ -74,7 +74,7 @@ budget file.
 category status colors, location and every other key in `data/preferences/` write only to
 Android `SharedPreferences` (each class calls `getSharedPreferences`; none takes a database).
 Actual has no synced equivalent, so nothing is lost for other clients. The month start day, working-day
-adjustment and weekend days sync as `actuali:setting:monthStart` ([SETTINGS_SYNC.md](SETTINGS_SYNC.md)); Actual ignores it.
+adjustment and weekend days sync as `actuali:setting:monthStart` ([SETTINGS_SYNC.md](SETTINGS_SYNC.md)), and "Budget follows month start day" as `actuali:setting:budgetFollowsMonthStart`; Actual ignores both.
 
 ## 3. Notes
 

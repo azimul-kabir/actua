@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.model
 
+import com.azimulkabir.actua.data.budget.BudgetMonths
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -27,8 +28,8 @@ object WeeklyAverage {
      * The [numWeeks] complete 7-day weeks right before [month] starts. For a month that has not
      * started the window ends yesterday instead, so it never holds today or the future.
      */
-    fun window(month: YearMonth, numWeeks: Int, today: LocalDate): Window {
-        val monthStart = month.atDay(1)
+    fun window(month: YearMonth, numWeeks: Int, today: LocalDate, months: BudgetMonths = BudgetMonths.CALENDAR): Window {
+        val monthStart = months.startOf(month)
         val endExclusive = if (monthStart.isBefore(today)) monthStart else today
         return Window(endExclusive.minusDays(numWeeks * 7L), endExclusive.minusDays(1), numWeeks)
     }
@@ -45,9 +46,10 @@ object WeeklyAverage {
     }
 
     /** The signed average per week (not rounded), 0 when there is nothing to average. */
-    fun averageCents(history: WeeklySpendingHistory?, month: YearMonth, numWeeks: Int, today: LocalDate): Double {
+    fun averageCents(history: WeeklySpendingHistory?, month: YearMonth, numWeeks: Int, today: LocalDate,
+        months: BudgetMonths = BudgetMonths.CALENDAR): Double {
         history ?: return 0.0
-        val window = trim(window(month, numWeeks, today), history.firstActivity) ?: return 0.0
+        val window = trim(window(month, numWeeks, today, months), history.firstActivity) ?: return 0.0
         val total = history.dailyCents.entries
             .filter { !it.key.isBefore(window.start) && !it.key.isAfter(window.end) }
             .sumOf { it.value }
@@ -55,9 +57,9 @@ object WeeklyAverage {
     }
 
     /** How many times [weekday] falls in [month]: always 4 or 5. */
-    fun countWeekday(month: YearMonth, weekday: DayOfWeek): Int =
-        generateSequence(month.atDay(1)) { it.plusDays(1) }
-            .takeWhile { YearMonth.from(it) == month }
+    fun countWeekday(month: YearMonth, weekday: DayOfWeek, months: BudgetMonths = BudgetMonths.CALENDAR): Int =
+        generateSequence(months.startOf(month)) { it.plusDays(1) }
+            .takeWhile { it <= months.endOf(month) }
             .count { it.dayOfWeek == weekday }
 
     /** Lower-case English name as stored in `goal_def` (`monday` … `sunday`). */

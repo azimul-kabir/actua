@@ -207,7 +207,7 @@ fun AddTransactionScreen(
     /** The user's payment screenshot mappings for this budget, checked before account names. */
     receiptAccountMappings: List<ReceiptAccountMapping> = emptyList(),
     /** Each category's budgeted cents for a month, keyed by category picker label; null hides "Use budgeted amounts". */
-    budgetedCentsByCategory: ((java.time.YearMonth) -> Map<String, Long>)? = null,
+    budgetedCentsByCategory: ((LocalDate) -> Map<String, Long>)? = null,
 ) {
     // The form works in picker labels, which stay unique when Actual names repeat.
     val accountEmojis = LocalAccountEmojis.current
@@ -971,7 +971,7 @@ fun AddTransactionScreen(
                             SplitDivision.budgeted(
                                 splitLines.map { it.category },
                                 splitLines.map { it.amountCents },
-                                budgetedCentsByCategory(java.time.YearMonth.from(date)),
+                                budgetedCentsByCategory(date),
                             )
                         }
                         SplitDivideButton(

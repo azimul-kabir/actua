@@ -88,6 +88,7 @@
     <string name="navigation_reading_template_notes">Lecture des notes de modèle</string>
     <string name="navigation_updating_automatic_holds">Mise à jour des réserves automatiques</string>
     <string name="navigation_change_budget_type">Changer le type de budget</string>
+    <string name="navigation_change_budget_months">Modifier les mois du budget</string>
     <string name="navigation_reopening_account">Réouverture du compte</string>
     <string name="navigation_closing_account">Clôture du compte</string>
     <string name="navigation_force_closing_account">Fermeture forcée du compte</string>
