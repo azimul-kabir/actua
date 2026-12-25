@@ -11,11 +11,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 private val MinShrinkFontSize = 9.sp
 
-/** Single-line text that steps its font size down (to [MinShrinkFontSize]) until it fits its width. */
+/** Single-line text that steps its font size down (to [minFontSize]) until it fits its width. */
 @Composable
 internal fun ShrinkToFitText(
     text: String,
@@ -24,6 +25,7 @@ internal fun ShrinkToFitText(
     fontWeight: FontWeight? = null,
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
+    minFontSize: TextUnit = MinShrinkFontSize,
 ) {
     val baseSize = style.fontSize
     var fontSize by remember(text, baseSize) { mutableStateOf(baseSize) }
@@ -38,8 +40,8 @@ internal fun ShrinkToFitText(
         softWrap = false,
         modifier = modifier,
         onTextLayout = { result ->
-            if (result.didOverflowWidth && fontSize.value > MinShrinkFontSize.value) {
-                fontSize = (fontSize.value - 0.5f).coerceAtLeast(MinShrinkFontSize.value).sp
+            if (result.didOverflowWidth && fontSize.value > minFontSize.value) {
+                fontSize = (fontSize.value - 0.5f).coerceAtLeast(minFontSize.value).sp
             }
         },
     )

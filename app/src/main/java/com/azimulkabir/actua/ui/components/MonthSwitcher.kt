@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
@@ -51,6 +52,8 @@ internal fun MonthSwitcher(
     previousEnabled: Boolean = true,
     nextEnabled: Boolean = true,
 ) {
+    // In dp, because at 200% text the usual smallest size is still too wide for a narrow screen.
+    val smallest = with(LocalDensity.current) { 8.dp.toSp() }
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
@@ -66,10 +69,10 @@ internal fun MonthSwitcher(
             contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.xs),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ShrinkToFitText(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                ShrinkToFitText(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, minFontSize = smallest)
                 detail?.let {
                     ShrinkToFitText(
-                        it, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                        it, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, minFontSize = smallest,
                         modifier = Modifier.testTag("${tag}Dates"),
                     )
                 }
