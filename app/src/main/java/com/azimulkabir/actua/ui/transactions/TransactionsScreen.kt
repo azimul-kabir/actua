@@ -719,7 +719,7 @@ fun TransactionsScreen(
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.transactions_options))
                         }
-                        // Styled and folded like the Budget menu: account actions, the view switches under Display, then exports.
+                        // Styled and folded like the Budget menu: account actions, the view switches (under Display in Classic), then exports.
                         var displayExpanded by remember(menuOpen) { mutableStateOf(false) }
                         ActuaRaisedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             account?.takeIf { !it.closed }?.let {
@@ -728,44 +728,44 @@ fun TransactionsScreen(
                                 }
                                 HorizontalDivider()
                             }
-                            ActuaExpandableMenuItem(
+                            if (!isExpressive()) ActuaExpandableMenuItem(
                                 label = stringResource(R.string.transactions_menu_display),
                                 icon = Icons.Outlined.Tune,
                                 expanded = displayExpanded,
                                 onToggle = { displayExpanded = !displayExpanded },
                             )
-                            if (displayExpanded) {
+                            if (isExpressive() || displayExpanded) {
                                 ActuaSwitchMenuItem(stringResource(R.string.transactions_group_by_date), groupTransactionsByDate,
-                                    onGroupTransactionsByDateChange, icon = Icons.Outlined.CalendarToday, indented = true)
+                                    onGroupTransactionsByDateChange, icon = Icons.Outlined.CalendarToday, indented = !isExpressive())
                                 ActuaSwitchMenuItem(stringResource(R.string.transactions_show_upcoming), showUpcomingTransactions,
-                                    onShowUpcomingTransactionsChange, icon = Icons.Outlined.Upcoming, indented = true)
+                                    onShowUpcomingTransactionsChange, icon = Icons.Outlined.Upcoming, indented = !isExpressive())
                                 // The All Accounts list and an account each have a synced hide-reconciled switch (Actual 26.11).
                                 if (account != null || (categoryName == null && month == null && payeeName == null)) {
                                     ActuaSwitchMenuItem(stringResource(R.string.transactions_hide_reconciled), hideReconciledTransactions,
-                                        onHideReconciledTransactionsChange, icon = Icons.Outlined.VisibilityOff, indented = true)
+                                        onHideReconciledTransactionsChange, icon = Icons.Outlined.VisibilityOff, indented = !isExpressive())
                                 }
                                 if (categoryName != null && account == null) {
                                     ActuaSwitchMenuItem(stringResource(R.string.transactions_running_total_category), showRunningBalance,
-                                        onShowRunningBalanceChange, icon = Icons.Outlined.Timeline, indented = true)
+                                        onShowRunningBalanceChange, icon = Icons.Outlined.Timeline, indented = !isExpressive())
                                 }
                                 account?.let { selectedAccount ->
                                     ActuaSwitchMenuItem(stringResource(R.string.transactions_show_balance_summary), showCurrentBalanceSummary,
-                                        onShowCurrentBalanceSummaryChange, icon = Icons.Outlined.AccountBalanceWallet, indented = true)
+                                        onShowCurrentBalanceSummaryChange, icon = Icons.Outlined.AccountBalanceWallet, indented = !isExpressive())
                                     ActuaSwitchMenuItem(stringResource(R.string.transactions_running_balance), showRunningBalance,
-                                        onShowRunningBalanceChange, icon = Icons.Outlined.Timeline, indented = true)
+                                        onShowRunningBalanceChange, icon = Icons.Outlined.Timeline, indented = !isExpressive())
                                     if (showNotes) {
                                         ActuaSwitchMenuItem(stringResource(R.string.transactions_show_notes), showAccountNotes, onCheckedChange = { show ->
                                             showAccountNotes = show
                                             accountDetailPreferences.edit()
                                                 .putBoolean("show_notes_${selectedAccount.id}", show).apply()
-                                        }, icon = Icons.AutoMirrored.Outlined.Notes, indented = true)
+                                        }, icon = Icons.AutoMirrored.Outlined.Notes, indented = !isExpressive())
                                     }
                                     if (creditCard != null) {
                                         ActuaSwitchMenuItem(stringResource(R.string.transactions_show_credit_card), showCreditCardSection, onCheckedChange = { show ->
                                             showCreditCardSection = show
                                             accountDetailPreferences.edit()
                                                 .putBoolean("show_credit_card_section_${selectedAccount.id}", show).apply()
-                                        }, icon = Icons.Outlined.CreditCard, indented = true)
+                                        }, icon = Icons.Outlined.CreditCard, indented = !isExpressive())
                                     }
                                 }
                             }

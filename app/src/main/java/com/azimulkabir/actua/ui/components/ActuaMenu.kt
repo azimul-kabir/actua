@@ -1,8 +1,11 @@
 package com.azimulkabir.actua.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -10,12 +13,15 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -98,13 +104,28 @@ fun ActuaDropdownMenuItem(
         )
         else -> DropdownMenuItem(
             onClick = onClick,
-            text = text,
+            text = if (trailingIcon == null) text else ({ TextWithTrailing(text, trailingIcon, enabled) }),
             shape = MenuDefaults.standaloneItemShape,
             modifier = modifier,
             leadingIcon = leadingIcon,
-            trailingContent = trailingIcon,
             enabled = enabled,
             contentPadding = contentPadding ?: MenuDefaults.DropdownMenuSelectableItemContentPadding,
+        )
+    }
+}
+
+/**
+ * Material's Expressive menu row gives the text all the width it asks for, so a long label pushes [trailing] over the
+ * menu's edge. Here [trailing] keeps its size and the label wraps.
+ */
+@Composable
+private fun TextWithTrailing(text: @Composable () -> Unit, trailing: @Composable () -> Unit, enabled: Boolean) {
+    val colors = MenuDefaults.itemColors()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).padding(end = Spacing.md)) { text() }
+        CompositionLocalProvider(
+            LocalContentColor provides if (enabled) colors.trailingIconColor else colors.disabledTrailingIconColor,
+            content = trailing,
         )
     }
 }
