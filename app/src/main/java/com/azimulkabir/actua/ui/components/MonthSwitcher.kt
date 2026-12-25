@@ -1,0 +1,126 @@
+package com.azimulkabir.actua.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.Spacing
+import java.time.Month
+import java.time.YearMonth
+import java.time.format.TextStyle
+
+/**
+ * The Expressive design's month: a tonal button that opens a picker, between the arrows to the month before and
+ * after. Material has no month picker of its own, so this is laid out like its standard button group, with every
+ * button in one style. Only the month button gives way on a narrow screen.
+ *
+ * [detail] is a second, smaller line, such as the dates of a month that doesn't start on the 1st.
+ */
+@Composable
+internal fun MonthSwitcher(
+    label: String,
+    previousLabel: String,
+    nextLabel: String,
+    pickerLabel: String,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onOpenPicker: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    detail: String? = null,
+    previousEnabled: Boolean = true,
+    nextEnabled: Boolean = true,
+) {
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ActuaTonalIconButton(onPrevious, Modifier.size(48.dp).testTag("${tag}Previous"), enabled = previousEnabled) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = previousLabel)
+        }
+        ActuaTonalButton(
+            onClick = onOpenPicker,
+            modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp).testTag("${tag}Picker")
+                .semantics { onClick(label = pickerLabel, action = null) },
+            contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.xs),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                ShrinkToFitText(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                detail?.let {
+                    ShrinkToFitText(
+                        it, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("${tag}Dates"),
+                    )
+                }
+            }
+        }
+        ActuaTonalIconButton(onNext, Modifier.size(48.dp).testTag("${tag}Next"), enabled = nextEnabled) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = nextLabel)
+        }
+    }
+}
+
+/**
+ * The twelve months of [year], three to a row, for the Expressive design's picker dialogs. As in Material's date
+ * picker, [chosen] is filled and [current] is outlined.
+ */
+@Composable
+internal fun MonthGrid(
+    year: Int,
+    chosen: YearMonth?,
+    current: YearMonth,
+    isAvailable: (YearMonth) -> Boolean,
+    onPick: (YearMonth) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Month.entries.chunked(3).forEach { months ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                months.forEach { name ->
+                    val month = YearMonth.of(year, name)
+                    val isSelected = month == chosen
+                    ActuaButton(
+                        onClick = { onPick(month) },
+                        enabled = isAvailable(month),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            .semantics { selected = isSelected },
+                        colors = if (isSelected) ButtonDefaults.buttonColors() else ButtonDefaults.textButtonColors(
+                            contentColor = if (month == current) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface,
+                        ),
+                        elevation = null,
+                        border = if (month == current && !isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+                        contentPadding = PaddingValues(horizontal = Spacing.xs),
+                    ) {
+                        ShrinkToFitText(
+                            name.getDisplayName(TextStyle.SHORT_STANDALONE, locale),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

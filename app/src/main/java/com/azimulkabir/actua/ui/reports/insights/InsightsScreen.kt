@@ -11,6 +11,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -193,16 +195,17 @@ fun InsightsScreen(
             contentPadding = PaddingValues(Spacing.screenHorizontal, Spacing.screenHorizontal, Spacing.screenHorizontal, bottomContentInset(hasFab)),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            item { Header(onShowDashboards) }
-            item { TabPills(tab) { tab = it } }
             // Net worth always covers every account, and its forecast every budget account.
             // A saved report has its own period and accounts.
-            if (tab != InsightsTab.NET_WORTH && tab != InsightsTab.SAVED) item {
+            val showsPeriod = tab != InsightsTab.NET_WORTH && tab != InsightsTab.SAVED
+            item {
+                Header(window.takeIf { showsPeriod }, currentMonth, show, onOpenPicker = { periodPickerOpen = true }, onShowDashboards)
+            }
+            item { TabPills(tab) { tab = it } }
+            if (showsPeriod) item {
                 Filters(
                     window = window,
-                    currentMonth = currentMonth,
                     onWindow = show,
-                    onOpenPicker = { periodPickerOpen = true },
                     accountChoice = accountChoice,
                     accountNames = accounts.map { it.id to it.name },
                     onAccountChoice = { accountChoice = it },
@@ -270,11 +273,35 @@ internal fun <T> rememberComputed(vararg keys: Any?, compute: () -> T): T? {
     return result
 }
 
+/** The bar at the top: the shown [window], or the title on a tab that has no period, and the menu. */
 @Composable
-private fun Header(onShowDashboards: () -> Unit) {
+private fun Header(
+    window: InsightsWindow?,
+    currentMonth: YearMonth,
+    onWindow: (InsightsWindow) -> Unit,
+    onOpenPicker: () -> Unit,
+    onShowDashboards: () -> Unit,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
+        if (window != null) {
+            // As wide as the menu button, so the period stays centred.
+            Spacer(Modifier.width(48.dp))
+            PeriodNavigator(
+                label = windowLabel(window, currentMonth),
+                unit = when (window.period) {
+                    InsightsPeriod.THIS_MONTH -> PeriodUnit.MONTH
+                    InsightsPeriod.LAST_3_MONTHS -> PeriodUnit.THREE_MONTHS
+                    InsightsPeriod.YEAR_TO_DATE -> PeriodUnit.YEAR
+                },
+                isCurrent = window.isCurrent,
+                onPrevious = { onWindow(window.shifted(-1, currentMonth)) },
+                onNext = { onWindow(window.shifted(1, currentMonth)) },
+                onOpenPicker = onOpenPicker,
+                modifier = Modifier.weight(1f),
+                tag = "insightsPeriod",
+            )
+        } else Text(
             stringResource(R.string.insights_title),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f).semantics { heading() },
@@ -347,67 +374,47 @@ private fun TabPills(selected: InsightsTab, onSelect: (InsightsTab) -> Unit) {
 @Composable
 private fun Filters(
     window: InsightsWindow,
-    currentMonth: YearMonth,
     onWindow: (InsightsWindow) -> Unit,
-    onOpenPicker: () -> Unit,
     accountChoice: String?,
     accountNames: List<Pair<String, String>>,
     onAccountChoice: (String?) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        PeriodNavigator(
-            label = windowLabel(window, currentMonth),
-            unit = when (window.period) {
-                InsightsPeriod.THIS_MONTH -> PeriodUnit.MONTH
-                InsightsPeriod.LAST_3_MONTHS -> PeriodUnit.THREE_MONTHS
-                InsightsPeriod.YEAR_TO_DATE -> PeriodUnit.YEAR
-            },
-            isCurrent = window.isCurrent,
-            onPrevious = { onWindow(window.shifted(-1, currentMonth)) },
-            onNext = { onWindow(window.shifted(1, currentMonth)) },
-            onOpenPicker = onOpenPicker,
-            modifier = Modifier.fillMaxWidth(),
-            tag = "insightsPeriod",
-        )
-        if (!window.isCurrent) {
-            TextButton(
-                onClick = { onWindow(InsightsWindow(window.period)) },
-                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("insightsPeriodCurrent"),
-            ) { Text(stringResource(R.string.reports_back_to_current)) }
+    // An earlier period is none of the choices; tapping one goes back to now.
+    val period = window.period.takeIf { window.isCurrent }
+    val onPeriod = { chosen: InsightsPeriod -> onWindow(InsightsWindow(chosen)) }
+    if (isExpressive()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            ActuaChoiceGroup<InsightsPeriod?>(InsightsPeriod.entries.map { it to periodLabel(it) }, period, { it?.let(onPeriod) })
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                AccountsChip(accountChoice, accountNames, onAccountChoice)
+                if (!window.isCurrent) BackToCurrent { onPeriod(window.period) }
+            }
         }
-        // An earlier period is none of the chips; tapping one goes back to now.
-        FilterChips(
-            window.period.takeIf { window.isCurrent }, { onWindow(InsightsWindow(it)) },
-            accountChoice, accountNames, onAccountChoice,
-        )
+        return
+    }
+    Column {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            InsightsPeriod.entries.forEach { option ->
+                InsightsChip(option == period, periodLabel(option)) { onPeriod(option) }
+            }
+            AccountsChip(accountChoice, accountNames, onAccountChoice)
+        }
+        if (!window.isCurrent) BackToCurrent(Modifier.align(Alignment.CenterHorizontally)) { onPeriod(window.period) }
     }
 }
 
 @Composable
-private fun FilterChips(
-    period: InsightsPeriod?,
-    onPeriod: (InsightsPeriod) -> Unit,
-    accountChoice: String?,
-    accountNames: List<Pair<String, String>>,
-    onAccountChoice: (String?) -> Unit,
-) {
-    if (isExpressive()) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            ActuaChoiceGroup<InsightsPeriod?>(InsightsPeriod.entries.map { it to periodLabel(it) }, period, { it?.let(onPeriod) })
-            AccountsChip(accountChoice, accountNames, onAccountChoice)
-        }
-        return
-    }
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        InsightsPeriod.entries.forEach { option ->
-            InsightsChip(option == period, periodLabel(option)) { onPeriod(option) }
-        }
-        AccountsChip(accountChoice, accountNames, onAccountChoice)
-    }
+private fun BackToCurrent(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    TextButton(onClick, modifier.testTag("insightsPeriodCurrent")) { Text(stringResource(R.string.reports_back_to_current)) }
 }
 
 /** Opens a menu of which accounts the page counts. */
