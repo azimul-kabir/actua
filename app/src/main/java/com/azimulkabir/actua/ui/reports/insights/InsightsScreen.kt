@@ -190,25 +190,28 @@ fun InsightsScreen(
         periodMonth = shown.month?.toString()
     }
 
-    Box(modifier.fillMaxSize()) {
+    // Net worth always covers every account, and its forecast every budget account.
+    // A saved report has its own period and accounts.
+    val showsPeriod = tab != InsightsTab.NET_WORTH && tab != InsightsTab.SAVED
+    val header = @Composable {
+        Header(window.takeIf { showsPeriod }, currentMonth, show, onOpenPicker = { periodPickerOpen = true }, onShowDashboards)
+    }
+    val expressive = isExpressive()
+    Column(modifier.fillMaxSize()) {
+        // Expressive keeps the bar in place while the page scrolls, where the dashboards have theirs.
+        if (expressive) Box(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)) { header() }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag("insightsList"),
             contentPadding = PaddingValues(
                 start = Spacing.screenHorizontal,
-                // The bar sits where the dashboards have theirs.
-                top = if (isExpressive()) Spacing.sm else Spacing.screenHorizontal,
+                top = if (expressive) Spacing.xs else Spacing.screenHorizontal,
                 end = Spacing.screenHorizontal,
                 bottom = bottomContentInset(hasFab),
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            // Net worth always covers every account, and its forecast every budget account.
-            // A saved report has its own period and accounts.
-            val showsPeriod = tab != InsightsTab.NET_WORTH && tab != InsightsTab.SAVED
-            item {
-                Header(window.takeIf { showsPeriod }, currentMonth, show, onOpenPicker = { periodPickerOpen = true }, onShowDashboards)
-            }
+            if (!expressive) item { header() }
             item { TabPills(tab) { tab = it } }
             if (showsPeriod) item {
                 Filters(
