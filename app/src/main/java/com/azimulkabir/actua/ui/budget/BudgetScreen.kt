@@ -1,5 +1,9 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.navigation.usesTwoPanes
+import com.azimulkabir.actua.ui.components.SidePane
+import com.azimulkabir.actua.ui.components.firstPane
+import com.azimulkabir.actua.ui.components.animatedPaneShare
 import com.azimulkabir.actua.ui.components.LocalOpenedElements
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
@@ -466,6 +470,9 @@ fun BudgetScreen(
     val listState = rememberLazyListState()
     val motion = actuaMotion()
     val expressive = isExpressive()
+    // On a wide window a category opens beside the table instead of over it.
+    val twoPanes = usesTwoPanes()
+    val paneShare = animatedPaneShare(twoPanes && categoryDetails != null)
     // Where the last tap was, as a fraction of the height: a category grows out of the row that was tapped.
     var lastTap by remember { mutableFloatStateOf(0.5f) }
     var editingOrder by rememberSaveable(storedBudgetId) { mutableStateOf(false) }
@@ -526,7 +533,9 @@ fun BudgetScreen(
 
     CompositionLocalProvider(LocalShowBalancePills provides showBalancePills, LocalShowGoalIcons provides showGoalIcons, LocalTableStyle provides tableStyle,
         LocalBudgetMonth provides month,
-        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(modifier.fillMaxSize().budgetPage(covered = categoryDetails != null)) {
+        LocalRoundedBands provides rememberRoundedBands(tableStyle == TableStyle.Flat, headerless = favoritesOnly)) { BoxWithConstraints(
+            Modifier.firstPane(paneShare).then(modifier).fillMaxSize().budgetPage(covered = categoryDetails != null && !twoPanes),
+        ) {
         val screenWidth = maxWidth
         moneyFlights?.Overlay(hideDecimalPlaces, this)
         Column(
@@ -1240,13 +1249,14 @@ fun BudgetScreen(
         )
     }
     val detailsDirection = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
-    AnimatedContent(
+    SidePane(twoPanes, paneShare) { AnimatedContent(
         targetState = categoryDetails,
         modifier = Modifier.fillMaxSize(),
         contentKey = { it?.second?.categoryKey },
         transitionSpec = {
             val row = TransformOrigin(0.5f, lastTap)
             when {
+                twoPanes -> motion.screenSwitch()
                 !expressive -> motion.pageChange(forward = targetState != null, direction = detailsDirection)
                 targetState != null -> motion.openFrom(row, CATEGORY_ROW_SCALE)
                 else -> motion.closeTo(row, CATEGORY_ROW_SCALE)
@@ -1297,7 +1307,7 @@ fun BudgetScreen(
             scheduleFunding = scheduleFunding,
             showNotes = showNotes,
         )
-    }
+    } }
     movingBudget?.let { (group, category) ->
         EditBudgetAmountSheet(
             conventionalAmountEntry = conventionalAmountEntry,

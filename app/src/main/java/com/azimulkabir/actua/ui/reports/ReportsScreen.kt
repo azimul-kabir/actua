@@ -1,5 +1,9 @@
 package com.azimulkabir.actua.ui.reports
 
+import com.azimulkabir.actua.ui.navigation.usesTwoPanes
+import com.azimulkabir.actua.ui.components.SidePane
+import com.azimulkabir.actua.ui.components.firstPane
+import com.azimulkabir.actua.ui.components.animatedPaneShare
 import com.azimulkabir.actua.ui.components.PageBackHandler
 import com.azimulkabir.actua.ui.reports.charts.rememberChartMorph
 import com.azimulkabir.actua.ui.components.ActuaToggleChip
@@ -377,10 +381,13 @@ fun ReportsScreen(
         }
     }
     // While the full-screen view covers the dashboard, hide it from accessibility services.
-    val covered = expandedWidgetId != null || isCreatingReport || editingReport != null
+    // On a wide window the report opens beside the dashboard instead of over it.
+    val twoPanes = usesTwoPanes()
+    val paneShare = animatedPaneShare(twoPanes && expandedWidgetId != null)
+    val covered = (expandedWidgetId != null && !twoPanes) || isCreatingReport || editingReport != null
     val pageModifier = if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()
     Box(modifier.fillMaxSize()) {
-    ReportsPage(expressive, titleState, pageModifier, actions = {
+    ReportsPage(expressive, titleState, Modifier.firstPane(paneShare).then(pageModifier), actions = {
         // As in the toolbar below, there is nothing to manage until a dashboard has loaded.
         if (!isLoading || selected != null) {
             if (showManage) manageButton()
@@ -564,7 +571,7 @@ fun ReportsScreen(
                     loading = false
                 }
             }
-            FullScreenWidget(
+            SidePane(twoPanes, paneShare) { FullScreenWidget(
                 widget = ranged ?: base,
                 hideDecimals = hideDecimalPlaces,
                 showSummary = showReportSummary,
@@ -579,7 +586,7 @@ fun ReportsScreen(
                 onBack = { expandedWidgetId = null },
                 backEnabled = currentDrill == null,
                 onExportCsv = onExportReportCsv,
-            )
+            ) }
         }
     }
     if (describingReport) {

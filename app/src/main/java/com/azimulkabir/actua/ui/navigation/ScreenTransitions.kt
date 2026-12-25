@@ -1,5 +1,7 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.components.backPreview
+import com.azimulkabir.actua.ui.components.PaneShare
 import com.azimulkabir.actua.ui.components.BackPreview
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
@@ -31,7 +33,6 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.components.LocalOpenedElements
@@ -44,22 +45,6 @@ import com.azimulkabir.actua.ui.components.transactionElement
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
-
-/** The second pane gets a little more than half: registers have more in a row than the list of accounts. */
-private const val PaneShare = 0.54f
-
-/** Shrinks and rounds the open screen towards the edge opposite the back gesture. */
-private fun Modifier.backPreview(preview: BackPreview): Modifier = graphicsLayer {
-    val progress = preview.progress.value.coerceIn(0f, 1f)
-    if (progress == 0f) return@graphicsLayer
-    val scale = 1f - 0.1f * progress
-    scaleX = scale
-    scaleY = scale
-    val direction = if (preview.fromLeftEdge) 1f else -1f
-    translationX = direction * (size.width * (1f - scale) / 2f - 8.dp.toPx() * progress)
-    shape = RoundedCornerShape(32.dp * progress)
-    clip = true
-}
 
 /**
  * One screen of the main navigation. [register] is set when it is an account's register in a pane of its own: the
