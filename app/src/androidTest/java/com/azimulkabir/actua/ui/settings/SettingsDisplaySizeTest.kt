@@ -29,8 +29,8 @@ class SettingsDisplaySizeTest {
 
     private val activity get() = composeRule.activity
 
-    @Before @After fun clearPreferences() {
-        activity.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit().clear().commit()
+    @Before @After fun clearDisplaySize() {
+        activity.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit().remove("display_size").commit()
     }
 
     @Test

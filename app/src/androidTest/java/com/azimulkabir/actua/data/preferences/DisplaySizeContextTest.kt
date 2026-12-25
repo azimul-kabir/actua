@@ -18,8 +18,8 @@ class DisplaySizeContextTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val phoneDensity get() = context.resources.displayMetrics.densityDpi
 
-    @Before @After fun clearPreferences() {
-        context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit().clear().commit()
+    @Before @After fun clearDisplaySize() {
+        context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit().remove("display_size").commit()
     }
 
     @Test fun theChoiceIsSavedAndStartsAtTheDefault() {
