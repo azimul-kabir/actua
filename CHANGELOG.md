@@ -32,6 +32,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - The Balance total in the Budget table’s overview is plain text without a pill in the new design ([#2385](https://github.com/azimul-kabir/actua/pull/2385))
 - New installs start with status dots, balance pills and goal icons off and category icons on in Budget ([#2380](https://github.com/azimul-kabir/actua/pull/2380))
 - Budget’s Plan view no longer repeats the goal type as text under a category’s name while goal icons are on ([#2389](https://github.com/azimul-kabir/actua/pull/2389))
+- Settings dropdowns in the new design mark the current choice and open as wide as their row ([#2391](https://github.com/azimul-kabir/actua/pull/2391))
 
 ### Fixed
 
