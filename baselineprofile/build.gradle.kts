@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.azimulkabir.actua.baselineprofile"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     compileOptions {

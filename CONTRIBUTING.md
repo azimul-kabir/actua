@@ -39,7 +39,7 @@ they come from contributors.
 
 ## Building and testing
 
-Use the committed Gradle wrapper (`./gradlew`). You need the Android SDK 37; `minSdk` is 28. The Gradle daemon
+Use the committed Gradle wrapper (`./gradlew`). You need the Android SDK 37.1; `minSdk` is 28. The Gradle daemon
 toolchain and dependency versions are set in `gradle/gradle-daemon-jvm.properties` and `gradle/libs.versions.toml`.
 
 There is one flavor, `playstore`, and test and lint tasks name it explicitly:

@@ -1,7 +1,7 @@
 name: Setup Android build toolchain
 description: >
-  Installs the JDK, Android SDK platform tools, the canary compile SDK
-  platform this project targets, and Gradle with its cache. Centralizes
+  Installs the JDK, Android SDK platform tools, the compile SDK platform
+  this project targets, and Gradle with its cache. Centralizes
   the toolchain bootstrap shared by every Android workflow so it only
   needs to be fixed in one place.
 
@@ -29,10 +29,7 @@ runs:
 
     - name: Install Android 17 compile SDK
       shell: bash
-      run: |
-        curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
-        export PATH="$HOME/.local/bin:$PATH"
-        android --sdk="$ANDROID_SDK_ROOT" sdk install --canary platforms/android-37
+      run: sdkmanager --install "platforms;android-37.1"
 
     # Maven Central answers 429 when many jobs download at once. Gradle gives up after 3 tries in 3 seconds;
     # 7 tries wait about a minute in all.
