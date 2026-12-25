@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.search
 
 import com.azimulkabir.actua.ui.components.PageBackHandler
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -69,8 +70,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.Role
+import com.azimulkabir.actua.data.search.NameMatch
+import com.azimulkabir.actua.data.search.NameMatches
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
-import com.azimulkabir.actua.data.search.SearchWords
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.components.EmptyStateArt
@@ -79,6 +81,15 @@ import com.azimulkabir.actua.ui.transactions.TransactionRow
 import com.azimulkabir.actua.ui.transactions.rememberClearedToggle
 
 private enum class SearchFilter(val label: String) { ALL("All"), TRANSACTIONS("Transactions"), ACCOUNTS("Accounts"), PAYEES("Payees"), CATEGORIES("Categories") }
+
+private enum class ResultKind(@param:StringRes val label: Int) {
+    ACCOUNT(R.string.search_kind_account), CATEGORY(R.string.search_kind_category), PAYEE(R.string.search_kind_payee),
+}
+
+/** An account, category or payee found by its name. */
+private class NameResult(val kind: ResultKind, val name: String, val detail: String = "")
+
+private const val TOP_MATCHES = 4
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -143,10 +154,32 @@ fun GlobalSearchScreen(
     val lastResults = remember { arrayOf(emptyList<Transaction>()) }
     val shownTransactions = if (expressive && loading && page == 0) lastResults[0] else matchingTransactions
     SideEffect { lastResults[0] = shownTransactions }
-    val words = remember(term) { SearchWords.of(term) }
-    val matchingAccounts = remember(words, accounts) { accounts.filter { SearchWords.matches(it.name, words) } }
-    val matchingPayees = remember(words, payees) { payees.filter { SearchWords.matches(it, words) }.take(20) }
-    val matchingCategories = remember(words, categories) { categories.filter { SearchWords.matches(it, words) }.take(20) }
+    val rankedAccounts = remember(term, accounts) {
+        NameMatches.ranked(accounts.map { NameResult(ResultKind.ACCOUNT, it.name, it.type) }, term) { it.name }
+    }
+    val rankedPayees = remember(term, payees) {
+        NameMatches.ranked(payees.map { NameResult(ResultKind.PAYEE, it) }, term) { it.name }
+    }
+    val rankedCategories = remember(term, categories) {
+        NameMatches.ranked(categories.map { NameResult(ResultKind.CATEGORY, it) }, term) { it.name }
+    }
+    // Shown above the transactions, which would otherwise bury a name that is what was searched for.
+    val topMatches = remember(rankedAccounts, rankedPayees, rankedCategories, filter) {
+        if (filter != SearchFilter.ALL) emptyList()
+        else NameMatches.best(listOf(rankedAccounts, rankedCategories, rankedPayees), TOP_MATCHES)
+    }
+    fun belowTop(ranked: List<Pair<NameResult, NameMatch>>) = ranked.map { it.first }.filterNot { result -> topMatches.any { it === result } }
+    val matchingAccounts = remember(rankedAccounts, topMatches) { belowTop(rankedAccounts) }
+    val matchingPayees = remember(rankedPayees, topMatches) { belowTop(rankedPayees).take(20) }
+    val matchingCategories = remember(rankedCategories, topMatches) { belowTop(rankedCategories).take(20) }
+    val openName: (NameResult) -> Unit = { result ->
+        when (result.kind) {
+            ResultKind.ACCOUNT -> onAccountClick(result.name)
+            ResultKind.CATEGORY -> onCategoryClick(result.name)
+            ResultKind.PAYEE -> onPayeeClick(result.name)
+        }
+    }
+    val topMatchesTitle = stringResource(R.string.search_top_matches)
 
     PageBackHandler(onBack = onBack)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -225,6 +258,9 @@ fun GlobalSearchScreen(
                 modifier = (if (expressive) Modifier.fillMaxWidth() else Modifier).padding(24.dp))
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
+                searchSection(topMatchesTitle, topMatches, expressive, { "${it.kind}-${it.name}" }) { result ->
+                    SearchRow(result.name, term, stringResource(result.kind.label), onClick = { openName(result) })
+                }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.TRANSACTIONS) {
                     searchSection("Transactions", shownTransactions, expressive, { it.id }) { transaction ->
                         TransactionRow(
@@ -259,14 +295,14 @@ fun GlobalSearchScreen(
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.ACCOUNTS) {
                     searchSection("Accounts", matchingAccounts, expressive, { it.name }) { account ->
-                        SearchRow(account.name, term, account.type, onClick = { onAccountClick(account.name) })
+                        SearchRow(account.name, term, account.detail, onClick = { openName(account) })
                     }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.PAYEES) {
-                    searchSection("Payees", matchingPayees, expressive, { it }) { payee -> SearchRow(payee, term, onClick = { onPayeeClick(payee) }) }
+                    searchSection("Payees", matchingPayees, expressive, { it.name }) { payee -> SearchRow(payee.name, term, onClick = { openName(payee) }) }
                 }
                 if (filter == SearchFilter.ALL || filter == SearchFilter.CATEGORIES) {
-                    searchSection("Categories", matchingCategories, expressive, { it }) { category -> SearchRow(category, term, onClick = { onCategoryClick(category) }) }
+                    searchSection("Categories", matchingCategories, expressive, { it.name }) { category -> SearchRow(category.name, term, onClick = { openName(category) }) }
                 }
             }
         }

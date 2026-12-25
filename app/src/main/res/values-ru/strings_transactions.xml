@@ -112,6 +112,10 @@
     <string name="transactions_export_csv_filename">Транзакции %1$s.csv</string>
     <string name="transactions_export_shown_csv">Экспортировать показанные транзакции в CSV</string>
     <string name="transactions_export_shown_csv_filename">Транзакции Actua.csv</string>
+    <string name="search_top_matches">Лучшие совпадения</string>
+    <string name="search_kind_account">Счёт</string>
+    <string name="search_kind_category">Категория</string>
+    <string name="search_kind_payee">Получатель</string>
     <string name="search_export_csv">Экспортировать все подходящие транзакции в CSV</string>
     <string name="search_export_csv_filename">Результаты поиска Actua.csv</string>
     <string name="transactions_reconcile">Сверить</string>

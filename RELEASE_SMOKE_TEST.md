@@ -176,6 +176,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Verify transfer and blank payees never record a location and same-payee samples within 500 metres are deduplicated.
 - [ ] Delete one saved location, then clear all for a payee, sync, and verify the tombstones are reflected in Actual.
 - [ ] Global search finds transactions, accounts, payees, categories, notes and transfers. With **Uncleared** chosen on the Transactions tab it still finds cleared ones.
+- [ ] In Global Search with **All** chosen, type an account’s name: the account comes first under **Top matches** and isn’t repeated below. A type chip shows only that type.
 - [ ] Search two words that sit in different fields, such as a payee and a category, a note and an amount, or a payee and a month name: only transactions with both show, in Global Search and in Transactions.
 - [ ] Search “cafe” for a payee or note with “Café”, and a Russian or Greek word in the other case: both are found, and marked in the new design.
 - [ ] In Transactions search, enter an amount with cents (`42.50`) and a whole number (`42`) and verify they match the absolute amount (including expenses and split lines), and enter a date in the budget's date format (full, short year and day-month) and verify that day's transactions appear.

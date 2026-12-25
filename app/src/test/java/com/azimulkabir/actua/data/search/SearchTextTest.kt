@@ -31,7 +31,7 @@ class SearchTextTest {
 
     @Test
     fun namesAndHighlightsFollowTheSameRules() {
-        assertTrue(SearchWords.matches("Café Муравей", listOf("cafe", "МУРАВЕЙ")))
+        assertEquals(NameMatch.EXACT, NameMatches.of("Café Муравей", "cafe МУРАВЕЙ"))
         assertEquals(listOf(4..7), SearchWords.ranges("The Café", listOf("cafe")))
     }
 }
