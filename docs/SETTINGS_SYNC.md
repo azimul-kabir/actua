@@ -49,7 +49,7 @@ Actual ignores both rows and keeps calendar months, so its amounts differ while 
 
 ## On the device
 
-The settings are kept per budget (`<key>@<budgetId>` in `display_preferences`; the month start in `home_preferences`), so a change in one budget never reaches another. A budget with no value of its own starts from the older app-wide one.
+The settings are kept per budget (`<key>@<budgetId>` in `display_preferences`; the month start in `home_preferences`), so a change in one budget never reaches another. A budget with no value of its own starts from the older app-wide one, which a new install sets to off for balance pills and goal icons.
 
 ## Reconciling
 

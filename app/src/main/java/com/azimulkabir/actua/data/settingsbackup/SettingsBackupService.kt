@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.settingsbackup
 
 import android.content.Context
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.security.BudgetEncryptionKeyStore
 import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.sync.LoadedEncryptionKey
@@ -62,6 +63,8 @@ class SettingsBackupService(context: Context) {
     )
 
     fun restore(snapshot: SettingsSnapshot, restoreLogin: Boolean): SettingsRestoreSummary {
+        DisplayPreferences(appContext)
+            .dropNewInstallDefaultsMissingFrom(snapshot.preferences["display_preferences"].orEmpty().keys)
         for ((file, values) in snapshot.preferences) {
             if (file !in SettingsBackupPolicy.included) continue
             val editor = appContext.getSharedPreferences(file, Context.MODE_PRIVATE).edit()

@@ -2,7 +2,8 @@ package com.azimulkabir.actua.data.preferences
 
 /**
  * The Budget tab's device-local display switches, grouped so the screen, the options sheet and
- * [DisplayPreferences] pass them as one value. Defaults are the stored defaults.
+ * [DisplayPreferences] pass them as one value. Defaults are what
+ * an unset switch reads as; a new install starts with some of them stored differently.
  */
 data class BudgetDisplayOptions(
     val showOverview: Boolean = true,
