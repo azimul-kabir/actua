@@ -2,7 +2,8 @@ name: Android CI
 
 on:
   pull_request:
-    branches: [main]
+    # Pull requests stacked on another one (the Material 3 Expressive series) target its branch, not main.
+    branches: [main, 'feature/expressive-**']
   push:
     branches: [main]
   workflow_dispatch:
@@ -85,5 +86,60 @@ jobs:
             app/build/reports/tests/
             app/build/test-results/
             app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+          retention-days: 7
+
+  screenshots:
+    name: Screenshot tests
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.android_changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android-toolchain
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      # Robolectric downloads its Android runtime while the tests run, outside Gradle's own cache.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+      - name: Compare screenshots with the reference images
+        id: verify
+        run: ./gradlew --no-daemon --stacktrace verifyRoborazziPlaystoreInstrumented -Pscreenshots
+      - name: Record the current screens for review
+        if: ${{ failure() && steps.verify.outcome == 'failure' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/differences"
+          cp -r app/build/outputs/roborazzi/. "$RUNNER_TEMP/differences/" || true
+          ./gradlew --no-daemon --stacktrace recordRoborazziPlaystoreInstrumented -Pscreenshots
+          {
+            echo '### Screens that changed'
+            echo
+            echo 'The `screenshot-differences` artifact shows each one before, after and compared. If the change is'
+            echo 'intended, copy the `recorded-screenshots` artifact over `app/src/test/screenshots` and commit it.'
+            echo
+            git status --porcelain --untracked-files=all app/src/test/screenshots | sed 's/^/- `/; s/$/`/'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the differences
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-differences
+          path: |
+            ${{ runner.temp }}/differences/
+            app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload the recorded screens
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: recorded-screenshots
+          path: app/src/test/screenshots/
           if-no-files-found: ignore
           retention-days: 7

@@ -106,6 +106,9 @@ per variant from `app/src/main/shortcuts/shortcuts.xml`, whose
 ./gradlew testPlaystoreInstrumentedUnitTest --tests '*SyncCoreFixtureTest'
 ```
 
+UI changes are also checked against reference images; see
+[docs/SCREENSHOT_TESTS.md](docs/SCREENSHOT_TESTS.md) for running and updating them.
+
 Add meaningful regression coverage for changed behavior. Keep pure logic tests
 in `src/test` and Android/SQLite/Keystore tests in `src/androidTest`, mirroring
 packages. Never weaken assertions or regenerate upstream sync fixtures merely
