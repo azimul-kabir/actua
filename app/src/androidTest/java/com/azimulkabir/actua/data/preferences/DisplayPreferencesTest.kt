@@ -352,4 +352,17 @@ class DisplayPreferencesTest {
             budgets.budgetId = before
         }
     }
+
+    @Test fun keepReceiptPhotosStartsOffAndIsRemembered() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val stored = context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE)
+        stored.edit().remove("keep_receipt_photos").commit()
+        try {
+            assertFalse(DisplayPreferences(context).keepReceiptPhotos)
+            DisplayPreferences(context).keepReceiptPhotos = true
+            assertEquals(true, DisplayPreferences(context).keepReceiptPhotos)
+        } finally {
+            stored.edit().remove("keep_receipt_photos").commit()
+        }
+    }
 }

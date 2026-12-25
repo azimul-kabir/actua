@@ -68,6 +68,8 @@
     <string name="settings_keep_last_transaction_date_description">Neue Transaktionen beginnen mit dem Datum der zuletzt hinzugefügten, bis du die App schließt</string>
     <string name="settings_show_balance_impact">Saldoauswirkung anzeigen</string>
     <string name="settings_show_balance_impact_description">Kurz zeigen, wie eine Buchung den Saldo ihrer Kategorie verändert hat</string>
+    <string name="settings_keep_receipt_photos">Belegfotos behalten</string>
+    <string name="settings_keep_receipt_photos_description">Nach jedem Scan ist das Behalten des Fotos schon eingeschaltet. Vor dem Speichern lässt es sich für eine Buchung ausschalten.</string>
     <string name="settings_account_monthly_summary">Monatszusammenfassung des Kontos</string>
     <string name="settings_account_monthly_summary_description">Einnahmen, Ausgaben und Netto oben bei den Konten anzeigen</string>
     <string name="settings_current_balance_summary">Zusammenfassung des aktuellen Saldos</string>

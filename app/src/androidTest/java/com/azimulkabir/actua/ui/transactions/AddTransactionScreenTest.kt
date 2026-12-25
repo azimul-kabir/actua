@@ -1,9 +1,14 @@
 package com.azimulkabir.actua.ui.transactions
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
@@ -25,6 +30,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
+import com.azimulkabir.actua.data.receipts.ReceiptScanner
+import com.azimulkabir.actua.data.receipts.RecognizedLine
 import com.azimulkabir.actua.model.PickerChoices
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
@@ -34,6 +42,7 @@ import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import com.azimulkabir.actua.ui.theme.success
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -429,5 +438,50 @@ class AddTransactionScreenTest {
         compose.onAllNodesWithText(strings.getString(R.string.transaction_add_amount)).assertCountEquals(1)
         compose.onNodeWithText(strings.getString(R.string.transaction_remove_split)).performClick()
         compose.onNodeWithText(strings.getString(R.string.transaction_split_multiple_categories)).performScrollTo().assertExists()
+    }
+
+    @Test fun scannedPhotoStartsKeptOnlyWhenTheSettingIsOn() {
+        val image = File(strings.cacheDir, "receipt-test.png")
+        image.outputStream().use { Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val scanner = object : ReceiptScanner {
+            override fun newCaptureUri(): Uri = error("not used")
+            override suspend fun recognize(image: Uri) = listOf(
+                RecognizedLine("Corner Shop", 0, 0, 100, 20), RecognizedLine("TOTAL 12.50", 0, 40, 100, 60),
+            )
+            override suspend fun recognize(bitmap: Bitmap) = emptyList<RecognizedLine>()
+            override fun discard(image: Uri) = Unit
+        }
+        val preferences = DisplayPreferences(strings)
+        var shared by mutableStateOf<Uri?>(null)
+        var kept: File? = null
+        try {
+            preferences.keepReceiptPhotos = false
+            compose.setContent {
+                MaterialTheme {
+                    AddTransactionScreen(
+                        editing = null, onBack = {}, onSave = {},
+                        receiptScanner = scanner,
+                        sharedReceiptImage = shared,
+                        onSharedReceiptImageRead = { shared = null },
+                        onKeptReceiptPhotoChange = { kept = it },
+                    )
+                }
+            }
+            val keepLabel = strings.getString(R.string.receipt_photo_keep)
+            compose.runOnIdle { shared = Uri.fromFile(image) }
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(keepLabel).fetchSemanticsNodes().isNotEmpty() }
+            compose.runOnIdle { assertNull(kept) }
+
+            preferences.keepReceiptPhotos = true
+            compose.runOnIdle { shared = Uri.fromFile(image) }
+            compose.waitUntil(10_000) { kept != null }
+
+            // The choice still belongs to the transaction.
+            compose.onNodeWithText(keepLabel).performClick()
+            compose.runOnIdle { assertNull(kept) }
+        } finally {
+            preferences.keepReceiptPhotos = false
+            image.delete()
+        }
     }
 }

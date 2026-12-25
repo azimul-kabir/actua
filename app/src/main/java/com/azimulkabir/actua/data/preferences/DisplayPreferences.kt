@@ -426,6 +426,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(SHOW_BALANCE_IMPACT, true)
         set(value) { preferences.edit().putBoolean(SHOW_BALANCE_IMPACT, value).apply() }
 
+    /** Whether "Keep the receipt photo" starts on after a scan; it can still be turned off per transaction. */
+    var keepReceiptPhotos: Boolean
+        get() = preferences.getBoolean(KEEP_RECEIPT_PHOTOS, false)
+        set(value) { preferences.edit().putBoolean(KEEP_RECEIPT_PHOTOS, value).apply() }
+
     var conventionalAmountEntry: Boolean
         get() = syncedSwitch(CONVENTIONAL_AMOUNT_ENTRY, false)
         set(value) { preferences.edit().putBoolean(syncedSwitchKey(CONVENTIONAL_AMOUNT_ENTRY), value).apply() }
@@ -568,6 +573,7 @@ class DisplayPreferences(context: Context) {
         const val CONVENTIONAL_AMOUNT_ENTRY = "conventional_amount_entry"
         const val KEEP_LAST_TRANSACTION_DATE = "keep_last_transaction_date"
         const val SHOW_BALANCE_IMPACT = "show_balance_impact"
+        const val KEEP_RECEIPT_PHOTOS = "keep_receipt_photos"
         const val SHOW_BOTTOM_NAVIGATION_LABELS = "show_bottom_navigation_labels"
         const val HIDE_TAB_BAR_ON_SCROLL = "hide_tab_bar_on_scroll"
         const val TRANSACTION_BUTTON_ON_LEFT = "transaction_button_on_left"

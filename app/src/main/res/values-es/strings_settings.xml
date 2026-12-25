@@ -417,6 +417,8 @@
     <string name="settings_keep_last_transaction_date_description">Las transacciones nuevas empiezan con la fecha de la última que añadiste, hasta que cierres la aplicación</string>
     <string name="settings_show_balance_impact">Mostrar impacto en el saldo</string>
     <string name="settings_show_balance_impact_description">Muestra brevemente cómo una transacción cambió el saldo de su categoría</string>
+    <string name="settings_keep_receipt_photos">Conservar las fotos de recibos</string>
+    <string name="settings_keep_receipt_photos_description">Tras cada escaneo, la opción de conservar la foto ya está activada. Puedes desactivarla en una transacción antes de guardarla.</string>
     <string name="settings_greeting">Saludo</string>
     <string name="settings_greeting_description">Un saludo amable con algunos recuentos de tu presupuesto, una vez al día en tu página de inicio y en Inicio. Nunca muestra importes.</string>
     <string name="settings_greeting_nickname">Apodo</string>
