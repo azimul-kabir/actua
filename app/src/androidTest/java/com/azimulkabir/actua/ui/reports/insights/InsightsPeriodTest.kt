@@ -65,6 +65,6 @@ class InsightsPeriodTest {
         // Net worth has no period of its own.
         compose.onNodeWithText("Net worth").performScrollTo().performClick()
         shown.assertDoesNotExist()
-        compose.onNodeWithText("Insights").assertExists()
+        compose.onNodeWithText("Reports").assertExists()
     }
 }
