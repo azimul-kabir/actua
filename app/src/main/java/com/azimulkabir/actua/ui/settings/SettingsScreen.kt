@@ -8,9 +8,7 @@ import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeLeft
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.components.ActuaLoading
-import com.azimulkabir.actua.ui.components.CollapsingTitlePage
-import com.azimulkabir.actua.ui.components.CollapsingTitleState
-import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
+import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
@@ -444,14 +442,10 @@ internal fun SettingsScreen(
             if (openRequest.tag == null) onRequestHandled()
         }
     }
-    val titleState = rememberCollapsingTitleState()
     RootRequestEffect(returnToRootRequest) {
         appearanceFromSupport = false
         if (destination != SettingsPage.Manage) page = SettingsPage.Manage
-        else {
-            scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
-            titleState.expand()
-        }
+        else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
     }
     PageBackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
     val motion = actuaMotion()
@@ -504,7 +498,6 @@ internal fun SettingsScreen(
         } else SettingsPageFrame(
             title = stringResource(shownPage.titleRes),
             onBack = if (shownPage != SettingsPage.Manage) ::navigateBack else null,
-            titleState = titleState,
             scrollState = scrollStates.getValue(shownPage),
         ) {
             when (shownPage) {
@@ -1497,19 +1490,18 @@ private fun currencyLabel(code: String, noneLabel: String): String =
     } ?: code.ifBlank { noneLabel }
 
 /**
- * One settings page. Its header scrolls with the rows, except on the Manage page in Expressive, which has the large
- * title of a main tab.
+ * One settings page. Its header scrolls with the rows, except on the Manage page in Expressive, where it
+ * stays in place like on the other main tabs.
  */
 @Composable
 private fun SettingsPageFrame(
     title: String,
     onBack: (() -> Unit)?,
-    titleState: CollapsingTitleState,
     scrollState: ScrollState,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isExpressive() && onBack == null) {
-        CollapsingTitlePage(title, titleState) {
+        ActuaTabPage(title) {
             Column(Modifier.fillMaxSize().verticalScroll(scrollState), content = content)
         }
         return

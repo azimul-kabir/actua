@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +41,7 @@ fun ActuaScreenHeader(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     titleEmoji: String? = null,
+    titleMaxLines: Int = Int.MAX_VALUE,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -63,7 +67,10 @@ fun ActuaScreenHeader(
             style = screenTitleStyle(),
             modifier = Modifier
                 .weight(1f)
-                .padding(start = if (onBack != null) Spacing.xs else Spacing.none),
+                .padding(start = if (onBack != null) Spacing.xs else Spacing.none)
+                .semantics { heading() },
+            maxLines = titleMaxLines,
+            overflow = TextOverflow.Ellipsis,
         )
         actions()
     }

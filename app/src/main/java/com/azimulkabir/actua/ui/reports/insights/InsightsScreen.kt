@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.reports.insights
 
 import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.theme.screenTitleStyle
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
@@ -304,7 +305,7 @@ private fun Header(
             )
         } else Text(
             stringResource(R.string.insights_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = screenTitleStyle(),
             modifier = Modifier.weight(1f).semantics { heading() },
         )
         Box {
