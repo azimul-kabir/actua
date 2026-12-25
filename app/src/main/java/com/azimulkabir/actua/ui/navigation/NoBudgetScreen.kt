@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.CircularProgressIndicator
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -195,7 +195,7 @@ internal fun NoBudgetScreen(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
+                        ActuaLoading(modifier = Modifier.padding(end = 12.dp))
                         Text(stringResource(R.string.navigation_loading_backups))
                     }
                 } else if (remoteBackups.isEmpty()) {
@@ -286,7 +286,7 @@ internal fun NoBudgetScreen(
                         restoreSelectedBackup(selectedRemoteBackup!!, passphraseInput.trim())
                     },
                 ) {
-                    if (driveLoading) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                    if (driveLoading) ActuaLoading(Modifier.padding(end = 8.dp))
                     Text(stringResource(R.string.navigation_restore))
                 }
             },

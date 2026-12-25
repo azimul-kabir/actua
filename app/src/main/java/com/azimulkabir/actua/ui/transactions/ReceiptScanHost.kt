@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import android.content.ActivityNotFoundException
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -302,7 +302,7 @@ internal fun ReceiptScanHost(
             confirmButton = {},
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CircularProgressIndicator(modifier = Modifier.padding(4.dp))
+                    ActuaLoading(modifier = Modifier.padding(4.dp))
                     Text(stringResource(if (waitingForAi) R.string.receipt_ai_reading else R.string.scan_receipt_reading))
                 }
             },

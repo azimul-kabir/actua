@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.accounts
 
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.background
+import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.isFlatLayout
@@ -75,7 +76,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -426,9 +426,8 @@ fun AccountsScreen(
             // (O(accounts x creditCards) overall), instead of a single O(creditCards) pass.
             val creditCardByAccountId = remember(creditCards) { creditCards.associateBy { it.accountId } }
 
-            val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
             val motion = actuaMotion()
-            PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = { haptics.refresh(); onRefresh() }, modifier = Modifier.fillMaxSize()) {
+            ActuaPullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),

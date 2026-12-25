@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.navigation
 
+import com.azimulkabir.actua.ui.components.ActuaLinearLoading
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -149,7 +149,7 @@ internal fun UnopenedBudgetRecoveryDialog(
                 ) {
                     Text(stringResource(R.string.navigation_unopened_budget_message))
                     if (loaded) unsyncedText?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    if (!loaded || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (!loaded || busy) ActuaLinearLoading(Modifier.fillMaxWidth())
                     val enabled = loaded && !busy
                     OutlinedButton(shape = actuaButtonShape(), 
                         enabled = enabled,
@@ -192,7 +192,7 @@ internal fun UnopenedBudgetRecoveryDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.navigation_unopened_budget_redownload_message))
                     unsyncedText?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (busy) ActuaLinearLoading(Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
@@ -248,7 +248,7 @@ internal fun UnopenedBudgetRecoveryDialog(
                             )
                         }
                     }
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (busy) ActuaLinearLoading(Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
@@ -285,7 +285,7 @@ internal fun UnopenedBudgetRecoveryDialog(
                     if (!budget.isUserLocalOnly) unsyncedText?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Text(stringResource(R.string.navigation_unopened_budget_delete_message))
                     if (budget.isServerBacked) Text(stringResource(R.string.navigation_unopened_budget_delete_server_note))
-                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (busy) ActuaLinearLoading(Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {

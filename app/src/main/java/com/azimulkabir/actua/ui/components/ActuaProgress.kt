@@ -1,0 +1,131 @@
+package com.azimulkabir.actua.ui.components
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LoadingIndicatorDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.actuaPillShape
+import com.azimulkabir.actua.ui.theme.isExpressive
+import com.azimulkabir.actua.ui.theme.systemAnimationsEnabled
+
+/*
+ * Waiting and progress. Material's loading indicator is still experimental, so it is only used in this file.
+ */
+
+/** A wait of unknown length: Material's spinner in Classic, the shape-changing loading indicator in Expressive. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ActuaLoading(
+    modifier: Modifier = Modifier,
+    strokeWidth: Dp = ProgressIndicatorDefaults.CircularStrokeWidth,
+) {
+    when {
+        !isExpressive() -> CircularProgressIndicator(modifier, strokeWidth = strokeWidth)
+        rememberAnimationsEnabled() -> LoadingIndicator(modifier)
+        // The indicator would still jump from shape to shape, so hold one shape and keep announcing a wait.
+        else -> Box(
+            modifier
+                .progressSemantics()
+                .size(LoadingIndicatorDefaults.ContainerWidth, LoadingIndicatorDefaults.ContainerHeight),
+        ) {
+            LoadingIndicator(progress = { 1f }, modifier = Modifier.fillMaxSize().clearAndSetSemantics {})
+        }
+    }
+}
+
+/** A longer piece of work of unknown length, across the width it is given. */
+@Composable
+fun ActuaLinearLoading(modifier: Modifier = Modifier) {
+    if (isExpressive()) LinearWavyProgressIndicator(modifier) else LinearProgressIndicator(modifier)
+}
+
+/** How far along a single goal is, such as a loan being paid off. Use [ActuaProgressBar] where many are listed. */
+@Composable
+fun ActuaProgress(progress: Float, modifier: Modifier = Modifier) {
+    if (!isExpressive()) {
+        LinearProgressIndicator(progress = { progress }, modifier = modifier)
+        return
+    }
+    val shown by animateFloatAsState(progress, actuaMotion().progress(0), label = "progress")
+    LinearWavyProgressIndicator(
+        progress = { shown },
+        modifier = modifier,
+        waveSpeed = if (rememberAnimationsEnabled()) WavyProgressIndicatorDefaults.LinearDeterminateWavelength else 0.dp,
+    )
+}
+
+/** A flat bar for lists of categories, where waves on every row would be too busy. In Expressive it glides to a new value. */
+@Composable
+fun ActuaProgressBar(progress: Float, color: Color, trackColor: Color, modifier: Modifier = Modifier) {
+    val expressive = isExpressive()
+    val animated by animateFloatAsState(progress, actuaMotion().progress(0), label = "progressBar")
+    LinearProgressIndicator(
+        progress = { if (expressive) animated else progress },
+        modifier = modifier.clip(actuaPillShape()),
+        color = color,
+        trackColor = trackColor,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
+}
+
+/** Pull to refresh with the haptic tap. In Expressive the indicator changes shape as it is pulled. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ActuaPullToRefreshBox(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val haptics = rememberActuaHaptics()
+    val state = rememberPullToRefreshState()
+    val expressive = isExpressive()
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = { haptics.refresh(); onRefresh() },
+        modifier = modifier,
+        state = state,
+        indicator = {
+            val top = Modifier.align(Alignment.TopCenter)
+            if (expressive) {
+                PullToRefreshDefaults.LoadingIndicator(state = state, isRefreshing = isRefreshing, modifier = top)
+            } else {
+                PullToRefreshDefaults.Indicator(state = state, isRefreshing = isRefreshing, modifier = top)
+            }
+        },
+        content = content,
+    )
+}
+
+@Composable
+private fun rememberAnimationsEnabled(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { systemAnimationsEnabled(context) }
+}

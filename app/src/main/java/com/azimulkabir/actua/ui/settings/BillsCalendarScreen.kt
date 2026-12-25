@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.SkipNext
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
@@ -39,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -195,7 +195,7 @@ fun BillsCalendarScreen(
 
             if (loadedItems == null) {
                 Box(Modifier.fillMaxWidth().padding(36.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    ActuaLoading()
                 }
             } else if (visible.isEmpty()) {
                 Surface(

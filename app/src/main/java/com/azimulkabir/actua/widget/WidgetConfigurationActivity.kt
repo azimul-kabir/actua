@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.widget
 
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -232,7 +232,7 @@ private fun WidgetConfigurationScreen(
                 Modifier.fillMaxSize().padding(padding),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
-            ) { CircularProgressIndicator() }
+            ) { ActuaLoading() }
 
             loaded.isEmpty() -> ConfigurationMessage(
                 stringResource(R.string.widget_no_available_items),

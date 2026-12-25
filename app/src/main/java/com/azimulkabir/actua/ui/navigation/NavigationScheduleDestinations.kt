@@ -9,7 +9,6 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
@@ -19,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import kotlinx.coroutines.launch
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.settings.SchedulesScreen
@@ -358,7 +358,7 @@ internal fun NavigationScheduleScreens(
         } ?: run {
             if (!schedulesLoaded) {
                 Box(contentModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    ActuaLoading()
                 }
             } else {
                 LaunchedEffect(editingScheduleId) { onDetailChange(DetailDestination.Schedules) }

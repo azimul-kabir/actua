@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.CircularProgressIndicator
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -218,7 +218,7 @@ private fun OnboardingChoice(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
         val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-            if (busy) CircularProgressIndicator(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
+            if (busy) ActuaLoading(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
             Text(title)
         }
         val buttonModifier = Modifier.fillMaxWidth().height(52.dp)

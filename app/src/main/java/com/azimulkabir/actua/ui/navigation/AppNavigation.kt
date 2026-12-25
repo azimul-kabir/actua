@@ -68,9 +68,9 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -422,7 +422,7 @@ internal fun SyncStatusBanner(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            CircularProgressIndicator(
+            ActuaLoading(
                 strokeWidth = 2.dp,
                 modifier = Modifier
                     .size(16.dp)
@@ -457,7 +457,7 @@ private fun BudgetSwitchDialog() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                CircularProgressIndicator()
+                ActuaLoading()
                 Text(stringResource(R.string.navigation_loading_budget), style = MaterialTheme.typography.titleMedium)
             }
         }

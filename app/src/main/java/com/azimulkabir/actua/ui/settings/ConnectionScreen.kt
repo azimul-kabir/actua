@@ -43,7 +43,8 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import com.azimulkabir.actua.ui.components.ActuaLinearLoading
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -51,7 +52,6 @@ import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.LinearProgressIndicator
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -288,7 +288,7 @@ internal fun ManualSyncButtonContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (syncing) {
-                CircularProgressIndicator(
+                ActuaLoading(
                     modifier = Modifier
                         .size(16.dp)
                         .testTag("manualSyncButtonIndicator"),
@@ -889,7 +889,7 @@ fun ConnectionScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    if (recoveringFromReset) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (recoveringFromReset) ActuaLinearLoading(Modifier.fillMaxWidth())
                 }
             },
             confirmButton = {
@@ -1449,7 +1449,7 @@ fun ConnectionScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
+                    ActuaLoading(modifier = Modifier.padding(end = 12.dp))
                     Text(stringResource(R.string.loading_backups))
                 }
             } else if (driveBackups.isEmpty()) {
@@ -1536,7 +1536,7 @@ fun ConnectionScreen(
                     restoreDriveStandalone(selectedDriveBackup!!, drivePassphraseInput.trim())
                 },
             ) {
-                if (driveLoading) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                if (driveLoading) ActuaLoading(Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.restore))
             }
         },
@@ -2221,7 +2221,7 @@ fun ConnectionScreen(
                                         },
                                     ) {
                                         if (downloadingId == remote.fileId) {
-                                            CircularProgressIndicator(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
+                                            ActuaLoading(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
                                         }
                                         Text(stringResource(if (local == null) R.string.download else R.string.open))
                                     }
@@ -2299,7 +2299,7 @@ fun ConnectionScreen(
                         value = null,
                         enabled = !backupBusy && downloadingId == null && !syncing,
                         trailing = if (backupBusy) {
-                            { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) }
+                            { ActuaLoading(Modifier.size(18.dp), strokeWidth = 2.dp) }
                         } else null,
                         onClick = {
                             if (backups.any { it is BackupItem.Latest }) {
@@ -2332,7 +2332,7 @@ private fun ConnectionAction(
     busy: Boolean = false,
 ) {
     val content: @Composable RowScope.() -> Unit = {
-        if (busy) CircularProgressIndicator(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
+        if (busy) ActuaLoading(Modifier.padding(end = Spacing.sm).size(18.dp), strokeWidth = 2.dp)
         Text(text)
     }
     if (primary) {

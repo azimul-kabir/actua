@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.home
 
+import com.azimulkabir.actua.ui.components.ActuaProgressBar
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
@@ -59,7 +60,6 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -530,10 +530,9 @@ private fun MonthMetric(label: String, amount: Long, hideDecimals: Boolean, colo
 private fun MonthBar(label: String, fraction: Float, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
-        LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) },
-            modifier = Modifier.weight(1f).height(6.dp).clip(actuaPillShape()), color = color,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp,
-            drawStopIndicator = {})
+        ActuaProgressBar(progress = fraction.coerceIn(0f, 1f), color = color,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.weight(1f).height(6.dp))
     }
 }
 
@@ -577,10 +576,10 @@ private fun TopSpendingRow(category: BudgetCategory, spentCents: Long, largestCe
         }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LinearProgressIndicator(progress = { (spentCents.toFloat() / largestCents.coerceAtLeast(1L)).coerceIn(0f, 1f) },
-                modifier = Modifier.weight(1f).height(6.dp).clip(actuaPillShape()),
+            ActuaProgressBar(progress = (spentCents.toFloat() / largestCents.coerceAtLeast(1L)).coerceIn(0f, 1f),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp, drawStopIndicator = {})
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.weight(1f).height(6.dp))
             val shareLabel = stringResource(R.string.home_share_of_spending, share)
             Text(remember(share) { NumberFormat.getPercentInstance().format(share / 100.0) },
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

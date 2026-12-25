@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.banksync
 
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -414,7 +414,7 @@ private fun GoCardlessSetup(
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                if (institutionsLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                if (institutionsLoading) ActuaLoading(modifier = Modifier.size(20.dp))
             }
             if (institutions.isNotEmpty()) {
                 Box {
@@ -601,7 +601,7 @@ private fun EnableBankingSetup(
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                if (state.banksLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                if (state.banksLoading) ActuaLoading(modifier = Modifier.size(20.dp))
             }
             if (state.banks.isEmpty() && !state.banksLoading) {
                 TextButton(onClick = { onLoadBanks(country) }) { Text(stringResource(R.string.fs_load_banks_for, country)) }
@@ -625,7 +625,7 @@ private fun EnableBankingSetup(
 private fun DiscoveryResults(discovery: DiscoveryState, onLink: (DiscoveredBankAccount) -> Unit) {
     when (discovery) {
         is DiscoveryState.Loading -> Row(Modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp))
+            ActuaLoading(modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.fs_loading))
         }
         is DiscoveryState.Pending -> Text(discovery.message, modifier = Modifier.padding(top = Spacing.sm),
@@ -733,7 +733,7 @@ private fun SyncSettingsSheet(
         ActuaSheetContent {
             ActuaSheetTitle(stringResource(R.string.fs_sync_settings_title, account.name))
             if (!loaded) {
-                CircularProgressIndicator(Modifier.padding(Spacing.screenHorizontal).size(24.dp))
+                ActuaLoading(Modifier.padding(Spacing.screenHorizontal).size(24.dp))
                 return@ActuaSheetContent
             }
             ActuaSheetCard {

@@ -4,6 +4,7 @@ import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeLeft
 import com.azimulkabir.actua.ui.budget.DefaultBudgetSwipeRight
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.transactions.TransactionSwipeAction
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
@@ -56,7 +57,6 @@ import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Sync
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -1710,7 +1710,7 @@ private fun SupportOptionRow(option: SupportOption, isProcessing: Boolean, enabl
         supportingValue = if (isSubscription) null else option.priceLabel,
         enabled = enabled,
         trailing = if (isProcessing) {
-            { CircularProgressIndicator(Modifier.padding(start = Spacing.sm).size(18.dp), strokeWidth = 2.dp) }
+            { ActuaLoading(Modifier.padding(start = Spacing.sm).size(18.dp), strokeWidth = 2.dp) }
         } else {
             null
         },

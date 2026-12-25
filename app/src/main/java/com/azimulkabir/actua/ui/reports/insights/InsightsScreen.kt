@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.SpaceDashboard
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
@@ -87,6 +86,7 @@ import com.azimulkabir.actua.data.insights.SpendingSlice
 import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
@@ -187,7 +187,7 @@ fun InsightsScreen(
             if (engine == null || (tab == InsightsTab.SAVED && savedReports == null)) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        ActuaLoading()
                     }
                 }
             } else when (tab) {
@@ -404,7 +404,7 @@ private fun LazyListScope.overviewItems(engine: InsightsEngine, period: Insights
 
 @Composable
 internal fun Loading() {
-    Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { ActuaLoading() }
 }
 
 @Composable

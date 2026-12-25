@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaLoading
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -460,7 +460,7 @@ fun BackupsScreen(
                         performRemoteRestore(pendingRestoreRemote!!, restorePassphraseInput.trim())
                     },
                 ) {
-                    if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                    if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
                     Text(stringResource(R.string.restore))
                 }
             },
@@ -492,7 +492,7 @@ fun BackupsScreen(
                         }
                     },
                 ) {
-                    if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                    if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
                     Text(stringResource(R.string.restore))
                 }
             },
@@ -619,7 +619,7 @@ fun BackupsScreen(
                                 enabled = !busy && !authState.isAuthenticating,
                                 onClick = { GoogleDriveAuthManager.startAuthorization(context) },
                             ) {
-                                if (authState.isAuthenticating) CircularProgressIndicator(Modifier.padding(end = 4.dp))
+                                if (authState.isAuthenticating) ActuaLoading(Modifier.padding(end = 4.dp))
                                 Text(stringResource(R.string.connect))
                             }
                         } else {
@@ -703,7 +703,7 @@ fun BackupsScreen(
                 shape = MaterialTheme.shapes.large,
                 onClick = { if (backups.any { it is BackupItem.Latest }) confirmBackup = true else makeBackup() },
             ) {
-                if (busy) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                if (busy) ActuaLoading(Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.back_up_now))
             }
             ActuaSecondaryButton(text = stringResource(R.string.import_backup), enabled = !busy, onClick = {

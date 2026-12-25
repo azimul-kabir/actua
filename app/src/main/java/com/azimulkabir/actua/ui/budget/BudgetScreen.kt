@@ -1,8 +1,9 @@
 package com.azimulkabir.actua.ui.budget
 
+import com.azimulkabir.actua.ui.components.ActuaProgressBar
+import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
-import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import com.azimulkabir.actua.ui.theme.layoutAwareShape
@@ -119,12 +120,10 @@ import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
@@ -699,10 +698,9 @@ fun BudgetScreen(
                         (listState.firstVisibleItemIndex == 3 && listState.firstVisibleItemScrollOffset > 0)
                 }
             }
-            val haptics = com.azimulkabir.actua.ui.components.rememberActuaHaptics()
-            PullToRefreshBox(
+            ActuaPullToRefreshBox(
                 isRefreshing = isRefreshing,
-                onRefresh = { haptics.refresh(); onRefresh() },
+                onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize(),
             ) {
             CompositionLocalProvider(LocalTableLayout provides tableLayout) { LazyColumn(
@@ -2982,14 +2980,12 @@ internal fun CategoryProgressBar(
         stringResource(category.progressState.labelRes),
         percent,
     )
-    LinearProgressIndicator(
-        progress = { fraction },
-        modifier = modifier.clip(actuaPillShape()).semantics { stateDescription = description },
+    ActuaProgressBar(
+        progress = fraction,
+        modifier = modifier.semantics { stateDescription = description },
         color = color,
         trackColor = if (!category.usesGoalProgress && category.progressState == BudgetProgressState.FUNDED)
             color.copy(alpha = 0.25f) else colors.surfaceContainerHighest,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
     )
 }
 
