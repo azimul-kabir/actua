@@ -26,6 +26,14 @@ class NameMatchesTest {
     }
 
     @Test
+    fun aMatchThatNeedsTheDetailIsLoose() {
+        val categories = listOf("Rent" to "Home", "Homeware" to "Shopping")
+        val ranked = NameMatches.ranked(categories, "home", detail = { it.second }) { it.first }
+        assertEquals(listOf("Homeware" to NameMatch.STARTS_WITH, "Rent" to NameMatch.CONTAINS), ranked.map { it.first.first to it.second })
+        assertEquals(listOf("Rent"), NameMatches.ranked(categories, "home rent", detail = { it.second }) { it.first }.map { it.first.first })
+    }
+
+    @Test
     fun theBestOfSeveralListsLeavesOutLooseMatches() {
         val accounts = NameMatches.ranked(listOf("My Market", "Supermarket"), "market") { it }
         val payees = NameMatches.ranked(listOf("Market Hall", "Old Market"), "market") { it }

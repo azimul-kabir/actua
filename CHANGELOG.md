@@ -20,6 +20,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - The floating tab bar in the new design now labels only the open tab ([#2331](https://github.com/azimul-kabir/actua/pull/2331))
 - Search now matches several words in different fields, such as “coffee march” or a payee and an amount ([#2348](https://github.com/azimul-kabir/actua/pull/2348))
 - Global search shows the best matching accounts, categories and payees above transactions ([#2350](https://github.com/azimul-kabir/actua/pull/2350))
+- Global search also finds schedules, tags, rules, reports and hidden categories, and lists a category group’s categories ([#2353](https://github.com/azimul-kabir/actua/pull/2353))
 
 ### Fixed
 

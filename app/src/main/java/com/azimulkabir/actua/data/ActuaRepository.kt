@@ -3,6 +3,8 @@ package com.azimulkabir.actua.data
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import com.azimulkabir.actua.data.search.SearchItem
+import com.azimulkabir.actua.data.search.SearchKind
 import com.azimulkabir.actua.data.ai.CategorySuggestions
 import com.azimulkabir.actua.data.ai.PayeeCleanup
 import com.azimulkabir.actua.data.ai.PayeeUsualAccount
@@ -166,6 +168,9 @@ data class NearbyPayeeSummary(
 /** Fixed (not localized) like Actuali, so every device and language shares one payee. */
 const val LOAN_INTEREST_PAYEE = "Interest"
 const val LOAN_ESCROW_PAYEE = "Escrow"
+
+/** The Reports page that lists every custom report. */
+private const val SAVED_REPORTS_PAGE_ID = "saved-reports"
 
 class ActuaRepository(context: Context) {
     private val appContext = context.applicationContext
@@ -1584,6 +1589,30 @@ class ActuaRepository(context: Context) {
     }
 
     /**
+     * What Global Search finds by name, besides rules: accounts, categories (hidden ones too), payees, schedules,
+     * tags and reports. Blocking: call off the main thread.
+     */
+    fun searchItems(): List<SearchItem> {
+        val db = actualDatabase ?: return emptyList()
+        return buildList {
+            accounts().mapTo(this) { SearchItem(SearchKind.ACCOUNT, it.name, detail = it.type) }
+            for (group in db.fetchCategoryGroups()) group.categories.mapTo(this) { category ->
+                SearchItem(SearchKind.CATEGORY, category.name, detail = group.name, hidden = group.hidden || category.hidden)
+            }
+            payeeNames().mapTo(this) { SearchItem(SearchKind.PAYEE, it) }
+            schedules().mapTo(this) { item ->
+                val detail = listOfNotNull(item.payeeName, item.accountName).filter { it.isNotBlank() && it != item.title }
+                SearchItem(SearchKind.SCHEDULE, item.title, item.schedule.id, detail.joinToString(" · "))
+            }
+            db.fetchTags().mapTo(this) { SearchItem(SearchKind.TAG, "#${it.tag}", it.tag, it.description.orEmpty(), it.hidden) }
+            db.fetchDashboardPages().filter { it.name.isNotBlank() }
+                .mapTo(this) { SearchItem(SearchKind.REPORT, it.name, it.id) }
+            // Custom reports are listed together on one page.
+            db.fetchSavedReports().mapTo(this) { SearchItem(SearchKind.REPORT, it.name, SAVED_REPORTS_PAGE_ID) }
+        }
+    }
+
+    /**
      * One page of Global Search. It takes no status filter: the filter chosen on the Transactions
      * tab isn't shown in Global Search, so it must not hide matches there.
      */
@@ -2305,7 +2334,7 @@ class ActuaRepository(context: Context) {
             monthStart = reportMonthStart,
             tags = db.fetchTags(),
         )
-        val pages = dashboards + com.azimulkabir.actua.model.ReportDashboardPage("saved-reports", "Overview", savedWidgets)
+        val pages = dashboards + com.azimulkabir.actua.model.ReportDashboardPage(SAVED_REPORTS_PAGE_ID, "Overview", savedWidgets)
         return ReportSnapshot(
             months,
             categories,

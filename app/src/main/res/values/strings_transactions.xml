@@ -114,6 +114,17 @@
     <string name="search_kind_account">Account</string>
     <string name="search_kind_category">Category</string>
     <string name="search_kind_payee">Payee</string>
+    <string name="search_section_accounts">Accounts</string>
+    <string name="search_section_categories">Categories</string>
+    <string name="search_section_payees">Payees</string>
+    <string name="search_section_schedules">Schedules</string>
+    <string name="search_section_tags">Tags</string>
+    <string name="search_section_reports">Reports</string>
+    <string name="search_section_rules">Rules</string>
+    <string name="search_kind_schedule">Schedule</string>
+    <string name="search_kind_tag">Tag</string>
+    <string name="search_kind_report">Report</string>
+    <string name="search_hidden">Hidden</string>
     <string name="search_export_csv">Export all matching transactions to CSV</string>
     <string name="search_export_csv_filename">Actua search results.csv</string>
     <string name="transactions_reconcile">Reconcile</string>

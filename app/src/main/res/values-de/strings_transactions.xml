@@ -114,6 +114,17 @@
     <string name="search_kind_account">Konto</string>
     <string name="search_kind_category">Kategorie</string>
     <string name="search_kind_payee">Zahlungsempfänger</string>
+    <string name="search_section_accounts">Konten</string>
+    <string name="search_section_categories">Kategorien</string>
+    <string name="search_section_payees">Zahlungsempfänger</string>
+    <string name="search_section_schedules">Zeitpläne</string>
+    <string name="search_section_tags">Tags</string>
+    <string name="search_section_reports">Berichte</string>
+    <string name="search_section_rules">Regeln</string>
+    <string name="search_kind_schedule">Zeitplan</string>
+    <string name="search_kind_tag">Tag</string>
+    <string name="search_kind_report">Bericht</string>
+    <string name="search_hidden">Ausgeblendet</string>
     <string name="search_export_csv">Alle passenden Transaktionen als CSV exportieren</string>
     <string name="search_export_csv_filename">Actua-Suchergebnisse.csv</string>
     <string name="transactions_reconcile">Abgleichen</string>

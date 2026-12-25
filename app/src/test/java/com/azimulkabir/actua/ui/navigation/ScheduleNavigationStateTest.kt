@@ -45,6 +45,20 @@ class ScheduleNavigationStateTest {
         }
     }
 
+    @Test fun a_rule_opened_from_search_returns_to_the_rules_but_a_schedules_rule_still_returns_to_it() {
+        val state = state()
+        state.scheduleRuleId.value = "found-rule"
+        state.ruleOpenedFromSearch.value = "found-rule"
+        state.returnFromRule { assertEquals(DetailDestination.Rules, it) }
+        assertNull(state.scheduleRuleId.value)
+
+        // Left behind when the rule was closed some other way.
+        state.ruleOpenedFromSearch.value = "found-rule"
+        state.scheduleRuleId.value = "schedule-rule"
+        state.returnFromRule { assertEquals(DetailDestination.EditSchedule, it) }
+        assertNull(state.ruleOpenedFromSearch.value)
+    }
+
     @Test fun rule_return_clears_rule_before_reopening_schedule() {
         val state = state()
         state.scheduleRuleId.value = "synthetic-rule"

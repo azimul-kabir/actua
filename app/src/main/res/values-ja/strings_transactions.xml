@@ -113,6 +113,17 @@
     <string name="search_kind_account">口座</string>
     <string name="search_kind_category">カテゴリ</string>
     <string name="search_kind_payee">支払先</string>
+    <string name="search_section_accounts">口座</string>
+    <string name="search_section_categories">カテゴリ</string>
+    <string name="search_section_payees">支払先</string>
+    <string name="search_section_schedules">スケジュール</string>
+    <string name="search_section_tags">タグ</string>
+    <string name="search_section_reports">レポート</string>
+    <string name="search_section_rules">ルール</string>
+    <string name="search_kind_schedule">スケジュール</string>
+    <string name="search_kind_tag">タグ</string>
+    <string name="search_kind_report">レポート</string>
+    <string name="search_hidden">非表示</string>
     <string name="search_export_csv">一致するすべての取引をCSVにエクスポート</string>
     <string name="search_export_csv_filename">Actuaの検索結果.csv</string>
     <string name="transactions_reconcile">照合</string>

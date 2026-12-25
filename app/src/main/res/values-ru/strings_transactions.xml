@@ -116,6 +116,17 @@
     <string name="search_kind_account">Счёт</string>
     <string name="search_kind_category">Категория</string>
     <string name="search_kind_payee">Получатель</string>
+    <string name="search_section_accounts">Счета</string>
+    <string name="search_section_categories">Категории</string>
+    <string name="search_section_payees">Получатели</string>
+    <string name="search_section_schedules">Расписания</string>
+    <string name="search_section_tags">Теги</string>
+    <string name="search_section_reports">Отчёты</string>
+    <string name="search_section_rules">Правила</string>
+    <string name="search_kind_schedule">Расписание</string>
+    <string name="search_kind_tag">Тег</string>
+    <string name="search_kind_report">Отчёт</string>
+    <string name="search_hidden">Скрыто</string>
     <string name="search_export_csv">Экспортировать все подходящие транзакции в CSV</string>
     <string name="search_export_csv_filename">Результаты поиска Actua.csv</string>
     <string name="transactions_reconcile">Сверить</string>
