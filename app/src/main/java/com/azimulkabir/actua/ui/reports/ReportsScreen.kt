@@ -27,6 +27,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,6 +75,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.OpenInFull
@@ -356,7 +358,11 @@ fun ReportsScreen(
                     }
                 },
                 modifier = Modifier.testTag("reportsAddButton"),
-                position = if (showManage) GroupPosition.Last else GroupPosition.Only,
+                position = when {
+                    // In Classic the position makes no difference: its buttons are plain.
+                    onShowInsights != null -> if (showManage) GroupPosition.Middle else GroupPosition.First
+                    else -> if (showManage) GroupPosition.Last else GroupPosition.Only
+                },
             ) {
                 Icon(
                     Icons.Outlined.Add,
@@ -385,11 +391,31 @@ fun ReportsScreen(
     val covered = (expandedWidgetId != null && !twoPanes) || isCreatingReport || editingReport != null
     val pageModifier = if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()
     Box(modifier.fillMaxSize()) {
-    ReportsPage(expressive, Modifier.firstPane(paneShare).then(pageModifier), actions = {
+    ReportsPage(expressive, Modifier.firstPane(paneShare).then(pageModifier), period = if (showDashboardPeriod) ({
+        PeriodNavigator(
+            label = period.label(locale),
+            unit = if (period.yearly) PeriodUnit.YEAR else PeriodUnit.MONTH,
+            isCurrent = period.isCurrent(today),
+            onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
+            onNext = { periodMonth = period.shifted(1, today).month.toString() },
+            onOpenPicker = { periodPickerOpen = true },
+        )
+    }) else null, actions = {
+        val loaded = !isLoading || selected != null
         // As in the toolbar below, there is nothing to manage until a dashboard has loaded.
-        if (!isLoading || selected != null) {
+        if (loaded) {
             if (showManage) manageButton()
             addButton()
+        }
+        // Last, where Insights has the button that leads back.
+        onShowInsights?.let { show ->
+            ActuaTopBarButton(
+                onClick = show,
+                modifier = Modifier.testTag("reportsInsightsButton"),
+                position = if (loaded) GroupPosition.Last else GroupPosition.Only,
+            ) {
+                Icon(Icons.Outlined.Insights, contentDescription = stringResource(R.string.insights_show_insights))
+            }
         }
     }) { listModifier ->
     LazyColumn(
@@ -401,20 +427,8 @@ fun ReportsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        // Expressive has the title and the buttons in the bar above, which leaves the period here.
-        if (expressive) {
-            if (showDashboardPeriod) item {
-                PeriodNavigator(
-                    label = period.label(locale),
-                    unit = if (period.yearly) PeriodUnit.YEAR else PeriodUnit.MONTH,
-                    isCurrent = period.isCurrent(today),
-                    onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
-                    onNext = { periodMonth = period.shifted(1, today).month.toString() },
-                    onOpenPicker = { periodPickerOpen = true },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        } else item {
+        // Expressive has the title or the period, and the buttons, in the bar above.
+        if (!expressive) item {
             // Until the first dashboard loads, a title and + would stand in for a page that isn't there yet.
             if (isLoading && selected == null) {
                 Spacer(Modifier.fillMaxWidth().height(48.dp).testTag("reportsToolbarPlaceholder"))
@@ -482,7 +496,8 @@ fun ReportsScreen(
                     onImportPage = if (onImportDashboard != null) ({
                         importDashboard.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }) else null,
-                    onShowInsights = onShowInsights,
+                    // Expressive has a button for it in the bar.
+                    onShowInsights = onShowInsights.takeIf { !expressive },
                 )
             }
             if (showDashboardPeriod && !period.isCurrent(today)) item {
@@ -1235,17 +1250,39 @@ private const val SoftBarAlpha = 0.45f
 
 private const val SAVED_PAGE_ID = "saved-reports"
 
-/** The dashboard's frame: in Expressive the title and buttons in a row above the cards, and nothing in Classic. */
+/**
+ * The dashboard's frame: in Expressive the [period], or the title without one, in a row with the buttons
+ * above the cards, and nothing in Classic.
+ */
 @Composable
 private fun ReportsPage(
     expressive: Boolean,
     modifier: Modifier,
+    period: (@Composable () -> Unit)?,
     actions: @Composable () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    if (expressive) ActuaTabPage("Reports", modifier, actions = { actions() }) { content(Modifier.fillMaxSize()) }
-    else content(modifier)
+    if (!expressive) {
+        content(modifier)
+        return
+    }
+    BoxWithConstraints(modifier) {
+        // On a small screen or with large text the month would shrink too far beside three buttons.
+        val fits = maxWidth >= PeriodRowFixedWidth + PeriodLabelWidth * LocalDensity.current.fontScale
+        ActuaTabPage(
+            "Reports",
+            subtitle = period.takeUnless { fits },
+            titleContent = period.takeIf { fits },
+            actions = { actions() },
+        ) { content(Modifier.fillMaxSize()) }
+    }
 }
+
+/** What the bar needs besides the month's text: margins, three buttons, the month's arrows and the gaps between them. */
+private val PeriodRowFixedWidth = 312.dp
+
+/** A short month and year, such as "Dec 2026", at the usual text size. */
+private val PeriodLabelWidth = 72.dp
 
 @Composable
 private fun ViewFilterBar(
