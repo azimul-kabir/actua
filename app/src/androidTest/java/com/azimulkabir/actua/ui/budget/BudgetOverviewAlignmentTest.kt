@@ -101,7 +101,7 @@ class BudgetOverviewAlignmentTest {
         tops.forEach { assertEquals("labels are on different lines: $tops", tops.first(), it, 1f) }
     }
 
-    @Test fun everyTableOverviewAmountHasTheSameSizeInBothDesigns() {
+    @Test fun theToBudgetAmountIsAStepLargerThanTheOthersInTheNewDesignOnly() {
         var design by mutableStateOf(DesignStyle.Classic)
         compose.setContent {
             CompositionLocalProvider(LocalDesignStyle provides design) {
@@ -129,7 +129,9 @@ class BudgetOverviewAlignmentTest {
                 amounts[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
                 results.single().multiParagraph.let { it.getLineRight(0) - it.getLineLeft(0) }
             }
-            assertEquals("$style: $widths", widths.min(), widths.max(), 1f)
+            // To budget comes first and Balance last; both have the same weight, so their widths compare their sizes.
+            val expected = if (style == DesignStyle.Expressive) 15f / 13f else 1f
+            assertEquals("$style: $widths", expected, widths.first() / widths.last(), 0.03f)
         }
     }
 
