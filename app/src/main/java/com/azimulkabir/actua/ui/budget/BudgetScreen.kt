@@ -2448,6 +2448,7 @@ private fun OverviewCell(
 private fun OverviewPill(
     amount: String,
     cents: Long,
+    /** Classic only: Expressive puts just the [lead] amount on a pill. */
     showFill: Boolean,
     modifier: Modifier = Modifier,
     /** The summary's main amount, which Expressive draws larger. */
@@ -2457,13 +2458,13 @@ private fun OverviewPill(
         // The summary's container is already the accent, so only a shortfall gets a color of its own.
         val colors = MaterialTheme.colorScheme
         val short = cents < 0L
-        Surface(modifier, color = if (short && showFill) colors.error else Color.Transparent, shape = TablePillShape) {
+        Surface(modifier, color = if (short && lead) colors.error else Color.Transparent, shape = TablePillShape) {
             TableAmountText(
                 amount,
                 fontWeight = if (lead) FontWeight.ExtraBold else FontWeight.Bold,
                 color = when {
                     !short -> colors.onPrimaryContainer
-                    showFill -> colors.onError
+                    lead -> colors.onError
                     else -> statusTextColor(signedBalanceColor(cents) ?: colors.error, tinted = false, surface = colors.primaryContainer)
                 },
                 style = if (lead) MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum")

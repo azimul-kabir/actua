@@ -37,6 +37,7 @@ import org.junit.runner.RunWith
 /**
  * #1090: with "Show balance pills" off, balances in both budget views (and the table overview's
  * Balance) are drawn without a pill fill but in the same place; the To budget chip keeps its fill.
+ * In the new design the overview's Balance never has a pill.
  */
 @RunWith(AndroidJUnit4::class)
 class BudgetBalancePillsTest {
@@ -165,16 +166,16 @@ class BudgetBalancePillsTest {
         assertEquals("To budget keeps its chip", toBudgetChip, insidePill(toBudget))
     }
 
-    @Test fun tableOverviewDropsAnOverspentPillInTheNewDesign() {
+    @Test fun tableOverviewOverspentBalanceHasNoPillInTheNewDesign() {
         setBudget("Table", shortOverview, DesignStyle.Expressive)
-        assertPillsFollowTheOption(listOf(shortBalance))
+        assertEquals(besidePill(shortBalance), insidePill(shortBalance))
     }
 
     /** The taka sign comes from a fallback font with a taller line than the digits' own. */
     @Test fun digitsAreCenteredInTheirPillsWithAFallbackCurrencySign() {
         CurrencyDisplay.code = "BDT"
         setBudget("Table", shortOverview, DesignStyle.Expressive)
-        listOf(shortBalance, positiveBalance, negativeBalance).forEach {
+        listOf(positiveBalance, negativeBalance).forEach {
             assertEquals("$it is off center", 0f, digitsBelowPillCenter(it), with(compose.density) { 1.dp.toPx() })
         }
     }
