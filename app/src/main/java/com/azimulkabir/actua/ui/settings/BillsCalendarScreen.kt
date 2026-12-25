@@ -135,7 +135,6 @@ fun BillsCalendarScreen(
         actions = {
             ActuaTopBarButton(
                 onClick = if (mode == BillsTabMode.RECURRING) onAddSchedule else onConfigureCards,
-                filled = onBack == null,
             ) {
                 Icon(
                     Icons.Outlined.Add,

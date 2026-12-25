@@ -147,7 +147,9 @@ fun ActuaTabPage(
         return
     }
     Column(modifier.fillMaxSize()) {
-        ActuaScreenHeader(title = title, onBack = onBack, titleEmoji = titleEmoji, actions = actions)
+        // The header itself leaves 8dp; the buttons' backgrounds end where the page's content ends, as on the main tabs.
+        val actionsEnd = if (isExpressive()) Spacing.screenHorizontal - Spacing.sm else Spacing.none
+        ActuaScreenHeader(title = title, modifier = Modifier.padding(end = actionsEnd), onBack = onBack, titleEmoji = titleEmoji, actions = actions)
         content()
     }
 }

@@ -209,18 +209,16 @@ fun ActuaTonalIconButton(
 /**
  * A button in the top bar of a tab. In Expressive it has a quiet filled background, so it looks tappable: round when it
  * stands alone, and joined to its neighbours where [position] says there are some, like Material's connected button
- * group. In Classic it is a plain icon button, and so it is when not [filled], for a page with a way back, whose back
- * arrow is plain. Space them with [topBarButtonSpacing].
+ * group. In Classic it is a plain icon button. Space them with [topBarButtonSpacing].
  */
 @Composable
 fun ActuaTopBarButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     position: GroupPosition = GroupPosition.Only,
-    filled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    if (!isExpressive() || !filled) {
+    if (!isExpressive()) {
         ActuaIconButton(onClick, modifier, content = content)
         return
     }
@@ -245,8 +243,8 @@ fun ActuaTopBarButton(
 
 /** The hairline gap between joined [ActuaTopBarButton]s. Plain ones have no background, so they need none. */
 @Composable
-fun topBarButtonSpacing(filled: Boolean = true): Arrangement.Horizontal =
-    if (isExpressive() && filled) Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween) else Arrangement.Start
+fun topBarButtonSpacing(): Arrangement.Horizontal =
+    if (isExpressive()) Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween) else Arrangement.Start
 
 /**
  * One choice out of [options] (value to label), full width: Material's segmented buttons in Classic, and a connected

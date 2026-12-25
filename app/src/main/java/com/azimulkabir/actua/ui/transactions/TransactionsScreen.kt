@@ -713,12 +713,12 @@ fun TransactionsScreen(
                 color = if (bareActions) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
                 tonalElevation = if (bareActions) 0.dp else 2.dp,
             ) {
-                Row(horizontalArrangement = topBarButtonSpacing(!showBackButton), verticalAlignment = Alignment.CenterVertically) {
-                    ActuaTopBarButton(onClick = { showSearch = !showSearch }, position = GroupPosition.First, filled = !showBackButton) {
+                Row(horizontalArrangement = topBarButtonSpacing(), verticalAlignment = Alignment.CenterVertically) {
+                    ActuaTopBarButton(onClick = { showSearch = !showSearch }, position = GroupPosition.First) {
                         Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.transactions_search))
                     }
                     androidx.compose.foundation.layout.Box {
-                        ActuaTopBarButton(onClick = { menuOpen = true }, position = GroupPosition.Last, filled = !showBackButton) {
+                        ActuaTopBarButton(onClick = { menuOpen = true }, position = GroupPosition.Last) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.transactions_options))
                         }
                         // Styled and folded like the Budget menu: account actions, the view switches under Display, then exports.
