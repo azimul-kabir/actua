@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.data.search
 
-/** The words of a search. A match contains every word, in any order, compared as [SearchText] folds them. */
+/** The words of a search. */
 object SearchWords {
     /** Keeps a pasted paragraph from building an unbounded query; what is left over is one last word. */
     private const val MAX_WORDS = 12
@@ -8,9 +8,6 @@ object SearchWords {
 
     fun of(search: String): List<String> =
         search.trim().split(spaces, limit = MAX_WORDS).filter(String::isNotEmpty).distinct()
-
-    fun matches(text: String, words: List<String>): Boolean =
-        words.isNotEmpty() && SearchText.fold(text).let { folded -> words.all { SearchText.foldWord(it) in folded } }
 
     /** Where any of [words] occurs in [text], in order. Overlapping matches are joined. */
     fun ranges(text: String, words: List<String>): List<IntRange> {

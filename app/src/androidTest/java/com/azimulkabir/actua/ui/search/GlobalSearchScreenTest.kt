@@ -6,10 +6,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -74,5 +76,31 @@ class GlobalSearchScreenTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.onNode(hasSetTextAction()).assertTextContains("shop")
         compose.onAllNodesWithText("Shopping").assertCountEquals(0)
+    }
+
+    @Test
+    fun aMatchingAccountComesBeforeItsTransactionsOnce() {
+        val opened = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                GlobalSearchScreen(
+                    transactions = emptyList(), accounts = listOf(Account("Savings", 10, "Checking")),
+                    payees = emptyList(), categories = emptyList(),
+                    searchTransactions = { _, _, _ ->
+                        listOf(Transaction("t", "20260908", "Interest", "Income", "Savings", 10, false))
+                    },
+                    hideDecimalPlaces = false, onBack = {}, onTransactionEdit = {},
+                    onTransactionDelete = {}, onTransactionClearedChange = { _, _ -> }, onTransactionUnlock = {},
+                    onAccountClick = { opened += it }, onCategoryClick = {}, onPayeeClick = {},
+                )
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("sav")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Interest").fetchSemanticsNodes().isNotEmpty() }
+        val account = compose.onNode(hasText("Savings") and hasClickAction() and !hasText("Interest"))
+        val transaction = compose.onNodeWithText("Interest")
+        assertTrue(account.getUnclippedBoundsInRoot().top < transaction.getUnclippedBoundsInRoot().top)
+        account.performClick()
+        assertEquals(listOf("Savings"), opened)
     }
 }

@@ -111,6 +111,10 @@
     <string name="transactions_export_csv_filename">Transazioni %1$s.csv</string>
     <string name="transactions_export_shown_csv">Esporta in CSV le transazioni mostrate</string>
     <string name="transactions_export_shown_csv_filename">Transazioni Actua.csv</string>
+    <string name="search_top_matches">Risultati migliori</string>
+    <string name="search_kind_account">Conto</string>
+    <string name="search_kind_category">Categoria</string>
+    <string name="search_kind_payee">Beneficiario</string>
     <string name="search_export_csv">Esporta in CSV tutte le transazioni corrispondenti</string>
     <string name="search_export_csv_filename">Risultati di ricerca Actua.csv</string>
     <string name="transactions_reconcile">Riconcilia</string>

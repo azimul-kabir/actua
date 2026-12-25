@@ -110,6 +110,10 @@
     <string name="transactions_export_csv_filename">%1$s transactions.csv</string>
     <string name="transactions_export_shown_csv">Export shown transactions to CSV</string>
     <string name="transactions_export_shown_csv_filename">Actua transactions.csv</string>
+    <string name="search_top_matches">Top matches</string>
+    <string name="search_kind_account">Account</string>
+    <string name="search_kind_category">Category</string>
+    <string name="search_kind_payee">Payee</string>
     <string name="search_export_csv">Export all matching transactions to CSV</string>
     <string name="search_export_csv_filename">Actua search results.csv</string>
     <string name="transactions_reconcile">Reconcile</string>

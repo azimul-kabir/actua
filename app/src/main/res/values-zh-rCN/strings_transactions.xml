@@ -109,6 +109,10 @@
     <string name="transactions_export_csv_filename">%1$s 交易.csv</string>
     <string name="transactions_export_shown_csv">将显示的交易导出为 CSV</string>
     <string name="transactions_export_shown_csv_filename">Actua 交易.csv</string>
+    <string name="search_top_matches">最佳匹配</string>
+    <string name="search_kind_account">账户</string>
+    <string name="search_kind_category">类别</string>
+    <string name="search_kind_payee">收款人</string>
     <string name="search_export_csv">将所有匹配的交易导出为 CSV</string>
     <string name="search_export_csv_filename">Actua 搜索结果.csv</string>
     <string name="transactions_reconcile">对账</string>
