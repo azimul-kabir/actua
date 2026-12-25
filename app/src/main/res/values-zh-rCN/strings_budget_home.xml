@@ -313,6 +313,7 @@
     <string name="home_no_favorite_categories">还没有收藏的类别</string>
     <string name="home_no_favorite_accounts">还没有收藏的账户</string>
     <string name="home_no_upcoming">没有即将到期的账单或计划</string>
+    <string name="home_credit_card_payment">信用卡还款</string>
     <string name="home_dashboards">仪表盘和财务洞察</string>
     <string name="home_view_all_reports">查看所有报表</string>
     <string name="home_income">收入</string>

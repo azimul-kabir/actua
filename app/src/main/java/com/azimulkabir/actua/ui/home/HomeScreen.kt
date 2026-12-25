@@ -97,7 +97,6 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.schedules.DayDate
-import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
@@ -253,7 +252,7 @@ fun HomeScreen(
                     HomeSection.FAVORITE_ACCOUNTS -> FavoriteAccountsSection(
                         projection.favoriteAccounts, hideDecimalPlaces, showAccountTypeIcons, showAccountTypeLabels, creditCardAccountIds, openAccounts, onAccountClick)
                     HomeSection.UPCOMING -> UpcomingSection(
-                        projection.upcomingSchedules, hideDecimalPlaces, openSchedules)
+                        projection.upcomingBills(), hideDecimalPlaces, openSchedules, onAccountClick)
                     HomeSection.THIS_MONTH -> ThisMonthSection(
                         projection.monthTransactions, hideDecimalPlaces, openTransactions, projection.summaryPeriod,
                         monthLabel.takeIf { projection.isOffCurrentMonth },
@@ -488,18 +487,25 @@ private val CategoryDotGap = 6.dp
 private const val VISIBLE_ROWS = 5
 
 @Composable
-private fun UpcomingSection(schedules: List<ScheduleListItem>, hideDecimals: Boolean, onClick: () -> Unit) {
-    val visible = schedules.filter { it.status !in setOf(ScheduleStatus.COMPLETED, ScheduleStatus.PAID) }.take(5)
+private fun UpcomingSection(bills: List<UpcomingBill>, hideDecimals: Boolean, onClick: () -> Unit,
+    onCardClick: (String) -> Unit) {
     DashboardSectionHeader(stringResource(HomeSection.UPCOMING.titleRes))
     CollapsibleBody {
-        if (visible.isEmpty()) {
+        if (bills.isEmpty()) {
             DashboardEmptyCard(stringResource(R.string.home_no_upcoming), onClick)
             return@CollapsibleBody
         }
         DashboardSurface {
-            visible.forEachIndexed { index, item ->
-                UpcomingRow(item, hideDecimals, onClick)
-                if (index != visible.lastIndex) DashboardDivider()
+            bills.forEachIndexed { index, bill ->
+                when (bill) {
+                    is UpcomingBill.Schedule -> UpcomingRow(
+                        bill.item.title, bill.dueDate, bill.item.accountName, bill.item.status,
+                        bill.item.schedule.postAmount, hideDecimals, onClick)
+                    is UpcomingBill.CardPayment -> UpcomingRow(
+                        bill.item.title, bill.dueDate, stringResource(R.string.home_credit_card_payment), bill.item.status,
+                        bill.item.amountCents, hideDecimals) { onCardClick(bill.item.title) }
+                }
+                if (index != bills.lastIndex) DashboardDivider()
             }
             DashboardFooter(stringResource(R.string.home_view_calendar), Icons.Outlined.CalendarMonth, onClick)
         }
@@ -507,8 +513,10 @@ private fun UpcomingSection(schedules: List<ScheduleListItem>, hideDecimals: Boo
 }
 
 @Composable
-private fun UpcomingRow(item: ScheduleListItem, hideDecimals: Boolean, onClick: () -> Unit) {
-    val statusColor = scheduleStatusColor(item.status)
+private fun UpcomingRow(title: String, dueDate: DayDate?, detail: String?, status: ScheduleStatus, amountCents: Long,
+    hideDecimals: Boolean, onClick: () -> Unit) {
+    val statusColor = scheduleStatusColor(status)
+    val shownDetail = detail?.takeIf { it.isNotBlank() }
     val expressive = isExpressive()
     DashboardRow(onClick) {
         if (!expressive) {
@@ -516,22 +524,22 @@ private fun UpcomingRow(item: ScheduleListItem, hideDecimals: Boolean, onClick: 
             Spacer(Modifier.width(Spacing.md))
         }
         Column(Modifier.weight(1f)) {
-            Text(item.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (expressive) {
                 Row(Modifier.padding(top = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                    DueChip(scheduleDueLabel(item), item.status)
-                    item.accountName?.takeIf { it.isNotBlank() }?.let { account ->
-                        Text(account, Modifier.padding(start = Spacing.sm), style = MaterialTheme.typography.bodySmall,
+                    DueChip(dueLabel(dueDate), status)
+                    shownDetail?.let {
+                        Text(it, Modifier.padding(start = Spacing.sm), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-            } else Text(scheduleLabel(item), style = MaterialTheme.typography.bodySmall,
-                color = if (item.status == ScheduleStatus.MISSED) MaterialTheme.colorScheme.error
+            } else Text(listOfNotNull(dueLabel(dueDate), shownDetail).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                color = if (status == ScheduleStatus.MISSED) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(formatMoneyCents(item.schedule.postAmount, hideDecimals), style = MaterialTheme.typography.bodyLarge,
+        Text(formatMoneyCents(amountCents, hideDecimals), style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
@@ -928,12 +936,8 @@ private fun scheduleStatusColor(status: ScheduleStatus): Color = when (status) {
 }
 
 @Composable
-private fun scheduleLabel(item: ScheduleListItem): String =
-    listOfNotNull(scheduleDueLabel(item), item.accountName?.takeIf { it.isNotBlank() }).joinToString(" · ")
-
-@Composable
-private fun scheduleDueLabel(item: ScheduleListItem): String =
-    item.dueDate?.let { date ->
+private fun dueLabel(dueDate: DayDate?): String =
+    dueDate?.let { date ->
         when (DayDate.today().daysUntil(date)) {
             in Int.MIN_VALUE..-1 -> stringResource(R.string.home_overdue)
             0 -> stringResource(R.string.home_due_today)

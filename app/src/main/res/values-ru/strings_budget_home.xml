@@ -337,6 +337,7 @@
     <string name="home_no_favorite_categories">Пока нет избранных категорий</string>
     <string name="home_no_favorite_accounts">Пока нет избранных счетов</string>
     <string name="home_no_upcoming">Нет ближайших платежей и расписаний</string>
+    <string name="home_credit_card_payment">Платёж по кредитной карте</string>
     <string name="home_dashboards">Панели и финансовая аналитика</string>
     <string name="home_view_all_reports">Показать все отчёты</string>
     <string name="home_income">Доход</string>

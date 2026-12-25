@@ -186,4 +186,36 @@ class BillsCalendarEngineTest {
         assertEquals(-5_000L, bill.amountCents)
         assertEquals(ScheduleStatus.PAID, cardBill(null, DayDate(2026, 4, 5), balance = 0).status)
     }
+
+    private fun nextPayment(
+        dues: List<CreditCardCycle.StatementDue>?, today: DayDate, balance: Long = -5_000, closed: Boolean = false,
+    ) = BillsCalendarEngine.nextCreditCardPayments(
+        listOf(CreditCardStatus("card1", "Visa", balance, CreditCardConfig(statementDay = 15, dueOffsetDays = 25),
+            0, null, closed, dues)),
+        today,
+    ).singleOrNull()
+
+    @Test fun nextCreditCardPaymentIsTheUnpaidStatementUntilItIsPaid() {
+        val upcoming = requireNotNull(nextPayment(listOf(statement(remaining = 10_000)), DayDate(2026, 4, 5)))
+        assertEquals(DayDate(2026, 4, 9), upcoming.date)
+        assertEquals(-10_000L, upcoming.amountCents)
+        assertEquals(ScheduleStatus.UPCOMING, upcoming.status)
+        assertEquals(ScheduleStatus.DUE, nextPayment(listOf(statement(remaining = 10_000)), DayDate(2026, 4, 9))?.status)
+
+        val overdue = requireNotNull(nextPayment(listOf(statement(remaining = 10_000)), DayDate(2026, 4, 12)))
+        assertEquals(DayDate(2026, 4, 9), overdue.date)
+        assertEquals(ScheduleStatus.MISSED, overdue.status)
+
+        assertEquals(null, nextPayment(listOf(statement(remaining = 0)), DayDate(2026, 4, 5)))
+    }
+
+    @Test fun nextCreditCardPaymentIsTheLiveBalanceOnceTheLastDueDateHasPassed() {
+        val next = requireNotNull(nextPayment(listOf(statement(remaining = 0)), DayDate(2026, 4, 12)))
+        assertEquals(DayDate(2026, 5, 10), next.date)
+        assertEquals(-5_000L, next.amountCents)
+
+        assertEquals(DayDate(2026, 4, 9), nextPayment(null, DayDate(2026, 4, 5))?.date)
+        assertEquals(null, nextPayment(null, DayDate(2026, 4, 5), balance = 0))
+        assertEquals(null, nextPayment(null, DayDate(2026, 4, 5), closed = true))
+    }
 }

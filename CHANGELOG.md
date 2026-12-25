@@ -14,6 +14,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added a History screen under Manage that lists recent transaction changes, restores deleted transactions and undoes edits ([#2334](https://github.com/azimul-kabir/actua/pull/2334))
 - Home in the new design shows what is safe to spend each day and which categories won’t last the month ([#2332](https://github.com/azimul-kabir/actua/pull/2332))
 - Global search lists your recent searches before you type ([#2359](https://github.com/azimul-kabir/actua/pull/2359))
+- Home’s Upcoming section now lists credit card payments by due date ([#2363](https://github.com/azimul-kabir/actua/pull/2363))
 
 ### Changed
 

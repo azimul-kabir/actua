@@ -329,6 +329,7 @@
     <string name="home_no_favorite_categories">Ainda não há categorias favoritas</string>
     <string name="home_no_favorite_accounts">Ainda não há contas favoritas</string>
     <string name="home_no_upcoming">Nenhuma fatura ou agendamento futuro</string>
+    <string name="home_credit_card_payment">Pagamento do cartão de crédito</string>
     <string name="home_dashboards">Dashboards e informações financeiras</string>
     <string name="home_view_all_reports">Ver todos os relatórios</string>
     <string name="home_income">Receita</string>

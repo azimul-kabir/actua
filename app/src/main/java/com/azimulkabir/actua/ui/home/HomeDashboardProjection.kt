@@ -4,6 +4,8 @@ import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.insights.MonthOutlook
+import com.azimulkabir.actua.data.schedules.BillCalendarItem
+import com.azimulkabir.actua.data.schedules.BillsCalendarEngine
 import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
@@ -11,6 +13,7 @@ import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
+import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.ReportDashboardPage
 import com.azimulkabir.actua.model.Transaction
 import java.time.LocalDate
@@ -40,7 +43,22 @@ data class HomeDashboardProjection(
     val spendingPace: SpendingPace? = null,
     /** The rest of the current month; null until it has loaded, and while another month is being viewed. */
     val outlook: MonthOutlook? = null,
+    /** The credit card payments still to make, soonest first. */
+    val upcomingCardPayments: List<BillCalendarItem> = emptyList(),
 ) {
+    /** The first [limit] schedules and card payments still to be paid. */
+    fun upcomingBills(limit: Int = 5): List<UpcomingBill> {
+        val bills: MutableList<UpcomingBill> = upcomingSchedules
+            .filter { it.status != ScheduleStatus.COMPLETED && it.status != ScheduleStatus.PAID }
+            .mapTo(mutableListOf(), UpcomingBill::Schedule)
+        // Schedules keep the user's own order, so a card payment goes in front of the first bill due after it.
+        upcomingCardPayments.forEach { payment ->
+            val later = bills.indexOfFirst { bill -> bill.dueDate.let { it == null || it > payment.date } }
+            bills.add(if (later < 0) bills.size else later, UpcomingBill.CardPayment(payment))
+        }
+        return bills.take(limit)
+    }
+
     companion object {
         fun empty(): HomeDashboardProjection = HomeDashboardProjection(
             budgetOverview = BudgetOverview(null, 0, 0, 0),
@@ -68,6 +86,7 @@ data class HomeDashboardProjection(
             showHiddenCategories: Boolean = false,
             hideFullySpentCategories: Boolean = false,
             hideIncomeGroup: Boolean = false,
+            creditCards: List<CreditCardStatus> = emptyList(),
         ): HomeDashboardProjection {
             val budgetMonth = YearMonth.parse(month)
             val monthDigits = month.replace("-", "")
@@ -103,6 +122,9 @@ data class HomeDashboardProjection(
                 topSpending = topSpending(visibleGroups, showHiddenCategories),
                 spendingPace = (period?.let { it to it.shiftedByMonths(monthStart, -1) } ?: calendarPeriods(budgetMonth))
                     .let { (current, previous) -> spendingPace(transactions, current, previous, today) },
+                upcomingCardPayments = BillsCalendarEngine.nextCreditCardPayments(
+                    creditCards, DayDate(today.year, today.monthValue, today.dayOfMonth),
+                ),
             )
         }
 
@@ -164,6 +186,19 @@ data class HomeDashboardProjection(
                 total
             }
         }
+    }
+}
+
+/** A row of Home's Upcoming section. */
+sealed interface UpcomingBill {
+    val dueDate: DayDate?
+
+    data class Schedule(val item: ScheduleListItem) : UpcomingBill {
+        override val dueDate get() = item.dueDate
+    }
+
+    data class CardPayment(val item: BillCalendarItem) : UpcomingBill {
+        override val dueDate get() = item.date
     }
 }
 

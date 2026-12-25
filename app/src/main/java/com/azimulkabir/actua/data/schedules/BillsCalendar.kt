@@ -99,23 +99,42 @@ object BillsCalendarEngine {
                 else -> statementDue.remainingDue
             }
             val paid = if (statementDue != null) statementDue.remainingDue == 0L else owed == 0L
-            BillCalendarItem(
-                id = "cc_${card.accountId}_${due.yyyymmdd}",
-                date = due,
-                title = card.accountName,
-                amountCents = -owed,
-                categoryName = "Credit Card Payment",
-                accountName = card.accountName,
-                status = when {
-                    paid -> ScheduleStatus.PAID
-                    due < today -> ScheduleStatus.MISSED
-                    due == today -> ScheduleStatus.DUE
-                    else -> ScheduleStatus.UPCOMING
-                },
-                isCreditCard = true,
-            )
+            cardItem(card, due, owed, paid, today)
         }
     }.sortedBy(BillCalendarItem::date)
+
+    /**
+     * Each open card's next payment still to make, soonest first: its unpaid statement, one past its due
+     * date included, or else what the card owes now on its next due date. A card with nothing to pay is left out.
+     */
+    fun nextCreditCardPayments(cards: List<CreditCardStatus>, today: DayDate = DayDate.today()) =
+        cards.filterNot(CreditCardStatus::closed).mapNotNull { card ->
+            val dues = card.statementDues.orEmpty()
+            val unpaid = dues.firstOrNull { today <= it.dueDate && it.remainingDue > 0 }
+                ?: dues.firstOrNull { it.remainingDue > 0 }
+            if (unpaid != null) return@mapNotNull cardItem(card, unpaid.dueDate, unpaid.remainingDue, false, today)
+            val due = card.cycle.upcomingDueDate(today)
+            // Nothing is left to pay on that statement, so what the card owes now falls due later.
+            if (card.balanceCents >= 0 || dues.any { it.dueDate == due }) return@mapNotNull null
+            cardItem(card, due, -card.balanceCents, false, today)
+        }.sortedWith(compareBy(BillCalendarItem::date, BillCalendarItem::title))
+
+    private fun cardItem(card: CreditCardStatus, due: DayDate, owed: Long, paid: Boolean, today: DayDate) =
+        BillCalendarItem(
+            id = "cc_${card.accountId}_${due.yyyymmdd}",
+            date = due,
+            title = card.accountName,
+            amountCents = -owed,
+            categoryName = "Credit Card Payment",
+            accountName = card.accountName,
+            status = when {
+                paid -> ScheduleStatus.PAID
+                due < today -> ScheduleStatus.MISSED
+                due == today -> ScheduleStatus.DUE
+                else -> ScheduleStatus.UPCOMING
+            },
+            isCreditCard = true,
+        )
 
     fun summarize(items: List<BillCalendarItem>): BillsMonthSummary {
         var upcoming = 0L
