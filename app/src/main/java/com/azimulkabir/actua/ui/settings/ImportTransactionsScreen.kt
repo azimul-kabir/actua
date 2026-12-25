@@ -29,10 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
@@ -96,6 +93,9 @@ import com.azimulkabir.actua.data.importing.StatementFormatDetector
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.util.suspendRunCatching
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

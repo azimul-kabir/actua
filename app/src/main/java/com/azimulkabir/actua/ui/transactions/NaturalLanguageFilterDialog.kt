@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
@@ -51,6 +48,9 @@ import com.azimulkabir.actua.ui.components.keyboardSafeDialog
 import com.azimulkabir.actua.ui.settings.rememberLocalNetworkGate
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.util.suspendRunCatching
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

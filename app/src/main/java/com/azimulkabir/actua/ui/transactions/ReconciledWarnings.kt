@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.transactions
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -12,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 internal enum class ReconciledAction { EDIT, BULK_EDIT, DELETE }
 

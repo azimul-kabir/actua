@@ -3,7 +3,6 @@ package com.azimulkabir.actua.ui.settings
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
@@ -23,6 +22,7 @@ import com.azimulkabir.actua.data.preferences.SupportPromptPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
 import com.azimulkabir.actua.review.appReviewAvailable
 import com.azimulkabir.actua.review.launchAppReview
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.launch
 
 /**

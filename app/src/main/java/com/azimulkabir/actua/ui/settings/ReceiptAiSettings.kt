@@ -40,8 +40,6 @@ import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.UploadFile
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +81,8 @@ import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -371,6 +371,7 @@ private fun ProviderRow(provider: ReceiptAiProvider, enabled: Boolean, onSelect:
                         { Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                     } else null,
                     onClick = { expanded = false; onSelect(choice) },
+                    selected = choice == provider,
                 )
             }
         }
@@ -394,6 +395,7 @@ private fun ModelMenu(models: List<String>, current: String, enabled: Boolean, o
                         { Icon(Icons.Filled.Check, contentDescription = null) }
                     } else null,
                     onClick = { open = false; onChoose(id) },
+                    selected = id == current.trim(),
                 )
             }
         }

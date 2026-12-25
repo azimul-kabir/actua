@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.azimulkabir.actua.R
 import androidx.compose.ui.platform.LocalContext
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -92,7 +93,7 @@ fun ReceiptPhotoDialog(photo: ReceiptPhoto, onDismiss: () -> Unit, onRemove: () 
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = { confirmRemove = true }) {
+                    TextButton(colors = destructiveTextButtonColors(), onClick = { confirmRemove = true }) {
                         Text(stringResource(R.string.receipt_photo_remove), color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -105,7 +106,7 @@ fun ReceiptPhotoDialog(photo: ReceiptPhoto, onDismiss: () -> Unit, onRemove: () 
             title = { Text(stringResource(R.string.receipt_photo_remove_title)) },
             text = { Text(stringResource(R.string.receipt_photo_remove_message)) },
             confirmButton = {
-                TextButton(onClick = { confirmRemove = false; onRemove() }) {
+                TextButton(colors = destructiveTextButtonColors(), onClick = { confirmRemove = false; onRemove() }) {
                     Text(stringResource(R.string.receipt_photo_remove), color = MaterialTheme.colorScheme.error)
                 }
             },

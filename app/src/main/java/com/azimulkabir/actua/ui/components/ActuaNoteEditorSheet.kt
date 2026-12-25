@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 
 /**
  * Bottom-sheet editor for an account or category note: a titled card holding a multi-line field

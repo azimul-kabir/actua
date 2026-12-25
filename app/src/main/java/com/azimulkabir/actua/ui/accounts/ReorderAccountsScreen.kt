@@ -29,11 +29,8 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -81,6 +78,9 @@ import com.azimulkabir.actua.ui.components.rememberActuaHaptics
 import com.azimulkabir.actua.ui.components.rememberReorderListDrag
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.chevronRotation
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 
 private const val ROW_HEIGHT_DP = 56
 private const val CLOSED_SECTION_TITLE = "Closed accounts"

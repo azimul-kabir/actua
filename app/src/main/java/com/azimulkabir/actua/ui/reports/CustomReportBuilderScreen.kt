@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,10 +50,12 @@ import com.azimulkabir.actua.ui.components.ActuaMenuRow
 import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.reports.charts.ChartCard
 import com.azimulkabir.actua.ui.settings.ConditionEditor
 import com.azimulkabir.actua.ui.settings.defaultValue
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 private val DatePresets = com.azimulkabir.actua.data.reports.CustomReportOptions.DATE_RANGES
 
@@ -437,6 +438,7 @@ fun CustomReportBuilderScreen(
             text = { Text("Are you sure you want to delete \"${initialReport.name}\"? This action cannot be undone.") },
             confirmButton = {
                 TextButton(
+                    colors = destructiveTextButtonColors(),
                     onClick = {
                         showDeleteConfirm = false
                         onDelete(initialReport.id)

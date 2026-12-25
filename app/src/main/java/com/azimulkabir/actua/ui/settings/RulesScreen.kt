@@ -27,8 +27,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
@@ -73,6 +71,10 @@ import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.data.budget.model.ActualTransaction
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.time.LocalDate
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
 
@@ -117,7 +119,7 @@ fun RulesScreen(
     ruleToApply?.let { rule ->
         val matches = remember(rule) { onPreviewRuleMatches?.invoke(rule) ?: emptyList() }
         val reconciledCount = remember(matches) { matches.count { it.reconciled } }
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { ruleToApply = null },
             title = { Text(stringResource(R.string.fs_apply_rule_question)) },
             text = {
@@ -160,7 +162,7 @@ fun RulesScreen(
     }
 
     applyResultCount?.let { count ->
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { applyResultCount = null },
             title = { Text(stringResource(R.string.fs_rule_applied)) },
             text = { Text(pluralStringResource(R.plurals.fs_rule_applied_count, count, count)) },
@@ -282,7 +284,7 @@ private fun RuleEditor(
         if (draft.conditions.isNotEmpty()) onPreviewMatches?.invoke(draft) ?: emptyList()
         else emptyList()
     }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth()) {
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())

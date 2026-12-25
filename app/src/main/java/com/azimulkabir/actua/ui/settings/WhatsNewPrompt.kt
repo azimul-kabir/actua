@@ -3,7 +3,6 @@ package com.azimulkabir.actua.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import com.azimulkabir.actua.BuildConfig
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.WhatsNewNotes
 import com.azimulkabir.actua.data.preferences.WhatsNewPreferences
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 
 /**
  * The "What's new" card, shown once on the first open after an update, never on a fresh install.

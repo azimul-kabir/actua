@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import androidx.compose.foundation.Canvas
@@ -69,9 +70,6 @@ import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -86,6 +84,10 @@ import com.azimulkabir.actua.data.rules.RuleEditorData
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
+import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import org.json.JSONObject
 import com.azimulkabir.actua.model.DrillDownQuery
 import androidx.compose.runtime.Composable
@@ -377,13 +379,13 @@ fun ReportsScreen(
                             contentDescription = if (isSavedPage) "Create custom report" else "Add card to dashboard",
                         )
                     }
-                    androidx.compose.material3.DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
-                        androidx.compose.material3.DropdownMenuItem(
+                    DropdownMenu(expanded = createMenuOpen, onDismissRequest = { createMenuOpen = false }) {
+                        DropdownMenuItem(
                             text = { Text("Create custom report") },
                             leadingIcon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                             onClick = { createMenuOpen = false; isCreatingReport = true },
                         )
-                        androidx.compose.material3.DropdownMenuItem(
+                        DropdownMenuItem(
                             text = { Text(androidx.compose.ui.res.stringResource(R.string.report_ai_action)) },
                             leadingIcon = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
                             onClick = { createMenuOpen = false; describingReport = true },
@@ -732,6 +734,7 @@ fun ReportsScreen(
             text = { Text("Are you sure you want to delete \"${selected.name}\"? All cards on this page will be removed.") },
             confirmButton = {
                 TextButton(
+                    colors = destructiveTextButtonColors(),
                     onClick = {
                         onDeleteDashboardPage(selected.id)
                         showDeletePageDialog = false
@@ -793,6 +796,7 @@ fun ReportsScreen(
             text = { Text("Are you sure you want to delete \"$reportName\"? Any dashboard widgets linked to it will also be removed.") },
             confirmButton = {
                 TextButton(
+                    colors = destructiveTextButtonColors(),
                     onClick = {
                         onDeleteCustomReport(reportId)
                         reportToDelete = null
@@ -1384,6 +1388,7 @@ private fun DashboardPicker(
                             fontWeight = if (page.id == selected.id) FontWeight.SemiBold else FontWeight.Normal)
                     },
                     onClick = { onSelect(page.id) },
+                    selected = page.id == selected.id,
                 )
             }
             if (onCreatePage != null || onRenamePage != null || onDeletePage != null) {
@@ -2595,7 +2600,7 @@ private fun AddWidgetSheet(
     onCreateCustomReport: () -> Unit,
     onDescribeReport: (() -> Unit)? = null,
 ) {
-    androidx.compose.material3.ModalBottomSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("addWidgetSheet"),
     ) {
@@ -2707,7 +2712,7 @@ private fun ReorderWidgetsSheet(
     }
     var items by remember(nonUnsupported) { mutableStateOf(nonUnsupported) }
 
-    androidx.compose.material3.ModalBottomSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("reorderWidgetsSheet"),
     ) {

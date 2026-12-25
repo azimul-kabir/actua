@@ -3,25 +3,111 @@ package com.azimulkabir.actua.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.menuChevronRotation
+
+/*
+ * Material's menu and menu row, imported under their usual names like the buttons in ActuaButtons.kt. In Classic
+ * each one is exactly Material's.
+ */
+
+/** In Expressive the menu is rounder and its rows have corners of their own, set in from its edge. */
+@Composable
+fun ActuaDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape? = null,
+    containerColor: Color? = null,
+    shadowElevation: Dp = MenuDefaults.ShadowElevation,
+    border: BorderStroke? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val expressive = isExpressive()
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = if (expressive) modifier.padding(horizontal = Spacing.xs) else modifier,
+        shape = if (expressive) MenuDefaults.standaloneGroupShape else shape ?: MenuDefaults.shape,
+        containerColor = containerColor
+            ?: if (expressive) MenuDefaults.groupStandardContainerColor else MenuDefaults.containerColor,
+        shadowElevation = shadowElevation,
+        border = border,
+        content = content,
+    )
+}
+
+/**
+ * Give [selected] where the menu picks one of several values. In Expressive the chosen row then fills in, changes
+ * shape and shows a check mark in place of both icons; Classic shows only the icons it is given.
+ */
+@Composable
+fun ActuaDropdownMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues? = null,
+    selected: Boolean? = null,
+) {
+    when {
+        !isExpressive() -> DropdownMenuItem(
+            text = text,
+            onClick = onClick,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            enabled = enabled,
+            contentPadding = contentPadding ?: MenuDefaults.DropdownMenuItemContentPadding,
+        )
+        selected != null -> SelectableDropdownMenuItem(
+            selected = selected,
+            onClick = onClick,
+            text = text,
+            shapes = MenuDefaults.itemShapes(),
+            modifier = modifier,
+            selectedLeadingIcon = { Icon(Icons.Outlined.Check, contentDescription = null) },
+            enabled = enabled,
+            contentPadding = contentPadding ?: MenuDefaults.DropdownMenuSelectableItemContentPadding,
+        )
+        else -> DropdownMenuItem(
+            onClick = onClick,
+            text = text,
+            shape = MenuDefaults.standaloneItemShape,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+            trailingContent = trailingIcon,
+            enabled = enabled,
+            contentPadding = contentPadding ?: MenuDefaults.DropdownMenuSelectableItemContentPadding,
+        )
+    }
+}
 
 /**
  * A toolbar dropdown in the style of the Budget menu: a raised colour, an outline and a shadow so it
@@ -33,12 +119,12 @@ internal fun ActuaRaisedDropdownMenu(
     onDismissRequest: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    DropdownMenu(
+    ActuaDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = if (isExpressive()) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
     )
 }
@@ -47,7 +133,7 @@ internal fun ActuaRaisedDropdownMenu(
 @Composable
 internal fun ActuaExpandableMenuItem(label: String, icon: ImageVector, expanded: Boolean, onToggle: () -> Unit) {
     val rotation by menuChevronRotation(expanded)
-    DropdownMenuItem(
+    ActuaDropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         trailingIcon = { Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(rotation)) },
@@ -61,10 +147,10 @@ internal fun ActuaExpandableMenuItem(label: String, icon: ImageVector, expanded:
 /** A menu row with a leading icon; [indented] rows sit under an [ActuaExpandableMenuItem]. */
 @Composable
 internal fun ActuaMenuItem(label: String, icon: ImageVector, indented: Boolean = false, onClick: () -> Unit) {
-    DropdownMenuItem(
+    ActuaDropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
-        contentPadding = if (indented) PaddingValues(start = Spacing.xl, end = Spacing.md) else MenuDefaults.DropdownMenuItemContentPadding,
+        contentPadding = if (indented) PaddingValues(start = Spacing.xl, end = Spacing.md) else null,
     )
 }

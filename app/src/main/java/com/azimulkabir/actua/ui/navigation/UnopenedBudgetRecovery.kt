@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.navigation
 
 import com.azimulkabir.actua.ui.components.ActuaLinearLoading
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -46,6 +46,7 @@ import com.azimulkabir.actua.data.budget.BackupItem
 import com.azimulkabir.actua.data.budget.BackupService
 import com.azimulkabir.actua.data.budget.BudgetMetadata
 import com.azimulkabir.actua.data.budget.UnopenedBudgetRecovery
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -290,6 +291,7 @@ internal fun UnopenedBudgetRecoveryDialog(
             },
             confirmButton = {
                 TextButton(
+                    colors = destructiveTextButtonColors(),
                     enabled = !busy,
                     modifier = Modifier.testTag("unopenedBudgetDeleteConfirm"),
                     onClick = {

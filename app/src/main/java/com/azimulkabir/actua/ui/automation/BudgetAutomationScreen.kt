@@ -23,15 +23,11 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import com.azimulkabir.actua.ui.components.ActuaTonalIconButton as FilledTonalIconButton
@@ -54,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.model.BudgetAutomationDocument
 import com.azimulkabir.actua.model.BudgetCategory
@@ -61,6 +58,10 @@ import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetScheduleFunding
 import com.azimulkabir.actua.model.BudgetTarget
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
+import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDialog
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -365,7 +366,7 @@ private fun EditorScaffold(
             text = { Text("\"$title\" will be removed once you save.") },
             dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") } },
             confirmButton = {
-                TextButton(onClick = { confirmingDelete = false; onDelete() }) {
+                TextButton(colors = destructiveTextButtonColors(), onClick = { confirmingDelete = false; onDelete() }) {
                     Text("Remove", color = MaterialTheme.colorScheme.error)
                 }
             },
