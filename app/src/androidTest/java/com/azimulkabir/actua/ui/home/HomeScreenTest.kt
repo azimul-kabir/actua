@@ -39,6 +39,8 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
 import com.azimulkabir.actua.data.schedules.ActualScheduleSummary
+import com.azimulkabir.actua.data.schedules.BillCalendarItem
+import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
 import com.azimulkabir.actua.data.schedules.ScheduleStatus
@@ -356,6 +358,27 @@ class HomeScreenTest {
         compose.onNodeWithText("Rent").performClick()
 
         assertTrue(schedulesClicked)
+    }
+
+    @Test fun upcomingCardPaymentOpensTheCard() {
+        var opened: String? = null
+        val payment = BillCalendarItem(
+            "cc_visa", DayDate.today().addingDays(3), "Visa", -12_500, null, "Visa", ScheduleStatus.UPCOMING, isCreditCard = true,
+        )
+        compose.setContent {
+            MaterialTheme {
+                HomeScreen(
+                    sections = listOf(HomeSection.UPCOMING),
+                    projection = HomeDashboardProjection.empty().copy(upcomingCardPayments = listOf(payment)),
+                    onAccountClick = { opened = it },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Credit card payment", substring = true).assertExists()
+        compose.onNodeWithText("Visa").performClick()
+
+        assertEquals("Visa", opened)
     }
 
     @Test fun recentActivityRowRoutesToTransactions() {

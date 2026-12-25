@@ -245,6 +245,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Reconcile an account using a known bank balance and verify the resulting locked/reconciled rows.
 - [ ] Open a reconciled transaction and verify the editor shows a locked Reconciled toggle; verify saving, deleting, bulk Categorize/Move/Delete, and editing a transfer whose other leg is reconciled each ask for confirmation first, and that moving a reconciled transaction to another account leaves it unreconciled after sync.
 - [ ] Reconciled-transaction filtering works in account and all-transactions views.
+- [ ] Home → Upcoming lists a tracked credit card with an unpaid statement by its due date, with the amount left to pay; tapping it opens the card, and it goes away once the statement is paid.
 - [ ] Credit-card limit, cycle spending and due-date information render correctly when configured; the account's Billing cycle card shows the current cycle's date range and a "Statement history" link.
 - [ ] Tap a credit card's history icon (or the Billing cycle card's "Statement history" link) and verify the last 3 closed statements list with correct due amounts; opening a statement shows the correct transactions for that billing cycle; use the system back gesture/button from the statements list and from a statement's transaction list and verify it returns to the account page instead of skipping to Main.
 - [ ] Open an account's dropdown menu and toggle "Show credit card section" off/on; verify the billing cycle/statement history section hides/shows accordingly.

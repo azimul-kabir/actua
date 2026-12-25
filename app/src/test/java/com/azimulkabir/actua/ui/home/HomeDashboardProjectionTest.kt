@@ -3,6 +3,12 @@ package com.azimulkabir.actua.ui.home
 import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.home.HomeSummaryPeriod
+import com.azimulkabir.actua.data.schedules.ActualScheduleSummary
+import com.azimulkabir.actua.data.schedules.BillCalendarItem
+import com.azimulkabir.actua.data.schedules.DayDate
+import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
+import com.azimulkabir.actua.data.schedules.ScheduleListItem
+import com.azimulkabir.actua.data.schedules.ScheduleStatus
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
@@ -250,6 +256,33 @@ class HomeDashboardProjectionTest {
         assertEquals(2_500L, pace.soFarCents)
         assertEquals(700L, pace.previousByNowCents)
         assertEquals(1_700L, pace.previous.last())
+    }
+
+    @Test fun upcoming_bills_place_card_payments_by_due_date_among_unpaid_schedules() {
+        fun schedule(name: String, day: Int?, status: ScheduleStatus = ScheduleStatus.UPCOMING) = ScheduleListItem(
+            ActualScheduleSummary(
+                name, name, null, day?.let { DayDate(2026, 9, it) }, null, null, null, null, null,
+                ScheduleAmountOp.APPROXIMATE, null, null, false, false, null, null, false, null, null, null,
+            ),
+            status, null, null,
+        )
+        fun payment(name: String, day: Int) =
+            BillCalendarItem(name, DayDate(2026, 9, day), name, -100, null, name, ScheduleStatus.UPCOMING, isCreditCard = true)
+        val projection = HomeDashboardProjection.empty().copy(
+            upcomingSchedules = listOf(
+                schedule("Paid", 1, ScheduleStatus.PAID), schedule("Rent", 5), schedule("Internet", 20), schedule("Someday", null),
+            ),
+            upcomingCardPayments = listOf(payment("Visa", 5), payment("Amex", 12), payment("Store card", 25)),
+        )
+        fun names(limit: Int = 10) = projection.upcomingBills(limit).map {
+            when (it) {
+                is UpcomingBill.Schedule -> it.item.title
+                is UpcomingBill.CardPayment -> it.item.title
+            }
+        }
+
+        assertEquals(listOf("Rent", "Visa", "Amex", "Internet", "Store card", "Someday"), names())
+        assertEquals(listOf("Rent", "Visa", "Amex"), names(limit = 3))
     }
 
     private fun transaction(id: String, amountCents: Long, categoryIsIncome: Boolean?,
