@@ -2312,6 +2312,7 @@ fun AppNavigation(
             delete = { search ->
                 activeBudgetId?.let { id -> updateSavedSearches(id, savedGlobalSearches.filterNot { it.id == search.id }) }
             },
+            recent = rememberRecentSearches(activeBudgetId),
         )
         val openSearchItem: (SearchItem) -> Unit = { item ->
             fun openTransactions(tab: MainDestination, account: String? = null, category: String? = null, payee: String? = null) {
@@ -3063,6 +3064,7 @@ fun AppNavigation(
                 onSaveSearch = savedSearchActions.save,
                 onRenameSearch = savedSearchActions.rename,
                 onDeleteSearch = savedSearchActions.delete,
+                recent = savedSearchActions.recent,
                 onBack = {
                     detail = if (searchReturnsToReports) DetailDestination.Reports else DetailDestination.Main
                     searchReturnsToReports = false

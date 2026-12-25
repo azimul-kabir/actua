@@ -413,6 +413,8 @@ Actua on Google Play), whether Google Play last reported you as
 an Actua Supporter and when it was last checked (so the Google Play version can
 show cosmetic Supporter extras), the optional nickname you can give the Supporter
 greeting and the date it last appeared, and similar display state on your device.
+It also keeps your last eight global searches for each budget, until you remove them
+in search or remove the budget; they are not in backups.
 None of it is sent anywhere.
 Support Actua purchases and subscriptions are paid and managed by Google Play;
 Actua never sees your payment details.

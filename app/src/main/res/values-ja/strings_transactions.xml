@@ -125,6 +125,8 @@
     <string name="search_kind_report">レポート</string>
     <string name="search_hidden">非表示</string>
     <string name="search_prompt">取引、口座、カテゴリ、スケジュールなどを検索できます</string>
+    <string name="search_recent">最近の検索</string>
+    <string name="search_recent_remove">「%1$s」を最近の検索から削除</string>
     <string name="search_no_results">「%1$s」の検索結果はありません</string>
     <string name="search_load_more">取引をさらに読み込む</string>
     <string name="search_export_csv">一致するすべての取引をCSVにエクスポート</string>

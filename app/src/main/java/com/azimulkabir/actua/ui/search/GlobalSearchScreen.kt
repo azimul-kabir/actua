@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,8 +70,12 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Surface
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import com.azimulkabir.actua.data.search.NameMatches
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
 import com.azimulkabir.actua.data.search.SearchItem
@@ -124,6 +129,14 @@ private fun SearchFilter.shows(kind: SearchKind) = when (this) {
     SearchFilter.CATEGORIES -> kind == SearchKind.CATEGORY
 }
 
+/** The searches used last, newest first, and what can be done with them. */
+class RecentSearchActions(
+    val searches: List<String> = emptyList(),
+    val add: (String) -> Unit = {},
+    val remove: (String) -> Unit = {},
+    val clear: () -> Unit = {},
+)
+
 private const val TOP_MATCHES = 4
 private const val SECTION_LIMIT = 20
 
@@ -149,6 +162,8 @@ fun GlobalSearchScreen(
     onSaveSearch: ((name: String, query: String, scope: String) -> Unit)? = null,
     onRenameSearch: (SavedGlobalSearch, String) -> Unit = { _, _ -> },
     onDeleteSearch: (SavedGlobalSearch) -> Unit = {},
+    /** Listed until something is typed. A search is added when one of its results is opened or Search is pressed on the keyboard. */
+    recent: RecentSearchActions = RecentSearchActions(),
 ) {
     val expressive = isExpressive()
     var query by rememberSaveable { mutableStateOf("") }
@@ -208,6 +223,10 @@ fun GlobalSearchScreen(
     val nothingFound = topMatches.isEmpty() && sections.values.all { it.isEmpty() } &&
         (!showsTransactions || (matchingTransactions.isEmpty() && !loading && !searchFailed && !hasMore))
 
+    val openItem: (SearchItem) -> Unit = { recent.add(term); onOpenItem(it) }
+    val openTransaction: (Transaction) -> Unit = { recent.add(term); selectedTransaction = it }
+    val keyboard = LocalSoftwareKeyboardController.current
+
     PageBackHandler(onBack = onBack)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) onExportCsv?.invoke(term, uri)
@@ -226,6 +245,8 @@ fun GlobalSearchScreen(
                 if (expressive) ClearButton(visible = query.isNotEmpty()) { query = "" }
                 else Icon(Icons.Outlined.Search, null)
             },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { recent.add(term); keyboard?.hide() }),
             singleLine = true,
             shape = if (expressive) PillShape else MaterialTheme.shapes.extraLarge,
         )
@@ -277,7 +298,9 @@ fun GlobalSearchScreen(
                 }
             }
         }
-        if (term.isBlank()) {
+        if (term.isBlank() && recent.searches.isNotEmpty()) {
+            RecentSearchList(recent, onSearch = { query = it })
+        } else if (term.isBlank()) {
             if (expressive) SearchArt()
             Text(stringResource(R.string.search_prompt),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,7 +314,7 @@ fun GlobalSearchScreen(
                     }
                 }
                 searchSection(topMatchesTitle, topMatches, expressive, { "${it.kind}-${it.name}" }) { item ->
-                    SearchRow(item.name, term, itemDetail(item, item.kind.label?.let { stringResource(it) }), onClick = { onOpenItem(item) })
+                    SearchRow(item.name, term, itemDetail(item, item.kind.label?.let { stringResource(it) }), onClick = { openItem(item) })
                 }
                 if (showsTransactions) {
                     searchSection(transactionsTitle, shownTransactions, expressive, { it.id }) { transaction ->
@@ -300,8 +323,8 @@ fun GlobalSearchScreen(
                             hideDecimalPlaces = hideDecimalPlaces,
                             showDate = true,
                             showAccount = true,
-                            onClick = { selectedTransaction = transaction },
-                            onLongClick = { selectedTransaction = transaction },
+                            onClick = { openTransaction(transaction) },
+                            onLongClick = { openTransaction(transaction) },
                             onClearedClick = { toggleCleared(transaction) },
                             showDivider = !expressive,
                             highlight = if (expressive) term else "",
@@ -327,7 +350,7 @@ fun GlobalSearchScreen(
                 }
                 sections.forEach { (kind, found) ->
                     searchSection(sectionTitles.getValue(kind), found, expressive, { it.name }) { item ->
-                        SearchRow(item.name, term, itemDetail(item), onClick = { onOpenItem(item) })
+                        SearchRow(item.name, term, itemDetail(item), onClick = { openItem(item) })
                     }
                 }
             }
@@ -433,6 +456,47 @@ private fun ClearButton(visible: Boolean, onClick: () -> Unit) {
 private fun SearchArt() {
     Box(Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
         EmptyStateArt(Icons.Outlined.Search)
+    }
+}
+
+@Composable
+private fun RecentSearchList(recent: RecentSearchActions, onSearch: (String) -> Unit) {
+    val expressive = isExpressive()
+    LazyColumn(Modifier.fillMaxSize()) {
+        item("header") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ActuaSectionHeader(stringResource(R.string.search_recent), Modifier.weight(1f))
+                TextButton(onClick = recent.clear, modifier = Modifier.padding(end = 12.dp)) { Text(stringResource(R.string.clear_all)) }
+            }
+        }
+        itemsIndexed(recent.searches, key = { _, search -> "search-$search" }) { index, search ->
+            if (expressive) {
+                ActuaGroupedItem(GroupPosition.of(index, recent.searches.size), Modifier.sectionRowMotion(this)) {
+                    RecentSearchRow(search, onClick = { onSearch(search) }, onRemove = { recent.remove(search) })
+                }
+            } else {
+                RecentSearchRow(search, onClick = { onSearch(search) }, onRemove = { recent.remove(search) })
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentSearchRow(search: String, onClick: () -> Unit, onRemove: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            search,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+        )
+        IconButton(onClick = onRemove) { Icon(Icons.Outlined.Close, stringResource(R.string.search_recent_remove, search)) }
     }
 }
 

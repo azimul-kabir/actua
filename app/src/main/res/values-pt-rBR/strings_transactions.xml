@@ -127,6 +127,8 @@
     <string name="search_kind_report">Relatório</string>
     <string name="search_hidden">Oculto</string>
     <string name="search_prompt">Busque transações, contas, categorias, agendamentos e mais</string>
+    <string name="search_recent">Buscas recentes</string>
+    <string name="search_recent_remove">Remover “%1$s” das buscas recentes</string>
     <string name="search_no_results">Nenhum resultado para “%1$s”</string>
     <string name="search_load_more">Carregar mais transações</string>
     <string name="search_export_csv">Exportar todas as transações correspondentes para CSV</string>

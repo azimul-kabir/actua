@@ -125,6 +125,8 @@
     <string name="search_kind_report">报表</string>
     <string name="search_hidden">已隐藏</string>
     <string name="search_prompt">搜索交易、账户、类别、计划等内容</string>
+    <string name="search_recent">最近搜索</string>
+    <string name="search_recent_remove">从最近搜索中移除“%1$s”</string>
     <string name="search_no_results">没有找到“%1$s”的相关结果</string>
     <string name="search_load_more">加载更多交易</string>
     <string name="search_export_csv">将所有匹配的交易导出为 CSV</string>
