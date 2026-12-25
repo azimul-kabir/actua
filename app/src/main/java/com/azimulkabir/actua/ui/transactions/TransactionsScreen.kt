@@ -2233,11 +2233,11 @@ internal fun accountRunningBalances(transactions: List<Transaction>, accountName
     return balances
 }
 
-/** Whether [transaction] belongs in a list filtered to [category]: its own category, or any of its split lines'. */
 /** Whether [transaction], or a line of its split, is for the payee named [payee]. */
 internal fun hasPayee(transaction: Transaction, payee: String): Boolean =
     transaction.payee == payee || transaction.splits.any { it.payee == payee }
 
+/** Whether [transaction] belongs in a list filtered to [category]: its own category, or any of its split lines'. */
 internal fun inCategory(transaction: Transaction, category: String): Boolean =
     transaction.category == category || transaction.splits.any { it.category == category }
 
