@@ -233,7 +233,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     // Real org.json impl for JVM unit tests — the Android stub jar throws on use.
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.junit)
