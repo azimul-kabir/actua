@@ -2652,17 +2652,12 @@ fun AppNavigation(
                     }
                 }
             }
-            AddTransactionScreen(
-                editing = editingTransaction,
-                prefill = transactionPrefill,
-                sharedReceiptImage = sharedReceiptImage,
-                onSharedReceiptImageRead = { sharedReceiptImage = null },
-                scanRequested = addMenu.scanRequested,
-                onScanRequestHandled = { addMenu.scanRequested = false },
-                receiptAccountMappings = receiptAccountMappings,
-                defaultType = newTransactionType,
-                onBack = leaveEditor,
-                onSave = { savedTransaction ->
+            // Counts the transactions added in a row; each one starts on a fresh form.
+            var editorRound by remember { mutableIntStateOf(0) }
+            var editorSaving by remember { mutableStateOf(false) }
+            val saveFromEditor: (Transaction, Boolean) -> Unit = saveFromEditor@{ savedTransaction, addAnother ->
+                    if (editorSaving) return@saveFromEditor
+                    editorSaving = true
                     val wasEditing = editingTransaction != null
                     val editedId = editingTransaction?.id?.takeIf(String::isNotBlank)
                     val wasPlainNewEntry = transactionPrefill == null
@@ -2680,6 +2675,7 @@ fun AppNavigation(
                         result.onFailure { error ->
                             errorMessage = error.message?.takeIf(String::isNotBlank)
                             ?: editorStrings.savingTransactionFailed
+                            editorSaving = false
                         }
                         if (result.isSuccess) {
                             dataVersion += 1
@@ -2713,7 +2709,10 @@ fun AppNavigation(
                             }
                             editingTransaction = null
                             transactionPrefill = null
-                            if (editorReturnsToCategory) {
+                            if (addAnother) {
+                                editorSaving = false
+                                editorRound += 1
+                            } else if (editorReturnsToCategory) {
                                 reopenBudgetCategory = editorReturnCategory ?: transactionCategory
                                 editorReturnCategory = null
                                 destination = MainDestination.Budget
@@ -2745,7 +2744,20 @@ fun AppNavigation(
                             }
                         }
                     }
-                },
+            }
+            key(editorRound) { AddTransactionScreen(
+                editing = editingTransaction,
+                prefill = transactionPrefill,
+                sharedReceiptImage = sharedReceiptImage,
+                onSharedReceiptImageRead = { sharedReceiptImage = null },
+                scanRequested = addMenu.scanRequested,
+                onScanRequestHandled = { addMenu.scanRequested = false },
+                receiptAccountMappings = receiptAccountMappings,
+                defaultType = newTransactionType,
+                onBack = leaveEditor,
+                onSave = { saveFromEditor(it, false) },
+                onSaveAndAddAnother = { transaction: Transaction -> saveFromEditor(transaction, true) }
+                    .takeIf { editingTransaction == null && transactionPrefill == null },
                 onDelete = { transaction ->
                     deleteTransactionsWithUndo(listOf(transaction), onDeleted = leaveEditorAfterRemoval)
                 },
@@ -2903,7 +2915,7 @@ fun AppNavigation(
                     } else {
                         null
                     },
-            )
+            ) }
             }
             DetailDestination.Search -> NavigationBranch { GlobalSearchScreen(
                 transactions = filteredTransactions,

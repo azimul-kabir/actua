@@ -12,6 +12,8 @@
     <string name="action_not_now">Не сейчас</string>
     <string name="action_ok">ОК</string>
     <string name="action_save">Сохранить</string>
+    <string name="transaction_save_and_add_another">Сохранить и добавить ещё</string>
+    <string name="transaction_save_options">Другие варианты сохранения</string>
 
     <string name="entity_off_budget">Вне бюджета</string>
 

@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.background
@@ -68,8 +71,10 @@ import com.azimulkabir.actua.ui.accounts.AccountIconGlyph
 import com.azimulkabir.actua.ui.accounts.customAccountIcon
 import com.azimulkabir.actua.ui.accounts.accountIconSize
 import com.azimulkabir.actua.ui.theme.AmountTypography
+import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.theme.LayoutStyle
@@ -516,6 +521,13 @@ fun ActuaHeroAmount(
             ActuaHeroSize.Medium -> AmountTypography.mediumHeroAmount
         },
     ).let { base -> heroAmountFontSize(amount.length, size)?.let { base.copy(fontSize = it) } ?: base }
+        .let { base ->
+            val large = if (isExpressive() && size == ActuaHeroSize.Large) expressiveHeroFontSize(amount.length) else null
+            if (large != null) base.copy(fontSize = large, lineHeight = large * 1.15f) else base
+        }
+    val shownColor = if (isExpressive()) {
+        animateColorAsState(amountColor, actuaMotion().effects(0), label = "heroAmountColor").value
+    } else amountColor
     val amountScroll = rememberScrollState()
     // Keep the newest characters (and the editing cursor beside them) in view when the text is
     // still wider than the row at the smallest size.
@@ -538,10 +550,10 @@ fun ActuaHeroAmount(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RollingAmountText(
-                amount, style = style, color = amountColor, textAlign = TextAlign.Center,
+                amount, style = style, color = shownColor, textAlign = TextAlign.Center,
                 // Amounts being typed (the large ones, and any with a cursor) show each key at once.
                 rolls = size == ActuaHeroSize.Medium && amountTrailing == null,
-                modifier = Modifier.weight(1f, fill = false).horizontalScroll(amountScroll),
+                modifier = Modifier.weight(1f, fill = false).horizontalScroll(amountScroll).springsOnChange(amount),
             )
             amountTrailing?.invoke()
         }
@@ -579,6 +591,33 @@ internal fun heroAmountFontSize(length: Int, size: ActuaHeroSize): TextUnit? = w
         length <= 14 -> 26.sp
         length <= 18 -> 22.sp
         else -> 18.sp
+    }
+}
+
+/** The larger size of a short amount in an Expressive editor, or null where [heroAmountFontSize] already fits it. */
+internal fun expressiveHeroFontSize(length: Int): TextUnit? = when {
+    length <= 7 -> 64.sp
+    length <= 9 -> 52.sp
+    else -> null
+}
+
+/** Gives an amount a small spring with every key typed into it, in Expressive. */
+@Composable
+private fun Modifier.springsOnChange(amount: String): Modifier {
+    if (!isExpressive()) return this
+    val scale = remember { Animatable(1f) }
+    val spec = actuaMotion().spatial<Float>(0, MotionSpeed.Fast)
+    var last by remember { mutableStateOf(amount) }
+    LaunchedEffect(amount) {
+        if (amount != last) {
+            last = amount
+            scale.snapTo(0.94f)
+            scale.animateTo(1f, spec)
+        }
+    }
+    return graphicsLayer {
+        scaleX = scale.value
+        scaleY = scale.value
     }
 }
 

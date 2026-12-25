@@ -12,6 +12,8 @@
     <string name="action_not_now">暂不</string>
     <string name="action_ok">确定</string>
     <string name="action_save">保存</string>
+    <string name="transaction_save_and_add_another">保存并再添加一笔</string>
+    <string name="transaction_save_options">更多保存选项</string>
 
     <string name="entity_off_budget">预算外</string>
 

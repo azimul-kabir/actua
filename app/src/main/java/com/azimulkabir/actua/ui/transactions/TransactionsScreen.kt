@@ -1,14 +1,24 @@
 package com.azimulkabir.actua.ui.transactions
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.ui.graphics.Shape
 import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.ActuaPullToRefreshBox
+import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
+import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
+import com.azimulkabir.actua.ui.theme.ActuaMotion
+import com.azimulkabir.actua.ui.theme.DecorativeShape
+import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.ColumnScope
 import com.azimulkabir.actua.ui.theme.chevronRotation
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 import com.azimulkabir.actua.ui.components.actuaFlatBandColor
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -320,6 +330,7 @@ fun TransactionsScreen(
     onGoToTransferPartner: ((Transaction, Transaction) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
+    val titleState = rememberCollapsingTitleState()
     // Reveals a reconciled row the account hides, for this visit only, without changing the synced setting.
     var revealHiddenReconciled by remember { mutableStateOf(false) }
     var highlightedId by remember { mutableStateOf<String?>(null) }
@@ -509,7 +520,10 @@ fun TransactionsScreen(
         when {
             viewed != null -> viewed = null
             showSearch -> showSearch = false
-            else -> listState.animateScrollToItem(0)
+            else -> {
+                listState.animateScrollToItem(0)
+                titleState.expand()
+            }
         }
     }
     var accountNote by remember(account) { mutableStateOf(account?.note.orEmpty()) }
@@ -668,19 +682,21 @@ fun TransactionsScreen(
             onReconcile = { onReconcileAccount(account) { reconcileOpen = false; celebrate() } },
             onCreateAdjustment = { difference, onCreated -> onCreateReconciliationAdjustment(account, difference, onCreated) },
         )
-    } else Column(modifier = modifier.fillMaxSize()) {
-        ActuaScreenHeader(
+    } else ActuaTabPage(
+            modifier = modifier,
+            titleState = titleState,
             title = categoryName ?: accountName
                 ?: if (showBackButton) stringResource(R.string.transactions_all_accounts)
                 else stringResource(R.string.transactions_title),
             onBack = if (showBackButton) onBack else null,
             titleEmoji = account?.takeIf { categoryName == null }?.let { LocalAccountEmojis.current[it.id] },
-        ) {
+            actions = {
+            // Flat and Expressive drop the tinted, raised pill behind the header actions.
+            val bareActions = isFlatLayout() || isExpressive()
             Surface(
-                // Flat drops the tinted, raised pill behind the header actions.
                 shape = MaterialTheme.shapes.extraLarge,
-                color = if (isFlatLayout()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
-                tonalElevation = if (isFlatLayout()) 0.dp else 2.dp,
+                color = if (bareActions) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = if (bareActions) 0.dp else 2.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { showSearch = !showSearch }) {
@@ -761,7 +777,8 @@ fun TransactionsScreen(
                     }
                 }
             }
-        }
+            },
+        ) {
         AnimatedVisibility(
             visible = showSearch,
             enter = motion.reveal(),
@@ -770,6 +787,13 @@ fun TransactionsScreen(
             OutlinedTextField(
                 value = search, onValueChange = { search = it },
                 placeholder = { Text(stringResource(R.string.transactions_search)) }, singleLine = true,
+                shape = if (isExpressive()) CircleShape else null,
+                leadingIcon = if (isExpressive()) ({ Icon(Icons.Outlined.Search, contentDescription = null) }) else null,
+                trailingIcon = if (isExpressive() && search.isNotEmpty()) ({
+                    IconButton(onClick = { search = "" }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.widget_clear_search))
+                    }
+                }) else null,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             )
         }
@@ -1091,13 +1115,13 @@ fun TransactionsScreen(
             }
         }
         val flatLayout = isFlatLayout()
-        val transactionRow: @Composable (Transaction, Int, Int, Boolean) -> Unit = { transaction, index, count, showDate ->
+        val transactionRow: @Composable (Transaction, Int, Int, Boolean, Modifier) -> Unit = { transaction, index, count, showDate, rowModifier ->
             // Every visible row reads the same `selectedIds` set, so a plain
             // `transaction.id in selectedIds` recomposes every visible row on any
             // selection toggle. derivedStateOf only reports a change (and thus only
             // recomposes) the row(s) whose membership actually flipped.
             val isSelected by remember(transaction.id) { derivedStateOf { transaction.id in selectedIds } }
-            ActuaGroupedItem(GroupPosition.of(index, count), dividerInset = TRANSACTION_DIVIDER_INSET) {
+            ActuaGroupedItem(GroupPosition.of(index, count), rowModifier, dividerInset = TRANSACTION_DIVIDER_INSET, active = isSelected) {
                 SwipeableTransactionRow(transaction, selectionModeOn, swipeRightAction, swipeLeftAction, runSwipeAction) { swipeActions ->
                     TransactionRow(transaction, hideDecimalPlaces, showDate = showDate, swipeActions = swipeActions,
                         onClick = {
@@ -1197,7 +1221,7 @@ fun TransactionsScreen(
                     }
                     if (upcomingExpanded) {
                         itemsIndexed(upcomingVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            transactionRow(transaction, index, upcomingVisible.size, true)
+                            transactionRow(transaction, index, upcomingVisible.size, true, rowMotion(motion))
                         }
                     }
                 }
@@ -1218,12 +1242,12 @@ fun TransactionsScreen(
                                 })
                         }
                         itemsIndexed(transactions, key = { _, transaction -> transaction.id }) { index, transaction ->
-                            transactionRow(transaction, index, transactions.size, false)
+                            transactionRow(transaction, index, transactions.size, false, rowMotion(motion))
                         }
                     }
                 } else {
                     itemsIndexed(postedVisible, key = { _, transaction -> transaction.id }) { index, transaction ->
-                        transactionRow(transaction, index, postedVisible.size, true)
+                        transactionRow(transaction, index, postedVisible.size, true, rowMotion(motion))
                     }
                 }
             }
@@ -2382,14 +2406,24 @@ private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = 
 }
 
 @Composable
+private fun clearedShape(cleared: Boolean): Shape {
+    val roundness = animateFloatAsState(
+        if (cleared) 0f else 1f, actuaMotion().spatial(0, MotionSpeed.Fast), label = "clearedShape",
+    )
+    return DecorativeShape.Cleared.morphToCircle(remember(roundness) { { roundness.value } })
+}
+
+@Composable
 private fun ClearedIndicator(cleared: Boolean, onClick: (() -> Unit)? = null, modifier: Modifier = Modifier,
     reconciled: Boolean = false) {
+    val fill = if (cleared) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest
+    val expressive = isExpressive()
     // A reconciled row shows a lock, like Actual's register; tapping it asks to unlock (#992).
     Surface(
-        modifier = modifier.size(18.dp)
+        modifier = modifier.size(if (expressive) 22.dp else 18.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = CircleShape,
-        color = if (cleared) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = if (expressive) clearedShape(cleared) else CircleShape,
+        color = if (expressive) animateColorAsState(fill, actuaMotion().effects(0), label = "clearedColor").value else fill,
     ) {
         Icon(
             if (reconciled) Icons.Outlined.Lock else Icons.Rounded.Check,
@@ -2603,11 +2637,16 @@ internal fun formatTransactionDate(value: String): String {
 private fun Amount(value: Long, weight: FontWeight, hideDecimalPlaces: Boolean, modifier: Modifier = Modifier, muted: Boolean = false) {
     val baseColor = if (value >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     Text(formatMoneyCents(value, hideDecimalPlaces, showPositiveSign = true),
-        style = AmountTypography.rowAmount.copy(fontWeight = weight, fontStyle = if (muted) FontStyle.Italic else FontStyle.Normal),
+        style = AmountTypography.rowAmount.copy(fontWeight = if (isExpressive() && !muted) FontWeight.ExtraBold else weight, fontStyle = if (muted) FontStyle.Italic else FontStyle.Normal),
         textAlign = TextAlign.End,
         color = if (muted) baseColor.copy(alpha = 0.7f) else baseColor,
         modifier = modifier)
 }
+
+/** A row springs to its new place, and fades in and out, as the list changes. Classic rows just appear. */
+@Composable
+private fun LazyItemScope.rowMotion(motion: ActuaMotion): Modifier =
+    if (isExpressive()) Modifier.animateItem(motion.effects(0), motion.spatial(0), motion.effects(0)) else Modifier
 
 /** A text-only choice row in a picker sheet's card. */
 @Composable

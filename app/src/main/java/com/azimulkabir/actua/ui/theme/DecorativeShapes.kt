@@ -24,6 +24,8 @@ import androidx.graphics.shapes.RoundedPolygon
 enum class DecorativeShape {
     /** Behind the icon of a hero card. */
     HeroAccent,
+    /** Behind the check mark of a cleared transaction, whose color and icon say what it is. */
+    Cleared,
     /** Behind the icon of an empty state. */
     EmptyState,
     /** The welcome and lock screen artwork. */
@@ -32,6 +34,7 @@ enum class DecorativeShape {
     internal val polygon: RoundedPolygon
         get() = when (this) {
             HeroAccent -> MaterialShapes.Cookie9Sided
+            Cleared -> MaterialShapes.Cookie12Sided
             EmptyState -> MaterialShapes.Clover4Leaf
             Welcome -> MaterialShapes.SoftBurst
         }

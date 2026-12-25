@@ -12,6 +12,8 @@
     <string name="action_not_now">Ahora no</string>
     <string name="action_ok">Aceptar</string>
     <string name="action_save">Guardar</string>
+    <string name="transaction_save_and_add_another">Guardar y añadir otra</string>
+    <string name="transaction_save_options">Más opciones de guardado</string>
 
     <string name="entity_off_budget">Fuera del presupuesto</string>
 

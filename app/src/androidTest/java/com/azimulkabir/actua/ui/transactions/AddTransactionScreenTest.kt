@@ -7,13 +7,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -26,7 +30,9 @@ import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
+import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
+import com.azimulkabir.actua.ui.theme.LocalDesignStyle
 import com.azimulkabir.actua.ui.theme.success
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -301,6 +307,86 @@ class AddTransactionScreenTest {
         assertEquals(450L, saved?.amountCents)
         assertEquals("Cafe", saved?.payee)
         assertEquals("Dining", saved?.category)
+    }
+
+    @Test fun expressiveTypeButtonsSwitchBetweenExpenseIncomeAndTransfer() {
+        val editing = Transaction(
+            id = "typed", date = "20260920", payee = "Shop", category = "Food", account = "Checking",
+            amountCents = -1_250, amount = -12, type = Type.EXPENSE, cleared = false,
+        )
+        var saved: Transaction? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AddTransactionScreen(
+                        editing = editing, onBack = {}, onSave = { saved = it },
+                        accountOptions = listOf("Checking", "Savings"),
+                        payeeOptions = listOf("Shop", "Transfer: Checking", "Transfer: Savings"),
+                    )
+                }
+            }
+        }
+        fun kind(label: Int) = compose.onNode(
+            hasText(strings.getString(label)) and hasAnyAncestor(hasTestTag("amountKind")),
+        )
+        val save = compose.onNodeWithText(strings.getString(R.string.action_save))
+
+        kind(R.string.transaction_type_income).performClick()
+        save.performClick()
+        assertEquals(1_250L, saved?.amountCents)
+        assertEquals("Shop", saved?.payee)
+
+        kind(R.string.transaction_type_transfer).performClick()
+        // The picker offers the other accounts by name, and not the transaction's own.
+        compose.onNode(hasText("Checking") and hasAnyAncestor(hasAnyDescendant(hasText("Savings")))).assertDoesNotExist()
+        compose.onNodeWithText("Savings").performClick()
+        save.performClick()
+        assertEquals(Type.TRANSFER, saved?.type)
+
+        kind(R.string.transaction_type_expense).performClick()
+        save.performClick()
+        assertEquals(Type.EXPENSE, saved?.type)
+        assertEquals(-1_250L, saved?.amountCents)
+    }
+
+    @Test fun expressiveNewTransferStartsWithTheOtherAccount() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AddTransactionScreen(
+                        editing = null, onBack = {}, onSave = {},
+                        defaultType = Type.TRANSFER,
+                        accountOptions = listOf("Checking", "Savings"),
+                        payeeOptions = listOf("Shop", "Transfer: Checking", "Transfer: Savings"),
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithText("Savings").performClick()
+
+        compose.onNode(
+            hasText(strings.getString(R.string.transaction_type_transfer)) and hasAnyAncestor(hasTestTag("amountKind")),
+        ).assertIsOn()
+    }
+
+    @Test fun expressiveSaveMenuSavesAndAddsAnother() {
+        var added: Transaction? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AddTransactionScreen(
+                        editing = null, onBack = {}, onSave = {}, onSaveAndAddAnother = { added = it },
+                        accountOptions = listOf("Checking"),
+                    )
+                }
+            }
+        }
+        // Close the keypad a new transaction opens with.
+        pressBack()
+        compose.onNodeWithContentDescription(strings.getString(R.string.transaction_save_options)).performClick()
+        compose.onNodeWithText(strings.getString(R.string.transaction_save_and_add_another)).performClick()
+        assertEquals("Checking", added?.account)
     }
 
     @Test fun transferBetweenBudgetAccountsShowsALockedCategory() {
