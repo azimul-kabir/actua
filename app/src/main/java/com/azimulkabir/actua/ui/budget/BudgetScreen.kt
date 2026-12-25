@@ -2076,6 +2076,7 @@ private fun PlanBudgetCategoryRow(
     swipeActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val balanceGoal = category.balanceGoalProgress(scheduleFunding)
+    val targetFunding = category.targetFunding(scheduleFunding, balanceGoal)
     val actionsLabel = stringResource(R.string.budget_category_options)
     val detailsLabel = stringResource(R.string.budget_budget_details)
     val editLabel = stringResource(R.string.budget_edit_budgeted)
@@ -2122,7 +2123,8 @@ private fun PlanBudgetCategoryRow(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        category.target?.let {
+                        // The goal icon beside the balance stands for this text.
+                        category.target?.takeIf { targetFunding == null || !LocalShowGoalIcons.current }?.let {
                             Text(stringResource(it.type.labelRes), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary, maxLines = 1,
                                 overflow = TextOverflow.Ellipsis)
@@ -2139,7 +2141,7 @@ private fun PlanBudgetCategoryRow(
                             fontWeight = FontWeight.Bold,
                             horizontalPadding = 10.dp,
                             verticalPadding = 3.dp,
-                            targetFunding = category.targetFunding(scheduleFunding, balanceGoal),
+                            targetFunding = targetFunding,
                             targetType = category.target?.type,
                         )
                     }

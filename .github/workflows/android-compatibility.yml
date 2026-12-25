@@ -185,10 +185,13 @@ jobs:
           # AGP doesn't provide a flavor-aggregating task for connected tests, so this names
           # the app's one flavor explicitly.
           # A system "isn't responding" dialog would hold window focus and fail every test that
-          # presses Back, so error dialogs are hidden. The focused window is logged before
+          # presses Back, so error dialogs are hidden. That doesn't close one that is already open: the
+          # launcher sometimes stops responding while the emulator starts, so it is restarted. The focused window is logged before
           # the tests and again if they fail. The runner executes each line on its own, in a separate shell.
           script: |
             adb shell settings put global hide_error_dialogs 1
+            adb shell am force-stop com.google.android.apps.nexuslauncher
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME || true
             adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
             ./gradlew --no-daemon --stacktrace connectedPlaystoreInstrumentedAndroidTest || { adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; exit 1; }
 
