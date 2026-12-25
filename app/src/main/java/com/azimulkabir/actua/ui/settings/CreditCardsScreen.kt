@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
 import com.azimulkabir.actua.ui.components.centsToInput
@@ -28,15 +29,12 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -335,18 +333,14 @@ private fun CardEditorSheet(
                     )
                 }
                 ActuaGroupLabel(stringResource(R.string.fs_payment_due))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(
+                ActuaChoiceGroup(
+                    options = listOf(
                         false to stringResource(R.string.fs_days_after),
                         true to stringResource(R.string.fs_day_of_month),
-                    ).forEachIndexed { index, (fixed, label) ->
-                        SegmentedButton(
-                            selected = useFixedDueDay == fixed,
-                            onClick = { useFixedDueDay = fixed },
-                            shape = SegmentedButtonDefaults.itemShape(index, 2),
-                        ) { Text(label) }
-                    }
-                }
+                    ),
+                    selected = useFixedDueDay,
+                    onSelect = { useFixedDueDay = it },
+                )
                 ActuaFormCard {
                     if (useFixedDueDay) {
                         ActuaFormTextField(

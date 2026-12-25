@@ -29,6 +29,11 @@ class ActuaHaptics(private val feedback: HapticFeedback, private val enabled: ()
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
+    /** A choice in a button group has been picked. */
+    fun choose() {
+        if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
+    }
+
     /** A swiped row has gone far enough for letting go to run its action. */
     fun swipeArmed() {
         if (enabled()) feedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)

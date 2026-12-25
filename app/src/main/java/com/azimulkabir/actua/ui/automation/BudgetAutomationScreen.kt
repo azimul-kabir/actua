@@ -24,7 +24,8 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -32,14 +33,14 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
+import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
+import com.azimulkabir.actua.ui.components.ActuaTonalIconButton as FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -88,9 +89,6 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.azimulkabir.actua.data.preferences.reservesCategoryIconSlot
@@ -470,10 +468,11 @@ private fun LimitEditor(
         Text(BudgetTarget.Type.LIMIT.explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionTitle("Configuration")
         Text("Every", style = MaterialTheme.typography.titleSmall)
-        SegmentedChoice(
+        ActuaChoiceGroup(
             options = BudgetTarget.LimitPeriod.entries.map { it to it.jsonValue.replaceFirstChar(Char::uppercase) },
             selected = period,
-        ) { period = it }
+            onSelect = { period = it },
+        )
         Text(
             "A weekly or daily cap is scaled by the number of weeks/days in the month.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -704,10 +703,11 @@ private fun ContributionEditor(
                 SwitchCard(icon = Icons.Outlined.Repeat, label = "Repeats", checked = repeats) { repeats = it }
                 if (repeats) {
                     NumberStepper("Repeat every", repeatEvery, 1..50) { repeatEvery = it }
-                    SegmentedChoice(
+                    ActuaChoiceGroup(
                         options = listOf(false to "Months", true to "Years"),
                         selected = repeatAnnual,
-                    ) { repeatAnnual = it }
+                        onSelect = { repeatAnnual = it },
+                    )
                 }
                 SwitchCard(
                     icon = Icons.Outlined.Bolt,
@@ -879,10 +879,11 @@ private fun ContributionEditor(
                 checked = adjustmentEnabled,
             ) { adjustmentEnabled = it }
             if (adjustmentEnabled) {
-                SegmentedChoice(
+                ActuaChoiceGroup(
                     options = listOf(true to "Increase", false to "Decrease"),
                     selected = adjustmentIncrease,
-                ) { adjustmentIncrease = it }
+                    onSelect = { adjustmentIncrease = it },
+                )
                 ActuaFormCard {
                     ActuaMenuRow(
                         icon = Icons.Outlined.Tune,
@@ -1093,21 +1094,6 @@ private fun SwitchCard(
     ActuaFormCard {
         ActuaFormRow(icon = icon, label = label, value = null, caption = caption, checked = checked,
             onClick = { onChange(!checked) })
-    }
-}
-
-/** One choice out of [options] (value to label) as full-width segmented buttons. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun <T> SegmentedChoice(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-            ) { Text(label) }
-        }
     }
 }
 

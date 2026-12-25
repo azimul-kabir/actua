@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.STORED_DECIMALS
 import com.azimulkabir.actua.ui.components.centsToInput
 import androidx.compose.foundation.layout.Arrangement
@@ -29,15 +30,12 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -294,29 +292,20 @@ private fun RuleEditor(
                     else stringResource(R.string.fs_edit_rule),
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 ActuaGroupLabel(stringResource(R.string.fs_stage))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Rule.Stage.entries.forEachIndexed { index, stage ->
-                        SegmentedButton(
-                            selected = draft.stage == stage,
-                            onClick = { draft = draft.copy(stage = stage) },
-                            shape = SegmentedButtonDefaults.itemShape(index, Rule.Stage.entries.size),
-                        ) { Text(ruleStageLabel(stage)) }
-                    }
-                }
+                ActuaChoiceGroup(
+                    options = Rule.Stage.entries.map { it to ruleStageLabel(it) },
+                    selected = draft.stage,
+                    onSelect = { draft = draft.copy(stage = it) },
+                )
                 ActuaGroupLabel(stringResource(R.string.fs_match))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(
+                ActuaChoiceGroup(
+                    options = listOf(
                         Rule.ConditionsOp.AND to stringResource(R.string.fs_all_conditions),
                         Rule.ConditionsOp.OR to stringResource(R.string.fs_any_condition),
-                    )
-                        .forEachIndexed { index, (op, label) ->
-                            SegmentedButton(
-                                selected = draft.conditionsOp == op,
-                                onClick = { draft = draft.copy(conditionsOp = op) },
-                                shape = SegmentedButtonDefaults.itemShape(index, 2),
-                            ) { Text(label) }
-                        }
-                }
+                    ),
+                    selected = draft.conditionsOp,
+                    onSelect = { draft = draft.copy(conditionsOp = it) },
+                )
                 ActuaGroupLabel(stringResource(R.string.fs_if_title))
                 draft.conditions.forEachIndexed { index, condition ->
                     ConditionEditor(index, condition, data, onChange = { changed ->
@@ -668,24 +657,16 @@ internal fun RuleValueEditor(field: String, op: String, value: RuleValue, option
                 NumberInput(stringResource(R.string.fs_to), map["num2"]?.number) { b -> onChange(RuleValue.ObjectValue(map + ("num2" to RuleValue.Number(b))), options) }
             } else NumberInput(stringResource(R.string.fs_amount), value.number) { onChange(RuleValue.Number(it), options) }
             if (field == "amount" && op != "isbetween") {
-                val directions = listOf(
-                    stringResource(R.string.fs_any) to null,
-                    stringResource(R.string.fs_outflow) to "outflow",
-                    stringResource(R.string.fs_inflow) to "inflow",
+                ActuaChoiceGroup(
+                    options = listOf(
+                        null to stringResource(R.string.fs_any),
+                        "outflow" to stringResource(R.string.fs_outflow),
+                        "inflow" to stringResource(R.string.fs_inflow),
+                    ),
+                    selected = listOf("outflow", "inflow").firstOrNull { options[it]?.flag == true },
+                    onSelect = { key -> onChange(value, key?.let { mapOf(it to RuleValue.Flag(true)) }.orEmpty()) },
+                    modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.md),
                 )
-                SingleChoiceSegmentedButtonRow(
-                    Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.md),
-                ) {
-                    directions.forEachIndexed { index, (label, key) ->
-                        val selected = if (key == null) options["outflow"]?.flag != true && options["inflow"]?.flag != true
-                            else options[key]?.flag == true
-                        SegmentedButton(
-                            selected = selected,
-                            onClick = { onChange(value, key?.let { mapOf(it to RuleValue.Flag(true)) }.orEmpty()) },
-                            shape = SegmentedButtonDefaults.itemShape(index, directions.size),
-                        ) { Text(label) }
-                    }
-                }
             }
         }
         RuleFieldType.DATE -> if (op == "isbetween") {

@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.widget
 
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -22,20 +23,17 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Button
+import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -335,7 +333,6 @@ private fun WidgetConfigurationScreen(
 }
 
 /** Simple (plain amounts, for narrow widgets) or Highlighted (amounts in a pill, for wider ones). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RowStyleChoice(style: WidgetRowStyle, onChange: (WidgetRowStyle) -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -345,20 +342,18 @@ private fun RowStyleChoice(style: WidgetRowStyle, onChange: (WidgetRowStyle) -> 
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            WidgetRowStyle.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == style,
-                    onClick = { onChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, WidgetRowStyle.entries.size),
-                ) {
-                    Text(stringResource(when (option) {
+        ActuaChoiceGroup(
+            options = WidgetRowStyle.entries.map { option ->
+                option to stringResource(
+                    when (option) {
                         WidgetRowStyle.Simple -> R.string.widget_row_style_simple
                         WidgetRowStyle.Highlighted -> R.string.widget_row_style_highlighted
-                    }))
-                }
-            }
-        }
+                    },
+                )
+            },
+            selected = style,
+            onSelect = onChange,
+        )
     }
 }
 

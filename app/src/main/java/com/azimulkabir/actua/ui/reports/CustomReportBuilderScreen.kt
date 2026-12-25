@@ -1,19 +1,15 @@
 package com.azimulkabir.actua.ui.reports
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -21,35 +17,26 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Paid
-import androidx.compose.material.icons.outlined.PieChart
-import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.data.reports.SavedReportEngine
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.rules.Rule
@@ -219,17 +206,12 @@ fun CustomReportBuilderScreen(
                 "LineGraph" to "Line",
                 "AreaGraph" to "Area",
             )
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                graphOptions.forEachIndexed { index, (value, label) ->
-                    SegmentedButton(
-                        selected = graphType == value,
-                        onClick = { graphType = value },
-                        shape = SegmentedButtonDefaults.itemShape(index, graphOptions.size),
-                    ) {
-                        Text(label, style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            }
+            ActuaChoiceGroup(
+                options = graphOptions,
+                selected = graphType,
+                onSelect = { graphType = it },
+                labelStyle = MaterialTheme.typography.labelSmall,
+            )
 
             // Balance Type & Grouping
             ActuaGroupLabel("Data & Grouping")
@@ -338,17 +320,12 @@ fun CustomReportBuilderScreen(
                     Rule.ConditionsOp.AND to "All conditions must match",
                     Rule.ConditionsOp.OR to "Any condition can match",
                 )
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    opChoices.forEachIndexed { index, (op, label) ->
-                        SegmentedButton(
-                            selected = conditionsOp == op,
-                            onClick = { conditionsOp = op },
-                            shape = SegmentedButtonDefaults.itemShape(index, opChoices.size),
-                        ) {
-                            Text(label, style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
+                ActuaChoiceGroup(
+                    options = opChoices,
+                    selected = conditionsOp,
+                    onSelect = { conditionsOp = it },
+                    labelStyle = MaterialTheme.typography.labelSmall,
+                )
             }
 
             conditions.forEachIndexed { index, condition ->

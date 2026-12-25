@@ -75,12 +75,12 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.data.reports.SavedReportRow
 import com.azimulkabir.actua.data.rules.RuleEditorData
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
@@ -917,7 +917,7 @@ internal fun DrillDownSheet(
                         )
                     }
                     if (onOpenInTransactions != null) {
-                        androidx.compose.material3.TextButton(
+                        com.azimulkabir.actua.ui.components.ActuaTextButton(
                             onClick = {
                                 onOpenInTransactions(segment.drillDownQuery, segment)
                                 onDismiss()
@@ -2009,7 +2009,7 @@ private fun CustomReportSummary(
         }
     }
     // A quiet control rather than the theme's accent colour, so it doesn't compete with the chart.
-    androidx.compose.material3.TextButton(
+    com.azimulkabir.actua.ui.components.ActuaTextButton(
         onClick = { onVisibleChange(!visible) },
         colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
         // No side padding, so the label lines up with the subtitle and the panel above it.
@@ -2261,8 +2261,8 @@ private fun DayBreakdown(
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close") }
-                androidx.compose.material3.TextButton(
+                com.azimulkabir.actua.ui.components.ActuaTextButton(onClick = onDismiss) { Text("Close") }
+                com.azimulkabir.actua.ui.components.ActuaTextButton(
                     onClick = onViewTransactions,
                     enabled = point.drillDownQuery != null || point.transactionIds.isNotEmpty(),
                 ) { Text("View transactions") }
@@ -2493,7 +2493,7 @@ private fun DataTableTab(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                androidx.compose.material3.TextButton(onClick = onExport) { Text("Export to CSV") }
+                com.azimulkabir.actua.ui.components.ActuaTextButton(onClick = onExport) { Text("Export to CSV") }
             }
         }
         item {
