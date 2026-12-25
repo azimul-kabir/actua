@@ -33,7 +33,7 @@ class DisplayPreferences(context: Context) {
      * its older default, so this phone's new-install value makes way for that.
      */
     fun dropNewInstallDefaultsMissingFrom(backupKeys: Set<String>) {
-        preferences.edit().apply { (NEW_INSTALL_DEFAULTS.keys - backupKeys).forEach(::remove) }.apply()
+        preferences.edit().apply { (NEW_INSTALL_DEFAULTS.keys - backupKeys).forEach { remove(it) } }.apply()
     }
 
     /**
