@@ -2,6 +2,8 @@ package com.azimulkabir.actua.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -37,3 +39,14 @@ val ExpressiveShapes = Shapes(
 
 /** Fully rounded, pill shape reserved for chips and compact toggle controls. */
 val PillShape = RoundedCornerShape(percent = 50)
+
+/** Which corner of a tile stays sharp in [tileShape]. */
+enum class SharpCorner { TopStart, TopEnd, BottomEnd, BottomStart }
+
+/** An Expressive tile: large round corners with one small one, so neighbouring tiles read as one set. */
+fun tileShape(sharp: SharpCorner, round: Dp = 28.dp, small: Dp = 8.dp): Shape = RoundedCornerShape(
+    topStart = if (sharp == SharpCorner.TopStart) small else round,
+    topEnd = if (sharp == SharpCorner.TopEnd) small else round,
+    bottomEnd = if (sharp == SharpCorner.BottomEnd) small else round,
+    bottomStart = if (sharp == SharpCorner.BottomStart) small else round,
+)

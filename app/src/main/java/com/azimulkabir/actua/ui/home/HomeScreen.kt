@@ -2,6 +2,8 @@ package com.azimulkabir.actua.ui.home
 
 import com.azimulkabir.actua.ui.components.ActuaProgressBar
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
+import com.azimulkabir.actua.ui.components.CollapsingTitlePage
+import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -121,6 +123,7 @@ import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.chevronRotation
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.success
 import com.azimulkabir.actua.ui.theme.warning
 import java.text.NumberFormat
@@ -167,43 +170,58 @@ fun HomeScreen(
         )
     }
     val listState = rememberLazyListState()
-    RootRequestEffect(returnToRootRequest) { listState.animateScrollToItem(0) }
+    val expressive = isExpressive()
+    val titleState = rememberCollapsingTitleState()
+    val arrival = rememberHomeArrival()
+    RootRequestEffect(returnToRootRequest) {
+        listState.animateScrollToItem(0)
+        titleState.expand()
+    }
+    val monthLine: (@Composable (Modifier) -> Unit)? = monthLabel?.let { month ->
+        { lineModifier ->
+            Text(
+                stringResource(
+                    if (projection.isOffCurrentMonth) R.string.home_viewing_budget_month else R.string.home_budget_month,
+                    month,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (projection.isOffCurrentMonth) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = lineModifier.testTag("homeBudgetMonth"),
+            )
+        }
+    }
+    val customize: @Composable () -> Unit = {
+        IconButton(onClick = onCustomizeClick) {
+            Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.home_customize))
+        }
+    }
+    val list: @Composable (Modifier) -> Unit = { listModifier ->
     LazyColumn(
-        modifier = modifier.fillMaxSize().testTag("homeList"),
+        modifier = listModifier.fillMaxSize().testTag("homeList"),
         state = listState,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         contentPadding = PaddingValues(bottom = bottomContentInset(hasFab)),
     ) {
-        item(key = "home-header") {
-            Column {
-                ActuaScreenHeader(title = stringResource(R.string.home_title)) {
-                    IconButton(onClick = onCustomizeClick) {
-                        Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.home_customize))
-                    }
-                }
-                if (monthLabel != null) {
-                    Text(
-                        stringResource(
-                            if (projection.isOffCurrentMonth) R.string.home_viewing_budget_month else R.string.home_budget_month,
-                            monthLabel,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (projection.isOffCurrentMonth) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Spacing.screenHorizontal).testTag("homeBudgetMonth"),
-                    )
+        if (!expressive) {
+            item(key = "home-header") {
+                Column {
+                    ActuaScreenHeader(title = stringResource(R.string.home_title)) { customize() }
+                    monthLine?.invoke(Modifier.padding(horizontal = Spacing.screenHorizontal))
                 }
             }
         }
-        sections.forEach { section ->
+        sections.forEachIndexed { index, section ->
             item(key = section.name) {
+                Column(arrival?.card(index) ?: Modifier) {
                 CompositionLocalProvider(
                     LocalSectionCollapse provides SectionCollapse(section, section in collapsedSections, onToggleCollapsed),
                 ) {
                 when (section) {
                     HomeSection.GREETING -> GreetingCard(greetingFigures, greetingNickname)
                     HomeSection.READY_TO_BUDGET -> ReadyToBudgetHero(
-                        projection.budgetOverview, hideDecimalPlaces, onBudgetClick)
+                        projection.budgetOverview, hideDecimalPlaces,
+                        projection.spendingPace.takeUnless { projection.isOffCurrentMonth }, onBudgetClick)
                     HomeSection.FAVORITE_CATEGORIES -> FavoriteCategoriesSection(
                         projection.favoriteCategories, hideDecimalPlaces, budgetDisplay, scheduleFunding,
                         onBudgetClick, onCategoryClick)
@@ -226,16 +244,36 @@ fun HomeScreen(
                         projection.recentTransactions, hideDecimalPlaces, onTransactionsClick)
                 }
                 }
+                }
             }
         }
         // Budget and Accounts end with a 20dp spacer; the list's own 8dp gap makes this one match it.
         item(key = "home-end") { Spacer(Modifier.height(Spacing.md)) }
     }
+    }
+    if (expressive) {
+        CollapsingTitlePage(
+            title = stringResource(R.string.home_title),
+            state = titleState,
+            modifier = modifier,
+            subtitle = monthLine?.let { line -> { line(Modifier) } },
+            actions = { customize() },
+        ) { list(Modifier) }
+    } else {
+        list(modifier)
+    }
 }
 
 /** The medium hero amount from Add transaction, inside the tinted Ready to Budget container. */
 @Composable
-private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, onClick: () -> Unit) {
+private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, pace: SpendingPace?, onClick: () -> Unit) {
+    if (isExpressive()) {
+        ExpressiveReadyToBudget(
+            overview, hideDecimals, stringResource(HomeSection.READY_TO_BUDGET.titleRes),
+            day = pace?.current?.size?.takeIf { it > 0 }, daysInPeriod = pace?.daysInPeriod ?: 0, onClick = onClick,
+        )
+        return
+    }
     Column(Modifier.padding(horizontal = Spacing.screenHorizontal)) {
         ActuaGroupLabel(stringResource(HomeSection.READY_TO_BUDGET.titleRes))
         Surface(
@@ -334,7 +372,7 @@ private fun FavoriteCategoryRow(category: BudgetCategory, hideDecimals: Boolean,
         }
         if (display.showProgressBars && category.showsProgressBar) {
             CategoryProgressBar(category, scheduleFunding,
-                Modifier.fillMaxWidth().padding(start = detailIndent, top = 8.dp).height(4.dp).testTag("favoriteCategoryProgress"))
+                Modifier.fillMaxWidth().padding(start = detailIndent, top = 8.dp).height(if (isExpressive()) 6.dp else 4.dp).testTag("favoriteCategoryProgress"))
         }
         if (display.showSpent) {
             // Budgeted and spent below the bar, as in the Budget tab's Plan view.
@@ -442,13 +480,24 @@ private fun UpcomingSection(schedules: List<ScheduleListItem>, hideDecimals: Boo
 @Composable
 private fun UpcomingRow(item: ScheduleListItem, hideDecimals: Boolean, onClick: () -> Unit) {
     val statusColor = scheduleStatusColor(item.status)
+    val expressive = isExpressive()
     DashboardRow(onClick) {
-        Box(Modifier.size(10.dp).background(statusColor, CircleShape))
-        Spacer(Modifier.width(Spacing.md))
+        if (!expressive) {
+            Box(Modifier.size(10.dp).background(statusColor, CircleShape))
+            Spacer(Modifier.width(Spacing.md))
+        }
         Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(scheduleLabel(item), style = MaterialTheme.typography.bodySmall,
+            if (expressive) {
+                Row(Modifier.padding(top = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                    DueChip(scheduleDueLabel(item), item.status)
+                    item.accountName?.takeIf { it.isNotBlank() }?.let { account ->
+                        Text(account, Modifier.padding(start = Spacing.sm), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            } else Text(scheduleLabel(item), style = MaterialTheme.typography.bodySmall,
                 color = if (item.status == ScheduleStatus.MISSED) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -532,7 +581,7 @@ private fun MonthBar(label: String, fraction: Float, color: Color) {
         Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(58.dp))
         ActuaProgressBar(progress = fraction.coerceIn(0f, 1f), color = color,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            modifier = Modifier.weight(1f).height(6.dp))
+            modifier = Modifier.weight(1f).height(if (isExpressive()) 10.dp else 6.dp))
     }
 }
 
@@ -579,7 +628,7 @@ private fun TopSpendingRow(category: BudgetCategory, spentCents: Long, largestCe
             ActuaProgressBar(progress = (spentCents.toFloat() / largestCents.coerceAtLeast(1L)).coerceIn(0f, 1f),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.weight(1f).height(6.dp))
+                modifier = Modifier.weight(1f).height(if (isExpressive()) 10.dp else 6.dp))
             val shareLabel = stringResource(R.string.home_share_of_spending, share)
             Text(remember(share) { NumberFormat.getPercentInstance().format(share / 100.0) },
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -847,8 +896,12 @@ private fun scheduleStatusColor(status: ScheduleStatus): Color = when (status) {
 }
 
 @Composable
-private fun scheduleLabel(item: ScheduleListItem): String {
-    val due = item.dueDate?.let { date ->
+private fun scheduleLabel(item: ScheduleListItem): String =
+    listOfNotNull(scheduleDueLabel(item), item.accountName?.takeIf { it.isNotBlank() }).joinToString(" · ")
+
+@Composable
+private fun scheduleDueLabel(item: ScheduleListItem): String =
+    item.dueDate?.let { date ->
         when (DayDate.today().daysUntil(date)) {
             in Int.MIN_VALUE..-1 -> stringResource(R.string.home_overdue)
             0 -> stringResource(R.string.home_due_today)
@@ -856,5 +909,3 @@ private fun scheduleLabel(item: ScheduleListItem): String {
             else -> stringResource(R.string.home_due_date, date.iso)
         }
     } ?: stringResource(R.string.home_scheduled)
-    return listOfNotNull(due, item.accountName?.takeIf { it.isNotBlank() }).joinToString(" · ")
-}

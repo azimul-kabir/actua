@@ -349,6 +349,7 @@
     <string name="home_show_section">%1$s auf dem Start anzeigen</string>
     <string name="home_required">Erforderlich</string>
     <string name="home_open_budget">Budget öffnen</string>
+    <string name="home_day_of_period">Tag %1$d von %2$d</string>
     <string name="home_available_to_assign">Zuweisbar</string>
     <string name="home_budget_month">Budget für %1$s</string>
     <string name="home_viewing_budget_month">Budgetansicht für %1$s</string>

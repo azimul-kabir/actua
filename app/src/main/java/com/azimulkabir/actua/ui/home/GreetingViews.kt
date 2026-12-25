@@ -50,6 +50,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaMotion
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.ui.theme.systemAnimationsEnabled
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -94,6 +95,10 @@ fun GreetingCard(
 ) {
     val resources = LocalContext.current.resources
     val greeting = greetingLine(resources, LocalTime.now().hour, nickname)
+    if (isExpressive()) {
+        ExpressiveGreeting(greeting, figures.map { greetingFigurePhrase(resources, it) }, horizontalInset, modifier)
+        return
+    }
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = horizontalInset).testTag("greetingCard"),
         shape = MaterialTheme.shapes.large,

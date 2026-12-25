@@ -352,6 +352,7 @@
     <string name="home_show_section">Show %1$s on Home</string>
     <string name="home_required">Required</string>
     <string name="home_open_budget">Open budget</string>
+    <string name="home_day_of_period">Day %1$d of %2$d</string>
     <string name="home_available_to_assign">Available to assign</string>
     <string name="home_budget_month">Budget for %1$s</string>
     <string name="home_viewing_budget_month">Viewing budget for %1$s</string>

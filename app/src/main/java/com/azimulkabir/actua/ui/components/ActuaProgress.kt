@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -120,8 +121,11 @@ fun ActuaPullToRefreshBox(
                 PullToRefreshDefaults.Indicator(state = state, isRefreshing = isRefreshing, modifier = top)
             }
         },
-        content = content,
-    )
+    ) {
+        val title = LocalCollapsingTitle.current
+        if (title == null) content()
+        else Box(Modifier.fillMaxSize().nestedScroll(title.openBeforeRefresh), content = content)
+    }
 }
 
 @Composable
