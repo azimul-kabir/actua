@@ -7,8 +7,7 @@ import com.azimulkabir.actua.ui.components.homeCardElement
 import com.azimulkabir.actua.ui.components.LocalOpenedElements
 import com.azimulkabir.actua.ui.components.ActuaProgressBar
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
-import com.azimulkabir.actua.ui.components.CollapsingTitlePage
-import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
+import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -175,12 +174,10 @@ fun HomeScreen(
     }
     val listState = rememberLazyListState()
     val expressive = isExpressive()
-    val titleState = rememberCollapsingTitleState()
     val arrival = rememberHomeArrival()
     val opened = LocalOpenedElements.current
     RootRequestEffect(returnToRootRequest) {
         listState.animateScrollToItem(0)
-        titleState.expand()
     }
     val monthLine: (@Composable (Modifier) -> Unit)? = monthLabel?.let { month ->
         { lineModifier ->
@@ -276,9 +273,8 @@ fun HomeScreen(
     }
     }
     if (expressive) {
-        CollapsingTitlePage(
+        ActuaTabPage(
             title = stringResource(R.string.home_title),
-            state = titleState,
             modifier = modifier,
             subtitle = monthLine?.let { line -> { line(Modifier) } },
             actions = { customize() },

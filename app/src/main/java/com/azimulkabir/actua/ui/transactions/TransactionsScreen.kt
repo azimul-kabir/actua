@@ -13,7 +13,6 @@ import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.components.highlightMatches
 import com.azimulkabir.actua.ui.components.listItemMotion
-import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.components.sharedContainer
 import com.azimulkabir.actua.ui.components.transactionElement
 import com.azimulkabir.actua.ui.theme.DecorativeShape
@@ -344,7 +343,6 @@ fun TransactionsScreen(
     onGoToTransferPartner: ((Transaction, Transaction) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
-    val titleState = rememberCollapsingTitleState()
     // Reveals a reconciled row the account hides, for this visit only, without changing the synced setting.
     var revealHiddenReconciled by remember { mutableStateOf(false) }
     var highlightedId by remember { mutableStateOf<String?>(null) }
@@ -534,10 +532,7 @@ fun TransactionsScreen(
         when {
             viewed != null -> viewed = null
             showSearch -> showSearch = false
-            else -> {
-                listState.animateScrollToItem(0)
-                titleState.expand()
-            }
+            else -> listState.animateScrollToItem(0)
         }
     }
     var accountNote by remember(account) { mutableStateOf(account?.note.orEmpty()) }
@@ -699,7 +694,6 @@ fun TransactionsScreen(
         )
     } else ActuaTabPage(
             modifier = modifier,
-            titleState = titleState,
             title = categoryName ?: accountName ?: payeeName
                 ?: if (showBackButton) stringResource(R.string.transactions_all_accounts)
                 else stringResource(R.string.transactions_title),

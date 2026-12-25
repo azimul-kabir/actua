@@ -15,7 +15,6 @@ import com.azimulkabir.actua.ui.components.HeroCard
 import com.azimulkabir.actua.ui.components.RollingAmountText
 import com.azimulkabir.actua.ui.components.LocalAccountInPane
 import com.azimulkabir.actua.ui.components.accountElement
-import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.components.rowIconGap
 import com.azimulkabir.actua.ui.components.sharedContainer
 import com.azimulkabir.actua.ui.theme.AmountTypography
@@ -252,10 +251,8 @@ fun AccountsScreen(
     onSortAccounts: ((orderedIds: List<String>, previousIds: List<String>, message: String) -> Boolean)? = null,
 ) {
     val listState = rememberLazyListState()
-    val titleState = rememberCollapsingTitleState()
     RootRequestEffect(scrollToTopRequest) {
         listState.animateScrollToItem(0)
-        titleState.expand()
     }
     val context = LocalContext.current
     val accountsUiPreferences = remember(context) {
@@ -352,7 +349,6 @@ fun AccountsScreen(
 
     ActuaTabPage(
         title = if (isEditMode) "Reorder accounts" else "Accounts",
-        titleState = titleState,
         modifier = modifier,
         onBack = if (isEditMode) { { isEditMode = false } } else null,
         actions = {

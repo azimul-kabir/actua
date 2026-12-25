@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.components.ExpressiveCard
 import com.azimulkabir.actua.ui.components.RollingAmountText
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
-import com.azimulkabir.actua.ui.components.rememberCollapsingTitleState
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.schedules.BillCalendarItem
@@ -129,7 +128,6 @@ fun BillsCalendarScreen(
     if (onBack != null) PageBackHandler(onBack = onBack)
     ActuaTabPage(
         title = stringResource(R.string.fs_bills),
-        titleState = rememberCollapsingTitleState(),
         modifier = modifier,
         onBack = onBack,
         actions = {
