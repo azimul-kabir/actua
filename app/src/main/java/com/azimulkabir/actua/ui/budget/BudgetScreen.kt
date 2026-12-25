@@ -2460,7 +2460,7 @@ private fun OverviewPill(
     /** Classic only: Expressive puts just the [lead] amount on a pill. */
     showFill: Boolean,
     modifier: Modifier = Modifier,
-    /** The summary's main amount, which Expressive draws larger. */
+    /** The To budget amount, which Expressive draws a little larger, and on a red pill when it is short. */
     lead: Boolean = false,
 ) {
     if (isExpressive()) {
@@ -2470,15 +2470,15 @@ private fun OverviewPill(
         Surface(modifier, color = if (short && lead) colors.error else Color.Transparent, shape = TablePillShape) {
             TableAmountText(
                 amount,
-                fontWeight = if (lead) FontWeight.ExtraBold else FontWeight.Bold,
+                fontWeight = FontWeight.Bold,
                 color = when {
                     !short -> colors.onPrimaryContainer
                     lead -> colors.onError
                     else -> statusTextColor(signedBalanceColor(cents) ?: colors.error, tinted = false, surface = colors.primaryContainer)
                 },
-                style = if (lead) MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum")
-                else MaterialTheme.typography.bodyMedium.asTableAmount(),
-                modifier = Modifier.padding(horizontal = OverviewPillPadding, vertical = if (lead) 0.dp else 2.dp),
+                style = MaterialTheme.typography.bodyMedium.asTableAmount()
+                    .let { if (lead) it.copy(fontSize = OverviewLeadFontSize) else it },
+                modifier = Modifier.padding(horizontal = OverviewPillPadding, vertical = 2.dp),
             )
         }
         return
@@ -2494,6 +2494,9 @@ private fun OverviewPill(
         OverviewPillAmount(amount, textColor)
     }
 }
+
+/** The To budget amount in Expressive, a step above the 13 sp table amounts beside it. */
+private val OverviewLeadFontSize = 15.sp
 
 /** The overview pills' padding (each side); see [TablePillShape]. */
 private val OverviewPillPadding = 3.dp
