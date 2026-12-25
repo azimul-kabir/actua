@@ -91,10 +91,10 @@ class ActuaRepositoryAccountCsvExportTest {
     @Test
     fun searchExportIncludesEveryMatchNotJustOnePage() = withSeededRepository(extraSeed = ::seedBulk) { repository, _ ->
         // The on-screen search pages 50 at a time (it asks for 51 to know whether there is more).
-        assertEquals(51, repository.transactions("Bulk Store", limit = 51, offset = 0).size)
+        assertEquals(51, repository.searchTransactions("Bulk Store", limit = 51, offset = 0).size)
 
         val out = StringBuilder()
-        val written = repository.exportSearchTransactionsCsv("Bulk Store", TransactionStatusFilter.ALL, out)
+        val written = repository.exportSearchTransactionsCsv("Bulk Store", out)
 
         assertEquals(120, written)
         assertEquals(121, out.toString().removePrefix("\uFEFF").split("\r\n").dropLast(1).size)
@@ -102,18 +102,18 @@ class ActuaRepositoryAccountCsvExportTest {
     }
 
     @Test
-    fun searchExportHonoursTheStatusFilterLikeTheScreen() = withSeededRepository(extraSeed = ::seedBulk) { repository, _ ->
-        fun exported(filter: TransactionStatusFilter) =
-            repository.exportSearchTransactionsCsv("Bulk Store", filter, StringBuilder())
-
-        assertEquals(30, exported(TransactionStatusFilter.CLEARED))
-        assertEquals(90, exported(TransactionStatusFilter.UNCLEARED))
+    fun globalSearchAndItsExportCoverEveryStatus() = withSeededRepository(extraSeed = ::seedBulk) { repository, _ ->
+        // A status filter narrows the Transactions tab to these, but never Global Search.
         assertEquals(30, repository.transactions("Bulk Store", statusFilter = TransactionStatusFilter.CLEARED).size)
+        assertEquals(90, repository.transactions("Bulk Store", statusFilter = TransactionStatusFilter.UNCLEARED).size)
+
+        assertEquals(120, repository.searchTransactions("Bulk Store", limit = 200, offset = 0).size)
+        assertEquals(120, repository.exportSearchTransactionsCsv("Bulk Store", StringBuilder()))
     }
 
     @Test
     fun searchExportRejectsABlankTerm() = withSeededRepository { repository, _ ->
-        val failure = runCatching { repository.exportSearchTransactionsCsv("  ", TransactionStatusFilter.ALL, StringBuilder()) }
+        val failure = runCatching { repository.exportSearchTransactionsCsv("  ", StringBuilder()) }
             .exceptionOrNull()
         assertTrue(failure is IllegalArgumentException)
     }
