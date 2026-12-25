@@ -61,6 +61,58 @@ class InsightsEngineTest {
     }
 
     @Test
+    fun `an earlier period covers whole months and compares with the whole period before`() {
+        val current = YearMonth.of(2026, 12)
+        val november = InsightsWindow(InsightsPeriod.THIS_MONTH).shifted(-1, current)
+        assertEquals(YearMonth.of(2026, 11), november.month)
+        assertEquals(LocalDate.of(2026, 11, 1)..LocalDate.of(2026, 11, 30), november.range(today))
+        assertEquals(LocalDate.of(2026, 10, 1)..LocalDate.of(2026, 10, 31), november.previous(today))
+        assertEquals(InsightsWindow(InsightsPeriod.THIS_MONTH), november.shifted(1, current))
+
+        val threeMonths = InsightsWindow(InsightsPeriod.LAST_3_MONTHS).shifted(-1, current)
+        assertEquals(LocalDate.of(2026, 7, 1)..LocalDate.of(2026, 9, 30), threeMonths.range(today))
+        assertEquals(LocalDate.of(2026, 4, 1)..LocalDate.of(2026, 6, 30), threeMonths.previous(today))
+
+        val lastYear = InsightsWindow(InsightsPeriod.YEAR_TO_DATE).shifted(-1, current)
+        assertEquals(LocalDate.of(2025, 1, 1)..LocalDate.of(2025, 12, 31), lastYear.range(today))
+        assertEquals(LocalDate.of(2024, 1, 1)..LocalDate.of(2024, 12, 31), lastYear.previous(today))
+        assertTrue(lastYear.shifted(1, current).isCurrent)
+        assertTrue(InsightsWindow.ending(InsightsPeriod.THIS_MONTH, YearMonth.of(2027, 2), current).isCurrent)
+    }
+
+    @Test
+    fun `an earlier period follows the month start day`() {
+        val rule = MonthStartRule(day = 10)
+        val november = InsightsWindow(InsightsPeriod.THIS_MONTH, YearMonth.of(2026, 11))
+        assertEquals(LocalDate.of(2026, 11, 10)..LocalDate.of(2026, 12, 9), november.range(today, rule))
+        assertEquals(LocalDate.of(2026, 10, 10)..LocalDate.of(2026, 11, 9), november.previous(today, rule))
+    }
+
+    @Test
+    fun `an earlier month shows its own figures without this month's pace or payments due`() {
+        val e = engine(
+            listOf(
+                tx(20261210, -90_000, "food"),
+                tx(20261120, -30_000, "food", payee = "Market"),
+                tx(20261015, -10_000, "food"),
+            ),
+            budget = listOf(budgetLine("food", "Groceries", 50_000, -90_000)),
+            schedules = listOf(InsightSchedule("s", "Rent", "chq", null, -100_000, listOf(today.plusDays(1)))),
+        )
+        val november = InsightsWindow(InsightsPeriod.THIS_MONTH, YearMonth.of(2026, 11))
+        val overview = e.overview(november)
+        assertEquals(30_000L, overview.cashFlow.spentCents)
+        assertEquals(10_000L, overview.previousCashFlow.spentCents)
+        assertEquals(1_000L, overview.dailyAverageCents)
+        assertEquals(YearMonth.of(2026, 11), overview.months.last().month)
+        assertTrue(overview.pace.isEmpty())
+        assertEquals(listOf(Insight.SpendingUp("Groceries", 20_000)), overview.insights)
+        assertEquals(listOf("Market"), e.topPayees(november).map { it.name })
+        assertEquals(30_000L, e.categoryTrend("food", last = YearMonth.of(2026, 11)).months.last().second)
+        assertEquals(12, e.overview(InsightsWindow(InsightsPeriod.YEAR_TO_DATE, YearMonth.of(2025, 12))).months.size)
+    }
+
+    @Test
     fun `chosen categories narrow spending and payees but not balances`() {
         val data = InsightsData(
             listOf(

@@ -43,6 +43,14 @@
     <string name="insights_compare_title">Against the last period</string>
     <string name="insights_category_trend">Category trend</string>
     <string name="insights_trend_caption">Last 12 months · average %1$s</string>
+    <string name="reports_choose_period">Choose period</string>
+    <string name="reports_period_month">Month</string>
+    <string name="reports_period_year">Year</string>
+    <string name="reports_show_year">Show %1$s</string>
+    <string name="reports_previous_period">Previous period</string>
+    <string name="reports_next_period">Next period</string>
+    <string name="reports_back_to_current">Back to current period</string>
+    <string name="insights_trend_caption_to">12 months to %1$s · average %2$s</string>
     <string name="insights_choose_category">Choose a category</string>
     <string name="insights_all_spending">All spending</string>
     <string name="insights_heatmap">Spending by day</string>

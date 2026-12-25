@@ -17,6 +17,7 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 - **Income:** income categories, plus uncategorized money in.
 - **Transfers:** a transfer between two accounts in scope counts as neither. A transfer that leaves the scope counts only when it has a category, as a categorized payment into an off-budget loan does. Starting balances never count.
 - **Months:** follow the month start setting (Manage → Dates & schedules). Periods, the six months, the 12-month trend, the spending calendar, net worth history and the month-end forecast all use it. Budget pace stays on the budget's calendar month, because budget amounts are stored per calendar month.
+- **Period:** the arrows and the picker above the chips go back to any month or year (or three months, with Last 3 months on), and Back to current period or a chip returns to now. An earlier period covers whole months and compares with the whole period before it. Net worth and Saved don’t follow it.
 - **Last period:** the same span one period earlier. This month to day 19 compares with last month to day 19, Last 3 months with the three months before, and Year to date with last year to the same day. When month start days differ, it still has at least one day and ends before this period starts.
 
 ## Tabs
@@ -24,16 +25,17 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 - **Overview:** this period's cash flow with six months of income and spending, the savings rate and daily average spending against the last period, budget pace and highlights.
   - Budget pace lists budgeted categories this month: overspent first, then everyday ones (three or more payments this month) by how much they've used, then bills. A category is over when its balance on the Budget tab is negative, so money carried over from earlier months counts.
   - A highlight warns that a category is on pace to go over only for everyday spending, so a bill paid in full early isn't flagged.
+  - For an earlier period, budget pace and the highlights about this month are left out, and an earlier year shows its twelve months.
   - The other highlights are overspent categories, payments due in the next 7 days, and the category whose spending rose most.
 - **Spending:** a donut of the period's spending by category, group, payee, tag or account, with the top five and Other, and the biggest changes against the last period. A tag group is the exact set of `#tags` in the note, so the groups add up to the total. Tapping a row or slice opens its transactions. A split shows as the lines counted, and tapping a line opens the whole split.
-- **Trends:** 12 months of spending for one category, or all spending, with this month dashed because it isn't over. Also a calendar of this month's spending by day (tap a day for its income and spending, then the summary for its transactions), and the period's top payees.
+- **Trends:** 12 months of spending for one category, or all spending, with this month dashed because it isn't over. Also a calendar of this month's spending by day (tap a day for its income and spending, then the summary for its transactions), and the period's top payees. For an earlier period the 12 months and the calendar end with its last month.
 - **Net worth:** every open account (plus closed ones with a balance). The line walks back from today's balances by later transactions, so it agrees with the balances shown. The balance forecast adds this month's remaining scheduled transactions to the budget accounts' balance, leaving out any already entered. A transfer between two budget accounts moves nothing. Accounts fold into the groups the Accounts tab uses (or On budget and Off budget when none are grouped), each with its total and share of assets; tap a group to see its accounts.
 
 - **Saved:** your own reports, each one of eight types (cash flow, spending, category trend, spending by day, top payees, net worth, balance forecast or budget pace) with an optional name and its own period, accounts, grouping and categories, as far as the type uses them. Add one with Add report; ⋮ on a report edits, moves or deletes it.
 
 ## Saved reports
 
-Saved reports are rows in the budget's synced `preferences` table, so they follow the budget to every device. The format is shared with Actuali: [SHARED_REPORTS_FORMAT.md](SHARED_REPORTS_FORMAT.md). Actuali doesn't read it yet. The period, account and grouping chips on the other tabs stay on the device and reset.
+Saved reports are rows in the budget's synced `preferences` table, so they follow the budget to every device. The format is shared with Actuali: [SHARED_REPORTS_FORMAT.md](SHARED_REPORTS_FORMAT.md). Actuali doesn't read it yet. The period, account and grouping choices on the other tabs stay on the device and reset.
 
 ## Not yet
 

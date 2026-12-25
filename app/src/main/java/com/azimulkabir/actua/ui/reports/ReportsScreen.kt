@@ -122,7 +122,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
-import com.azimulkabir.actua.ui.components.monthPickerUnderline
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
@@ -164,7 +163,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.azimulkabir.actua.ui.reports.charts.calendarBarFraction
 import com.azimulkabir.actua.ui.reports.charts.calendarSwipeStep
@@ -292,6 +290,7 @@ fun ReportsScreen(
     var periodYearly by rememberSaveable { mutableStateOf(false) }
     var periodPickerOpen by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val period = periodMonth?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
         ?.let { DashboardPeriod(it, periodYearly) } ?: DashboardPeriod.current(today, periodYearly)
     // Saved reports have their own date filter.
@@ -407,7 +406,8 @@ fun ReportsScreen(
         if (expressive) {
             if (showDashboardPeriod) item {
                 PeriodNavigator(
-                    period = period,
+                    label = period.label(locale),
+                    unit = if (period.yearly) PeriodUnit.YEAR else PeriodUnit.MONTH,
                     isCurrent = period.isCurrent(today),
                     onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
                     onNext = { periodMonth = period.shifted(1, today).month.toString() },
@@ -431,7 +431,8 @@ fun ReportsScreen(
                         if (showManage) manageButton()
                     }
                     PeriodNavigator(
-                        period = period,
+                        label = period.label(locale),
+                        unit = if (period.yearly) PeriodUnit.YEAR else PeriodUnit.MONTH,
                         isCurrent = period.isCurrent(today),
                         onPrevious = { periodMonth = period.shifted(-1, today).month.toString() },
                         onNext = { periodMonth = period.shifted(1, today).month.toString() },
@@ -654,7 +655,7 @@ fun ReportsScreen(
     if (periodPickerOpen) {
         PeriodPickerDialog(
             period = period,
-            today = today,
+            latest = YearMonth.from(today),
             onPick = { picked -> periodMonth = picked.month.toString(); periodYearly = picked.yearly; periodPickerOpen = false },
             onDismiss = { periodPickerOpen = false },
         )
@@ -1246,101 +1247,6 @@ private fun ReportsPage(
 ) {
     if (expressive) CollapsingTitlePage("Reports", titleState, modifier, actions = { actions() }) { content(Modifier.fillMaxSize()) }
     else content(modifier)
-}
-
-@Composable
-private fun PeriodNavigator(
-    period: DashboardPeriod,
-    isCurrent: Boolean,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onOpenPicker: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val unit = if (period.yearly) "year" else "month"
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    Row(
-        modifier.testTag("dashboardPeriodNavigator"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        IconButton(onClick = onPrevious, modifier = Modifier.testTag("dashboardPeriodPrevious")) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous $unit")
-        }
-        TextButton(
-            onClick = onOpenPicker,
-            modifier = Modifier.weight(1f, fill = false).testTag("dashboardPeriodPicker"),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.xs),
-        ) {
-            Text(
-                period.label(locale),
-                modifier = Modifier.monthPickerUnderline(MaterialTheme.colorScheme.onSurface),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-        }
-        IconButton(onClick = onNext, enabled = !isCurrent, modifier = Modifier.testTag("dashboardPeriodNext")) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next $unit")
-        }
-    }
-}
-
-@Composable
-private fun PeriodPickerDialog(
-    period: DashboardPeriod,
-    today: LocalDate,
-    onPick: (DashboardPeriod) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var yearly by remember { mutableStateOf(period.yearly) }
-    var year by remember { mutableStateOf(period.month.year) }
-    val latest = YearMonth.from(today)
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Choose period") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                if (isExpressive()) {
-                    ActuaChoiceGroup(listOf(false to "Month", true to "Year"), yearly, { yearly = it })
-                } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !yearly, onClick = { yearly = false }, label = { Text("Month") })
-                    FilterChip(selected = yearly, onClick = { yearly = true }, label = { Text("Year") })
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    IconButton(onClick = { year -= 1 }) {
-                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = "Previous year")
-                    }
-                    Text(year.toString(), style = MaterialTheme.typography.titleMedium)
-                    IconButton(onClick = { year += 1 }, enabled = year < latest.year) {
-                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = "Next year")
-                    }
-                }
-                if (!yearly) {
-                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (1..12).forEach { m ->
-                            val candidate = YearMonth.of(year, m)
-                            FilterChip(
-                                selected = candidate == period.month && !period.yearly,
-                                enabled = !candidate.isAfter(latest),
-                                onClick = { onPick(DashboardPeriod(candidate, false)) },
-                                label = { Text(candidate.month.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, locale)) },
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            if (yearly) TextButton(onClick = { onPick(DashboardPeriod(YearMonth.of(year, 12).let { if (it.isAfter(latest)) latest else it }, true)) }) {
-                Text("Show $year")
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
 }
 
 @Composable
