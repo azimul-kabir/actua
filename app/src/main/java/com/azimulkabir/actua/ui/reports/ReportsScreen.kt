@@ -1182,7 +1182,8 @@ internal fun DrillDownSheet(
                             }
                         }
                     } else if (grouped) {
-                        filteredRows.groupBy { it.date }.forEach { (date, day) ->
+                        val days = filteredRows.groupBy { it.date }
+                        days.forEach { (date, day) ->
                             item(key = "day-$date") {
                                 Row(
                                     Modifier.fillMaxWidth().padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.xs),
@@ -1194,8 +1195,8 @@ internal fun DrillDownSheet(
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                    // A single transaction shows the same amount right below.
-                                    if (!expressive || day.size > 1) Text(
+                                    // With one day the card has this total, and with one transaction so does its row.
+                                    if (!expressive || (days.size > 1 && day.size > 1)) Text(
                                         formatMoneyCents(day.sumOf { it.amountCents }, hideDecimals),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1354,7 +1355,8 @@ private fun DrillDownSummary(
     ) {
         val transactions = pluralStringResource(R.plurals.transactions_count, count, count)
         Text(
-            if (loaded && count > 1) {
+            // An average of income and spending together says nothing.
+            if (loaded && count > 1 && (income == 0L || expense == 0L)) {
                 "$transactions · " + stringResource(R.string.report_transactions_average, formatMoneyCents(totalCents / count, hideDecimals))
             } else transactions,
             style = MaterialTheme.typography.labelLarge,
