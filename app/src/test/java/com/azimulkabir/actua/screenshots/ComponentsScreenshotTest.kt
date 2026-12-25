@@ -43,6 +43,7 @@ import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.home.ExpressiveGreeting
 import com.azimulkabir.actua.ui.navigation.AddMenuOverlay
 import com.azimulkabir.actua.ui.navigation.AddMenuState
+import com.azimulkabir.actua.ui.navigation.BesideNavigationRail
 import com.azimulkabir.actua.ui.navigation.BottomTabBar
 import com.azimulkabir.actua.ui.navigation.BottomTabBarItem
 import com.azimulkabir.actua.ui.navigation.ExpressiveAddButton
@@ -79,6 +80,28 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
         }
         menu.show()
         screen.capture("add-menu")
+    }
+
+    /** Only wide windows in the Expressive design have the rail. */
+    @Test fun navigationRail() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        screen.setContent {
+            BesideNavigationRail(
+                railVisible = true,
+                tabs = {
+                    listOf("Home", "Budget", "Accounts", "Reports", "Manage").forEachIndexed { index, name ->
+                        BottomTabBarItem(
+                            regular = true,
+                            selected = index == 1,
+                            onClick = {},
+                            icon = { Icon(Icons.Outlined.Home, contentDescription = null) },
+                            label = { Text(name) },
+                        )
+                    }
+                },
+            ) { ActuaScreenHeader("Screen title") }
+        }
+        screen.capture("navigation-rail")
     }
 
     /** Classic draws the greeting as one plain card. */

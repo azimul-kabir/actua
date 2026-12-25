@@ -230,5 +230,7 @@
     <string name="navigation_open_budget_to_add">先に予算を開くか作成してから、取引を追加してください。</string>
     <string name="add_menu_new_account">新しい口座</string>
     <string name="add_menu_close">メニューを閉じる</string>
+    <string name="navigation_rail_expand">ナビゲーションを展開</string>
+    <string name="navigation_rail_collapse">ナビゲーションを折りたたむ</string>
     <string name="add_menu_quick_expense">支出を追加</string>
 </resources>

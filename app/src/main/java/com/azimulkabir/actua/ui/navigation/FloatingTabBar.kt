@@ -64,7 +64,7 @@ import androidx.compose.ui.unit.dp
 internal val FloatingTabBarLabeledHeight = 64.dp
 internal val FloatingTabBarIconOnlyHeight = 56.dp
 private val FloatingTabBarSideMargin = 8.dp
-private const val MaxLabelFontScale = 1.3f
+internal const val MaxLabelFontScale = 1.3f
 private val FloatingTabBarBottomMargin = 4.dp
 /** The regular bar's height without labels; with them it keeps Material's own. */
 private val RegularTabBarIconOnlyHeight = 56.dp
@@ -282,9 +282,13 @@ internal fun TransactionFab(
     }
 }
 
-/** Where [BottomTabBarItem]s go: a row they share evenly, or the Expressive floating bar, which sizes them itself. */
+/** Where [BottomTabBarItem]s go: a row they share evenly, or the Expressive floating bar or rail, which size them. */
 @LayoutScopeMarker
-internal class BottomTabBarScope(val row: RowScope?, val bar: ExpressiveBarState? = null)
+internal class BottomTabBarScope(
+    val row: RowScope?,
+    val bar: ExpressiveBarState? = null,
+    val rail: NavigationRailScope? = null,
+)
 
 /**
  * The tab bar in the style the user picked. In Expressive the regular bar is Material's short navigation bar and the
@@ -342,6 +346,7 @@ internal fun BottomTabBarScope.BottomTabBarItem(
     index: Int = 0,
 ) {
     when {
+        rail != null -> NavigationRailTab(rail, selected, onClick, icon, label)
         bar != null -> ExpressiveTab(bar, index, selected, onClick, icon, label)
         row == null -> ShortNavigationBarItem(
             selected = selected,
