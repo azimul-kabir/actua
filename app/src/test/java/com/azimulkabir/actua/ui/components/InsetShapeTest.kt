@@ -1,4 +1,4 @@
-package com.azimulkabir.actua.ui.budget
+package com.azimulkabir.actua.ui.components
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size

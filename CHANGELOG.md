@@ -42,6 +42,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Reports in the new design has the month in the top row, and a button to switch between the dashboards and Insights ([#2403](https://github.com/azimul-kabir/actua/pull/2403))
 - The list of transactions behind a report has a new layout in the new design, with search and sorting in the top row ([#2405](https://github.com/azimul-kabir/actua/pull/2405))
 - The top row of Insights stays in place while the page scrolls in the new design ([#2407](https://github.com/azimul-kabir/actua/pull/2407))
+- Upcoming transactions in the new design are one group with how soon each is due, above the transaction count ([#2409](https://github.com/azimul-kabir/actua/pull/2409))
+- Swiping a transaction or budget category in the new design is sticky: the row holds back, then snaps free and springs home ([#2409](https://github.com/azimul-kabir/actua/pull/2409))
 
 ### Fixed
 

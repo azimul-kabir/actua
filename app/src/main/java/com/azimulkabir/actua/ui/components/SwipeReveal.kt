@@ -4,12 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -25,24 +22,22 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaMotion
-import com.azimulkabir.actua.ui.theme.isExpressive
 
 /**
- * What a swiped row uncovers: [icon], with an optional [label], at the side the row moves away from. In Expressive
- * the icon grows, with a haptic tick, once letting go would run the action.
+ * What a swiped row uncovers: [icon], with an optional [label], at the [side] the row moves away from. The icon
+ * grows, with a haptic tick, once the swipe is [armed]: letting go would run the action.
  */
 @Composable
-internal fun RowScope.SwipeReveal(
-    state: SwipeToDismissBoxState,
+internal fun SwipeReveal(
+    side: SwipeSide,
+    armed: Boolean,
     icon: ImageVector,
     label: String?,
     containerColor: Color,
     contentColor: Color,
     inset: Dp = 0.dp,
 ) {
-    val fromStart = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-    val expressive = isExpressive()
-    val armed = expressive && state.targetValue != SwipeToDismissBoxValue.Settled
+    val fromStart = side == SwipeSide.Start
     val haptics = rememberActuaHaptics()
     LaunchedEffect(armed) { if (armed) haptics.swipeArmed() }
     val scale by animateFloatAsState(

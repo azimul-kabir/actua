@@ -8,37 +8,27 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.translate
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.InsetShape
+import com.azimulkabir.actua.ui.components.SwipeActionBox
 import com.azimulkabir.actua.ui.components.SwipeReveal
+import com.azimulkabir.actua.ui.components.SwipeSide
 import com.azimulkabir.actua.ui.components.expressiveGroupShape
 import com.azimulkabir.actua.ui.components.expressiveRowGap
 import com.azimulkabir.actua.ui.components.groupedItemShape
@@ -121,7 +111,6 @@ private fun BudgetSwipeAction.icon(): ImageVector = when (this) {
  * written by the swipe itself; the row always snaps back. [content] also receives the actions as
  * accessibility custom actions, so they work without a gesture.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BudgetCategorySwipeRow(
     category: BudgetCategory,
@@ -144,44 +133,29 @@ internal fun BudgetCategorySwipeRow(
     val customActions = enabled.map { action ->
         CustomAccessibilityAction(stringResource(budgetSwipeLabelRes(action, category))) { onAction(action); true }
     }
-    val currentOnAction by rememberUpdatedState(onAction)
-    val currentRight by rememberUpdatedState(right)
-    val currentLeft by rememberUpdatedState(left)
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            when (value) {
-                SwipeToDismissBoxValue.StartToEnd -> currentOnAction(currentRight)
-                SwipeToDismissBoxValue.EndToStart -> currentOnAction(currentLeft)
-                SwipeToDismissBoxValue.Settled -> Unit
-            }
-            false
-        },
-    )
     // A card row draws its own screen margins, so the swipe is clipped to the card inside them.
     val cardInset = if (cardPosition != null) Spacing.screenHorizontal else 0.dp
+    val cardTopInset = if (cardPosition != null && isExpressive()) expressiveRowGap(cardPosition) else 0.dp
     val clip = if (cardPosition != null) {
         val shape = if (isExpressive()) expressiveGroupShape(cardPosition)
         else groupedItemShape(cardPosition, MaterialTheme.shapes.large)
-        Modifier.clip(InsetShape(shape, cardInset, if (isExpressive()) expressiveRowGap(cardPosition) else 0.dp))
+        Modifier.clip(InsetShape(shape, cardInset, cardTopInset))
     } else if (bandShape != null) {
         Modifier.clip(bandShape)
     } else {
         Modifier
     }
-    SwipeToDismissBox(
-        state = state,
-        modifier = clip,
-        enableDismissFromStartToEnd = right != BudgetSwipeAction.NONE,
-        enableDismissFromEndToStart = left != BudgetSwipeAction.NONE,
-        backgroundContent = {
-            val action = when (state.dismissDirection) {
-                SwipeToDismissBoxValue.StartToEnd -> right
-                SwipeToDismissBoxValue.EndToStart -> left
-                SwipeToDismissBoxValue.Settled -> BudgetSwipeAction.NONE
-            }
+    val actionAt = { side: SwipeSide -> if (side == SwipeSide.Start) right else left }
+    SwipeActionBox(
+        startEnabled = right != BudgetSwipeAction.NONE,
+        endEnabled = left != BudgetSwipeAction.NONE,
+        onSwipe = { onAction(actionAt(it)) },
+        reveal = { side, armed ->
+            val action = actionAt(side)
             if (action != BudgetSwipeAction.NONE) {
                 SwipeReveal(
-                    state = state,
+                    side = side,
+                    armed = armed,
                     icon = action.icon(),
                     label = stringResource(budgetSwipeLabelRes(action, category)),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -190,24 +164,12 @@ internal fun BudgetCategorySwipeRow(
                 )
             }
         },
+        modifier = clip,
+        cardInset = cardInset,
+        cardTopInset = cardTopInset,
     ) {
         // A card row and a rounded row are opaque themselves; painting behind its margins would leave a strip beside the reveal.
         val rowBackground = if (cardPosition == null && bandShape == null) Modifier.background(MaterialTheme.colorScheme.background) else Modifier
         Box(rowBackground) { content(customActions) }
-    }
-}
-
-/** [shape] drawn [inset] in from the left and right edges and [topInset] down from the top. */
-internal class InsetShape(private val shape: Shape, private val inset: Dp, private val topInset: Dp = 0.dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val side = with(density) { inset.toPx() }
-        val top = with(density) { topInset.toPx() }
-        val inner = Size((size.width - 2 * side).coerceAtLeast(0f), (size.height - top).coerceAtLeast(0f))
-        val offset = Offset(side, top)
-        return when (val outline = shape.createOutline(inner, layoutDirection, density)) {
-            is Outline.Rectangle -> Outline.Rectangle(outline.rect.translate(offset))
-            is Outline.Rounded -> Outline.Rounded(outline.roundRect.translate(offset))
-            is Outline.Generic -> Outline.Generic(Path().apply { addPath(outline.path, offset) })
-        }
     }
 }
