@@ -133,7 +133,7 @@ private fun UpcomingRow(
                 color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             DayDate.fromYyyymmdd(transaction.date.toIntOrNull() ?: 0)?.let { due ->
                 Text(upcomingDueLabel(today.daysUntil(due)), style = MaterialTheme.typography.bodyMedium,
-                    color = accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = accent, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
