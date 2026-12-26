@@ -9,14 +9,8 @@ import androidx.compose.material.icons.outlined.CheckCircleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -24,7 +18,9 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
+import com.azimulkabir.actua.ui.components.SwipeActionBox
 import com.azimulkabir.actua.ui.components.SwipeReveal
+import com.azimulkabir.actua.ui.components.SwipeSide
 import com.azimulkabir.actua.ui.theme.isFlatLayout
 
 /**
@@ -85,7 +81,6 @@ private fun TransactionSwipeAction.icon(): ImageVector = when (this) {
  * Wraps a transaction row with swipe actions. A swipe only runs [onAction]; the row always snaps
  * back, so what the action does (including any reconciled-row confirmation) stays with the caller.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TransactionSwipeRow(
     transaction: Transaction,
@@ -94,35 +89,20 @@ internal fun TransactionSwipeRow(
     onAction: (TransactionSwipeAction) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val currentOnAction by rememberUpdatedState(onAction)
-    val currentRight by rememberUpdatedState(swipeRight)
-    val currentLeft by rememberUpdatedState(swipeLeft)
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            when (value) {
-                SwipeToDismissBoxValue.StartToEnd -> currentOnAction(currentRight)
-                SwipeToDismissBoxValue.EndToStart -> currentOnAction(currentLeft)
-                SwipeToDismissBoxValue.Settled -> Unit
-            }
-            false
-        },
-    )
     val rowColor = if (isFlatLayout()) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surfaceContainer
-    SwipeToDismissBox(
-        state = state,
-        enableDismissFromStartToEnd = swipeRight != TransactionSwipeAction.NONE,
-        enableDismissFromEndToStart = swipeLeft != TransactionSwipeAction.NONE,
-        backgroundContent = {
-            val action = when (state.dismissDirection) {
-                SwipeToDismissBoxValue.StartToEnd -> swipeRight
-                SwipeToDismissBoxValue.EndToStart -> swipeLeft
-                SwipeToDismissBoxValue.Settled -> TransactionSwipeAction.NONE
-            }
+    val actionAt = { side: SwipeSide -> if (side == SwipeSide.Start) swipeRight else swipeLeft }
+    SwipeActionBox(
+        startEnabled = swipeRight != TransactionSwipeAction.NONE,
+        endEnabled = swipeLeft != TransactionSwipeAction.NONE,
+        onSwipe = { onAction(actionAt(it)) },
+        reveal = { side, armed ->
+            val action = actionAt(side)
             if (action != TransactionSwipeAction.NONE) {
                 val destructive = action == TransactionSwipeAction.DELETE
                 val colors = MaterialTheme.colorScheme
                 SwipeReveal(
-                    state = state,
+                    side = side,
+                    armed = armed,
                     icon = action.icon(),
                     label = null,
                     containerColor = if (destructive) colors.errorContainer else colors.secondaryContainer,

@@ -10,39 +10,43 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Payments
-import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
-import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
-import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.Text
-import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.data.schedules.DayDate
+import com.azimulkabir.actua.model.Transaction
+import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
+import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
+import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
+import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
+import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
+import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.MonthGrid
 import com.azimulkabir.actua.ui.components.MonthSwitcher
-import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.home.ExpressiveGreeting
 import com.azimulkabir.actua.ui.navigation.AddMenuOverlay
 import com.azimulkabir.actua.ui.navigation.AddMenuState
@@ -55,6 +59,8 @@ import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
+import com.azimulkabir.actua.ui.transactions.TransactionRow
+import com.azimulkabir.actua.ui.transactions.expressiveUpcomingSection
 import java.time.YearMonth
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -122,6 +128,33 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
             )
         }
         screen.capture("greeting")
+    }
+
+    /** Classic lists upcoming rows with the posted ones' look, in italics. */
+    @Test fun upcoming() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        fun schedule(name: String, date: String, cents: Long, missed: Boolean = false) = Transaction(
+            id = name, date = date, payee = name, category = "", account = "Everyday account",
+            amount = (cents / 100).toInt(), cleared = false, amountCents = cents, isUpcoming = true, isMissed = missed,
+        )
+        val upcoming = listOf(
+            schedule("Northwind Payroll", "20260415", 320_000), schedule("Rent", "20260319", -95_000),
+            schedule("Internet", "20260315", -4_500, missed = true),
+        )
+        screen.setContent {
+            LazyColumn {
+                expressiveUpcomingSection(upcoming, expanded = true, hideDecimalPlaces = false, showAccount = false,
+                    today = DayDate(2026, 3, 18), onToggle = {}, onClick = {})
+                item { ActuaSectionHeader("Posted") }
+                itemsIndexed(SampleBudget.transactions.take(2)) { index, transaction ->
+                    ActuaGroupedItem(GroupPosition.of(index, 2)) {
+                        TransactionRow(transaction, hideDecimalPlaces = false, showDate = true, showAccount = false,
+                            onClick = {}, onLongClick = {}, tagColors = emptyMap(), showDivider = false)
+                    }
+                }
+            }
+        }
+        screen.capture("upcoming")
     }
 
     @Test fun rows() {

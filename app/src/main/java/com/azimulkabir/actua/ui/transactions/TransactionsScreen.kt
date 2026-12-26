@@ -171,6 +171,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.Account
@@ -1114,6 +1115,7 @@ fun TransactionsScreen(
             }
         }
         val flatLayout = isFlatLayout()
+        val expressive = isExpressive()
         val transactionRow: @Composable (Transaction, Int, Int, Boolean, Modifier) -> Unit = { transaction, index, count, showDate, rowModifier ->
             // Every visible row reads the same `selectedIds` set, so a plain
             // `transaction.id in selectedIds` recomposes every visible row on any
@@ -1181,6 +1183,12 @@ fun TransactionsScreen(
                         )
                     }
                 }
+                // Expressive puts Upcoming first, so the posted transactions' count and total sit right above them.
+                if (expressive) expressiveUpcomingSection(
+                    upcomingVisible, upcomingExpanded, hideDecimalPlaces, showAccount = accountName == null, today = DayDate.today(),
+                    onToggle = { upcomingExpanded = !upcomingExpanded },
+                    onClick = { if (!selectionModeOn) upcomingMenuFor = it },
+                )
                 item("transaction-total") {
                     val posted = postedVisible
                     val total = posted.sumOf { it.amountCents }
@@ -1208,7 +1216,7 @@ fun TransactionsScreen(
                         modifier = Modifier.padding(Spacing.screenHorizontal),
                     )
                 }
-                if (upcomingVisible.isNotEmpty()) {
+                if (!expressive && upcomingVisible.isNotEmpty()) {
                     item("upcoming-section-header") {
                         UpcomingSectionHeader(
                             count = upcomingVisible.size,
@@ -2693,7 +2701,10 @@ private fun upcomingActionIcon(action: UpcomingTransactionAction): ImageVector =
     UpcomingTransactionAction.COMPLETE -> Icons.Outlined.CheckCircleOutline
 }
 
-/** Collapsible header above the upcoming (scheduled) rows: count and net amount stay visible while collapsed. */
+/**
+ * Classic's collapsible header above the upcoming (scheduled) rows: count and net amount stay visible while collapsed.
+ * Expressive has [expressiveUpcomingSection].
+ */
 @Composable
 private fun UpcomingSectionHeader(
     count: Int,
