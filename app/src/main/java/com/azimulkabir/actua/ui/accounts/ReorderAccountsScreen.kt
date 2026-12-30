@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +79,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaGroupedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 
 private const val ROW_HEIGHT_DP = 56
@@ -660,39 +660,40 @@ private fun ReorderGroupHeader(
                     ) {
                         Icon(Icons.Outlined.MoreVert, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
-                    DropdownMenu(
+                    ActuaGroupedDropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
                     ) {
-                        if (canSort) {
+                        if (canSort) group {
                             AccountSortMenuItems(sortableAccounts) { key -> menuExpanded = false; onSort(key) }
-                            if (onRename != null || onDelete != null) HorizontalDivider()
                         }
-                        if (onRename != null) {
-                            DropdownMenuItem(
-                                text = { Text("Rename group") },
-                                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-                                onClick = {
-                                    menuExpanded = false
-                                    onRename()
-                                },
-                            )
-                        }
-                        if (onDelete != null) {
-                            DropdownMenuItem(
-                                text = { Text("Delete group") },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Outlined.Delete,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                                onClick = {
-                                    menuExpanded = false
-                                    onDelete()
-                                },
-                            )
+                        if (onRename != null || onDelete != null) group {
+                            if (onRename != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Rename group") },
+                                    leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onRename()
+                                    },
+                                )
+                            }
+                            if (onDelete != null) {
+                                DropdownMenuItem(
+                                    text = { Text("Delete group") },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Outlined.Delete,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onDelete()
+                                    },
+                                )
+                            }
                         }
                     }
                 }

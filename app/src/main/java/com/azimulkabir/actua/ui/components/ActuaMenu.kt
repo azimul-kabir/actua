@@ -5,13 +5,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -147,6 +154,78 @@ internal fun ActuaRaisedDropdownMenu(
         shadowElevation = 8.dp,
         border = if (isExpressive()) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
+    )
+}
+
+/** The groups of rows in an [ActuaGroupedDropdownMenu], from top to bottom. */
+internal class MenuGroups {
+    internal val all = mutableListOf<@Composable ColumnScope.() -> Unit>()
+
+    fun group(content: @Composable ColumnScope.() -> Unit) { all += content }
+}
+
+/**
+ * A menu whose rows fall into [groups]. Classic draws a line between them. In Expressive each group is a rounded block
+ * of its own with a small gap to the next, and [classicShape] and [classicBorder] don't apply.
+ */
+@Composable
+internal fun ActuaGroupedDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    classicShape: Shape? = null,
+    containerColor: Color? = null,
+    shadowElevation: Dp = MenuDefaults.ShadowElevation,
+    classicBorder: BorderStroke? = null,
+    groups: MenuGroups.() -> Unit,
+) {
+    val all = MenuGroups().apply(groups).all
+    if (!isExpressive()) {
+        ActuaDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            shape = classicShape,
+            containerColor = containerColor,
+            shadowElevation = shadowElevation,
+            border = classicBorder,
+        ) {
+            all.forEachIndexed { index, group ->
+                if (index > 0) HorizontalDivider()
+                group()
+            }
+        }
+        return
+    }
+    DropdownMenuPopup(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        // Unlike a plain menu, this one doesn't scroll by itself. The padding keeps the shadows inside the scrolled area.
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(vertical = Spacing.sm),
+    ) {
+        all.forEachIndexed { index, group ->
+            if (index > 0) Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(
+                shapes = MenuDefaults.groupShape(index, all.size),
+                containerColor = containerColor ?: MenuDefaults.groupStandardContainerColor,
+                shadowElevation = shadowElevation,
+                contentPadding = PaddingValues(Spacing.xs),
+                content = group,
+            )
+        }
+    }
+}
+
+/** [ActuaRaisedDropdownMenu] with its rows in [groups]. */
+@Composable
+internal fun ActuaRaisedGroupedMenu(expanded: Boolean, onDismissRequest: () -> Unit, groups: MenuGroups.() -> Unit) {
+    ActuaGroupedDropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shadowElevation = 8.dp,
+        classicBorder = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        groups = groups,
     )
 }
 

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.UnfoldLess
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +52,7 @@ import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaMenuItem
-import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaRaisedGroupedMenu
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaSheetCard
 import com.azimulkabir.actua.ui.components.ActuaSheetContent
@@ -111,8 +110,8 @@ internal fun BudgetMenu(
     var categoriesExpanded by remember(expanded) { mutableStateOf(false) }
     val activeBudgetName = budgetOptions.firstOrNull { it.id == activeBudgetId }?.name
     // The table behind shares the menu's tint, so the menu gets a raised colour, an outline and a shadow to stand apart.
-    ActuaRaisedDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        if (budgetOptions.size > 1) {
+    ActuaRaisedGroupedMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        if (budgetOptions.size > 1) group {
             val toggleBudgets = { budgetsExpanded = !budgetsExpanded }
             val budgetsRotation by menuChevronRotation(budgetsExpanded)
             DropdownMenuItem(
@@ -161,70 +160,72 @@ internal fun BudgetMenu(
                     )
                 }
             }
-            HorizontalDivider()
         }
-        if (budgetType != null) {
+        if (budgetType != null) group {
             BudgetTypeItems(
                 budgetType = budgetType,
                 expanded = typeExpanded,
                 onToggle = { typeExpanded = !typeExpanded },
                 onChange = onBudgetTypeChange,
             )
-            HorizontalDivider()
         }
-        ActuaExpandableMenuItem(
-            label = stringResource(R.string.budget_actions),
-            icon = Icons.Outlined.AutoAwesome,
-            expanded = actionsExpanded,
-            onToggle = { actionsExpanded = !actionsExpanded },
-        )
-        if (actionsExpanded) BudgetActionItems(onBudgetAction)
-        HorizontalDivider()
-        ActuaSwitchMenuItem(
-            label = stringResource(R.string.budget_plan_view),
-            checked = planView,
-            onCheckedChange = onPlanViewChange,
-            icon = Icons.Outlined.ViewAgenda,
-        )
-        // Everything about categories and groups, folded away like Budget actions.
-        val categoryItems = listOfNotNull(
-            onAddCategory?.let { Triple(stringResource(R.string.categories_add_category), Icons.Outlined.Add, it) },
-            onAddGroup?.let { Triple(stringResource(R.string.categories_add_group), Icons.Outlined.CreateNewFolder, it) },
-            onEditOrder?.let { Triple(stringResource(R.string.category_order_edit), Icons.Outlined.SwapVert, it) },
-            Triple(stringResource(R.string.budget_expand_all_groups), Icons.Outlined.UnfoldMore, onExpandAll),
-            Triple(stringResource(R.string.budget_collapse_all_groups), Icons.Outlined.UnfoldLess, onCollapseAll),
-        )
-        ActuaExpandableMenuItem(
-            label = stringResource(R.string.budget_menu_categories),
-            icon = Icons.Outlined.Category,
-            expanded = categoriesExpanded,
-            onToggle = { categoriesExpanded = !categoriesExpanded },
-        )
-        if (categoriesExpanded) {
-            categoryItems.forEach { (label, icon, onClick) -> ActuaMenuItem(label, icon, indented = true, onClick = onClick) }
-        }
-        HorizontalDivider()
-        if (monthNote != null) {
-            DropdownMenuItem(
-                text = {
-                    Column {
-                        Text(stringResource(R.string.budget_month_note))
-                        monthNote.lineSequence().firstOrNull { it.isNotBlank() }?.let { firstLine ->
-                            Text(
-                                text = firstLine,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                },
-                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Notes, contentDescription = null) },
-                onClick = onMonthNote,
+        group {
+            ActuaExpandableMenuItem(
+                label = stringResource(R.string.budget_actions),
+                icon = Icons.Outlined.AutoAwesome,
+                expanded = actionsExpanded,
+                onToggle = { actionsExpanded = !actionsExpanded },
             )
+            if (actionsExpanded) BudgetActionItems(onBudgetAction)
         }
-        ActuaMenuItem(stringResource(R.string.budget_display_options_menu), Icons.Outlined.Tune, onClick = onDisplayOptions)
+        group {
+            ActuaSwitchMenuItem(
+                label = stringResource(R.string.budget_plan_view),
+                checked = planView,
+                onCheckedChange = onPlanViewChange,
+                icon = Icons.Outlined.ViewAgenda,
+            )
+            // Everything about categories and groups, folded away like Budget actions.
+            val categoryItems = listOfNotNull(
+                onAddCategory?.let { Triple(stringResource(R.string.categories_add_category), Icons.Outlined.Add, it) },
+                onAddGroup?.let { Triple(stringResource(R.string.categories_add_group), Icons.Outlined.CreateNewFolder, it) },
+                onEditOrder?.let { Triple(stringResource(R.string.category_order_edit), Icons.Outlined.SwapVert, it) },
+                Triple(stringResource(R.string.budget_expand_all_groups), Icons.Outlined.UnfoldMore, onExpandAll),
+                Triple(stringResource(R.string.budget_collapse_all_groups), Icons.Outlined.UnfoldLess, onCollapseAll),
+            )
+            ActuaExpandableMenuItem(
+                label = stringResource(R.string.budget_menu_categories),
+                icon = Icons.Outlined.Category,
+                expanded = categoriesExpanded,
+                onToggle = { categoriesExpanded = !categoriesExpanded },
+            )
+            if (categoriesExpanded) {
+                categoryItems.forEach { (label, icon, onClick) -> ActuaMenuItem(label, icon, indented = true, onClick = onClick) }
+            }
+        }
+        group {
+            if (monthNote != null) {
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(stringResource(R.string.budget_month_note))
+                            monthNote.lineSequence().firstOrNull { it.isNotBlank() }?.let { firstLine ->
+                                Text(
+                                    text = firstLine,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Notes, contentDescription = null) },
+                    onClick = onMonthNote,
+                )
+            }
+            ActuaMenuItem(stringResource(R.string.budget_display_options_menu), Icons.Outlined.Tune, onClick = onDisplayOptions)
+        }
     }
 }
 

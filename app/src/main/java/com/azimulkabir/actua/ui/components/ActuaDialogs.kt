@@ -17,12 +17,16 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -123,7 +127,18 @@ private val LocalConfirmSlot = compositionLocalOf { false }
 
 @Composable
 private fun ConfirmSlot(button: @Composable () -> Unit) {
+    LeaveQuickly()
     CompositionLocalProvider(LocalConfirmSlot provides true, content = button)
+}
+
+/**
+ * Shrinks and fades the dialog this is called in as it closes. A dialog leaves the composition the moment it is
+ * dismissed, so its window does this rather than Compose. [springIn] is its way in, so the window has none.
+ */
+@Composable
+private fun LeaveQuickly() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    SideEffect { window.setWindowAnimations(R.style.Animation_Actua_ExpressiveDialog) }
 }
 
 /** Puts an Expressive dialog's confirm button on a pale pill of its own color. Other buttons keep [colors]. */
