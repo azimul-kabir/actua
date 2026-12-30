@@ -208,7 +208,7 @@ The fonts under Manage → Appearance → Font are bundled in `app/src/main/res/
 - `inter.ttf`: Copyright 2016 The Inter Project Authors (<https://github.com/rsms/inter>), version 4.001
 
 They come from Google Fonts, reduced to Latin, Cyrillic, punctuation and currency symbols and to the
-weight axis. None of them has a reserved font name. They are licensed under the SIL Open Font License, Version 1.1:
+weight axis, with their line height set to that of Roboto. None of them has a reserved font name. They are licensed under the SIL Open Font License, Version 1.1:
 
 > -----------------------------------------------------------
 > SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
