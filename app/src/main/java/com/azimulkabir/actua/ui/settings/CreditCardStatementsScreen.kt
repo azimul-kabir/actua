@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.ActuaPageListItem
 import com.azimulkabir.actua.ui.components.GroupPosition
 import com.azimulkabir.actua.ui.components.listItemMotion
@@ -60,23 +61,25 @@ fun CreditCardStatementsScreen(
 ) {
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = accountName, onBack = onBack)
-        if (isLoading && statements.isEmpty()) {
+        ActuaLoadingFade(statements.takeUnless { isLoading && it.isEmpty() }, loading = {
             Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                 ActuaLoading()
             }
-        } else if (statements.isEmpty()) {
-            ActuaEmptyState(Icons.Outlined.CreditCard, stringResource(R.string.fs_no_closed_statements)) {
-                Text(it, style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp))
-            }
-        } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
-                itemsIndexed(statements, key = { _, statement -> statement.id }) { index, statement ->
-                    ActuaPageListItem(
-                        GroupPosition.of(index, statements.size), listItemMotion(), dividerInset = Spacing.lg,
-                        classicDivider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)) },
-                    ) {
-                        StatementRow(statement, hideDecimalPlaces, onClick = { onSelectStatement(statement) })
+        }) { statements ->
+            if (statements.isEmpty()) {
+                ActuaEmptyState(Icons.Outlined.CreditCard, stringResource(R.string.fs_no_closed_statements)) {
+                    Text(it, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp))
+                }
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
+                    itemsIndexed(statements, key = { _, statement -> statement.id }) { index, statement ->
+                        ActuaPageListItem(
+                            GroupPosition.of(index, statements.size), listItemMotion(), dividerInset = Spacing.lg,
+                            classicDivider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)) },
+                        ) {
+                            StatementRow(statement, hideDecimalPlaces, onClick = { onSelectStatement(statement) })
+                        }
                     }
                 }
             }
@@ -151,19 +154,22 @@ fun CreditCardStatementDetailScreen(
             }
         }
         if (!expressive) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-        when {
-            isLoading -> Box(Modifier.fillMaxWidth().padding(32.dp)) { ActuaLoading(Modifier.padding(0.dp)) }
-            transactions.isEmpty() -> Text(stringResource(R.string.fs_no_statement_transactions), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp))
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
-                itemsIndexed(transactions, key = { _, tx -> tx.id }) { index, tx ->
-                    ActuaPageListItem(GroupPosition.of(index, transactions.size), listItemMotion(), dividerInset = TRANSACTION_DIVIDER_INSET) {
-                        TransactionRow(
-                            transaction = tx, hideDecimalPlaces = hideDecimalPlaces,
-                            showDate = true, showAccount = false,
-                            onClick = { onSelectTransaction(tx) }, onLongClick = {},
-                            showDivider = !isExpressive(),
-                        )
+        ActuaLoadingFade(transactions.takeUnless { isLoading }, loading = {
+            Box(Modifier.fillMaxWidth().padding(32.dp)) { ActuaLoading(Modifier.padding(0.dp)) }
+        }) { transactions ->
+            when {
+                transactions.isEmpty() -> Text(stringResource(R.string.fs_no_statement_transactions), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp))
+                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
+                    itemsIndexed(transactions, key = { _, tx -> tx.id }) { index, tx ->
+                        ActuaPageListItem(GroupPosition.of(index, transactions.size), listItemMotion(), dividerInset = TRANSACTION_DIVIDER_INSET) {
+                            TransactionRow(
+                                transaction = tx, hideDecimalPlaces = hideDecimalPlaces,
+                                showDate = true, showAccount = false,
+                                onClick = { onSelectTransaction(tx) }, onLongClick = {},
+                                showDivider = !isExpressive(),
+                            )
+                        }
                     }
                 }
             }

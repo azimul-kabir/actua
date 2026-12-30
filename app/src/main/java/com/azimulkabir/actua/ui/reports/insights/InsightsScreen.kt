@@ -95,6 +95,7 @@ import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
@@ -537,13 +538,19 @@ private fun appLocale(): Locale = androidx.compose.ui.platform.LocalConfiguratio
 private fun LazyListScope.overviewItems(engine: InsightsEngine, window: InsightsWindow, hideDecimals: Boolean) {
     item(key = "overview") {
         val overview = rememberComputed(engine, window) { engine.overview(window) }
-        if (overview == null) Loading() else OverviewCards(overview, window.isCurrent, hideDecimals)
+        LoadingFade(overview) { OverviewCards(it, window.isCurrent, hideDecimals) }
     }
 }
 
 @Composable
-internal fun Loading() {
-    Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { ActuaLoading() }
+internal fun <T : Any> LoadingFade(value: T?, content: @Composable (T) -> Unit) {
+    ActuaLoadingFade(
+        value,
+        loading = {
+            Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { ActuaLoading() }
+        },
+        content = content,
+    )
 }
 
 @Composable
@@ -765,7 +772,7 @@ private fun LazyListScope.spendingItems(
         val result = rememberComputed(engine, window, groupBy, income) {
             income to if (income) engine.income(window, groupBy) else engine.spending(window, groupBy)
         }
-        if (result == null) Loading() else SpendingCards(result.second, hideDecimals, onDrill, income = result.first)
+        LoadingFade(result) { (isIncome, breakdown) -> SpendingCards(breakdown, hideDecimals, onDrill, income = isIncome) }
     }
 }
 
@@ -872,9 +879,9 @@ private fun LazyListScope.trendItems(
         val trend = rememberComputed(engine, last, chosen, choices != null) {
             if (choices == null) null else engine.categoryTrend(chosen, last = last)
         }
-        if (trend == null || choices == null) Loading() else TrendCard(
-            trend, choices, onCategory, hideDecimals, monthSoFar = trend.months.last().first == engine.currentMonth,
-        )
+        LoadingFade(trend) {
+            TrendCard(it, choices.orEmpty(), onCategory, hideDecimals, monthSoFar = it.months.last().first == engine.currentMonth)
+        }
     }
     item(key = "heatmap") {
         val days = rememberComputed(engine, last) { last to engine.heatmap(last) }
@@ -1062,7 +1069,7 @@ private fun LazyListScope.netWorthItems(data: InsightsData, monthStart: MonthSta
         val engine = remember(data, monthStart) { InsightsEngine(data, monthStart = monthStart) }
         val netWorth = rememberComputed(engine) { engine.netWorth() }
         val forecast = rememberComputed(engine) { engine.forecast() }
-        if (netWorth == null) Loading() else NetWorthCards(netWorth, forecast, hideDecimals)
+        LoadingFade(netWorth) { NetWorthCards(it, forecast, hideDecimals) }
     }
 }
 

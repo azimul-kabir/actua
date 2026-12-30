@@ -11,6 +11,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
@@ -41,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.actuaPillShape
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -69,6 +75,35 @@ fun ActuaLoading(
             LoadingIndicator(progress = { 1f }, modifier = Modifier.fillMaxSize().clearAndSetSemantics {})
         }
     }
+}
+
+/**
+ * [content] for [value], or [loading] while it is null. In Expressive one fades into the other; a new value that
+ * replaces another is shown at once. Draw only what [content] is given: it may still be fading out after [value] is
+ * gone. It should have a single root, because the two are laid over each other.
+ */
+@Composable
+fun <T : Any> ActuaLoadingFade(
+    value: T?,
+    modifier: Modifier = Modifier,
+    loading: @Composable () -> Unit,
+    content: @Composable (T) -> Unit,
+) {
+    if (!isExpressive()) {
+        if (value == null) loading() else content(value)
+        return
+    }
+    val motion = actuaMotion()
+    AnimatedContent(
+        targetState = value,
+        modifier = modifier,
+        contentKey = { it == null },
+        transitionSpec = {
+            fadeIn(motion.effects(0)) togetherWith fadeOut(motion.effects(0, MotionSpeed.Fast)) using
+                SizeTransform(clip = false) { _, _ -> motion.effects(0) }
+        },
+        label = "loadingFade",
+    ) { shown -> if (shown == null) loading() else content(shown) }
 }
 
 /**

@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.ActuaTabPage
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -216,52 +217,54 @@ fun BillsCalendarScreen(
                 }
             }
 
-            if (loadedItems == null) {
+            ActuaLoadingFade(visible.takeIf { loadedItems != null }, loading = {
                 Box(Modifier.fillMaxWidth().padding(36.dp), contentAlignment = Alignment.Center) {
                     ActuaLoading()
                 }
-            } else if (visible.isEmpty()) {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        Modifier.padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+            }) { bills ->
+                if (bills.isEmpty()) {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        if (isExpressive()) EmptyStateArt(Icons.Outlined.EventAvailable)
-                        else Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            stringResource(
-                                if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due
-                                else R.string.fs_no_card_bills_due,
-                            ),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            stringResource(
-                                if (selectedDate != null) R.string.fs_nothing_scheduled_date
-                                else R.string.fs_no_filter_matches,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                        Column(
+                            Modifier.padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (isExpressive()) EmptyStateArt(Icons.Outlined.EventAvailable)
+                            else Icon(Icons.Outlined.EventAvailable, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stringResource(
+                                    if (mode == BillsTabMode.RECURRING) R.string.fs_no_schedules_due
+                                    else R.string.fs_no_card_bills_due,
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                stringResource(
+                                    if (selectedDate != null) R.string.fs_nothing_scheduled_date
+                                    else R.string.fs_no_filter_matches,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
+                } else BillList(bills) { item ->
+                    BillRow(
+                        item = item,
+                        today = today,
+                        hideDecimalPlaces = hideDecimalPlaces,
+                        onClick = {
+                            if (item.isCreditCard) onConfigureCards()
+                            else item.scheduleId?.let(onEditSchedule)
+                        },
+                        onLongClick = { actionItem = item },
+                    )
                 }
-            } else BillList(visible) { item ->
-                BillRow(
-                    item = item,
-                    today = today,
-                    hideDecimalPlaces = hideDecimalPlaces,
-                    onClick = {
-                        if (item.isCreditCard) onConfigureCards()
-                        else item.scheduleId?.let(onEditSchedule)
-                    },
-                    onLongClick = { actionItem = item },
-                )
             }
         }
     }

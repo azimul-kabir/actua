@@ -475,7 +475,7 @@ fun ReportsScreen(
         if (isLoading && selected == null) {
             item {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                    modifier = listItemMotion().fillMaxWidth().padding(vertical = 48.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     ActuaLoading(Modifier.testTag("reportsLoadingIndicator"))

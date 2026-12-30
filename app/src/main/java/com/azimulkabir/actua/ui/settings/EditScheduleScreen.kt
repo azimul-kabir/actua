@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.*
 import com.azimulkabir.actua.ui.components.ActuaAssistChip as AssistChip
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaTonalIconButton as FilledTonalIconButton
@@ -369,25 +370,27 @@ fun EditScheduleScreen(
 
                 if (schedule != null) {
                     ActuaGroupLabel(stringResource(R.string.fs_linked_transactions))
-                    if (linkedTransactionsLoading && linkedTransactions.isEmpty()) {
+                    ActuaLoadingFade(linkedTransactions.takeUnless { linkedTransactionsLoading && it.isEmpty() }, loading = {
                         ActuaLoading(Modifier.padding(Spacing.lg))
-                    } else if (linkedTransactions.isEmpty()) {
-                        Text(
-                            stringResource(R.string.fs_no_linked_transactions),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.xs),
-                        )
-                    } else {
-                        ActuaFormCard {
-                            linkedTransactions.forEachIndexed { index, transaction ->
-                                LinkedTransactionRow(
-                                    transaction = transaction,
-                                    hideDecimalPlaces = hideDecimalPlaces,
-                                    onUnlink = onUnlinkTransaction?.let { unlink ->
-                                        { unlink(transaction.id) }
-                                    },
-                                )
-                                if (index != linkedTransactions.lastIndex) ActuaCardDivider(inset = Spacing.lg)
+                    }) { linkedTransactions ->
+                        if (linkedTransactions.isEmpty()) {
+                            Text(
+                                stringResource(R.string.fs_no_linked_transactions),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.xs),
+                            )
+                        } else {
+                            ActuaFormCard {
+                                linkedTransactions.forEachIndexed { index, transaction ->
+                                    LinkedTransactionRow(
+                                        transaction = transaction,
+                                        hideDecimalPlaces = hideDecimalPlaces,
+                                        onUnlink = onUnlinkTransaction?.let { unlink ->
+                                            { unlink(transaction.id) }
+                                        },
+                                    )
+                                    if (index != linkedTransactions.lastIndex) ActuaCardDivider(inset = Spacing.lg)
+                                }
                             }
                         }
                     }
