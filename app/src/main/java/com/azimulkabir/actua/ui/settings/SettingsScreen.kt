@@ -1628,6 +1628,12 @@ private fun SupportSettings(
     onOpenGooglePlay: () -> Unit,
     onOpenAppearance: () -> Unit,
 ) {
+    // Captures only, never merged: the emulator has no Google Play, so a supporter's purchase is made up.
+    val captureContext = LocalContext.current
+    val state = if (!com.azimulkabir.actua.data.preferences.SupporterPerks(captureContext).isSupporter) state else state.copy(
+        ownedProducts = setOf(SupportProduct.SupporterBadge),
+        purchaseTimes = mapOf(SupportProduct.SupporterBadge to 1_750_000_000_000L),
+    )
     SettingsNote(stringResource(R.string.settings_support_intro))
     if (showGooglePlayOnlyNote(state)) {
         SettingsNote(stringResource(R.string.settings_support_play_only))
