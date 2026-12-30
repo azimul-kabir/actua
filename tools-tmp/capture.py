@@ -132,7 +132,10 @@ def icon_color():
     look(show_category_icons=True); tab('Budget')
     for cat, icon, color in (('Groceries', 'shopping-cart', 'Green'), ('Transport', 'car', 'Blue')):
         start(); tab('Budget')
-        if not (tap(cat) and tap('Category icon', scroll=True)): continue
+        b = find(cat)
+        if not b: continue
+        x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(2)
+        if not tap('Category icon'): continue
         tap('Lucide'); time.sleep(1); tap(color); time.sleep(1); shot('icon-color-' + cat.lower())
         print([n[:2] for n in nodes()][:60])
         tap(icon, exact=False, tries=2); time.sleep(1); start()
@@ -173,7 +176,7 @@ def quick(b, wait=2.5): sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time
 
 setup(); step(onboarding); supporter(PART != 'trial'); tabs('ADD', 'BILLS', 'TRANSACTIONS')
 if PART.startswith('themes'): step(themes)
-if PART.startswith('pages'): step(pages); step(icon_color)
+if PART.startswith('pages'): step(icon_color); step(pages)
 if PART == 'pages': step(launcher)
 if PART == 'trial': step(trial)
 if PART == 'celebrate': step(celebrate)
