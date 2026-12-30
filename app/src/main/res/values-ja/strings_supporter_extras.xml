@@ -57,4 +57,7 @@
     <string name="settings_badge_star">星</string>
     <string name="settings_badge_rosette">ロゼット</string>
     <string name="settings_badge_leaf">葉</string>
+    <string name="settings_app_icon_seasonal">季節</string>
+    <string name="settings_app_icon_more">その他のアイコン</string>
+    <string name="settings_app_icon_winter">冬</string>
 </resources>

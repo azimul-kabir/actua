@@ -18,6 +18,8 @@ enum class AppIcon(
     @DrawableRes val iconRes: Int,
     /** Whether this uses the previous Fold A artwork; its label is then shown as "Classic · <colour>". */
     val classic: Boolean = false,
+    /** Whether this is a seasonal icon: listed in its own group, available all year, and never removed once released. */
+    val seasonal: Boolean = false,
 ) {
     Default("LauncherDefault", R.string.settings_app_icon_default, R.mipmap.actua_launcher),
     Dark("LauncherDark", R.string.settings_app_icon_dark, R.mipmap.actua_launcher_dark),
@@ -47,9 +49,14 @@ enum class AppIcon(
     ClassicGradient("LauncherClassicGradient", R.string.settings_app_icon_gradient, R.mipmap.actua_launcher_classic_gradient, classic = true),
     ClassicMidnight("LauncherClassicMidnight", R.string.settings_app_icon_midnight, R.mipmap.actua_launcher_classic_midnight, classic = true),
     ClassicPaper("LauncherClassicPaper", R.string.settings_app_icon_paper, R.mipmap.actua_launcher_classic_paper, classic = true),
+    // Seasonal icons: see docs/SEASONAL_ICONS.md for how to add the next one.
+    Winter("LauncherWinter", R.string.settings_app_icon_winter, R.mipmap.actua_launcher_winter, seasonal = true),
 }
 
-/** The icon's single-colour glyph (its adaptive `monochrome` layer), drawn like a status bar icon. */
+/**
+ * The single-colour glyph of the icon's family, drawn like a status bar icon. A seasonal icon's own `monochrome` layer
+ * has more detail than fits here, so it uses the plain glyph.
+ */
 @get:DrawableRes
 val AppIcon.monochromeRes: Int
     get() = if (classic) R.drawable.actua_launcher_classic_monochrome else R.drawable.actua_launcher_monochrome

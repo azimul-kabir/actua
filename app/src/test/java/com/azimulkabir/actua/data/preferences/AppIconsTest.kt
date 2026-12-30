@@ -165,9 +165,24 @@ class AppIconsTest {
 
     @Test
     fun everyIconColourHasAClassicVariant() {
-        val cutout = AppIcon.entries.filter { !it.classic }
+        val cutout = AppIcon.entries.filter { !it.classic && !it.seasonal }
         val classic = AppIcon.entries.filter { it.classic }
         assertEquals(cutout.map { it.labelRes }.toSet() - AppIcon.Default.labelRes + AppIcon.Classic.labelRes, classic.map { it.labelRes }.toSet())
+    }
+
+    @Test
+    fun aSeasonalIconIsPutAwayAndComesBackLikeAnyOther() {
+        val seasonal = AppIcon.entries.filter { it.seasonal }
+        assertTrue(seasonal.isNotEmpty())
+        for (icon in seasonal) {
+            val icons = AppIcons(FakeComponents(icon))
+            icons.putAway()
+            icons.applyPending()
+            assertEquals(icon.name, AppIcon.Default, icons.current())
+            icons.bringBack()
+            icons.applyPending()
+            assertEquals(icon.name, icon, icons.current())
+        }
     }
 
     @Test
