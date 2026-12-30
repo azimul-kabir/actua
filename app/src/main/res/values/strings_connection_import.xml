@@ -220,6 +220,7 @@
     <string name="demo_local_description">The demo stays on this device and has no cloud file ID, encryption key or sync registration. It cannot change a server budget.</string>
     <string name="back_up_now">Back up now</string>
     <string name="import_backup">Import backup</string>
+    <string name="backup_options">More backup options</string>
     <string name="available_backups">Available backups</string>
     <string name="pre_restore_version">Pre-restore version</string>
     <string name="tap_to_revert">Tap to revert</string>

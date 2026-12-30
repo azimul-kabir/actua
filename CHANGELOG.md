@@ -62,6 +62,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Supporter extras you chose (app icon, colors, widget looks, celebrations) come back by themselves when support returns after a lapse ([#2436](https://github.com/azimul-kabir/actua/pull/2436))
 - Longer menus in the new design are split into separate blocks, and dialogs shrink away as they close ([#2450](https://github.com/azimul-kabir/actua/pull/2450))
 - Pages in the new design fade from loading to their content ([#2451](https://github.com/azimul-kabir/actua/pull/2451))
+- Import backup is in the menu of the "Back up now" button in the new design ([#2452](https://github.com/azimul-kabir/actua/pull/2452))
 
 ### Fixed
 

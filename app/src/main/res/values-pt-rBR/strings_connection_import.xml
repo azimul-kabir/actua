@@ -220,6 +220,7 @@
     <string name="demo_local_description">A demonstração fica neste dispositivo e não tem ID de arquivo na nuvem, chave de criptografia nem registro de sincronização. Ela não pode alterar um orçamento do servidor.</string>
     <string name="back_up_now">Fazer cópia de segurança agora</string>
     <string name="import_backup">Importar cópia de segurança</string>
+    <string name="backup_options">Mais opções de cópia de segurança</string>
     <string name="available_backups">Cópias de segurança disponíveis</string>
     <string name="pre_restore_version">Versão de pré-restauração</string>
     <string name="tap_to_revert">Toque para reverter</string>

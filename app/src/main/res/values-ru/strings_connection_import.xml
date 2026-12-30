@@ -220,6 +220,7 @@
     <string name="demo_local_description">Демо хранится на этом устройстве и не имеет облачного идентификатора файла, ключа шифрования или регистрации синхронизации. Оно не может изменить бюджет на сервере.</string>
     <string name="back_up_now">Создать копию сейчас</string>
     <string name="import_backup">Импортировать резервную копию</string>
+    <string name="backup_options">Другие варианты резервного копирования</string>
     <string name="available_backups">Доступные резервные копии</string>
     <string name="pre_restore_version">Версия перед восстановлением</string>
     <string name="tap_to_revert">Нажмите, чтобы вернуть</string>
