@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.data.home.HomeLayout
 import com.azimulkabir.actua.data.home.HomeLayoutPlanner
 import com.azimulkabir.actua.data.home.HomeSection
 import com.azimulkabir.actua.data.insights.CategoryWarning
@@ -18,6 +19,7 @@ import com.azimulkabir.actua.data.insights.PaceLine
 import com.azimulkabir.actua.data.preferences.BudgetDisplayOptions
 import com.azimulkabir.actua.ui.accounts.AccountsScreen
 import com.azimulkabir.actua.ui.budget.BudgetScreen
+import com.azimulkabir.actua.ui.home.CustomizeHomeScreen
 import com.azimulkabir.actua.ui.home.HomeDashboardProjection
 import com.azimulkabir.actua.ui.home.HomeScreen
 import com.azimulkabir.actua.ui.home.SpendingPace
@@ -35,6 +37,7 @@ import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.transactions.TransactionsScreen
 import java.time.LocalDate
 import java.time.YearMonth
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,6 +83,18 @@ class ScreensScreenshotTest(private val look: ScreenshotLook) {
             )
         }
         screen.capture("home")
+    }
+
+    /** Classic has no preview of the page. */
+    @Test fun customizeHome() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        screen.setContent {
+            CustomizeHomeScreen(
+                layout = HomeLayout(HomeSection.entries.toList(), setOf(HomeSection.FAVORITE_ACCOUNTS)),
+                onBack = {}, onLayoutChange = {}, isSupporter = true, showSupporterExtras = true,
+            )
+        }
+        screen.capture("customize-home")
     }
 
     @Test fun budgetEdgeToEdgeTable() = budget("budget-table-edge-to-edge", "Table", flatTable = true)
