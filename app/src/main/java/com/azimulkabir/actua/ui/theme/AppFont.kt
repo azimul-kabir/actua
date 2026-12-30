@@ -20,9 +20,9 @@ import com.azimulkabir.actua.R
  */
 enum class AppFont(val key: String, @param:FontRes private val file: Int?, internal val scale: Float = 1f) {
     System("system", null),
-    Rounded("rounded", R.font.nunito),
+    Rounded("rounded", R.font.nunito, scale = 0.98f),
     Serif("serif", R.font.literata, scale = 0.95f),
-    ClearDigits("clear_digits", R.font.inter, scale = 0.93f),
+    ClearDigits("clear_digits", R.font.inter, scale = 0.92f),
     ;
 
     val family: FontFamily by lazy { if (file == null) FontFamily.Default else bundledFamily(file) }
