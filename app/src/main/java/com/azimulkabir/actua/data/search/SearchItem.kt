@@ -12,4 +12,6 @@ data class SearchItem(
     /** Shown under the name. Its words are searched too, but rank below a match in the name. */
     val detail: String = "",
     val hidden: Boolean = false,
+    /** Where it is, shown before [detail]. Not searched, or a page's name would find everything on it. */
+    val place: String = "",
 )

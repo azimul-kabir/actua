@@ -2387,16 +2387,23 @@ fun AppNavigation(
                     destination = MainDestination.Manage; detail = DetailDestination.Rules
                 }
                 SearchKind.PAGE -> {
-                    val page = ManagePage.valueOf(item.target)
+                    val setting = ManageSetting.ofSearchTarget(item.target)
+                    val page = if (setting == null) ManagePage.valueOf(item.target) else setting.page
                     destination = MainDestination.Manage
                     when (page) {
                         // These also reset where Back goes, or load what the page needs.
                         ManagePage.BankSync -> settingsBankSyncClick()
                         ManagePage.BillsCalendar -> settingsBillsCalendarClick()
                         ManagePage.Rules -> settingsRulesClick()
-                        else -> detail = page.detail
+                        else -> detail = page?.detail ?: DetailDestination.Main
                     }
-                    manageRequest = page.settings?.let { ManageRequest(it) }
+                    when (val own = setting?.detail) {
+                        null -> Unit
+                        DetailDestination.CreditCards -> settingsCreditCardsClick()
+                        else -> detail = own
+                    }
+                    // Behind a setting's own screen, Back leads to the page of Manage that lists it.
+                    manageRequest = (setting?.settings ?: page?.settings)?.let { ManageRequest(it) }
                 }
             }
         }
