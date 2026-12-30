@@ -60,6 +60,7 @@
     <string name="fs_rule_field_payee_name">Beneficiario (nome)</string>
     <string name="fs_rule_field_notes">Note</string>
     <string name="fs_rule_field_amount">Importo</string>
+    <string name="fs_rule_field_type">Tipo</string>
     <string name="fs_rule_field_cleared">Contabilizzata</string>
     <string name="fs_rule_op_is">è</string>
     <string name="fs_rule_op_is_not">non è</string>
@@ -79,6 +80,7 @@
     <string name="fs_rule_op_less">minore di</string>
     <string name="fs_rule_op_less_equal">minore o uguale a</string>
     <string name="fs_rule_op_set">imposta</string>
+    <string name="fs_rule_op_set_type">imposta tipo</string>
     <string name="fs_rule_op_set_split_amount">imposta importo della suddivisione</string>
     <string name="fs_rule_op_link_schedule">collega pianificazione</string>
     <string name="fs_rule_op_prepend_notes">anteponi alle note</string>

@@ -57,6 +57,7 @@
     <string name="fs_rule_field_payee_name">Beneficiário (nome)</string>
     <string name="fs_rule_field_notes">Notas</string>
     <string name="fs_rule_field_amount">Valor</string>
+    <string name="fs_rule_field_type">Tipo</string>
     <string name="fs_rule_field_cleared">Confirmado</string>
     <string name="fs_rule_op_is">é</string>
     <string name="fs_rule_op_is_not">não é</string>
@@ -76,6 +77,7 @@
     <string name="fs_rule_op_less">menor que</string>
     <string name="fs_rule_op_less_equal">menor que ou igual a</string>
     <string name="fs_rule_op_set">definir</string>
+    <string name="fs_rule_op_set_type">definir tipo</string>
     <string name="fs_rule_op_set_split_amount">definir valor da divisão</string>
     <string name="fs_rule_op_link_schedule">vincular agendamento</string>
     <string name="fs_rule_op_prepend_notes">adicionar ao início das notas</string>

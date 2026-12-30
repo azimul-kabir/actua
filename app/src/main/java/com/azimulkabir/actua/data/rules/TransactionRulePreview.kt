@@ -58,7 +58,13 @@ internal object TransactionRulePreview {
         val amount = if ("amount" in changed) abs(preview.amountCents) else abs(draft.amountCents)
         val type = when {
             draft.type == Type.TRANSFER -> Type.TRANSFER
-            "amount" !in changed || preview.amountCents == 0L -> draft.type
+            // Picking the payee first leaves the amount at zero, which has no sign to read the type from.
+            preview.amountCents == 0L -> when (result.typeSet) {
+                RuleTransactionType.INCOME -> Type.INCOME
+                RuleTransactionType.EXPENSE -> Type.EXPENSE
+                null -> draft.type
+            }
+            "amount" !in changed -> draft.type
             preview.amountCents > 0 -> Type.INCOME
             else -> Type.EXPENSE
         }
@@ -75,7 +81,9 @@ internal object TransactionRulePreview {
             date = if ("date" in changed) preview.date.toString() else draft.date,
             notes = if ("notes" in changed) preview.notes.orEmpty() else draft.notes,
             cleared = if ("cleared" in changed) preview.cleared else draft.cleared,
-            rulesApplied = changed.isNotEmpty(),
+            // A type that already matched, or a zero amount, changes no field, but running the rules
+            // again on save would undo a type the user switches by hand afterwards.
+            rulesApplied = changed.isNotEmpty() || result.typeSet != null,
         )
     }
 

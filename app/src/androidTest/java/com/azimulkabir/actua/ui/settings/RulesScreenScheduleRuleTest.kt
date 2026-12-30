@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.azimulkabir.actua.data.rules.Rule
 import com.azimulkabir.actua.data.rules.RuleEditorData
+import com.azimulkabir.actua.data.rules.RuleTransactionType
 import com.azimulkabir.actua.data.rules.RuleValue
 import org.junit.Assert.assertEquals
 import org.junit.Rule as JUnitRule
@@ -86,5 +87,32 @@ class RulesScreenScheduleRuleTest {
         assertEquals(Rule.Stage.POST, rule.stage)
         assertEquals(listOf(Rule.Condition("is", "imported_payee", RuleValue.Text(""))), rule.conditions)
         assertEquals(listOf(Rule.Action("set", "category", RuleValue.Null)), rule.actions)
+    }
+
+    @Test
+    fun setTypeActionShowsItsTypeAndSavesTheOther() {
+        var saved: Rule? = null
+        val rule = scheduleRule.copy(actions = listOf(RuleTransactionType.INCOME.action()))
+        compose.setContent {
+            MaterialTheme {
+                RulesScreen(
+                    rules = listOf(rule),
+                    supported = true,
+                    scheduleOwnedRuleIds = emptySet(),
+                    editorData = RuleEditorData(),
+                    onBack = {},
+                    onSave = { changed, _ -> saved = changed },
+                    onDelete = { _, _ -> },
+                    initialRuleId = rule.id,
+                )
+            }
+        }
+
+        compose.onNodeWithText("Set Type to Income").assertExists()
+        compose.onNodeWithText("set type").assertExists()
+        compose.onNodeWithText("Expense").performScrollTo().performClick()
+        compose.onNodeWithText("Save rule").performScrollTo().performClick()
+
+        assertEquals(listOf(RuleTransactionType.EXPENSE.action()), saved!!.actions)
     }
 }

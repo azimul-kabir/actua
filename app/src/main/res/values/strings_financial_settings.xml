@@ -56,6 +56,7 @@
     <string name="fs_rule_field_payee_name">Payee (name)</string>
     <string name="fs_rule_field_notes">Notes</string>
     <string name="fs_rule_field_amount">Amount</string>
+    <string name="fs_rule_field_type">Type</string>
     <string name="fs_rule_field_cleared">Cleared</string>
     <string name="fs_rule_op_is">is</string>
     <string name="fs_rule_op_is_not">is not</string>
@@ -75,6 +76,7 @@
     <string name="fs_rule_op_less">less than</string>
     <string name="fs_rule_op_less_equal">less than or equal</string>
     <string name="fs_rule_op_set">set</string>
+    <string name="fs_rule_op_set_type">set type</string>
     <string name="fs_rule_op_set_split_amount">set split amount</string>
     <string name="fs_rule_op_link_schedule">link schedule</string>
     <string name="fs_rule_op_prepend_notes">prepend to notes</string>

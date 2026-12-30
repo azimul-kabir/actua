@@ -61,6 +61,7 @@
     <string name="fs_rule_field_payee_name">Получатель (название)</string>
     <string name="fs_rule_field_notes">Заметки</string>
     <string name="fs_rule_field_amount">Сумма</string>
+    <string name="fs_rule_field_type">Тип</string>
     <string name="fs_rule_field_cleared">Проведено</string>
     <string name="fs_rule_op_is">равно</string>
     <string name="fs_rule_op_is_not">не равно</string>
@@ -80,6 +81,7 @@
     <string name="fs_rule_op_less">меньше</string>
     <string name="fs_rule_op_less_equal">меньше или равно</string>
     <string name="fs_rule_op_set">задать</string>
+    <string name="fs_rule_op_set_type">задать тип</string>
     <string name="fs_rule_op_set_split_amount">задать сумму части</string>
     <string name="fs_rule_op_link_schedule">привязать расписание</string>
     <string name="fs_rule_op_prepend_notes">добавить в начало заметок</string>

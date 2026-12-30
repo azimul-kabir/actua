@@ -53,6 +53,7 @@
     <string name="fs_rule_field_payee_name">Beneficiario (nombre)</string>
     <string name="fs_rule_field_notes">Notas</string>
     <string name="fs_rule_field_amount">Cantidad</string>
+    <string name="fs_rule_field_type">Tipo</string>
     <string name="fs_rule_field_cleared">Confirmado</string>
     <string name="fs_rule_op_is">es</string>
     <string name="fs_rule_op_is_not">no es</string>
@@ -72,6 +73,7 @@
     <string name="fs_rule_op_less">menor que</string>
     <string name="fs_rule_op_less_equal">menor o igual que</string>
     <string name="fs_rule_op_set">establecer</string>
+    <string name="fs_rule_op_set_type">establecer tipo</string>
     <string name="fs_rule_op_set_split_amount">establecer importe de la división</string>
     <string name="fs_rule_op_link_schedule">vincular planificación</string>
     <string name="fs_rule_op_prepend_notes">anteponer a las notas</string>

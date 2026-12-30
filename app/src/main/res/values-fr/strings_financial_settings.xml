@@ -56,6 +56,7 @@
     <string name="fs_rule_field_payee_name">Tiers (nom)</string>
     <string name="fs_rule_field_notes">Notes</string>
     <string name="fs_rule_field_amount">Montant</string>
+    <string name="fs_rule_field_type">Type</string>
     <string name="fs_rule_field_cleared">Pointée</string>
     <string name="fs_rule_op_is">est</string>
     <string name="fs_rule_op_is_not">n’est pas</string>
@@ -75,6 +76,7 @@
     <string name="fs_rule_op_less">est inférieur à</string>
     <string name="fs_rule_op_less_equal">est inférieur ou égal à</string>
     <string name="fs_rule_op_set">définir</string>
+    <string name="fs_rule_op_set_type">définir le type</string>
     <string name="fs_rule_op_set_split_amount">définir le montant de la ventilation</string>
     <string name="fs_rule_op_link_schedule">associer un échéancier</string>
     <string name="fs_rule_op_prepend_notes">ajouter au début des notes</string>
