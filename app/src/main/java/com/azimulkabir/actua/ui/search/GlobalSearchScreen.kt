@@ -500,10 +500,10 @@ private fun RecentSearchRow(search: String, onClick: () -> Unit, onRemove: () ->
     }
 }
 
-/** The line under a result: [label] when given, then the item's own detail, and whether it is hidden. */
+/** The line under a result: [label] when given, then where the item is, its own detail, and whether it is hidden. */
 @Composable
 private fun itemDetail(item: SearchItem, label: String? = null): String = listOfNotNull(
-    label, item.detail.takeIf(String::isNotBlank), if (item.hidden) stringResource(R.string.search_hidden) else null,
+    label, item.place.takeIf(String::isNotBlank), item.detail.takeIf(String::isNotBlank), if (item.hidden) stringResource(R.string.search_hidden) else null,
 ).joinToString(" · ")
 
 @Composable

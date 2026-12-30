@@ -41,10 +41,24 @@ import com.azimulkabir.actua.ui.components.ActuaEmptyState
 import com.azimulkabir.actua.ui.components.ActuaIconButton
 import com.azimulkabir.actua.ui.components.ActuaTextField
 import com.azimulkabir.actua.ui.navigation.ManagePage
+import com.azimulkabir.actua.ui.navigation.ManageSetting
+import com.azimulkabir.actua.ui.navigation.shownManageSettings
 import com.azimulkabir.actua.ui.theme.Spacing
 
-/** A row of Manage as its search finds it. A null [onOpen] is the vibration switch, which has no page. */
-internal class ManageEntry(val title: String, val description: String, val icon: ImageVector?, val onOpen: (() -> Unit)?)
+/**
+ * A row of Manage as its search finds it, or a setting on the page [place]. The place is shown but not searched. A null
+ * [onOpen] is the vibration switch, which has no page.
+ */
+internal class ManageEntry(
+    val title: String,
+    val description: String,
+    val icon: ImageVector?,
+    val place: String = "",
+    val onOpen: (() -> Unit)?,
+) {
+    /** The line under the title. */
+    val detail: String get() = listOf(place, description).filter(String::isNotBlank).joinToString(" · ")
+}
 
 /** The search field at the top of Manage in the Expressive design. Back empties it before it leaves Manage. */
 @Composable
@@ -74,6 +88,20 @@ internal fun ManageSearchField(search: String, onSearchChange: (String) -> Unit)
 internal fun managePageEntries(onOpen: (ManagePage) -> Unit): List<ManageEntry> = ManagePage.entries.map { page ->
     ManageEntry(stringResource(page.title), stringResource(page.description), page.icon) { onOpen(page) }
 }
+
+/** The single settings on the pages of Manage, as [ManageEntry]s that open them with [onOpen]. */
+@Composable
+internal fun manageSettingEntries(budgetOpen: Boolean, onOpen: (ManageSetting) -> Unit): List<ManageEntry> =
+    shownManageSettings(budgetOpen).mapNotNull { setting ->
+        // The vibration switch, the one setting without a page, is a row of Manage itself.
+        val page = setting.page ?: return@mapNotNull null
+        ManageEntry(
+            title = stringResource(setting.title),
+            description = setting.description?.let { stringResource(it) }.orEmpty(),
+            icon = page.icon,
+            place = stringResource(page.title),
+        ) { onOpen(setting) }
+    }
 
 /** The [entries] with every word of [search] in their title or description, the best titles first. */
 internal fun findManageEntries(entries: List<ManageEntry>, search: String): List<ManageEntry> =

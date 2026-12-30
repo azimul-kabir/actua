@@ -55,7 +55,16 @@ internal fun rememberSearchItems(repository: ActuaRepository, dataVersion: Int):
     val names = rules.editorData.names
     return items + rules.rules.map { rule ->
         SearchItem(SearchKind.RULE, ruleConditionsText(rule, names), target = rule.id, detail = ruleActionsText(rule, names))
-    } + ManagePage.entries.map { SearchItem(SearchKind.PAGE, stringResource(it.title), it.name, stringResource(it.description)) }
+    } + ManagePage.entries.map { SearchItem(SearchKind.PAGE, stringResource(it.title), it.name, stringResource(it.description)) } +
+        shownManageSettings().map { setting ->
+            SearchItem(
+                SearchKind.PAGE,
+                stringResource(setting.title),
+                setting.searchTarget,
+                detail = setting.description?.let { stringResource(it) }.orEmpty(),
+                place = setting.page?.let { stringResource(it.title) }.orEmpty(),
+            )
+        }
 }
 
 /** The pages listed in Manage: a screen of their own ([detail]), or a page inside Manage ([settings]). */

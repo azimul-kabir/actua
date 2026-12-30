@@ -8,7 +8,7 @@ class ManageSearchTest {
         ManageEntry("Scheduled transactions", "Repeating payments and income", null) {},
         ManageEntry("Privacy & security", "App lock and hidden amounts", null) {},
         ManageEntry("Transactions & accounts", "Default account and swipe actions", null) {},
-        ManageEntry("Vibration", "On calculator keys", null, null),
+        ManageEntry("Vibration", "On calculator keys", null, onOpen = null),
     )
 
     private fun find(search: String) = findManageEntries(entries, search).map { it.title }
@@ -22,4 +22,11 @@ class ManageSearchTest {
         assertEquals(listOf("Transactions & accounts"), find("swipe transactions"))
 
     @Test fun `every word has to match`() = assertEquals(emptyList<String>(), find("vibration lock"))
+
+    @Test fun `the page a setting is on is shown but not searched`() {
+        val size = ManageEntry("Display size", "Scales text", null, place = "Appearance") {}
+        assertEquals("Appearance · Scales text", size.detail)
+        assertEquals(listOf(size), findManageEntries(listOf(size), "display size"))
+        assertEquals(emptyList<ManageEntry>(), findManageEntries(listOf(size), "appearance"))
+    }
 }

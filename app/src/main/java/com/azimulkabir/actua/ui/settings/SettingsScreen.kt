@@ -19,7 +19,9 @@ import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalDesignStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
+import com.azimulkabir.actua.ui.navigation.DetailDestination
 import com.azimulkabir.actua.ui.navigation.ManagePage
+import com.azimulkabir.actua.ui.navigation.ManageSetting
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -454,6 +456,26 @@ internal fun SettingsScreen(
             else -> manage.settings?.let { page = it }
         }
     }
+    fun openManageSetting(setting: ManageSetting) {
+        val own = setting.settings ?: setting.page?.settings
+        when {
+            own == SettingsPage.Support -> {
+                supportReturn = SettingsPage.Manage
+                page = SettingsPage.Support
+            }
+            own != null -> page = own
+            else -> setting.page?.let(::openManagePage)
+        }
+        // Opened over the page set above, which Back then leads to.
+        when (setting.detail) {
+            DetailDestination.CreditCards -> onCreditCardsClick()
+            DetailDestination.Loans -> onLoansClick()
+            DetailDestination.CustomizeTabBar -> onCustomizeTabBarClick()
+            DetailDestination.PayeeLocations -> onPayeeLocationsClick()
+            DetailDestination.ReceiptAccountMappings -> onReceiptAccountMappingsClick()
+            else -> Unit
+        }
+    }
     fun openSupport() {
         if (appearanceFromSupport) {
             appearanceFromSupport = false
@@ -550,6 +572,8 @@ internal fun SettingsScreen(
                     onHome = onHomeClick.takeIf { showHomeShortcut },
                     onReports = onReportsClick.takeIf { showReportsShortcut },
                     onOpen = ::openManagePage,
+                    budgetOpen = transferDateSync != null,
+                    onOpenSetting = ::openManageSetting,
                     support = supportPurchaseState,
                     onSupport = ::openSupport,
                 ) else {
@@ -1624,12 +1648,14 @@ private fun ManageSearchResults(
     onHome: (() -> Unit)?,
     onReports: (() -> Unit)?,
     onOpen: (ManagePage) -> Unit,
+    budgetOpen: Boolean,
+    onOpenSetting: (ManageSetting) -> Unit,
     support: SupportPurchaseState,
     onSupport: () -> Unit,
 ) {
     @Composable
     fun entry(title: Int, description: Int, icon: ImageVector?, onOpen: (() -> Unit)?) =
-        ManageEntry(stringResource(title), stringResource(description), icon, onOpen)
+        ManageEntry(stringResource(title), stringResource(description), icon, onOpen = onOpen)
 
     val entries = listOfNotNull(
         onHome?.let { entry(R.string.settings_manage_home, R.string.settings_manage_home_description, Icons.Outlined.Home, it) },
@@ -1639,13 +1665,13 @@ private fun ManageSearchResults(
         if (support.isAvailable) {
             entry(R.string.settings_support_actua, supporterDescriptionRes(support), Icons.Outlined.FavoriteBorder, onSupport)
         } else null,
-    )
+    ) + manageSettingEntries(budgetOpen, onOpenSetting)
     val found = findManageEntries(entries, search)
     if (found.isEmpty()) ManageNoResults(search)
     else SettingsGroup {
         found.forEachIndexed { index, entry ->
             if (index > 0) SettingsDivider()
-            entry.onOpen?.let { SettingsRow(entry.title, entry.description, true, entry.icon, it) } ?: HapticsToggle()
+            entry.onOpen?.let { SettingsRow(entry.title, entry.detail, true, entry.icon, it) } ?: HapticsToggle()
         }
     }
 }

@@ -2,6 +2,7 @@ package com.azimulkabir.actua.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -38,6 +39,18 @@ class ManageSearchScreenTest {
 
         compose.waitUntil(5_000) { opened }
         assertTrue(opened)
+    }
+
+    @Test fun findsASettingAndOpensThePageItIsOn() {
+        compose.setContent { ActuaTheme(design = DesignStyle.Expressive) { SettingsScreen() } }
+
+        // Not the whole name, or the text in the field would match as well.
+        field.performTextInput(text(R.string.settings_number_format).dropLast(1))
+        row(R.string.settings_number_format).performScrollTo().performClick()
+
+        // The page itself: the field is gone, and the settings around the one found are there.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.settings_decimal_places)).fetchSemanticsNodes().isNotEmpty() }
+        field.assertDoesNotExist()
     }
 
     @Test fun clearingBringsTheWholeListBack() {
