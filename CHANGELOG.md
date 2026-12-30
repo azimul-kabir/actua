@@ -48,6 +48,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Upcoming transactions in the new design are one group with how soon each is due, above the transaction count ([#2409](https://github.com/azimul-kabir/actua/pull/2409))
 - Swiping a transaction or budget category in the new design is sticky: the row holds back, then snaps free and springs home ([#2409](https://github.com/azimul-kabir/actua/pull/2409))
 - A credit card statement past its due date now says “Partly paid” instead of overdue once a payment is recorded ([#2412](https://github.com/azimul-kabir/actua/pull/2412))
+- Supporter extras you chose (app icon, colors, widget looks, celebrations) come back by themselves when support returns after a lapse ([#2436](https://github.com/azimul-kabir/actua/pull/2436))
 
 ### Fixed
 

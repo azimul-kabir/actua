@@ -62,20 +62,33 @@ fun AppIcon.shownFor(isSupporter: Boolean): AppIcon = if (lockedFor(isSupporter)
 
 private const val NAMESPACE = "com.azimulkabir.actua"
 private const val PENDING = "pending"
+private const val KEPT = "kept"
 
-/** Reads and flips the enabled state of each icon's alias, and remembers an icon waiting to be applied. */
+/** Reads and flips the enabled state of each icon's alias, and remembers an icon waiting to be applied or to come back. */
 interface AppIconComponents {
     fun isEnabled(icon: AppIcon): Boolean
     fun setEnabled(icon: AppIcon, enabled: Boolean)
     var pending: AppIcon?
+
+    /** The supporter's icon that support lapsing put away, until it returns or another icon is chosen. */
+    var kept: AppIcon?
 }
 
 private class PackageManagerAppIconComponents(private val context: Context) : AppIconComponents {
     private val preferences = context.getSharedPreferences("app_icon", Context.MODE_PRIVATE)
 
     override var pending: AppIcon?
-        get() = preferences.getString(PENDING, null)?.let { name -> AppIcon.entries.firstOrNull { it.name == name } }
-        set(value) = preferences.edit { if (value == null) remove(PENDING) else putString(PENDING, value.name) }
+        get() = icon(PENDING)
+        set(value) = store(PENDING, value)
+
+    override var kept: AppIcon?
+        get() = icon(KEPT)
+        set(value) = store(KEPT, value)
+
+    private fun icon(key: String): AppIcon? =
+        preferences.getString(key, null)?.let { name -> AppIcon.entries.firstOrNull { it.name == name } }
+
+    private fun store(key: String, icon: AppIcon?) = preferences.edit { if (icon == null) remove(key) else putString(key, icon.name) }
 
     // Alias class names live in the code namespace, which a debug applicationId suffix doesn't change.
     private fun component(icon: AppIcon) = ComponentName(context.packageName, "$NAMESPACE.${icon.aliasName}")
@@ -98,7 +111,8 @@ private class PackageManagerAppIconComponents(private val context: Context) : Ap
 }
 
 /**
- * Chooses the launcher icon. Every icon but Default and Classic is a Supporter extra, reset to [AppIcon.Default] when support lapses.
+ * Chooses the launcher icon. Every icon but Default and Classic is a Supporter extra: [AppIcon.Default] takes its
+ * place while support has lapsed, and it comes back with the status.
  *
  * Disabling the alias the running app was launched through closes the app, so a choice is only
  * remembered by [choose] and applied by [applyPending] once the app has gone to the background.
@@ -116,12 +130,27 @@ class AppIcons(private val components: AppIconComponents) {
 
     /** Remembers [icon] as the choice; nothing changes in the launcher until [applyPending]. */
     fun choose(icon: AppIcon) {
+        components.kept = null
+        makePending(icon)
+    }
+
+    private fun makePending(icon: AppIcon) {
         components.pending = if (icon == enabledIcon()) null else icon
     }
 
-    /** Called when support lapses: falls back to Default unless the chosen icon is free for everyone. */
-    fun resetToDefault() {
-        if (current().lockedFor(isSupporter = false)) choose(AppIcon.Default)
+    /** Called when support lapses: Default takes over unless the chosen icon is free for everyone. */
+    fun putAway() {
+        val icon = current()
+        if (!icon.lockedFor(isSupporter = false)) return
+        makePending(AppIcon.Default)
+        components.kept = icon
+    }
+
+    /** Called when support returns: brings back the icon [putAway] replaced, unless another was chosen since. */
+    fun bringBack() {
+        val icon = components.kept ?: return
+        components.kept = null
+        makePending(icon)
     }
 
     /**

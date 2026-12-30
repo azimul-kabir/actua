@@ -68,11 +68,6 @@ data class CatppuccinTheme(
             danger = CatppuccinScheme.errorColor(palette, accent),
         )
     }
-
-    companion object {
-        /** The id the theme registers its supporter-status reset under. */
-        const val RESET_ID = "catppuccin"
-    }
 }
 
 /** WCAG 2.x contrast ratio between two opaque colors. */

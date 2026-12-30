@@ -24,14 +24,9 @@ fun ActuaTheme(
     // Material You (wallpaper-derived) dynamic color, opt-in and only available on Android 12+.
     // Actua's own brand palette (ActuaLightColorScheme/ActuaDarkColorScheme) is the default.
     dynamicColor: Boolean = false,
-    // A supporter's accent palette. Choosing one in Settings turns Material You off, so the flag
-    // alone decides between them.
-    accent: AccentPalette = AccentPalette.Violet,
-    // The ARGB a supporter picked for the Custom accent; only used when [accent] is Custom.
-    customAccent: Int? = null,
-    // A supporter's Catppuccin theme (Play build). It replaces the accent palette's scheme, and choosing it in
-    // Settings turns Material You off like choosing an accent does.
-    catppuccin: CatppuccinTheme? = null,
+    // A supporter's colors, as applied: an accent palette, or a Catppuccin theme in its place. Choosing one in
+    // Settings turns Material You off, so the flag alone decides between them.
+    look: AppLook = AppLook(),
     // The Material 3 Expressive design, or the Classic one it replaces.
     design: DesignStyle = DesignStyle.Classic,
     content: @Composable () -> Unit
@@ -47,10 +42,10 @@ fun ActuaTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        catppuccin != null -> catppuccin.colorScheme(darkTheme)
-        else -> accent.colorScheme(darkTheme, customAccent)
+        look.catppuccin != null -> look.catppuccin.colorScheme(darkTheme)
+        else -> look.accent.colorScheme(darkTheme, look.customAccent)
     }
-    val activeCatppuccin = catppuccin.takeUnless { dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+    val activeCatppuccin = look.catppuccin.takeUnless { dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
     // enableEdgeToEdge's default style reads dark mode from the system configuration, so an
     // explicit Light/Dark appearance would leave unreadable bar icons. Re-apply it whenever the

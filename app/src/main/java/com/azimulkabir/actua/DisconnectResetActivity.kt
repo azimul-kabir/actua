@@ -21,12 +21,11 @@ import com.azimulkabir.actua.data.security.CredentialStore
 import com.azimulkabir.actua.data.security.DisconnectResetManager
 import com.azimulkabir.actua.data.sync.ActualSyncRunner
 import com.azimulkabir.actua.data.sync.SyncRunResult
-import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.ui.components.destructiveTextButtonColors
 import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.ui.lock.AppLockActivity
 import com.azimulkabir.actua.ui.lock.AppLockGate
-import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.AppLook
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
@@ -56,9 +55,7 @@ class DisconnectResetActivity : AppLockActivity() {
             ActuaTheme(
                 appearance = DisplayPreferences(this).appearance,
                 dynamicColor = DisplayPreferences(this).useDynamicColor,
-                accent = if (supporterPerksAvailable()) DisplayPreferences(this).accent else AccentPalette.Violet,
-                customAccent = if (supporterPerksAvailable()) DisplayPreferences(this).customAccentColor else null,
-                catppuccin = if (supporterPerksAvailable()) DisplayPreferences(this).catppuccinTheme() else null,
+                look = AppLook.applied(this),
                 design = DisplayPreferences(this).designStyle,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {

@@ -105,6 +105,7 @@ import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.data.location.ForegroundLocationPermission
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
+import com.azimulkabir.actua.ui.theme.AppLook
 import com.azimulkabir.actua.data.preferences.EffectiveDisplayFormats
 import com.azimulkabir.actua.data.preferences.LocationPreferences
 import com.azimulkabir.actua.data.preferences.ScreenPrivacyPreferences
@@ -1751,15 +1752,15 @@ internal fun SupporterExtras(
 /** The accent color row: the current palette, or Material You when it is on. Opens the accent picker. */
 @Composable
 private fun AccentColorRow(useDynamicColor: Boolean, onOpen: () -> Unit) {
-    val context = LocalContext.current
+    val look = AppLook.applied(LocalContext.current)
     ActuaFormRow(
         icon = Icons.Outlined.Palette,
         label = stringResource(R.string.settings_accent_color),
         value = stringResource(
             when {
                 useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S -> R.string.settings_accent_material_you
-                DisplayPreferences(context).catppuccinEnabled -> R.string.settings_catppuccin
-                else -> accentLabelRes(DisplayPreferences(context).accent)
+                look.catppuccin != null -> R.string.settings_catppuccin
+                else -> accentLabelRes(look.accent)
             },
         ),
         onClick = onOpen,
