@@ -28,6 +28,8 @@ data class RuleRunResult(
     val transaction: ActualTransaction, val changedFields: Set<String>,
     val pendingPayeeName: String?, val isDeleted: Boolean,
     val splitChildren: List<RuleSplitChild> = emptyList(),
+    /** The type the last action on the amount set, if it was a "set type" action; a zero amount can't carry it. */
+    val typeSet: RuleTransactionType? = null,
 )
 data class RuleSplitChild(val transaction: ActualTransaction, val pendingPayeeName: String?)
 
@@ -74,6 +76,7 @@ object RulesEngine {
         }
         return RuleRunResult(
             bag.transaction(), bag.changed(before), bag.pendingPayeeName, bag.deleted, bag.splitChildren(),
+            bag.typeSet,
         )
     }
 
@@ -237,6 +240,7 @@ object RulesEngine {
                     template != null -> bag.setTemplate(field, template)
                     else -> bag.set(field, action.value)
                 }
+                if (field == "amount") bag.typeSet = RuleTransactionType.of(action)
             }
             "set-split-amount" -> when (action.options["method"]?.text) {
                 "fixed-amount" -> action.value.number?.let { bag.setAmount(it.roundToLong()) }
@@ -281,6 +285,7 @@ object RulesEngine {
         val isParent get() = flag("parent") == true
         var pendingPayeeName: String? = null
         var deleted = false
+        var typeSet: RuleTransactionType? = null
         private val splitLines = mutableListOf<RuleSplitChild>()
         // Ids and names follow the values earlier rules set. A payee_name an earlier rule set is
         // matched to an existing payee, as upstream's resolvePayeeNameForRules does after each rule.

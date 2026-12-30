@@ -58,6 +58,7 @@
     <string name="fs_rule_field_payee_name">收款人（名称）</string>
     <string name="fs_rule_field_notes">备注</string>
     <string name="fs_rule_field_amount">金额</string>
+    <string name="fs_rule_field_type">类型</string>
     <string name="fs_rule_field_cleared">已清算</string>
     <string name="fs_rule_op_is">是</string>
     <string name="fs_rule_op_is_not">不是</string>
@@ -77,6 +78,7 @@
     <string name="fs_rule_op_less">小于</string>
     <string name="fs_rule_op_less_equal">小于或等于</string>
     <string name="fs_rule_op_set">设置</string>
+    <string name="fs_rule_op_set_type">设置类型</string>
     <string name="fs_rule_op_set_split_amount">设置拆分金额</string>
     <string name="fs_rule_op_link_schedule">关联计划</string>
     <string name="fs_rule_op_prepend_notes">添加到备注开头</string>

@@ -60,6 +60,7 @@ import com.azimulkabir.actua.data.rules.RuleChoice
 import com.azimulkabir.actua.data.rules.RuleEditorData
 import com.azimulkabir.actua.data.rules.RuleFieldType
 import com.azimulkabir.actua.data.rules.RuleSchema
+import com.azimulkabir.actua.data.rules.RuleTransactionType
 import com.azimulkabir.actua.data.rules.RuleValue
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
@@ -485,6 +486,7 @@ internal fun ConditionEditor(index: Int, condition: Rule.Condition, data: RuleEd
 @Composable
 private fun ActionEditor(index: Int, action: Rule.Action, data: RuleEditorData,
     onChange: (Rule.Action) -> Unit, onRemove: () -> Unit) {
+    val transactionType = RuleTransactionType.of(action)
     ActuaFormCard {
         RulePartHeader(
             stringResource(R.string.fs_action_number, index + 1),
@@ -494,18 +496,29 @@ private fun ActionEditor(index: Int, action: Rule.Action, data: RuleEditorData,
         ActuaMenuRow(
             icon = Icons.Outlined.Bolt,
             label = stringResource(R.string.fs_action_label),
-            value = ruleOpLabel(action.op),
-            choices = listOf("set", "set-split-amount", "prepend-notes", "append-notes", "delete-transaction")
+            value = ruleOpLabel(if (transactionType != null) SET_TYPE else action.op),
+            choices = listOf("set", SET_TYPE, "set-split-amount", "prepend-notes", "append-notes", "delete-transaction")
                 .map { ruleOpLabel(it) to it },
         ) { op ->
             onChange(when (op) {
                 "set" -> Rule.Action(op, "category", RuleValue.Null)
+                SET_TYPE -> if (transactionType != null) action else RuleTransactionType.INCOME.action()
                 "set-split-amount" -> Rule.Action(op, null, RuleValue.Number(0.0), splitOptions(1.0, "fixed-amount"))
                 "delete-transaction" -> Rule.Action(op, null, RuleValue.Null)
                 else -> Rule.Action(op, "notes", RuleValue.Text(""))
             })
         }
-        if (action.op == "set") {
+        if (transactionType != null) {
+            ActuaChoiceGroup(
+                options = listOf(
+                    RuleTransactionType.INCOME to stringResource(R.string.fs_income),
+                    RuleTransactionType.EXPENSE to stringResource(R.string.fs_expense),
+                ),
+                selected = transactionType,
+                onSelect = { if (it != transactionType) onChange(it.action()) },
+                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.md),
+            )
+        } else if (action.op == "set") {
             val field = action.field ?: "category"
             ActuaCardDivider()
             ActuaMenuRow(
@@ -540,6 +553,9 @@ private fun ActionEditor(index: Int, action: Rule.Action, data: RuleEditorData,
         }
     }
 }
+
+/** The menu entry for [RuleTransactionType]; stored as a `set`, never as an op of its own. */
+private const val SET_TYPE = "set-type"
 
 private const val SPLIT_INDEX = "splitIndex"
 private const val SPLIT_METHOD = "method"
@@ -819,6 +835,7 @@ private val ruleOpLabelRes = mapOf(
     "lt" to R.string.fs_rule_op_less,
     "lte" to R.string.fs_rule_op_less_equal,
     "set" to R.string.fs_rule_op_set,
+    SET_TYPE to R.string.fs_rule_op_set_type,
     "set-split-amount" to R.string.fs_rule_op_set_split_amount,
     "prepend-notes" to R.string.fs_rule_op_prepend_notes,
     "append-notes" to R.string.fs_rule_op_append_notes,
@@ -852,28 +869,36 @@ private fun conditionSummary(condition: Rule.Condition, names: Map<String, Strin
 ).trim()
 
 @Composable
-private fun actionSummary(action: Rule.Action, names: Map<String, String>) = when (action.op) {
-    "set" -> stringResource(
-        R.string.fs_rule_action_set,
-        action.field?.let { ruleFieldLabel(it) }.orEmpty(),
-        valueLabel(action.value, names),
-    ) + (action.options[SPLIT_INDEX]?.number?.let {
-        stringResource(R.string.fs_split_suffix, it.toInt())
-    } ?: "")
-    "set-split-amount" -> {
-        val line = action.options[SPLIT_INDEX]?.number?.toInt() ?: 1
-        val amountText = action.value.number?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }
-        when (action.options[SPLIT_METHOD]?.text) {
-            "fixed-percent" -> stringResource(R.string.fs_split_amount_percent, line, amountText.orEmpty())
-            "remainder" -> stringResource(R.string.fs_split_amount_remainder, line)
-            "formula" -> stringResource(R.string.fs_split_amount_formula, line)
-            else -> stringResource(R.string.fs_split_amount_value, line, valueLabel(action.value, names))
+private fun actionSummary(action: Rule.Action, names: Map<String, String>): String {
+    val transactionType = RuleTransactionType.of(action)
+    return when (action.op) {
+        "set" -> stringResource(
+            R.string.fs_rule_action_set,
+            if (transactionType != null) stringResource(R.string.fs_rule_field_type)
+            else action.field?.let { ruleFieldLabel(it) }.orEmpty(),
+            when (transactionType) {
+                RuleTransactionType.INCOME -> stringResource(R.string.fs_income)
+                RuleTransactionType.EXPENSE -> stringResource(R.string.fs_expense)
+                null -> valueLabel(action.value, names)
+            },
+        ) + (action.options[SPLIT_INDEX]?.number?.let {
+            stringResource(R.string.fs_split_suffix, it.toInt())
+        } ?: "")
+        "set-split-amount" -> {
+            val line = action.options[SPLIT_INDEX]?.number?.toInt() ?: 1
+            val amountText = action.value.number?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }
+            when (action.options[SPLIT_METHOD]?.text) {
+                "fixed-percent" -> stringResource(R.string.fs_split_amount_percent, line, amountText.orEmpty())
+                "remainder" -> stringResource(R.string.fs_split_amount_remainder, line)
+                "formula" -> stringResource(R.string.fs_split_amount_formula, line)
+                else -> stringResource(R.string.fs_split_amount_value, line, valueLabel(action.value, names))
+            }
         }
+        "prepend-notes" -> stringResource(R.string.fs_rule_action_prepend, action.value.text.orEmpty())
+        "append-notes" -> stringResource(R.string.fs_rule_action_append, action.value.text.orEmpty())
+        "delete-transaction" -> stringResource(R.string.fs_rule_action_delete)
+        else -> ruleOpLabel(action.op)
     }
-    "prepend-notes" -> stringResource(R.string.fs_rule_action_prepend, action.value.text.orEmpty())
-    "append-notes" -> stringResource(R.string.fs_rule_action_append, action.value.text.orEmpty())
-    "delete-transaction" -> stringResource(R.string.fs_rule_action_delete)
-    else -> ruleOpLabel(action.op)
 }
 
 /** A rule amount (stored in the budget currency's minor units) as a plain decimal with that currency's places. */

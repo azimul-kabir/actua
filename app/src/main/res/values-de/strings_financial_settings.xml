@@ -59,6 +59,7 @@
     <string name="fs_rule_field_payee_name">Zahlungsempfänger (Name)</string>
     <string name="fs_rule_field_notes">Notizen</string>
     <string name="fs_rule_field_amount">Betrag</string>
+    <string name="fs_rule_field_type">Typ</string>
     <string name="fs_rule_field_cleared">Verbucht</string>
     <string name="fs_rule_op_is">ist</string>
     <string name="fs_rule_op_is_not">ist nicht</string>
@@ -78,6 +79,7 @@
     <string name="fs_rule_op_less">kleiner als</string>
     <string name="fs_rule_op_less_equal">kleiner oder gleich</string>
     <string name="fs_rule_op_set">setzen</string>
+    <string name="fs_rule_op_set_type">Typ setzen</string>
     <string name="fs_rule_op_set_split_amount">Teilbetrag setzen</string>
     <string name="fs_rule_op_link_schedule">Zeitplan verknüpfen</string>
     <string name="fs_rule_op_prepend_notes">Notizen voranstellen</string>

@@ -47,6 +47,44 @@ class TransactionRulePreviewTest {
         assertTrue(preview.rulesApplied)
     }
 
+    private fun previewWithType(draft: Transaction, amountCents: Long, vararg types: RuleTransactionType): Transaction {
+        val result = RulesEngine.apply(actual().copy(amountCents = amountCents), listOf(Rule(
+            "tip-rule", Rule.Stage.DEFAULT, Rule.ConditionsOp.AND,
+            listOf(Rule.Condition("is", "payee", RuleValue.Text("shop"))),
+            types.map { it.action() },
+        )), RuleContext(payeeNames = mapOf("shop" to "Shop")))
+        return TransactionRulePreview.map(draft, result, choices)
+    }
+
+    @Test fun `a set type action switches the draft and keeps the amount`() {
+        val expense = draft().copy(amountCents = -1250L, type = Type.EXPENSE)
+        val income = previewWithType(expense, -1250L, RuleTransactionType.INCOME)
+        assertEquals(Type.INCOME, income.type)
+        assertEquals(1250L, income.amountCents)
+
+        val back = previewWithType(expense.copy(amountCents = 1250L, type = Type.INCOME), 1250L, RuleTransactionType.EXPENSE)
+        assertEquals(Type.EXPENSE, back.type)
+        assertEquals(1250L, back.amountCents)
+    }
+
+    @Test fun `a set type action applies before an amount is entered`() {
+        val empty = draft().copy(amountCents = 0L, type = Type.EXPENSE)
+        val income = previewWithType(empty, 0L, RuleTransactionType.INCOME)
+        assertEquals(Type.INCOME, income.type)
+        assertEquals(0L, income.amountCents)
+        // Saving must not run the rules again over a type switched by hand.
+        assertTrue(income.rulesApplied)
+        // The last action on the amount decides, as it would with an amount.
+        assertEquals(Type.EXPENSE,
+            previewWithType(empty, 0L, RuleTransactionType.INCOME, RuleTransactionType.EXPENSE).type)
+        assertEquals(Type.EXPENSE, previewWithType(empty, 0L).type)
+    }
+
+    @Test fun `a set type action leaves a transfer a transfer`() {
+        val transfer = draft().copy(type = Type.TRANSFER, transferAccount = "Cash", amountCents = 0L)
+        assertEquals(Type.TRANSFER, previewWithType(transfer, 0L, RuleTransactionType.INCOME).type)
+    }
+
     @Test fun `rejects invalid targets and clears category for off-budget account`() {
         val invalid = RuleRunResult(
             actual().copy(accountId = "missing", categoryId = "missing"),

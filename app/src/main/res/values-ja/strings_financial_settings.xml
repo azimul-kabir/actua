@@ -58,6 +58,7 @@
     <string name="fs_rule_field_payee_name">支払先（名前）</string>
     <string name="fs_rule_field_notes">メモ</string>
     <string name="fs_rule_field_amount">金額</string>
+    <string name="fs_rule_field_type">種類</string>
     <string name="fs_rule_field_cleared">処理済み</string>
     <string name="fs_rule_op_is">が次と等しい</string>
     <string name="fs_rule_op_is_not">が次と等しくない</string>
@@ -77,6 +78,7 @@
     <string name="fs_rule_op_less">が次より小さい</string>
     <string name="fs_rule_op_less_equal">が次以下</string>
     <string name="fs_rule_op_set">を設定</string>
+    <string name="fs_rule_op_set_type">種類を設定</string>
     <string name="fs_rule_op_set_split_amount">分割金額を設定</string>
     <string name="fs_rule_op_link_schedule">スケジュールを関連付け</string>
     <string name="fs_rule_op_prepend_notes">メモの先頭に追加</string>

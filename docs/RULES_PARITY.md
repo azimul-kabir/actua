@@ -282,6 +282,9 @@ upstream's class-based `Condition`/`Action`/`Rule`.
   rule across existing transactions in an atomic CRDT batch.
 - **Bank sync and file import** run rules in the same order as Actual
   ([#851](https://github.com/azimul-kabir/actua/issues/851), [#850](https://github.com/azimul-kabir/actua/issues/850)). See "Where rules run" above.
+- **"Set type" action** ([#2448](https://github.com/azimul-kabir/actua/issues/2448)): Actua's editor offers
+  Income and Expense, stored as a `set amount` action with the formula `=ABS(amount)` or `=-ABS(amount)`
+  (`RuleTransactionType.kt`), which Actual runs too. The same formula written in Actual shows as "set type".
 - **Template and formula actions are applied but not authored; split actions are both.** Rules
   created in Actual with these actions run in Actua ([#888](https://github.com/azimul-kabir/actua/pull/888)).
   Actua's rule editor creates and edits split actions ("Set split amount" with fixed-amount,
@@ -292,7 +295,7 @@ upstream's class-based `Condition`/`Action`/`Rule`.
   `BALANCE_OF("Loan")`. For example, use `=BALANCE_OF("Loan") * 0.06 / 12` for the interest
   expense on a negative loan balance at 6% APR, and use a remainder line with the loan account
   as the transfer payee for principal.
-  It does not create general non-split template or formula actions and keeps their stored JSON unchanged.
+  Apart from "set type", it does not create general non-split template or formula actions and keeps their stored JSON unchanged.
 - **Category learning** (upstream's `updateCategoryRules`, which creates or updates a payee's
   category rule after the same category is used repeatedly for that payee) runs on transaction-form
   saves, honouring the `learn-categories` preference and `payees.learn_categories`
