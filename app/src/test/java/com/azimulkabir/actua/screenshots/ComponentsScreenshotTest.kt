@@ -24,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -49,6 +50,7 @@ import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
 import com.azimulkabir.actua.ui.components.GroupPosition
+import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.components.MonthGrid
 import com.azimulkabir.actua.ui.components.MonthSwitcher
 import com.azimulkabir.actua.ui.home.ExpressiveGreeting
@@ -192,6 +194,25 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
             }
         }
         screen.capture("upcoming")
+    }
+
+    /** Classic names the category without its icon. */
+    @Test fun rowIcons() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        val icons = mapOf("groceries" to "lucide:shopping-cart", "dining" to "lucide:utensils")
+        screen.setContent {
+            CompositionLocalProvider(LocalCategoryEmojis provides icons) {
+                Column {
+                    SampleBudget.transactions.take(3).forEachIndexed { index, transaction ->
+                        ActuaGroupedItem(GroupPosition.of(index, 3)) {
+                            TransactionRow(transaction, hideDecimalPlaces = false, showDate = true, showAccount = false,
+                                onClick = {}, onLongClick = {}, tagColors = emptyMap(), showDivider = false)
+                        }
+                    }
+                }
+            }
+        }
+        screen.capture("transaction-row-icons")
     }
 
     @Test fun rows() {
