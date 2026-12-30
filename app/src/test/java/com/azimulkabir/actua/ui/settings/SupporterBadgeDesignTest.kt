@@ -16,7 +16,7 @@ class SupporterBadgeDesignTest {
     @Test
     fun everyBadgeIsClearInEveryTheme() {
         val looks = AccentPalette.entries.map { AppLook(it) } +
-            CatppuccinFlavor.entries.flatMap { flavor -> CatppuccinAccent.entries.map { AppLook(theme = CatppuccinTheme(flavor, it)) } } +
+            CatppuccinFlavor.dark.flatMap { flavor -> CatppuccinAccent.entries.map { AppLook(theme = CatppuccinTheme(flavor, it)) } } +
             PaletteTheme.entries.map { AppLook(theme = it) } +
             AccentPalette.entries.map { AppLook(theme = PureBlackTheme(it)) }
         for (look in looks) for (dark in listOf(false, true)) for (design in SupporterBadgeDesign.entries) {

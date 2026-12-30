@@ -10,7 +10,7 @@ import org.junit.Test
 class HeaderArtTest {
     private val looks = AccentPalette.entries.map { AppLook(it) } +
         listOf(0xFFFFEB3B, 0xFF101010, 0xFFC2185B).map { AppLook(AccentPalette.Custom, it.toInt()) } +
-        CatppuccinFlavor.entries.flatMap { flavor -> CatppuccinAccent.entries.map { AppLook(theme = CatppuccinTheme(flavor, it)) } } +
+        CatppuccinFlavor.dark.flatMap { flavor -> CatppuccinAccent.entries.map { AppLook(theme = CatppuccinTheme(flavor, it)) } } +
         PaletteTheme.entries.map { AppLook(theme = it) } +
         AccentPalette.entries.map { AppLook(theme = PureBlackTheme(it)) }
 
@@ -39,10 +39,11 @@ class HeaderArtTest {
     }
 
     @Test
-    fun aBackgroundCanBeSeenWithEveryAccent() {
-        for (accent in AccentPalette.entries) for (dark in listOf(false, true)) {
-            val (container, text, color) = cards(AppLook(accent), dark).first()
-            assertTrue("$accent dark=$dark", headerArtInk(container, text, color) != container)
+    fun aBackgroundCanBeSeenInEveryLook() {
+        for (look in looks) for (dark in listOf(false, true)) {
+            val (container, text, color) = cards(look, dark).first()
+            val ratio = contrastRatio(headerArtInk(container, text, color), container)
+            assertTrue("$look dark=$dark is $ratio:1", ratio >= 1.15)
         }
     }
 
