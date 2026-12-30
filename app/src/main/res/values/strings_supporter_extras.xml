@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Supporter extras: themes, fonts, looks and other cosmetic choices. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="settings_themes">Themes</string>
     <string name="settings_theme_pure_black">Pure black</string>
     <string name="settings_themes_note">A theme sets every background, card and color, in light and dark mode. Pure black changes dark mode only and keeps your accent. Choosing a theme turns Material You off.</string>
