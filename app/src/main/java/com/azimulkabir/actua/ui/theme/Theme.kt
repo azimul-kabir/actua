@@ -24,7 +24,7 @@ fun ActuaTheme(
     // Material You (wallpaper-derived) dynamic color, opt-in and only available on Android 12+.
     // Actua's own brand palette (ActuaLightColorScheme/ActuaDarkColorScheme) is the default.
     dynamicColor: Boolean = false,
-    // A supporter's colors, as applied: an accent palette, or a Catppuccin theme in its place. Choosing one in
+    // A supporter's colors, as applied: an accent palette, or a full theme. Choosing one in
     // Settings turns Material You off, so the flag alone decides between them.
     look: AppLook = AppLook(),
     // The Material 3 Expressive design, or the Classic one it replaces.
@@ -42,10 +42,9 @@ fun ActuaTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        look.catppuccin != null -> look.catppuccin.colorScheme(darkTheme)
-        else -> look.accent.colorScheme(darkTheme, look.customAccent)
+        else -> look.colorScheme(darkTheme)
     }
-    val activeCatppuccin = look.catppuccin.takeUnless { dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+    val activeTheme = look.theme.takeUnless { dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
     // enableEdgeToEdge's default style reads dark mode from the system configuration, so an
     // explicit Light/Dark appearance would leave unreadable bar icons. Re-apply it whenever the
@@ -73,7 +72,7 @@ fun ActuaTheme(
         onDispose {}
     }
 
-    CompositionLocalProvider(LocalCatppuccin provides activeCatppuccin, LocalDesignStyle provides design) {
+    CompositionLocalProvider(LocalFullTheme provides activeTheme, LocalDesignStyle provides design) {
         // MaterialExpressiveTheme would only fill in the defaults for values Actua sets itself. One call for both
         // designs keeps every screen's state when the design is switched.
         MaterialTheme(

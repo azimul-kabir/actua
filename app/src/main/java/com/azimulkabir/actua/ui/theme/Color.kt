@@ -307,20 +307,20 @@ private val WarningAmberDark = Color(0xFFFFA726)
 private val DangerRedLight = Color(0xFFE0201A)
 private val DangerRedDark = Color(0xFFEF4444)
 
-/** The Catppuccin theme being drawn, or null. Status colors, charts and the like follow it when it is set. */
-val LocalCatppuccin = staticCompositionLocalOf<CatppuccinTheme?> { null }
+/** The full theme being drawn, or null. Status colors, charts and the like follow it when it is set. */
+val LocalFullTheme = staticCompositionLocalOf<FullTheme?> { null }
 
 private fun ColorScheme.isLight(): Boolean = background.luminance() > 0.5f
 
 /** The "success" tone: green, or the accent when "Use accent color" is on and the accent reads as on-track. */
 val ColorScheme.success: Color
-    @Composable get() = accentSuccessColor(primary) ?: LocalCatppuccin.current?.statusColors(!isLight())?.success
+    @Composable get() = accentSuccessColor(primary) ?: LocalFullTheme.current?.statusColors(!isLight())?.success
         ?: if (isLight()) SuccessGreenLight else SuccessGreenDark
 
 val ColorScheme.warning: Color
-    @Composable get() = LocalCatppuccin.current?.statusColors(!isLight())?.warning
+    @Composable get() = LocalFullTheme.current?.statusColors(!isLight())?.warning
         ?: if (isLight()) WarningAmberLight else WarningAmberDark
 
 val ColorScheme.danger: Color
-    @Composable get() = LocalCatppuccin.current?.statusColors(!isLight())?.danger
+    @Composable get() = LocalFullTheme.current?.statusColors(!isLight())?.danger
         ?: if (isLight()) DangerRedLight else DangerRedDark

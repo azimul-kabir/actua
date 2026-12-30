@@ -439,8 +439,7 @@
     <string name="settings_greeting_nickname">Псевдоним</string>
     <string name="settings_greeting_nickname_description">Необязательно. Используется в приветствии и хранится на этом устройстве.</string>
     <string name="settings_catppuccin">Catppuccin</string>
-    <string name="settings_catppuccin_use">Использовать тему Catppuccin</string>
-    <string name="settings_catppuccin_description">Светлый режим использует Latte, а тёмный — выбранный вами вариант. Отключает Material You.</string>
+    <string name="settings_catppuccin_description">Светлый режим использует Latte, а тёмный — выбранный вами вариант.</string>
     <string name="settings_catppuccin_dark_flavor">Тёмный вариант</string>
     <string name="settings_catppuccin_accent">Акцент</string>
     <string name="settings_catppuccin_credit">На основе палитры Catppuccin</string>

@@ -439,8 +439,7 @@
     <string name="settings_greeting_nickname">昵称</string>
     <string name="settings_greeting_nickname_description">可选。用于问候语，并保存在此设备上。</string>
     <string name="settings_catppuccin">Catppuccin</string>
-    <string name="settings_catppuccin_use">使用 Catppuccin 主题</string>
-    <string name="settings_catppuccin_description">浅色模式使用 Latte，深色模式使用您选择的风味。会关闭 Material You。</string>
+    <string name="settings_catppuccin_description">浅色模式使用 Latte，深色模式使用您选择的风味。</string>
     <string name="settings_catppuccin_dark_flavor">深色风味</string>
     <string name="settings_catppuccin_accent">强调色</string>
     <string name="settings_catppuccin_credit">基于 Catppuccin 调色板</string>

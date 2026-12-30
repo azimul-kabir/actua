@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.widget
 
-import com.azimulkabir.actua.ui.theme.CatppuccinStatusColors
+import com.azimulkabir.actua.ui.theme.ThemeStatusColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.toArgb
 
@@ -75,9 +75,9 @@ enum class WidgetStyle {
     /**
      * The colors for this style, or null for [Default], which changes nothing. [night] is the device's
      * dark mode, which [Translucent] follows. [accent] supplies the foreground for every styled widget. [status] is the
-     * Catppuccin theme's warning and overspent colors when one is on, so the progress bars match the app's Budget tab.
+     * full theme's warning and overspent colors when one with its own is on, so the progress bars match the app's Budget tab.
      */
-    fun colors(night: Boolean, accent: ColorScheme?, status: CatppuccinStatusColors? = null): WidgetStyleColors? = when (this) {
+    fun colors(night: Boolean, accent: ColorScheme?, status: ThemeStatusColors? = null): WidgetStyleColors? = when (this) {
         Default -> null
         // A scrim in the device theme: light with dark text, or dark with light text. Either reads
         // on both light and dark wallpapers because the scrim is mostly opaque.
@@ -152,7 +152,7 @@ enum class WidgetStyle {
                 buttonText = scheme.onPrimary.toArgb(),
                 progressTrack = blendArgb(onBackground, background, 0.25f),
                 tile = tile,
-                // Catppuccin's Peach and Red, moved only as far as needed to stay 3:1 on this widget's background.
+                // The theme's own tones, moved only as far as needed to stay 3:1 on this widget's background.
                 warning = warningTone,
                 danger = dangerTone,
             )

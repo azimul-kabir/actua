@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.theme
 
 import android.content.Context
+import androidx.compose.material3.ColorScheme
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
@@ -9,8 +10,12 @@ import com.azimulkabir.actua.data.preferences.SupporterPerks
 data class AppLook(
     val accent: AccentPalette = AccentPalette.Violet,
     val customAccent: Int? = null,
-    val catppuccin: CatppuccinTheme? = null,
+    /** A full theme in place of the accent's scheme, or null for Actua's own look. */
+    val theme: FullTheme? = null,
 ) {
+    fun colorScheme(darkTheme: Boolean): ColorScheme =
+        theme?.colorScheme(darkTheme) ?: accent.colorScheme(darkTheme, customAccent)
+
     /**
      * This stored look as it is drawn: only for a supporter, else the default. The stored choice is never changed
      * when support lapses, so it shows again as soon as the status returns.
@@ -21,8 +26,7 @@ data class AppLook(
     companion object {
         /** The look to draw now, from the stored choices and the cached supporter status. */
         fun applied(context: Context): AppLook {
-            val display = DisplayPreferences(context)
-            return AppLook(display.accent, display.customAccentColor, display.catppuccinTheme())
+            return DisplayPreferences(context).appLook()
                 .appliedFor(supporterPerksAvailable(), SupporterPerks(context).isSupporter)
         }
 

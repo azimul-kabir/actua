@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_themes">テーマ</string>
+    <string name="settings_theme_pure_black">ピュアブラック</string>
+    <string name="settings_themes_note">テーマを選ぶと、ライトモードとダークモードの背景、カード、色がすべて変わります。ピュアブラックはダークモードだけを変え、アクセントカラーはそのままです。テーマを選ぶとMaterial Youはオフになります。</string>
+    <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
+    <string name="settings_palettes_about_description">MITライセンスのこれらのパレットに基づくテーマです。Actuaは各作者と提携しておらず、承認も受けていません。</string>
+</resources>

@@ -439,8 +439,7 @@
     <string name="settings_greeting_nickname">ニックネーム</string>
     <string name="settings_greeting_nickname_description">任意です。あいさつに使われ、このデバイスに保存されます。</string>
     <string name="settings_catppuccin">Catppuccin</string>
-    <string name="settings_catppuccin_use">Catppuccinテーマを使う</string>
-    <string name="settings_catppuccin_description">ライトモードではLatte、ダークモードでは選んだフレーバーを使います。Material Youはオフになります。</string>
+    <string name="settings_catppuccin_description">ライトモードではLatte、ダークモードでは選んだフレーバーを使います。</string>
     <string name="settings_catppuccin_dark_flavor">ダークのフレーバー</string>
     <string name="settings_catppuccin_accent">アクセント</string>
     <string name="settings_catppuccin_credit">Catppuccinパレットに基づいています</string>
