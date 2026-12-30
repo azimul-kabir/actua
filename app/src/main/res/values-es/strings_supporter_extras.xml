@@ -44,4 +44,11 @@
     <string name="icon_color_blue">Azul</string>
     <string name="icon_color_purple">Morado</string>
     <string name="icon_color_pink">Rosa</string>
+    <string name="settings_home_card">Fondo de la tarjeta de Inicio</string>
+    <string name="settings_home_card_plain">Liso</string>
+    <string name="settings_home_card_waves">Ondas</string>
+    <string name="settings_home_card_dots">Puntos</string>
+    <string name="settings_home_card_circles">Círculos</string>
+    <string name="settings_home_card_gradient">Degradado</string>
+    <string name="settings_home_card_note">Se muestra detrás de Disponible para presupuestar en Inicio, con los colores de tu acento o tema.</string>
 </resources>

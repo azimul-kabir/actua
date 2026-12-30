@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import com.azimulkabir.actua.ui.settings.FontSettings
+import com.azimulkabir.actua.ui.settings.HeaderArtSettings
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,13 @@ class SupporterScreenshotTest(look: ScreenshotLook) {
             )
         }
         screen.capture("fonts")
+    }
+
+    @Test fun homeCards() {
+        screen.setContent {
+            HeaderArtSettings(isSupporter = false, onOpenSupport = {}, modifier = Modifier.verticalScroll(rememberScrollState()))
+        }
+        screen.capture("home-card-backgrounds")
     }
 
     companion object {

@@ -44,4 +44,11 @@
     <string name="icon_color_blue">蓝色</string>
     <string name="icon_color_purple">紫色</string>
     <string name="icon_color_pink">粉色</string>
+    <string name="settings_home_card">主页卡片背景</string>
+    <string name="settings_home_card_plain">纯色</string>
+    <string name="settings_home_card_waves">波浪</string>
+    <string name="settings_home_card_dots">圆点</string>
+    <string name="settings_home_card_circles">圆圈</string>
+    <string name="settings_home_card_gradient">渐变</string>
+    <string name="settings_home_card_note">显示在主页“待预算”的背后，使用您的强调色或主题颜色。</string>
 </resources>

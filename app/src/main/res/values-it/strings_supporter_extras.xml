@@ -44,4 +44,11 @@
     <string name="icon_color_blue">Blu</string>
     <string name="icon_color_purple">Viola</string>
     <string name="icon_color_pink">Rosa</string>
+    <string name="settings_home_card">Sfondo della scheda Home</string>
+    <string name="settings_home_card_plain">Tinta unita</string>
+    <string name="settings_home_card_waves">Onde</string>
+    <string name="settings_home_card_dots">Puntini</string>
+    <string name="settings_home_card_circles">Cerchi</string>
+    <string name="settings_home_card_gradient">Sfumatura</string>
+    <string name="settings_home_card_note">Mostrato dietro Da assegnare nella Home, con i colori del tuo accento o tema.</string>
 </resources>

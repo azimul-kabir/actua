@@ -2,4 +2,5 @@
 <resources>
     <string name="settings_themes_note">A theme sets every background, card and color, in light and dark mode. Pure black changes dark mode only and keeps your accent. Choosing a theme turns Material You off.</string>
     <string name="icon_color">Icon color</string>
+    <string name="settings_home_card_note">Shown behind Ready to budget on Home, in the colors of your accent or theme.</string>
 </resources>

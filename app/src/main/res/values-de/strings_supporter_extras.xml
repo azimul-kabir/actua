@@ -44,4 +44,11 @@
     <string name="icon_color_blue">Blau</string>
     <string name="icon_color_purple">Lila</string>
     <string name="icon_color_pink">Rosa</string>
+    <string name="settings_home_card">Hintergrund der Startkarte</string>
+    <string name="settings_home_card_plain">Einfarbig</string>
+    <string name="settings_home_card_waves">Wellen</string>
+    <string name="settings_home_card_dots">Punkte</string>
+    <string name="settings_home_card_circles">Kreise</string>
+    <string name="settings_home_card_gradient">Verlauf</string>
+    <string name="settings_home_card_note">Erscheint hinter „Zu budgetieren“ auf der Startseite, in den Farben deines Akzents oder Designs.</string>
 </resources>
