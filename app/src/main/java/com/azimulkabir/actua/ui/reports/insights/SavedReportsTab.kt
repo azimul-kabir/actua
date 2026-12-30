@@ -272,16 +272,17 @@ private fun SavedReportContent(
         }
         return
     }
-    when (val result = rememberComputed(report, data, monthStart) { compute(report, type, data, monthStart) }) {
-        null -> Loading()
-        is SavedResult.Flow -> CashFlowCard(result.flow, result.months, hideDecimals)
-        is SavedResult.Spending -> SpendingCards(result.breakdown, hideDecimals, onDrill)
-        is SavedResult.Trend -> TrendCard(result.trend, emptyList(), {}, hideDecimals)
-        is SavedResult.Calendar -> HeatmapCard(result.days, hideDecimals, onDrill)
-        is SavedResult.Payees -> TopPayeesCard(result.payees, hideDecimals, onDrill)
-        is SavedResult.Worth -> NetWorthCards(result.netWorth, null, hideDecimals)
-        is SavedResult.Balance -> ForecastCard(result.forecast, hideDecimals, budgetAccounts = report.accountIds.isEmpty())
-        is SavedResult.Pace -> BudgetPaceCard(result.overview)
+    LoadingFade(rememberComputed(report, data, monthStart) { compute(report, type, data, monthStart) }) { result ->
+        when (result) {
+            is SavedResult.Flow -> CashFlowCard(result.flow, result.months, hideDecimals)
+            is SavedResult.Spending -> SpendingCards(result.breakdown, hideDecimals, onDrill)
+            is SavedResult.Trend -> TrendCard(result.trend, emptyList(), {}, hideDecimals)
+            is SavedResult.Calendar -> HeatmapCard(result.days, hideDecimals, onDrill)
+            is SavedResult.Payees -> TopPayeesCard(result.payees, hideDecimals, onDrill)
+            is SavedResult.Worth -> NetWorthCards(result.netWorth, null, hideDecimals)
+            is SavedResult.Balance -> ForecastCard(result.forecast, hideDecimals, budgetAccounts = report.accountIds.isEmpty())
+            is SavedResult.Pace -> BudgetPaceCard(result.overview)
+        }
     }
 }
 

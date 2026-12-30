@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.ActuaPageListItem
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -60,7 +61,7 @@ fun FindSchedulesScreen(
                 Text(stringResource(R.string.fs_create))
             }
         }
-        if (proposals == null) {
+        ActuaLoadingFade(proposals, loading = {
             Column(
                 Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -69,56 +70,58 @@ fun FindSchedulesScreen(
                 ActuaLoading()
                 Text(stringResource(R.string.fs_looking_for_repeating), modifier = Modifier.padding(top = 16.dp))
             }
-        } else if (proposals.isEmpty()) {
-            Column(
-                Modifier.fillMaxWidth().padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (isExpressive()) EmptyStateArt(Icons.Outlined.Search)
-                else Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.fs_nothing_found), style = MaterialTheme.typography.titleMedium)
+        }) { proposals ->
+            if (proposals.isEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (isExpressive()) EmptyStateArt(Icons.Outlined.Search)
+                    else Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.fs_nothing_found), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.fs_no_repeating_found),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else Column(Modifier.fillMaxSize()) {
                 Text(
-                    stringResource(R.string.fs_no_repeating_found),
+                    stringResource(R.string.fs_select_repeating),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
-            }
-        } else {
-            Text(
-                stringResource(R.string.fs_select_repeating),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-            )
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
-                itemsIndexed(proposals, key = { _, item -> item.proposal.id }) { index, item ->
-                    val checked = item.proposal.id in selectedIds
-                    ActuaPageListItem(
-                        GroupPosition.of(index, proposals.size), listItemMotion(), dividerInset = 56.dp,
-                        classicDivider = { HorizontalDivider(Modifier.padding(start = 56.dp)) },
-                    ) {
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                selectedIds = if (checked) selectedIds - item.proposal.id
-                                else selectedIds + item.proposal.id
-                            }.padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance())) {
+                    itemsIndexed(proposals, key = { _, item -> item.proposal.id }) { index, item ->
+                        val checked = item.proposal.id in selectedIds
+                        ActuaPageListItem(
+                            GroupPosition.of(index, proposals.size), listItemMotion(), dividerInset = 56.dp,
+                            classicDivider = { HorizontalDivider(Modifier.padding(start = 56.dp)) },
                         ) {
-                            Checkbox(checked = checked, onCheckedChange = null)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(Modifier.fillMaxWidth()) {
-                                    Text(item.payeeName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                    Text(formatMoneyCents(item.proposal.amount, hideDecimalPlaces))
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    selectedIds = if (checked) selectedIds - item.proposal.id
+                                    else selectedIds + item.proposal.id
+                                }.padding(start = 8.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = null)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth()) {
+                                        Text(item.payeeName, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                        Text(formatMoneyCents(item.proposal.amount, hideDecimalPlaces))
+                                    }
+                                    Text(
+                                        recurrenceLabel(item.proposal.config),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        item.accountName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
-                                Text(
-                                    recurrenceLabel(item.proposal.config),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    item.accountName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                             }
                         }
                     }

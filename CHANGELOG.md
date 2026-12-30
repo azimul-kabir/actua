@@ -61,6 +61,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - A credit card statement past its due date now says “Partly paid” instead of overdue once a payment is recorded ([#2412](https://github.com/azimul-kabir/actua/pull/2412))
 - Supporter extras you chose (app icon, colors, widget looks, celebrations) come back by themselves when support returns after a lapse ([#2436](https://github.com/azimul-kabir/actua/pull/2436))
 - Longer menus in the new design are split into separate blocks, and dialogs shrink away as they close ([#2450](https://github.com/azimul-kabir/actua/pull/2450))
+- Pages in the new design fade from loading to their content ([#2451](https://github.com/azimul-kabir/actua/pull/2451))
 
 ### Fixed
 

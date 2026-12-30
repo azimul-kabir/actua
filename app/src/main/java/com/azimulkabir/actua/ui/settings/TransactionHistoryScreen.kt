@@ -43,6 +43,7 @@ import com.azimulkabir.actua.ui.components.ActuaFilterChip
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
 import com.azimulkabir.actua.ui.components.ActuaTextButton
@@ -71,9 +72,6 @@ fun TransactionHistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     var shown by remember { mutableStateOf<TransactionHistoryEntry?>(null) }
-    val days = remember(page) {
-        page?.entries.orEmpty().groupBy { Instant.ofEpochMilli(it.atMillis).atZone(ZoneId.systemDefault()).toLocalDate() }
-    }
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.settings_history), onBack = onBack)
         FlowRow(
@@ -91,40 +89,43 @@ fun TransactionHistoryScreen(
                 label = { Text(stringResource(R.string.history_filter_deleted)) },
             )
         }
-        if (page == null) {
+        ActuaLoadingFade(page, loading = {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ActuaLoading() }
-            return@Column
-        }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl),
-        ) {
-            if (days.isEmpty()) {
-                item(key = "empty") {
-                    ActuaEmptyState(
-                        Icons.Outlined.History,
-                        stringResource(if (deletedOnly) R.string.history_empty_deleted else R.string.history_empty),
-                    ) {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(Spacing.screenHorizontal),
-                        )
+        }) { page ->
+            val days = remember(page) {
+                page.entries.groupBy { Instant.ofEpochMilli(it.atMillis).atZone(ZoneId.systemDefault()).toLocalDate() }
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl),
+            ) {
+                if (days.isEmpty()) {
+                    item(key = "empty") {
+                        ActuaEmptyState(
+                            Icons.Outlined.History,
+                            stringResource(if (deletedOnly) R.string.history_empty_deleted else R.string.history_empty),
+                        ) {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(Spacing.screenHorizontal),
+                            )
+                        }
                     }
                 }
-            }
-            days.forEach { (day, entries) ->
-                item(key = "day-$day") { ActuaSectionHeader(formatDate(day)) }
-                itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
-                    ActuaGroupedItem(GroupPosition.of(index, entries.size), listItemMotion(), dividerInset = Spacing.lg) {
-                        HistoryRow(entry, hideDecimalPlaces, onClick = { shown = entry }, onUndo = { onUndo(entry) })
+                days.forEach { (day, entries) ->
+                    item(key = "day-$day") { ActuaSectionHeader(formatDate(day)) }
+                    itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
+                        ActuaGroupedItem(GroupPosition.of(index, entries.size), listItemMotion(), dividerInset = Spacing.lg) {
+                            HistoryRow(entry, hideDecimalPlaces, onClick = { shown = entry }, onUndo = { onUndo(entry) })
+                        }
                     }
                 }
-            }
-            if (page.hasMore) {
-                item(key = "older") {
-                    Box(Modifier.fillMaxWidth().padding(top = Spacing.md), contentAlignment = Alignment.Center) {
-                        ActuaTextButton(onClick = onShowOlder) { Text(stringResource(R.string.history_show_older)) }
+                if (page.hasMore) {
+                    item(key = "older") {
+                        Box(Modifier.fillMaxWidth().padding(top = Spacing.md), contentAlignment = Alignment.Center) {
+                            ActuaTextButton(onClick = onShowOlder) { Text(stringResource(R.string.history_show_older)) }
+                        }
                     }
                 }
             }
