@@ -2,7 +2,9 @@ package com.azimulkabir.actua.billing
 
 import android.content.Context
 import com.azimulkabir.actua.data.preferences.AppIcons
+import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
+import com.azimulkabir.actua.ui.theme.LookTrial
 import com.azimulkabir.actua.widget.WidgetUpdater
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -18,11 +20,21 @@ fun registerSupporterExtras(context: Context) {
     val appContext = context.applicationContext
     SupporterPerks.register(AppIcons.RESET_ID) { AppIcons(appContext).putAway() }
     SupporterPerks.onGained(AppIcons.RESET_ID) { AppIcons(appContext).bringBack() }
+    // Support bought while trying a look keeps that look, in place of Material You and any earlier choice.
+    SupporterPerks.onGained(LOOK_TRIAL_ID) {
+        LookTrial.keep { choice ->
+            DisplayPreferences(appContext).apply {
+                useDynamicColor = false
+                lookChoice = choice
+            }
+        }
+    }
     // A widget takes its style and colors from the status when it is drawn, so either change redraws them once.
     SupporterPerks.register(WIDGETS_ID) { WidgetUpdater.requestAllAsync(appContext) }
     SupporterPerks.onGained(WIDGETS_ID) { WidgetUpdater.requestAllAsync(appContext) }
 }
 
+private const val LOOK_TRIAL_ID = "look_trial"
 private const val WIDGETS_ID = "widgets"
 private const val PLAY_ANSWER_TIMEOUT_MILLIS = 30_000L
 

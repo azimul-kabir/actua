@@ -6,4 +6,10 @@
     <string name="settings_themes_note">A theme sets every background, card and color, in light and dark mode. Pure black changes dark mode only and keeps your accent. Choosing a theme turns Material You off.</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">Themes based on these palettes, all MIT licensed. Actua is not affiliated with or endorsed by their authors.</string>
+    <string name="look_trial_try">Try it</string>
+    <string name="look_trial_stop">Stop</string>
+    <string name="look_trial_try_description">Try %1$s</string>
+    <string name="look_trial_stop_description">Stop trying %1$s</string>
+    <string name="look_trial_running">You are trying %1$s. Your own look comes back after 10 minutes.</string>
+    <string name="look_trial_ended">Time is up, and your own look is back.</string>
 </resources>

@@ -24,13 +24,14 @@ data class AppLook(
         if (perksAvailable && isSupporter) this else AppLook()
 
     companion object {
-        /** The look to draw now, from the stored choices and the cached supporter status. */
-        fun applied(context: Context): AppLook {
-            return DisplayPreferences(context).appLook()
-                .appliedFor(supporterPerksAvailable(), SupporterPerks(context).isSupporter)
-        }
+        /** The user's own look, from the stored choices and the cached supporter status. */
+        fun own(context: Context): AppLook =
+            DisplayPreferences(context).appLook().appliedFor(supporterPerksAvailable(), SupporterPerks(context).isSupporter)
 
-        /** Calls [onChange] whenever [applied] may have changed. Returns how to stop; keep it while observing. */
+        /** The look to draw now: the one being tried, else the user's [own]. */
+        fun applied(context: Context): AppLook = LookTrial.running?.appLook() ?: own(context)
+
+        /** Calls [onChange] whenever [own] may have changed. Returns how to stop; keep it while observing. */
         fun observe(context: Context, onChange: () -> Unit): () -> Unit {
             val stopColors = DisplayPreferences(context).observeAccentSource(onChange)
             val stopStatus = SupporterPerks(context).observe(onChange)

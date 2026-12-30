@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,8 @@ import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeState
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
 import com.azimulkabir.actua.ui.theme.AppLook
+import com.azimulkabir.actua.ui.theme.LookTrial
+import com.azimulkabir.actua.ui.theme.LookTrials
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
@@ -85,16 +88,22 @@ class MainActivity : AppCompatActivity() {
             val layoutStyleState = remember { LayoutStyleState(this) }
             val designStyleState = remember { DesignStyleState(this) }
             val budgetSwipeState = remember { BudgetSwipeState(this) }
-            var look by remember { mutableStateOf(AppLook.applied(this)) }
+            var ownLook by remember { mutableStateOf(AppLook.own(this)) }
+            // A locked look being tried covers the user's own, Material You included, without changing it.
+            val trial by LookTrial.state.collectAsState()
+            val tried = (trial as? LookTrials.State.Running)?.choice?.appLook()
             // Follows the preferences and the supporter status, so a pick on the Settings page, or support
             // lapsing or returning, applies right away without recreating the activity.
             DisposableEffect(Unit) {
-                onDispose(AppLook.observe(this@MainActivity) { look = AppLook.applied(this@MainActivity) })
+                onDispose(AppLook.observe(this@MainActivity) {
+                    ownLook = AppLook.own(this@MainActivity)
+                    useDynamicColor = DisplayPreferences(this@MainActivity).useDynamicColor
+                })
             }
             ActuaTheme(
                 appearance = appearance,
-                dynamicColor = useDynamicColor,
-                look = look,
+                dynamicColor = useDynamicColor && tried == null,
+                look = tried ?: ownLook,
                 design = designStyleState.style,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
@@ -136,6 +145,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         refreshAppLock()
+        LookTrial.expireIfDue()
         foregroundGeneration += 1
         // Looking up widget instances crosses Binder. Keep it off the input/render thread just
         // like the per-widget database reads triggered by the resulting broadcast.
@@ -157,6 +167,12 @@ class MainActivity : AppCompatActivity() {
         if (!isChangingConfigurations) ActualSyncScheduler.scheduleLocalBackup(this)
         // Switching the launcher icon closes the app, so a chosen icon is applied only as it leaves.
         if (!isChangingConfigurations && supporterPerksAvailable()) AppIcons(this).applyPending()
+    }
+
+    override fun onDestroy() {
+        // Closing Actua ends a look trial even if the process stays around.
+        if (isFinishing) LookTrial.stop()
+        super.onDestroy()
     }
 
     private fun refreshAppLock() {

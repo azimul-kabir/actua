@@ -5,4 +5,10 @@
     <string name="settings_themes_note">主题会更改浅色和深色模式下的所有背景、卡片和颜色。纯黑只更改深色模式，并保留您的强调色。选择主题会关闭 Material You。</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">基于这些调色板的主题，均采用 MIT 许可。Actua 与其作者无关联，也未获其认可。</string>
+    <string name="look_trial_try">试用</string>
+    <string name="look_trial_stop">停止</string>
+    <string name="look_trial_try_description">试用%1$s</string>
+    <string name="look_trial_stop_description">停止试用%1$s</string>
+    <string name="look_trial_running">正在试用%1$s。10 分钟后会恢复您自己的外观。</string>
+    <string name="look_trial_ended">时间已到，已恢复您自己的外观。</string>
 </resources>

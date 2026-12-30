@@ -5,4 +5,10 @@
     <string name="settings_themes_note">Um tema muda todos os fundos, cartões e cores, nos modos claro e escuro. Preto puro muda só o modo escuro e mantém sua cor de destaque. Escolher um tema desativa o Material You.</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">Temas baseados nestas paletas, todas com licença MIT. O Actua não é afiliado aos autores nem endossado por eles.</string>
+    <string name="look_trial_try">Testar</string>
+    <string name="look_trial_stop">Parar</string>
+    <string name="look_trial_try_description">Testar %1$s</string>
+    <string name="look_trial_stop_description">Parar de testar %1$s</string>
+    <string name="look_trial_running">Você está testando %1$s. Seu visual volta depois de 10 minutos.</string>
+    <string name="look_trial_ended">O tempo acabou e seu visual voltou.</string>
 </resources>

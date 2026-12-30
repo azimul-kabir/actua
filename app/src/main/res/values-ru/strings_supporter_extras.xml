@@ -5,4 +5,10 @@
     <string name="settings_themes_note">Тема меняет все фоны, карточки и цвета в светлом и тёмном режимах. «Чистый чёрный» меняет только тёмный режим и сохраняет ваш акцентный цвет. Выбор темы отключает Material You.</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">Темы на основе этих палитр, все с лицензией MIT. Actua не связана с их авторами и не одобрена ими.</string>
+    <string name="look_trial_try">Попробовать</string>
+    <string name="look_trial_stop">Остановить</string>
+    <string name="look_trial_try_description">Попробовать: %1$s</string>
+    <string name="look_trial_stop_description">Остановить пробу: %1$s</string>
+    <string name="look_trial_running">Вы пробуете: %1$s. Через 10 минут вернётся ваше оформление.</string>
+    <string name="look_trial_ended">Время вышло, ваше оформление вернулось.</string>
 </resources>

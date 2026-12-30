@@ -262,6 +262,7 @@ import com.azimulkabir.actua.data.notifications.ScheduleReminderLaunch
 import com.azimulkabir.actua.data.notifications.ScheduleReminderScheduler
 import com.azimulkabir.actua.data.notifications.ScheduleReminderSettings
 import com.azimulkabir.actua.ui.components.ActuaSnackbarHost
+import com.azimulkabir.actua.ui.settings.LookTrialNotice
 import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.parseStoredDate
@@ -2082,7 +2083,12 @@ fun AppNavigation(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButtonPosition = if (fabAtStart) FabPosition.Start else FabPosition.End,
-        snackbarHost = { ActuaSnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                LookTrialNotice(onOpenSupport = openSupportFromIcons.takeIf { detail == DetailDestination.Main })
+                ActuaSnackbarHost(snackbarHostState)
+            }
+        },
         topBar = {
             if (shouldShowSessionExpiredBanner(sessionExpired, repository.isServerBacked, detail)) {
                 SessionExpiredBanner(onSignIn = { detail = DetailDestination.Connection })
