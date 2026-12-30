@@ -252,6 +252,7 @@ import com.azimulkabir.actua.data.budget.SyncedSettings
 import com.azimulkabir.actua.data.preferences.IconPreferences
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.SupporterPerks
+import com.azimulkabir.actua.data.preferences.coloredIconToken
 import com.azimulkabir.actua.data.preferences.displayedIconToken
 import com.azimulkabir.actua.ui.components.lucideIconNames
 import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
@@ -882,15 +883,17 @@ fun AppNavigation(
     val categoryIconKeys = rememberLoaded(repository, dataVersion, initial = emptyMap<String, String>()) {
         repository.categoryIcons()
     }
-    val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys, iconSupporter) {
+    val iconColors = rememberIconColorState(context, activeBudgetId)
+    val categoryEmojis = remember(activeBudgetId, rootLists.budgetId, categoryChoices, categoryIconKeys, iconSupporter, iconColors.categories) {
         if (rootLists.budgetId != activeBudgetId || categoryIconKeys.isEmpty()) emptyMap()
         else categoryChoices.choices.mapNotNull { category ->
             // The live category snapshot filters out deleted entries without discarding
             // preferences during a temporary read failure or a budget switch.
-            displayedIconToken(categoryIconKeys[category.id], iconSupporter, lucideIconNames)?.let { category.id to it }
+            displayedIconToken(categoryIconKeys[category.id], iconSupporter, lucideIconNames)
+                ?.let { category.id to coloredIconToken(it, iconColors.categories[category.id]?.key) }
         }.toMap()
     }
-    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, repository, budgetDisplay.showCategoryIcons, iconSupporter) {
+    val categoryIconEditor = remember(activeBudgetId, categoryEmojis, repository, budgetDisplay.showCategoryIcons, iconSupporter, iconColors.categories) {
         activeBudgetId?.let { budgetId ->
             CategoryIconEditor(
                 emojis = categoryEmojis,
@@ -903,6 +906,8 @@ fun AppNavigation(
                 showIcons = budgetDisplay.showCategoryIcons,
                 isSupporter = iconSupporter,
                 openSupport = openSupportFromIcons,
+                colors = iconColors.categories,
+                setColor = iconColors::setCategory,
             )
         }
     }
@@ -936,13 +941,14 @@ fun AppNavigation(
     val accountIconKeys = rememberLoaded(repository, dataVersion, initial = emptyMap<String, String>()) {
         repository.accountIcons()
     }
-    val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys, iconSupporter) {
+    val accountEmojis = remember(activeBudgetId, rootLists.budgetId, accounts, accountIconKeys, iconSupporter, iconColors.accounts) {
         if (rootLists.budgetId != activeBudgetId || accountIconKeys.isEmpty()) emptyMap()
         else accounts.filterNot { it.closed }.mapNotNull { account ->
-            displayedIconToken(accountIconKeys[account.id], iconSupporter, lucideIconNames)?.let { account.id to it }
+            displayedIconToken(accountIconKeys[account.id], iconSupporter, lucideIconNames)
+                ?.let { account.id to coloredIconToken(it, iconColors.accounts[account.id]?.key) }
         }.toMap()
     }
-    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, repository, iconSupporter) {
+    val accountIconEditor = remember(activeBudgetId, rootLists.budgetId, accountEmojis, repository, iconSupporter, iconColors.accounts) {
         activeBudgetId?.takeIf { it == rootLists.budgetId }?.let { budgetId ->
             AccountIconEditor(
                 budgetId = budgetId,
@@ -955,6 +961,8 @@ fun AppNavigation(
                 },
                 isSupporter = iconSupporter,
                 openSupport = openSupportFromIcons,
+                colors = iconColors.accounts,
+                setColor = iconColors::setAccount,
             )
         }
     }

@@ -54,6 +54,18 @@ class CategoryIconTest {
         assertTrue("Unbundled Lucide icons: $missing", missing.isEmpty())
     }
 
+    @Test fun aColorTravelsWithALucideTokenOnly() {
+        val token = coloredIconToken("lucide:pizza", "teal")
+        assertEquals("pizza", lucideIconName(token))
+        assertEquals("teal", iconTokenColorKey(token))
+        assertEquals("lucide:pizza", coloredIconToken("lucide:pizza", null))
+        assertNull(iconTokenColorKey("lucide:pizza"))
+        // A keycap emoji has a # of its own.
+        assertEquals("#️⃣", coloredIconToken("#️⃣", "teal"))
+        assertNull(iconTokenColorKey("#️⃣"))
+        assertNull(iconTokenColorKey(null))
+    }
+
     @Test fun lucideNamesComeOnlyFromLucideTokens() {
         assertEquals("pizza", lucideIconName("lucide:pizza"))
         assertNull(lucideIconName("🍕"))

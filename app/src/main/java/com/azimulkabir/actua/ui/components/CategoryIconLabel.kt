@@ -48,7 +48,10 @@ internal fun CategoryIconLabel(
         Box(Modifier.width(width).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
             val lucide = lucideIconFor(emoji)
             if (lucide != null) {
-                LucideIconGlyph(lucide, with(LocalDensity.current) { fontSize.toDp() }, tint = color.takeOrElse { style.color })
+                LucideIconGlyph(
+                    lucide, with(LocalDensity.current) { fontSize.toDp() },
+                    tint = color.takeOrElse { style.color }, color = iconColorOf(emoji),
+                )
             } else if (emoji != null) Text(
                 emoji,
                 fontSize = fontSize,

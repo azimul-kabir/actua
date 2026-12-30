@@ -10,7 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import com.azimulkabir.actua.data.preferences.iconTokenColorKey
 import com.azimulkabir.actua.data.preferences.lucideIconName
+import com.azimulkabir.actua.ui.theme.IconColor
+import com.azimulkabir.actua.ui.theme.current
 import java.util.Locale
 
 /**
@@ -37,13 +40,22 @@ internal fun <T> filterLucideIcons(icons: List<T>, query: String, text: (T) -> P
     }
 }
 
-/** Draws a Lucide icon tinted like the text beside it; decorative, so it has no content description. */
+/** The color a displayed icon token asks for, or null for the color of the text beside it. */
+internal fun iconColorOf(token: String?): IconColor? = IconColor.fromKey(iconTokenColorKey(token))
+
+/**
+ * Draws a Lucide icon tinted like the text beside it, or in [color] with that text's transparency; decorative, so it
+ * has no content description.
+ */
 @Composable
-internal fun LucideIconGlyph(icon: LucideIcon, size: Dp, modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {
+internal fun LucideIconGlyph(
+    icon: LucideIcon, size: Dp, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, color: IconColor? = null,
+) {
+    val textTint = tint.takeOrElse { LocalContentColor.current }
     Icon(
         painterResource(icon.drawable),
         contentDescription = null,
         modifier = modifier.size(size),
-        tint = tint.takeOrElse { LocalContentColor.current },
+        tint = color?.current()?.copy(alpha = textTint.alpha) ?: textTint,
     )
 }

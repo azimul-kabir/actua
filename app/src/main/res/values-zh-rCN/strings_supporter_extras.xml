@@ -34,4 +34,14 @@
     <string name="settings_font_clear_digits">清晰数字（Inter）</string>
     <string name="settings_font_sample">房租、买菜，再留一点以后用</string>
     <string name="settings_font_note">字体中没有的字符（如日文、中文和部分货币符号）会使用系统字体。小组件保持系统字体。</string>
+    <string name="icon_color">图标颜色</string>
+    <string name="icon_color_default">与文字相同</string>
+    <string name="icon_color_red">红色</string>
+    <string name="icon_color_orange">橙色</string>
+    <string name="icon_color_yellow">黄色</string>
+    <string name="icon_color_green">绿色</string>
+    <string name="icon_color_teal">青色</string>
+    <string name="icon_color_blue">蓝色</string>
+    <string name="icon_color_purple">紫色</string>
+    <string name="icon_color_pink">粉色</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.R
+import com.azimulkabir.actua.ui.theme.IconColor
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -109,8 +111,40 @@ class CategoryIconPickerTest {
         }
         compose.onNodeWithText(text(R.string.category_icon_lucide)).performClick()
         compose.onNodeWithText(text(R.string.category_icon_search)).performTextInput("fork")
+        compose.onNodeWithTag(LUCIDE_PICKER_GRID_TAG).performScrollToKey("utensils")
         compose.onNodeWithContentDescription("utensils").performClick()
         compose.runOnIdle { assertEquals("lucide:utensils", selected) }
+    }
+
+    @Test fun aSupporterColorsAnIconAndTheSheetStaysOpen() {
+        val color = mutableStateOf<IconColor?>(null)
+        compose.setContent {
+            MaterialTheme {
+                EmojiIconPicker(
+                    currentEmoji = "lucide:wallet", onDismiss = { error("stays open") }, onSelect = { error("keeps the icon") },
+                    isSupporter = true, color = color.value, onColorChange = { color.value = it },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription(text(R.string.icon_color_default)).assertIsSelected()
+        compose.onNodeWithContentDescription(text(R.string.icon_color_pink)).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(IconColor.Pink, color.value) }
+        compose.onNodeWithContentDescription(text(R.string.icon_color_pink)).assertIsSelected()
+    }
+
+    @Test fun aColorSendsANonSupporterToSupport() {
+        var supportOpened = 0
+        compose.setContent {
+            MaterialTheme {
+                EmojiIconPicker(
+                    currentEmoji = null, onDismiss = {}, onSelect = {}, isSupporter = false,
+                    onOpenSupport = { supportOpened++ }, onColorChange = { error("locked") },
+                )
+            }
+        }
+        compose.onNodeWithText(text(R.string.category_icon_lucide)).performClick()
+        compose.onNodeWithContentDescription(text(R.string.icon_color_red)).performClick()
+        compose.runOnIdle { assertEquals(1, supportOpened) }
     }
 
     @Test fun aChosenLucideIconOpensOnTheLucideTab() {

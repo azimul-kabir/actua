@@ -34,4 +34,14 @@
     <string name="settings_font_clear_digits">見やすい数字（Inter）</string>
     <string name="settings_font_sample">家賃、食費、そして少しの貯金</string>
     <string name="settings_font_note">日本語や中国語、一部の通貨記号など、フォントにない文字はシステムフォントで表示されます。ウィジェットはシステムフォントのままです。</string>
+    <string name="icon_color">アイコンの色</string>
+    <string name="icon_color_default">文字と同じ</string>
+    <string name="icon_color_red">赤</string>
+    <string name="icon_color_orange">オレンジ</string>
+    <string name="icon_color_yellow">黄</string>
+    <string name="icon_color_green">緑</string>
+    <string name="icon_color_teal">青緑</string>
+    <string name="icon_color_blue">青</string>
+    <string name="icon_color_purple">紫</string>
+    <string name="icon_color_pink">ピンク</string>
 </resources>

@@ -18,6 +18,7 @@ object SettingsBackupPolicy {
         "account_detail_preferences" to { _ -> false },
         "category_status_color_preferences" to { _ -> false },
         "favorite_preferences" to { _ -> false },
+        "icon_color_preferences" to { _ -> false },
         "foreign_rate_preferences" to { _ -> false },
         "location_preferences" to { _ -> false },
         "screen_privacy_preferences" to { _ -> false },
