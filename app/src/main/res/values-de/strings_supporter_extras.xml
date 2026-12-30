@@ -5,4 +5,10 @@
     <string name="settings_themes_note">Ein Design ändert alle Hintergründe, Karten und Farben im hellen und dunklen Modus. Reines Schwarz ändert nur den dunklen Modus und behält deine Akzentfarbe. Ein Design zu wählen schaltet Material You aus.</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">Designs auf Basis dieser Paletten, alle MIT-lizenziert. Actua ist mit deren Autoren nicht verbunden und wird nicht von ihnen unterstützt.</string>
+    <string name="look_trial_try">Testen</string>
+    <string name="look_trial_stop">Beenden</string>
+    <string name="look_trial_try_description">%1$s testen</string>
+    <string name="look_trial_stop_description">Test von %1$s beenden</string>
+    <string name="look_trial_running">Du testest %1$s. Nach 10 Minuten ist dein eigenes Aussehen zurück.</string>
+    <string name="look_trial_ended">Die Zeit ist um, dein eigenes Aussehen ist zurück.</string>
 </resources>

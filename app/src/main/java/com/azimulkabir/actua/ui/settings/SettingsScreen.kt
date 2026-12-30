@@ -1758,7 +1758,7 @@ internal fun SupporterExtras(
 @Composable
 private fun AccentColorRow(useDynamicColor: Boolean, onOpen: () -> Unit) {
     val context = LocalContext.current
-    val look = AppLook.applied(context)
+    val look = AppLook.own(context)
     ActuaFormRow(
         icon = Icons.Outlined.Palette,
         label = stringResource(R.string.settings_accent_color),

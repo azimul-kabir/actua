@@ -11,10 +11,8 @@ import com.azimulkabir.actua.ui.theme.CustomAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
 import com.azimulkabir.actua.ui.theme.AppLook
 import com.azimulkabir.actua.ui.theme.AppTheme
-import com.azimulkabir.actua.ui.theme.CatppuccinTheme
 import com.azimulkabir.actua.ui.theme.FullTheme
-import com.azimulkabir.actua.ui.theme.PaletteTheme
-import com.azimulkabir.actua.ui.theme.PureBlackTheme
+import com.azimulkabir.actua.ui.theme.LookChoice
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
@@ -318,19 +316,22 @@ class DisplayPreferences(context: Context) {
             ?: CatppuccinAccent.Mauve
         set(value) { preferences.edit().putString(CATPPUCCIN_ACCENT, value.name).apply() }
 
-    /** The stored [appTheme] as it is drawn, or null for Actua's own look. */
-    fun fullTheme(): FullTheme? = when (appTheme) {
-        AppTheme.Actua -> null
-        AppTheme.PureBlack -> PureBlackTheme(accent, customAccentColor)
-        AppTheme.Catppuccin -> CatppuccinTheme(catppuccinDarkFlavor, catppuccinAccent)
-        AppTheme.Nord -> PaletteTheme.Nord
-        AppTheme.Gruvbox -> PaletteTheme.Gruvbox
-        AppTheme.Solarized -> PaletteTheme.Solarized
-        AppTheme.RosePine -> PaletteTheme.RosePine
-    }
+    /** Every stored color choice as one value; writing stores them together. */
+    var lookChoice: LookChoice
+        get() = LookChoice(appTheme, accent, customAccentColor, catppuccinDarkFlavor, catppuccinAccent)
+        set(value) {
+            value.customAccent?.let { customAccentColor = it }
+            accent = value.accent
+            catppuccinDarkFlavor = value.catppuccinFlavor
+            catppuccinAccent = value.catppuccinAccent
+            appTheme = value.theme
+        }
+
+    /** The stored full theme, or null for Actua's own look. */
+    fun fullTheme(): FullTheme? = appLook().theme
 
     /** The stored colors, whether or not the supporter status lets them show; see [AppLook.applied]. */
-    fun appLook(): AppLook = AppLook(accent, customAccentColor, fullTheme())
+    fun appLook(): AppLook = lookChoice.appLook()
 
     /** The scheme the stored colors give for [night], before Material You. */
     fun appColorScheme(night: Boolean): ColorScheme = appLook().colorScheme(night)

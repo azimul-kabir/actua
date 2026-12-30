@@ -5,4 +5,10 @@
     <string name="settings_themes_note">テーマを選ぶと、ライトモードとダークモードの背景、カード、色がすべて変わります。ピュアブラックはダークモードだけを変え、アクセントカラーはそのままです。テーマを選ぶとMaterial Youはオフになります。</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">MITライセンスのこれらのパレットに基づくテーマです。Actuaは各作者と提携しておらず、承認も受けていません。</string>
+    <string name="look_trial_try">試す</string>
+    <string name="look_trial_stop">終了</string>
+    <string name="look_trial_try_description">%1$sを試す</string>
+    <string name="look_trial_stop_description">%1$sの試用を終了</string>
+    <string name="look_trial_running">%1$sを試しています。10分後に元の外観に戻ります。</string>
+    <string name="look_trial_ended">時間になったため、元の外観に戻りました。</string>
 </resources>

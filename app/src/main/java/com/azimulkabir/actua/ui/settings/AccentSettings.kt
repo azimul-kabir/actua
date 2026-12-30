@@ -26,6 +26,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
+import com.azimulkabir.actua.ui.components.ActuaTextButton
+import com.azimulkabir.actua.ui.theme.LookChoice
+import com.azimulkabir.actua.ui.theme.LookTrial
+import com.azimulkabir.actua.ui.theme.LookTrials
 import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
 import androidx.compose.foundation.layout.padding
@@ -44,6 +48,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,8 +114,11 @@ internal fun AccentSettings(
         preferences.appTheme = value
     }
     // A lapsed supporter's colors are kept but not applied, so Violet is what is marked for them.
-    val shownAccent = if (isSupporter) accent else AccentPalette.Violet
-    val shownTheme = if (isSupporter) theme else AppTheme.Actua
+    val trial by LookTrial.state.collectAsState()
+    val trying = (trial as? LookTrials.State.Running)?.choice
+    val shownAccent = trying?.accent ?: if (isSupporter) accent else AccentPalette.Violet
+    val shownTheme = trying?.theme ?: if (isSupporter) theme else AppTheme.Actua
+    val dynamicShown = useDynamicColor && trying == null
     val materialYouAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val choices = buildList<AccentChoice> {
@@ -131,8 +139,8 @@ internal fun AccentSettings(
                     }
                     val locked = choice is AccentChoice.Palette && choice.accent != AccentPalette.Violet && !isSupporter
                     val selected = when (choice) {
-                        AccentChoice.MaterialYou -> useDynamicColor
-                        is AccentChoice.Palette -> !useDynamicColor && shownTheme.usesAccent && choice.accent == shownAccent
+                        AccentChoice.MaterialYou -> dynamicShown
+                        is AccentChoice.Palette -> !dynamicShown && shownTheme.usesAccent && choice.accent == shownAccent
                     }
                     AccentTile(
                         label = stringResource(
@@ -145,7 +153,12 @@ internal fun AccentSettings(
                         selected = selected,
                         locked = locked,
                         modifier = Modifier.weight(1f),
+                        onTry = {
+                            val palette = (choice as AccentChoice.Palette).accent
+                            LookTrial.start(LookChoice(accent = palette, customAccent = customColor ?: CustomAccent.DEFAULT_SEED))
+                        },
                         onClick = {
+                            if (!locked) LookTrial.stop()
                             when {
                                 locked -> onOpenSupport()
                                 choice == AccentChoice.MaterialYou -> {
@@ -176,12 +189,16 @@ internal fun AccentSettings(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Spacing.xs),
         )
-        if (isSupporter && accent == AccentPalette.Custom && !useDynamicColor && shownTheme.usesAccent) {
+        if (shownAccent == AccentPalette.Custom && !dynamicShown && shownTheme.usesAccent) {
             CustomAccentSection(
-                color = customColor ?: CustomAccent.DEFAULT_SEED,
+                color = trying?.customAccent ?: customColor ?: CustomAccent.DEFAULT_SEED,
                 onColorChange = {
-                    customColor = it
-                    preferences.customAccentColor = it
+                    if (trying != null) {
+                        LookTrial.update(trying.copy(customAccent = it))
+                    } else {
+                        customColor = it
+                        preferences.customAccentColor = it
+                    }
                 },
             )
         }
@@ -189,7 +206,9 @@ internal fun AccentSettings(
             isSupporter = isSupporter,
             selected = shownTheme,
             schemeOf = { option -> themePreview(option, preferences, accent, customColor, dark) },
+            onTry = { option -> LookTrial.start(LookChoice(option, shownAccent, trying?.customAccent)) },
             onSelect = { option ->
+                LookTrial.stop()
                 setTheme(option)
                 // Choosing a theme turns Material You off, as choosing an accent does.
                 if (option != AppTheme.Actua && useDynamicColor) onUseDynamicColorChange(false)
@@ -198,7 +217,10 @@ internal fun AccentSettings(
         )
         // A non-supporter can look at the flavors and accents too.
         if (shownTheme == AppTheme.Catppuccin || !isSupporter) {
-            CatppuccinSection(isSupporter = isSupporter, preferences = preferences, onOpenSupport = onOpenSupport)
+            CatppuccinSection(
+                isSupporter = isSupporter, preferences = preferences,
+                trying = trying?.takeIf { it.theme == AppTheme.Catppuccin }, onOpenSupport = onOpenSupport,
+            )
         }
     }
 }
@@ -226,6 +248,7 @@ private fun ThemeSection(
     isSupporter: Boolean,
     selected: AppTheme,
     schemeOf: (AppTheme) -> ColorScheme,
+    onTry: (AppTheme) -> Unit,
     onSelect: (AppTheme) -> Unit,
     onOpenSupport: () -> Unit,
 ) {
@@ -242,6 +265,7 @@ private fun ThemeSection(
                             selected = option == selected,
                             locked = locked,
                             modifier = Modifier.weight(1f),
+                            onTry = { onTry(option) },
                             onClick = { if (locked) onOpenSupport() else onSelect(option) },
                         )
                     }
@@ -265,6 +289,7 @@ private fun ThemeTile(
     scheme: ColorScheme,
     selected: Boolean,
     locked: Boolean,
+    onTry: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -303,6 +328,7 @@ private fun ThemeTile(
                     style = MaterialTheme.typography.labelMedium,
                     color = scheme.primary,
                 )
+                TryLookButton(label, trying = selected, color = scheme.primary, onTry = onTry)
             }
         }
     }
@@ -400,10 +426,14 @@ private fun PickerSlider(label: String, value: Float, range: ClosedFloatingPoint
 private fun CatppuccinSection(
     isSupporter: Boolean,
     preferences: DisplayPreferences,
+    trying: LookChoice?,
     onOpenSupport: () -> Unit,
 ) {
-    var darkFlavor by remember { mutableStateOf(preferences.catppuccinDarkFlavor) }
-    var accent by remember { mutableStateOf(preferences.catppuccinAccent) }
+    var savedFlavor by remember { mutableStateOf(preferences.catppuccinDarkFlavor) }
+    var savedAccent by remember { mutableStateOf(preferences.catppuccinAccent) }
+    val darkFlavor = trying?.catppuccinFlavor ?: savedFlavor
+    val accent = trying?.catppuccinAccent ?: savedAccent
+    val choosable = isSupporter || trying != null
     val uriHandler = LocalUriHandler.current
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -428,11 +458,13 @@ private fun CatppuccinSection(
                             FlavorTile(
                                 label = flavor.displayName,
                                 swatches = listOf(colors.base, colors.surface1, colors.accents.getValue(accent)),
-                                selected = isSupporter && flavor == darkFlavor,
+                                selected = choosable && flavor == darkFlavor,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                if (isSupporter) {
-                                    darkFlavor = flavor
+                                if (trying != null) {
+                                    LookTrial.update(trying.copy(catppuccinFlavor = flavor))
+                                } else if (isSupporter) {
+                                    savedFlavor = flavor
                                     preferences.catppuccinDarkFlavor = flavor
                                 } else {
                                     onOpenSupport()
@@ -453,10 +485,12 @@ private fun CatppuccinSection(
                             AccentDot(
                                 color = palette.accents.getValue(option),
                                 label = option.displayName,
-                                selected = isSupporter && option == accent,
+                                selected = choosable && option == accent,
                             ) {
-                                if (isSupporter) {
-                                    accent = option
+                                if (trying != null) {
+                                    LookTrial.update(trying.copy(catppuccinAccent = option))
+                                } else if (isSupporter) {
+                                    savedAccent = option
                                     preferences.catppuccinAccent = option
                                 } else {
                                     onOpenSupport()
@@ -523,6 +557,7 @@ private fun AccentTile(
     scheme: ColorScheme,
     selected: Boolean,
     locked: Boolean,
+    onTry: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -554,8 +589,21 @@ private fun AccentTile(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                TryLookButton(label, trying = selected, color = MaterialTheme.colorScheme.primary, onTry = onTry)
             }
         }
+    }
+}
+
+/** Shows the locked look called [label] across the app for a few minutes, or stops showing it. */
+@Composable
+private fun TryLookButton(label: String, trying: Boolean, color: Color, onTry: () -> Unit) {
+    val description = stringResource(if (trying) R.string.look_trial_stop_description else R.string.look_trial_try_description, label)
+    ActuaTextButton(
+        onClick = { if (trying) LookTrial.stop() else onTry() },
+        modifier = Modifier.semantics { contentDescription = description },
+    ) {
+        Text(stringResource(if (trying) R.string.look_trial_stop else R.string.look_trial_try), color = color)
     }
 }
 

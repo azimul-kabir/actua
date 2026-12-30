@@ -5,4 +5,10 @@
     <string name="settings_themes_note">Un thème change tous les fonds, cartes et couleurs, en mode clair et sombre. Noir pur ne change que le mode sombre et garde votre couleur d’accent. Choisir un thème désactive Material You.</string>
     <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
     <string name="settings_palettes_about_description">Thèmes basés sur ces palettes, toutes sous licence MIT. Actua n’est ni affiliée à leurs auteurs ni approuvée par eux.</string>
+    <string name="look_trial_try">Essayer</string>
+    <string name="look_trial_stop">Arrêter</string>
+    <string name="look_trial_try_description">Essayer %1$s</string>
+    <string name="look_trial_stop_description">Arrêter l’essai de %1$s</string>
+    <string name="look_trial_running">Vous essayez %1$s. Votre apparence revient au bout de 10 minutes.</string>
+    <string name="look_trial_ended">Le temps est écoulé, votre apparence est de retour.</string>
 </resources>

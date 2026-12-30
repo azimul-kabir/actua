@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +71,7 @@ internal fun rememberSettingsPreferenceState(
         currencySymbolOnly = remember(budgetId) { mutableStateOf(displayPreferences.currencySymbolOnly) },
         favoritesOnly = remember { mutableStateOf(displayPreferences.favoritesOnly) },
         privacyMode = remember { mutableStateOf(displayPreferences.privacyMode) },
-        useDynamicColor = remember { mutableStateOf(displayPreferences.useDynamicColor) },
+        useDynamicColor = rememberDynamicColor(displayPreferences),
         groupTransactionsByDate = remember { mutableStateOf(displayPreferences.groupTransactionsByDate) },
         transactionSwipeRight = remember { mutableStateOf(displayPreferences.transactionSwipeRight) },
         transactionSwipeLeft = remember { mutableStateOf(displayPreferences.transactionSwipeLeft) },
@@ -88,3 +89,13 @@ internal fun rememberSettingsPreferenceState(
         budgetDisplay = remember(budgetId) { mutableStateOf(displayPreferences.budgetDisplayOptions) },
         openSupportPage = rememberSaveable { mutableStateOf(false) },
     )
+
+/** Follows the preference, which also changes when support is bought while a look is being tried. */
+@Composable
+private fun rememberDynamicColor(displayPreferences: DisplayPreferences): MutableState<Boolean> {
+    val state = remember { mutableStateOf(displayPreferences.useDynamicColor) }
+    DisposableEffect(displayPreferences) {
+        onDispose(displayPreferences.observeAccentSource { state.value = displayPreferences.useDynamicColor })
+    }
+    return state
+}
