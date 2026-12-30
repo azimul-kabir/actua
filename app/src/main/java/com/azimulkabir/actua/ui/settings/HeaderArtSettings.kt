@@ -91,7 +91,7 @@ private fun HeaderArtTile(art: HeaderArt, selected: Boolean, locked: Boolean, on
                         .padding(Spacing.lg)
                         .clearAndSetSemantics {},
                     contentAlignment = Alignment.CenterStart,
-                ) { Text(formatMoneyCents(SAMPLE_CENTS), style = AmountTypography.headlineAmount) }
+                ) { Text(formatMoneyCents(SAMPLE_CENTS, hideDecimalPlaces = false, respectBalanceVisibility = false), style = AmountTypography.headlineAmount) }
             }
             Row(
                 Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
