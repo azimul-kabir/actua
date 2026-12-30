@@ -1,7 +1,6 @@
 package com.azimulkabir.actua.ui.reports.charts
 
-import com.azimulkabir.actua.ui.theme.CatppuccinAccent
-import com.azimulkabir.actua.ui.theme.LocalCatppuccin
+import com.azimulkabir.actua.ui.theme.LocalFullTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -122,18 +121,16 @@ fun rememberChartPalette(
     val accentIncome = accentSuccessColor(colors.primary)
     val dynamicDanger = colors.danger
     val dynamicWarning = colors.warning
-    val catppuccin = LocalCatppuccin.current
-    return remember(isDark, useDynamicColor, colors, accentIncome, dynamicSuccess, dynamicDanger, dynamicWarning, catppuccin) {
+    val series = LocalFullTheme.current?.chartSeries(isDark)
+    return remember(isDark, useDynamicColor, colors, accentIncome, dynamicSuccess, dynamicDanger, dynamicWarning, series) {
         val baseSemantic = if (isDark) ChartPalette.DarkSemantic else ChartPalette.LightSemantic
-        if (catppuccin != null) {
-            // Series come from the flavor's accents, ordered so neighbors differ in hue.
-            val accents = catppuccin.flavor(isDark).palette.accents
+        if (series != null) {
             return@remember ChartPaletteColors(
                 ChartSemanticColors(
                     income = dynamicSuccess, expense = dynamicDanger, overspending = dynamicWarning,
                     balance = colors.primary, forecast = colors.tertiary,
                 ),
-                CatppuccinChartOrder.map { accents.getValue(it) },
+                series,
             )
         }
         val semantic = if (useDynamicColor) {
@@ -153,11 +150,3 @@ fun rememberChartPalette(
         ChartPaletteColors(semantic, categorical)
     }
 }
-
-/** Catppuccin accents in the order chart series take them, so neighboring series are far apart in hue. */
-private val CatppuccinChartOrder = listOf(
-    CatppuccinAccent.Blue, CatppuccinAccent.Peach, CatppuccinAccent.Green, CatppuccinAccent.Mauve,
-    CatppuccinAccent.Yellow, CatppuccinAccent.Teal, CatppuccinAccent.Pink, CatppuccinAccent.Sapphire,
-    CatppuccinAccent.Red, CatppuccinAccent.Lavender, CatppuccinAccent.Sky, CatppuccinAccent.Maroon,
-    CatppuccinAccent.Flamingo, CatppuccinAccent.Rosewater,
-)

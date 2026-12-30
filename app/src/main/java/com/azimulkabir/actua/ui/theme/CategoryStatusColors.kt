@@ -136,11 +136,12 @@ fun defaultCategoryStatusColor(status: BudgetProgressState): Color {
         accentStatusColor(status, colors.primary, colors.tertiary)?.let { return it }
     }
     val light = colors.background.luminance() > 0.5f
-    val catppuccin = LocalCatppuccin.current
-    val amber = if (catppuccin != null) colors.warning else if (light) GoalAmberLight else GoalAmberDark
-    val neutral = if (catppuccin != null) colors.onSurfaceVariant
+    // A theme with its own status colors; Pure black keeps Actua's.
+    val theme = LocalFullTheme.current?.takeIf { it.statusColors(!light) != null }
+    val amber = if (theme != null) colors.warning else if (light) GoalAmberLight else GoalAmberDark
+    val neutral = if (theme != null) colors.onSurfaceVariant
         else if (light) NeutralStatusLight else NeutralStatusDark
-    val blue = catppuccin?.flavor(!light)?.palette?.accents?.get(CatppuccinAccent.Blue)
+    val blue = theme?.infoColor(!light)
         ?: if (light) PastGoalBlueLight else PastGoalBlueDark
     return when (status) {
         BudgetProgressState.OVERSPENT -> colors.danger
@@ -169,7 +170,7 @@ private const val MinTextContrast = 4.5
  * A readable version of a status [fill] for text: [fill] itself when it already reaches 4.5:1, else
  * the fill pulled toward black or white until it does. The balance pill tints its background with the
  * fill at 16%, so [tinted] measures against that. [surface] is what the text or its pill sits on.
- * Saved overrides and Catppuccin tones go through this too.
+ * Saved overrides and theme tones go through this too.
  */
 @Composable
 fun statusTextColor(fill: Color, tinted: Boolean = true, surface: Color = MaterialTheme.colorScheme.surface): Color {

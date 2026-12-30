@@ -5,6 +5,8 @@ import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
 import com.azimulkabir.actua.ui.theme.CatppuccinTheme
+import com.azimulkabir.actua.ui.theme.PaletteTheme
+import com.azimulkabir.actua.ui.theme.PureBlackTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -164,6 +166,17 @@ class WidgetStyleTest {
                 assertTrue("$name progress bar apart from warning", contrast(colors.accent, colors.warning) >= 1.15)
                 assertTrue("$name progress bar apart from overspent", contrast(colors.accent, colors.danger) >= 1.15)
             }
+        }
+    }
+
+    @Test
+    fun accentStylesAreReadableAndTheirProgressStatesAreClearForEveryFullTheme() {
+        val themes = PaletteTheme.entries + AccentPalette.entries.map { PureBlackTheme(it) }
+        for (theme in themes) for (night in listOf(false, true)) for (style in listOf(WidgetStyle.AccentTinted, WidgetStyle.Expressive)) {
+            val colors = style.colors(night, theme.colorScheme(night), theme.statusColors(night))!!
+            val name = "$style $theme night=$night"
+            assertReadable(name, colors, backdrop = 0xFFFFFFFF.toInt())
+            assertStatusTonesAreClear(name, colors, backdrop = 0xFFFFFFFF.toInt())
         }
     }
 

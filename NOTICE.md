@@ -73,6 +73,42 @@ Catppuccin is licensed under the MIT License:
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
+## Nord, Gruvbox, Solarized and Rosé Pine
+
+The themes with these names under Manage → Appearance → Supporter extras are based on the palettes of
+[Nord](https://github.com/nordtheme/nord), [Gruvbox](https://github.com/morhetz/gruvbox),
+[Solarized](https://github.com/altercation/solarized) and [Rosé Pine](https://github.com/rose-pine/palette).
+Actua is not affiliated with or endorsed by their authors. The color values are in `ui/theme/PaletteThemes.kt`;
+card tones marked "between" there are Actua's own steps between two palette colors, and a color that would be hard
+to read is made darker or lighter where it is drawn. Each palette is licensed under the MIT License (Gruvbox states
+"MIT/X11" in its README):
+
+> Copyright (c) 2016-present Sven Greb (Nord)
+>
+> Copyright (c) Pavel Pertsev (Gruvbox)
+>
+> Copyright (c) 2011 Ethan Schoonover (Solarized)
+>
+> Copyright (c) mvllow (Rosé Pine)
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
 ## Lucide
 
 The icon pack under the category and account icon pickers (a Supporter extra) is a curated subset of

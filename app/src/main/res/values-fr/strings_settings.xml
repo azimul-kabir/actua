@@ -439,8 +439,7 @@
     <string name="settings_greeting_nickname">Surnom</string>
     <string name="settings_greeting_nickname_description">Facultatif. Utilisé dans le message d’accueil et conservé sur cet appareil.</string>
     <string name="settings_catppuccin">Catppuccin</string>
-    <string name="settings_catppuccin_use">Utiliser un thème Catppuccin</string>
-    <string name="settings_catppuccin_description">Le mode clair utilise Latte et le mode sombre utilise la variante que vous choisissez. Désactive Material You.</string>
+    <string name="settings_catppuccin_description">Le mode clair utilise Latte et le mode sombre utilise la variante que vous choisissez.</string>
     <string name="settings_catppuccin_dark_flavor">Variante sombre</string>
     <string name="settings_catppuccin_accent">Accent</string>
     <string name="settings_catppuccin_credit">Basé sur la palette Catppuccin</string>

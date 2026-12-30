@@ -1389,6 +1389,11 @@ internal fun SettingsScreen(
                             stringResource(R.string.settings_catppuccin_about_description),
                         ) { uriHandler.openUri("https://github.com/catppuccin/catppuccin") }
                         SettingsDivider()
+                        AboutRow(
+                            stringResource(R.string.settings_palettes),
+                            stringResource(R.string.settings_palettes_about_description),
+                        ) { uriHandler.openUri("https://github.com/azimul-kabir/actua/blob/main/NOTICE.md") }
+                        SettingsDivider()
                         var showLucideLicense by rememberSaveable { mutableStateOf(false) }
                         AboutRow(
                             stringResource(R.string.settings_lucide),
@@ -1752,17 +1757,17 @@ internal fun SupporterExtras(
 /** The accent color row: the current palette, or Material You when it is on. Opens the accent picker. */
 @Composable
 private fun AccentColorRow(useDynamicColor: Boolean, onOpen: () -> Unit) {
-    val look = AppLook.applied(LocalContext.current)
+    val context = LocalContext.current
+    val look = AppLook.applied(context)
     ActuaFormRow(
         icon = Icons.Outlined.Palette,
         label = stringResource(R.string.settings_accent_color),
-        value = stringResource(
-            when {
-                useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S -> R.string.settings_accent_material_you
-                look.catppuccin != null -> R.string.settings_catppuccin
-                else -> accentLabelRes(look.accent)
-            },
-        ),
+        value = when {
+            useDynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
+                stringResource(R.string.settings_accent_material_you)
+            look.theme != null -> appThemeLabel(DisplayPreferences(context).appTheme)
+            else -> stringResource(accentLabelRes(look.accent))
+        },
         onClick = onOpen,
     )
 }

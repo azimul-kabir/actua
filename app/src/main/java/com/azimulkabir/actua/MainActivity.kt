@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         // Decide before the first frame so a locked app never draws budget content, not even briefly.
         refreshAppLock()
         enableEdgeToEdge()
-        applyCatppuccinWindowBackground()
+        applyThemeWindowBackground()
         setContent {
             var appearance by remember { mutableStateOf(DisplayPreferences(this).appearance) }
             var useDynamicColor by remember { mutableStateOf(DisplayPreferences(this).useDynamicColor) }
@@ -189,11 +189,11 @@ class MainActivity : AppCompatActivity() {
             ?.let { AppLaunchRequest(SHARED_IMPORT_FILE_ACTION, it.toString()) }
 
     /**
-     * The window shows behind the first frame, so with a Catppuccin theme on it takes that theme's background right
+     * The window shows behind the first frame, so with a full theme on it takes that theme's background right
      * away instead of the default one (the theme sets it again once Compose is running).
      */
-    private fun applyCatppuccinWindowBackground() {
-        val theme = AppLook.applied(this).catppuccin ?: return
+    private fun applyThemeWindowBackground() {
+        val theme = AppLook.applied(this).theme ?: return
         val display = DisplayPreferences(this)
         val dark = when (display.appearance) {
             "Dark" -> true

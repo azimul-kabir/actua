@@ -439,8 +439,7 @@
     <string name="settings_greeting_nickname">Spitzname</string>
     <string name="settings_greeting_nickname_description">Optional. Wird in der Begrüßung verwendet und bleibt auf diesem Gerät.</string>
     <string name="settings_catppuccin">Catppuccin</string>
-    <string name="settings_catppuccin_use">Ein Catppuccin-Design verwenden</string>
-    <string name="settings_catppuccin_description">Der helle Modus nutzt Latte, der dunkle Modus die von dir gewählte Variante. Schaltet Material You aus.</string>
+    <string name="settings_catppuccin_description">Der helle Modus nutzt Latte, der dunkle Modus die von dir gewählte Variante.</string>
     <string name="settings_catppuccin_dark_flavor">Dunkle Variante</string>
     <string name="settings_catppuccin_accent">Akzent</string>
     <string name="settings_catppuccin_credit">Basierend auf der Catppuccin-Palette</string>

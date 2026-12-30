@@ -12,7 +12,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.core.content.ContextCompat
-import com.azimulkabir.actua.ui.theme.CatppuccinStatusColors
+import com.azimulkabir.actua.ui.theme.ThemeStatusColors
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
@@ -59,7 +59,7 @@ internal object WidgetStyles {
     /** Changes whenever something that alters how a widget looks does, for deciding when previews are stale. */
     fun lookSignature(context: Context): String {
         val preferences = DisplayPreferences(context)
-        return "${activeLook(context, AppWidgetManager.INVALID_APPWIDGET_ID)}:${preferences.accent}:${preferences.customAccentColor}:${preferences.catppuccinTheme()}:${preferences.useDynamicColor}"
+        return "${activeLook(context, AppWidgetManager.INVALID_APPWIDGET_ID)}:${preferences.accent}:${preferences.customAccentColor}:${preferences.fullTheme()}:${preferences.useDynamicColor}"
     }
 
     /** The colors a chart drawn into a bitmap uses, so it matches the widget's style and the device theme at this update. */
@@ -325,12 +325,12 @@ internal object WidgetStyles {
      * so the tile and the widget cannot disagree.
      */
     /**
-     * The Catppuccin theme's warning and overspent colors for [night], when a Catppuccin theme is what
+     * The full theme's warning and overspent colors for [night], when it has its own and is what
      * [accentScheme] draws from (so not while Material You is on), else null.
      */
-    internal fun accentStatus(context: Context, preferences: DisplayPreferences, night: Boolean): CatppuccinStatusColors? =
+    internal fun accentStatus(context: Context, preferences: DisplayPreferences, night: Boolean): ThemeStatusColors? =
         if (preferences.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) null
-        else preferences.catppuccinTheme()?.statusColors(night)
+        else preferences.fullTheme()?.statusColors(night)
 
     internal fun accentScheme(context: Context, preferences: DisplayPreferences, night: Boolean): ColorScheme =
         if (preferences.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

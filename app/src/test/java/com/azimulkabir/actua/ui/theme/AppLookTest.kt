@@ -16,7 +16,7 @@ class AppLookTest {
 
     @Test
     fun aFreeAccentChosenWhileLapsedIsWhatShowsWhenSupportReturns() {
-        val changed = stored.copy(accent = AccentPalette.Violet, catppuccin = null)
+        val changed = stored.copy(accent = AccentPalette.Violet, theme = null)
         assertEquals(AccentPalette.Violet, changed.appliedFor(perksAvailable = true, isSupporter = true).accent)
     }
 

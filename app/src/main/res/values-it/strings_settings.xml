@@ -439,8 +439,7 @@
     <string name="settings_greeting_nickname">Soprannome</string>
     <string name="settings_greeting_nickname_description">Facoltativo. Usato nel saluto e conservato su questo dispositivo.</string>
     <string name="settings_catppuccin">Catppuccin</string>
-    <string name="settings_catppuccin_use">Usa un tema Catppuccin</string>
-    <string name="settings_catppuccin_description">La modalità chiara usa Latte e la modalità scura usa la variante che scegli. Disattiva Material You.</string>
+    <string name="settings_catppuccin_description">La modalità chiara usa Latte e la modalità scura usa la variante che scegli.</string>
     <string name="settings_catppuccin_dark_flavor">Variante scura</string>
     <string name="settings_catppuccin_accent">Colore d’accento</string>
     <string name="settings_catppuccin_credit">Basato sulla palette Catppuccin</string>

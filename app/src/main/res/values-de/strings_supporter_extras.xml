@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_themes">Designs</string>
+    <string name="settings_theme_pure_black">Reines Schwarz</string>
+    <string name="settings_themes_note">Ein Design ändert alle Hintergründe, Karten und Farben im hellen und dunklen Modus. Reines Schwarz ändert nur den dunklen Modus und behält deine Akzentfarbe. Ein Design zu wählen schaltet Material You aus.</string>
+    <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
+    <string name="settings_palettes_about_description">Designs auf Basis dieser Paletten, alle MIT-lizenziert. Actua ist mit deren Autoren nicht verbunden und wird nicht von ihnen unterstützt.</string>
+</resources>

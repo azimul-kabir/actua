@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_themes">Temas</string>
+    <string name="settings_theme_pure_black">Negro puro</string>
+    <string name="settings_themes_note">Un tema cambia todos los fondos, tarjetas y colores, en modo claro y oscuro. Negro puro solo cambia el modo oscuro y conserva tu acento. Elegir un tema desactiva Material You.</string>
+    <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
+    <string name="settings_palettes_about_description">Temas basados en estas paletas, todas con licencia MIT. Actua no está afiliada a sus autores ni cuenta con su respaldo.</string>
+</resources>

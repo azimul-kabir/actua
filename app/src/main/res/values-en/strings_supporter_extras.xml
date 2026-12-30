@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_themes_note">A theme sets every background, card and color, in light and dark mode. Pure black changes dark mode only and keeps your accent. Choosing a theme turns Material You off.</string>
+</resources>

@@ -9,7 +9,12 @@ import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CustomAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
+import com.azimulkabir.actua.ui.theme.AppLook
+import com.azimulkabir.actua.ui.theme.AppTheme
 import com.azimulkabir.actua.ui.theme.CatppuccinTheme
+import com.azimulkabir.actua.ui.theme.FullTheme
+import com.azimulkabir.actua.ui.theme.PaletteTheme
+import com.azimulkabir.actua.ui.theme.PureBlackTheme
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
 import com.azimulkabir.actua.widget.WidgetStyle
@@ -288,10 +293,19 @@ class DisplayPreferences(context: Context) {
             }.apply()
         }
 
-    /** Whether a supporter has turned on a Catppuccin theme (Play build); off until they do. */
-    var catppuccinEnabled: Boolean
-        get() = preferences.getBoolean(CATPPUCCIN_ENABLED, false)
-        set(value) { preferences.edit().putBoolean(CATPPUCCIN_ENABLED, value).apply() }
+    /**
+     * The full theme a supporter chose (Play build); Actua's own until they do. Catppuccin keeps the switch it had
+     * before there were other themes, so an updated app and an older settings backup show what they did.
+     */
+    var appTheme: AppTheme
+        get() = if (preferences.getBoolean(CATPPUCCIN_ENABLED, false)) AppTheme.Catppuccin
+            else AppTheme.fromName(preferences.getString(APP_THEME, null))
+        set(value) {
+            preferences.edit()
+                .putBoolean(CATPPUCCIN_ENABLED, value == AppTheme.Catppuccin)
+                .putString(APP_THEME, value.name)
+                .apply()
+        }
 
     /** The dark flavor a Catppuccin theme uses; Mocha until another is picked. Latte is always the light one. */
     var catppuccinDarkFlavor: CatppuccinFlavor
@@ -304,12 +318,22 @@ class DisplayPreferences(context: Context) {
             ?: CatppuccinAccent.Mauve
         set(value) { preferences.edit().putString(CATPPUCCIN_ACCENT, value.name).apply() }
 
-    /** The Catppuccin theme to draw, or null when it is off. */
-    fun catppuccinTheme(): CatppuccinTheme? =
-        if (catppuccinEnabled) CatppuccinTheme(catppuccinDarkFlavor, catppuccinAccent) else null
+    /** The stored [appTheme] as it is drawn, or null for Actua's own look. */
+    fun fullTheme(): FullTheme? = when (appTheme) {
+        AppTheme.Actua -> null
+        AppTheme.PureBlack -> PureBlackTheme(accent, customAccentColor)
+        AppTheme.Catppuccin -> CatppuccinTheme(catppuccinDarkFlavor, catppuccinAccent)
+        AppTheme.Nord -> PaletteTheme.Nord
+        AppTheme.Gruvbox -> PaletteTheme.Gruvbox
+        AppTheme.Solarized -> PaletteTheme.Solarized
+        AppTheme.RosePine -> PaletteTheme.RosePine
+    }
 
-    /** The scheme the app is drawn from for [night], before Material You: Catppuccin when on, else the accent palette. */
-    fun appColorScheme(night: Boolean): ColorScheme = catppuccinTheme()?.colorScheme(night) ?: accent.colorScheme(night, customAccentColor)
+    /** The stored colors, whether or not the supporter status lets them show; see [AppLook.applied]. */
+    fun appLook(): AppLook = AppLook(accent, customAccentColor, fullTheme())
+
+    /** The scheme the stored colors give for [night], before Material You. */
+    fun appColorScheme(night: Boolean): ColorScheme = appLook().colorScheme(night)
 
     /** Calls [onChange] whenever [accent] changes, including from a supporter-status reset. Returns how to stop. */
     fun observeAccent(onChange: (AccentPalette) -> Unit): () -> Unit {
@@ -321,13 +345,13 @@ class DisplayPreferences(context: Context) {
     }
 
     /**
-     * Calls [onChange] whenever what the app's accent is drawn from changes: the accent palette or Catppuccin
-     * theme (including a supporter-status reset) or Material You. Returns how to stop. SharedPreferences holds listeners
+     * Calls [onChange] whenever what the app's accent is drawn from changes: the accent palette, the full
+     * theme or Material You. Returns how to stop. SharedPreferences holds listeners
      * weakly, so keep the returned function for as long as the observer should live.
      */
     fun observeAccentSource(onChange: () -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == ACCENT || key == CUSTOM_ACCENT_COLOR || key == USE_DYNAMIC_COLOR || key in CATPPUCCIN_KEYS) onChange()
+            if (key == ACCENT || key == CUSTOM_ACCENT_COLOR || key == USE_DYNAMIC_COLOR || key in THEME_KEYS) onChange()
         }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
@@ -586,7 +610,8 @@ class DisplayPreferences(context: Context) {
         const val CATPPUCCIN_ENABLED = "catppuccin_enabled"
         const val CATPPUCCIN_DARK_FLAVOR = "catppuccin_dark_flavor"
         const val CATPPUCCIN_ACCENT = "catppuccin_accent"
-        val CATPPUCCIN_KEYS = setOf(CATPPUCCIN_ENABLED, CATPPUCCIN_DARK_FLAVOR, CATPPUCCIN_ACCENT)
+        const val APP_THEME = "app_theme"
+        val THEME_KEYS = setOf(APP_THEME, CATPPUCCIN_ENABLED, CATPPUCCIN_DARK_FLAVOR, CATPPUCCIN_ACCENT)
         const val WIDGET_STYLE = "widget_style"
         const val WIDGET_CORNER_RADIUS = "widget_corner_radius"
         const val WIDGET_OPACITY = "widget_opacity"

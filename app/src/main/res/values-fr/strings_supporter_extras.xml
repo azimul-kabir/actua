@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_themes">Thèmes</string>
+    <string name="settings_theme_pure_black">Noir pur</string>
+    <string name="settings_themes_note">Un thème change tous les fonds, cartes et couleurs, en mode clair et sombre. Noir pur ne change que le mode sombre et garde votre couleur d’accent. Choisir un thème désactive Material You.</string>
+    <string name="settings_palettes">Nord, Gruvbox, Solarized, Rosé Pine</string>
+    <string name="settings_palettes_about_description">Thèmes basés sur ces palettes, toutes sous licence MIT. Actua n’est ni affiliée à leurs auteurs ni approuvée par eux.</string>
+</resources>

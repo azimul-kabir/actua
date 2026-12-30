@@ -33,9 +33,6 @@ enum class CatppuccinFlavor(val displayName: String, val isDark: Boolean) {
     }
 }
 
-/** Budget status colors for a Catppuccin flavor: Green, Peach and Red, so the budget doesn't clash with the theme. */
-class CatppuccinStatusColors(val success: Color, val warning: Color, val danger: Color)
-
 /**
  * A supporter's Catppuccin theme (Play build): light mode is always Latte, dark mode is [darkFlavor], and
  * [accent] picks which of Catppuccin's 14 accents drives primary, secondary and tertiary. Based on the Catppuccin
@@ -44,7 +41,7 @@ class CatppuccinStatusColors(val success: Color, val warning: Color, val danger:
 data class CatppuccinTheme(
     val darkFlavor: CatppuccinFlavor = CatppuccinFlavor.Mocha,
     val accent: CatppuccinAccent = CatppuccinAccent.Mauve,
-) {
+) : FullTheme {
     init {
         require(darkFlavor.isDark) { "darkFlavor must be a dark flavor" }
     }
@@ -52,23 +49,37 @@ data class CatppuccinTheme(
     fun flavor(darkTheme: Boolean): CatppuccinFlavor = if (darkTheme) darkFlavor else CatppuccinFlavor.Latte
 
     /** The full Material 3 scheme for light or dark mode. */
-    fun colorScheme(darkTheme: Boolean): ColorScheme = CatppuccinScheme.build(
+    override fun colorScheme(darkTheme: Boolean): ColorScheme = CatppuccinScheme.build(
         palette = flavor(darkTheme).palette,
         counterpart = flavor(!darkTheme).palette,
         accent = accent,
         dark = darkTheme,
     )
 
-    fun statusColors(darkTheme: Boolean): CatppuccinStatusColors {
+    /** Green, Peach and Red of the flavor. */
+    override fun statusColors(darkTheme: Boolean): ThemeStatusColors {
         val palette = flavor(darkTheme).palette
-        return CatppuccinStatusColors(
+        return ThemeStatusColors(
             success = palette.accents.getValue(CatppuccinAccent.Green),
             warning = palette.accents.getValue(CatppuccinAccent.Peach),
             // The same tone the scheme uses for errors, so with a red accent "overspent" differs from ordinary progress.
             danger = CatppuccinScheme.errorColor(palette, accent),
         )
     }
+
+    override fun infoColor(darkTheme: Boolean): Color = flavor(darkTheme).palette.accents.getValue(CatppuccinAccent.Blue)
+
+    override fun chartSeries(darkTheme: Boolean): List<Color> =
+        flavor(darkTheme).palette.accents.let { accents -> CatppuccinChartOrder.map { accents.getValue(it) } }
 }
+
+/** Catppuccin accents in the order chart series take them, so neighboring series are far apart in hue. */
+private val CatppuccinChartOrder = listOf(
+    CatppuccinAccent.Blue, CatppuccinAccent.Peach, CatppuccinAccent.Green, CatppuccinAccent.Mauve,
+    CatppuccinAccent.Yellow, CatppuccinAccent.Teal, CatppuccinAccent.Pink, CatppuccinAccent.Sapphire,
+    CatppuccinAccent.Red, CatppuccinAccent.Lavender, CatppuccinAccent.Sky, CatppuccinAccent.Maroon,
+    CatppuccinAccent.Flamingo, CatppuccinAccent.Rosewater,
+)
 
 /** WCAG 2.x contrast ratio between two opaque colors. */
 internal fun contrastRatio(a: Color, b: Color): Double {
