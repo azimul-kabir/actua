@@ -12,6 +12,7 @@ class AppIconsTest {
         val enabled = AppIcon.entries.associateWith { it == initial }.toMutableMap()
         val changes = mutableListOf<Pair<AppIcon, Boolean>>()
         override var pending: AppIcon? = null
+        override var kept: AppIcon? = null
 
         override fun isEnabled(icon: AppIcon) = enabled.getValue(icon)
 
@@ -78,7 +79,7 @@ class AppIconsTest {
         val components = FakeComponents(AppIcon.Light)
         val icons = AppIcons(components)
 
-        icons.resetToDefault()
+        icons.putAway()
         assertEquals(AppIcon.Default, icons.current())
         icons.applyPending()
 
@@ -90,7 +91,7 @@ class AppIconsTest {
         val components = FakeComponents(AppIcon.Dark)
         val icons = AppIcons(components)
         SupporterPerks.clearRegistrations()
-        SupporterPerks.register(AppIcons.RESET_ID) { icons.resetToDefault() }
+        SupporterPerks.register(AppIcons.RESET_ID) { icons.putAway() }
         val perks = SupporterPerks(object : SupporterPerksStore {
             override var isSupporter = true
             override var lastCheckedAt = 0L
@@ -116,10 +117,50 @@ class AppIconsTest {
         val components = FakeComponents(AppIcon.Classic)
         val icons = AppIcons(components)
 
-        icons.resetToDefault()
+        icons.putAway()
 
         assertEquals(AppIcon.Classic, icons.current())
         assertFalse(icons.hasPending)
+    }
+
+    @Test
+    fun theSupporterIconComesBackWhenSupportReturns() {
+        val components = FakeComponents(AppIcon.Ocean)
+        val icons = AppIcons(components)
+
+        repeat(2) {
+            icons.putAway()
+            icons.applyPending()
+            assertEquals(AppIcon.Default, icons.current())
+
+            icons.bringBack()
+            icons.applyPending()
+            assertEquals(AppIcon.Ocean, icons.current())
+        }
+    }
+
+    @Test
+    fun supportReturningBeforeTheAppIsLeftChangesNothingInTheLauncher() {
+        val components = FakeComponents(AppIcon.Ocean)
+        val icons = AppIcons(components)
+
+        icons.putAway()
+        icons.bringBack()
+        icons.applyPending()
+
+        assertEquals(AppIcon.Ocean, icons.current())
+        assertTrue(components.changes.isEmpty())
+    }
+
+    @Test
+    fun aFreeIconChosenWhileLapsedIsNotReplacedWhenSupportReturns() {
+        val icons = AppIcons(FakeComponents(AppIcon.Ocean))
+
+        icons.putAway()
+        icons.choose(AppIcon.Classic)
+        icons.bringBack()
+
+        assertEquals(AppIcon.Classic, icons.current())
     }
 
     @Test

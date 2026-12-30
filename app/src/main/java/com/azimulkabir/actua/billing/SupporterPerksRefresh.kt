@@ -2,50 +2,28 @@ package com.azimulkabir.actua.billing
 
 import android.content.Context
 import com.azimulkabir.actua.data.preferences.AppIcons
-import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
-import com.azimulkabir.actua.ui.theme.AccentPalette
-import com.azimulkabir.actua.ui.theme.CatppuccinTheme
-import com.azimulkabir.actua.widget.WidgetCornerRadius
-import com.azimulkabir.actua.widget.WidgetLook
-import com.azimulkabir.actua.widget.WidgetLookPreferences
-import com.azimulkabir.actua.widget.WidgetStyle
 import com.azimulkabir.actua.widget.WidgetUpdater
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Registers how each supporter extra returns to its default when support lapses. Call once at app
- * start, before anything records the supporter status. Does nothing where Play billing is unavailable.
+ * Registers what has to happen when support lapses or returns. Every choice is kept through a lapse and only stops
+ * being applied; accent colors, themes, celebrations, the greeting and icons check the status where they are drawn,
+ * so only the launcher icon and the widgets need an action. Call once at app start, before anything records the
+ * supporter status. Does nothing where Play billing is unavailable.
  */
 fun registerSupporterExtras(context: Context) {
     if (!supporterPerksAvailable()) return
     val appContext = context.applicationContext
-    SupporterPerks.register(AppIcons.RESET_ID) { AppIcons(appContext).resetToDefault() }
-    SupporterPerks.register(WIDGET_STYLE_RESET_ID) {
-        // Every widget back to the default look: style, corner radius, opacity and each widget's own look.
-        DisplayPreferences(appContext).apply {
-            widgetStyle = WidgetStyle.Default
-            widgetCornerRadius = WidgetCornerRadius.System
-            widgetOpacity = WidgetLook.FULL_OPACITY
-        }
-        WidgetLookPreferences(appContext).clear()
-        WidgetUpdater.requestAll(appContext)
-    }
-    // The widget style is drawn only for a confirmed supporter, so widgets chosen before the first
-    // confirmation (a new device, a restore) are redrawn once Play confirms.
-    SupporterPerks.onGained(WIDGET_STYLE_RESET_ID) { WidgetUpdater.requestAllAsync(appContext) }
-    SupporterPerks.register(CELEBRATIONS_RESET_ID) { DisplayPreferences(appContext).celebrationsEnabled = false }
-    // The nickname is kept, so a returning supporter doesn't retype it.
-    SupporterPerks.register(GREETING_RESET_ID) { DisplayPreferences(appContext).greetingEnabled = true }
-    SupporterPerks.register(AccentPalette.RESET_ID) { DisplayPreferences(appContext).accent = AccentPalette.Violet }
-    // Back to Violet: the theme goes off. The flavor and accent picks stay, so a returning supporter finds them.
-    SupporterPerks.register(CatppuccinTheme.RESET_ID) { DisplayPreferences(appContext).catppuccinEnabled = false }
+    SupporterPerks.register(AppIcons.RESET_ID) { AppIcons(appContext).putAway() }
+    SupporterPerks.onGained(AppIcons.RESET_ID) { AppIcons(appContext).bringBack() }
+    // A widget takes its style and colors from the status when it is drawn, so either change redraws them once.
+    SupporterPerks.register(WIDGETS_ID) { WidgetUpdater.requestAllAsync(appContext) }
+    SupporterPerks.onGained(WIDGETS_ID) { WidgetUpdater.requestAllAsync(appContext) }
 }
 
-private const val WIDGET_STYLE_RESET_ID = "widget_style"
-private const val CELEBRATIONS_RESET_ID = "celebrations"
-private const val GREETING_RESET_ID = "greeting"
+private const val WIDGETS_ID = "widgets"
 private const val PLAY_ANSWER_TIMEOUT_MILLIS = 30_000L
 
 /**

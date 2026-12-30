@@ -289,9 +289,6 @@ enum class AccentPalette(private val light: AccentColors?, private val dark: Acc
         /** The fixed palettes: every one but Violet (Actua's own scheme) and Custom (derived from a picked color). */
         val presets: List<AccentPalette> get() = entries - Violet - Custom
 
-        /** The id the accent registers its supporter-status reset under. */
-        const val RESET_ID = "accent"
-
         fun fromName(name: String?): AccentPalette = entries.firstOrNull { it.name == name } ?: Violet
     }
 }

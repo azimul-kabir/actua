@@ -41,7 +41,7 @@ data class WidgetLookOverride(val style: WidgetStyle? = null, val radius: Widget
 
 /**
  * The look that is drawn. Only a supporter on a build with supporter extras gets anything but [WidgetLook.Default],
- * whether or not the reset has run, the same way [effectiveWidgetStyle] gates the style. [override] is the widget's own
+ * the stored look being kept through a lapse, the same way [effectiveWidgetStyle] gates the style. [override] is the widget's own
  * look on top of the [global] one. Before Android 12 ([tintAvailable] false) a widget can't be tinted, so the styles
  * that need it fall back to Default and the radius and opacity stay as they were.
  */
@@ -111,11 +111,6 @@ class WidgetLookPreferences(context: Context) {
 
     fun remove(widgetIds: IntArray) {
         values.edit().apply { widgetIds.forEach { remove("style_$it"); remove("radius_$it"); remove("opacity_$it") } }.apply()
-    }
-
-    /** Forgets every widget's own look, for the supporter-status reset. */
-    fun clear() {
-        values.edit().clear().apply()
     }
 
     private companion object { const val NAME = "widget_look_preferences" }

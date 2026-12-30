@@ -343,7 +343,7 @@ internal object WidgetStyles {
 /**
  * The widget style that is drawn: the [stored] choice only for a supporter on the Play build, and not
  * Accent-tinted where it cannot be tinted. The cached supporter status is what gates it, so a stored style
- * of someone who is not (or no longer) a supporter is never drawn, whether or not its reset has run.
+ * of someone who is not (or no longer) a supporter is kept but never drawn.
  */
 internal fun effectiveWidgetStyle(
     perksAvailable: Boolean,

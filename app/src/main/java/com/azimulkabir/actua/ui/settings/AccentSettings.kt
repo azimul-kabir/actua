@@ -102,6 +102,9 @@ internal fun AccentSettings(
     var accent by remember { mutableStateOf(preferences.accent) }
     var customColor by remember { mutableStateOf(preferences.customAccentColor) }
     var catppuccinOn by remember { mutableStateOf(preferences.catppuccinEnabled) }
+    // A lapsed supporter's colors are kept but not applied, so Violet is what is marked for them.
+    val shownAccent = if (isSupporter) accent else AccentPalette.Violet
+    val catppuccinShown = catppuccinOn && isSupporter
     val materialYouAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val choices = buildList<AccentChoice> {
@@ -123,7 +126,7 @@ internal fun AccentSettings(
                     val locked = choice is AccentChoice.Palette && choice.accent != AccentPalette.Violet && !isSupporter
                     val selected = when (choice) {
                         AccentChoice.MaterialYou -> useDynamicColor
-                        is AccentChoice.Palette -> !useDynamicColor && !catppuccinOn && choice.accent == accent
+                        is AccentChoice.Palette -> !useDynamicColor && !catppuccinShown && choice.accent == shownAccent
                     }
                     AccentTile(
                         label = stringResource(

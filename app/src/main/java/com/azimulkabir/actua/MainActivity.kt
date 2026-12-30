@@ -39,7 +39,7 @@ import com.azimulkabir.actua.ui.theme.LocalLayoutStyle
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeState
 import com.azimulkabir.actua.ui.budget.LocalBudgetSwipeState
-import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.AppLook
 import com.azimulkabir.actua.ui.theme.ActuaTheme
 import com.azimulkabir.actua.ui.theme.CategoryStatusColorState
 import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
@@ -85,26 +85,16 @@ class MainActivity : AppCompatActivity() {
             val layoutStyleState = remember { LayoutStyleState(this) }
             val designStyleState = remember { DesignStyleState(this) }
             val budgetSwipeState = remember { BudgetSwipeState(this) }
-            var accent by remember { mutableStateOf(DisplayPreferences(this).accent) }
-            var customAccent by remember { mutableStateOf(DisplayPreferences(this).customAccentColor) }
-            var catppuccin by remember { mutableStateOf(DisplayPreferences(this).catppuccinTheme()) }
-            // Follows the preferences so a pick on the Settings page, or a reset when supporter
-            // status lapses, applies right away without recreating the activity.
+            var look by remember { mutableStateOf(AppLook.applied(this)) }
+            // Follows the preferences and the supporter status, so a pick on the Settings page, or support
+            // lapsing or returning, applies right away without recreating the activity.
             DisposableEffect(Unit) {
-                val display = DisplayPreferences(this@MainActivity)
-                val stopObserving = display.observeAccentSource {
-                    accent = display.accent
-                    customAccent = display.customAccentColor
-                    catppuccin = display.catppuccinTheme()
-                }
-                onDispose(stopObserving)
+                onDispose(AppLook.observe(this@MainActivity) { look = AppLook.applied(this@MainActivity) })
             }
             ActuaTheme(
                 appearance = appearance,
                 dynamicColor = useDynamicColor,
-                accent = if (supporterPerksAvailable()) accent else AccentPalette.Violet,
-                customAccent = if (supporterPerksAvailable()) customAccent else null,
-                catppuccin = if (supporterPerksAvailable()) catppuccin else null,
+                look = look,
                 design = designStyleState.style,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {
@@ -203,9 +193,8 @@ class MainActivity : AppCompatActivity() {
      * away instead of the default one (the theme sets it again once Compose is running).
      */
     private fun applyCatppuccinWindowBackground() {
-        if (!supporterPerksAvailable()) return
+        val theme = AppLook.applied(this).catppuccin ?: return
         val display = DisplayPreferences(this)
-        val theme = display.catppuccinTheme() ?: return
         val dark = when (display.appearance) {
             "Dark" -> true
             "Light" -> false

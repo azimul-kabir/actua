@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.preferences
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.azimulkabir.actua.billing.SupportPurchaseState
 
@@ -8,6 +9,9 @@ import com.azimulkabir.actua.billing.SupportPurchaseState
 interface SupporterPerksStore {
     var isSupporter: Boolean
     var lastCheckedAt: Long
+
+    /** Calls [onChange] whenever [isSupporter] changes. Returns how to stop. */
+    fun observe(onChange: () -> Unit): () -> Unit = {}
 }
 
 private class SharedPreferencesSupporterPerksStore(context: Context) : SupporterPerksStore {
@@ -20,6 +24,12 @@ private class SharedPreferencesSupporterPerksStore(context: Context) : Supporter
     override var lastCheckedAt: Long
         get() = preferences.getLong(LAST_CHECKED_AT, 0L)
         set(value) = preferences.edit { putLong(LAST_CHECKED_AT, value) }
+
+    override fun observe(onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == IS_SUPPORTER) onChange() }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private companion object {
         const val PREFERENCES_NAME = "supporter_perks"
@@ -34,9 +44,10 @@ private class SharedPreferencesSupporterPerksStore(context: Context) : Supporter
  * the cache is refreshed whenever a billing manager has confirmed the user's purchases, and at
  * most once a day at app start. It never touches budget data and is never sent anywhere.
  *
- * Extras are cosmetic only. Each one registers a reset with [register]; when the status turns
- * from supporter to non-supporter (a refund or a lapsed subscription), [resetAll] puts every
- * extra back to its default.
+ * Extras are cosmetic only and follow one rule: a stored choice is only applied for a supporter, and a
+ * lapse (a refund or an ended subscription) never changes it, so the look comes back with the status.
+ * Most extras check [isSupporter] where they are drawn. One that has to act on a change, such as the
+ * launcher icon or the widgets, registers what to do with [register] and [onGained].
  */
 class SupporterPerks(private val store: SupporterPerksStore) {
     constructor(context: Context) : this(SharedPreferencesSupporterPerksStore(context))
@@ -44,13 +55,16 @@ class SupporterPerks(private val store: SupporterPerksStore) {
     /** The last status Play confirmed. False until the first check. */
     val isSupporter: Boolean get() = store.isSupporter
 
+    /** Calls [onChange] whenever [isSupporter] changes. Returns how to stop; keep it while observing. */
+    fun observe(onChange: () -> Unit): () -> Unit = store.observe(onChange)
+
     /** Whether the last check is old enough that the app-start check should run again. */
     fun isCheckDue(nowMillis: Long = System.currentTimeMillis()): Boolean =
         nowMillis - store.lastCheckedAt >= CHECK_INTERVAL_MILLIS
 
     /**
      * Stores [isSupporter] as confirmed by Play at [nowMillis]. Returns true when this turned a
-     * supporter into a non-supporter, in which case every extra has been reset. When it turned a
+     * supporter into a non-supporter, in which case the actions from [register] have run. When it turned a
      * non-supporter into a supporter, the actions from [onGained] have run.
      */
     fun record(isSupporter: Boolean, nowMillis: Long = System.currentTimeMillis()): Boolean {
@@ -72,7 +86,7 @@ class SupporterPerks(private val store: SupporterPerksStore) {
 
         private val resets = linkedMapOf<String, () -> Unit>()
 
-        /** Registers how the extra called [id] returns to its default. Registering again replaces it. */
+        /** Registers how the extra called [id] stops being applied, keeping the choice. Registering again replaces it. */
         @Synchronized
         fun register(id: String, reset: () -> Unit) {
             resets[id] = reset
@@ -94,7 +108,7 @@ class SupporterPerks(private val store: SupporterPerksStore) {
             actions.forEach { it() }
         }
 
-        /** Resets every registered extra to its default. */
+        /** Stops applying every registered extra. */
         fun resetAll() {
             val actions = synchronized(this) { resets.values.toList() }
             actions.forEach { it() }
