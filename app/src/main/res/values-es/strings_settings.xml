@@ -340,7 +340,6 @@
 <string name="widget_look_reset">Usar el aspecto de todos los widgets</string>
 <string name="widget_look_screen_title">Aspecto del widget</string>
 <string name="settings_celebrations">Celebraciones</string>
-<string name="settings_celebrations_description">Una breve lluvia de confeti cuando Disponible para presupuestar llega a cero o terminas una conciliación. Se omite si las animaciones están desactivadas.</string>
 <string name="settings_accent_note">Elegir un color de acento desactiva Material You. Violeta y Material You son gratuitos para todos; los demás colores son para colaboradores de Actua.</string>
 <string name="settings_accent_material_you">Material You (dispositivo)</string>
     <string name="settings_support_options_section">Formas de apoyar</string>

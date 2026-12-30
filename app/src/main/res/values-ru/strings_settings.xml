@@ -357,7 +357,6 @@
     <string name="widget_look_reset">Использовать этот вид для всех виджетов</string>
     <string name="widget_look_screen_title">Внешний вид виджета</string>
     <string name="settings_celebrations">Праздничные эффекты</string>
-    <string name="settings_celebrations_description">Короткий всплеск конфетти, когда «Готово к распределению» достигает нуля или вы завершаете сверку. Пропускается, если анимации отключены.</string>
     <string name="settings_accent_note">Выбор акцентного цвета отключает Material You. Фиолетовый и Material You доступны всем; остальные цвета — для сторонников Actua.</string>
     <string name="settings_accent_material_you">Material You (устройство)</string>
     <string name="settings_support_options_section">Способы поддержки</string>

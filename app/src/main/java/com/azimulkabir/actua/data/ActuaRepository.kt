@@ -78,6 +78,7 @@ import com.azimulkabir.actua.data.location.PayeeLocationWriter
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import com.azimulkabir.actua.data.importing.ImportMatch
 import com.azimulkabir.actua.data.importing.importedPayeeName
+import com.azimulkabir.actua.model.LocalWrites
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
@@ -147,6 +148,7 @@ import com.azimulkabir.actua.data.schedules.sortedForDisplay
 import com.azimulkabir.actua.model.BudgetScheduleFunding
 import com.azimulkabir.actua.widget.WidgetUpdater
 import kotlinx.coroutines.CancellationException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -173,6 +175,9 @@ const val LOAN_ESCROW_PAYEE = "Escrow"
 /** The Reports page that lists every custom report. */
 private const val SAVED_REPORTS_PAGE_ID = "saved-reports"
 
+/** Numbers each opened repository, so changes in one budget are never read as changes in another. */
+private val writeSources = AtomicInteger()
+
 class ActuaRepository(context: Context) {
     private val appContext = context.applicationContext
     private val supportPrompt = SupportPromptPreferences(context)
@@ -183,7 +188,14 @@ class ActuaRepository(context: Context) {
         if (syncDeferrals > 0) syncRequestedWhileDeferred = true else notifyWrite()
     }
 
+    private val writeSource = writeSources.incrementAndGet()
+    private val writeCount = AtomicInteger()
+
+    /** The changes made through this repository so far, which a sync never adds to. */
+    val localWrites: LocalWrites get() = LocalWrites(writeSource, writeCount.get())
+
     private fun notifyWrite() {
+        writeCount.incrementAndGet()
         ActualSyncScheduler.scheduleMutation(appContext)
         WidgetUpdater.requestAllAsync(appContext)
     }

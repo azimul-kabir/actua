@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">停止试用%1$s</string>
     <string name="look_trial_running">正在试用%1$s。10 分钟后会恢复您自己的外观。</string>
     <string name="look_trial_ended">时间已到，已恢复您自己的外观。</string>
+    <string name="settings_celebrations_summary">当您在预算中达成目标时显示的简短效果。关闭动画时将跳过。</string>
+    <string name="settings_celebration_effect">效果</string>
+    <string name="settings_celebration_effect_description">选择后会播放一次</string>
+    <string name="settings_celebration_confetti">彩纸</string>
+    <string name="settings_celebration_fireworks">烟花</string>
+    <string name="settings_celebration_coins">金币</string>
+    <string name="settings_celebration_ready">全部分配完毕</string>
+    <string name="settings_celebration_ready_description">“待预算”降为零</string>
+    <string name="settings_celebration_reconciled">账户已对账</string>
+    <string name="settings_celebration_reconciled_description">您完成对账</string>
+    <string name="settings_celebration_goal">目标达成</string>
+    <string name="settings_celebration_goal_description">某个类别已存满其储蓄目标或按日期目标的全部金额</string>
+    <string name="settings_celebration_debt">贷款或信用卡已还清</string>
+    <string name="settings_celebration_debt_description">贷款还清，或带有上期账单之前欠款的信用卡还清时。每月全额还款的信用卡不会触发。</string>
+    <string name="settings_celebration_month">本月未超预算</string>
+    <string name="settings_celebration_month_description">某个月结束时没有任何类别超支。会在您下次打开 Actua 时播放。</string>
 </resources>

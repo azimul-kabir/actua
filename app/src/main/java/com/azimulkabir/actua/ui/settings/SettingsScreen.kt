@@ -1,5 +1,8 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.ui.celebrations.Celebration
+import com.azimulkabir.actua.ui.celebrations.CelebrationEffect
+import com.azimulkabir.actua.ui.celebrations.LocalCelebrationPreview
 import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
@@ -1723,12 +1726,13 @@ internal fun SupporterExtras(
             var celebrations by remember { mutableStateOf(DisplayPreferences(context).celebrationsEnabled) }
             SettingsToggle(
                 stringResource(R.string.settings_celebrations),
-                stringResource(R.string.settings_celebrations_description),
+                stringResource(R.string.settings_celebrations_summary),
                 celebrations,
             ) {
                 celebrations = it
                 DisplayPreferences(context).celebrationsEnabled = it
             }
+            DependentSettings(celebrations) { CelebrationSettings() }
         } else {
             SupporterExtraRow(
                 icon = Icons.Outlined.Lock,
@@ -1752,6 +1756,56 @@ internal fun SupporterExtras(
             )
         }
     }
+}
+
+/** The effect to celebrate with, and a switch for each thing worth celebrating. */
+@Composable
+private fun CelebrationSettings() {
+    val context = LocalContext.current
+    val preferences = remember { DisplayPreferences(context) }
+    val preview = LocalCelebrationPreview.current
+    var effect by remember { mutableStateOf(CelebrationEffect.fromKey(preferences.celebrationEffect)) }
+    SettingsDivider()
+    SettingsChoice(
+        stringResource(R.string.settings_celebration_effect),
+        effect.key,
+        CelebrationEffect.entries.map { SettingsChoiceOption(it.key, stringResource(celebrationEffectLabelRes(it))) },
+        preview = stringResource(R.string.settings_celebration_effect_description),
+    ) { key ->
+        effect = CelebrationEffect.fromKey(key)
+        preferences.celebrationEffect = key
+        preview(effect)
+    }
+    Celebration.entries.forEach { celebration ->
+        val (label, detail) = celebrationLabels(celebration)
+        var enabled by remember(celebration) { mutableStateOf(preferences.celebrates(celebration.key)) }
+        SettingsDivider()
+        SettingsToggle(stringResource(label), stringResource(detail), enabled) {
+            enabled = it
+            preferences.setCelebrates(celebration.key, it)
+        }
+    }
+}
+
+@StringRes
+private fun celebrationEffectLabelRes(effect: CelebrationEffect): Int = when (effect) {
+    CelebrationEffect.Confetti -> R.string.settings_celebration_confetti
+    CelebrationEffect.Fireworks -> R.string.settings_celebration_fireworks
+    CelebrationEffect.Coins -> R.string.settings_celebration_coins
+}
+
+/** The switch's label and description. */
+private fun celebrationLabels(celebration: Celebration): Pair<Int, Int> = when (celebration) {
+    Celebration.ReadyToBudget ->
+        R.string.settings_celebration_ready to R.string.settings_celebration_ready_description
+    Celebration.Reconciled ->
+        R.string.settings_celebration_reconciled to R.string.settings_celebration_reconciled_description
+    Celebration.GoalReached ->
+        R.string.settings_celebration_goal to R.string.settings_celebration_goal_description
+    Celebration.DebtPaidOff ->
+        R.string.settings_celebration_debt to R.string.settings_celebration_debt_description
+    Celebration.MonthWithinBudget ->
+        R.string.settings_celebration_month to R.string.settings_celebration_month_description
 }
 
 /** The accent color row: the current palette, or Material You when it is on. Opens the accent picker. */

@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">%1$sの試用を終了</string>
     <string name="look_trial_running">%1$sを試しています。10分後に元の外観に戻ります。</string>
     <string name="look_trial_ended">時間になったため、元の外観に戻りました。</string>
+    <string name="settings_celebrations_summary">予算で何かを達成したときの短い演出です。アニメーションがオフのときは表示されません。</string>
+    <string name="settings_celebration_effect">演出</string>
+    <string name="settings_celebration_effect_description">選ぶと一度再生されます</string>
+    <string name="settings_celebration_confetti">紙吹雪</string>
+    <string name="settings_celebration_fireworks">花火</string>
+    <string name="settings_celebration_coins">コイン</string>
+    <string name="settings_celebration_ready">すべて割り当て済み</string>
+    <string name="settings_celebration_ready_description">「未割り当て」がゼロになったとき</string>
+    <string name="settings_celebration_reconciled">口座の照合完了</string>
+    <string name="settings_celebration_reconciled_description">照合を終えたとき</string>
+    <string name="settings_celebration_goal">目標達成</string>
+    <string name="settings_celebration_goal_description">カテゴリーの残高が貯蓄目標または期日付き目標の全額に届いたとき</string>
+    <string name="settings_celebration_debt">ローンまたはカードの完済</string>
+    <string name="settings_celebration_debt_description">ローンを完済したとき、または前回の明細より前からの残高があるカードを完済したとき。毎月全額を支払うカードでは表示されません。</string>
+    <string name="settings_celebration_month">予算内で終えた月</string>
+    <string name="settings_celebration_month_description">使いすぎたカテゴリーがないまま月が終わったとき。次に Actua を開くと表示されます。</string>
 </resources>

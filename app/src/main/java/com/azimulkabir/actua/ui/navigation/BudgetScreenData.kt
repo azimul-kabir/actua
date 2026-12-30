@@ -6,6 +6,7 @@ import com.azimulkabir.actua.data.budget.BudgetMonths
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.model.BudgetScheduleFunding
+import com.azimulkabir.actua.model.LocalWrites
 import java.time.YearMonth
 
 /** Everything the Budget screen reads for one [month], loaded together in one pass. */
@@ -18,6 +19,8 @@ internal data class BudgetMonthData(
     val monthRange: ClosedRange<YearMonth>?,
     /** The days each budget month covers. */
     val months: BudgetMonths = BudgetMonths.CALENDAR,
+    /** Tells a change made here from one a sync brought. */
+    val localWrites: LocalWrites = LocalWrites(),
 ) {
     companion object {
         /** What shows before the first load, and for a budget that has not loaded yet. */
@@ -39,6 +42,7 @@ internal data class BudgetMonthData(
             note = repository.monthNote(month),
             monthRange = repository.budgetMonthRange(),
             months = repository.budgetMonths(),
+            localWrites = repository.localWrites,
         )
     }
 }

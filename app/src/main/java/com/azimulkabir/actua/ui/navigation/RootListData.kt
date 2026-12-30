@@ -4,6 +4,7 @@ import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.LoanStatus
+import com.azimulkabir.actua.model.LocalWrites
 import com.azimulkabir.actua.model.PickerChoices
 
 /** The account, payee, category, credit card and loan lists the root screen shares, loaded in one pass. */
@@ -17,6 +18,8 @@ internal data class RootListData(
     val creditCards: List<CreditCardStatus>,
     val loans: List<LoanStatus>,
     val loanSnoozedMonths: Map<String, String>,
+    /** Tells a change made here from one a sync brought. */
+    val localWrites: LocalWrites = LocalWrites(),
 ) {
     companion object {
         /** What shows before the first load, and for a budget that has not loaded yet. */
@@ -46,6 +49,7 @@ internal data class RootListData(
                 creditCards = repository.creditCards(),
                 loans = loans,
                 loanSnoozedMonths = repository.snoozedMonthsOf(loans),
+                localWrites = repository.localWrites,
             )
         }
     }
