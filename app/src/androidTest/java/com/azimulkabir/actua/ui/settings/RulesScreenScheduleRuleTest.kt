@@ -111,7 +111,7 @@ class RulesScreenScheduleRuleTest {
         compose.onNodeWithText("Set Type to Income").assertExists()
         compose.onNodeWithText("set type").assertExists()
         compose.onNodeWithText("Expense").performScrollTo().performClick()
-        compose.onNodeWithText("Save rule").performScrollTo().performClick()
+        compose.onNodeWithText("Save rule").performClick()
 
         assertEquals(listOf(RuleTransactionType.EXPENSE.action()), saved!!.actions)
     }
