@@ -211,7 +211,9 @@ import com.azimulkabir.actua.ui.components.ActuaSheetAction
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaNoteEditorSheet
 import com.azimulkabir.actua.ui.components.ActuaCardDivider
+import com.azimulkabir.actua.ui.components.CategoryIconLabel
 import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
+import com.azimulkabir.actua.ui.components.categoryIconSlotWidth
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.ui.theme.AmountTypography
@@ -2156,9 +2158,12 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                 } ?: Spacer(Modifier.height(7.dp))
             }
             val category = presentation.categoryLabel.takeUnless { upcoming }
+            // Empty while category icons are off. Classic shows the name alone.
+            val categoryIcon = if (isExpressive()) transaction.categoryId?.let(LocalCategoryEmojis.current::get) else null
             if (transaction.notes.isNotBlank()) {
                 TransactionCategoryAndNote(
                     category = category,
+                    categoryIcon = categoryIcon,
                     notes = transaction.notes,
                     transfer = transaction.type == Type.TRANSFER,
                     onCategoryClick = pillClick,
@@ -2166,7 +2171,7 @@ fun TransactionRow(transaction: Transaction, hideDecimalPlaces: Boolean,
                     modifier = Modifier.padding(top = if (upcoming || presentation.transferContext != null) 7.dp else 0.dp),
                 )
             } else if (category != null) {
-                CategoryChip(category, transaction.type == Type.TRANSFER, onClick = pillClick)
+                CategoryChip(category, transaction.type == Type.TRANSFER, icon = categoryIcon, onClick = pillClick)
             }
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -2333,6 +2338,7 @@ private val PillLineGap = 4.dp
 @Composable
 private fun TransactionCategoryAndNote(
     category: String?,
+    categoryIcon: String?,
     notes: String,
     transfer: Boolean,
     tagColors: Map<String, String>,
@@ -2372,9 +2378,10 @@ private fun TransactionCategoryAndNote(
             }
         }
     }
+    val iconWidth = if (categoryIcon != null) categoryIconSlotWidth(style) else 0.dp
     BoxWithConstraints(modifier) {
-        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp) = with(density) {
-            val pillWidth = size.width.toDp() + CategoryChipHorizontalPadding * 2
+        fun chipPlaceholder(size: IntSize, maxPillWidth: Dp, iconWidth: Dp = 0.dp) = with(density) {
+            val pillWidth = size.width.toDp() + iconWidth + CategoryChipHorizontalPadding * 2
             Placeholder(
                 width = minOf(pillWidth, maxPillWidth).toSp(),
                 height = (size.height.toDp() + CategoryChipVerticalPadding * 2).toSp(),
@@ -2384,8 +2391,9 @@ private fun TransactionCategoryAndNote(
         val contents = buildMap {
             if (category != null && categorySize != null) {
                 // Long category names still leave room for the note on the first line.
-                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f)) {
-                    CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true, onClick = onCategoryClick)
+                put(InlineTransactionCategory, InlineTextContent(chipPlaceholder(categorySize, maxWidth * 0.65f, iconWidth)) {
+                    CategoryChip(category, transfer, Modifier.fillMaxSize().clearAndSetSemantics {}, singleLine = true,
+                        icon = categoryIcon, onClick = onCategoryClick)
                 })
             }
             tagSizes.forEach { (index, size) ->
@@ -2435,7 +2443,7 @@ private fun TransactionNoteParagraph(
 
 @Composable
 private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = Modifier, singleLine: Boolean = false,
-    onClick: (() -> Unit)? = null) {
+    icon: String? = null, onClick: (() -> Unit)? = null) {
     Surface(
         // A transfer's pill opens the other side of the transfer, as Actual's transfer arrow does.
         modifier = if (onClick != null) modifier.clip(actuaPillShape()).clickable(onClick = onClick) else modifier,
@@ -2444,7 +2452,7 @@ private fun CategoryChip(label: String, transfer: Boolean, modifier: Modifier = 
             else MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = actuaPillShape(),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium,
+        CategoryIconLabel(label, icon, reserveSlot = icon != null, style = MaterialTheme.typography.bodyMedium,
             color = if (transfer) MaterialTheme.colorScheme.onSecondaryContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = if (singleLine) 1 else Int.MAX_VALUE,

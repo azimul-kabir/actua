@@ -70,6 +70,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
   before the 25th moves to the month before, tapping Spent lists only those dates, and the Budget widget shows the dates.
   Change the day and check the Budget tab updates by itself. A second device shows the same amounts after it syncs.
   Turn it off; every amount returns to what it was before.
+- [ ] In the new design with category icons on, transaction rows show the icon inside the category pill, with and without a note, at the largest text size too. Turning the icons off removes them.
 - [ ] Icon sync: choose a category icon and an account icon, sync, and open the same budget on a second
   device or in Actuali; both icons show there. Clear one and sync; it clears on the other device. With an
   icon chosen on an older build, update and check it is still shown and appears on the second device.
