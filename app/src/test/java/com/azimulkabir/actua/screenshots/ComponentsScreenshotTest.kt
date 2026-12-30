@@ -35,12 +35,15 @@ import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
 import com.azimulkabir.actua.ui.components.ActuaFormRow
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
+import com.azimulkabir.actua.ui.components.ActuaMenuItem
 import com.azimulkabir.actua.ui.components.ActuaOutlinedButton as OutlinedButton
 import com.azimulkabir.actua.ui.components.ActuaPrimaryActionBar
+import com.azimulkabir.actua.ui.components.ActuaRaisedGroupedMenu
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
+import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import com.azimulkabir.actua.ui.components.BudgetTypeConfirmDialog
@@ -90,6 +93,26 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
         }
         menu.show()
         screen.capture("add-menu")
+    }
+
+    @Test fun groupedMenu() {
+        screen.setContent {
+            Box(Modifier.fillMaxSize().padding(24.dp)) {
+                ActuaRaisedGroupedMenu(expanded = true, onDismissRequest = {}) {
+                    group {
+                        ActuaMenuItem("Edit", Icons.Outlined.Edit) {}
+                    }
+                    group {
+                        ActuaSwitchMenuItem("Group by date", checked = true, onCheckedChange = {}, icon = Icons.Outlined.CalendarMonth)
+                        ActuaSwitchMenuItem("Show notes", checked = false, onCheckedChange = {}, icon = Icons.AutoMirrored.Outlined.Notes)
+                    }
+                    group {
+                        ActuaMenuItem("Payments", Icons.Outlined.Payments) {}
+                    }
+                }
+            }
+        }
+        screen.captureWithDialogs("menu")
     }
 
     /** Only wide windows in the Expressive design have the rail. */

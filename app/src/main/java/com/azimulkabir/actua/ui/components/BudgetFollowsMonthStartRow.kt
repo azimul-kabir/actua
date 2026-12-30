@@ -2,10 +2,8 @@ package com.azimulkabir.actua.ui.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,13 +42,13 @@ fun BudgetFollowsMonthStartRow(rule: MonthStartRule, follows: Boolean, onChange:
         },
         onClick = if (enabled) ({ change(!follows) }) else null,
     )
-    if (confirming) AlertDialog(
+    if (confirming) ActuaAlertDialog(
         onDismissRequest = { confirming = false },
         title = { Text(stringResource(R.string.budget_follows_month_start_confirm_title)) },
         text = { Text(stringResource(R.string.budget_follows_month_start_confirm_body)) },
         confirmButton = {
-            TextButton(onClick = { confirming = false; onChange(true) }) { Text(stringResource(R.string.budget_follows_month_start_confirm)) }
+            ActuaTextButton(onClick = { confirming = false; onChange(true) }) { Text(stringResource(R.string.budget_follows_month_start_confirm)) }
         },
-        dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.common_cancel)) } },
+        dismissButton = { ActuaTextButton(onClick = { confirming = false }) { Text(stringResource(R.string.common_cancel)) } },
     )
 }

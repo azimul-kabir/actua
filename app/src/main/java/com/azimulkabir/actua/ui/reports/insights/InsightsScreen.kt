@@ -115,6 +115,7 @@ import com.azimulkabir.actua.ui.reports.charts.rememberChartPalette
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaGroupedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -453,12 +454,15 @@ private fun AccountsChip(
             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp)) },
             modifier = Modifier.testTag("insightsAccounts"),
         )
-        DropdownMenu(expanded = accountsOpen, onDismissRequest = { accountsOpen = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_budget)) }, onClick = { accountsOpen = false; onAccountChoice(null) })
-            DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_all)) }, onClick = { accountsOpen = false; onAccountChoice(ALL_ACCOUNTS) })
-            if (accountNames.isNotEmpty()) HorizontalDivider()
-            accountNames.forEach { (id, name) ->
-                DropdownMenuItem(text = { Text(name) }, onClick = { accountsOpen = false; onAccountChoice(id) })
+        ActuaGroupedDropdownMenu(expanded = accountsOpen, onDismissRequest = { accountsOpen = false }) {
+            group {
+                DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_budget)) }, onClick = { accountsOpen = false; onAccountChoice(null) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.insights_accounts_all)) }, onClick = { accountsOpen = false; onAccountChoice(ALL_ACCOUNTS) })
+            }
+            if (accountNames.isNotEmpty()) group {
+                accountNames.forEach { (id, name) ->
+                    DropdownMenuItem(text = { Text(name) }, onClick = { accountsOpen = false; onAccountChoice(id) })
+                }
             }
         }
     }

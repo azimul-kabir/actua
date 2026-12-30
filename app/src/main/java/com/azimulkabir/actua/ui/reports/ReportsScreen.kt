@@ -106,6 +106,7 @@ import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaGroupedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import org.json.JSONObject
@@ -1310,16 +1311,17 @@ private fun DrillDownHeader(
                     ) {
                         Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = stringResource(R.string.report_transactions_sort))
                     }
-                    DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                        DrillDownSortOrder.entries.forEach { order ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(order.labelRes)) },
-                                selected = order == sortOrder,
-                                onClick = { sortMenuOpen = false; onSortOrderChange(order) },
-                            )
+                    ActuaGroupedDropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        group {
+                            DrillDownSortOrder.entries.forEach { order ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(order.labelRes)) },
+                                    selected = order == sortOrder,
+                                    onClick = { sortMenuOpen = false; onSortOrderChange(order) },
+                                )
+                            }
                         }
-                        if (sortOrder == DrillDownSortOrder.DATE_DESC || sortOrder == DrillDownSortOrder.DATE_ASC) {
-                            HorizontalDivider()
+                        if (sortOrder == DrillDownSortOrder.DATE_DESC || sortOrder == DrillDownSortOrder.DATE_ASC) group {
                             ActuaSwitchMenuItem(stringResource(R.string.transactions_group_by_date), groupByDay, onGroupByDayChange)
                         }
                     }
@@ -1610,25 +1612,26 @@ private fun DashboardPicker(
                 onClick = if (pages.size > 1 || onCreatePage != null) ({ onOpenChange(true) }) else null,
             )
         }
-        DropdownMenu(
+        ActuaGroupedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { onOpenChange(false) },
             modifier = Modifier.width(anchorWidthDp),
-            shape = MaterialTheme.shapes.medium,
+            classicShape = MaterialTheme.shapes.medium,
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ) {
-            pages.forEach { page ->
-                DropdownMenuItem(
-                    text = {
-                        Text(page.name, style = MaterialTheme.typography.titleMedium,
-                            fontWeight = if (page.id == selected.id) FontWeight.SemiBold else FontWeight.Normal)
-                    },
-                    onClick = { onSelect(page.id) },
-                    selected = page.id == selected.id,
-                )
+            group {
+                pages.forEach { page ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(page.name, style = MaterialTheme.typography.titleMedium,
+                                fontWeight = if (page.id == selected.id) FontWeight.SemiBold else FontWeight.Normal)
+                        },
+                        onClick = { onSelect(page.id) },
+                        selected = page.id == selected.id,
+                    )
+                }
             }
-            if (onCreatePage != null || onRenamePage != null || onDeletePage != null) {
-                HorizontalDivider()
+            if (onCreatePage != null || onRenamePage != null || onDeletePage != null) group {
                 if (onCreatePage != null) {
                     DropdownMenuItem(
                         text = { Text("New dashboard page...") },

@@ -7,4 +7,9 @@
         <item name="android:windowBackground">@color/actua_window_background</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/actua_window_background</item>
     </style>
+
+    <!-- Dialogs in the Expressive design; how they open is drawn by ActuaDialogs.kt. -->
+    <style name="Animation.Actua.ExpressiveDialog" parent="">
+        <item name="android:windowExitAnimation">@anim/expressive_dialog_exit</item>
+    </style>
 </resources>

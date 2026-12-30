@@ -138,7 +138,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.azimulkabir.actua.ui.components.ActuaTonalButton as FilledTonalButton
 import com.azimulkabir.actua.ui.components.ActuaFilterChip as FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.components.ActuaTopBarButton
@@ -276,7 +275,7 @@ import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.transactions.TransactionDetailsSheet
 import com.azimulkabir.actua.ui.transactions.PickerTextField
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
-import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaGroupedDropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenuItem as DropdownMenuItem
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
 import java.text.NumberFormat
@@ -4059,27 +4058,30 @@ private fun CategoryDetailsScreen(
                     IconButton(onClick = { overflowOpen = true }) {
                         Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.budget_category_options))
                     }
-                    DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(if (favorite) stringResource(R.string.budget_remove_favorite)
-                            else stringResource(R.string.budget_add_favorite)) },
-                            leadingIcon = { Icon(if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder, null) },
-                            onClick = { overflowOpen = false; onFavoriteChange(!favorite) },
-                        )
-                        DropdownMenuItem(text = { Text(stringResource(R.string.budget_transactions_month)) }, onClick = {
-                            overflowOpen = false; onTransactionsThisMonth()
-                        })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.budget_rename_category)) }, onClick = {
-                            overflowOpen = false; onRename()
-                        })
-                        DropdownMenuItem(text = { Text(if (hidden) stringResource(R.string.budget_unhide_category)
-                        else stringResource(R.string.budget_hide_category)) }, onClick = {
-                            overflowOpen = false; onSetHidden(!hidden)
-                        })
-                        HorizontalDivider()
-                        DropdownMenuItem(text = { Text(stringResource(R.string.budget_delete_category), color = MaterialTheme.colorScheme.error) }, onClick = {
-                            overflowOpen = false; deleteConfirmOpen = true
-                        })
+                    ActuaGroupedDropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                        group {
+                            DropdownMenuItem(
+                                text = { Text(if (favorite) stringResource(R.string.budget_remove_favorite)
+                                else stringResource(R.string.budget_add_favorite)) },
+                                leadingIcon = { Icon(if (favorite) Icons.Filled.Star else Icons.Outlined.StarBorder, null) },
+                                onClick = { overflowOpen = false; onFavoriteChange(!favorite) },
+                            )
+                            DropdownMenuItem(text = { Text(stringResource(R.string.budget_transactions_month)) }, onClick = {
+                                overflowOpen = false; onTransactionsThisMonth()
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.budget_rename_category)) }, onClick = {
+                                overflowOpen = false; onRename()
+                            })
+                            DropdownMenuItem(text = { Text(if (hidden) stringResource(R.string.budget_unhide_category)
+                            else stringResource(R.string.budget_hide_category)) }, onClick = {
+                                overflowOpen = false; onSetHidden(!hidden)
+                            })
+                        }
+                        group {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.budget_delete_category), color = MaterialTheme.colorScheme.error) }, onClick = {
+                                overflowOpen = false; deleteConfirmOpen = true
+                            })
+                        }
                     }
                 }
             }

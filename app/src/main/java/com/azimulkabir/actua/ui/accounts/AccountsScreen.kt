@@ -83,7 +83,6 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.components.ActuaTopBarButton
@@ -125,7 +124,7 @@ import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaExpandableMenuItem
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaMenuItem
-import com.azimulkabir.actua.ui.components.ActuaRaisedDropdownMenu
+import com.azimulkabir.actua.ui.components.ActuaRaisedGroupedMenu
 import com.azimulkabir.actua.ui.components.ActuaHeroAmount
 import com.azimulkabir.actua.ui.components.ActuaHeroSize
 import com.azimulkabir.actua.ui.components.ActuaSheetAction
@@ -389,48 +388,51 @@ fun AccountsScreen(
                             // Styled and folded like the Budget menu: display switches, then the list's own tools,
                             // which only Classic folds.
                             var listToolsExpanded by remember(accountMenuExpanded) { mutableStateOf(false) }
-                            ActuaRaisedDropdownMenu(
+                            ActuaRaisedGroupedMenu(
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
                             ) {
-                                ActuaSwitchMenuItem(
-                                    label = "Monthly summary",
-                                    checked = showMonthlySummary,
-                                    onCheckedChange = onShowMonthlySummaryChange,
-                                    icon = Icons.Outlined.CalendarMonth,
-                                )
-                                ActuaSwitchMenuItem(
-                                    label = stringResource(R.string.account_show_icons),
-                                    checked = showAccountTypeIcons,
-                                    onCheckedChange = onShowAccountTypeIconsChange,
-                                    icon = Icons.Outlined.Category,
-                                )
-                                ActuaSwitchMenuItem(
-                                    label = stringResource(R.string.account_show_type_labels),
-                                    checked = showAccountTypeLabels,
-                                    onCheckedChange = onShowAccountTypeLabelsChange,
-                                    icon = Icons.Outlined.AccountBalance,
-                                )
-                                HorizontalDivider()
-                                if (!isExpressive()) ActuaExpandableMenuItem(
-                                    label = stringResource(R.string.account_order_menu_section),
-                                    icon = Icons.Outlined.AccountBalance,
-                                    expanded = listToolsExpanded,
-                                    onToggle = { listToolsExpanded = !listToolsExpanded },
-                                )
-                                if (isExpressive() || listToolsExpanded) {
-                                    ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = !isExpressive()) {
-                                        accountMenuExpanded = false
-                                        isEditMode = true
-                                        onReorderAccounts()
-                                    }
-                                    ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = !isExpressive()) {
-                                        saveCollapsedSections(emptySet())
-                                        accountMenuExpanded = false
-                                    }
-                                    ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = !isExpressive()) {
-                                        saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
-                                        accountMenuExpanded = false
+                                group {
+                                    ActuaSwitchMenuItem(
+                                        label = "Monthly summary",
+                                        checked = showMonthlySummary,
+                                        onCheckedChange = onShowMonthlySummaryChange,
+                                        icon = Icons.Outlined.CalendarMonth,
+                                    )
+                                    ActuaSwitchMenuItem(
+                                        label = stringResource(R.string.account_show_icons),
+                                        checked = showAccountTypeIcons,
+                                        onCheckedChange = onShowAccountTypeIconsChange,
+                                        icon = Icons.Outlined.Category,
+                                    )
+                                    ActuaSwitchMenuItem(
+                                        label = stringResource(R.string.account_show_type_labels),
+                                        checked = showAccountTypeLabels,
+                                        onCheckedChange = onShowAccountTypeLabelsChange,
+                                        icon = Icons.Outlined.AccountBalance,
+                                    )
+                                }
+                                group {
+                                    if (!isExpressive()) ActuaExpandableMenuItem(
+                                        label = stringResource(R.string.account_order_menu_section),
+                                        icon = Icons.Outlined.AccountBalance,
+                                        expanded = listToolsExpanded,
+                                        onToggle = { listToolsExpanded = !listToolsExpanded },
+                                    )
+                                    if (isExpressive() || listToolsExpanded) {
+                                        ActuaMenuItem("Reorder accounts", Icons.Outlined.SwapVert, indented = !isExpressive()) {
+                                            accountMenuExpanded = false
+                                            isEditMode = true
+                                            onReorderAccounts()
+                                        }
+                                        ActuaMenuItem("Expand all", Icons.Outlined.UnfoldMore, indented = !isExpressive()) {
+                                            saveCollapsedSections(emptySet())
+                                            accountMenuExpanded = false
+                                        }
+                                        ActuaMenuItem("Collapse all", Icons.Outlined.UnfoldLess, indented = !isExpressive()) {
+                                            saveCollapsedSections(accountSections.mapTo(mutableSetOf()) { it.title })
+                                            accountMenuExpanded = false
+                                        }
                                     }
                                 }
                             }
