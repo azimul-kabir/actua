@@ -1755,6 +1755,8 @@ class ActuaRepository(context: Context) {
                     childId = part.id,
                     categoryIsIncome = part.categoryIsIncome,
                     categoryId = part.categoryId,
+                    isTransfer = part.transferId != null,
+                    transferAccount = part.transferAccountId?.let(accountNames::get),
                 )
             },
         )

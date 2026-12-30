@@ -47,6 +47,9 @@ data class SplitLine(
     val childId: String? = null,
     val categoryIsIncome: Boolean? = null,
     val categoryId: String? = null,
+    /** True when the saved line is one leg of a transfer, with [transferAccount] on the other side. Saving goes by [payee]. */
+    val isTransfer: Boolean = false,
+    val transferAccount: String? = null,
 )
 
 enum class Type { EXPENSE, INCOME, TRANSFER }

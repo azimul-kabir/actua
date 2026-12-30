@@ -223,10 +223,10 @@ closest PWA equivalent is the Cash Flow report
 | --- | --- | --- | --- |
 | Classification | by sign: `amount > 0` income, `< 0` expense | by category: income categories → income; expense categories → expenses (a refund reduces expenses) | **Intentional.** Mirrors the budget's income/spent view rather than cash flow. |
 | Transfers between on-budget accounts | excluded (`payee.transfer_acct = null`) | excluded | Match |
-| On-budget ↔ off-budget transfer | excluded from income/expense (shown as a separate transfers series) | on-budget leg counted by sign; off-budget leg skipped (#118, #531) | **Intentional.** Money leaving the budget is shown as spending. |
+| On-budget ↔ off-budget transfer | excluded from income/expense (shown as a separate transfers series) | on-budget leg counted by sign, also when it is a split line; off-budget leg skipped (#118, #531, #2430) | **Intentional.** Money leaving the budget is shown as spending. |
 | Off-budget accounts | excluded (`account.offbudget = false`) | their rows are uncategorized, so they contribute nothing | Match |
 | Uncategorized, non-transfer rows | counted by sign | skipped | **Intentional** (category-based definition) |
-| Split transactions | children | each child by its own category and sign | Match (category-based) |
+| Split transactions | children | each child by its own category and sign; a transfer child follows the transfer rows above | Match (category-based) |
 
 Tests: `src/test/.../ui/accounts/AccountMonthlySummaryCalculatorTest`.
 
