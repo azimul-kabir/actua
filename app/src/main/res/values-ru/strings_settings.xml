@@ -191,6 +191,7 @@
     <string name="settings_keypad_layout_phone">Телефон (1-2-3 сверху)</string>
     <string name="settings_haptics">Тактильный отклик</string>
     <string name="settings_haptics_description">Короткая вибрация на клавишах калькулятора и при запуске обновления свайпом вниз. Учитывает системную настройку отклика на касания.</string>
+    <string name="settings_search">Поиск настроек</string>
     <string name="settings_bottom_navigation_labels">Подписи нижней навигации</string>
     <string name="settings_navigation_icons_names">Значки и названия</string>
     <string name="settings_navigation_icons_only">Только значки</string>

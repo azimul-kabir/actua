@@ -191,6 +191,7 @@
     <string name="settings_keypad_layout_phone">Telefono (1-2-3 in alto)</string>
     <string name="settings_haptics">Feedback tattile</string>
     <string name="settings_haptics_description">Una breve vibrazione sui tasti della calcolatrice e quando parte l’aggiornamento con trascinamento. Segue l’impostazione di feedback tattile del sistema.</string>
+    <string name="settings_search">Cerca impostazioni</string>
     <string name="settings_bottom_navigation_labels">Etichette della navigazione inferiore</string>
     <string name="settings_navigation_icons_names">Icone e nomi</string>
     <string name="settings_navigation_icons_only">Solo icone</string>

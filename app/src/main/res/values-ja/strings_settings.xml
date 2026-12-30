@@ -191,6 +191,7 @@
     <string name="settings_keypad_layout_phone">電話(上段が1-2-3)</string>
     <string name="settings_haptics">触覚フィードバック</string>
     <string name="settings_haptics_description">電卓のキーを押したときと、プルして更新が始まるときに軽く振動します。システムのタッチフィードバック設定に従います。</string>
+    <string name="settings_search">設定を検索</string>
     <string name="settings_bottom_navigation_labels">下部ナビゲーションのラベル</string>
     <string name="settings_navigation_icons_names">アイコンと名前</string>
     <string name="settings_navigation_icons_only">アイコンのみ</string>
