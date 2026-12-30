@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.home
 
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +58,7 @@ import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.theme.isExpressive
 import kotlinx.coroutines.delay
 
+private val PreviewMinWindowHeight = 600.dp
 private const val ROW_HEIGHT_DP = 64
 private const val EDGE_SCROLL_ZONE_PX = 100f
 private const val EDGE_SCROLL_SPEED_PX = 14f
@@ -183,12 +187,24 @@ fun CustomizeHomeScreen(
                 Icon(Icons.Outlined.RestartAlt, contentDescription = stringResource(R.string.home_restore_layout))
             }
         }
-        Text(
-            stringResource(R.string.home_customize_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
+        // On a low screen the list needs the room.
+        val previews = expressive && with(density) { LocalWindowInfo.current.containerSize.height.toDp() } >= PreviewMinWindowHeight
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.home_customize_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = if (previews) Modifier.weight(1f) else Modifier,
+            )
+            if (previews) HomePreview(
+                visibleOrder.filterNot { it in localHidden || (it == HomeSection.GREETING && !isSupporter) },
+                Modifier.testTag("homePreview"),
+            )
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

@@ -34,6 +34,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added a "set type" action to rules, which makes a transaction income or expense ([#2449](https://github.com/azimul-kabir/actua/pull/2449))
 - Added a Payee filter to the Transactions tab, All accounts and single accounts, which saved filters keep ([#2447](https://github.com/azimul-kabir/actua/pull/2447))
 - Manage has a search field in the new design ([#2453](https://github.com/azimul-kabir/actua/pull/2453))
+- Customize Home shows a small preview of the page in the new design ([#2454](https://github.com/azimul-kabir/actua/pull/2454))
 
 ### Changed
 
