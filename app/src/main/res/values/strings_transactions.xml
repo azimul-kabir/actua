@@ -180,8 +180,8 @@
     <string name="transactions_filter_account">Account</string>
     <string name="transactions_filter_any">Any</string>
     <string name="transactions_filter_clear_named">Clear %1$s filter</string>
-    <string name="transactions_saved_filter_missing">This filter uses a category or account that no longer exists, so it can\'t be applied. Rename it or delete it.</string>
-    <string name="transactions_saved_filter_missing_description">%1$s, uses a category or account that no longer exists</string>
+    <string name="transactions_saved_filter_missing">This filter uses a category, account or payee that no longer exists, so it can\'t be applied. Rename it or delete it.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, uses a category, account or payee that no longer exists</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d transaction</item>
         <item quantity="other">%1$d transactions</item>

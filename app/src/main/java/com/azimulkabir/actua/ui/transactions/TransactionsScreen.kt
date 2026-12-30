@@ -177,6 +177,7 @@ import com.azimulkabir.actua.model.Type
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.model.CreditCardStatus
 import com.azimulkabir.actua.model.LoanStatus
+import com.azimulkabir.actua.model.PickerChoice
 import com.azimulkabir.actua.model.PickerChoices
 import java.math.BigDecimal
 import java.time.Instant
@@ -213,7 +214,10 @@ import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.accounts.LocalAccountEmojis
 import com.azimulkabir.actua.data.budget.ActiveTagRepository
 import com.azimulkabir.actua.ui.theme.AmountTypography
+import com.azimulkabir.actua.ui.components.KeyboardSafeDialogProperties
+import com.azimulkabir.actua.ui.components.keyboardSafeDialog
 import com.azimulkabir.actua.ui.theme.Spacing
+import androidx.compose.ui.window.DialogProperties
 import com.azimulkabir.actua.ui.theme.danger
 import com.azimulkabir.actua.ui.theme.success
 import java.text.NumberFormat
@@ -263,7 +267,7 @@ fun TransactionsScreen(
     savedFilters: List<SavedTransactionFilter> = emptyList(),
     onSaveFilter: ((name: String, search: String, status: TransactionStatusFilter, dateRange: TransactionDateRange, refs: TransactionRefFilter, amount: TransactionAmountFilter) -> Unit)? = null,
     /**
-     * Shows the category, amount and AI filters without saved filters, as account registers do. The account filter
+     * Shows the payee, category, amount and AI filters without saved filters, as account registers do. The account filter
      * appears only when [accountName] is null; a single account's register already fixes the account.
      */
     showRefFilters: Boolean = false,
@@ -335,6 +339,8 @@ fun TransactionsScreen(
     accountOptions: List<String> = emptyList(),
     /** Account rows behind [accountOptions]; with [categorizeChoices] they back the category and account filters on the main Transactions tab. */
     accountChoices: PickerChoices = PickerChoices.EMPTY,
+    /** The payees the payee filter offers. */
+    payeeChoices: PickerChoices = PickerChoices.EMPTY,
     onMoveMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     onLabelMultiple: (List<Transaction>, String) -> Unit = { _, _ -> },
     onMergeTransactions: (Transaction, Transaction) -> Unit = { _, _ -> },
@@ -359,11 +365,13 @@ fun TransactionsScreen(
     val refFiltersShown = onSaveFilter != null || showRefFilters
     var pickingCategoryFilter by remember { mutableStateOf(false) }
     var pickingAccountFilter by remember { mutableStateOf(false) }
-    // While the category and account lists are still loading, nothing counts as missing.
+    var pickingPayeeFilter by remember { mutableStateOf(false) }
+    // While the category, account and payee lists are still loading, nothing counts as missing.
     val savedFilterMissing: (SavedTransactionFilter) -> MissingRefs = { saved ->
         saved.refs.missing(
             hasCategory = { categorizeChoices.choices.isEmpty() || categorizeChoices.choiceById(it) != null },
             hasAccount = { accountChoices.choices.isEmpty() || accountChoices.choiceById(it) != null },
+            hasPayee = { payeeChoices.choices.isEmpty() || payeeChoices.choiceById(it) != null },
         )
     }
     var savingFilter by remember { mutableStateOf(false) }
@@ -435,6 +443,16 @@ fun TransactionsScreen(
             selectedId = refFilter.accountId,
             onPick = { refFilter = refFilter.copy(accountId = it); pickingAccountFilter = false },
             onDismiss = { pickingAccountFilter = false },
+        )
+    }
+    if (pickingPayeeFilter) {
+        RefFilterPickerDialog(
+            title = stringResource(R.string.transaction_payee),
+            choices = payeeChoices,
+            selectedId = refFilter.payeeId,
+            onPick = { refFilter = refFilter.copy(payeeId = it); pickingPayeeFilter = false },
+            onDismiss = { pickingPayeeFilter = false },
+            searchable = true,
         )
     }
     if (describingFilter && refFiltersShown) {
@@ -998,7 +1016,7 @@ fun TransactionsScreen(
                                 onClickLabel = stringResource(R.string.transactions_saved_filter_apply),
                                 onLongClickLabel = stringResource(R.string.transactions_saved_filter_manage),
                                 onClick = {
-                                    // A filter whose category or account was deleted can't reproduce its results, so it
+                                    // A filter whose category, account or payee was deleted can't reproduce its results, so it
                                     // opens the rename/delete dialog (which says why) instead of applying a partial filter.
                                     if (missing.any) managingFilter = saved
                                     else {
@@ -1087,6 +1105,16 @@ fun TransactionsScreen(
                 } else null,
             )
             if (refFiltersShown) {
+                // A list opened for one payee is already narrowed to it.
+                if (payeeName == null) {
+                    RefFilterChip(
+                        label = stringResource(R.string.transaction_payee),
+                        selectedLabel = refFilter.payeeId?.let { payeeChoices.choiceById(it)?.label },
+                        active = refFilter.payeeId != null,
+                        onClick = { pickingPayeeFilter = true },
+                        onClear = { refFilter = refFilter.copy(payeeId = null) },
+                    )
+                }
                 RefFilterChip(
                     label = stringResource(R.string.transactions_filter_category),
                     selectedLabel = refFilter.categoryId?.let { categorizeChoices.choiceById(it)?.label },
@@ -2615,7 +2643,16 @@ private fun TransactionStatusFilter.labelRes(): Int = when (this) {
     TransactionStatusFilter.RECONCILED -> R.string.transactions_filter_reconciled
 }
 
-/** Lists the offered rows of [choices] (plus the current pick, even if hidden) so one can become the filter; "Any" clears it. */
+/** The rows a filter picker lists: the offered ones and the current pick, narrowed to labels containing [query]. */
+internal fun refFilterOptions(choices: PickerChoices, selectedId: String?, query: String): List<PickerChoice> {
+    val text = query.trim()
+    return choices.choices.filter { (it.offered || it.id == selectedId) && it.label.contains(text, ignoreCase = true) }
+}
+
+/**
+ * Lists the offered rows of [choices] (plus the current pick, even if hidden) so one can become the filter; "Any"
+ * clears it. [searchable] adds a field that narrows a long list by name.
+ */
 @Composable
 private fun RefFilterPickerDialog(
     title: String,
@@ -2623,28 +2660,51 @@ private fun RefFilterPickerDialog(
     selectedId: String?,
     onPick: (String?) -> Unit,
     onDismiss: () -> Unit,
+    searchable: Boolean = false,
 ) {
-    val options = remember(choices, selectedId) { choices.choices.filter { it.offered || it.id == selectedId } }
+    var query by remember { mutableStateOf("") }
+    val options = remember(choices, selectedId, query) { refFilterOptions(choices, selectedId, query) }
     AlertDialog(
+        modifier = if (searchable) Modifier.keyboardSafeDialog() else Modifier,
+        properties = if (searchable) KeyboardSafeDialogProperties else DialogProperties(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
-                item {
-                    Text(
-                        stringResource(R.string.transactions_filter_any),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (selectedId == null) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(null) }.padding(vertical = 12.dp),
+            Column {
+                if (searchable) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text(stringResource(R.string.picker_search, title.lowercase())) },
+                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
                     )
                 }
-                items(options, key = { it.id }) { choice ->
-                    Text(
-                        choice.label,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (choice.id == selectedId) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(choice.id) }.padding(vertical = 12.dp),
-                    )
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                    if (query.isBlank()) item {
+                        Text(
+                            stringResource(R.string.transactions_filter_any),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (selectedId == null) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(null) }.padding(vertical = 12.dp),
+                        )
+                    }
+                    items(options, key = { it.id }) { choice ->
+                        Text(
+                            choice.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (choice.id == selectedId) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(choice.id) }.padding(vertical = 12.dp),
+                        )
+                    }
+                    if (query.isNotBlank() && options.isEmpty()) item {
+                        Text(
+                            stringResource(R.string.picker_no_matches),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 12.dp),
+                        )
+                    }
                 }
             }
         },

@@ -32,6 +32,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Winter, the first seasonal app icon for supporters, under Manage > Appearance > App icon ([#2444](https://github.com/azimul-kabir/actua/pull/2444))
 - Saved looks for supporters: keep a theme, accent, font, app icon and widget style together and switch in one tap ([#2445](https://github.com/azimul-kabir/actua/pull/2445))
 - Added a "set type" action to rules, which makes a transaction income or expense ([#2449](https://github.com/azimul-kabir/actua/pull/2449))
+- Added a Payee filter to the Transactions tab, All accounts and single accounts, which saved filters keep ([#2447](https://github.com/azimul-kabir/actua/pull/2447))
 
 ### Changed
 

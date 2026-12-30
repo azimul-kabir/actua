@@ -376,6 +376,13 @@ class ActuaRepository(context: Context) {
         ?.map { it.name }
         ?: emptyList()
 
+    /** Payees for the Transactions payee filter, by name; transfer payees are left to the account filter. */
+    fun payeeChoices(): PickerChoices = PickerChoices.payees(
+        actualDatabase?.fetchPayees().orEmpty()
+            .filter { it.transferAccountId == null && it.name.isNotBlank() && it.name != "Unknown" }
+            .map { it.id to it.name },
+    )
+
     /**
      * Actual's Suggested Payees for the payee picker: favorites, then the most-used payees of the
      * last 12 weeks, limited to names the picker offers.
@@ -1757,6 +1764,7 @@ class ActuaRepository(context: Context) {
             categoryId = if (it.isParent) null else it.categoryId,
             transferReconciled = it.transferId != null && it.transferId in reconciledPartnerIds,
             transferTransactionId = it.transferId,
+            payeeId = it.payeeId,
             splits = it.splitPortions.map { part ->
                 SplitLine(
                     category = part.categoryName.orEmpty(),
@@ -1769,6 +1777,7 @@ class ActuaRepository(context: Context) {
                     categoryId = part.categoryId,
                     isTransfer = part.transferId != null,
                     transferAccount = part.transferAccountId?.let(accountNames::get),
+                    payeeId = part.payeeId,
                 )
             },
         )

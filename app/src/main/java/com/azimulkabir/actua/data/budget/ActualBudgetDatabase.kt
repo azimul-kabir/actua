@@ -1691,7 +1691,7 @@ class ActualBudgetDatabase private constructor(
                 """
                     SELECT ct.parent_id, ct.id, ct.amount, c.name, ct.notes,
                            COALESCE(p.name, ct.imported_description), c.is_income, c.id,
-                           ct.transferred_id, p.transfer_acct
+                           ct.transferred_id, p.transfer_acct, p.id
                     FROM transactions ct
                     LEFT JOIN category_mapping cm ON cm.id = ct.category
                     LEFT JOIN categories c ON c.id = COALESCE(cm.transferId, ct.category)
@@ -1715,6 +1715,7 @@ class ActualBudgetDatabase private constructor(
                         categoryId = cursor.stringOrNull(7),
                         transferId = cursor.stringOrNull(8),
                         transferAccountId = cursor.stringOrNull(9),
+                        payeeId = cursor.stringOrNull(10),
                     )
             }
         }

@@ -35,11 +35,23 @@ class TransactionRefFilterTest {
         assertTrue(all.none(TransactionRefFilter("cat-2", "acc-1")::matches))
     }
 
+    @Test fun payee_filter_matches_by_id_including_split_lines_and_never_by_name() {
+        val fuel = groceries.copy(id = "4", payee = "Shell", payeeId = "pay-1")
+        val sameName = groceries.copy(id = "5", payee = "Shell", payeeId = "pay-2", account = "Shell", category = "Shell", notes = "Shell")
+        val splitWithShell = split.copy(id = "6", payee = "Split", splits = listOf(SplitLine(payeeId = "pay-3"), SplitLine(payeeId = "pay-1")))
+        val rows = listOf(fuel, sameName, splitWithShell, rent)
+        assertTrue(TransactionRefFilter(payeeId = "pay-1").isActive)
+        assertEquals(listOf(fuel, splitWithShell), rows.filter(TransactionRefFilter(payeeId = "pay-1")::matches))
+        assertEquals(listOf(fuel, splitWithShell), rows.filter(TransactionRefFilter(accountId = "acc-1", payeeId = "pay-1")::matches))
+        assertTrue(rows.none(TransactionRefFilter(accountId = "acc-2", payeeId = "pay-1")::matches))
+    }
+
     @Test fun deleted_rows_are_reported_missing() {
-        val filter = TransactionRefFilter("cat-9", "acc-1")
-        val missing = filter.missing(hasCategory = { it == "cat-1" }, hasAccount = { it == "acc-1" })
-        assertEquals(MissingRefs(category = true, account = false), missing)
+        val filter = TransactionRefFilter("cat-9", "acc-1", "pay-9")
+        val missing = filter.missing(hasCategory = { it == "cat-1" }, hasAccount = { it == "acc-1" }, hasPayee = { it == "pay-1" })
+        assertEquals(MissingRefs(category = true, account = false, payee = true), missing)
         assertTrue(missing.any)
-        assertFalse(TransactionRefFilter().missing({ false }, { false }).any)
+        assertTrue(TransactionRefFilter(payeeId = "pay-9").missing({ true }, { true }, { false }).any)
+        assertFalse(TransactionRefFilter().missing({ false }, { false }, { false }).any)
     }
 }

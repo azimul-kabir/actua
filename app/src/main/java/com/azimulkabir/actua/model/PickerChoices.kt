@@ -58,10 +58,15 @@ class PickerChoices(val choices: List<PickerChoice>) {
         val EMPTY = PickerChoices(emptyList())
 
         /** Accounts as (id, name) in display order; a shared name is numbered in that order. */
-        fun accounts(accounts: List<Pair<String, String>>): PickerChoices {
-            val counts = accounts.groupingBy { it.second }.eachCount()
+        fun accounts(accounts: List<Pair<String, String>>): PickerChoices = numbered(accounts)
+
+        /** Payees as (id, name) in display order; a shared name is numbered in that order. */
+        fun payees(payees: List<Pair<String, String>>): PickerChoices = numbered(payees)
+
+        private fun numbered(rows: List<Pair<String, String>>): PickerChoices {
+            val counts = rows.groupingBy { it.second }.eachCount()
             val seen = mutableMapOf<String, Int>()
-            return build(accounts.map { (id, name) ->
+            return build(rows.map { (id, name) ->
                 val number = (seen[name] ?: 0) + 1
                 seen[name] = number
                 PickerChoice(id, name, if (counts.getValue(name) > 1) "$name ($number)" else name)
