@@ -39,10 +39,11 @@ class HeaderArtTest {
     }
 
     @Test
-    fun aBackgroundCanBeSeenWithEveryAccent() {
-        for (accent in AccentPalette.entries) for (dark in listOf(false, true)) {
-            val (container, text, color) = cards(AppLook(accent), dark).first()
-            assertTrue("$accent dark=$dark", headerArtInk(container, text, color) != container)
+    fun aBackgroundCanBeSeenInEveryLook() {
+        for (look in looks) for (dark in listOf(false, true)) {
+            val (container, text, color) = cards(look, dark).first()
+            val ratio = contrastRatio(headerArtInk(container, text, color), container)
+            assertTrue("$look dark=$dark is $ratio:1", ratio >= 1.15)
         }
     }
 
