@@ -178,8 +178,8 @@
     <string name="transactions_filter_account">口座</string>
     <string name="transactions_filter_any">指定なし</string>
     <string name="transactions_filter_clear_named">%1$sのフィルターを解除</string>
-    <string name="transactions_saved_filter_missing">このフィルターは存在しなくなったカテゴリまたは口座を使っているため、適用できません。名前を変更するか削除してください。</string>
-    <string name="transactions_saved_filter_missing_description">%1$s、存在しないカテゴリまたは口座を使用しています</string>
+    <string name="transactions_saved_filter_missing">このフィルターは存在しなくなったカテゴリ、口座、または支払先を使っているため、適用できません。名前を変更するか削除してください。</string>
+    <string name="transactions_saved_filter_missing_description">%1$s、存在しないカテゴリ、口座、または支払先を使用しています</string>
     <plurals name="transactions_count">
         <item quantity="other">%1$d件の取引</item>
     </plurals>
