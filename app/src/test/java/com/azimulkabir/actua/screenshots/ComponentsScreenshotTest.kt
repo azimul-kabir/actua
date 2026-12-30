@@ -43,6 +43,7 @@ import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
 import com.azimulkabir.actua.ui.components.ActuaSectionCard
 import com.azimulkabir.actua.ui.components.ActuaSectionHeader
+import com.azimulkabir.actua.ui.components.ActuaSplitButton
 import com.azimulkabir.actua.ui.components.ActuaSwitchMenuItem
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
@@ -113,6 +114,19 @@ class ComponentsScreenshotTest(private val look: ScreenshotLook) {
             }
         }
         screen.captureWithDialogs("menu")
+    }
+
+    /** Classic has two separate buttons instead. */
+    @Test fun splitButton() {
+        assumeTrue(look.design == DesignStyle.Expressive)
+        screen.setContent {
+            Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+                listOf(true, false).forEach { enabled ->
+                    ActuaSplitButton(onClick = {}, menuLabel = "More", enabled = enabled, menu = {}) { Text("Back up now") }
+                }
+            }
+        }
+        screen.capture("split-button")
     }
 
     /** Only wide windows in the Expressive design have the rail. */

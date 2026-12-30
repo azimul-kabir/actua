@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.azimulkabir.actua.ui.components.ActuaButton as Button
@@ -63,10 +64,13 @@ import com.azimulkabir.actua.ui.components.ActuaCardDivider
 import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaGroupLabel
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
+import com.azimulkabir.actua.ui.components.ActuaMenuItem
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
 import com.azimulkabir.actua.ui.components.ActuaSecondaryButton
+import com.azimulkabir.actua.ui.components.ActuaSplitButton
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
@@ -705,18 +709,32 @@ fun BackupsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Button(
+            val backUp: () -> Unit = { if (backups.any { it is BackupItem.Latest }) confirmBackup = true else makeBackup() }
+            val importFile: () -> Unit = {
+                importBackup.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+            }
+            if (isExpressive()) ActuaSplitButton(
+                onClick = backUp,
+                menuLabel = stringResource(R.string.backup_options),
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(Sizes.primaryButtonHeight),
-                shape = MaterialTheme.shapes.large,
-                onClick = { if (backups.any { it is BackupItem.Latest }) confirmBackup = true else makeBackup() },
+                menu = { close ->
+                    ActuaMenuItem(stringResource(R.string.import_backup), Icons.Outlined.FileOpen) { close(); importFile() }
+                },
             ) {
                 ActuaWorkMark(busy, backupsMade, Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.back_up_now))
+            } else {
+                Button(
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().height(Sizes.primaryButtonHeight),
+                    shape = MaterialTheme.shapes.large,
+                    onClick = backUp,
+                ) {
+                    ActuaWorkMark(busy, backupsMade, Modifier.padding(end = 8.dp))
+                    Text(stringResource(R.string.back_up_now))
+                }
+                ActuaSecondaryButton(text = stringResource(R.string.import_backup), enabled = !busy, onClick = importFile)
             }
-            ActuaSecondaryButton(text = stringResource(R.string.import_backup), enabled = !busy, onClick = {
-                importBackup.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
-            })
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
             // Local Backups List

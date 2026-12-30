@@ -220,6 +220,7 @@
     <string name="demo_local_description">デモはこのデバイスに保存され、クラウドのファイルID、暗号化キー、同期登録はありません。サーバーの予算を変更することはできません。</string>
     <string name="back_up_now">今すぐバックアップ</string>
     <string name="import_backup">バックアップをインポート</string>
+    <string name="backup_options">その他のバックアップオプション</string>
     <string name="available_backups">利用可能なバックアップ</string>
     <string name="pre_restore_version">復元前のバージョン</string>
     <string name="tap_to_revert">タップして元に戻す</string>

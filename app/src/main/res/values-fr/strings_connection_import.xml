@@ -220,6 +220,7 @@
     <string name="demo_local_description">La démo reste sur cet appareil et ne possède aucun identifiant de fichier cloud, aucune clé de chiffrement ni inscription de synchronisation. Elle ne peut pas modifier un budget du serveur.</string>
     <string name="back_up_now">Sauvegarder maintenant</string>
     <string name="import_backup">Importer une sauvegarde</string>
+    <string name="backup_options">Autres options de sauvegarde</string>
     <string name="available_backups">Sauvegardes disponibles</string>
     <string name="pre_restore_version">Version antérieure à la restauration</string>
     <string name="tap_to_revert">Touchez pour rétablir</string>

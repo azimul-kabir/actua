@@ -220,6 +220,7 @@
     <string name="demo_local_description">演示数据保留在此设备上，没有云端文件 ID、加密密钥或同步注册，也无法更改服务器上的预算。</string>
     <string name="back_up_now">立即备份</string>
     <string name="import_backup">导入备份</string>
+    <string name="backup_options">更多备份选项</string>
     <string name="available_backups">可用备份</string>
     <string name="pre_restore_version">恢复前的版本</string>
     <string name="tap_to_revert">点按以还原</string>
