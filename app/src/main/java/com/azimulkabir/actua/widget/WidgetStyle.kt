@@ -122,7 +122,7 @@ enum class WidgetStyle {
             val tinted = this == AccentTinted
             val background = (if (tinted) scheme.primaryContainer else scheme.surfaceContainerHigh).toArgb()
             val onBackground = (if (tinted) scheme.onPrimaryContainer else scheme.onSurface).toArgb()
-            val tile = if (tinted) blendArgb(onBackground, background, 0.08f) else blendArgb(scheme.primary.toArgb(), background, 0.16f)
+            val tile = if (tinted) blendArgb(onBackground, background, 0.08f) else accentTile(scheme.primary.toArgb(), background, onBackground)
             // The accent for values, progress bars and chart bars. Where it does not read at 4.5:1 on both the
             // background and the tiles (a pale accent on a light widget), it is moved towards the text color only as
             // far as needed, so it keeps its hue. The buttons keep the exact accent.
@@ -283,6 +283,11 @@ internal fun secondaryTone(onBackground: Int, background: Int, tile: Int): Int {
     }
     return onBackground
 }
+
+/** [accent] tinting a tile on [background], softer where [onBackground] would not read on it. */
+private fun accentTile(accent: Int, background: Int, onBackground: Int): Int =
+    (8 downTo 1).map { blendArgb(accent, background, it / 50f) }
+        .firstOrNull { contrast(onBackground, it) >= MIN_TEXT_CONTRAST } ?: background
 
 /** [foreground] over [background] at [ratio] (0 = all background, 1 = all foreground), opaque. */
 internal fun blendArgb(foreground: Int, background: Int, ratio: Float): Int {
