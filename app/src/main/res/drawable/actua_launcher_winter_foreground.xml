@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1254" android:viewportHeight="1254">
+    <!-- Snowflakes and the Actua 3.0 Cutout glyph, inside the 66dp adaptive-icon safe zone. -->
+    <path android:pathData="M455 366L455 300M455 328L437 312M455 328L473 312M455 366L512 333M488 347L492 323M488 347L510 355M455 366L512 399M488 385L510 377M488 385L492 409M455 366L455 432M455 404L473 420M455 404L437 420M455 366L398 399M422 385L418 409M422 385L400 377M455 366L398 333M422 347L400 355M422 347L418 323M792 346L792 298M792 318L779 307M792 318L805 307M792 346L834 322M816 332L819 315M816 332L832 338M792 346L834 370M816 360L832 354M816 360L819 377M792 346L792 394M792 374L805 385M792 374L779 385M792 346L750 370M768 360L765 377M768 360L752 354M792 346L750 322M768 332L752 338M768 332L765 315"
+        android:strokeColor="#FFCFE8FF" android:strokeLineCap="round" android:strokeWidth="13" />
+    <path android:fillColor="#FFCFE8FF" android:pathData="M606 320a14 14 0 1 0 28 0a14 14 0 1 0 -28 0ZM331 500a14 14 0 1 0 28 0a14 14 0 1 0 -28 0ZM914 480a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM303 680a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM422 920a18 18 0 1 0 36 0a18 18 0 1 0 -36 0ZM678 940a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM929 650a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" />
+    <group android:pivotX="620" android:pivotY="609"
+        android:scaleX="0.74" android:scaleY="0.74" android:translateX="7" android:translateY="45">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M587 314h190c88 0 160 71 160 160v404c0 14-10 24-24 24H754c-13 0-24-11-24-24v-34c-37 39-82 59-133 59h-72c-128 0-234-123-234-274 0-173 133-315 296-315ZM466 706c-11 11-2 29 13 29h224c10 0 18-8 18-18V497c0-15-18-23-29-12Z" />
+    </group>
+</vector>

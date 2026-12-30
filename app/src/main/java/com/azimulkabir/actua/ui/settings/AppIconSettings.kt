@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -44,7 +47,12 @@ import com.azimulkabir.actua.data.preferences.shownFor
 import com.azimulkabir.actua.ui.theme.Spacing
 import kotlin.math.roundToInt
 
-private val appIconRows = AppIcon.entries.sortedBy { it.lockedFor(isSupporter = false) }.chunked(2)
+/** The page's groups with their headings: the free icons first, then the seasonal ones, then the rest. */
+private val appIconGroups: List<Pair<Int?, List<AppIcon>>> = AppIcon.entries.partition { it.lockedFor(isSupporter = false) }
+    .let { (locked, free) ->
+        val (seasonal, others) = locked.partition { it.seasonal }
+        listOf(null to free, R.string.settings_app_icon_seasonal to seasonal, R.string.settings_app_icon_more to others)
+    }
 
 /** Previews the launcher icons and routes locked choices to Support Actua. */
 @Composable
@@ -57,24 +65,34 @@ internal fun AppIconSettings(isSupporter: Boolean, onOpenSupport: () -> Unit, mo
         modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        appIconRows.forEach { rowIcons ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                rowIcons.forEach { icon ->
-                    val locked = icon.lockedFor(isSupporter)
-                    AppIconTile(
-                        icon = icon,
-                        selected = icon == selected,
-                        locked = locked,
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            if (locked) {
-                                onOpenSupport()
-                            } else {
-                                chosen = icon
-                                appIcons.choose(icon)
-                            }
-                        },
-                    )
+        appIconGroups.forEach { (title, icons) ->
+            if (title != null) {
+                Text(
+                    stringResource(title),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = Spacing.xs, top = Spacing.sm).semantics { heading() },
+                )
+            }
+            icons.chunked(2).forEach { rowIcons ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    rowIcons.forEach { icon ->
+                        val locked = icon.lockedFor(isSupporter)
+                        AppIconTile(
+                            icon = icon,
+                            selected = icon == selected,
+                            locked = locked,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                if (locked) {
+                                    onOpenSupport()
+                                } else {
+                                    chosen = icon
+                                    appIcons.choose(icon)
+                                }
+                            },
+                        )
+                    }
+                    if (rowIcons.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }

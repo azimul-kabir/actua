@@ -58,4 +58,7 @@
     <string name="settings_badge_star">Star</string>
     <string name="settings_badge_rosette">Rosette</string>
     <string name="settings_badge_leaf">Leaf</string>
+    <string name="settings_app_icon_seasonal">Seasonal</string>
+    <string name="settings_app_icon_more">More icons</string>
+    <string name="settings_app_icon_winter">Winter</string>
 </resources>

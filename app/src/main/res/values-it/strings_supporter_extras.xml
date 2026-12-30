@@ -57,4 +57,7 @@
     <string name="settings_badge_star">Stella</string>
     <string name="settings_badge_rosette">Coccarda</string>
     <string name="settings_badge_leaf">Foglia</string>
+    <string name="settings_app_icon_seasonal">Stagionali</string>
+    <string name="settings_app_icon_more">Altre icone</string>
+    <string name="settings_app_icon_winter">Inverno</string>
 </resources>

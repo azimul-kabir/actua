@@ -57,4 +57,7 @@
     <string name="settings_badge_star">Estrela</string>
     <string name="settings_badge_rosette">Roseta</string>
     <string name="settings_badge_leaf">Folha</string>
+    <string name="settings_app_icon_seasonal">Sazonais</string>
+    <string name="settings_app_icon_more">Mais ícones</string>
+    <string name="settings_app_icon_winter">Inverno</string>
 </resources>

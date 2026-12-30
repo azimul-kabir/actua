@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.billing.SupportProduct
 import com.azimulkabir.actua.billing.SupportPurchaseState
+import com.azimulkabir.actua.ui.settings.AppIconSettings
 import com.azimulkabir.actua.ui.settings.FontSettings
 import com.azimulkabir.actua.ui.settings.HeaderArtSettings
 import com.azimulkabir.actua.ui.settings.SupporterBadge
@@ -46,6 +47,13 @@ class SupporterScreenshotTest(look: ScreenshotLook) {
             HeaderArtSettings(isSupporter = false, onOpenSupport = {}, modifier = Modifier.verticalScroll(rememberScrollState()))
         }
         screen.capture("home-card-backgrounds")
+    }
+
+    @Test fun appIcons() {
+        screen.setContent {
+            AppIconSettings(isSupporter = false, onOpenSupport = {}, modifier = Modifier.verticalScroll(rememberScrollState()))
+        }
+        screen.capture("app-icons")
     }
 
     @Test fun badge() {

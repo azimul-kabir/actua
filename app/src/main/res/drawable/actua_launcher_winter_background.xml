@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1254" android:viewportHeight="1254">
+    <!-- Seasonal icon: an evening sky over two snowy hills. -->
+    <path android:pathData="M0 0H1254V1254H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="188" android:endX="0" android:endY="1066">
+                <item android:color="#FF14245C" android:offset="0" />
+                <item android:color="#FF3F7FC4" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#24FFFFFF" android:pathData="M0 930C230 840 430 850 640 910S1050 950 1254 860V1254H0Z" />
+    <path android:fillColor="#33FFFFFF" android:pathData="M0 1010C300 1010 420 930 700 960S1080 1040 1254 980V1254H0Z" />
+</vector>
