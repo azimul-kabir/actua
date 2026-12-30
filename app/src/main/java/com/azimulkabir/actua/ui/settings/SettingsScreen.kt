@@ -1630,20 +1630,18 @@ private fun SupportSettings(
             Text(stringResource(R.string.settings_support_open_play))
         }
     }
+    Spacer(Modifier.height(Spacing.md))
+    SupporterBadgeCard(
+        state,
+        thanks = when {
+            state.showThanks -> stringResource(R.string.settings_support_purchase_thanks)
+            state.isSubscribed -> stringResource(R.string.settings_support_monthly_active)
+            else -> stringResource(R.string.settings_supporter_thanks)
+        },
+    )
     if (state.isSupporter || state.showThanks) {
-        SettingsGroup {
-            ActuaFormRow(
-                icon = Icons.Outlined.FavoriteBorder,
-                label = stringResource(R.string.settings_supporter_badge),
-                value = null,
-                caption = when {
-                    state.showThanks -> stringResource(R.string.settings_support_purchase_thanks)
-                    state.isSubscribed -> stringResource(R.string.settings_support_monthly_active)
-                    else -> stringResource(R.string.settings_supporter_thanks)
-                },
-            )
-            if (state.isSubscribed) {
-                SettingsDivider()
+        if (state.isSubscribed) {
+            SettingsGroup {
                 ActuaFormRow(
                     icon = Icons.AutoMirrored.Outlined.OpenInNew,
                     label = stringResource(R.string.settings_support_manage_subscription),
@@ -1722,6 +1720,15 @@ internal fun SupporterExtras(
             label = stringResource(R.string.settings_home_card),
             current = if (isSupporter) stringResource(headerArtLabelRes(remember { DisplayPreferences(context).headerArt })) else null,
             onOpen = onOpenHomeCard,
+        )
+        SettingsDivider()
+        SupporterExtraRow(
+            icon = Icons.Outlined.FavoriteBorder,
+            label = stringResource(R.string.settings_badge_design),
+            current = if (isSupporter) {
+                stringResource(SupporterBadgeDesign.fromKey(remember { DisplayPreferences(context).supporterBadge }).label)
+            } else null,
+            onOpen = onOpenSupport,
         )
         SettingsDivider()
         if (isSupporter) {

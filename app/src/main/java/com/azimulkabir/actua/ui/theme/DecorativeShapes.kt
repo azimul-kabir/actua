@@ -31,7 +31,11 @@ enum class DecorativeShape {
     /** Behind the icon of an empty state. */
     EmptyState,
     /** The welcome and lock screen artwork. */
-    Welcome;
+    Welcome,
+    /** The Supporter badge designs. */
+    BadgeStar,
+    BadgeRosette,
+    BadgeLeaf;
 
     internal val polygon: RoundedPolygon
         get() = when (this) {
@@ -40,6 +44,9 @@ enum class DecorativeShape {
             SelectedDay -> MaterialShapes.Cookie7Sided
             EmptyState -> MaterialShapes.Clover4Leaf
             Welcome -> MaterialShapes.SoftBurst
+            BadgeStar -> MaterialShapes.Sunny
+            BadgeRosette -> MaterialShapes.Cookie12Sided
+            BadgeLeaf -> MaterialShapes.Clover4Leaf
         }
 
     @Composable

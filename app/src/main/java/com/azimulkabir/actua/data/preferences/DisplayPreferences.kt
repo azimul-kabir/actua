@@ -336,6 +336,11 @@ class DisplayPreferences(context: Context) {
         get() = AppFont.fromKey(preferences.getString(APP_FONT, null))
         set(value) { preferences.edit().putString(APP_FONT, value.key).apply() }
 
+    /** The stable key of the Supporter badge design, or null for the heart. */
+    var supporterBadge: String?
+        get() = preferences.getString(SUPPORTER_BADGE, null)
+        set(value) { preferences.edit().putString(SUPPORTER_BADGE, value).apply() }
+
     /** The background of Home's main card a supporter chose; plain until then. */
     var headerArt: HeaderArt
         get() = HeaderArt.fromKey(preferences.getString(HEADER_ART, null))
@@ -653,6 +658,7 @@ class DisplayPreferences(context: Context) {
         const val CATPPUCCIN_ACCENT = "catppuccin_accent"
         const val APP_THEME = "app_theme"
         const val APP_FONT = "app_font"
+        const val SUPPORTER_BADGE = "supporter_badge"
         const val HEADER_ART = "header_art"
         val THEME_KEYS = setOf(APP_THEME, CATPPUCCIN_ENABLED, CATPPUCCIN_DARK_FLAVOR, CATPPUCCIN_ACCENT)
         const val WIDGET_STYLE = "widget_style"

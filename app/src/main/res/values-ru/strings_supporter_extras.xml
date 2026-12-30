@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">Круги</string>
     <string name="settings_home_card_gradient">Градиент</string>
     <string name="settings_home_card_note">Показывается за «Готово к распределению» на главной, в цветах акцента или темы.</string>
+    <string name="settings_supporter_since">Сторонник с %1$s года</string>
+    <string name="settings_badge_design">Вид значка</string>
+    <string name="settings_badge_heart">Сердце</string>
+    <string name="settings_badge_star">Звезда</string>
+    <string name="settings_badge_rosette">Розетка</string>
+    <string name="settings_badge_leaf">Лист</string>
 </resources>

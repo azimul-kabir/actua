@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">圆圈</string>
     <string name="settings_home_card_gradient">渐变</string>
     <string name="settings_home_card_note">显示在主页“待预算”的背后，使用您的强调色或主题颜色。</string>
+    <string name="settings_supporter_since">自 %1$s 年起支持</string>
+    <string name="settings_badge_design">徽章样式</string>
+    <string name="settings_badge_heart">爱心</string>
+    <string name="settings_badge_star">星星</string>
+    <string name="settings_badge_rosette">奖章</string>
+    <string name="settings_badge_leaf">叶子</string>
 </resources>

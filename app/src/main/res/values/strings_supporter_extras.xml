@@ -52,4 +52,10 @@
     <string name="settings_home_card_circles">Circles</string>
     <string name="settings_home_card_gradient">Gradient</string>
     <string name="settings_home_card_note">Shown behind Ready to budget on Home, in the colors of your accent or theme.</string>
+    <string name="settings_supporter_since">Supporter since %1$s</string>
+    <string name="settings_badge_design">Badge design</string>
+    <string name="settings_badge_heart">Heart</string>
+    <string name="settings_badge_star">Star</string>
+    <string name="settings_badge_rosette">Rosette</string>
+    <string name="settings_badge_leaf">Leaf</string>
 </resources>

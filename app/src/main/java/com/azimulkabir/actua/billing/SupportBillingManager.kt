@@ -1,6 +1,8 @@
 package com.azimulkabir.actua.billing
 
 import android.app.Activity
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.flow.StateFlow
 
 /** How a [SupportProduct] behaves once bought. */
@@ -47,6 +49,11 @@ data class SupportPurchaseState(
     val ownedProducts: Set<SupportProduct> = emptySet(),
     /** True while Play reports an active monthly supporter subscription. */
     val isSubscribed: Boolean = false,
+    /**
+     * When each product was bought, in epoch milliseconds, as Play reports it; for the subscription that is when it was
+     * signed up for, whatever has renewed since. Read from Play each time and never stored.
+     */
+    val purchaseTimes: Map<SupportProduct, Long> = emptyMap(),
     /** True right after a purchase completes, until the Support page is left. */
     val showThanks: Boolean = false,
     /** True once Play has answered both purchase queries, so [isSupporter] can be trusted. */
@@ -57,6 +64,19 @@ data class SupportPurchaseState(
     val isAvailable: Boolean get() = options.isNotEmpty()
     val isProcessing: Boolean get() = processingProduct != null
     val isSupporter: Boolean get() = ownedProducts.isNotEmpty() || isSubscribed
+
+    /** When the earliest purchase that still counts was made, or null when Play doesn't say. */
+    val supporterSinceMillis: Long?
+        get() = purchaseTimes.filterKeys { product ->
+            when (product.kind) {
+                SupportProductKind.Permanent -> product in ownedProducts
+                SupportProductKind.Subscription -> isSubscribed
+            }
+        }.values.filter { it > 0L }.minOrNull()
+
+    /** The year of [supporterSinceMillis] where the user is. */
+    fun supporterSinceYear(zone: ZoneId = ZoneId.systemDefault()): Int? =
+        supporterSinceMillis?.let { Instant.ofEpochMilli(it).atZone(zone).year }
 
     /** Options still worth offering: each drops out once owned, the subscription while it's active. */
     val offeredOptions: List<SupportOption>
