@@ -357,7 +357,6 @@
     <string name="widget_look_reset">すべてのウィジェットの見た目を使う</string>
     <string name="widget_look_screen_title">ウィジェットの見た目</string>
     <string name="settings_celebrations">お祝い演出</string>
-    <string name="settings_celebrations_description">「未割り当て」がゼロになったとき、または照合を終えたときに、短い紙吹雪が舞います。アニメーションがオフの場合は表示されません。</string>
     <string name="settings_accent_note">アクセントカラーを選ぶとMaterial Youはオフになります。バイオレットとMaterial Youは誰でも無料で使え、それ以外の色はActuaサポーター向けです。</string>
     <string name="settings_accent_material_you">Material You（デバイス）</string>
     <string name="settings_support_options_section">応援の方法</string>

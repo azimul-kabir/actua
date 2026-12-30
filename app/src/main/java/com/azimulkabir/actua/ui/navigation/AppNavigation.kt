@@ -631,6 +631,7 @@ fun AppNavigation(
     val rootLists = rememberLoaded(repository, dataVersion, initial = RootListData.Empty) {
         RootListData.load(repository)
     }
+    MilestoneCelebrations(repository, loadedBudgetMonth, rootLists)
     val accounts = rootLists.accounts
     val settingsPreferenceState = rememberSettingsPreferenceState(displayPreferences, activeBudgetId)
     var greetingEnabled by settingsPreferenceState.greetingEnabled

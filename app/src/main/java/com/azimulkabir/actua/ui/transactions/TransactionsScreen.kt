@@ -226,6 +226,7 @@ import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.budget.MonthFilter
+import com.azimulkabir.actua.ui.celebrations.Celebration
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrate
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
@@ -690,7 +691,7 @@ fun TransactionsScreen(
             conventionalAmountEntry = conventionalAmountEntry,
             onBack = { reconcileOpen = false },
             onSetCleared = onSetCleared,
-            onReconcile = { onReconcileAccount(account) { reconcileOpen = false; celebrate() } },
+            onReconcile = { onReconcileAccount(account) { reconcileOpen = false; celebrate(Celebration.Reconciled) } },
             onCreateAdjustment = { difference, onCreated -> onCreateReconciliationAdjustment(account, difference, onCreated) },
         )
     } else ActuaTabPage(

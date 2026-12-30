@@ -24,6 +24,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added a Hide balances tile for Quick Settings, to hide or show balances from any screen ([#2415](https://github.com/azimul-kabir/actua/pull/2415))
 - Added Pure black, Nord, Gruvbox, Solarized and Rosé Pine themes to the Supporter extras, next to Catppuccin ([#2437](https://github.com/azimul-kabir/actua/pull/2437))
 - Added a "Try it" button that shows a locked accent color or theme across Actua for 10 minutes ([#2438](https://github.com/azimul-kabir/actua/pull/2438))
+- Supporter celebrations for reaching a savings goal, paying off a loan or card, and a month within budget, with fireworks and coins to choose from ([#2439](https://github.com/azimul-kabir/actua/pull/2439))
 
 ### Changed
 

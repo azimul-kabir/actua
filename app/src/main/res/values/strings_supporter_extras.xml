@@ -12,4 +12,20 @@
     <string name="look_trial_stop_description">Stop trying %1$s</string>
     <string name="look_trial_running">You are trying %1$s. Your own look comes back after 10 minutes.</string>
     <string name="look_trial_ended">Time is up, and your own look is back.</string>
+    <string name="settings_celebrations_summary">A short effect when you reach something in your budget. Skipped when animations are off.</string>
+    <string name="settings_celebration_effect">Effect</string>
+    <string name="settings_celebration_effect_description">Choosing one plays it once</string>
+    <string name="settings_celebration_confetti">Confetti</string>
+    <string name="settings_celebration_fireworks">Fireworks</string>
+    <string name="settings_celebration_coins">Coins</string>
+    <string name="settings_celebration_ready">Everything budgeted</string>
+    <string name="settings_celebration_ready_description">Ready to budget reaches zero</string>
+    <string name="settings_celebration_reconciled">Account reconciled</string>
+    <string name="settings_celebration_reconciled_description">You finish a reconciliation</string>
+    <string name="settings_celebration_goal">Goal reached</string>
+    <string name="settings_celebration_goal_description">A category has the full amount of its savings goal or by-date target</string>
+    <string name="settings_celebration_debt">Loan or card paid off</string>
+    <string name="settings_celebration_debt_description">A loan is cleared, or a card that carried debt past its last statement. Paying a card in full every month stays quiet.</string>
+    <string name="settings_celebration_month">Month within budget</string>
+    <string name="settings_celebration_month_description">A month ends with no category overspent. Plays the next time you open Actua.</string>
 </resources>

@@ -357,7 +357,6 @@
     <string name="widget_look_reset">Usar a aparência de todos os widgets</string>
     <string name="widget_look_screen_title">Aparência do widget</string>
     <string name="settings_celebrations">Comemorações</string>
-    <string name="settings_celebrations_description">Uma breve chuva de confete quando o valor Para Orçar chega a zero ou você conclui uma conciliação. Ignorada quando as animações estão desativadas.</string>
     <string name="settings_accent_note">Escolher uma cor de destaque desativa o Material You. Violeta e Material You são gratuitos para todos; as outras cores são para Apoiadores do Actua.</string>
     <string name="settings_accent_material_you">Material You (dispositivo)</string>
     <string name="settings_support_options_section">Formas de apoiar</string>

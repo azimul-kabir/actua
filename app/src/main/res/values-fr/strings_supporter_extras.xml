@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">Arrêter l’essai de %1$s</string>
     <string name="look_trial_running">Vous essayez %1$s. Votre apparence revient au bout de 10 minutes.</string>
     <string name="look_trial_ended">Le temps est écoulé, votre apparence est de retour.</string>
+    <string name="settings_celebrations_summary">Un court effet quand vous atteignez quelque chose dans votre budget. Ignoré lorsque les animations sont désactivées.</string>
+    <string name="settings_celebration_effect">Effet</string>
+    <string name="settings_celebration_effect_description">Choisir un effet le joue une fois</string>
+    <string name="settings_celebration_confetti">Confettis</string>
+    <string name="settings_celebration_fireworks">Feux d’artifice</string>
+    <string name="settings_celebration_coins">Pièces</string>
+    <string name="settings_celebration_ready">Tout est budgété</string>
+    <string name="settings_celebration_ready_description">« À budgéter » atteint zéro</string>
+    <string name="settings_celebration_reconciled">Compte rapproché</string>
+    <string name="settings_celebration_reconciled_description">Vous terminez un rapprochement</string>
+    <string name="settings_celebration_goal">Objectif atteint</string>
+    <string name="settings_celebration_goal_description">Une catégorie contient le montant total de son objectif d’épargne ou à échéance</string>
+    <string name="settings_celebration_debt">Prêt ou carte remboursé</string>
+    <string name="settings_celebration_debt_description">Un prêt est soldé, ou une carte dont la dette dépassait le dernier relevé. Payer la carte en entier chaque mois ne déclenche rien.</string>
+    <string name="settings_celebration_month">Mois dans le budget</string>
+    <string name="settings_celebration_month_description">Un mois se termine sans catégorie en dépassement. S’affiche à la prochaine ouverture d’Actua.</string>
 </resources>

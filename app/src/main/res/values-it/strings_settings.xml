@@ -357,7 +357,6 @@
     <string name="widget_look_reset">Usa l’aspetto per tutti i widget</string>
     <string name="widget_look_screen_title">Aspetto del widget</string>
     <string name="settings_celebrations">Celebrazioni</string>
-    <string name="settings_celebrations_description">Una breve esplosione di coriandoli quando Da assegnare arriva a zero o finisci una riconciliazione. Saltata quando le animazioni sono disattivate.</string>
     <string name="settings_accent_note">Scegliere un colore d’accento disattiva Material You. Viola e Material You sono gratuiti per tutti; gli altri colori sono per i sostenitori di Actua.</string>
     <string name="settings_accent_material_you">Material You (dispositivo)</string>
     <string name="settings_support_options_section">Modi per sostenere</string>

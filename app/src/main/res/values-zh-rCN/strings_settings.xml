@@ -357,7 +357,6 @@
     <string name="widget_look_reset">对所有小组件使用此外观</string>
     <string name="widget_look_screen_title">小组件外观</string>
     <string name="settings_celebrations">庆祝效果</string>
-    <string name="settings_celebrations_description">当“待预算”降为零或您完成对账时，会短暂撒出彩纸。关闭动画时将跳过。</string>
     <string name="settings_accent_note">选择强调色会关闭 Material You。紫罗兰和 Material You 对所有人免费；其他颜色供 Actua 支持者使用。</string>
     <string name="settings_accent_material_you">Material You（设备）</string>
     <string name="settings_support_options_section">支持方式</string>

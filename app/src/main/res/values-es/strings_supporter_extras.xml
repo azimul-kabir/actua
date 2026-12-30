@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">Dejar de probar %1$s</string>
     <string name="look_trial_running">Estás probando %1$s. Tu aspecto vuelve en 10 minutos.</string>
     <string name="look_trial_ended">Se acabó el tiempo y tu aspecto ha vuelto.</string>
+    <string name="settings_celebrations_summary">Un breve efecto cuando logras algo en tu presupuesto. Se omite si las animaciones están desactivadas.</string>
+    <string name="settings_celebration_effect">Efecto</string>
+    <string name="settings_celebration_effect_description">Al elegir uno se reproduce una vez</string>
+    <string name="settings_celebration_confetti">Confeti</string>
+    <string name="settings_celebration_fireworks">Fuegos artificiales</string>
+    <string name="settings_celebration_coins">Monedas</string>
+    <string name="settings_celebration_ready">Todo presupuestado</string>
+    <string name="settings_celebration_ready_description">Disponible para presupuestar llega a cero</string>
+    <string name="settings_celebration_reconciled">Cuenta conciliada</string>
+    <string name="settings_celebration_reconciled_description">Terminas una conciliación</string>
+    <string name="settings_celebration_goal">Objetivo alcanzado</string>
+    <string name="settings_celebration_goal_description">Una categoría tiene el importe completo de su objetivo de ahorro o con fecha</string>
+    <string name="settings_celebration_debt">Préstamo o tarjeta saldados</string>
+    <string name="settings_celebration_debt_description">Se liquida un préstamo, o una tarjeta con deuda anterior a su último extracto. Pagar la tarjeta completa cada mes no activa nada.</string>
+    <string name="settings_celebration_month">Mes dentro del presupuesto</string>
+    <string name="settings_celebration_month_description">Un mes termina sin categorías con exceso de gasto. Se muestra la próxima vez que abras Actua.</string>
 </resources>

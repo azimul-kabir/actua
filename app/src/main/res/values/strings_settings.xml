@@ -357,7 +357,6 @@
     <string name="widget_look_reset">Use the look for all widgets</string>
     <string name="widget_look_screen_title">Widget look</string>
     <string name="settings_celebrations">Celebrations</string>
-    <string name="settings_celebrations_description">A short confetti burst when Ready to budget reaches zero or you finish a reconciliation. Skipped when animations are off.</string>
     <string name="settings_accent_note">Choosing an accent color turns Material You off. Violet and Material You are free for everyone; the other colors are for Actua Supporters.</string>
     <string name="settings_accent_material_you">Material You (device)</string>
     <string name="settings_support_options_section">Ways to support</string>

@@ -357,7 +357,6 @@
     <string name="widget_look_reset">Aussehen für alle Widgets verwenden</string>
     <string name="widget_look_screen_title">Widget-Aussehen</string>
     <string name="settings_celebrations">Feiereffekte</string>
-    <string name="settings_celebrations_description">Ein kurzer Konfettiregen, wenn „Zu budgetieren“ null erreicht oder du einen Kontoabgleich abschließt. Entfällt, wenn Animationen ausgeschaltet sind.</string>
     <string name="settings_accent_note">Die Wahl einer Akzentfarbe schaltet Material You aus. Violett und Material You sind für alle kostenlos; die anderen Farben sind für Actua-Unterstützer.</string>
     <string name="settings_accent_material_you">Material You (Gerät)</string>
     <string name="settings_support_options_section">Möglichkeiten zur Unterstützung</string>

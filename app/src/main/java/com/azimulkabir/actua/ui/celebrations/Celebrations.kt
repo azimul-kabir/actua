@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.celebrations
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -13,6 +14,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -46,9 +49,12 @@ import kotlin.random.Random
 import kotlinx.coroutines.launch
 
 /** Starts a celebration if the user may see one; a no-op outside [CelebrationHost]. */
-val LocalCelebrate = staticCompositionLocalOf<() -> Unit> { {} }
+val LocalCelebrate = staticCompositionLocalOf<(Celebration) -> Unit> { {} }
 
-private const val DURATION_MILLIS = 1500
+/** Plays an effect for the picker that chooses it; a no-op outside [CelebrationHost]. */
+val LocalCelebrationPreview = staticCompositionLocalOf<(CelebrationEffect) -> Unit> { {} }
+
+internal const val DURATION_MILLIS = 1500
 private const val PARTICLES = 90
 private const val SHAPE_PARTICLES = 48
 private const val MORPH_STEPS = 12
@@ -56,32 +62,54 @@ private const val MORPH_STEPS = 12
 private const val OUTLINE_SIZE = 100f
 
 /**
- * Provides [LocalCelebrate] and draws the confetti over [content]. Confetti is decoration only: it
- * never takes touches and is hidden from screen readers.
+ * Provides [LocalCelebrate] and draws the chosen effect over [content]. It is decoration only: it
+ * never takes touches and is hidden from screen readers. Something reached while an effect still
+ * plays shares it, so several at once show one effect.
  */
 @Composable
 fun CelebrationHost(content: @Composable () -> Unit) {
     val context = LocalContext.current
     var playId by remember { mutableIntStateOf(0) }
+    var effect by remember { mutableStateOf(CelebrationEffect.Confetti) }
+    var endsAt by remember { mutableLongStateOf(0L) }
+    fun play(chosen: CelebrationEffect) {
+        effect = chosen
+        endsAt = SystemClock.uptimeMillis() + DURATION_MILLIS
+        playId += 1
+    }
     val celebrate = remember(context) {
-        {
-            if (shouldPlay(context)) playId += 1
+        { celebration: Celebration ->
+            if (shouldPlay(context, celebration) && SystemClock.uptimeMillis() >= endsAt) {
+                play(CelebrationEffect.fromKey(DisplayPreferences(context).celebrationEffect))
+            }
         }
     }
-    CompositionLocalProvider(LocalCelebrate provides celebrate) {
+    val preview = remember(context) {
+        { chosen: CelebrationEffect -> if (systemAnimatorScale(context) > 0f) play(chosen) }
+    }
+    CompositionLocalProvider(LocalCelebrate provides celebrate, LocalCelebrationPreview provides preview) {
         Box(Modifier.fillMaxSize()) {
             content()
             if (playId > 0) {
-                if (isExpressive()) ShapeConfetti(playId, Modifier.fillMaxSize()) else Confetti(playId, Modifier.fillMaxSize())
+                CelebrationEffectView(effect, playId, Modifier.fillMaxSize())
             }
         }
     }
 }
 
-private fun shouldPlay(context: Context): Boolean = CelebrationPolicy.shouldPlay(
+@Composable
+private fun CelebrationEffectView(effect: CelebrationEffect, playId: Int, modifier: Modifier) {
+    when (effect) {
+        CelebrationEffect.Confetti -> if (isExpressive()) ShapeConfetti(playId, modifier) else Confetti(playId, modifier)
+        CelebrationEffect.Fireworks -> Fireworks(playId, modifier)
+        CelebrationEffect.Coins -> Coins(playId, modifier)
+    }
+}
+
+private fun shouldPlay(context: Context, celebration: Celebration): Boolean = CelebrationPolicy.shouldPlay(
     available = supporterPerksAvailable(),
     isSupporter = SupporterPerks(context).isSupporter,
-    enabled = DisplayPreferences(context).celebrationsEnabled,
+    enabled = DisplayPreferences(context).run { celebrationsEnabled && celebrates(celebration.key) },
     animationScale = systemAnimatorScale(context),
 )
 

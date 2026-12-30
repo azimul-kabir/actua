@@ -379,6 +379,25 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(CELEBRATIONS, true)
         set(value) { preferences.edit().putBoolean(CELEBRATIONS, value).apply() }
 
+    /** Whether one kind of celebration plays, by its stable key; every kind is on until it is turned off. */
+    fun celebrates(key: String): Boolean = preferences.getBoolean("$CELEBRATION_PREFIX$key", true)
+
+    fun setCelebrates(key: String, value: Boolean) {
+        preferences.edit().putBoolean("$CELEBRATION_PREFIX$key", value).apply()
+    }
+
+    /** The stable key of the chosen celebration effect, or null for confetti. */
+    var celebrationEffect: String?
+        get() = preferences.getString(CELEBRATION_EFFECT, null)
+        set(value) { preferences.edit().putString(CELEBRATION_EFFECT, value).apply() }
+
+    /** The latest budget month (YYYY-MM) a budget was open in, so the end of a month is noticed once. */
+    fun lastSeenMonth(budgetId: String): String? = preferences.getString("$LAST_SEEN_MONTH@$budgetId", null)
+
+    fun setLastSeenMonth(budgetId: String, month: String) {
+        preferences.edit().putString("$LAST_SEEN_MONTH@$budgetId", month).apply()
+    }
+
     /** Whether a supporter wants the greeting strip and Home card (Play build); on until they turn it off. */
     var greetingEnabled: Boolean
         get() = preferences.getBoolean(GREETING_ENABLED, true)
@@ -617,6 +636,9 @@ class DisplayPreferences(context: Context) {
         const val WIDGET_CORNER_RADIUS = "widget_corner_radius"
         const val WIDGET_OPACITY = "widget_opacity"
         const val CELEBRATIONS = "celebrations"
+        const val CELEBRATION_PREFIX = "celebration_on_"
+        const val CELEBRATION_EFFECT = "celebration_effect"
+        const val LAST_SEEN_MONTH = "celebration_last_seen_month"
         const val GREETING_ENABLED = "greeting_enabled"
         const val GREETING_NICKNAME = "greeting_nickname"
         const val GREETING_STRIP_LAST_SHOWN = "greeting_strip_last_shown"

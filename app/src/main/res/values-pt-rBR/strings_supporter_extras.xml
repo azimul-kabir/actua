@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">Parar de testar %1$s</string>
     <string name="look_trial_running">Você está testando %1$s. Seu visual volta depois de 10 minutos.</string>
     <string name="look_trial_ended">O tempo acabou e seu visual voltou.</string>
+    <string name="settings_celebrations_summary">Um breve efeito quando você alcança algo no seu orçamento. Ignorado quando as animações estão desativadas.</string>
+    <string name="settings_celebration_effect">Efeito</string>
+    <string name="settings_celebration_effect_description">Ao escolher um, ele é exibido uma vez</string>
+    <string name="settings_celebration_confetti">Confete</string>
+    <string name="settings_celebration_fireworks">Fogos de artifício</string>
+    <string name="settings_celebration_coins">Moedas</string>
+    <string name="settings_celebration_ready">Tudo orçado</string>
+    <string name="settings_celebration_ready_description">O valor Para Orçar chega a zero</string>
+    <string name="settings_celebration_reconciled">Conta conciliada</string>
+    <string name="settings_celebration_reconciled_description">Você conclui uma conciliação</string>
+    <string name="settings_celebration_goal">Meta atingida</string>
+    <string name="settings_celebration_goal_description">Uma categoria tem o valor total da meta de economia ou da meta com data</string>
+    <string name="settings_celebration_debt">Empréstimo ou cartão quitado</string>
+    <string name="settings_celebration_debt_description">Um empréstimo é quitado, ou um cartão com dívida anterior à última fatura. Pagar o cartão por inteiro todo mês não ativa nada.</string>
+    <string name="settings_celebration_month">Mês dentro do orçamento</string>
+    <string name="settings_celebration_month_description">Um mês termina sem nenhuma categoria estourada. Aparece na próxima vez que você abrir o Actua.</string>
 </resources>

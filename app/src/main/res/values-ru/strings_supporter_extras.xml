@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">Остановить пробу: %1$s</string>
     <string name="look_trial_running">Вы пробуете: %1$s. Через 10 минут вернётся ваше оформление.</string>
     <string name="look_trial_ended">Время вышло, ваше оформление вернулось.</string>
+    <string name="settings_celebrations_summary">Короткий эффект, когда вы чего-то достигаете в бюджете. Не показывается, если анимация отключена.</string>
+    <string name="settings_celebration_effect">Эффект</string>
+    <string name="settings_celebration_effect_description">При выборе эффект показывается один раз</string>
+    <string name="settings_celebration_confetti">Конфетти</string>
+    <string name="settings_celebration_fireworks">Фейерверк</string>
+    <string name="settings_celebration_coins">Монеты</string>
+    <string name="settings_celebration_ready">Всё распределено</string>
+    <string name="settings_celebration_ready_description">«Готово к распределению» достигает нуля</string>
+    <string name="settings_celebration_reconciled">Счёт сверен</string>
+    <string name="settings_celebration_reconciled_description">Вы завершаете сверку</string>
+    <string name="settings_celebration_goal">Цель достигнута</string>
+    <string name="settings_celebration_goal_description">В категории накоплена вся сумма цели или цели к дате</string>
+    <string name="settings_celebration_debt">Кредит или карта погашены</string>
+    <string name="settings_celebration_debt_description">Погашен кредит или карта с долгом старше последней выписки. Полная оплата карты каждый месяц эффекта не вызывает.</string>
+    <string name="settings_celebration_month">Месяц в рамках бюджета</string>
+    <string name="settings_celebration_month_description">Месяц закончился без перерасхода ни в одной категории. Показывается при следующем открытии Actua.</string>
 </resources>

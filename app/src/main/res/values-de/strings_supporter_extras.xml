@@ -11,4 +11,20 @@
     <string name="look_trial_stop_description">Test von %1$s beenden</string>
     <string name="look_trial_running">Du testest %1$s. Nach 10 Minuten ist dein eigenes Aussehen zurück.</string>
     <string name="look_trial_ended">Die Zeit ist um, dein eigenes Aussehen ist zurück.</string>
+    <string name="settings_celebrations_summary">Ein kurzer Effekt, wenn du in deinem Budget etwas erreichst. Entfällt, wenn Animationen ausgeschaltet sind.</string>
+    <string name="settings_celebration_effect">Effekt</string>
+    <string name="settings_celebration_effect_description">Beim Auswählen wird er einmal abgespielt</string>
+    <string name="settings_celebration_confetti">Konfetti</string>
+    <string name="settings_celebration_fireworks">Feuerwerk</string>
+    <string name="settings_celebration_coins">Münzen</string>
+    <string name="settings_celebration_ready">Alles budgetiert</string>
+    <string name="settings_celebration_ready_description">„Zu budgetieren“ erreicht null</string>
+    <string name="settings_celebration_reconciled">Konto abgeglichen</string>
+    <string name="settings_celebration_reconciled_description">Du schließt einen Kontoabgleich ab</string>
+    <string name="settings_celebration_goal">Ziel erreicht</string>
+    <string name="settings_celebration_goal_description">Eine Kategorie enthält den vollen Betrag ihres Sparziels oder Ziels mit Datum</string>
+    <string name="settings_celebration_debt">Kredit oder Karte abbezahlt</string>
+    <string name="settings_celebration_debt_description">Ein Kredit ist getilgt, oder eine Karte mit Schulden, die älter als die letzte Abrechnung sind. Wer die Karte jeden Monat ganz bezahlt, sieht nichts.</string>
+    <string name="settings_celebration_month">Monat im Budget</string>
+    <string name="settings_celebration_month_description">Ein Monat endet ohne überzogene Kategorie. Erscheint beim nächsten Öffnen von Actua.</string>
 </resources>

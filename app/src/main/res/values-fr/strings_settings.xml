@@ -357,7 +357,6 @@
     <string name="widget_look_reset">Utiliser l’apparence de tous les widgets</string>
     <string name="widget_look_screen_title">Apparence du widget</string>
     <string name="settings_celebrations">Célébrations</string>
-    <string name="settings_celebrations_description">Une courte pluie de confettis quand « À budgéter » atteint zéro ou quand vous terminez un rapprochement. Désactivée lorsque les animations sont désactivées.</string>
     <string name="settings_accent_note">Choisir une couleur d’accent désactive Material You. Violet et Material You sont gratuits pour tous ; les autres couleurs sont réservées aux supporters d’Actua.</string>
     <string name="settings_accent_material_you">Material You (appareil)</string>
     <string name="settings_support_options_section">Façons de soutenir</string>
