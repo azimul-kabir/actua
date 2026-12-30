@@ -85,7 +85,7 @@ internal fun headerArtInk(container: Color, onContainer: Color, accent: Color): 
         ?: container
     if (contrastRatio(tinted, container) >= VISIBLE_ART) return tinted
     val away = if (onContainer.luminance() > container.luminance()) Color.Black else Color.White
-    val shades = (1..STEPS).map { lerp(container, away, 0.5f * it / STEPS) }
+    val shades = (1..STEPS).map { lerp(container, away, it.toFloat() / STEPS) }
     val shaded = shades.firstOrNull { contrastRatio(it, container) >= VISIBLE_ART } ?: shades.last()
     return maxOf(tinted, shaded, compareBy { contrastRatio(it, container) })
 }
