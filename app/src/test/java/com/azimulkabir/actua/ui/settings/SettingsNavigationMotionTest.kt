@@ -24,7 +24,7 @@ class SettingsNavigationMotionTest {
     fun appearancePickersReturnToAppearanceAndSupportReturnsToItsCaller() {
         val pages = listOf(
             SettingsPage.AppIconPicker, SettingsPage.AccentPicker,
-            SettingsPage.WidgetStylePicker, SettingsPage.FontPicker, SettingsPage.HomeCardPicker,
+            SettingsPage.WidgetStylePicker, SettingsPage.FontPicker, SettingsPage.HomeCardPicker, SettingsPage.SavedLooks,
         )
         for (page in pages) {
             assertTrue(isForwardSettingsNavigation(SettingsPage.Display, page))

@@ -12,12 +12,24 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.billing.SupportProduct
 import com.azimulkabir.actua.billing.SupportPurchaseState
+import com.azimulkabir.actua.data.preferences.AppIcon
+import com.azimulkabir.actua.data.preferences.LookParts
+import com.azimulkabir.actua.data.preferences.SavedLook
 import com.azimulkabir.actua.ui.settings.AppIconSettings
 import com.azimulkabir.actua.ui.settings.FontSettings
 import com.azimulkabir.actua.ui.settings.HeaderArtSettings
+import com.azimulkabir.actua.ui.settings.SavedLooksContent
 import com.azimulkabir.actua.ui.settings.SupporterBadge
 import com.azimulkabir.actua.ui.settings.SupporterBadgeCard
 import com.azimulkabir.actua.ui.settings.SupporterBadgeDesign
+import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.AppFont
+import com.azimulkabir.actua.ui.theme.AppTheme
+import com.azimulkabir.actua.ui.theme.HeaderArt
+import com.azimulkabir.actua.ui.theme.LookChoice
+import com.azimulkabir.actua.widget.WidgetCornerRadius
+import com.azimulkabir.actua.widget.WidgetLook
+import com.azimulkabir.actua.widget.WidgetStyle
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +66,24 @@ class SupporterScreenshotTest(look: ScreenshotLook) {
             AppIconSettings(isSupporter = false, onOpenSupport = {}, modifier = Modifier.verticalScroll(rememberScrollState()))
         }
         screen.capture("app-icons")
+    }
+
+    @Test fun savedLooks() {
+        val evening = LookParts(
+            LookChoice(AppTheme.RosePine, font = AppFont.Serif), AppIcon.Midnight,
+            WidgetLook(WidgetStyle.GradientAccent, WidgetCornerRadius.Large, 100), HeaderArt.Waves,
+        )
+        screen.setContent {
+            SavedLooksContent(
+                looks = listOf(
+                    SavedLook("1", "Evening", evening),
+                    SavedLook("2", "Forest", LookParts(LookChoice(accent = AccentPalette.Forest), AppIcon.Forest)),
+                ),
+                current = evening, isSupporter = true, onSave = {}, onApply = {}, onRename = {}, onReplace = {}, onDelete = {},
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        }
+        screen.capture("saved-looks")
     }
 
     @Test fun badge() {

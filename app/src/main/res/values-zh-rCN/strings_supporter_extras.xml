@@ -60,4 +60,16 @@
     <string name="settings_app_icon_seasonal">季节限定</string>
     <string name="settings_app_icon_more">更多图标</string>
     <string name="settings_app_icon_winter">冬日</string>
+    <string name="saved_looks">已保存的外观</string>
+    <string name="saved_looks_current">当前外观</string>
+    <string name="saved_looks_save">保存当前外观</string>
+    <string name="saved_looks_name">名称</string>
+    <string name="saved_looks_apply">应用</string>
+    <string name="saved_looks_in_use">使用中</string>
+    <string name="saved_looks_rename">重命名</string>
+    <string name="saved_looks_replace">更新为当前外观</string>
+    <string name="saved_looks_options">%1$s的选项</string>
+    <string name="saved_looks_delete_title">删除%1$s？</string>
+    <string name="saved_looks_delete_text">Actua 当前的外观不会改变。</string>
+    <string name="saved_looks_note">外观会保存主题、强调色、字体、应用图标、首页卡片背景和所有小组件的样式。应用图标会在离开 Actua 后更换。</string>
 </resources>

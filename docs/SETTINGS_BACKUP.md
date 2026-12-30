@@ -24,7 +24,7 @@ AES-256-GCM). A `version` field lets newer files be refused by older apps instea
 An explicit allowlist in `SettingsBackupPolicy`. Anything not listed is never exported and never restored, even if a
 hand-edited file names it.
 
-Included: display, home, tab bar, budget list and account detail preferences, category status colours, favourites,
+Included: display (with the looks a supporter saved), home, tab bar, budget list and account detail preferences, category status colours, favourites,
 foreign exchange rate preferences, location preferences, screen privacy, app lock (on or off, timeout, hide widget
 amounts; Actua stores no PIN), notification capture settings (patterns, keywords, allowed apps) without the review
 queue or the automation token, transaction import settings without the history, bank sync on open, and the server
