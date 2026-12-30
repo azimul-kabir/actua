@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">Cercles</string>
     <string name="settings_home_card_gradient">Dégradé</string>
     <string name="settings_home_card_note">Affiché derrière « À budgéter » sur l’accueil, aux couleurs de votre accent ou thème.</string>
+    <string name="settings_supporter_since">Supporter depuis %1$s</string>
+    <string name="settings_badge_design">Style du badge</string>
+    <string name="settings_badge_heart">Cœur</string>
+    <string name="settings_badge_star">Étoile</string>
+    <string name="settings_badge_rosette">Rosette</string>
+    <string name="settings_badge_leaf">Feuille</string>
 </resources>

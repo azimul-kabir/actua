@@ -236,9 +236,12 @@ private class PlayStoreSupportBillingManager(context: Context) : SupportBillingM
             if (!granted) return@update finished
             // Acknowledging on restore finishes a purchase (e.g. a pending payment) the app never saw end.
             val thanks = finished.showThanks || fromPurchaseFlow || !wasAcknowledged
+            val times = finished.purchaseTimes + (product to purchase.purchaseTime)
             when (product.kind) {
-                SupportProductKind.Permanent -> finished.copy(ownedProducts = finished.ownedProducts + product, showThanks = thanks)
-                SupportProductKind.Subscription -> finished.copy(isSubscribed = true, showThanks = thanks)
+                SupportProductKind.Permanent -> finished.copy(
+                    ownedProducts = finished.ownedProducts + product, purchaseTimes = times, showThanks = thanks,
+                )
+                SupportProductKind.Subscription -> finished.copy(isSubscribed = true, purchaseTimes = times, showThanks = thanks)
             }
         }
     }

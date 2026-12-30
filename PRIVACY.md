@@ -418,6 +418,8 @@ in search or remove the budget; they are not in backups.
 None of it is sent anywhere.
 Support Actua purchases and subscriptions are paid and managed by Google Play;
 Actua never sees your payment details.
+The year on the Supporter badge comes from the purchase dates Google Play gives the app
+while the page is open; the dates are not stored or sent anywhere.
 The rating request in the Google Play version uses Google's in-app review sheet, which
 Google Play runs; Actua is not told whether you rated or what you wrote. Manage →
 About Actua also has a Rate Actua row in the Google Play version that opens the same review sheet;

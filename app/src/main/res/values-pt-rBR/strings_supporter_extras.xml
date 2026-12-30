@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">Círculos</string>
     <string name="settings_home_card_gradient">Gradiente</string>
     <string name="settings_home_card_note">Aparece atrás de Para Orçar na Início, nas cores do seu destaque ou tema.</string>
+    <string name="settings_supporter_since">Apoiador desde %1$s</string>
+    <string name="settings_badge_design">Design do emblema</string>
+    <string name="settings_badge_heart">Coração</string>
+    <string name="settings_badge_star">Estrela</string>
+    <string name="settings_badge_rosette">Roseta</string>
+    <string name="settings_badge_leaf">Folha</string>
 </resources>

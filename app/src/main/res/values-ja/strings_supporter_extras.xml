@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">円</string>
     <string name="settings_home_card_gradient">グラデーション</string>
     <string name="settings_home_card_note">ホームの「未割り当て」の背景に、アクセントカラーやテーマの色で表示されます。</string>
+    <string name="settings_supporter_since">%1$s年からサポーター</string>
+    <string name="settings_badge_design">バッジのデザイン</string>
+    <string name="settings_badge_heart">ハート</string>
+    <string name="settings_badge_star">星</string>
+    <string name="settings_badge_rosette">ロゼット</string>
+    <string name="settings_badge_leaf">葉</string>
 </resources>

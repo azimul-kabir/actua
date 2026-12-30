@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.time.ZoneOffset
 
 class SupportPurchaseStateTest {
 
@@ -23,6 +25,37 @@ class SupportPurchaseStateTest {
         assertEquals(SupportProduct.entries.size, SupportProduct.entries.map { it.productId }.toSet().size)
         SupportProduct.entries.forEach { assertEquals(it, SupportProduct.fromProductId(it.productId)) }
         assertNull(SupportProduct.fromProductId("unknown_product"))
+    }
+
+    private fun millis(date: String) = Instant.parse("${date}T12:00:00Z").toEpochMilli()
+
+    @Test
+    fun supporterSinceIsTheEarliestPurchaseThatStillCounts() {
+        val times = mapOf(
+            SupportProduct.MonthlySupporter to millis("2025-03-01"),
+            SupportProduct.SupporterTier2 to millis("2026-06-01"),
+        )
+        val both = SupportPurchaseState(ownedProducts = setOf(SupportProduct.SupporterTier2), isSubscribed = true, purchaseTimes = times)
+        assertEquals(2025, both.supporterSinceYear(ZoneOffset.UTC))
+        assertEquals("the subscription lapsed", 2026, both.copy(isSubscribed = false).supporterSinceYear(ZoneOffset.UTC))
+        assertNull("nothing counts any more", both.copy(isSubscribed = false, ownedProducts = emptySet()).supporterSinceYear())
+    }
+
+    @Test
+    fun supporterSinceIsLeftOutWhenPlayDoesNotSay() {
+        val owned = SupportPurchaseState(ownedProducts = setOf(SupportProduct.SupporterBadge))
+        assertNull(owned.supporterSinceYear())
+        assertNull(owned.copy(purchaseTimes = mapOf(SupportProduct.SupporterBadge to 0L)).supporterSinceYear())
+    }
+
+    @Test
+    fun supporterSinceUsesTheYearWhereTheUserIs() {
+        val state = SupportPurchaseState(
+            ownedProducts = setOf(SupportProduct.SupporterBadge),
+            purchaseTimes = mapOf(SupportProduct.SupporterBadge to Instant.parse("2025-12-31T20:00:00Z").toEpochMilli()),
+        )
+        assertEquals(2025, state.supporterSinceYear(ZoneOffset.UTC))
+        assertEquals(2026, state.supporterSinceYear(ZoneOffset.ofHours(6)))
     }
 
     @Test

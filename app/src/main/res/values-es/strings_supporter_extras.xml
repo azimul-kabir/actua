@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">Círculos</string>
     <string name="settings_home_card_gradient">Degradado</string>
     <string name="settings_home_card_note">Se muestra detrás de Disponible para presupuestar en Inicio, con los colores de tu acento o tema.</string>
+    <string name="settings_supporter_since">Colaborador desde %1$s</string>
+    <string name="settings_badge_design">Diseño de la insignia</string>
+    <string name="settings_badge_heart">Corazón</string>
+    <string name="settings_badge_star">Estrella</string>
+    <string name="settings_badge_rosette">Roseta</string>
+    <string name="settings_badge_leaf">Hoja</string>
 </resources>

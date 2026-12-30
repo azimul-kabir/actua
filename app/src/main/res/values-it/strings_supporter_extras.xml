@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">Cerchi</string>
     <string name="settings_home_card_gradient">Sfumatura</string>
     <string name="settings_home_card_note">Mostrato dietro Da assegnare nella Home, con i colori del tuo accento o tema.</string>
+    <string name="settings_supporter_since">Sostenitore dal %1$s</string>
+    <string name="settings_badge_design">Stile del badge</string>
+    <string name="settings_badge_heart">Cuore</string>
+    <string name="settings_badge_star">Stella</string>
+    <string name="settings_badge_rosette">Coccarda</string>
+    <string name="settings_badge_leaf">Foglia</string>
 </resources>

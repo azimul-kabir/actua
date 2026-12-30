@@ -51,4 +51,10 @@
     <string name="settings_home_card_circles">Kreise</string>
     <string name="settings_home_card_gradient">Verlauf</string>
     <string name="settings_home_card_note">Erscheint hinter „Zu budgetieren“ auf der Startseite, in den Farben deines Akzents oder Designs.</string>
+    <string name="settings_supporter_since">Unterstützer seit %1$s</string>
+    <string name="settings_badge_design">Abzeichen-Design</string>
+    <string name="settings_badge_heart">Herz</string>
+    <string name="settings_badge_star">Stern</string>
+    <string name="settings_badge_rosette">Rosette</string>
+    <string name="settings_badge_leaf">Blatt</string>
 </resources>
