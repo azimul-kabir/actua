@@ -1,11 +1,11 @@
-name: Supporter extras captures (temporary)
+name: Font check (temporary)
 on:
   push:
-    branches: [chore/supporter-extras-captures]
+    branches: [chore/font-check]
 permissions:
   contents: read
 concurrency:
-  group: supporter-extras-captures-${{ github.sha }}
+  group: font-check-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
@@ -35,11 +35,11 @@ jobs:
   capture:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, pages-dark]
+        part: [main-system, main-rounded, main-serif, main-clear_digits, manage-system, manage-rounded, manage-serif, manage-clear_digits]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -61,10 +61,35 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 tools-tmp/capture.py ${{ matrix.part }}
+          script: python3 tools-tmp/font_check.py ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: captures-${{ matrix.part }}
           path: out/
+          retention-days: 7
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        font: [system, rounded, serif, clear_digits]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android-toolchain
+        with:
+          cache-read-only: true
+      - run: ./gradlew --no-daemon --stacktrace recordRoborazziPlaystoreInstrumented -Pscreenshots
+        env:
+          CHECK_FONT: ${{ matrix.font }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens-${{ matrix.font }}
+          path: |
+            app/src/test/screenshots/
+            app/build/font-check/
           retention-days: 7

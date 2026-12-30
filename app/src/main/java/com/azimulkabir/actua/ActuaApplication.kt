@@ -22,6 +22,7 @@ class ActuaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        TextCheck.start(filesDir)
         AiAssistantPreferences(this).recordInitialChoice()
         DisplayPreferences(this).recordNewInstallDefaults(WhatsNewPreferences(this)::isFirstRun)
         val configuration = resources.configuration

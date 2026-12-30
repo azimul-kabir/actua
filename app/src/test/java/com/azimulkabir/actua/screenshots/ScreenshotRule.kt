@@ -82,7 +82,7 @@ class ScreenshotRule(private val look: ScreenshotLook) : TestRule {
     fun setContent(content: @Composable () -> Unit) {
         compose.setContent {
             val context = LocalContext.current
-            ActuaTheme(design = look.design) {
+            ActuaTheme(look = com.azimulkabir.actua.ui.theme.AppLook(font = com.azimulkabir.actua.ui.theme.AppFont.fromKey(System.getenv("CHECK_FONT"))), design = look.design) {
                 CompositionLocalProvider(
                     LocalLayoutStyle provides look.layout,
                     LocalCategoryStatusColors provides remember { CategoryStatusColorState(context) },
@@ -98,11 +98,17 @@ class ScreenshotRule(private val look: ScreenshotLook) : TestRule {
     }
 
     /** The screen itself. */
-    fun capture(name: String) = compose.onRoot().captureRoboImage(path(name))
+    fun capture(name: String) { check(name); compose.onRoot().captureRoboImage(path(name)) }
 
     /** Everything on the display, for sheets, dialogs and menus, which have windows of their own. */
     @OptIn(ExperimentalRoborazziApi::class)
-    fun captureWithDialogs(name: String) = captureScreenRoboImage(path(name))
+    fun captureWithDialogs(name: String) { check(name); captureScreenRoboImage(path(name)) }
+
+    private fun check(name: String) {
+        compose.waitForIdle()
+        val text = compose.runOnUiThread { com.azimulkabir.actua.TextCheck.scan() }
+        java.io.File("build/font-check/${look.design.stored}-$name-${look.fileName}.txt").apply { parentFile!!.mkdirs(); writeText(text) }
+    }
 
     private fun path(name: String) = "$REFERENCE_IMAGES/${look.design.stored}/$name/${look.fileName}.png"
 }
