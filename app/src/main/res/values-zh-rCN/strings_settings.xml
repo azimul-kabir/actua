@@ -191,6 +191,7 @@
     <string name="settings_keypad_layout_phone">电话(顶部为 1-2-3)</string>
     <string name="settings_haptics">触觉反馈</string>
     <string name="settings_haptics_description">在计算器按键和下拉刷新开始时轻微振动。遵循系统的触摸反馈设置。</string>
+    <string name="settings_search">搜索设置</string>
     <string name="settings_bottom_navigation_labels">底部导航标签</string>
     <string name="settings_navigation_icons_names">图标和名称</string>
     <string name="settings_navigation_icons_only">仅图标</string>

@@ -19,6 +19,7 @@ import com.azimulkabir.actua.ui.theme.actuaButtonShape
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LocalDesignStyleState
 import com.azimulkabir.actua.ui.theme.LocalLayoutStyleState
+import com.azimulkabir.actua.ui.navigation.ManagePage
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -430,6 +431,7 @@ internal fun SettingsScreen(
     val scrollStates = SettingsPage.entries.associateWith { entry ->
         androidx.compose.runtime.key(entry.name) { rememberScrollState() }
     }
+    var manageSearch by rememberSaveable { mutableStateOf("") }
     fun navigateBack() {
         page = when {
             destination == SettingsPage.Display && appearanceFromSupport -> {
@@ -437,6 +439,19 @@ internal fun SettingsScreen(
                 SettingsPage.Support
             }
             else -> settingsParent(destination, supportReturn)
+        }
+    }
+    fun openManagePage(manage: ManagePage) {
+        when (manage) {
+            ManagePage.Connection -> onConnectionClick()
+            ManagePage.BankSync -> onBankSyncClick()
+            ManagePage.BillsCalendar -> onBillsCalendarClick()
+            ManagePage.Schedules -> onSchedulesClick()
+            ManagePage.Rules -> onRulesClick()
+            ManagePage.Payees -> onManagePayeesClick()
+            ManagePage.Import -> onImportTransactionsClick()
+            ManagePage.History -> onTransactionHistoryClick()
+            else -> manage.settings?.let { page = it }
         }
     }
     fun openSupport() {
@@ -471,6 +486,7 @@ internal fun SettingsScreen(
     RootRequestEffect(returnToRootRequest) {
         appearanceFromSupport = false
         if (destination != SettingsPage.Manage) page = SettingsPage.Manage
+        else if (manageSearch.isNotEmpty()) manageSearch = ""
         else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
     }
     PageBackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
@@ -526,8 +542,17 @@ internal fun SettingsScreen(
             onBack = if (shownPage != SettingsPage.Manage) ::navigateBack else null,
             scrollState = scrollStates.getValue(shownPage),
         ) {
+            val searchable = isExpressive() && shownPage == SettingsPage.Manage
+            if (searchable) ManageSearchField(manageSearch) { manageSearch = it }
             when (shownPage) {
-                SettingsPage.Manage -> {
+                SettingsPage.Manage -> if (searchable && manageSearch.isNotBlank()) ManageSearchResults(
+                    search = manageSearch,
+                    onHome = onHomeClick.takeIf { showHomeShortcut },
+                    onReports = onReportsClick.takeIf { showReportsShortcut },
+                    onOpen = ::openManagePage,
+                    support = supportPurchaseState,
+                    onSupport = ::openSupport,
+                ) else {
                     if (showHomeShortcut || showReportsShortcut) SettingsGroup(stringResource(R.string.settings_section_insights)) {
                         if (showHomeShortcut) {
                             SettingsRow(
@@ -675,16 +700,7 @@ internal fun SettingsScreen(
                             Icons.Outlined.Lock,
                         ) { page = SettingsPage.Privacy }
                         SettingsDivider()
-                        var haptics by remember { mutableStateOf(DisplayPreferences(context).hapticsEnabled) }
-                        SettingsToggle(
-                            stringResource(R.string.settings_haptics),
-                            stringResource(R.string.settings_haptics_description),
-                            haptics,
-                            {
-                                haptics = it
-                                DisplayPreferences(context).hapticsEnabled = it
-                            },
-                        )
+                        HapticsToggle()
                     }
                     SettingsGroup(stringResource(R.string.settings_manage_about_support)) {
                         if (supportPurchaseState.isAvailable) {
@@ -1582,6 +1598,55 @@ private fun ColumnScope.DependentSettings(shown: Boolean, content: @Composable C
     val motion = actuaMotion()
     AnimatedVisibility(shown, enter = motion.expand(0, 0), exit = motion.collapse(0, 0)) {
         Column(content = content)
+    }
+}
+
+/** The switch for the app's own vibrations. */
+@Composable
+private fun HapticsToggle() {
+    val context = LocalContext.current
+    var haptics by remember { mutableStateOf(DisplayPreferences(context).hapticsEnabled) }
+    SettingsToggle(
+        stringResource(R.string.settings_haptics),
+        stringResource(R.string.settings_haptics_description),
+        haptics,
+        {
+            haptics = it
+            DisplayPreferences(context).hapticsEnabled = it
+        },
+    )
+}
+
+/** What a [search] in Manage finds. [onHome] and [onReports] are null while those are tabs, as in the full list. */
+@Composable
+private fun ManageSearchResults(
+    search: String,
+    onHome: (() -> Unit)?,
+    onReports: (() -> Unit)?,
+    onOpen: (ManagePage) -> Unit,
+    support: SupportPurchaseState,
+    onSupport: () -> Unit,
+) {
+    @Composable
+    fun entry(title: Int, description: Int, icon: ImageVector?, onOpen: (() -> Unit)?) =
+        ManageEntry(stringResource(title), stringResource(description), icon, onOpen)
+
+    val entries = listOfNotNull(
+        onHome?.let { entry(R.string.settings_manage_home, R.string.settings_manage_home_description, Icons.Outlined.Home, it) },
+        onReports?.let { entry(R.string.settings_reports, R.string.settings_reports_description, Icons.Outlined.BarChart, it) },
+    ) + managePageEntries(onOpen) + listOfNotNull(
+        entry(R.string.settings_haptics, R.string.settings_haptics_description, null, null),
+        if (support.isAvailable) {
+            entry(R.string.settings_support_actua, supporterDescriptionRes(support), Icons.Outlined.FavoriteBorder, onSupport)
+        } else null,
+    )
+    val found = findManageEntries(entries, search)
+    if (found.isEmpty()) ManageNoResults(search)
+    else SettingsGroup {
+        found.forEachIndexed { index, entry ->
+            if (index > 0) SettingsDivider()
+            entry.onOpen?.let { SettingsRow(entry.title, entry.description, true, entry.icon, it) } ?: HapticsToggle()
+        }
     }
 }
 

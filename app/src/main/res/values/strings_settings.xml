@@ -191,6 +191,7 @@
     <string name="settings_keypad_layout_phone">Phone (1-2-3 on top)</string>
     <string name="settings_haptics">Haptic feedback</string>
     <string name="settings_haptics_description">A small vibration on calculator keys and when pull to refresh starts. Follows your system touch feedback setting.</string>
+    <string name="settings_search">Search settings</string>
     <string name="settings_bottom_navigation_labels">Bottom navigation labels</string>
     <string name="settings_navigation_icons_names">Icons and names</string>
     <string name="settings_navigation_icons_only">Icons only</string>

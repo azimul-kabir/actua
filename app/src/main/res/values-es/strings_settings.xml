@@ -179,6 +179,7 @@
     <string name="settings_keypad_layout_phone">Teléfono (1-2-3 arriba)</string>
 <string name="settings_haptics">Respuesta háptica</string>
 <string name="settings_haptics_description">Una vibración breve en las teclas de la calculadora y al iniciar la actualización al deslizar. Sigue el ajuste de respuesta táctil del sistema.</string>
+    <string name="settings_search">Buscar ajustes</string>
 <string name="settings_bottom_navigation_labels">Etiquetas de navegación inferior</string>
 <string name="settings_navigation_icons_names">Iconos y nombres</string>
 <string name="settings_navigation_icons_only">Solo iconos</string>

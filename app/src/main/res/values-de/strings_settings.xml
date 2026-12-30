@@ -191,6 +191,7 @@
     <string name="settings_keypad_layout_phone">Telefon (1-2-3 oben)</string>
     <string name="settings_haptics">Haptisches Feedback</string>
     <string name="settings_haptics_description">Eine kurze Vibration bei Rechnertasten und wenn das Herunterziehen zum Aktualisieren auslöst. Folgt der Touch-Feedback-Einstellung des Systems.</string>
+    <string name="settings_search">Einstellungen suchen</string>
     <string name="settings_bottom_navigation_labels">Beschriftungen der unteren Navigation</string>
     <string name="settings_navigation_icons_names">Symbole und Namen</string>
     <string name="settings_navigation_icons_only">Nur Symbole</string>
