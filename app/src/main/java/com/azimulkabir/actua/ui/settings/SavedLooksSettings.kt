@@ -267,7 +267,7 @@ private fun LookPreview(parts: LookParts) {
                 .padding(horizontal = Spacing.md, vertical = Spacing.sm),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(formatMoneyCents(SAMPLE_CENTS), style = amount, color = colors.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(formatMoneyCents(SAMPLE_CENTS, hideDecimalPlaces = false, respectBalanceVisibility = false), style = amount, color = colors.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // Gradient accent always starts from the light scheme's primary, in both device themes.
         WidgetSample(parts, lookColors(parts.choice, dark && parts.widget.style != WidgetStyle.GradientAccent), dark)
