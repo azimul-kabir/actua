@@ -15,12 +15,13 @@ import com.azimulkabir.actua.R
  * The font the app is written in. The bundled ones cover Latin and Cyrillic; Android draws any other character, such
  * as Japanese, Chinese or ৳, with the system font. Sources and licenses are in NOTICE.md.
  *
- * [scale] brings a font with large letters to the size of the others, so rows keep their height and width.
+ * [scale] brings a font with wide letters to the width of the others. The files' own line heights are set so that,
+ * after [scale], a line is as tall as in Roboto: rows keep their height, and text that fits in Roboto isn't cut off.
  */
 enum class AppFont(val key: String, @param:FontRes private val file: Int?, internal val scale: Float = 1f) {
     System("system", null),
     Rounded("rounded", R.font.nunito),
-    Serif("serif", R.font.literata),
+    Serif("serif", R.font.literata, scale = 0.95f),
     ClearDigits("clear_digits", R.font.inter, scale = 0.93f),
     ;
 
