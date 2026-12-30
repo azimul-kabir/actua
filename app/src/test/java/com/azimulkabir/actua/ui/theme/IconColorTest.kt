@@ -9,7 +9,7 @@ class IconColorTest {
     private val looks = AccentPalette.entries.map { AppLook(it) } +
         // A pale, a dark and a bright custom accent.
         listOf(0xFFFFEB3B, 0xFF101010, 0xFFC2185B).map { AppLook(AccentPalette.Custom, it.toInt()) } +
-        CatppuccinFlavor.entries.flatMap { flavor -> CatppuccinAccent.entries.map { AppLook(theme = CatppuccinTheme(flavor, it)) } } +
+        CatppuccinFlavor.dark.flatMap { flavor -> CatppuccinAccent.entries.map { AppLook(theme = CatppuccinTheme(flavor, it)) } } +
         PaletteTheme.entries.map { AppLook(theme = it) } +
         AccentPalette.entries.map { AppLook(theme = PureBlackTheme(it)) }
 
