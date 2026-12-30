@@ -13,6 +13,7 @@ import com.azimulkabir.actua.ui.theme.AppFont
 import com.azimulkabir.actua.ui.theme.AppLook
 import com.azimulkabir.actua.ui.theme.AppTheme
 import com.azimulkabir.actua.ui.theme.FullTheme
+import com.azimulkabir.actua.ui.theme.HeaderArt
 import com.azimulkabir.actua.ui.theme.LookChoice
 import com.azimulkabir.actua.ui.theme.DesignStyle
 import com.azimulkabir.actua.ui.theme.LayoutStyle
@@ -335,6 +336,18 @@ class DisplayPreferences(context: Context) {
         get() = AppFont.fromKey(preferences.getString(APP_FONT, null))
         set(value) { preferences.edit().putString(APP_FONT, value.key).apply() }
 
+    /** The background of Home's main card a supporter chose; plain until then. */
+    var headerArt: HeaderArt
+        get() = HeaderArt.fromKey(preferences.getString(HEADER_ART, null))
+        set(value) { preferences.edit().putString(HEADER_ART, value.key).apply() }
+
+    /** Calls [onChange] whenever [headerArt] changes. Returns how to stop; keep it while observing. */
+    fun observeHeaderArt(onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == HEADER_ART) onChange() }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     /** The stored full theme, or null for Actua's own look. */
     fun fullTheme(): FullTheme? = appLook().theme
 
@@ -640,6 +653,7 @@ class DisplayPreferences(context: Context) {
         const val CATPPUCCIN_ACCENT = "catppuccin_accent"
         const val APP_THEME = "app_theme"
         const val APP_FONT = "app_font"
+        const val HEADER_ART = "header_art"
         val THEME_KEYS = setOf(APP_THEME, CATPPUCCIN_ENABLED, CATPPUCCIN_DARK_FLAVOR, CATPPUCCIN_ACCENT)
         const val WIDGET_STYLE = "widget_style"
         const val WIDGET_CORNER_RADIUS = "widget_corner_radius"

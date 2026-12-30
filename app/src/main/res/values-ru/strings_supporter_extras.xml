@@ -44,4 +44,11 @@
     <string name="icon_color_blue">Синий</string>
     <string name="icon_color_purple">Фиолетовый</string>
     <string name="icon_color_pink">Розовый</string>
+    <string name="settings_home_card">Фон карточки на главной</string>
+    <string name="settings_home_card_plain">Без узора</string>
+    <string name="settings_home_card_waves">Волны</string>
+    <string name="settings_home_card_dots">Точки</string>
+    <string name="settings_home_card_circles">Круги</string>
+    <string name="settings_home_card_gradient">Градиент</string>
+    <string name="settings_home_card_note">Показывается за «Готово к распределению» на главной, в цветах акцента или темы.</string>
 </resources>

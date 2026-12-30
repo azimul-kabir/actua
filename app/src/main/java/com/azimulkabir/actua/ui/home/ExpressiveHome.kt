@@ -41,6 +41,7 @@ import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.ui.components.ActuaProgress
 import com.azimulkabir.actua.ui.components.HeroCard
 import com.azimulkabir.actua.ui.components.formatMoneyCents
+import com.azimulkabir.actua.ui.theme.HeaderArt
 import com.azimulkabir.actua.ui.theme.PillShape
 import com.azimulkabir.actua.ui.theme.SharpCorner
 import com.azimulkabir.actua.ui.theme.Spacing
@@ -61,6 +62,7 @@ internal fun ExpressiveReadyToBudget(
     day: Int?,
     daysInPeriod: Int,
     onClick: () -> Unit,
+    art: HeaderArt = HeaderArt.Plain,
 ) {
     val colors = MaterialTheme.colorScheme
     val amount = overview.toBudgetCents ?: 0L
@@ -73,6 +75,7 @@ internal fun ExpressiveReadyToBudget(
         container = if (overassigned) colors.errorContainer else colors.primaryContainer,
         onContainer = if (overassigned) colors.onErrorContainer else colors.onPrimaryContainer,
         accent = if (overassigned) colors.error else colors.primary,
+        art = art,
         onClickLabel = openBudget,
         onClick = onClick,
     ) {

@@ -44,4 +44,11 @@
     <string name="icon_color_blue">青</string>
     <string name="icon_color_purple">紫</string>
     <string name="icon_color_pink">ピンク</string>
+    <string name="settings_home_card">ホームのカードの背景</string>
+    <string name="settings_home_card_plain">無地</string>
+    <string name="settings_home_card_waves">波</string>
+    <string name="settings_home_card_dots">ドット</string>
+    <string name="settings_home_card_circles">円</string>
+    <string name="settings_home_card_gradient">グラデーション</string>
+    <string name="settings_home_card_note">ホームの「未割り当て」の背景に、アクセントカラーやテーマの色で表示されます。</string>
 </resources>

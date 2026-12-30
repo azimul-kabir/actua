@@ -44,4 +44,11 @@
     <string name="icon_color_blue">Bleu</string>
     <string name="icon_color_purple">Violet</string>
     <string name="icon_color_pink">Rose</string>
+    <string name="settings_home_card">Fond de la carte d’accueil</string>
+    <string name="settings_home_card_plain">Uni</string>
+    <string name="settings_home_card_waves">Vagues</string>
+    <string name="settings_home_card_dots">Points</string>
+    <string name="settings_home_card_circles">Cercles</string>
+    <string name="settings_home_card_gradient">Dégradé</string>
+    <string name="settings_home_card_note">Affiché derrière « À budgéter » sur l’accueil, aux couleurs de votre accent ou thème.</string>
 </resources>

@@ -27,6 +27,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Supporter celebrations for reaching a savings goal, paying off a loan or card, and a month within budget, with fireworks and coins to choose from ([#2439](https://github.com/azimul-kabir/actua/pull/2439))
 - Supporter fonts: rounded, serif and clear digits, next to the system font ([#2440](https://github.com/azimul-kabir/actua/pull/2440))
 - Supporter colors for Lucide icons on categories and accounts ([#2441](https://github.com/azimul-kabir/actua/pull/2441))
+- Supporter backgrounds for Home's main card ([#2442](https://github.com/azimul-kabir/actua/pull/2442))
 
 ### Changed
 

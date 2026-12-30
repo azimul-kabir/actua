@@ -26,14 +26,16 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.ui.theme.AmountTypography
 import com.azimulkabir.actua.ui.theme.DecorativeShape
+import com.azimulkabir.actua.ui.theme.HeaderArt
 import com.azimulkabir.actua.ui.theme.SharpCorner
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.theme.headerArt
 import com.azimulkabir.actua.ui.theme.keyAmountStyle
 import com.azimulkabir.actua.ui.theme.tileShape
 
 /**
  * The one large card of an Expressive screen: a [label], its [amount] as big as fits, and [content] below. The
- * decorative shape in the corner sits behind the text and says nothing of its own.
+ * decorative shape in the corner sits behind the text and says nothing of its own; an [art] takes its place.
  */
 @Composable
 fun HeroCard(
@@ -43,6 +45,7 @@ fun HeroCard(
     container: Color = MaterialTheme.colorScheme.primaryContainer,
     onContainer: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     accent: Color = MaterialTheme.colorScheme.primary,
+    art: HeaderArt = HeaderArt.Plain,
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
@@ -55,8 +58,8 @@ fun HeroCard(
         color = container,
         contentColor = onContainer,
     ) {
-        Box {
-            Box(
+        Box(Modifier.headerArt(art, container, onContainer, accent)) {
+            if (art == HeaderArt.Plain) Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-28).dp).size(112.dp)
                     .background(accent.copy(alpha = 0.22f), DecorativeShape.HeroAccent.toShape()),
             )

@@ -134,6 +134,9 @@ import java.time.format.DateTimeFormatter
 import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.round
 import com.azimulkabir.actua.ui.navigation.bottomContentInset
+import com.azimulkabir.actua.ui.theme.HERO_CAPTION_ALPHA
+import com.azimulkabir.actua.ui.theme.headerArt
+import com.azimulkabir.actua.ui.theme.rememberHeaderArt
 
 /**
  * Stable Home root. Each keyed module has its own visual hierarchy while retaining the
@@ -287,10 +290,11 @@ fun HomeScreen(
 /** The medium hero amount from Add transaction, inside the tinted Ready to Budget container. */
 @Composable
 private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, pace: SpendingPace?, onClick: () -> Unit) {
+    val art = rememberHeaderArt()
     if (isExpressive()) {
         ExpressiveReadyToBudget(
             overview, hideDecimals, stringResource(HomeSection.READY_TO_BUDGET.titleRes),
-            day = pace?.current?.size?.takeIf { it > 0 }, daysInPeriod = pace?.daysInPeriod ?: 0, onClick = onClick,
+            day = pace?.current?.size?.takeIf { it > 0 }, daysInPeriod = pace?.daysInPeriod ?: 0, onClick = onClick, art = art,
         )
         return
     }
@@ -305,10 +309,13 @@ private fun ReadyToBudgetHero(overview: BudgetOverview, hideDecimals: Boolean, p
         ) {
             ActuaHeroAmount(
                 amount = formatMoneyCents(overview.toBudgetCents ?: 0L, hideDecimals),
-                modifier = Modifier.padding(vertical = Spacing.xs),
+                modifier = Modifier.headerArt(
+                    art, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer,
+                    MaterialTheme.colorScheme.primary,
+                ).padding(vertical = Spacing.xs),
                 caption = stringResource(R.string.home_available_to_assign),
                 amountColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                captionColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                captionColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = HERO_CAPTION_ALPHA),
                 size = ActuaHeroSize.Medium,
                 action = {
                     Row(verticalAlignment = Alignment.CenterVertically) {

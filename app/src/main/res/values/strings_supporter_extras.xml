@@ -45,4 +45,11 @@
     <string name="icon_color_blue">Blue</string>
     <string name="icon_color_purple">Purple</string>
     <string name="icon_color_pink">Pink</string>
+    <string name="settings_home_card">Home card background</string>
+    <string name="settings_home_card_plain">Plain</string>
+    <string name="settings_home_card_waves">Waves</string>
+    <string name="settings_home_card_dots">Dots</string>
+    <string name="settings_home_card_circles">Circles</string>
+    <string name="settings_home_card_gradient">Gradient</string>
+    <string name="settings_home_card_note">Shown behind Ready to budget on Home, in the colors of your accent or theme.</string>
 </resources>

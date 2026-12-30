@@ -146,6 +146,7 @@ import com.azimulkabir.actua.ui.theme.LocalCategoryStatusColors
 import com.azimulkabir.actua.ui.theme.Spacing
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Wallpaper
 import com.azimulkabir.actua.ui.components.BudgetFollowsMonthStartRow
 
 private const val REPORTS_INSIGHTS = "insights"
@@ -172,6 +173,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     AppIconPicker(R.string.settings_app_icon, 3),
     AccentPicker(R.string.settings_accent_color, 3),
     FontPicker(R.string.settings_font, 3),
+    HomeCardPicker(R.string.settings_home_card, 3),
     WidgetStylePicker(R.string.settings_widget_style, 3),
     About(R.string.settings_about_actua, 1),
     Diagnostics(R.string.settings_page_diagnostics, 3),
@@ -193,7 +195,8 @@ internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): Se
     when (page.restoredDestination()) {
         SettingsPage.Support -> supportReturn.restoredDestination()
         SettingsPage.Holidays -> SettingsPage.Dates
-        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.FontPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
+        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.FontPicker, SettingsPage.WidgetStylePicker,
+        SettingsPage.HomeCardPicker -> SettingsPage.Display
         SettingsPage.Diagnostics -> SettingsPage.About
         else -> SettingsPage.Manage
     }
@@ -1177,6 +1180,7 @@ internal fun SettingsScreen(
                         onOpenSupport = ::openSupport,
                         onOpenAppIcon = { page = SettingsPage.AppIconPicker },
                         onOpenWidgetStyle = { page = SettingsPage.WidgetStylePicker },
+                        onOpenHomeCard = { page = SettingsPage.HomeCardPicker },
                     )
                 }
                 SettingsPage.Privacy -> {
@@ -1302,6 +1306,10 @@ internal fun SettingsScreen(
                     onOpenSupport = ::openSupport,
                 )
                 SettingsPage.WidgetStylePicker -> WidgetStyleSettings(
+                    isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
+                    onOpenSupport = ::openSupport,
+                )
+                SettingsPage.HomeCardPicker -> HeaderArtSettings(
                     isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
                     onOpenSupport = ::openSupport,
                 )
@@ -1689,6 +1697,7 @@ internal fun SupporterExtras(
     onOpenSupport: () -> Unit,
     onOpenAppIcon: () -> Unit,
     onOpenWidgetStyle: () -> Unit,
+    onOpenHomeCard: () -> Unit,
 ) {
     val context = LocalContext.current
     SettingsGroup(stringResource(R.string.settings_home_screen_appearance)) {
@@ -1708,6 +1717,13 @@ internal fun SupporterExtras(
         )
     }
     SettingsGroup(stringResource(R.string.settings_supporter_extras_section)) {
+        SupporterExtraRow(
+            icon = Icons.Outlined.Wallpaper,
+            label = stringResource(R.string.settings_home_card),
+            current = if (isSupporter) stringResource(headerArtLabelRes(remember { DisplayPreferences(context).headerArt })) else null,
+            onOpen = onOpenHomeCard,
+        )
+        SettingsDivider()
         if (isSupporter) {
             var greeting by remember { mutableStateOf(DisplayPreferences(context).greetingEnabled) }
             SettingsToggle(
