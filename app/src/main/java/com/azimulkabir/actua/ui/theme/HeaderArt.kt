@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.billing.supporterPerksAvailable
@@ -63,20 +64,30 @@ internal fun rememberHeaderArt(): HeaderArt {
 private const val STRONGEST = 0.26f
 private const val STEPS = 13
 
+/** How far a background has to stand out from the plain card, as a contrast ratio. */
+internal const val VISIBLE_ART = 1.3
+
 /** The transparency of the Classic card's caption, the weakest text on the card. */
 internal const val HERO_CAPTION_ALPHA = 0.78f
 
 /**
  * The strongest color of a background on [container]: [accent] mixed in, only as far as [onContainer] text and its
- * softer caption still read at 4.5:1, or as well as they do on the plain card where that is already less.
+ * softer caption still read at 4.5:1, or as well as they do on the plain card where that is already less. Where that
+ * leaves nothing to see, as on a dark card whose accent is as light as its text, the card is shaded away from the text
+ * instead, which only makes the text clearer.
  */
 internal fun headerArtInk(container: Color, onContainer: Color, accent: Color): Color {
     fun caption(on: Color) = onContainer.copy(alpha = HERO_CAPTION_ALPHA).compositeOver(on)
     val textGoal = minOf(4.5, contrastRatio(onContainer, container))
     val captionGoal = minOf(4.5, contrastRatio(caption(container), container))
-    return (STEPS downTo 0).map { lerp(container, accent, STRONGEST * it / STEPS) }
+    val tinted = (STEPS downTo 0).map { lerp(container, accent, STRONGEST * it / STEPS) }
         .firstOrNull { contrastRatio(onContainer, it) >= textGoal && contrastRatio(caption(it), it) >= captionGoal }
         ?: container
+    if (contrastRatio(tinted, container) >= VISIBLE_ART) return tinted
+    val away = if (onContainer.luminance() > container.luminance()) Color.Black else Color.White
+    val shades = (1..STEPS).map { lerp(container, away, 0.5f * it / STEPS) }
+    val shaded = shades.firstOrNull { contrastRatio(it, container) >= VISIBLE_ART } ?: shades.last()
+    return maxOf(tinted, shaded, compareBy { contrastRatio(it, container) })
 }
 
 /**
