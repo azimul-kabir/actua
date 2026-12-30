@@ -90,6 +90,60 @@ class AccountMonthlySummaryCalculatorTest {
         assertEquals(0, summary.expenseCents)
     }
 
+    @Test fun `split line transferring to an off-budget account counts as an expense with or without a category`() {
+        listOf(false, null).forEach { categoryIsIncome ->
+            val summary = AccountMonthlySummaryCalculator.calculate(
+                listOf(transaction(-50_000).copy(splits = listOf(
+                    SplitLine(amountCents = 20_000, categoryIsIncome = false),
+                    SplitLine(amountCents = 30_000, categoryIsIncome = categoryIsIncome, isTransfer = true, transferAccount = "Loan"),
+                ))),
+                offBudgetAccountNames = setOf("Loan"),
+            )
+
+            assertEquals(0, summary.incomeCents)
+            assertEquals(50_000, summary.expenseCents)
+        }
+    }
+
+    @Test fun `split line transferring from an off-budget account counts as income`() {
+        val summary = AccountMonthlySummaryCalculator.calculate(
+            listOf(transaction(-15_000).copy(splits = listOf(
+                SplitLine(amountCents = 20_000, categoryIsIncome = false),
+                SplitLine(amountCents = 5_000, isOpposite = true, isTransfer = true, transferAccount = "Loan"),
+            ))),
+            offBudgetAccountNames = setOf("Loan"),
+        )
+
+        assertEquals(5_000, summary.incomeCents)
+        assertEquals(20_000, summary.expenseCents)
+    }
+
+    @Test fun `split line transferring between two on-budget accounts is excluded`() {
+        val summary = AccountMonthlySummaryCalculator.calculate(
+            listOf(transaction(-50_000).copy(splits = listOf(
+                SplitLine(amountCents = 20_000, categoryIsIncome = false),
+                SplitLine(amountCents = 30_000, isTransfer = true, transferAccount = "Savings"),
+            ))),
+            offBudgetAccountNames = setOf("Loan"),
+        )
+
+        assertEquals(0, summary.incomeCents)
+        assertEquals(20_000, summary.expenseCents)
+    }
+
+    @Test fun `split line transferring out of an off-budget account is excluded`() {
+        val summary = AccountMonthlySummaryCalculator.calculate(
+            listOf(transaction(50_000, account = "Loan").copy(splits = listOf(
+                SplitLine(amountCents = 20_000),
+                SplitLine(amountCents = 30_000, isTransfer = true, transferAccount = "Checking"),
+            ))),
+            offBudgetAccountNames = setOf("Loan"),
+        )
+
+        assertEquals(0, summary.incomeCents)
+        assertEquals(0, summary.expenseCents)
+    }
+
     @Test fun `filterTransactionsForSummary with calendar month start day filters by current calendar month`() {
         val txOct1 = transaction(10_000, date = "2026-10-01")
         val txOct15 = transaction(20_000, date = "20261015")

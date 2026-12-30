@@ -14,6 +14,7 @@ import com.azimulkabir.actua.model.BudgetCategory
 import com.azimulkabir.actua.model.BudgetGroup
 import com.azimulkabir.actua.model.BudgetOverview
 import com.azimulkabir.actua.model.ReportDashboardPage
+import com.azimulkabir.actua.model.SplitLine
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.model.Type
 import org.junit.Assert.assertEquals
@@ -136,7 +137,7 @@ class HomeDashboardProjectionTest {
             HomeSummaryPeriod(java.time.LocalDate.of(2026, 9, 27), java.time.LocalDate.of(2026, 10, 26)),
             projection.summaryPeriod,
         )
-        val summary = homeMonthActivity(projection.monthTransactions)
+        val summary = homeMonthActivity(projection.monthTransactions, projection.offBudgetAccountNames)
         assertEquals(100_000, summary.incomeCents)
         assertEquals(12_346, summary.expenseCents)
         assertEquals(87_654, summary.netCents)
@@ -174,7 +175,7 @@ class HomeDashboardProjectionTest {
             transaction("transfer-out", -8_000, null, Type.TRANSFER),
             transaction("transfer-in", 8_000, null, Type.TRANSFER),
             transaction("uncategorized", 90_000, null),
-        ))
+        ), offBudgetAccountNames = emptySet())
 
         assertEquals(50_000, summary.incomeCents)
         assertEquals(12_000, summary.expenseCents)
@@ -220,7 +221,7 @@ class HomeDashboardProjectionTest {
         )
 
         val (september, august) = HomeDashboardProjection.calendarPeriods(java.time.YearMonth.of(2026, 9))
-        val pace = HomeDashboardProjection.spendingPace(transactions, september, august, LocalDate.of(2026, 9, 4))
+        val pace = HomeDashboardProjection.spendingPace(transactions, september, august, LocalDate.of(2026, 9, 4), emptySet())
 
         assertEquals(30, pace.daysInPeriod)
         assertEquals(listOf(1_000L, 1_000, 3_500, 3_500), pace.current)
@@ -232,8 +233,8 @@ class HomeDashboardProjectionTest {
 
     @Test fun spending_pace_shows_an_ended_period_in_full_and_a_future_one_empty() {
         val (september, august) = HomeDashboardProjection.calendarPeriods(java.time.YearMonth.of(2026, 9))
-        assertEquals(30, HomeDashboardProjection.spendingPace(emptyList(), september, august, LocalDate.of(2026, 11, 2)).current.size)
-        assertEquals(0, HomeDashboardProjection.spendingPace(emptyList(), september, august, LocalDate.of(2026, 8, 2)).current.size)
+        assertEquals(30, HomeDashboardProjection.spendingPace(emptyList(), september, august, LocalDate.of(2026, 11, 2), emptySet()).current.size)
+        assertEquals(0, HomeDashboardProjection.spendingPace(emptyList(), september, august, LocalDate.of(2026, 8, 2), emptySet()).current.size)
     }
 
     @Test fun spending_pace_follows_a_custom_pay_period() {
@@ -256,6 +257,33 @@ class HomeDashboardProjectionTest {
         assertEquals(2_500L, pace.soFarCents)
         assertEquals(700L, pace.previousByNowCents)
         assertEquals(1_700L, pace.previous.last())
+    }
+
+    @Test fun this_month_and_spending_pace_count_plain_and_split_transfers_to_off_budget_accounts() {
+        fun transfer(id: String, to: String, cents: Long) =
+            transaction(id, cents, null, Type.TRANSFER).copy(transferAccount = to, date = "20260902")
+        val split = transaction("split", -50_000, null).copy(date = "20260903", splits = listOf(
+            SplitLine(amountCents = 20_000, categoryIsIncome = false),
+            SplitLine(amountCents = 25_000, isTransfer = true, transferAccount = "Loan"),
+            SplitLine(amountCents = 5_000, isTransfer = true, transferAccount = "Savings"),
+        ))
+        val projection = HomeDashboardProjection.from(
+            budgetOverview = BudgetOverview(null, 0, 0, 0), budgetGroups = emptyList(),
+            accounts = listOf(
+                Account("Checking", 0, "checking", id = "checking"),
+                Account("Savings", 0, "savings", id = "savings"),
+                Account("Loan", 0, "other", offBudget = true, id = "loan"),
+            ),
+            reportDashboards = emptyList(), schedules = emptyList(),
+            transactions = listOf(transfer("to-loan", "Loan", -10_000), transfer("to-savings", "Savings", -7_000), split),
+            favoriteCategoryIds = emptySet(), favoriteAccountIds = emptySet(), favoriteReportIds = emptySet(),
+            month = "2026-09", today = LocalDate.of(2026, 9, 3),
+        )
+
+        val summary = homeMonthActivity(projection.monthTransactions, projection.offBudgetAccountNames)
+        assertEquals(0L, summary.incomeCents)
+        assertEquals(55_000L, summary.expenseCents)
+        assertEquals(listOf(0L, 10_000, 55_000), requireNotNull(projection.spendingPace).current)
     }
 
     @Test fun upcoming_bills_place_card_payments_by_due_date_among_unpaid_schedules() {

@@ -251,7 +251,7 @@ fun HomeScreen(
                     HomeSection.UPCOMING -> UpcomingSection(
                         projection.upcomingBills(), hideDecimalPlaces, openSchedules, onAccountClick)
                     HomeSection.THIS_MONTH -> ThisMonthSection(
-                        projection.monthTransactions, hideDecimalPlaces, openTransactions, projection.summaryPeriod,
+                        projection.monthTransactions, projection.offBudgetAccountNames, hideDecimalPlaces, openTransactions, projection.summaryPeriod,
                         monthLabel.takeIf { projection.isOffCurrentMonth },
                     )
                     HomeSection.TOP_SPENDING -> TopSpendingSection(
@@ -542,10 +542,10 @@ private fun UpcomingRow(title: String, dueDate: DayDate?, detail: String?, statu
 }
 
 @Composable
-private fun ThisMonthSection(transactions: List<Transaction>, hideDecimals: Boolean, onClick: () -> Unit,
-    period: HomeSummaryPeriod?, offCurrentMonthLabel: String?,
+private fun ThisMonthSection(transactions: List<Transaction>, offBudgetAccountNames: Set<String>, hideDecimals: Boolean,
+    onClick: () -> Unit, period: HomeSummaryPeriod?, offCurrentMonthLabel: String?,
 ) {
-    val summary = homeMonthActivity(transactions)
+    val summary = homeMonthActivity(transactions, offBudgetAccountNames)
     val income = summary.incomeCents
     val spending = summary.expenseCents
     val net = income - spending
@@ -594,9 +594,9 @@ private fun ThisMonthSection(transactions: List<Transaction>, hideDecimals: Bool
     }
 }
 
-/** Uses the same category-aware calculation as Accounts so transfers do not become cash flow. */
-internal fun homeMonthActivity(transactions: List<Transaction>) =
-    AccountMonthlySummaryCalculator.calculate(transactions)
+/** Uses the same category-aware calculation as Accounts, so only transfers that leave the budget count as spent. */
+internal fun homeMonthActivity(transactions: List<Transaction>, offBudgetAccountNames: Set<String>) =
+    AccountMonthlySummaryCalculator.calculate(transactions, offBudgetAccountNames)
 
 @Composable
 private fun MonthMetric(label: String, amount: Long, hideDecimals: Boolean, color: Color,

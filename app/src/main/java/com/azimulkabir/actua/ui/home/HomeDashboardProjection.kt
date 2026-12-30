@@ -46,6 +46,8 @@ data class HomeDashboardProjection(
     val outlook: MonthOutlook? = null,
     /** The credit card payments still to make, soonest first. */
     val upcomingCardPayments: List<BillCalendarItem> = emptyList(),
+    /** Accounts outside the budget; a transfer to one counts as spent. */
+    val offBudgetAccountNames: Set<String> = emptySet(),
 ) {
     /** The first [limit] schedules and card payments still to be paid. */
     fun upcomingBills(limit: Int = 5): List<UpcomingBill> {
@@ -94,6 +96,7 @@ data class HomeDashboardProjection(
             val monthDigits = month.replace("-", "")
             val period = monthStart.takeUnless { it.isCalendarMonth }?.let { HomeSummaryPeriod.containing(today, it) }
             val visibleGroups = budgetGroups.filter { showHiddenCategories || !it.hidden }
+            val offBudgetAccountNames = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.name }
             return HomeDashboardProjection(
                 budgetOverview = budgetOverview,
                 favoriteCategories = budgetGroups
@@ -123,10 +126,11 @@ data class HomeDashboardProjection(
                 isOffCurrentMonth = budgetMonth != budgetMonths.monthOf(today),
                 topSpending = topSpending(visibleGroups, showHiddenCategories),
                 spendingPace = (period?.let { it to it.shiftedByMonths(monthStart, -1) } ?: calendarPeriods(budgetMonth))
-                    .let { (current, previous) -> spendingPace(transactions, current, previous, today) },
+                    .let { (current, previous) -> spendingPace(transactions, current, previous, today, offBudgetAccountNames) },
                 upcomingCardPayments = BillsCalendarEngine.nextCreditCardPayments(
                     creditCards, DayDate(today.year, today.monthValue, today.dayOfMonth),
                 ),
+                offBudgetAccountNames = offBudgetAccountNames,
             )
         }
 
@@ -150,7 +154,7 @@ data class HomeDashboardProjection(
          * empty for a period that hasn't started and covers every day of one that has ended.
          */
         internal fun spendingPace(transactions: List<Transaction>, current: HomeSummaryPeriod, previous: HomeSummaryPeriod,
-            today: LocalDate): SpendingPace {
+            today: LocalDate, offBudgetAccountNames: Set<String>): SpendingPace {
             val elapsed = when {
                 today.isBefore(current.start) -> 0
                 today.isAfter(current.endInclusive) -> current.days
@@ -158,8 +162,8 @@ data class HomeDashboardProjection(
             }
             return SpendingPace(
                 daysInPeriod = current.days,
-                current = cumulativeSpending(transactions, current).take(elapsed),
-                previous = cumulativeSpending(transactions, previous),
+                current = cumulativeSpending(transactions, current, offBudgetAccountNames).take(elapsed),
+                previous = cumulativeSpending(transactions, previous, offBudgetAccountNames),
             )
         }
 
@@ -171,7 +175,8 @@ data class HomeDashboardProjection(
         }
 
 
-        private fun cumulativeSpending(transactions: List<Transaction>, period: HomeSummaryPeriod): List<Long> {
+        private fun cumulativeSpending(transactions: List<Transaction>, period: HomeSummaryPeriod,
+            offBudgetAccountNames: Set<String>): List<Long> {
             val byDay = transactions.asSequence()
                 .filter { !it.isUpcoming }
                 .mapNotNull { transaction ->
@@ -183,7 +188,7 @@ data class HomeDashboardProjection(
                 .groupBy({ it.first }, { it.second })
             var total = 0L
             return (0 until period.days).map { day ->
-                total += byDay[day]?.let { homeMonthActivity(it).expenseCents } ?: 0L
+                total += byDay[day]?.let { homeMonthActivity(it, offBudgetAccountNames).expenseCents } ?: 0L
                 total
             }
         }

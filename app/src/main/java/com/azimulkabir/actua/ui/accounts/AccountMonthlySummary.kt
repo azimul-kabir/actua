@@ -37,18 +37,22 @@ internal object AccountMonthlySummaryCalculator {
      * excluded. A transfer crossing the on/off-budget boundary leaves the budgeted pool of money,
      * so its on-budget leg counts as income/expense by amount sign, matching the off-budget leg
      * exclusion Actual's own reports use (e.g. the Spending widget, see #531); the off-budget leg
-     * itself is skipped to avoid double-counting the same real-world movement.
+     * itself is skipped to avoid double-counting the same real-world movement. A split line that is
+     * a transfer follows the same rule, whatever its category.
      */
     fun calculate(transactions: List<Transaction>, offBudgetAccountNames: Set<String> = emptySet()): AccountMonthlySummary {
         var income = 0L
         var expenses = 0L
+        fun addTransfer(account: String, counterpart: String?, amountCents: Long) {
+            val ownOffBudget = account in offBudgetAccountNames
+            val counterpartOffBudget = counterpart?.let { it in offBudgetAccountNames } ?: ownOffBudget
+            if (!ownOffBudget && counterpartOffBudget) {
+                if (amountCents >= 0) income += amountCents else expenses -= amountCents
+            }
+        }
         transactions.forEach { transaction ->
             if (transaction.type == Type.TRANSFER) {
-                val ownOffBudget = transaction.account in offBudgetAccountNames
-                val counterpartOffBudget = transaction.transferAccount?.let { it in offBudgetAccountNames } ?: ownOffBudget
-                if (!ownOffBudget && counterpartOffBudget) {
-                    if (transaction.amountCents >= 0) income += transaction.amountCents else expenses -= transaction.amountCents
-                }
+                addTransfer(transaction.account, transaction.transferAccount, transaction.amountCents)
                 return@forEach
             }
             if (transaction.splits.isEmpty()) {
@@ -64,10 +68,14 @@ internal object AccountMonthlySummaryCalculator {
                     } else {
                         split.amountCents
                     }
-                    when (split.categoryIsIncome) {
-                        true -> income += signedAmount
-                        false -> expenses -= signedAmount
-                        null -> Unit
+                    if (split.isTransfer) {
+                        addTransfer(transaction.account, split.transferAccount, signedAmount)
+                    } else {
+                        when (split.categoryIsIncome) {
+                            true -> income += signedAmount
+                            false -> expenses -= signedAmount
+                            null -> Unit
+                        }
                     }
                 }
             }
