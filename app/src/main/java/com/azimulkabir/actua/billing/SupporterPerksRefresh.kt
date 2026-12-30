@@ -20,13 +20,10 @@ fun registerSupporterExtras(context: Context) {
     val appContext = context.applicationContext
     SupporterPerks.register(AppIcons.RESET_ID) { AppIcons(appContext).putAway() }
     SupporterPerks.onGained(AppIcons.RESET_ID) { AppIcons(appContext).bringBack() }
-    // Support bought while trying a look keeps that look, in place of Material You and any earlier choice.
+    // Support bought while trying a look keeps that look, in place of any earlier choice.
     SupporterPerks.onGained(LOOK_TRIAL_ID) {
         LookTrial.keep { choice ->
-            DisplayPreferences(appContext).apply {
-                useDynamicColor = false
-                lookChoice = choice
-            }
+            DisplayPreferences(appContext).lookChoice = choice
         }
     }
     // A widget takes its style and colors from the status when it is drawn, so either change redraws them once.

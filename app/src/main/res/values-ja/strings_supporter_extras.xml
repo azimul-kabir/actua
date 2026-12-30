@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">ローンを完済したとき、または前回の明細より前からの残高があるカードを完済したとき。毎月全額を支払うカードでは表示されません。</string>
     <string name="settings_celebration_month">予算内で終えた月</string>
     <string name="settings_celebration_month_description">使いすぎたカテゴリーがないまま月が終わったとき。次に Actua を開くと表示されます。</string>
+    <string name="settings_font">フォント</string>
+    <string name="settings_font_system">システムフォント</string>
+    <string name="settings_font_rounded">丸ゴシック（Nunito）</string>
+    <string name="settings_font_serif">セリフ体（Literata）</string>
+    <string name="settings_font_clear_digits">見やすい数字（Inter）</string>
+    <string name="settings_font_sample">家賃、食費、そして少しの貯金</string>
+    <string name="settings_font_note">日本語や中国語、一部の通貨記号など、フォントにない文字はシステムフォントで表示されます。ウィジェットはシステムフォントのままです。</string>
 </resources>

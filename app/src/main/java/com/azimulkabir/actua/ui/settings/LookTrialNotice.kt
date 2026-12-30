@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.ActuaIconButton
 import com.azimulkabir.actua.ui.components.ActuaTextButton
+import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.AppFont
 import com.azimulkabir.actua.ui.theme.AppTheme
 import com.azimulkabir.actua.ui.theme.LookChoice
 import com.azimulkabir.actua.ui.theme.LookTrial
@@ -46,10 +48,12 @@ import kotlinx.coroutines.delay
 /** How long the message that a trial has ended stays, unless it is closed. */
 private const val ENDED_MESSAGE_MILLIS = 10_000L
 
-/** What a look is called: its theme, or its accent when it is Actua's own. */
+/** What a look is called: its theme, or its accent when it is Actua's own, or its font when only that is new. */
 @Composable
 internal fun lookLabel(choice: LookChoice): String =
-    if (choice.theme == AppTheme.Actua) stringResource(accentLabelRes(choice.accent)) else appThemeLabel(choice.theme)
+    if (choice.font != AppFont.System && choice.theme == AppTheme.Actua && (choice.materialYou || choice.accent == AccentPalette.Violet)) {
+        appFontLabel(choice.font)
+    } else if (choice.theme == AppTheme.Actua) stringResource(accentLabelRes(choice.accent)) else appThemeLabel(choice.theme)
 
 /**
  * The notice while a locked look is being tried, and the message once the time is up. It floats over the bottom of the

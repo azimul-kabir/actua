@@ -5,13 +5,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** A choice of app colors as it is stored: everything behind an [AppLook]. */
+/** A choice of app colors and font as it is stored: everything behind an [AppLook]. */
 data class LookChoice(
     val theme: AppTheme = AppTheme.Actua,
     val accent: AccentPalette = AccentPalette.Violet,
     val customAccent: Int? = null,
     val catppuccinFlavor: CatppuccinFlavor = CatppuccinFlavor.Mocha,
     val catppuccinAccent: CatppuccinAccent = CatppuccinAccent.Mauve,
+    val font: AppFont = AppFont.System,
+    /** Material You's device colors are on, over the accent and theme. */
+    val materialYou: Boolean = false,
 ) {
     fun appLook(): AppLook = AppLook(
         accent, customAccent,
@@ -24,6 +27,7 @@ data class LookChoice(
             AppTheme.Solarized -> PaletteTheme.Solarized
             AppTheme.RosePine -> PaletteTheme.RosePine
         },
+        font,
     )
 }
 

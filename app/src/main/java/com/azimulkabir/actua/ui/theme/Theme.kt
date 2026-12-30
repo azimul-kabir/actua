@@ -72,13 +72,13 @@ fun ActuaTheme(
         onDispose {}
     }
 
-    CompositionLocalProvider(LocalFullTheme provides activeTheme, LocalDesignStyle provides design) {
+    CompositionLocalProvider(LocalFullTheme provides activeTheme, LocalDesignStyle provides design, LocalAppFont provides look.font) {
         // MaterialExpressiveTheme would only fill in the defaults for values Actua sets itself. One call for both
         // designs keeps every screen's state when the design is switched.
         MaterialTheme(
             colorScheme = colorScheme,
             motionScheme = if (design == DesignStyle.Expressive) MotionScheme.expressive() else MotionScheme.standard(),
-            typography = if (design == DesignStyle.Expressive) ExpressiveTypography else Typography,
+            typography = look.font.typography(design),
             shapes = if (design == DesignStyle.Expressive) ExpressiveShapes else ActuaShapes,
             content = content
         )

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.ui.theme.AccentPalette
+import com.azimulkabir.actua.ui.theme.AppFont
 import com.azimulkabir.actua.ui.theme.AppTheme
 import com.azimulkabir.actua.ui.theme.CatppuccinTheme
 import com.azimulkabir.actua.ui.theme.PaletteTheme
@@ -118,7 +119,7 @@ internal fun AccentSettings(
     val trying = (trial as? LookTrials.State.Running)?.choice
     val shownAccent = trying?.accent ?: if (isSupporter) accent else AccentPalette.Violet
     val shownTheme = trying?.theme ?: if (isSupporter) theme else AppTheme.Actua
-    val dynamicShown = useDynamicColor && trying == null
+    val dynamicShown = trying?.materialYou ?: useDynamicColor
     val materialYouAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val choices = buildList<AccentChoice> {
@@ -155,7 +156,12 @@ internal fun AccentSettings(
                         modifier = Modifier.weight(1f),
                         onTry = {
                             val palette = (choice as AccentChoice.Palette).accent
-                            LookTrial.start(LookChoice(accent = palette, customAccent = customColor ?: CustomAccent.DEFAULT_SEED))
+                            LookTrial.start(
+                                LookChoice(
+                                    accent = palette, customAccent = customColor ?: CustomAccent.DEFAULT_SEED,
+                                    font = trying?.font ?: AppFont.System,
+                                ),
+                            )
                         },
                         onClick = {
                             if (!locked) LookTrial.stop()
@@ -206,7 +212,7 @@ internal fun AccentSettings(
             isSupporter = isSupporter,
             selected = shownTheme,
             schemeOf = { option -> themePreview(option, preferences, accent, customColor, dark) },
-            onTry = { option -> LookTrial.start(LookChoice(option, shownAccent, trying?.customAccent)) },
+            onTry = { option -> LookTrial.start(LookChoice(option, shownAccent, trying?.customAccent, font = trying?.font ?: AppFont.System)) },
             onSelect = { option ->
                 LookTrial.stop()
                 setTheme(option)
@@ -597,7 +603,7 @@ private fun AccentTile(
 
 /** Shows the locked look called [label] across the app for a few minutes, or stops showing it. */
 @Composable
-private fun TryLookButton(label: String, trying: Boolean, color: Color, onTry: () -> Unit) {
+internal fun TryLookButton(label: String, trying: Boolean, color: Color, onTry: () -> Unit) {
     val description = stringResource(if (trying) R.string.look_trial_stop_description else R.string.look_trial_try_description, label)
     ActuaTextButton(
         onClick = { if (trying) LookTrial.stop() else onTry() },

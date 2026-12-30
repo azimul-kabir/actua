@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">Un prestito è estinto, o una carta con un debito precedente all’ultimo estratto conto. Pagare la carta per intero ogni mese non attiva nulla.</string>
     <string name="settings_celebration_month">Mese nel budget</string>
     <string name="settings_celebration_month_description">Un mese finisce senza categorie sforate. Appare alla prossima apertura di Actua.</string>
+    <string name="settings_font">Carattere</string>
+    <string name="settings_font_system">Carattere di sistema</string>
+    <string name="settings_font_rounded">Arrotondato (Nunito)</string>
+    <string name="settings_font_serif">Con grazie (Literata)</string>
+    <string name="settings_font_clear_digits">Cifre chiare (Inter)</string>
+    <string name="settings_font_sample">Affitto, spesa e qualcosa per dopo</string>
+    <string name="settings_font_note">I caratteri che un font non ha, come giapponese, cinese e alcuni simboli di valuta, usano il carattere di sistema. I widget mantengono il carattere di sistema.</string>
 </resources>

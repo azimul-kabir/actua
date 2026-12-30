@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
             var ownLook by remember { mutableStateOf(AppLook.own(this)) }
             // A locked look being tried covers the user's own, Material You included, without changing it.
             val trial by LookTrial.state.collectAsState()
-            val tried = (trial as? LookTrials.State.Running)?.choice?.appLook()
+            val tried = (trial as? LookTrials.State.Running)?.choice
             // Follows the preferences and the supporter status, so a pick on the Settings page, or support
             // lapsing or returning, applies right away without recreating the activity.
             DisposableEffect(Unit) {
@@ -102,8 +102,8 @@ class MainActivity : AppCompatActivity() {
             }
             ActuaTheme(
                 appearance = appearance,
-                dynamicColor = useDynamicColor && tried == null,
-                look = tried ?: ownLook,
+                dynamicColor = tried?.materialYou ?: useDynamicColor,
+                look = tried?.appLook() ?: ownLook,
                 design = designStyleState.style,
             ) {
                 AppLockGate(locked = AppLock.locked, onUnlocked = AppLock::unlock) {

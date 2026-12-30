@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">Погашен кредит или карта с долгом старше последней выписки. Полная оплата карты каждый месяц эффекта не вызывает.</string>
     <string name="settings_celebration_month">Месяц в рамках бюджета</string>
     <string name="settings_celebration_month_description">Месяц закончился без перерасхода ни в одной категории. Показывается при следующем открытии Actua.</string>
+    <string name="settings_font">Шрифт</string>
+    <string name="settings_font_system">Системный шрифт</string>
+    <string name="settings_font_rounded">Округлый (Nunito)</string>
+    <string name="settings_font_serif">С засечками (Literata)</string>
+    <string name="settings_font_clear_digits">Чёткие цифры (Inter)</string>
+    <string name="settings_font_sample">Аренда, продукты и немного на потом</string>
+    <string name="settings_font_note">Символы, которых нет в шрифте, например японские, китайские и некоторые знаки валют, показываются системным шрифтом. Виджеты сохраняют системный шрифт.</string>
 </resources>
