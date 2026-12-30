@@ -34,4 +34,14 @@
     <string name="settings_font_clear_digits">Чёткие цифры (Inter)</string>
     <string name="settings_font_sample">Аренда, продукты и немного на потом</string>
     <string name="settings_font_note">Символы, которых нет в шрифте, например японские, китайские и некоторые знаки валют, показываются системным шрифтом. Виджеты сохраняют системный шрифт.</string>
+    <string name="icon_color">Цвет значка</string>
+    <string name="icon_color_default">Как текст</string>
+    <string name="icon_color_red">Красный</string>
+    <string name="icon_color_orange">Оранжевый</string>
+    <string name="icon_color_yellow">Жёлтый</string>
+    <string name="icon_color_green">Зелёный</string>
+    <string name="icon_color_teal">Бирюзовый</string>
+    <string name="icon_color_blue">Синий</string>
+    <string name="icon_color_purple">Фиолетовый</string>
+    <string name="icon_color_pink">Розовый</string>
 </resources>

@@ -34,4 +34,14 @@
     <string name="settings_font_clear_digits">Cifre chiare (Inter)</string>
     <string name="settings_font_sample">Affitto, spesa e qualcosa per dopo</string>
     <string name="settings_font_note">I caratteri che un font non ha, come giapponese, cinese e alcuni simboli di valuta, usano il carattere di sistema. I widget mantengono il carattere di sistema.</string>
+    <string name="icon_color">Colore dell’icona</string>
+    <string name="icon_color_default">Come il testo</string>
+    <string name="icon_color_red">Rosso</string>
+    <string name="icon_color_orange">Arancione</string>
+    <string name="icon_color_yellow">Giallo</string>
+    <string name="icon_color_green">Verde</string>
+    <string name="icon_color_teal">Verde acqua</string>
+    <string name="icon_color_blue">Blu</string>
+    <string name="icon_color_purple">Viola</string>
+    <string name="icon_color_pink">Rosa</string>
 </resources>

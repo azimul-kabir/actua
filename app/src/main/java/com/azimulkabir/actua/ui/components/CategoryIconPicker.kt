@@ -5,6 +5,7 @@ import com.azimulkabir.actua.ui.theme.layoutAwareShape
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
@@ -32,9 +33,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
@@ -56,6 +64,8 @@ import com.azimulkabir.actua.data.preferences.CategoryIcon
 import com.azimulkabir.actua.data.preferences.isCategoryEmoji
 import com.azimulkabir.actua.ui.theme.Spacing
 import com.azimulkabir.actua.ui.components.ActuaModalBottomSheet as ModalBottomSheet
+import com.azimulkabir.actua.ui.theme.IconColor
+import com.azimulkabir.actua.ui.theme.current
 
 internal class CategoryIconEditor(
     val emojis: Map<String, String>,
@@ -63,6 +73,8 @@ internal class CategoryIconEditor(
     val showIcons: Boolean = false,
     val isSupporter: Boolean = false,
     val openSupport: () -> Unit = {},
+    val colors: Map<String, IconColor> = emptyMap(),
+    val setColor: (categoryId: String, color: IconColor?) -> Unit = { _, _ -> },
 )
 
 internal val LocalCategoryIconEditor = compositionLocalOf<CategoryIconEditor?> { null }
@@ -79,6 +91,8 @@ internal fun EditCategoryIconSheet(categoryId: String, onDismiss: () -> Unit) {
         },
         isSupporter = editor.isSupporter,
         onOpenSupport = { onDismiss(); editor.openSupport() },
+        color = editor.colors[categoryId],
+        onColorChange = { editor.setColor(categoryId, it) },
     )
 }
 
@@ -96,6 +110,8 @@ private enum class IconPickerTab { Emoji, Lucide, None }
 /**
  * The device-local icon picker: an emoji, a bundled Lucide icon, or none. Everyone can browse the
  * Lucide tab; only a supporter can choose from it, and a tap from anyone else calls [onOpenSupport].
+ * [color] belongs to the category or account, not to its icon, so [onColorChange] saves it at once and the sheet
+ * stays open.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,6 +124,8 @@ internal fun EmojiIconPicker(
     @StringRes resetAction: Int = R.string.category_icon_remove,
     isSupporter: Boolean = false,
     onOpenSupport: () -> Unit = {},
+    color: IconColor? = null,
+    onColorChange: (IconColor?) -> Unit = {},
 ) {
     val currentLucide = lucideIconName(currentEmoji)
     var tab by rememberSaveable { mutableStateOf(if (currentLucide != null) IconPickerTab.Lucide else IconPickerTab.Emoji) }
@@ -130,7 +148,7 @@ internal fun EmojiIconPicker(
             }
             when (tab) {
                 IconPickerTab.Emoji -> EmojiTab(currentEmoji.takeIf { currentLucide == null }, onSelect)
-                IconPickerTab.Lucide -> LucideTab(currentLucide, isSupporter, onSelect, onOpenSupport)
+                IconPickerTab.Lucide -> LucideTab(currentLucide, color.takeIf { isSupporter }, isSupporter, onSelect, onColorChange, onOpenSupport)
                 IconPickerTab.None -> TextButton(onClick = { onSelect(null) }) { Text(stringResource(resetAction)) }
             }
         }
@@ -179,7 +197,10 @@ private fun EmojiTab(currentEmoji: String?, onSelect: (String?) -> Unit) {
 internal const val LUCIDE_PICKER_GRID_TAG = "lucide-picker-grid"
 
 @Composable
-private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?) -> Unit, onOpenSupport: () -> Unit) {
+private fun LucideTab(
+    current: String?, color: IconColor?, isSupporter: Boolean,
+    onSelect: (String?) -> Unit, onColorChange: (IconColor?) -> Unit, onOpenSupport: () -> Unit,
+) {
     var query by rememberSaveable { mutableStateOf("") }
     val icons = remember(query) { filterLucideIcons(lucideIcons, query) { it.name to it.keywords } }
     val lockedLabel = stringResource(R.string.settings_supporter_extras_marker)
@@ -205,6 +226,7 @@ private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?
                         )
                     }
                 }
+                IconColorRow(color) { if (isSupporter) onColorChange(it) else onOpenSupport() }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -236,8 +258,52 @@ private fun LucideTab(current: String?, isSupporter: Boolean, onSelect: (String?
                 LucideIconGlyph(
                     icon, 26.dp,
                     tint = if (isSupporter) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = color,
                 )
             }
         }
     }
+}
+
+/** The color of the Lucide icon: the text's own, or one of [IconColor]. */
+@Composable
+private fun IconColorRow(selected: IconColor?, onSelect: (IconColor?) -> Unit) {
+    Column(Modifier.padding(top = Spacing.md)) {
+        Text(stringResource(R.string.icon_color), style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup()) {
+            (listOf(null) + IconColor.entries).forEach { option ->
+                val label = stringResource(iconColorLabelRes(option))
+                val shown = option?.current() ?: MaterialTheme.colorScheme.onSurface
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .selectable(selected = option == selected, role = Role.RadioButton) { onSelect(option) }
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.size(28.dp).clip(CircleShape).background(shown), contentAlignment = Alignment.Center) {
+                        // The mark is a shape, so the chosen color isn't told by color alone.
+                        if (option == selected) Icon(
+                            Icons.Outlined.Check, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.surface, modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@StringRes
+private fun iconColorLabelRes(color: IconColor?): Int = when (color) {
+    null -> R.string.icon_color_default
+    IconColor.Red -> R.string.icon_color_red
+    IconColor.Orange -> R.string.icon_color_orange
+    IconColor.Yellow -> R.string.icon_color_yellow
+    IconColor.Green -> R.string.icon_color_green
+    IconColor.Teal -> R.string.icon_color_teal
+    IconColor.Blue -> R.string.icon_color_blue
+    IconColor.Purple -> R.string.icon_color_purple
+    IconColor.Pink -> R.string.icon_color_pink
 }

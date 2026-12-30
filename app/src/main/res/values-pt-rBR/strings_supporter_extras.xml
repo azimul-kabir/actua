@@ -34,4 +34,14 @@
     <string name="settings_font_clear_digits">Algarismos claros (Inter)</string>
     <string name="settings_font_sample">Aluguel, mercado e um pouco para depois</string>
     <string name="settings_font_note">Caracteres que uma fonte não tem, como japonês, chinês e alguns símbolos de moeda, usam a fonte do sistema. Os widgets mantêm a fonte do sistema.</string>
+    <string name="icon_color">Cor do ícone</string>
+    <string name="icon_color_default">Igual ao texto</string>
+    <string name="icon_color_red">Vermelho</string>
+    <string name="icon_color_orange">Laranja</string>
+    <string name="icon_color_yellow">Amarelo</string>
+    <string name="icon_color_green">Verde</string>
+    <string name="icon_color_teal">Verde-azulado</string>
+    <string name="icon_color_blue">Azul</string>
+    <string name="icon_color_purple">Roxo</string>
+    <string name="icon_color_pink">Rosa</string>
 </resources>

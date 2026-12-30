@@ -35,4 +35,14 @@
     <string name="settings_font_clear_digits">Clear digits (Inter)</string>
     <string name="settings_font_sample">Rent, groceries and a little for later</string>
     <string name="settings_font_note">Characters a font does not have, such as Japanese, Chinese and some currency symbols, use the system font. Widgets keep the system font.</string>
+    <string name="icon_color">Icon color</string>
+    <string name="icon_color_default">Same as text</string>
+    <string name="icon_color_red">Red</string>
+    <string name="icon_color_orange">Orange</string>
+    <string name="icon_color_yellow">Yellow</string>
+    <string name="icon_color_green">Green</string>
+    <string name="icon_color_teal">Teal</string>
+    <string name="icon_color_blue">Blue</string>
+    <string name="icon_color_purple">Purple</string>
+    <string name="icon_color_pink">Pink</string>
 </resources>

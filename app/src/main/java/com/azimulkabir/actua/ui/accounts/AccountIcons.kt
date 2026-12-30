@@ -22,7 +22,9 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.ui.components.EmojiIconPicker
 import com.azimulkabir.actua.ui.components.LucideIcon
 import com.azimulkabir.actua.ui.components.LucideIconGlyph
+import com.azimulkabir.actua.ui.components.iconColorOf
 import com.azimulkabir.actua.ui.components.lucideIconFor
+import com.azimulkabir.actua.ui.theme.IconColor
 
 /** Account icons shown on this device by account ID: an emoji, or `lucide:<name>` for a Supporter Lucide icon. */
 internal val LocalAccountEmojis = compositionLocalOf<Map<String, String>> { emptyMap() }
@@ -33,13 +35,15 @@ internal class AccountIconEditor(
     val set: (accountId: String, key: String?) -> Unit,
     val isSupporter: Boolean = false,
     val openSupport: () -> Unit = {},
+    val colors: Map<String, IconColor> = emptyMap(),
+    val setColor: (accountId: String, color: IconColor?) -> Unit = { _, _ -> },
 )
 
 internal val LocalAccountIconEditor = compositionLocalOf<AccountIconEditor?> { null }
 
 internal sealed interface AccountIcon {
     data class Emoji(val value: String) : AccountIcon
-    data class Lucide(val icon: LucideIcon) : AccountIcon
+    data class Lucide(val icon: LucideIcon, val color: IconColor? = null) : AccountIcon
     data class Type(val type: String, val isCreditCard: Boolean) : AccountIcon
 }
 
@@ -56,7 +60,7 @@ internal fun resolveAccountIcon(
 
 /** The account icon a displayed icon token draws: a bundled Lucide icon, or otherwise the emoji itself. */
 internal fun customAccountIcon(token: String): AccountIcon =
-    lucideIconFor(token)?.let(AccountIcon::Lucide) ?: AccountIcon.Emoji(token)
+    lucideIconFor(token)?.let { AccountIcon.Lucide(it, iconColorOf(token)) } ?: AccountIcon.Emoji(token)
 
 @Composable
 internal fun accountIconSize(nameStyle: TextStyle, defaultSize: Dp = 24.dp): Dp {
@@ -80,7 +84,7 @@ internal fun AccountIconGlyph(
             accountTypeIcon(icon.type, icon.isCreditCard), contentDescription = null,
             modifier = modifier.size(size), tint = tint,
         )
-        is AccountIcon.Lucide -> LucideIconGlyph(icon.icon, size, modifier, tint)
+        is AccountIcon.Lucide -> LucideIconGlyph(icon.icon, size, modifier, tint, icon.color)
         is AccountIcon.Emoji -> Box(
             modifier.size(size).clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
@@ -107,5 +111,7 @@ internal fun EditAccountIconSheet(accountId: String, onDismiss: () -> Unit) {
         title = R.string.account_icon,
         resetTab = R.string.settings_app_icon_default,
         resetAction = R.string.reset_to_default,
+        color = editor.colors[accountId],
+        onColorChange = { editor.setColor(accountId, it) },
     )
 }

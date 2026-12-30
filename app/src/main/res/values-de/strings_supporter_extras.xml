@@ -34,4 +34,14 @@
     <string name="settings_font_clear_digits">Klare Ziffern (Inter)</string>
     <string name="settings_font_sample">Miete, Einkäufe und etwas für später</string>
     <string name="settings_font_note">Zeichen, die eine Schriftart nicht hat, etwa Japanisch, Chinesisch und manche Währungssymbole, nutzen die Systemschrift. Widgets behalten die Systemschrift.</string>
+    <string name="icon_color">Symbolfarbe</string>
+    <string name="icon_color_default">Wie der Text</string>
+    <string name="icon_color_red">Rot</string>
+    <string name="icon_color_orange">Orange</string>
+    <string name="icon_color_yellow">Gelb</string>
+    <string name="icon_color_green">Grün</string>
+    <string name="icon_color_teal">Petrol</string>
+    <string name="icon_color_blue">Blau</string>
+    <string name="icon_color_purple">Lila</string>
+    <string name="icon_color_pink">Rosa</string>
 </resources>

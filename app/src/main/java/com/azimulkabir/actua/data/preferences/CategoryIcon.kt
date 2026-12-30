@@ -42,4 +42,17 @@ internal fun displayedIconToken(key: String?, isSupporter: Boolean, lucideNames:
 
 /** The Lucide icon name in a displayed icon token, or null when the token is an emoji. */
 internal fun lucideIconName(token: String?): String? =
-    token?.takeIf { it.startsWith(LUCIDE_TOKEN_PREFIX) }?.substring(LUCIDE_TOKEN_PREFIX.length)
+    token?.takeIf { it.startsWith(LUCIDE_TOKEN_PREFIX) }?.substring(LUCIDE_TOKEN_PREFIX.length)?.substringBefore(COLOR_SEPARATOR)
+
+private const val COLOR_SEPARATOR = '#'
+
+/**
+ * [token] drawn in the color called [colorKey]: `lucide:<name>#<color>`. An emoji has its own colors, so it stays as it
+ * is. This is only for drawing; the stored and synced icon key never carries a color.
+ */
+internal fun coloredIconToken(token: String, colorKey: String?): String =
+    if (colorKey == null || lucideIconName(token) == null) token else "$token$COLOR_SEPARATOR$colorKey"
+
+/** The color's key in a displayed icon token, or null for the text color. */
+internal fun iconTokenColorKey(token: String?): String? =
+    token?.takeIf { it.startsWith(LUCIDE_TOKEN_PREFIX) && COLOR_SEPARATOR in it }?.substringAfter(COLOR_SEPARATOR)
