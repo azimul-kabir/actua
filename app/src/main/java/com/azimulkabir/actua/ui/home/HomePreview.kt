@@ -1,6 +1,6 @@
 package com.azimulkabir.actua.ui.home
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +26,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.data.home.HomeSection
@@ -36,9 +38,10 @@ import com.azimulkabir.actua.ui.theme.actuaMotion
 private val PagePadding = 6.dp
 private val CardGap = 3.dp
 
-/** How tall [HomePreview] is with these [sections]. */
-internal fun homePreviewHeight(sections: List<HomeSection>): Dp =
-    sections.fold(PagePadding * 2) { height, section -> height + section.sketchHeight } + CardGap * (sections.size - 1).coerceAtLeast(0)
+/** How tall [HomePreview] is with these [sections], in pixels. Each part is rounded, as the list lays it out. */
+internal fun Density.homePreviewHeight(sections: List<HomeSection>): Int =
+    PagePadding.roundToPx() * 2 + sections.sumOf { it.sketchHeight.roundToPx() } +
+        CardGap.roundToPx() * (sections.size - 1).coerceAtLeast(0)
 
 /**
  * Home in small, with a sketch of each of its [sections] in order. The sketches move to their new place, and fade in and
@@ -46,9 +49,10 @@ internal fun homePreviewHeight(sections: List<HomeSection>): Dp =
  */
 @Composable
 internal fun HomePreview(sections: List<HomeSection>, modifier: Modifier = Modifier) {
-    val height by animateDpAsState(homePreviewHeight(sections), actuaMotion().spatial(0), label = "homePreview")
+    val density = LocalDensity.current
+    val height by animateIntAsState(density.homePreviewHeight(sections), actuaMotion().spatial(0), label = "homePreview")
     Surface(
-        modifier = modifier.width(112.dp).height(height.coerceAtLeast(0.dp)).clearAndSetSemantics {},
+        modifier = modifier.width(112.dp).height(with(density) { height.coerceAtLeast(0).toDp() }).clearAndSetSemantics {},
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
