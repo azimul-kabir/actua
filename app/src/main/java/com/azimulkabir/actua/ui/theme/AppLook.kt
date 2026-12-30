@@ -6,12 +6,13 @@ import com.azimulkabir.actua.billing.supporterPerksAvailable
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
 import com.azimulkabir.actua.data.preferences.SupporterPerks
 
-/** The app colors a supporter can choose. The defaults are what everyone else sees. */
+/** The app colors and font a supporter can choose. The defaults are what everyone else sees. */
 data class AppLook(
     val accent: AccentPalette = AccentPalette.Violet,
     val customAccent: Int? = null,
     /** A full theme in place of the accent's scheme, or null for Actua's own look. */
     val theme: FullTheme? = null,
+    val font: AppFont = AppFont.System,
 ) {
     fun colorScheme(darkTheme: Boolean): ColorScheme =
         theme?.colorScheme(darkTheme) ?: accent.colorScheme(darkTheme, customAccent)

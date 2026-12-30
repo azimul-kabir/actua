@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">Um empréstimo é quitado, ou um cartão com dívida anterior à última fatura. Pagar o cartão por inteiro todo mês não ativa nada.</string>
     <string name="settings_celebration_month">Mês dentro do orçamento</string>
     <string name="settings_celebration_month_description">Um mês termina sem nenhuma categoria estourada. Aparece na próxima vez que você abrir o Actua.</string>
+    <string name="settings_font">Fonte</string>
+    <string name="settings_font_system">Fonte do sistema</string>
+    <string name="settings_font_rounded">Arredondada (Nunito)</string>
+    <string name="settings_font_serif">Com serifa (Literata)</string>
+    <string name="settings_font_clear_digits">Algarismos claros (Inter)</string>
+    <string name="settings_font_sample">Aluguel, mercado e um pouco para depois</string>
+    <string name="settings_font_note">Caracteres que uma fonte não tem, como japonês, chinês e alguns símbolos de moeda, usam a fonte do sistema. Os widgets mantêm a fonte do sistema.</string>
 </resources>

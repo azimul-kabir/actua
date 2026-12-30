@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">贷款还清，或带有上期账单之前欠款的信用卡还清时。每月全额还款的信用卡不会触发。</string>
     <string name="settings_celebration_month">本月未超预算</string>
     <string name="settings_celebration_month_description">某个月结束时没有任何类别超支。会在您下次打开 Actua 时播放。</string>
+    <string name="settings_font">字体</string>
+    <string name="settings_font_system">系统字体</string>
+    <string name="settings_font_rounded">圆体（Nunito）</string>
+    <string name="settings_font_serif">衬线体（Literata）</string>
+    <string name="settings_font_clear_digits">清晰数字（Inter）</string>
+    <string name="settings_font_sample">房租、买菜，再留一点以后用</string>
+    <string name="settings_font_note">字体中没有的字符（如日文、中文和部分货币符号）会使用系统字体。小组件保持系统字体。</string>
 </resources>

@@ -60,6 +60,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Sell
@@ -170,6 +171,7 @@ internal enum class SettingsPage(@StringRes val titleRes: Int, val depth: Int) {
     SupporterExtras(R.string.settings_supporter_extras_section, 2),
     AppIconPicker(R.string.settings_app_icon, 3),
     AccentPicker(R.string.settings_accent_color, 3),
+    FontPicker(R.string.settings_font, 3),
     WidgetStylePicker(R.string.settings_widget_style, 3),
     About(R.string.settings_about_actua, 1),
     Diagnostics(R.string.settings_page_diagnostics, 3),
@@ -191,7 +193,7 @@ internal fun settingsParent(page: SettingsPage, supportReturn: SettingsPage): Se
     when (page.restoredDestination()) {
         SettingsPage.Support -> supportReturn.restoredDestination()
         SettingsPage.Holidays -> SettingsPage.Dates
-        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
+        SettingsPage.AppIconPicker, SettingsPage.AccentPicker, SettingsPage.FontPicker, SettingsPage.WidgetStylePicker -> SettingsPage.Display
         SettingsPage.Diagnostics -> SettingsPage.About
         else -> SettingsPage.Manage
     }
@@ -1044,6 +1046,8 @@ internal fun SettingsScreen(
                         }
                         SettingsDivider()
                         AccentColorRow(useDynamicColor) { page = SettingsPage.AccentPicker }
+                        SettingsDivider()
+                        FontRow { page = SettingsPage.FontPicker }
                     }
                     SettingsGroup(stringResource(R.string.settings_in_app_display)) {
                         var keypadLayout by remember { mutableStateOf(DisplayPreferences(context).keypadLayout) }
@@ -1299,6 +1303,11 @@ internal fun SettingsScreen(
                 )
                 SettingsPage.WidgetStylePicker -> WidgetStyleSettings(
                     isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
+                    onOpenSupport = ::openSupport,
+                )
+                SettingsPage.FontPicker -> FontSettings(
+                    isSupporter = if (supportPurchaseState.purchasesRestored) supportPurchaseState.isSupporter else supporterPerks.isSupporter,
+                    useDynamicColor = useDynamicColor,
                     onOpenSupport = ::openSupport,
                 )
                 SettingsPage.AccentPicker -> AccentSettings(
@@ -1822,6 +1831,18 @@ private fun AccentColorRow(useDynamicColor: Boolean, onOpen: () -> Unit) {
             look.theme != null -> appThemeLabel(DisplayPreferences(context).appTheme)
             else -> stringResource(accentLabelRes(look.accent))
         },
+        onClick = onOpen,
+    )
+}
+
+/** The font row: the font in use for a supporter. Everyone can open the picker and look at the fonts. */
+@Composable
+private fun FontRow(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    ActuaFormRow(
+        icon = Icons.Outlined.TextFields,
+        label = stringResource(R.string.settings_font),
+        value = appFontLabel(AppLook.own(context).font),
         onClick = onOpen,
     )
 }

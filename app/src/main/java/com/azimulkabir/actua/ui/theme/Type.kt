@@ -148,12 +148,14 @@ fun keyAmountStyle(style: TextStyle): TextStyle = if (isExpressive()) style.emph
 internal fun TextStyle.emphasizedAmount(): TextStyle = copy(fontWeight = FontWeight.ExtraBold)
 
 /**
+ * The sizes behind [AmountTypography], in the system font.
+ *
  * Monetary amounts get their own small scale on top of [Typography] so every
  * screen aligns and weights money the same way: tabular figures keep digits
  * from jittering in lists, and the two sizes cover a row amount vs. a
  * headline balance (e.g. account/category totals).
  */
-object AmountTypography {
+internal object AmountStyles {
     val rowAmount = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
@@ -191,4 +193,17 @@ object AmountTypography {
         letterSpacing = 0.sp,
         fontFeatureSettings = "tnum",
     )
+}
+
+/** [AmountStyles] in the font the app is written in. */
+object AmountTypography {
+    val rowAmount: TextStyle @Composable get() = LocalAppFont.current.styled(AmountStyles.rowAmount)
+
+    /** The large, centered amount on Add/Edit transaction. */
+    val heroAmount: TextStyle @Composable get() = LocalAppFont.current.styled(AmountStyles.heroAmount)
+
+    /** The medium, centered amount on overview screens (e.g. account and budget totals). */
+    val mediumHeroAmount: TextStyle @Composable get() = LocalAppFont.current.styled(AmountStyles.mediumHeroAmount)
+
+    val headlineAmount: TextStyle @Composable get() = LocalAppFont.current.styled(AmountStyles.headlineAmount)
 }

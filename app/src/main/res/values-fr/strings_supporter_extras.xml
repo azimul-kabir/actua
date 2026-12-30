@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">Un prêt est soldé, ou une carte dont la dette dépassait le dernier relevé. Payer la carte en entier chaque mois ne déclenche rien.</string>
     <string name="settings_celebration_month">Mois dans le budget</string>
     <string name="settings_celebration_month_description">Un mois se termine sans catégorie en dépassement. S’affiche à la prochaine ouverture d’Actua.</string>
+    <string name="settings_font">Police</string>
+    <string name="settings_font_system">Police du système</string>
+    <string name="settings_font_rounded">Arrondie (Nunito)</string>
+    <string name="settings_font_serif">Avec empattements (Literata)</string>
+    <string name="settings_font_clear_digits">Chiffres nets (Inter)</string>
+    <string name="settings_font_sample">Loyer, courses et un peu pour plus tard</string>
+    <string name="settings_font_note">Les caractères absents d’une police, comme le japonais, le chinois et certains symboles monétaires, utilisent la police du système. Les widgets gardent la police du système.</string>
 </resources>

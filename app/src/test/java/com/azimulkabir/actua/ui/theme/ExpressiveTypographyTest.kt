@@ -30,8 +30,8 @@ class ExpressiveTypographyTest {
     }
 
     @Test fun emphasizedAmountsKeepOneWidthFigures() {
-        val emphasized = AmountTypography.mediumHeroAmount.emphasizedAmount()
+        val emphasized = AmountStyles.mediumHeroAmount.emphasizedAmount()
         assertEquals("tnum", emphasized.fontFeatureSettings)
-        assertEquals(AmountTypography.mediumHeroAmount.fontSize, emphasized.fontSize)
+        assertEquals(AmountStyles.mediumHeroAmount.fontSize, emphasized.fontSize)
     }
 }

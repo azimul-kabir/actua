@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">Ein Kredit ist getilgt, oder eine Karte mit Schulden, die älter als die letzte Abrechnung sind. Wer die Karte jeden Monat ganz bezahlt, sieht nichts.</string>
     <string name="settings_celebration_month">Monat im Budget</string>
     <string name="settings_celebration_month_description">Ein Monat endet ohne überzogene Kategorie. Erscheint beim nächsten Öffnen von Actua.</string>
+    <string name="settings_font">Schriftart</string>
+    <string name="settings_font_system">Systemschrift</string>
+    <string name="settings_font_rounded">Rund (Nunito)</string>
+    <string name="settings_font_serif">Serifen (Literata)</string>
+    <string name="settings_font_clear_digits">Klare Ziffern (Inter)</string>
+    <string name="settings_font_sample">Miete, Einkäufe und etwas für später</string>
+    <string name="settings_font_note">Zeichen, die eine Schriftart nicht hat, etwa Japanisch, Chinesisch und manche Währungssymbole, nutzen die Systemschrift. Widgets behalten die Systemschrift.</string>
 </resources>

@@ -9,6 +9,7 @@ import com.azimulkabir.actua.ui.theme.AccentPalette
 import com.azimulkabir.actua.ui.theme.CatppuccinAccent
 import com.azimulkabir.actua.ui.theme.CustomAccent
 import com.azimulkabir.actua.ui.theme.CatppuccinFlavor
+import com.azimulkabir.actua.ui.theme.AppFont
 import com.azimulkabir.actua.ui.theme.AppLook
 import com.azimulkabir.actua.ui.theme.AppTheme
 import com.azimulkabir.actua.ui.theme.FullTheme
@@ -318,14 +319,21 @@ class DisplayPreferences(context: Context) {
 
     /** Every stored color choice as one value; writing stores them together. */
     var lookChoice: LookChoice
-        get() = LookChoice(appTheme, accent, customAccentColor, catppuccinDarkFlavor, catppuccinAccent)
+        get() = LookChoice(appTheme, accent, customAccentColor, catppuccinDarkFlavor, catppuccinAccent, appFont, useDynamicColor)
         set(value) {
+            useDynamicColor = value.materialYou
+            appFont = value.font
             value.customAccent?.let { customAccentColor = it }
             accent = value.accent
             catppuccinDarkFlavor = value.catppuccinFlavor
             catppuccinAccent = value.catppuccinAccent
             appTheme = value.theme
         }
+
+    /** The font a supporter chose; the system font until then. */
+    var appFont: AppFont
+        get() = AppFont.fromKey(preferences.getString(APP_FONT, null))
+        set(value) { preferences.edit().putString(APP_FONT, value.key).apply() }
 
     /** The stored full theme, or null for Actua's own look. */
     fun fullTheme(): FullTheme? = appLook().theme
@@ -347,12 +355,12 @@ class DisplayPreferences(context: Context) {
 
     /**
      * Calls [onChange] whenever what the app's accent is drawn from changes: the accent palette, the full
-     * theme or Material You. Returns how to stop. SharedPreferences holds listeners
+     * theme or Material You, or the font. Returns how to stop. SharedPreferences holds listeners
      * weakly, so keep the returned function for as long as the observer should live.
      */
     fun observeAccentSource(onChange: () -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == ACCENT || key == CUSTOM_ACCENT_COLOR || key == USE_DYNAMIC_COLOR || key in THEME_KEYS) onChange()
+            if (key == ACCENT || key == CUSTOM_ACCENT_COLOR || key == USE_DYNAMIC_COLOR || key == APP_FONT || key in THEME_KEYS) onChange()
         }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
@@ -631,6 +639,7 @@ class DisplayPreferences(context: Context) {
         const val CATPPUCCIN_DARK_FLAVOR = "catppuccin_dark_flavor"
         const val CATPPUCCIN_ACCENT = "catppuccin_accent"
         const val APP_THEME = "app_theme"
+        const val APP_FONT = "app_font"
         val THEME_KEYS = setOf(APP_THEME, CATPPUCCIN_ENABLED, CATPPUCCIN_DARK_FLAVOR, CATPPUCCIN_ACCENT)
         const val WIDGET_STYLE = "widget_style"
         const val WIDGET_CORNER_RADIUS = "widget_corner_radius"

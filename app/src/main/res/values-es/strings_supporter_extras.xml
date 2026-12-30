@@ -27,4 +27,11 @@
     <string name="settings_celebration_debt_description">Se liquida un préstamo, o una tarjeta con deuda anterior a su último extracto. Pagar la tarjeta completa cada mes no activa nada.</string>
     <string name="settings_celebration_month">Mes dentro del presupuesto</string>
     <string name="settings_celebration_month_description">Un mes termina sin categorías con exceso de gasto. Se muestra la próxima vez que abras Actua.</string>
+    <string name="settings_font">Fuente</string>
+    <string name="settings_font_system">Fuente del sistema</string>
+    <string name="settings_font_rounded">Redondeada (Nunito)</string>
+    <string name="settings_font_serif">Con serifas (Literata)</string>
+    <string name="settings_font_clear_digits">Cifras claras (Inter)</string>
+    <string name="settings_font_sample">Alquiler, comida y algo para después</string>
+    <string name="settings_font_note">Los caracteres que una fuente no tiene, como los japoneses, los chinos y algunos símbolos de moneda, usan la fuente del sistema. Los widgets mantienen la fuente del sistema.</string>
 </resources>

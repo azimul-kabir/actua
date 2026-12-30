@@ -28,4 +28,11 @@
     <string name="settings_celebration_debt_description">A loan is cleared, or a card that carried debt past its last statement. Paying a card in full every month stays quiet.</string>
     <string name="settings_celebration_month">Month within budget</string>
     <string name="settings_celebration_month_description">A month ends with no category overspent. Plays the next time you open Actua.</string>
+    <string name="settings_font">Font</string>
+    <string name="settings_font_system">System font</string>
+    <string name="settings_font_rounded">Rounded (Nunito)</string>
+    <string name="settings_font_serif">Serif (Literata)</string>
+    <string name="settings_font_clear_digits">Clear digits (Inter)</string>
+    <string name="settings_font_sample">Rent, groceries and a little for later</string>
+    <string name="settings_font_note">Characters a font does not have, such as Japanese, Chinese and some currency symbols, use the system font. Widgets keep the system font.</string>
 </resources>
