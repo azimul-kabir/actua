@@ -60,4 +60,16 @@
     <string name="settings_app_icon_seasonal">Saisonal</string>
     <string name="settings_app_icon_more">Weitere Symbole</string>
     <string name="settings_app_icon_winter">Winter</string>
+    <string name="saved_looks">Gespeicherte Looks</string>
+    <string name="saved_looks_current">Aktueller Look</string>
+    <string name="saved_looks_save">Aktuellen Look speichern</string>
+    <string name="saved_looks_name">Name</string>
+    <string name="saved_looks_apply">Anwenden</string>
+    <string name="saved_looks_in_use">Aktiv</string>
+    <string name="saved_looks_rename">Umbenennen</string>
+    <string name="saved_looks_replace">Durch aktuellen Look ersetzen</string>
+    <string name="saved_looks_options">Optionen für %1$s</string>
+    <string name="saved_looks_delete_title">%1$s löschen?</string>
+    <string name="saved_looks_delete_text">Actua behält seinen jetzigen Look.</string>
+    <string name="saved_looks_note">Ein Look merkt sich Design, Akzentfarbe, Schrift, App-Symbol, Hintergrund der Startkarte und den Stil aller Widgets. Das App-Symbol ändert sich, wenn du Actua verlässt.</string>
 </resources>

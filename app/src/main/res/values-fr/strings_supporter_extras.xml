@@ -60,4 +60,16 @@
     <string name="settings_app_icon_seasonal">De saison</string>
     <string name="settings_app_icon_more">Autres icônes</string>
     <string name="settings_app_icon_winter">Hiver</string>
+    <string name="saved_looks">Styles enregistrés</string>
+    <string name="saved_looks_current">Style actuel</string>
+    <string name="saved_looks_save">Enregistrer le style actuel</string>
+    <string name="saved_looks_name">Nom</string>
+    <string name="saved_looks_apply">Appliquer</string>
+    <string name="saved_looks_in_use">Utilisé</string>
+    <string name="saved_looks_rename">Renommer</string>
+    <string name="saved_looks_replace">Remplacer par le style actuel</string>
+    <string name="saved_looks_options">Options pour %1$s</string>
+    <string name="saved_looks_delete_title">Supprimer %1$s ?</string>
+    <string name="saved_looks_delete_text">Actua garde son style actuel.</string>
+    <string name="saved_looks_note">Un style conserve le thème, la couleur d’accent, la police, l’icône de l’app, le fond de la carte d’accueil et le style de tous les widgets. L’icône change quand vous quittez Actua.</string>
 </resources>

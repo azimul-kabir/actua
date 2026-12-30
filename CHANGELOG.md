@@ -30,6 +30,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Supporter backgrounds for Home's main card ([#2442](https://github.com/azimul-kabir/actua/pull/2442))
 - Supporter badge designs, and the year you became a supporter ([#2443](https://github.com/azimul-kabir/actua/pull/2443))
 - Winter, the first seasonal app icon for supporters, under Manage > Appearance > App icon ([#2444](https://github.com/azimul-kabir/actua/pull/2444))
+- Saved looks for supporters: keep a theme, accent, font, app icon and widget style together and switch in one tap ([#2445](https://github.com/azimul-kabir/actua/pull/2445))
 
 ### Changed
 

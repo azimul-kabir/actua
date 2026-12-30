@@ -60,4 +60,16 @@
     <string name="settings_app_icon_seasonal">季節</string>
     <string name="settings_app_icon_more">その他のアイコン</string>
     <string name="settings_app_icon_winter">冬</string>
+    <string name="saved_looks">保存したスタイル</string>
+    <string name="saved_looks_current">現在のスタイル</string>
+    <string name="saved_looks_save">現在のスタイルを保存</string>
+    <string name="saved_looks_name">名前</string>
+    <string name="saved_looks_apply">適用</string>
+    <string name="saved_looks_in_use">使用中</string>
+    <string name="saved_looks_rename">名前を変更</string>
+    <string name="saved_looks_replace">現在のスタイルに更新</string>
+    <string name="saved_looks_options">%1$sのオプション</string>
+    <string name="saved_looks_delete_title">%1$sを削除しますか？</string>
+    <string name="saved_looks_delete_text">Actuaの現在のスタイルは変わりません。</string>
+    <string name="saved_looks_note">スタイルには、テーマ、アクセントカラー、フォント、アプリアイコン、ホームカードの背景、すべてのウィジェットのスタイルが保存されます。アプリアイコンはActuaを離れると変わります。</string>
 </resources>

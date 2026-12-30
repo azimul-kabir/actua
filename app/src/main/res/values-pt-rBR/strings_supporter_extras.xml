@@ -60,4 +60,16 @@
     <string name="settings_app_icon_seasonal">Sazonais</string>
     <string name="settings_app_icon_more">Mais ícones</string>
     <string name="settings_app_icon_winter">Inverno</string>
+    <string name="saved_looks">Visuais salvos</string>
+    <string name="saved_looks_current">Visual atual</string>
+    <string name="saved_looks_save">Salvar visual atual</string>
+    <string name="saved_looks_name">Nome</string>
+    <string name="saved_looks_apply">Aplicar</string>
+    <string name="saved_looks_in_use">Em uso</string>
+    <string name="saved_looks_rename">Renomear</string>
+    <string name="saved_looks_replace">Atualizar para o visual atual</string>
+    <string name="saved_looks_options">Opções de %1$s</string>
+    <string name="saved_looks_delete_title">Excluir %1$s?</string>
+    <string name="saved_looks_delete_text">O Actua mantém o visual que tem agora.</string>
+    <string name="saved_looks_note">Um visual guarda o tema, a cor de destaque, a fonte, o ícone do app, o fundo do cartão da tela inicial e o estilo de todos os widgets. O ícone muda quando você sai do Actua.</string>
 </resources>

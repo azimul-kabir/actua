@@ -60,4 +60,16 @@
     <string name="settings_app_icon_seasonal">Сезонные</string>
     <string name="settings_app_icon_more">Другие значки</string>
     <string name="settings_app_icon_winter">Зима</string>
+    <string name="saved_looks">Сохранённые стили</string>
+    <string name="saved_looks_current">Текущий стиль</string>
+    <string name="saved_looks_save">Сохранить текущий стиль</string>
+    <string name="saved_looks_name">Название</string>
+    <string name="saved_looks_apply">Применить</string>
+    <string name="saved_looks_in_use">Используется</string>
+    <string name="saved_looks_rename">Переименовать</string>
+    <string name="saved_looks_replace">Обновить текущим стилем</string>
+    <string name="saved_looks_options">Параметры: %1$s</string>
+    <string name="saved_looks_delete_title">Удалить %1$s?</string>
+    <string name="saved_looks_delete_text">Текущий стиль Actua не изменится.</string>
+    <string name="saved_looks_note">Стиль хранит тему, акцентный цвет, шрифт, значок приложения, фон карточки на Главной и вид всех виджетов. Значок меняется, когда вы выходите из Actua.</string>
 </resources>

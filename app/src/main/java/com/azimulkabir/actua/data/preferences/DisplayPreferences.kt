@@ -336,6 +336,11 @@ class DisplayPreferences(context: Context) {
         get() = AppFont.fromKey(preferences.getString(APP_FONT, null))
         set(value) { preferences.edit().putString(APP_FONT, value.key).apply() }
 
+    /** The looks a supporter saved, as [SavedLookCodec] writes them. */
+    internal var savedLooks: String?
+        get() = preferences.getString(SAVED_LOOKS, null)
+        set(value) { preferences.edit().putString(SAVED_LOOKS, value).apply() }
+
     /** The stable key of the Supporter badge design, or null for the heart. */
     var supporterBadge: String?
         get() = preferences.getString(SUPPORTER_BADGE, null)
@@ -658,6 +663,7 @@ class DisplayPreferences(context: Context) {
         const val CATPPUCCIN_ACCENT = "catppuccin_accent"
         const val APP_THEME = "app_theme"
         const val APP_FONT = "app_font"
+        const val SAVED_LOOKS = "saved_looks"
         const val SUPPORTER_BADGE = "supporter_badge"
         const val HEADER_ART = "header_art"
         val THEME_KEYS = setOf(APP_THEME, CATPPUCCIN_ENABLED, CATPPUCCIN_DARK_FLAVOR, CATPPUCCIN_ACCENT)

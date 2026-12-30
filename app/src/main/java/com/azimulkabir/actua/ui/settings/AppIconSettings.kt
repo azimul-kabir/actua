@@ -139,7 +139,7 @@ private fun AppIconTile(icon: AppIcon, selected: Boolean, locked: Boolean, modif
 
 /** Render the adaptive layers into the picker shape before the launcher applies its mask. */
 @Composable
-private fun AppIconPreview(icon: AppIcon, modifier: Modifier = Modifier) {
+internal fun AppIconPreview(icon: AppIcon, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val drawable = remember(context, icon) { ContextCompat.getDrawable(context, icon.iconRes)?.mutate() }
     val shape = layoutAwareShape(24.dp)
