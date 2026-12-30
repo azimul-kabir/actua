@@ -56,6 +56,31 @@ class ActuaRepositoryReportSplitLinesTest {
         assertEquals(listed, repository.editableReportTransaction(listed))
     }
 
+    /** The payee filter goes by these ids, so a split's lines carry their own payees (#2446). */
+    @Test
+    fun listedRowsAndSplitLinesCarryTheIdsThePayeeFilterOffers() = withRepository { repository ->
+        assertTrue(repository.createAccount("Checking", offBudget = false, startingBalance = "0"))
+        val plain = repository.saveTransaction(Transaction(
+            id = "", date = LocalDate.now().toString(), payee = "Shop", category = "General", account = "Checking",
+            amount = -5, cleared = false, amountCents = -500,
+        ))!!
+        val split = repository.saveTransaction(Transaction(
+            id = "", date = LocalDate.now().toString(), payee = "", category = "", account = "Checking",
+            amount = -10, cleared = false, amountCents = -1_000,
+            splits = listOf(
+                SplitLine(category = "General", amountCents = 600, payee = "Shop"),
+                SplitLine(category = "General", amountCents = 400, payee = "Cafe"),
+            ),
+        ))!!
+        val offered = repository.payeeChoices().choices.associate { it.name to it.id }
+        val rows = repository.transactions().associateBy { it.id }
+        assertEquals(offered.getValue("Shop"), rows.getValue(plain).payeeId)
+        assertEquals(
+            setOf(offered.getValue("Shop"), offered.getValue("Cafe")),
+            rows.getValue(split).splits.map { it.payeeId }.toSet(),
+        )
+    }
+
     private fun withRepository(block: (ActuaRepository) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val files = BudgetFileManager(context)

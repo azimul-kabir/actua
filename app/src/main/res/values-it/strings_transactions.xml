@@ -182,8 +182,8 @@
     <string name="transactions_filter_account">Conto</string>
     <string name="transactions_filter_any">Qualsiasi</string>
     <string name="transactions_filter_clear_named">Cancella filtro %1$s</string>
-    <string name="transactions_saved_filter_missing">Questo filtro usa una categoria o un conto che non esiste più, quindi non può essere applicato. Rinominalo o eliminalo.</string>
-    <string name="transactions_saved_filter_missing_description">%1$s, usa una categoria o un conto che non esiste più</string>
+    <string name="transactions_saved_filter_missing">Questo filtro usa una categoria, un conto o un beneficiario che non esiste più, quindi non può essere applicato. Rinominalo o eliminalo.</string>
+    <string name="transactions_saved_filter_missing_description">%1$s, usa una categoria, un conto o un beneficiario che non esiste più</string>
     <plurals name="transactions_count">
         <item quantity="one">%1$d transazione</item>
         <item quantity="many">%1$d transazioni</item>

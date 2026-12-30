@@ -36,6 +36,8 @@ data class Transaction(
     val transferReconciled: Boolean = false,
     /** The paired transaction of a transfer (Actual's `transfer_id`): the other account's row, or a split line there. */
     val transferTransactionId: String? = null,
+    /** Id behind [payee], for telling payees apart in a list. Saving goes by [payee]. */
+    val payeeId: String? = null,
 )
 
 data class SplitLine(
@@ -50,6 +52,8 @@ data class SplitLine(
     /** True when the saved line is one leg of a transfer, with [transferAccount] on the other side. Saving goes by [payee]. */
     val isTransfer: Boolean = false,
     val transferAccount: String? = null,
+    /** Id of the line's own payee, set even when [payee] is left blank for matching the split's. */
+    val payeeId: String? = null,
 )
 
 enum class Type { EXPENSE, INCOME, TRANSFER }

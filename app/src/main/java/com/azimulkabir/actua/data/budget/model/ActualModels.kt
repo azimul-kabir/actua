@@ -123,5 +123,6 @@ data class ActualTransaction(
         val categoryId: String? = null,
         val transferId: String? = null,
         val transferAccountId: String? = null,
+        val payeeId: String? = null,
     )
 }

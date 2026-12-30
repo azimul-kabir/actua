@@ -2543,7 +2543,7 @@ fun AppNavigation(
                 newTransactionIds = openAccountId?.let { newBankTransactions[it] }.orEmpty(),
                 categoryName = transactionCategory,
                 month = transactionMonth,
-                // Account registers (one account or All accounts) get the category, amount and AI filters.
+                // Account registers (one account or All accounts) get the payee, category, amount and AI filters.
                 showRefFilters = transactionCategory == null && transactionMonth == null,
                 onBack = {
                     if (returnFromTransferPartner()) return@TransactionsScreen
@@ -2680,6 +2680,7 @@ fun AppNavigation(
                 },
                 accountOptions = accountChoices.labels,
                 accountChoices = accountChoices,
+                payeeChoices = rootLists.payeeChoices,
                 onMoveMultiple = { transactionsToMove, accountName ->
                     val picked = accountChoices.choice(accountName)
                     val updated = transactionsToMove.map {
@@ -3983,6 +3984,7 @@ fun AppNavigation(
                     },
                     accountOptions = accountChoices.labels,
                     accountChoices = accountChoices,
+                    payeeChoices = rootLists.payeeChoices,
                     onMoveMultiple = { transactionsToMove, accountName ->
                         val picked = accountChoices.choice(accountName)
                         val updated = transactionsToMove.map {

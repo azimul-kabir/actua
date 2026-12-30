@@ -16,6 +16,7 @@ class SavedTransactionFilterCodecTest {
         SavedTransactionFilter("f", "Account only", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(accountId = "acc-2")),
         SavedTransactionFilter("g", "Big spends", "", TransactionStatusFilter.ALL, amount = TransactionAmountFilter(minCents = 5000, maxCents = 25000)),
         SavedTransactionFilter("h", "Under ten", "", TransactionStatusFilter.ALL, amount = TransactionAmountFilter(maxCents = 1000)),
+        SavedTransactionFilter("i", "Fuel", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(payeeId = "pay-1")),
     )
 
     @Test fun round_trips_in_order() {
@@ -53,8 +54,8 @@ class SavedTransactionFilterCodecTest {
         )
     }
 
-    @Test fun blank_category_and_account_ids_decode_to_no_filter() {
-        val raw = """{"version":1,"filters":[{"id":"a","name":"Old","search":"","status":"ALL","categoryId":"","accountId":"acc-1"}]}"""
+    @Test fun blank_category_account_and_payee_ids_decode_to_no_filter() {
+        val raw = """{"version":1,"filters":[{"id":"a","name":"Old","search":"","status":"ALL","categoryId":"","accountId":"acc-1","payeeId":""}]}"""
         assertEquals(
             listOf(SavedTransactionFilter("a", "Old", "", TransactionStatusFilter.ALL, refs = TransactionRefFilter(accountId = "acc-1"))),
             SavedTransactionFilterCodec.decode(raw),
