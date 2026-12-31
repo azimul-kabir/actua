@@ -355,6 +355,52 @@ class AddTransactionScreenTest {
         }
     }
 
+    private fun editExpenseWithHiddenSign(design: DesignStyle, check: () -> Unit) {
+        val preferences = DisplayPreferences(compose.activity)
+        val before = preferences.hideAmountSign
+        preferences.hideAmountSign = true
+        try {
+            val editing = Transaction(
+                id = "unsigned", date = "20260920", payee = "Shop", category = "Food", account = "Checking",
+                amountCents = -500L, amount = -5, type = Type.EXPENSE, cleared = false,
+            )
+            compose.setContent {
+                CompositionLocalProvider(LocalDesignStyle provides design) {
+                    MaterialTheme {
+                        AddTransactionScreen(
+                            editing = editing, conventionalAmountEntry = true, onBack = {}, onSave = {},
+                            accountOptions = listOf("Checking"), categoryOptions = listOf("Food"),
+                        )
+                    }
+                }
+            }
+            check()
+        } finally {
+            preferences.hideAmountSign = before
+        }
+    }
+
+    @Test fun aHiddenSignLeavesPlainAmountsAndTheTypeButtonsFollowEquals() = editExpenseWithHiddenSign(DesignStyle.Expressive) {
+        fun isOn(label: Int) = compose.onNode(
+            hasText(strings.getString(label)) and hasAnyAncestor(hasTestTag("amountKind")),
+        ).assertIsOn()
+        fun shows(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).assertExists()
+        fun press(key: String) = compose.onNodeWithContentDescription(key).performClick()
+
+        compose.onNodeWithText("5.00", useUnmergedTree = true).performClick()
+        press("Subtract")
+        compose.onNodeWithText("9").performClick()
+        shows("5 − 9")
+        isOn(R.string.transaction_type_expense)
+        press("Equals")
+        compose.onNodeWithText("+4", useUnmergedTree = true).assertDoesNotExist()
+        isOn(R.string.transaction_type_income)
+    }
+
+    @Test fun theClassicDesignKeepsTheSign() = editExpenseWithHiddenSign(DesignStyle.Classic) {
+        compose.onNodeWithText("−5.00", useUnmergedTree = true).assertExists()
+    }
+
     @Test fun expressiveTypeButtonsSwitchBetweenExpenseIncomeAndTransfer() {
         val editing = Transaction(
             id = "typed", date = "20260920", payee = "Shop", category = "Food", account = "Checking",

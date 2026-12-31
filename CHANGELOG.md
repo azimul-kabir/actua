@@ -37,6 +37,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Customize Home shows a small preview of the page in the new design ([#2454](https://github.com/azimul-kabir/actua/pull/2454))
 - Transaction rows show the category’s icon in the new design, while category icons are on ([#2455](https://github.com/azimul-kabir/actua/pull/2455))
 - Global Search and the search in Manage find single settings, such as “display size” ([#2457](https://github.com/azimul-kabir/actua/pull/2457))
+- Added a "Hide the sign on amounts" switch under Manage > Transactions & accounts in the new design, off by default ([#2462](https://github.com/azimul-kabir/actua/pull/2462))
 
 ### Changed
 

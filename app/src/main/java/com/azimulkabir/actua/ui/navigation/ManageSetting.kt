@@ -12,7 +12,7 @@ import com.azimulkabir.actua.ui.settings.SettingsPage
 import com.azimulkabir.actua.ui.theme.isExpressive
 
 /** What a [ManageSetting] needs before its page shows it. */
-internal enum class SettingNeeds { Nothing, OpenBudget, DynamicColor, TabBarBlur, Supporter, PlayReview }
+internal enum class SettingNeeds { Nothing, OpenBudget, DynamicColor, TabBarBlur, Supporter, PlayReview, NewDesign }
 
 /**
  * The single settings that Manage search and Global Search find, each on the [page] of Manage that has it. A null
@@ -114,6 +114,7 @@ internal enum class ManageSetting(
     BudgetSwipeRight(ManagePage.Transactions, R.string.settings_swipe_budget_right),
     BudgetSwipeLeft(ManagePage.Transactions, R.string.settings_swipe_budget_left),
     ConventionalAmounts(ManagePage.Transactions, R.string.settings_conventional_amount_entry, R.string.settings_conventional_amount_entry_description),
+    HideAmountSign(ManagePage.Transactions, R.string.settings_hide_amount_sign, R.string.settings_hide_amount_sign_description, needs = SettingNeeds.NewDesign),
     KeepLastDate(ManagePage.Transactions, R.string.settings_keep_last_transaction_date, R.string.settings_keep_last_transaction_date_description),
     SyncTransferDate(ManagePage.Transactions, R.string.settings_sync_transfer_date, R.string.settings_sync_transfer_date_description, needs = SettingNeeds.OpenBudget),
     BalanceImpact(ManagePage.Transactions, R.string.settings_show_balance_impact, R.string.settings_show_balance_impact_description),
@@ -174,6 +175,7 @@ internal fun shownManageSettings(budgetOpen: Boolean = true): List<ManageSetting
                 SettingNeeds.TabBarBlur -> BackdropBlurSupported && !expressive
                 SettingNeeds.Supporter -> SupporterPerks(context).isSupporter
                 SettingNeeds.PlayReview -> appReviewAvailable(context)
+                SettingNeeds.NewDesign -> expressive
             }
         }
         ManageSetting.entries.filter { it.needs in met }

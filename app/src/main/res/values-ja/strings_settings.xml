@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">取引リストで日付ごとのセクションを使います</string>
     <string name="settings_conventional_amount_entry">通常の金額入力</string>
     <string name="settings_conventional_amount_entry_description">先に小数部から埋めるのではなく、324を324.00として入力します</string>
+    <string name="settings_hide_amount_sign">金額の符号を隠す</string>
+    <string name="settings_hide_amount_sign_description">取引の追加や編集で−と+を表示しません。支出か収入かは種類ボタンと色でわかります</string>
     <string name="settings_keep_last_transaction_date">直前の取引日を保持</string>
     <string name="settings_keep_last_transaction_date_description">新しい取引は、アプリを閉じるまで、最後に追加した取引の日付から始まります</string>
     <string name="settings_sync_transfer_date">振替の両側の日付を変更</string>

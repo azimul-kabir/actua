@@ -61,6 +61,8 @@
 <string name="settings_group_transactions_description">Utiliza secciones por fecha en las listas de transacciones</string>
 <string name="settings_conventional_amount_entry">Introducción convencional de importes</string>
 <string name="settings_conventional_amount_entry_description">Escribe 324 para introducir 324.00, en lugar de ingresar primero los centavos</string>
+    <string name="settings_hide_amount_sign">Ocultar el signo de los importes</string>
+    <string name="settings_hide_amount_sign_description">Omite − y + al añadir o editar una transacción; los botones de tipo y el color indican si es gasto o ingreso</string>
 <string name="settings_account_monthly_summary">Resumen mensual de las cuentas</string>
 <string name="settings_account_monthly_summary_description">Muestra ingresos, gastos y saldo neto en la parte superior de Cuentas</string>
 <string name="settings_current_balance_summary">Resumen de saldos actuales</string>

@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">Usa sezioni datate negli elenchi di transazioni</string>
     <string name="settings_conventional_amount_entry">Inserimento convenzionale degli importi</string>
     <string name="settings_conventional_amount_entry_description">Digita 324 come 324,00 invece di riempire prima i centesimi</string>
+    <string name="settings_hide_amount_sign">Nascondi il segno degli importi</string>
+    <string name="settings_hide_amount_sign_description">Omette − e + quando aggiungi o modifichi una transazione; i pulsanti del tipo e il colore indicano spesa o entrata</string>
     <string name="settings_keep_last_transaction_date">Mantieni la data dell’ultima transazione</string>
     <string name="settings_keep_last_transaction_date_description">Le nuove transazioni partono dalla data dell’ultima che hai aggiunto, finché non chiudi l’app</string>
     <string name="settings_sync_transfer_date">Cambia la data su entrambi i lati di un trasferimento</string>
