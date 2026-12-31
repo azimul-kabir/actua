@@ -76,4 +76,32 @@ class ActualServerUrlTest {
         assertThrows(IllegalArgumentException::class.java) { client.normalizeServerUrl("http://172.32.0.1") }
         assertThrows(IllegalArgumentException::class.java) { client.normalizeServerUrl("http://8.8.8.8") }
     }
+
+    @Test
+    fun readsTheSchemeInAnyLetterCase() {
+        assertEquals("https://example.com", client.normalizeServerUrl("HTTPS://example.com/"))
+        assertEquals("https://example.com:5006/actual", client.normalizeServerUrl(" Https://example.com:5006/actual "))
+        assertEquals("http://192.168.1.50:5006", client.normalizeServerUrl("HTTP://192.168.1.50:5006"))
+        assertEquals("https://example.com", client.normalizeServerUrl("example.com"))
+        assertEquals("https://localhost:5006", client.normalizeServerUrl("localhost:5006"))
+    }
+
+    @Test
+    fun saysWhyAnAddressIsRefused() {
+        mapOf(
+            "HTTP://example.com" to InvalidServerAddressException.Reason.PUBLIC_HTTP,
+            "htps://example.com" to InvalidServerAddressException.Reason.UNSUPPORTED_SCHEME,
+            "ftp://example.com" to InvalidServerAddressException.Reason.UNSUPPORTED_SCHEME,
+            "https:example.com" to InvalidServerAddressException.Reason.MALFORMED,
+            "HTTPS:/example.com" to InvalidServerAddressException.Reason.MALFORMED,
+            "https://" to InvalidServerAddressException.Reason.MALFORMED,
+            "https://my server" to InvalidServerAddressException.Reason.MALFORMED,
+            "" to InvalidServerAddressException.Reason.MALFORMED,
+        ).forEach { (address, reason) ->
+            val error = assertThrows(address, InvalidServerAddressException::class.java) {
+                client.normalizeServerUrl(address)
+            }
+            assertEquals(address, reason, error.reason)
+        }
+    }
 }

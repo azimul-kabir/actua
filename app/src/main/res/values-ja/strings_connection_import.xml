@@ -38,6 +38,9 @@
     <string name="no_budgets_found">予算が見つかりません。</string>
     <string name="could_not_load_budgets">予算を読み込めませんでした。</string>
     <string name="could_not_connect_server">サーバーに接続できませんでした。</string>
+    <string name="server_address_unsupported_scheme">サーバーのアドレスはhttps://またはhttp://で始まる必要があります。アドレスの先頭を確認してください。</string>
+    <string name="server_address_malformed">このサーバーアドレスは正しくありません。https://actual.example.com のように入力してください。</string>
+    <string name="server_address_public_http">http://は暗号化されないため、自分のネットワーク内のサーバーでのみ使えます。このアドレスにはhttps://を使ってください。</string>
     <string name="incorrect_server_password">サーバーのパスワードが正しくありません。</string>
     <string name="could_not_inspect_certificate">サーバー証明書を確認できませんでした。</string>
     <string name="server_certificate_expired_error">サーバー証明書の有効期限が%1$sに切れています。サーバーで更新してから、もう一度お試しください。</string>
