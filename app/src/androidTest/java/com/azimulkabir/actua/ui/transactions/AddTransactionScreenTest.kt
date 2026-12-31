@@ -320,6 +320,41 @@ class AddTransactionScreenTest {
         assertEquals("Dining", saved?.category)
     }
 
+    @Test fun aCalculationKeepsItsTypeUntilEquals() {
+        val editing = Transaction(
+            id = "calculation", date = "20260920", payee = "Shop", category = "Food", account = "Checking",
+            amountCents = -500L, amount = -5, type = Type.EXPENSE, cleared = false,
+        )
+        var saved: Transaction? = null
+        compose.setContent {
+            MaterialTheme {
+                AddTransactionScreen(
+                    editing = editing, conventionalAmountEntry = true, onBack = {}, onSave = { saved = it },
+                    accountOptions = listOf("Checking"), categoryOptions = listOf("Food"),
+                )
+            }
+        }
+        fun shows(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).assertExists()
+        fun press(key: String) = compose.onNodeWithContentDescription(key).performClick()
+
+        compose.onNodeWithText("−5.00", useUnmergedTree = true).performClick()
+        press("Subtract")
+        compose.onNodeWithText("9").performClick()
+        shows("−(5 − 9)")
+        press("Equals")
+        shows("+4")
+        press("Add")
+        compose.onNodeWithText("1").performClick()
+        shows("+(4 + 1)")
+        press("Done")
+
+        compose.onNodeWithText(strings.getString(R.string.action_save)).performClick()
+        compose.runOnIdle {
+            assertEquals(Type.INCOME, saved?.type)
+            assertEquals(500L, saved?.amountCents)
+        }
+    }
+
     @Test fun expressiveTypeButtonsSwitchBetweenExpenseIncomeAndTransfer() {
         val editing = Transaction(
             id = "typed", date = "20260920", payee = "Shop", category = "Food", account = "Checking",

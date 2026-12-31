@@ -282,6 +282,12 @@ fun AddTransactionScreen(
     var showForeignRate by remember { mutableStateOf(false) }
     // What the keypad holds: the amount itself, or the foreign amount while foreign entry is on.
     var keypadCents by remember(editing, prefill) { mutableStateOf(amountCents) }
+    // The type the keypad's own sign is applied to: the form's type when it opened, flipped by ± and by a
+    // result below zero.
+    var keypadIncoming by remember(showCalculator) { mutableStateOf(incoming) }
+    // [incoming] already follows the running result, but the form shows the type the calculation started
+    // with until it is finished.
+    val shownIncoming = if (showCalculator && isCalculation(amountExpression)) keypadIncoming else incoming
     // The note record foreign entry last added, replaced rather than repeated when the amount changes.
     var foreignNoteSuffix by remember(editing) { mutableStateOf<String?>(null) }
     fun foreignEntry(): ForeignAmount? {
@@ -342,7 +348,7 @@ fun AddTransactionScreen(
     val currencySymbol = ""
     val signToggleLabel = when {
         isTransfer -> stringResource(R.string.transaction_reverse_transfer)
-        incoming -> stringResource(R.string.transaction_switch_to_expense)
+        shownIncoming -> stringResource(R.string.transaction_switch_to_expense)
         else -> stringResource(R.string.transaction_switch_to_income)
     }
     val formDraft = { formCategory: String ->
@@ -616,7 +622,7 @@ fun AddTransactionScreen(
             }
             val kind = when {
                 isTransfer -> AmountKind.Transfer
-                incoming -> AmountKind.Income
+                shownIncoming -> AmountKind.Income
                 else -> AmountKind.Expense
             }
             if (expressive) {
@@ -689,7 +695,7 @@ fun AddTransactionScreen(
                 kind = kind,
                 isZero = heroCents == 0L,
                 direction = transferTarget?.let { target ->
-                    if (incoming) stringResource(R.string.transaction_transfer_direction, target, account)
+                    if (shownIncoming) stringResource(R.string.transaction_transfer_direction, target, account)
                     else stringResource(R.string.transaction_transfer_direction, account, target)
                 },
                 toggleLabel = signToggleLabel,
@@ -1151,8 +1157,6 @@ fun AddTransactionScreen(
             },
         )
     }
-    // The type the keypad's own sign is applied to: the form's type when it opened, flipped by ±.
-    var keypadIncoming by remember(showCalculator) { mutableStateOf(incoming) }
     if (showCalculator) CalculatorAmountSheet(
         title = if (editing == null) stringResource(R.string.transaction_amount)
         else stringResource(R.string.transaction_edit_amount),
@@ -1355,6 +1359,16 @@ internal fun localeIsDayFirst(locale: java.util.Locale): Boolean? {
 internal fun incomingAfterEntry(keypadIncoming: Boolean, signedCents: Long): Boolean =
     if (signedCents < 0) !keypadIncoming else keypadIncoming
 
+/** Whether the keypad's [expression] is more than a plain amount: it has an operator or a sign of its own. */
+internal fun isCalculation(expression: String?): Boolean =
+    expression != null && (' ' in expression || expression.startsWith('−'))
+
+/** The amount after its [sign], with a calculation in brackets because the sign covers all of it: −(5.00 − 4.00). */
+internal fun signedAmountText(sign: String, amountText: String, currencySymbol: String): String {
+    val amount = if (sign.isNotEmpty() && isCalculation(amountText)) "($amountText)" else amountText
+    return sign + withCurrencySymbol(amount, currencySymbol)
+}
+
 /** A new transfer's starting values: [transferAccount] receives [amountCents]; the sender is picked in the form. */
 data class TransactionPrefill(val transferAccount: String, val amountCents: Long)
 
@@ -1461,7 +1475,7 @@ private fun AmountHero(
         AmountKind.Income -> "+"
         AmountKind.Transfer -> ""
     }
-    val shown = sign + withCurrencySymbol(amountText, currencySymbol)
+    val shown = signedAmountText(sign, amountText, currencySymbol)
     ActuaHeroAmount(
         amount = shown,
         caption = caption.takeUnless { expressive },
