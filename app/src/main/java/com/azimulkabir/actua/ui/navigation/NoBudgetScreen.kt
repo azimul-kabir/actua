@@ -420,27 +420,6 @@ private fun formatFileSize(bytes: Long): String = when {
     else -> String.format(Locale.US, "%.1f MB", bytes.toDouble() / (1024L * 1024L))
 }
 
-/** Says that a restored or imported budget is only on this device, since a backup holds no server connection. */
-@Composable
-internal fun RestoredBudgetDialog(onContinue: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onContinue,
-        title = { Text(stringResource(R.string.onboarding_restored_title)) },
-        text = {
-            Text(
-                stringResource(
-                    R.string.onboarding_restored_message,
-                    stringResource(R.string.navigation_manage),
-                    stringResource(R.string.settings_connection_data),
-                ),
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onContinue) { Text(stringResource(R.string.onboarding_continue)) }
-        },
-    )
-}
-
 /** Asks for a name and creates an empty standalone budget on this device, then opens it. */
 @Composable
 internal fun CreateLocalBudgetDialog(onDismiss: () -> Unit, onCreated: () -> Unit) {
@@ -493,6 +472,27 @@ internal fun CreateLocalBudgetDialog(onDismiss: () -> Unit, onCreated: () -> Uni
         },
         dismissButton = {
             TextButton(enabled = !creating, onClick = onDismiss) { Text(stringResource(R.string.navigation_cancel)) }
+        },
+    )
+}
+
+/** Says that a restored or imported budget is only on this device, since a backup holds no server connection. */
+@Composable
+internal fun RestoredBudgetDialog(onContinue: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onContinue,
+        title = { Text(stringResource(R.string.onboarding_restored_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.onboarding_restored_message,
+                    stringResource(R.string.navigation_manage),
+                    stringResource(R.string.settings_connection_data),
+                ),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onContinue) { Text(stringResource(R.string.onboarding_continue)) }
         },
     )
 }
