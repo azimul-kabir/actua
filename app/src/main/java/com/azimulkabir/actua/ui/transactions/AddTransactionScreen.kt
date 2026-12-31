@@ -727,14 +727,7 @@ fun AddTransactionScreen(
                     else stringResource(R.string.transaction_transfer_direction, account, target)
                 },
                 toggleLabel = signToggleLabel,
-                hint = when {
-                    showForeignInHero -> stringResource(
-                        R.string.amount_foreign_result,
-                        formatMoneyCents(amountCents, hideDecimalPlaces = false),
-                    )
-                    hideDecimalPlaces -> stringResource(R.string.transaction_decimal_hidden)
-                    else -> null
-                },
+                hint = amountHint(amountCents.takeIf { showForeignInHero }, hideDecimalPlaces),
                 onAmountClick = {
                     amountExpression = null
                     if (!foreignActive) keypadCents = amountCents
@@ -1476,6 +1469,21 @@ internal fun transactionFromForm(
         rulesApplied = rulesApplied,
         categoryIsExplicit = categoryIsExplicit,
     )
+}
+
+/**
+ * The note under the amount: the converted amount while a foreign one is typed, or that lists hide decimals.
+ * Kept out of [AddTransactionScreen]: in a function that large, R8 tested the wrong register for [hideDecimalPlaces]
+ * and release builds always showed the note.
+ */
+@Composable
+private fun amountHint(convertedCents: Long?, hideDecimalPlaces: Boolean): String? = when {
+    convertedCents != null -> stringResource(
+        R.string.amount_foreign_result,
+        formatMoneyCents(convertedCents, hideDecimalPlaces = false),
+    )
+    hideDecimalPlaces -> stringResource(R.string.transaction_decimal_hidden)
+    else -> null
 }
 
 /** Centered amount with its sign, direction (for transfers) and a switch for the sign. */
