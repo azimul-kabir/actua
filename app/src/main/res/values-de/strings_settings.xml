@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">Datierte Abschnitte in Transaktionslisten verwenden</string>
     <string name="settings_conventional_amount_entry">Konventionelle Betragseingabe</string>
     <string name="settings_conventional_amount_entry_description">324 als 324,00 eingeben, statt zuerst die Cent zu füllen</string>
+    <string name="settings_hide_amount_sign">Vorzeichen bei Beträgen ausblenden</string>
+    <string name="settings_hide_amount_sign_description">Beim Hinzufügen und Bearbeiten von Buchungen − und + weglassen; Typauswahl und Farbe zeigen Ausgabe oder Einnahme</string>
     <string name="settings_keep_last_transaction_date">Datum der letzten Transaktion beibehalten</string>
     <string name="settings_keep_last_transaction_date_description">Neue Transaktionen beginnen mit dem Datum der zuletzt hinzugefügten, bis du die App schließt</string>
     <string name="settings_sync_transfer_date">Datum auf beiden Seiten einer Überweisung ändern</string>

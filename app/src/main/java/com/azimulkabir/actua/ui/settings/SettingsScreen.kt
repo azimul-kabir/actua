@@ -310,6 +310,7 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     val balanceImpactPreferences = remember { DisplayPreferences(context) }
     var showBalanceImpact by remember { mutableStateOf(balanceImpactPreferences.showBalanceImpact) }
+    var hideAmountSign by remember { mutableStateOf(balanceImpactPreferences.hideAmountSign) }
     var keepReceiptPhotos by remember { mutableStateOf(balanceImpactPreferences.keepReceiptPhotos) }
     val uriHandler = LocalUriHandler.current
     val ratingScope = rememberCoroutineScope()
@@ -794,6 +795,15 @@ internal fun SettingsScreen(
                             conventionalAmountEntry,
                             onConventionalAmountEntryChange,
                         )
+                        if (isExpressive()) {
+                            SettingsDivider()
+                            SettingsToggle(
+                                stringResource(R.string.settings_hide_amount_sign),
+                                stringResource(R.string.settings_hide_amount_sign_description),
+                                hideAmountSign,
+                                { hideAmountSign = it; balanceImpactPreferences.hideAmountSign = it },
+                            )
+                        }
                         SettingsDivider()
                         SettingsToggle(
                             stringResource(R.string.settings_keep_last_transaction_date),

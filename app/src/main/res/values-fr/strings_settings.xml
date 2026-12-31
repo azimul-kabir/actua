@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">Utiliser des sections par date dans les listes de transactions</string>
     <string name="settings_conventional_amount_entry">Saisie classique des montants</string>
     <string name="settings_conventional_amount_entry_description">Saisir 324 comme 324,00 au lieu de commencer par les centimes</string>
+    <string name="settings_hide_amount_sign">Masquer le signe des montants</string>
+    <string name="settings_hide_amount_sign_description">Omet − et + lors de l’ajout ou de la modification d’une transaction ; les boutons de type et la couleur indiquent dépense ou revenu</string>
     <string name="settings_keep_last_transaction_date">Conserver la date de la dernière opération</string>
     <string name="settings_keep_last_transaction_date_description">Les nouvelles opérations commencent avec la date de la dernière que vous avez ajoutée, jusqu’à la fermeture de l’application</string>
     <string name="settings_sync_transfer_date">Modifier la date des deux côtés d’un virement</string>

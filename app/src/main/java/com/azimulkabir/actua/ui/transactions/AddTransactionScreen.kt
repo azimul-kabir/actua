@@ -1470,17 +1470,24 @@ private fun AmountHero(
     val caption = stringResource(kind.labelRes)
     // The Expressive form names the type in the button group above and switches it there.
     val expressive = isExpressive()
-    val sign = when (kind) {
-        AmountKind.Expense -> "−"
-        AmountKind.Income -> "+"
-        AmountKind.Transfer -> ""
+    val context = LocalContext.current
+    val hideSign = expressive && remember(context) { DisplayPreferences(context).hideAmountSign }
+    val sign = when {
+        hideSign -> ""
+        kind == AmountKind.Expense -> "−"
+        kind == AmountKind.Income -> "+"
+        else -> ""
     }
     val shown = signedAmountText(sign, amountText, currencySymbol)
     ActuaHeroAmount(
         amount = shown,
         caption = caption.takeUnless { expressive },
         // Not onSurfaceVariant: accents tint it, and a green zero reads as income.
-        amountColor = if (isZero) MaterialTheme.colorScheme.onSurface else kindColor,
+        amountColor = when {
+            !isZero -> kindColor
+            hideSign -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+            else -> MaterialTheme.colorScheme.onSurface
+        },
         captionColor = kindColor,
         supportingText = direction,
         contentDescription = stringResource(R.string.transaction_amount_content_description, caption, shown),

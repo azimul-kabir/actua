@@ -272,6 +272,15 @@ class DisplayPreferencesTest {
         assertTrue(DisplayPreferences(context).keepLastTransactionDate)
     }
 
+    @Test fun hideAmountSignIsOffByDefaultAndPersists() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertFalse(DisplayPreferences(context).hideAmountSign)
+
+        DisplayPreferences(context).hideAmountSign = true
+
+        assertTrue(DisplayPreferences(context).hideAmountSign)
+    }
+
     @Test fun showBalanceImpactIsOnByDefaultAndPersistsWhenDisabled() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertTrue(DisplayPreferences(context).showBalanceImpact)

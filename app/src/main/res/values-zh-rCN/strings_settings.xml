@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">在交易列表中使用带日期的分段</string>
     <string name="settings_conventional_amount_entry">常规金额输入</string>
     <string name="settings_conventional_amount_entry_description">输入 324 即为 324.00，而不是先填充分</string>
+    <string name="settings_hide_amount_sign">隐藏金额符号</string>
+    <string name="settings_hide_amount_sign_description">添加或编辑交易时不显示 − 和 +；类型按钮和颜色会表明是支出还是收入</string>
     <string name="settings_keep_last_transaction_date">保留上一笔交易日期</string>
     <string name="settings_keep_last_transaction_date_description">新交易默认使用您添加的上一笔交易的日期，直到您关闭应用</string>
     <string name="settings_sync_transfer_date">同时更改转账双方的日期</string>

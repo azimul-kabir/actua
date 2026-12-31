@@ -538,6 +538,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(KEEP_RECEIPT_PHOTOS, false)
         set(value) { preferences.edit().putBoolean(KEEP_RECEIPT_PHOTOS, value).apply() }
 
+    /** Whether Add and Edit transaction leave out the − or + in front of the amount; only the Expressive design reads it. */
+    var hideAmountSign: Boolean
+        get() = preferences.getBoolean(HIDE_AMOUNT_SIGN, false)
+        set(value) { preferences.edit().putBoolean(HIDE_AMOUNT_SIGN, value).apply() }
+
     var conventionalAmountEntry: Boolean
         get() = syncedSwitch(CONVENTIONAL_AMOUNT_ENTRY, false)
         set(value) { preferences.edit().putBoolean(syncedSwitchKey(CONVENTIONAL_AMOUNT_ENTRY), value).apply() }
@@ -694,6 +699,7 @@ class DisplayPreferences(context: Context) {
         const val SHOW_ACCOUNT_TYPE_LABELS = "show_account_type_labels"
         const val SHOW_ACCOUNT_TYPE_ICONS = "show_account_type_icons"
         const val CONVENTIONAL_AMOUNT_ENTRY = "conventional_amount_entry"
+        const val HIDE_AMOUNT_SIGN = "hide_amount_sign"
         const val KEEP_LAST_TRANSACTION_DATE = "keep_last_transaction_date"
         const val SHOW_BALANCE_IMPACT = "show_balance_impact"
         const val KEEP_RECEIPT_PHOTOS = "keep_receipt_photos"

@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">Использовать разделы с датами в списках транзакций</string>
     <string name="settings_conventional_amount_entry">Привычный ввод суммы</string>
     <string name="settings_conventional_amount_entry_description">Ввод 324 даёт 324,00, а не заполнение с копеек</string>
+    <string name="settings_hide_amount_sign">Скрывать знак суммы</string>
+    <string name="settings_hide_amount_sign_description">Не показывать − и + при добавлении и изменении транзакции; расход или доход видно по кнопкам типа и цвету</string>
     <string name="settings_keep_last_transaction_date">Сохранять дату последней транзакции</string>
     <string name="settings_keep_last_transaction_date_description">Новые транзакции начинаются с даты последней добавленной, пока вы не закроете приложение</string>
     <string name="settings_sync_transfer_date">Менять дату на обеих сторонах перевода</string>

@@ -64,6 +64,8 @@
     <string name="settings_group_transactions_description">Use dated sections in transaction lists</string>
     <string name="settings_conventional_amount_entry">Conventional amount entry</string>
     <string name="settings_conventional_amount_entry_description">Type 324 as 324.00 instead of filling cents first</string>
+    <string name="settings_hide_amount_sign">Hide the sign on amounts</string>
+    <string name="settings_hide_amount_sign_description">Leave out − and + when adding or editing a transaction; the type buttons and the color show expense or income</string>
     <string name="settings_keep_last_transaction_date">Keep the last transaction date</string>
     <string name="settings_keep_last_transaction_date_description">New transactions start with the date of the last one you added, until you close the app</string>
     <string name="settings_sync_transfer_date">Change dates on both sides of a transfer</string>
