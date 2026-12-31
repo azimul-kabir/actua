@@ -86,6 +86,7 @@ internal enum class ManagePage(
     Tags(R.string.settings_tags, R.string.settings_tags_description, settings = SettingsPage.Tags),
     Import(R.string.settings_import_transactions, R.string.settings_import_transactions_description, DetailDestination.ImportTransactions),
     History(R.string.settings_history, R.string.settings_history_description, DetailDestination.TransactionHistory),
+    Receipts(R.string.receipt_dates_title, R.string.receipt_dates_description, DetailDestination.Receipts),
     Appearance(R.string.settings_appearance, R.string.settings_appearance_description, settings = SettingsPage.Display),
     Language(R.string.settings_page_language_formats, R.string.settings_language_formats_description, settings = SettingsPage.LanguageFormats),
     Transactions(R.string.settings_page_transactions_accounts, R.string.settings_transactions_accounts_description, settings = SettingsPage.Transactions),

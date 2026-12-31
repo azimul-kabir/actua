@@ -35,7 +35,7 @@ object SettingsBackupPolicy {
     val excluded: Set<String> = setOf(
         "connection", "receipt_ai", "ai_assistant", "budget_encryption", "trusted_server_certificates", "client_certificate",
         "actua_gdrive_auth", "actua_gdrive_prefs", "gdrive_backup_encryption", "webdav_backup",
-        "actua-backup-destination", "actua-receipt-photo-folder", "receipt_account_mappings", "purchase_check", "subscription_watch",
+        "actua-backup-destination", "actua-receipt-photo-folder", "receipt_account_mappings", "purchase_check", "subscription_watch", "receipt_reminders",
         "recent_global_searches",
         "icon_preferences", "synced_settings_base", "app_icon", "widget_look_preferences", "home_widget_preferences",
         "schedule_widget_preferences", "widget_preview_state",

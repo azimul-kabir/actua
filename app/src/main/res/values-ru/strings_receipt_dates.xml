@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">Чеки со сроками</string>
+    <string name="receipt_dates_description">Сроки возврата и гарантии</string>
+    <string name="receipt_dates_add">Добавить срок возврата или гарантии</string>
+    <string name="receipt_dates_sheet_title">Возврат и гарантия</string>
+    <string name="receipt_dates_return_by">Вернуть до %1$s</string>
+    <string name="receipt_dates_warranty_until">Гарантия до %1$s</string>
+    <string name="receipt_dates_return">Срок возврата</string>
+    <string name="receipt_dates_warranty">Окончание гарантии</string>
+    <string name="receipt_dates_not_set">Не задано</string>
+    <string name="receipt_dates_choose">Выбрать дату</string>
+    <string name="receipt_dates_remove">Удалить</string>
+    <string name="receipt_dates_about">Actua напомнит за 3 дня до срока возврата и за 3 недели до окончания гарантии. Эти даты хранятся на этом телефоне вместе с фото и не синхронизируются.</string>
+    <string name="receipt_dates_reminders_off">Уведомления отключены, напоминания не придут</string>
+    <string name="receipt_dates_turn_on">Включить</string>
+    <string name="receipt_dates_upcoming">Предстоящие</string>
+    <string name="receipt_dates_past">Прошедшие</string>
+    <string name="receipt_dates_none">Нет чеков со сроками</string>
+    <string name="receipt_dates_none_hint">Откройте транзакцию с фото чека, чтобы добавить срок возврата или гарантии.</string>
+    <string name="receipt_dates_channel">Напоминания о возврате и гарантии</string>
+    <string name="receipt_dates_open_receipt">Нажмите, чтобы открыть чек</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d год</item>
+        <item quantity="few">%1$d года</item>
+        <item quantity="many">%1$d лет</item>
+        <item quantity="other">%1$d года</item>
+    </plurals>
+</resources>

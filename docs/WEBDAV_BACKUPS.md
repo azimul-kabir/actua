@@ -80,6 +80,10 @@ without photos remain supported. The pre-restore safety copy covers the budget d
 to it does not undo recovered photos. Local backups, standard exports and Google Drive backups exclude receipts.
 Older Actua versions can restore the budget from these backups but ignore the receipt entries.
 
+The return and warranty dates of the photos in a backup travel with them, in one extra entry
+(`receipt-dates.json`) inside the same encryption. Restore puts them back with the photos and keeps the dates
+of receipts absent from the backup. Versions that restore photos but don't know the dates skip that entry.
+
 Only standard WebDAV is supported. SMB, SFTP, S3 and vendor sync protocols (Synology Drive, Qsync, UGREEN's own
 sync) are not.
 

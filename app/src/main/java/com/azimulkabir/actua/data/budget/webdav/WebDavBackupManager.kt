@@ -16,6 +16,7 @@ import com.azimulkabir.actua.data.budget.backup.RemoteBackupItem
 import com.azimulkabir.actua.data.network.PinnedCertificateTrustManager
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.systemTrustManager
+import com.azimulkabir.actua.data.receipts.ReceiptDateStore
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
 import okhttp3.OkHttpClient
 import java.io.File
@@ -102,7 +103,10 @@ class WebDavBackupManager(
             val photos = ReceiptPhotoStore(appContext).backupPhotos(budgetId).mapValues { (_, photo) ->
                 { photo.open(appContext) ?: error("Cannot read receipt photo") }
             }
-            WebDavReceiptArchive.write(archiveFile, photos, bundle)
+            val dates = ReceiptDateStore(appContext).all(budgetId).filterKeys { it in photos }
+            WebDavReceiptArchive.write(
+                archiveFile, photos, bundle, dates.takeIf { it.isNotEmpty() }?.let(ReceiptDateStore::encode),
+            )
             pipeline().upload(budgetId, bundle)
         } finally {
             bundleDirectory.deleteRecursively()

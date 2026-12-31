@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">Reçus avec échéance</string>
+    <string name="receipt_dates_description">Délais de retour et garanties</string>
+    <string name="receipt_dates_add">Ajouter une date de retour ou de garantie</string>
+    <string name="receipt_dates_sheet_title">Retour et garantie</string>
+    <string name="receipt_dates_return_by">À retourner avant le %1$s</string>
+    <string name="receipt_dates_warranty_until">Garantie jusqu’au %1$s</string>
+    <string name="receipt_dates_return">Date limite de retour</string>
+    <string name="receipt_dates_warranty">Fin de garantie</string>
+    <string name="receipt_dates_not_set">Non définie</string>
+    <string name="receipt_dates_choose">Choisir une date</string>
+    <string name="receipt_dates_remove">Supprimer</string>
+    <string name="receipt_dates_about">Actua vous prévient 3 jours avant la date de retour et 3 semaines avant la fin de la garantie. Ces dates restent sur ce téléphone avec la photo et ne sont pas synchronisées.</string>
+    <string name="receipt_dates_reminders_off">Les notifications sont désactivées, aucun rappel ne sera envoyé</string>
+    <string name="receipt_dates_turn_on">Activer</string>
+    <string name="receipt_dates_upcoming">À venir</string>
+    <string name="receipt_dates_past">Passés</string>
+    <string name="receipt_dates_none">Aucun reçu avec échéance</string>
+    <string name="receipt_dates_none_hint">Ouvrez une opération avec une photo de reçu pour ajouter une date de retour ou de garantie.</string>
+    <string name="receipt_dates_channel">Rappels de retour et de garantie</string>
+    <string name="receipt_dates_open_receipt">Touchez pour voir le reçu</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d an</item>
+        <item quantity="other">%1$d ans</item>
+    </plurals>
+</resources>

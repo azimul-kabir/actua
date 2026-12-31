@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
@@ -284,6 +285,7 @@ internal fun SettingsScreen(
     onReceiptAccountMappingsClick: () -> Unit = {},
     onManagePayeesClick: () -> Unit = {},
     onTransactionHistoryClick: () -> Unit = {},
+    onReceiptsClick: () -> Unit = {},
     onReportsClick: () -> Unit = {},
     /** Reports and Home appear under Insights only while they aren't tabs in the bottom bar. */
     showReportsShortcut: Boolean = true,
@@ -457,6 +459,7 @@ internal fun SettingsScreen(
             ManagePage.Payees -> onManagePayeesClick()
             ManagePage.Import -> onImportTransactionsClick()
             ManagePage.History -> onTransactionHistoryClick()
+            ManagePage.Receipts -> onReceiptsClick()
             else -> manage.settings?.let { page = it }
         }
     }
@@ -698,6 +701,13 @@ internal fun SettingsScreen(
                             true,
                             Icons.Outlined.History,
                         ) { onTransactionHistoryClick() }
+                        SettingsDivider()
+                        SettingsRow(
+                            stringResource(R.string.receipt_dates_title),
+                            stringResource(R.string.receipt_dates_description),
+                            true,
+                            Icons.Outlined.EventAvailable,
+                        ) { onReceiptsClick() }
                     }
                     SettingsGroup(stringResource(R.string.settings_section_preferences)) {
                         SettingsRow(

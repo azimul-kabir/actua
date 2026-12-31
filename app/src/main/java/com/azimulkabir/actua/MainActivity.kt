@@ -55,6 +55,7 @@ import com.azimulkabir.actua.data.preferences.withDisplaySize
 import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
 import com.azimulkabir.actua.data.notifications.CreditCardDueLaunch
 import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationScheduler
+import com.azimulkabir.actua.data.notifications.ReceiptReminderLaunch
 import com.azimulkabir.actua.data.notifications.ScheduleReminderLaunch
 import com.azimulkabir.actua.data.notifications.SubscriptionNotifications
 import com.azimulkabir.actua.widget.WidgetActions
@@ -216,6 +217,8 @@ class MainActivity : AppCompatActivity() {
             ?.let { AppLaunchRequest(CreditCardDueLaunch.ACTION, getStringExtra(CreditCardDueLaunch.EXTRA_ACCOUNT_ID)) }
         ?: takeIf { action == ScheduleReminderLaunch.ACTION }
             ?.let { AppLaunchRequest(ScheduleReminderLaunch.ACTION, getStringExtra(ScheduleReminderLaunch.EXTRA_SCHEDULE_ID)) }
+        ?: takeIf { action == ReceiptReminderLaunch.ACTION }
+            ?.let { AppLaunchRequest(ReceiptReminderLaunch.ACTION, getStringExtra(ReceiptReminderLaunch.EXTRA_TARGET)) }
         ?: action?.takeIf {
             it == CapturedTransactionNotifications.ACTION_REVIEW ||
                 it == CapturedTransactionNotifications.ACTION_VIEW_TRANSACTIONS ||

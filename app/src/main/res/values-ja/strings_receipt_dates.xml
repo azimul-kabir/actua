@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">期限つきレシート</string>
+    <string name="receipt_dates_description">返品期限と保証期限</string>
+    <string name="receipt_dates_add">返品期限または保証期限を追加</string>
+    <string name="receipt_dates_sheet_title">返品と保証</string>
+    <string name="receipt_dates_return_by">返品期限 %1$s</string>
+    <string name="receipt_dates_warranty_until">保証期限 %1$s</string>
+    <string name="receipt_dates_return">返品期限</string>
+    <string name="receipt_dates_warranty">保証期限</string>
+    <string name="receipt_dates_not_set">未設定</string>
+    <string name="receipt_dates_choose">日付を選ぶ</string>
+    <string name="receipt_dates_remove">削除</string>
+    <string name="receipt_dates_about">返品期限の3日前と保証期限の3週間前にお知らせします。日付は写真と一緒にこの端末に保存され、同期されません。</string>
+    <string name="receipt_dates_reminders_off">通知がオフのため、リマインダーは届きません</string>
+    <string name="receipt_dates_turn_on">オンにする</string>
+    <string name="receipt_dates_upcoming">今後</string>
+    <string name="receipt_dates_past">期限切れ</string>
+    <string name="receipt_dates_none">期限つきのレシートはありません</string>
+    <string name="receipt_dates_none_hint">レシート写真のある取引を開いて、返品期限や保証期限を追加できます。</string>
+    <string name="receipt_dates_channel">返品と保証のリマインダー</string>
+    <string name="receipt_dates_open_receipt">タップしてレシートを表示</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="other">%1$d日</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="other">%1$d年</item>
+    </plurals>
+</resources>

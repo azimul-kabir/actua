@@ -27,6 +27,7 @@ import com.azimulkabir.actua.data.network.ActualServerException
 import com.azimulkabir.actua.data.network.TrustedCertificateStore
 import com.azimulkabir.actua.data.network.UrlConnectionTransport
 import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationScheduler
+import com.azimulkabir.actua.data.notifications.ReceiptReminderScheduler
 import com.azimulkabir.actua.data.notifications.ScheduleReminderScheduler
 import com.azimulkabir.actua.data.notifications.SubscriptionNotifications
 import com.azimulkabir.actua.data.schedules.ActualScheduleWriter
@@ -275,6 +276,7 @@ class ActualSyncWorker(context: Context, parameters: WorkerParameters) : Corouti
                     CreditCardDueNotificationScheduler.refresh(applicationContext)
                     ScheduleReminderScheduler.refresh(applicationContext)
                     SubscriptionNotifications.refresh(applicationContext)
+                    ReceiptReminderScheduler.refresh(applicationContext)
                     WidgetUpdater.requestAll(applicationContext)
                     Result.success()
                 }

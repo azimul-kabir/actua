@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">Ricevute con scadenza</string>
+    <string name="receipt_dates_description">Termini di reso e garanzie</string>
+    <string name="receipt_dates_add">Aggiungi data di reso o garanzia</string>
+    <string name="receipt_dates_sheet_title">Reso e garanzia</string>
+    <string name="receipt_dates_return_by">Reso entro il %1$s</string>
+    <string name="receipt_dates_warranty_until">Garanzia fino al %1$s</string>
+    <string name="receipt_dates_return">Termine per il reso</string>
+    <string name="receipt_dates_warranty">Fine della garanzia</string>
+    <string name="receipt_dates_not_set">Non impostata</string>
+    <string name="receipt_dates_choose">Scegli una data</string>
+    <string name="receipt_dates_remove">Rimuovi</string>
+    <string name="receipt_dates_about">Actua ti avvisa 3 giorni prima della data di reso e 3 settimane prima della fine della garanzia. Queste date restano su questo telefono con la foto e non vengono sincronizzate.</string>
+    <string name="receipt_dates_reminders_off">Le notifiche sono disattivate, quindi non arriveranno promemoria</string>
+    <string name="receipt_dates_turn_on">Attiva</string>
+    <string name="receipt_dates_upcoming">In arrivo</string>
+    <string name="receipt_dates_past">Passate</string>
+    <string name="receipt_dates_none">Nessuna ricevuta con scadenza</string>
+    <string name="receipt_dates_none_hint">Apri una transazione con la foto della ricevuta per aggiungere una data di reso o garanzia.</string>
+    <string name="receipt_dates_channel">Promemoria di reso e garanzia</string>
+    <string name="receipt_dates_open_receipt">Tocca per vedere la ricevuta</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d anno</item>
+        <item quantity="many">%1$d anni</item>
+        <item quantity="other">%1$d anni</item>
+    </plurals>
+</resources>

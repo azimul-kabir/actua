@@ -37,6 +37,7 @@ import com.azimulkabir.actua.data.preferences.SupportPromptPreferences
 import com.azimulkabir.actua.data.purchase.PurchaseBill
 import com.azimulkabir.actua.data.purchase.PurchaseBudget
 import com.azimulkabir.actua.data.purchase.PurchaseCategory
+import com.azimulkabir.actua.data.receipts.ReceiptDates
 import com.azimulkabir.actua.data.receipts.ReceiptKeepResult
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
@@ -3542,6 +3543,22 @@ class ActuaRepository(context: Context) {
      */
     fun keepReceiptPhoto(transactionId: String, pending: java.io.File): ReceiptKeepResult =
         activeMetadata?.id?.let { receiptPhotos.keepPreferred(it, transactionId, pending) } ?: ReceiptKeepResult.FAILED
+
+    private val receiptDates = com.azimulkabir.actua.data.receipts.ReceiptDateStore(appContext)
+
+    /** The return and warranty dates kept with the receipt of [transactionId] on this device. */
+    fun receiptDates(transactionId: String): ReceiptDates? =
+        activeMetadata?.id?.let { receiptDates.dates(it, transactionId) }
+
+    /** Keeps [dates] with the receipt of [transactionId], on this device only. Null or empty removes them. */
+    fun setReceiptDates(transactionId: String, dates: ReceiptDates?): Boolean =
+        activeMetadata?.id?.let { receiptDates.set(it, transactionId, dates) } == true
+
+    /** The open budget's live transactions whose receipts have dates. */
+    fun receiptsWithDates(): List<Pair<Transaction, ReceiptDates>> {
+        val dates = activeMetadata?.id?.let(receiptDates::all).orEmpty()
+        return reportTransactions(dates.keys.toList()).mapNotNull { transaction -> dates[transaction.id]?.let { transaction to it } }
+    }
 
     /** Removes the kept receipt photo of [transactionId]; the transaction itself is not changed. */
     fun deleteReceiptPhoto(transactionId: String) = forgetReceiptPhotos(listOf(transactionId))

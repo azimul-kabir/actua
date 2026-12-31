@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -126,6 +127,7 @@ private val ManagePage.icon: ImageVector
         ManagePage.Tags -> Icons.Outlined.Sell
         ManagePage.Import -> Icons.AutoMirrored.Outlined.ReceiptLong
         ManagePage.History -> Icons.Outlined.History
+        ManagePage.Receipts -> Icons.Outlined.EventAvailable
         ManagePage.Appearance -> Icons.Outlined.Palette
         ManagePage.Language -> Icons.Outlined.Language
         ManagePage.Transactions -> Icons.Outlined.AccountBalanceWallet

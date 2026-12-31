@@ -259,6 +259,8 @@ import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
 import com.azimulkabir.actua.data.notifications.CreditCardDueLaunch
 import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationScheduler
 import com.azimulkabir.actua.data.notifications.CreditCardNotificationSettings
+import com.azimulkabir.actua.data.notifications.ReceiptReminderLaunch
+import com.azimulkabir.actua.data.notifications.ReceiptReminderScheduler
 import com.azimulkabir.actua.data.notifications.ScheduleReminderLaunch
 import com.azimulkabir.actua.data.notifications.ScheduleReminderScheduler
 import com.azimulkabir.actua.data.notifications.SubscriptionNotifications
@@ -370,12 +372,13 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.PayeeLocations, DetailDestination.BankSync, DetailDestination.TransactionHistory,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
     DetailDestination.EditSchedule, DetailDestination.FindSchedules, DetailDestination.SubscriptionWatch,
+    DetailDestination.Receipts,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory, PurchaseCheck, SubscriptionWatch }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory, PurchaseCheck, SubscriptionWatch, Receipts }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -716,6 +719,7 @@ fun AppNavigation(
         withContext(Dispatchers.IO) {
             ScheduleReminderScheduler.refresh(appContext)
             SubscriptionNotifications.refresh(appContext)
+            ReceiptReminderScheduler.refresh(appContext)
         }
     }
     val greeting = rememberGreetingState(repository, dataVersion, budgetGroups, schedules, transactions, budgetData.months)
@@ -1004,6 +1008,7 @@ fun AppNavigation(
     var receiptPhotoVersion by transactionNavigationState.receiptPhotoVersion
     var receiptPhotoFolderVersion by remember { mutableIntStateOf(0) }
     val receiptPhotoFolder = remember(receiptPhotoFolderVersion) { ReceiptPhotoFolder(context).state() }
+    val requestedReceipt = remember { mutableStateOf<String?>(null) }
     val receiptPhotoAccess = remember(repository, receiptPhotoVersion, receiptPhotoFolderVersion) {
         ReceiptPhotoAccess(
             find = { id -> repository.withBackgroundOperation { repository.receiptPhoto(id) } },
@@ -1011,8 +1016,18 @@ fun AppNavigation(
                 coroutineScope.launch {
                     repository.withBackgroundOperation { repository.deleteReceiptPhoto(id) }
                     receiptPhotoVersion += 1
+                    withContext(Dispatchers.IO) { ReceiptReminderScheduler.refresh(appContext) }
                 }
             },
+            findDates = { id -> repository.withBackgroundOperation { repository.receiptDates(id) } },
+            setDates = { id, dates ->
+                coroutineScope.launch {
+                    repository.withBackgroundOperation { repository.setReceiptDates(id, dates) }
+                    receiptPhotoVersion += 1
+                    withContext(Dispatchers.IO) { ReceiptReminderScheduler.refresh(appContext) }
+                }
+            },
+            requested = requestedReceipt,
         )
     }
     val selectedFolderLabel = stringResource(R.string.selected_folder)
@@ -1717,6 +1732,28 @@ fun AppNavigation(
                 transactionPayee = null
                 detail = if (accountName == null) DetailDestination.Main else DetailDestination.Transactions
             }
+            ReceiptReminderLaunch.ACTION -> ReceiptReminderLaunch.parse(request.target)?.let { (budgetId, transactionId) ->
+                destination = MainDestination.Manage
+                detail = DetailDestination.Receipts
+                if (budgetId == activeBudgetId) {
+                    requestedReceipt.value = transactionId
+                } else if (!budgetReplacementInProgress && availableBudgetOptions.any { it.id == budgetId }) {
+                    // The receipt is in another budget on this device: switch to it, as choosing it in Manage does.
+                    requestedReceipt.value = transactionId
+                    budgetReplacementInProgress = true
+                    budgetReplacementCompleted = false
+                    ActiveBudgetStore(context).budgetId = budgetId
+                    transactionAccount = null
+                    transactionCategory = null
+                    transactionMonth = null
+                    transactionPayee = null
+                    repositoryVersion += 1
+                    budgetReplacementCompleted = true
+                    CreditCardDueNotificationScheduler.refreshAsync(context)
+                    WidgetUpdater.requestAll(context)
+                    ActualSyncScheduler.scheduleMutation(context)
+                }
+            }
             SubscriptionNotifications.ACTION_OPEN -> {
                 destination = MainDestination.Manage
                 detail = DetailDestination.SubscriptionWatch
@@ -1837,7 +1874,7 @@ fun AppNavigation(
             destination = MainDestination.Budget
         }
         if (editorReturnsToReports) {
-            destination = MainDestination.Reports
+            destination = if (editorReturnsToReportsDetail == DetailDestination.Receipts) MainDestination.Manage else MainDestination.Reports
         }
         detail = when {
             editorReturnsToStatementDetail -> DetailDestination.CreditCardStatementDetail
@@ -2851,8 +2888,8 @@ fun AppNavigation(
                     }
                     editorReturnsToTransactions -> DetailDestination.Transactions
                     editorReturnsToReports -> {
-                        destination = MainDestination.Reports
                         val target = editorReturnsToReportsDetail ?: DetailDestination.Main
+                        destination = if (target == DetailDestination.Receipts) MainDestination.Manage else MainDestination.Reports
                         editorReturnsToReports = false
                         editorReturnsToReportsDetail = null
                         target
@@ -2933,8 +2970,8 @@ fun AppNavigation(
                                 detail = DetailDestination.CreditCardStatementDetail
                                 editorReturnsToStatementDetail = false
                             } else if (editorReturnsToReports) {
-                                destination = MainDestination.Reports
                                 detail = editorReturnsToReportsDetail ?: DetailDestination.Main
+                                destination = if (detail == DetailDestination.Receipts) MainDestination.Manage else MainDestination.Reports
                                 editorReturnsToReports = false
                                 editorReturnsToReportsDetail = null
                             } else if (editorReturnsToTransactions) {
@@ -3354,6 +3391,17 @@ fun AppNavigation(
                         newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
                         detail = DetailDestination.EditTransaction
                     },
+                    modifier = contentModifier,
+                )
+            }
+            DetailDestination.Receipts -> NavigationBranch {
+                ReceiptDatesDestination(
+                    repository = repository,
+                    dataVersion = dataVersion,
+                    hideDecimalPlaces = hideDecimalPlaces,
+                    onBack = { detail = DetailDestination.Main },
+                    onEdit = onEditReportTransaction,
+                    onDelete = { deleteTransactionsWithUndo(listOf(it)) },
                     modifier = contentModifier,
                 )
             }
@@ -4234,6 +4282,7 @@ fun AppNavigation(
                     onReceiptAccountMappingsClick = { detail = DetailDestination.ReceiptAccountMappings },
                     onManagePayeesClick = { detail = DetailDestination.ManagePayees },
                     onTransactionHistoryClick = { detail = DetailDestination.TransactionHistory },
+                    onReceiptsClick = { detail = DetailDestination.Receipts },
                     onReportsClick = { detail = DetailDestination.Reports },
                     showReportsShortcut = TabItem.REPORTS !in tabBarLayout.visibleTabs,
                     showHomeShortcut = TabItem.HOME !in tabBarLayout.visibleTabs,

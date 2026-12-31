@@ -1,5 +1,10 @@
 package com.azimulkabir.actua.ui.transactions
 
+import com.azimulkabir.actua.ui.components.parseStoredDate
+import com.azimulkabir.actua.ui.receipts.receiptDatesText
+import com.azimulkabir.actua.ui.receipts.ReceiptDatesSheet
+import com.azimulkabir.actua.data.receipts.ReceiptDates
+import androidx.compose.material.icons.outlined.Event
 import com.azimulkabir.actua.ui.components.PageBackHandler
 import androidx.annotation.StringRes
 import com.azimulkabir.actua.ui.components.ActuaMenuFilterChip
@@ -2513,9 +2518,13 @@ fun TransactionDetailsSheet(
     val photoAccess = LocalReceiptPhotoAccess.current
     var receiptPhoto by remember(transaction.id) { mutableStateOf<ReceiptPhoto?>(null) }
     var showReceiptPhoto by remember(transaction.id) { mutableStateOf(false) }
+    var receiptDates by remember(transaction.id) { mutableStateOf(ReceiptDates()) }
+    var showReceiptDates by remember(transaction.id) { mutableStateOf(false) }
     LaunchedEffect(transaction.id, photoAccess) {
         receiptPhoto = transaction.id.takeIf(String::isNotBlank)
             ?.let { id -> suspendRunCatching { photoAccess?.find?.invoke(id) }.getOrNull() }
+        receiptDates = transaction.id.takeIf(String::isNotBlank)
+            ?.let { id -> suspendRunCatching { photoAccess?.findDates?.invoke(id) }.getOrNull() } ?: ReceiptDates()
     }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ActuaSheetContent {
@@ -2552,6 +2561,11 @@ fun TransactionDetailsSheet(
                     ActuaSheetAction(stringResource(R.string.receipt_photo_title), icon = Icons.Outlined.CameraAlt,
                         onClick = { showReceiptPhoto = true })
                     ActuaCardDivider()
+                    ActuaSheetAction(
+                        if (receiptDates.isEmpty) stringResource(R.string.receipt_dates_add) else receiptDatesText(receiptDates),
+                        icon = Icons.Outlined.Event, onClick = { showReceiptDates = true },
+                    )
+                    ActuaCardDivider()
                 }
                 onGoToOtherSide?.let {
                     ActuaSheetAction(stringResource(R.string.transaction_go_to_other_side), icon = Icons.Outlined.SwapHoriz, onClick = it)
@@ -2575,6 +2589,17 @@ fun TransactionDetailsSheet(
                 receiptPhoto = null
                 photoAccess?.remove?.invoke(transaction.id)
             },
+        )
+    }
+    if (showReceiptDates && receiptPhoto != null) {
+        ReceiptDatesSheet(
+            purchased = parseStoredDate(transaction.date) ?: LocalDate.now(),
+            dates = receiptDates,
+            onChange = {
+                receiptDates = it
+                photoAccess?.setDates?.invoke(transaction.id, it)
+            },
+            onDismiss = { showReceiptDates = false },
         )
     }
     if (confirmDelete) {
