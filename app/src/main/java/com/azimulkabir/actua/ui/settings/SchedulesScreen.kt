@@ -123,7 +123,7 @@ fun SchedulesScreen(
         }
     }
 
-    PageBackHandler(onBack = onBack)
+    PageBackHandler(leavesScreen = true, onBack = onBack)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_schedules_title), onBack = onBack) {
             IconButton(onClick = { showSearch = !showSearch }) {

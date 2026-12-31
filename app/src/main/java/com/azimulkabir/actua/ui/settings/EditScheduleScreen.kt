@@ -187,7 +187,7 @@ fun EditScheduleScreen(
 
     val density = LocalDensity.current
     var actionHeight by remember { mutableStateOf(0.dp) }
-    PageBackHandler(onBack = onBack)
+    PageBackHandler(leavesScreen = true, onBack = onBack)
     Column(modifier.fillMaxSize().imePadding()) {
         ActuaScreenHeader(
             title = stringResource(if (schedule == null) R.string.fs_new_schedule else R.string.fs_edit_schedule_title),

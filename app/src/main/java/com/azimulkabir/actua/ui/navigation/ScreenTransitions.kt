@@ -1,6 +1,8 @@
 package com.azimulkabir.actua.ui.navigation
 
 import com.azimulkabir.actua.ui.components.backPreview
+import com.azimulkabir.actua.ui.components.pulledScreen
+import com.azimulkabir.actua.ui.components.PulledContent
 import com.azimulkabir.actua.ui.components.PaneShare
 import com.azimulkabir.actua.ui.components.BackPreview
 import androidx.compose.animation.AnimatedContent
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,11 +76,13 @@ internal fun <S : Any> AnimatedScreens(
     content: @Composable AnimatedContentScope.(S) -> Unit,
 ) {
     val screens by rememberUpdatedState<@Composable () -> Unit> {
-        AnimatedContent(
+        PulledContent(
             targetState = targetState,
+            preview = preview,
             contentKey = contentKey,
             transitionSpec = transitionSpec,
             label = label,
+            drawsPull = false,
             content = content,
         )
     }
@@ -86,8 +91,12 @@ internal fun <S : Any> AnimatedScreens(
     if (isExpressive()) {
         Row(Modifier.fillMaxSize()) {
             // A back gesture closes the pane while there is one, so the pane is what follows it.
-            SharedTransitionLayout(Modifier.weight(1f).then(if (pane == null) Modifier.backPreview(preview) else Modifier)) {
-                CompositionLocalProvider(LocalSharedScreens provides this, LocalOpenedElements provides opened) { movable() }
+            SharedTransitionLayout(Modifier.weight(1f)) {
+                CompositionLocalProvider(
+                    LocalSharedScreens provides this,
+                    LocalOpenedElements provides opened,
+                    LocalPulledScreens provides preview.takeIf { pane == null },
+                ) { movable() }
             }
             ScreenPane(pane, contentKey, preview, content)
         }
@@ -95,6 +104,9 @@ internal fun <S : Any> AnimatedScreens(
         movable()
     }
 }
+
+/** The back gesture that pulls the screens of the first pane, or null when it pulls something else. */
+private val LocalPulledScreens = compositionLocalOf<BackPreview?> { null }
 
 /** The second pane: it slides in from the end, and fades from one [screen] to the next. */
 @Composable
@@ -146,8 +158,11 @@ internal fun AnimatedContentScope.NavigationScreen(
             else -> null
         } ?: opened.elementOf(screen)
         val covers = isExpressive() && (container != null || detail == DetailDestination.EditTransaction)
+        // Inside the container, which is drawn over everything while it grows back into its row.
+        val pulled = LocalPulledScreens.current?.let { Modifier.pulledScreen(it, this) } ?: Modifier
         Box(
             Modifier.sharedContainer(container, RoundedCornerShape(28.dp))
+                .then(pulled)
                 .then(if (covers) Modifier.background(MaterialTheme.colorScheme.background) else Modifier),
             propagateMinConstraints = true,
         ) { stateHolder.SaveableStateProvider(stateKey, content) }

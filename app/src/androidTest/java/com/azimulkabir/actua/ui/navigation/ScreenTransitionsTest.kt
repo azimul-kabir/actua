@@ -2,7 +2,9 @@ package com.azimulkabir.actua.ui.navigation
 
 import com.azimulkabir.actua.ui.components.BackPreview
 import com.azimulkabir.actua.ui.components.ScreenBackHandler
+import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedDispatcher
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
@@ -46,7 +48,11 @@ class ScreenTransitionsTest {
                 val opened = remember { OpenedElements() }
                 val preview = remember { BackPreview() }
                 val holder = rememberSaveableStateHolder()
-                ScreenBackHandler(preview, enabled = detail != DetailDestination.Main) { detail = DetailDestination.Main }
+                ScreenBackHandler(
+                    preview,
+                    enabled = detail != DetailDestination.Main,
+                    behind = { DetailDestination.Main },
+                ) { detail = DetailDestination.Main }
                 AnimatedScreens(
                     targetState = detail,
                     contentKey = { it },
@@ -89,6 +95,63 @@ class ScreenTransitionsTest {
         compose.waitForIdle()
         compose.onNodeWithText("Row").assertIsDisplayed()
         compose.onNodeWithText("Editor").assertDoesNotExist()
+    }
+
+    private fun back(event: OnBackPressedDispatcher.() -> Unit) {
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.event() }
+        compose.waitForIdle()
+    }
+
+    private fun pullBack(progress: Float) = BackEventCompat(progress * 100f, 100f, progress, BackEventCompat.EDGE_LEFT)
+
+    /** Opens the editor over a list where something was tapped once, and pulls it halfway back. */
+    private fun pullTheEditorHalfway() {
+        showListAndEditor()
+        compose.onNodeWithText("Taps 0").performClick()
+        compose.onNodeWithText("Row").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Taps 1").assertDoesNotExist()
+
+        back { dispatchOnBackStarted(pullBack(0f)) }
+        back { dispatchOnBackProgressed(pullBack(0.5f)) }
+    }
+
+    @Test fun theListShowsBehindTheEditorWhileItIsPulledAwayAndStays() {
+        pullTheEditorHalfway()
+        compose.onNodeWithText("Editor").assertIsDisplayed()
+        compose.onNodeWithText("Taps 1").assertExists()
+
+        back { onBackPressed() }
+        compose.onNodeWithText("Editor").assertDoesNotExist()
+        compose.onNodeWithText("Taps 1").assertIsDisplayed()
+
+        // It can be opened and pulled away again.
+        compose.onNodeWithText("Row").performClick()
+        compose.waitForIdle()
+        back { dispatchOnBackStarted(pullBack(0f)) }
+        back { dispatchOnBackProgressed(pullBack(0.5f)) }
+        compose.onNodeWithText("Editor").assertIsDisplayed()
+        compose.onNodeWithText("Taps 1").assertExists()
+    }
+
+    @Test fun theListGoesAgainWhenTheGestureIsLetGoEarly() {
+        pullTheEditorHalfway()
+
+        back { dispatchOnBackCancelled() }
+        compose.onNodeWithText("Editor").assertIsDisplayed()
+        compose.onNodeWithText("Taps 1").assertDoesNotExist()
+
+        back { onBackPressed() }
+        compose.onNodeWithText("Editor").assertDoesNotExist()
+        compose.onNodeWithText("Taps 1").assertIsDisplayed()
+    }
+
+    @Test fun classicShowsNothingBehind() {
+        design = DesignStyle.Classic
+        pullTheEditorHalfway()
+
+        compose.onNodeWithText("Editor").assertIsDisplayed()
+        compose.onNodeWithText("Taps 1").assertDoesNotExist()
     }
 
     @Test fun switchingTheDesignKeepsTheOpenScreenAsItWas() {

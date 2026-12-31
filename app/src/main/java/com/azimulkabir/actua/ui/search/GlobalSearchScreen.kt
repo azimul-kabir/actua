@@ -227,7 +227,7 @@ fun GlobalSearchScreen(
     val openTransaction: (Transaction) -> Unit = { recent.add(term); selectedTransaction = it }
     val keyboard = LocalSoftwareKeyboardController.current
 
-    PageBackHandler(onBack = onBack)
+    PageBackHandler(leavesScreen = true, onBack = onBack)
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) onExportCsv?.invoke(term, uri)
     }

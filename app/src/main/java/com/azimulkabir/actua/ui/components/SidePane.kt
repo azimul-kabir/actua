@@ -36,16 +36,18 @@ private fun Modifier.secondPane(share: State<Float>): Modifier = layout { measur
     layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(start, 0) }
 }
 
-/** Puts [content] in the second pane while there are [twoPanes]; a back gesture then pulls only that pane away. */
+/** Puts [content] in the second pane while there are [twoPanes]; without them it covers the screen. */
 @Composable
 internal fun SidePane(twoPanes: Boolean, share: State<Float>, content: @Composable () -> Unit) {
-    if (!twoPanes) {
-        content()
-        return
-    }
+    if (twoPanes) PulledOver(Modifier.secondPane(share), content) else PulledOver(content = content)
+}
+
+/** Something that covers part or all of a screen: a back gesture pulls only it away, off what is under it. */
+@Composable
+internal fun PulledOver(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val preview = remember { BackPreview(scope) }
     CompositionLocalProvider(LocalBackPreview provides preview) {
-        Box(Modifier.secondPane(share).backPreview(preview), propagateMinConstraints = true) { content() }
+        Box(modifier.backPreview(preview), propagateMinConstraints = true) { content() }
     }
 }

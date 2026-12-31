@@ -3,7 +3,9 @@ package com.azimulkabir.actua.ui.settings
 import com.azimulkabir.actua.ui.celebrations.Celebration
 import com.azimulkabir.actua.ui.celebrations.CelebrationEffect
 import com.azimulkabir.actua.ui.celebrations.LocalCelebrationPreview
-import com.azimulkabir.actua.ui.components.PageBackHandler
+import com.azimulkabir.actua.ui.components.BackPreview
+import com.azimulkabir.actua.ui.components.PulledContent
+import com.azimulkabir.actua.ui.components.ScreenBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ScrollState
 import com.azimulkabir.actua.ui.budget.BudgetSwipeAction
@@ -27,7 +29,6 @@ import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Box
@@ -434,14 +435,13 @@ internal fun SettingsScreen(
         androidx.compose.runtime.key(entry.name) { rememberScrollState() }
     }
     var manageSearch by rememberSaveable { mutableStateOf("") }
+    fun pageBehind(): SettingsPage =
+        if (destination == SettingsPage.Display && appearanceFromSupport) SettingsPage.Support
+        else settingsParent(destination, supportReturn)
     fun navigateBack() {
-        page = when {
-            destination == SettingsPage.Display && appearanceFromSupport -> {
-                appearanceFromSupport = false
-                SettingsPage.Support
-            }
-            else -> settingsParent(destination, supportReturn)
-        }
+        val behind = pageBehind()
+        if (destination == SettingsPage.Display) appearanceFromSupport = false
+        page = behind
     }
     fun openManagePage(manage: ManagePage) {
         when (manage) {
@@ -511,10 +511,18 @@ internal fun SettingsScreen(
         else if (manageSearch.isNotEmpty()) manageSearch = ""
         else scrollStates.getValue(SettingsPage.Manage).animateScrollTo(0)
     }
-    PageBackHandler(enabled = destination != SettingsPage.Manage, onBack = ::navigateBack)
+    val pageScope = rememberCoroutineScope()
+    val pagePreview = remember { BackPreview(pageScope) }
+    ScreenBackHandler(
+        pagePreview,
+        enabled = destination != SettingsPage.Manage,
+        behind = { pageBehind().restoredDestination() },
+        onBack = ::navigateBack,
+    )
     val motion = actuaMotion()
-    AnimatedContent(
+    PulledContent(
         targetState = destination,
+        preview = pagePreview,
         modifier = modifier.fillMaxSize(),
         transitionSpec = {
             // Settings pages may have very different scrollable heights. Preserve directional

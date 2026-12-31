@@ -126,7 +126,7 @@ fun BillsCalendarScreen(
     val summary = BillsCalendarEngine.summarize(items)
     val visible = BillsCalendarEngine.filter(items, filter, selectedDate)
 
-    if (onBack != null) PageBackHandler(onBack = onBack)
+    if (onBack != null) PageBackHandler(leavesScreen = true, onBack = onBack)
     ActuaTabPage(
         title = stringResource(R.string.fs_bills),
         modifier = modifier,

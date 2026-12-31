@@ -82,6 +82,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -371,6 +372,14 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
+
+/** What the first pane shows: with [twoPanes], what opens beside a tab leaves the tab itself there. */
+private fun ScreenPlace.firstPane(twoPanes: Boolean): ScreenPlace = when {
+    !twoPanes -> this
+    destination == MainDestination.Accounts && detail == DetailDestination.Transactions -> copy(detail = DetailDestination.Main)
+    destination == MainDestination.Manage && opensBesideManage(detail) -> copy(detail = DetailDestination.Main)
+    else -> this
+}
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
 internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory }
@@ -1798,25 +1807,33 @@ fun AppNavigation(
             transferFocusId = null
         }
     }
+    val editorReturn: () -> ScreenPlace = {
+        ScreenPlace(
+            detail = when {
+                editorReturnsToStatementDetail -> DetailDestination.CreditCardStatementDetail
+                editorReturnsToTransactions -> DetailDestination.Transactions
+                editorReturnsToReports -> editorReturnsToReportsDetail ?: DetailDestination.Main
+                else -> DetailDestination.Main
+            },
+            destination = when {
+                editorReturnsToReports -> MainDestination.Reports
+                editorReturnsToCategory -> MainDestination.Budget
+                editorReturnsToTransactions || editorReturnsToStatementDetail -> destination
+                else -> addOrigin
+            },
+        )
+    }
     // The on-screen arrow and the back gesture both leave these screens through here, so they can't disagree.
     val leaveEditor: () -> Unit = {
         transactionPrefill = null
+        val place = editorReturn()
         if (editorReturnsToCategory) {
             reopenBudgetCategory = editorReturnCategory ?: transactionCategory
             editorReturnCategory = null
-            destination = MainDestination.Budget
         }
-        if (editorReturnsToReports) {
-            destination = MainDestination.Reports
-        }
-        detail = when {
-            editorReturnsToStatementDetail -> DetailDestination.CreditCardStatementDetail
-            editorReturnsToTransactions -> DetailDestination.Transactions
-            editorReturnsToReports -> editorReturnsToReportsDetail ?: DetailDestination.Main
-            else -> DetailDestination.Main
-        }
+        destination = place.destination
+        detail = place.detail
         editingTransaction = null
-        if (!editorReturnsToTransactions && !editorReturnsToCategory && !editorReturnsToStatementDetail && !editorReturnsToReports) destination = addOrigin
         editorReturnsToCategory = false
         editorReturnsToStatementDetail = false
         editorReturnsToReports = false
@@ -1830,7 +1847,53 @@ fun AppNavigation(
     val inBudgetCategory = detail == DetailDestination.Main &&
         destination == MainDestination.Budget && activeBudgetCategory != null
     val backPreview = remember { BackPreview(coroutineScope) }
-    ScreenBackHandler(backPreview, enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
+    // Where the back gesture leads, to show it behind the open screen. It has to match the handler below; where Back
+    // changes more than the screen, such as reopening a category, there is nothing to show.
+    val placeBehind: () -> ScreenPlace? = {
+        fun over(behind: DetailDestination) = ScreenPlace(behind, destination)
+        when (detail) {
+            DetailDestination.Main ->
+                ScreenPlace(DetailDestination.Main, backGestureHomeDestination).takeIf { !inBudgetCategory }
+            DetailDestination.EditTransaction -> editorReturn().takeIf { !editorReturnsToCategory }
+            DetailDestination.CreditCards -> over(
+                if (creditCardsReturnToBills && destination != MainDestination.Bills) DetailDestination.BillsCalendar
+                else DetailDestination.Main,
+            )
+            DetailDestination.Rules -> when {
+                scheduleRuleId != null -> over(DetailDestination.EditSchedule)
+                    .takeIf { scheduleRuleId != scheduleNavigationState.ruleOpenedFromSearch.value }
+                rulesPayeeFilter != null -> over(DetailDestination.ManagePayees)
+                else -> over(DetailDestination.Main)
+            }
+            DetailDestination.BillsCalendar ->
+                over(if (billsCalendarReturnsToSchedules) DetailDestination.Schedules else DetailDestination.Main)
+            DetailDestination.CreditCardStatementDetail -> over(DetailDestination.CreditCardStatements)
+            DetailDestination.CreditCardStatements ->
+                over(if (statementsReturnToTransactions) DetailDestination.Transactions else DetailDestination.CreditCards)
+            DetailDestination.ReviewCaptured -> over(
+                if (importNavigationState.capturedReviewReturnsToImport.value) DetailDestination.ImportTransactions
+                else DetailDestination.Main,
+            )
+            DetailDestination.NewSchedule, DetailDestination.EditSchedule -> scheduleNavigationState.editorReturn(destination)
+            DetailDestination.FindSchedules -> over(DetailDestination.Schedules)
+            DetailDestination.Search ->
+                over(if (searchReturnsToReports) DetailDestination.Reports else DetailDestination.Main)
+            DetailDestination.BudgetAutomation -> null
+            DetailDestination.Transactions ->
+                over(DetailDestination.Main).takeIf { transferOrigin == null && transactionsReturnCategory == null }
+            else -> over(DetailDestination.Main)
+        }
+    }
+    val twoPanes = usesTwoPanes()
+    backPreview.screenBehind = {
+        val open = ScreenPlace(detail, destination).firstPane(twoPanes)
+        placeBehind()?.firstPane(twoPanes)?.takeIf { it != open }?.let { ShownScreen(it.detail, it.destination) }
+    }
+    ScreenBackHandler(
+        backPreview,
+        enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination),
+        behind = backPreview.screenBehind,
+    ) {
         when {
             detail == DetailDestination.EditTransaction -> leaveEditor()
             detail == DetailDestination.CreditCards -> leaveCreditCards()
@@ -1896,9 +1959,13 @@ fun AppNavigation(
     // Reports is for reading, so it has no floating Transaction button and reserves no space for one.
     // The Expressive floating bar carries its own + beside the tabs, so no screen has a floating button over it.
     val expressive = isExpressive()
+    val homeBehind by remember(backPreview) {
+        derivedStateOf { (backPreview.behind as? ShownScreen)?.destination == MainDestination.Home }
+    }
     val homeOutlook = rememberLoaded(
         repository, dataVersion, homeToday, initial = null,
-        enabled = expressive && destination == MainDestination.Home &&
+        enabled = expressive &&
+            (destination == MainDestination.Home || homeBehind) &&
             homeLayout.visibleSections.any { it == HomeSection.SAFE_TO_SPEND || it == HomeSection.NEEDS_A_LOOK },
     ) { InsightsEngine(repository.insightsData(homeToday)).monthOutlook() }
     // On tablets and unfolded foldables the tabs move to a rail at the side, and the + floats over the screens.
@@ -2173,13 +2240,15 @@ fun AppNavigation(
         Box(Modifier.fillMaxSize().then(if (blurTabBar) Modifier.recordsBackdrop(tabBarBackdrop, MaterialTheme.colorScheme.background) else Modifier)) {
         // Root list screens run behind the transparent area around the floating pill and clear it
         // with their own bottom padding; every other screen still ends above the bar.
-        val drawsBehindTabBar = !regularTabBar && (detail == DetailDestination.Main || detail in DetailsBehindTabBar)
-        val contentModifier = when {
-            drawsBehindTabBar -> Modifier.padding(top = innerPadding.calculateTopPadding())
-            regularTabBar -> Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
-            else -> Modifier.padding(innerPadding)
+        // It goes by the screen it is for: one that shows behind another has the size it will have when it is open.
+        val contentModifierOf: (DetailDestination) -> Modifier = { shown ->
+            when {
+                regularTabBar -> Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
+                shown == DetailDestination.Main || shown in DetailsBehindTabBar ->
+                    Modifier.padding(top = innerPadding.calculateTopPadding())
+                else -> Modifier.padding(innerPadding)
+            }.nestedScroll(fabScrollConnection)
         }
-            .nestedScroll(fabScrollConnection)
         val loadReportWidgets: suspend (ReportViewFilter) -> List<ReportWidget> = remember(repository, dataVersion, homeMonthStart) {
             { view -> repository.withBackgroundOperation { repository.savedReportWidgets(view, dataVersion) } }
         }
@@ -2492,6 +2561,7 @@ fun AppNavigation(
             pane = pane,
         ) { (shownDetail, shownDestination, shownAutomationCategory, shownRegister) ->
         NavigationScreen("${shownDestination.name}:${shownDetail.name}${shownRegister?.let { ":$it" }.orEmpty()}", tabStateHolder, shownDetail, opened, shownDestination to shownDetail) {
+        val contentModifier = contentModifierOf(shownDetail)
         when (shownDetail) {
             DetailDestination.Reports -> NavigationReportsScreen(
                 snapshot = reportSnapshot,

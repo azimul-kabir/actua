@@ -6,6 +6,7 @@ import com.azimulkabir.actua.ui.components.SidePane
 import com.azimulkabir.actua.ui.components.firstPane
 import com.azimulkabir.actua.ui.components.animatedPaneShare
 import com.azimulkabir.actua.ui.components.PageBackHandler
+import com.azimulkabir.actua.ui.components.PulledOver
 import com.azimulkabir.actua.ui.reports.charts.rememberChartMorph
 import com.azimulkabir.actua.ui.components.ActuaToggleChip
 import com.azimulkabir.actua.ui.components.ActuaChoiceGroup
@@ -631,7 +632,7 @@ fun ReportsScreen(
             onDismiss = { describingReport = false },
         )
     }
-    if (isCreatingReport || editingReport != null) {
+    if (isCreatingReport || editingReport != null) PulledOver {
         PageBackHandler {
             isCreatingReport = false
             editingReport = null

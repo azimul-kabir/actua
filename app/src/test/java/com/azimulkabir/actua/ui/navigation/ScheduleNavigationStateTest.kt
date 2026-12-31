@@ -18,7 +18,9 @@ class ScheduleNavigationStateTest {
             state.scheduleReturnsToBills.value = origin in setOf("billsTab", "calendar")
             var destination = if (origin == "billsTab") MainDestination.Bills else MainDestination.Manage
             var detail = DetailDestination.EditSchedule
+            val behind = state.editorReturn(destination)
             state.returnFromEditor(destination, { destination = it }, { detail = it })
+            assertEquals("What shows behind the back gesture is where it leads", ScreenPlace(detail, destination), behind)
             assertEquals(when (origin) {
                 "tab", "billsTab" -> DetailDestination.Main
                 "register" -> DetailDestination.Transactions

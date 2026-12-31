@@ -54,7 +54,7 @@ fun FindSchedulesScreen(
 ) {
     var selectedIds by remember(proposals) { mutableStateOf(emptySet<String>()) }
     val selected = proposals.orEmpty().filter { it.proposal.id in selectedIds }.map { it.proposal }
-    PageBackHandler(onBack = onBack)
+    PageBackHandler(leavesScreen = true, onBack = onBack)
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.fs_find_schedules), onBack = onBack) {
             TextButton(onClick = { onCreate(selected) }, enabled = selected.isNotEmpty()) {

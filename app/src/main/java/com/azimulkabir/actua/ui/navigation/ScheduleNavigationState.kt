@@ -7,6 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.azimulkabir.actua.data.schedules.SchedulePrefill
 
+/** A screen as the main navigation finds it: [detail] over the tab [destination], or the tab itself. */
+internal data class ScreenPlace(val detail: DetailDestination, val destination: MainDestination)
+
 /** Flow state retains its original navigation-composition lifetime and saveability. */
 internal class ScheduleNavigationState(
     val editingScheduleId: MutableState<String?>,
@@ -27,26 +30,28 @@ internal class ScheduleNavigationState(
         onDetailChange(if (fromSearch) DetailDestination.Rules else DetailDestination.EditSchedule)
     }
 
+    /** Where [returnFromEditor] leads from [destination]. */
+    fun editorReturn(destination: MainDestination): ScreenPlace {
+        val reports = scheduleReturnsToReports.value
+        return when {
+            reports != null -> ScreenPlace(DetailDestination.valueOf(reports), MainDestination.Reports)
+            scheduleReturnsToTransactionsTab.value -> ScreenPlace(DetailDestination.Main, MainDestination.Transactions)
+            scheduleReturnsToTransactions.value -> ScreenPlace(DetailDestination.Transactions, destination)
+            scheduleReturnsToBills.value -> ScreenPlace(
+                if (destination == MainDestination.Bills) DetailDestination.Main else DetailDestination.BillsCalendar, destination,
+            )
+            else -> ScreenPlace(DetailDestination.Schedules, destination)
+        }
+    }
+
     fun returnFromEditor(
         destination: MainDestination,
         onDestinationChange: (MainDestination) -> Unit,
         onDetailChange: (DetailDestination) -> Unit,
     ) {
-        when {
-            scheduleReturnsToReports.value != null -> {
-                onDestinationChange(MainDestination.Reports)
-                onDetailChange(DetailDestination.valueOf(scheduleReturnsToReports.value!!))
-            }
-            scheduleReturnsToTransactionsTab.value -> {
-                onDestinationChange(MainDestination.Transactions)
-                onDetailChange(DetailDestination.Main)
-            }
-            scheduleReturnsToTransactions.value -> onDetailChange(DetailDestination.Transactions)
-            scheduleReturnsToBills.value -> onDetailChange(
-                if (destination == MainDestination.Bills) DetailDestination.Main else DetailDestination.BillsCalendar,
-            )
-            else -> onDetailChange(DetailDestination.Schedules)
-        }
+        val place = editorReturn(destination)
+        if (place.destination != destination) onDestinationChange(place.destination)
+        onDetailChange(place.detail)
         scheduleReturnsToBills.value = false
         scheduleReturnsToTransactions.value = false
         scheduleReturnsToTransactionsTab.value = false
