@@ -16,6 +16,9 @@
     <string name="onboarding_demo_note">Примеры данных только на этом устройстве. Демо никогда не подключается к серверу и не затрагивает настоящий бюджет.</string>
     <string name="onboarding_restore_title">Восстановить или импортировать резервную копию</string>
     <string name="onboarding_restore_message">Верните бюджет из архива Actual (.zip), Google Drive или WebDAV.</string>
+    <string name="onboarding_restore_server_note">Резервная копия содержит бюджет, но не адрес сервера и не данные для входа. Если вы используете сервер Actual, подключитесь к нему и загрузите бюджет оттуда.</string>
+    <string name="onboarding_restored_title">Этот бюджет есть только на этом устройстве</string>
+    <string name="onboarding_restored_message">В резервной копии не было подключения к серверу, поэтому этот бюджет не синхронизируется. Если вы используете сервер Actual, подключитесь к нему в разделе %1$s &gt; %2$s.</string>
     <string name="onboarding_server_title">Ваш сервер</string>
     <string name="onboarding_server_address_hint">Адрес, по которому вы открываете Actual Budget в браузере.</string>
     <string name="onboarding_advanced">Дополнительно</string>

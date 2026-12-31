@@ -71,6 +71,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Pages in the new design fade from loading to their content ([#2451](https://github.com/azimul-kabir/actua/pull/2451))
 - Import backup is in the menu of the "Back up now" button in the new design ([#2452](https://github.com/azimul-kabir/actua/pull/2452))
 - A new transaction starts with no account unless a default account is set, and a transfer no longer asks for a payee ([#2466](https://github.com/azimul-kabir/actua/pull/2466))
+- Restoring a backup during setup now says that it does not reconnect your server ([#2478](https://github.com/azimul-kabir/actua/pull/2478))
 
 ### Fixed
 
