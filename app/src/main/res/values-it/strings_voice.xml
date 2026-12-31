@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">Dillo</string>
+    <string name="voice_say_it_description">Aggiungi una transazione con la voce</string>
+    <string name="voice_prompt">Di’ cosa hai pagato, ad esempio «250 per il pranzo»</string>
+    <string name="voice_heard">Sentito: «%1$s»</string>
+    <string name="voice_heard_dismiss">Nascondi ciò che è stato sentito</string>
+    <string name="voice_unavailable">Questo telefono non ha il riconoscimento vocale. Aggiungi qui la transazione</string>
+</resources>

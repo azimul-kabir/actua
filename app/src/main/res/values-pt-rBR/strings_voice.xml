@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">Diga</string>
+    <string name="voice_say_it_description">Adicionar uma transação por voz</string>
+    <string name="voice_prompt">Diga o que você pagou, por exemplo “250 no almoço”</string>
+    <string name="voice_heard">Ouvido: “%1$s”</string>
+    <string name="voice_heard_dismiss">Ocultar o que foi ouvido</string>
+    <string name="voice_unavailable">Este celular não tem reconhecimento de voz; adicione a transação aqui</string>
+</resources>

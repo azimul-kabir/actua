@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.tile
 
+import com.azimulkabir.actua.SPOKEN_TRANSACTION_ACTION
 import com.azimulkabir.actua.ui.navigation.AddTransactionActions
 import com.azimulkabir.actua.widget.WidgetActions
 import java.io.File
@@ -47,7 +48,10 @@ class AddTransactionTileManifestTest {
     fun theTileUsesTheAddTransactionActionThatExplainsAMissingBudget() {
         assertTrue(WidgetActions.ADD_EXPENSE in AddTransactionActions)
         assertEquals(
-            setOf(WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER),
+            setOf(
+                WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER, WidgetActions.SAY_IT,
+                SPOKEN_TRANSACTION_ACTION,
+            ),
             AddTransactionActions,
         )
     }

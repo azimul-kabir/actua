@@ -6,6 +6,12 @@
         <intent android:action="com.azimulkabir.actua.widget.ADD_EXPENSE"
             android:targetPackage="${applicationId}" android:targetClass="com.azimulkabir.actua.MainActivity" />
     </shortcut>
+    <shortcut android:shortcutId="say_it" android:enabled="true"
+        android:icon="@drawable/ic_shortcut_say_it" android:shortcutShortLabel="@string/voice_say_it"
+        android:shortcutLongLabel="@string/voice_say_it_description" android:shortcutDisabledMessage="@string/shortcut_unavailable">
+        <intent android:action="com.azimulkabir.actua.widget.SAY_IT"
+            android:targetPackage="${applicationId}" android:targetClass="com.azimulkabir.actua.MainActivity" />
+    </shortcut>
     <shortcut android:shortcutId="add_income" android:enabled="true"
         android:icon="@drawable/ic_shortcut_income" android:shortcutShortLabel="@string/shortcut_add_income"
         android:shortcutLongLabel="@string/shortcut_add_income" android:shortcutDisabledMessage="@string/shortcut_unavailable">

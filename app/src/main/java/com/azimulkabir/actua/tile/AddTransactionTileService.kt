@@ -16,14 +16,17 @@ import com.azimulkabir.actua.widget.WidgetActions
  * screen for the open budget, the same request as the Quick transaction widget's Expense button and the launcher
  * shortcut, so the app lock, a cold or warm start and "no budget open" are handled the same way.
  */
-class AddTransactionTileService : TileService() {
+open class AddTransactionTileService : TileService() {
+    protected open val action = WidgetActions.ADD_EXPENSE
+    protected open val spokenLabel = R.string.tile_add_transaction_description
+
     override fun onStartListening() {
         super.onStartListening()
         // An action tile, not a toggle: always shown as available.
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             // The label is short because the plus icon already says "add"; a screen reader needs the full phrase.
-            contentDescription = getString(R.string.tile_add_transaction_description)
+            contentDescription = getString(spokenLabel)
             updateTile()
         }
     }
@@ -36,7 +39,7 @@ class AddTransactionTileService : TileService() {
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun openAddTransaction() {
-        val intent = addTransactionIntent(this)
+        val intent = addTransactionIntent(this, action)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             // API 34+ only accepts a PendingIntent here.
             startActivityAndCollapse(
@@ -53,9 +56,9 @@ class AddTransactionTileService : TileService() {
     internal companion object {
         private const val REQUEST_CODE = 1362
 
-        fun addTransactionIntent(context: Context): Intent =
+        fun addTransactionIntent(context: Context, action: String = WidgetActions.ADD_EXPENSE): Intent =
             Intent(context, MainActivity::class.java)
-                .setAction(WidgetActions.ADD_EXPENSE)
+                .setAction(action)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

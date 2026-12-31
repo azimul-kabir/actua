@@ -37,6 +37,9 @@ internal object WidgetStyles {
     )
     internal val buttonIds = intArrayOf(R.id.widget_expense, R.id.widget_income, R.id.widget_transfer)
 
+    /** Buttons that show an icon: the same surface as [buttonIds], with the icon in the button's text color. */
+    internal val iconButtonIds = intArrayOf(R.id.widget_say_it)
+
     /** Tonal surfaces that are not buttons: the amount pills and the budget snapshot's tiles. */
     internal val tileIds = intArrayOf(
         R.id.widget_item_amount_pill, R.id.widget_schedule_amount, R.id.widget_tile_ready, R.id.widget_tile_budgeted, R.id.widget_tile_balance,
@@ -198,13 +201,14 @@ internal object WidgetStyles {
         text(secondaryIds, light.secondary, dark.secondary)
         text(primaryIds, light.primary, dark.primary)
         text(buttonIds, light.buttonText, dark.buttonText)
+        iconButtonIds.forEach { views.setColorInt(it, "setColorFilter", light.buttonText, dark.buttonText) }
         views.setInt(R.id.widget_root, "setBackgroundResource", backgroundFor(look))
         views.setBlendMode(R.id.widget_root, "setBackgroundTintBlendMode", BlendMode.MULTIPLY)
         tint(R.id.widget_root, "setBackgroundTintList", backgroundTint(look, light), backgroundTint(look, dark))
         if (showOutline(views, look)) {
             tint(R.id.widget_outline_overlay, "setBackgroundTintList", outlineTint(look, light), outlineTint(look, dark))
         }
-        buttonIds.forEach {
+        (buttonIds + iconButtonIds).forEach {
             views.setInt(it, "setBackgroundResource", buttonShape(look.style))
             tint(it, "setBackgroundTintList", light.button, dark.button)
         }
@@ -225,13 +229,14 @@ internal object WidgetStyles {
         secondaryIds.forEach { views.setTextColor(it, colors.secondary) }
         primaryIds.forEach { views.setTextColor(it, colors.primary) }
         buttonIds.forEach { views.setTextColor(it, colors.buttonText) }
+        iconButtonIds.forEach { views.setInt(it, "setColorFilter", colors.buttonText) }
         views.setInt(R.id.widget_root, "setBackgroundResource", backgroundFor(look))
         views.setBlendMode(R.id.widget_root, "setBackgroundTintBlendMode", BlendMode.MULTIPLY)
         tint(views, R.id.widget_root, "setBackgroundTintList", backgroundTint(look, colors))
         if (showOutline(views, look)) {
             tint(views, R.id.widget_outline_overlay, "setBackgroundTintList", outlineTint(look, colors))
         }
-        buttonIds.forEach {
+        (buttonIds + iconButtonIds).forEach {
             views.setInt(it, "setBackgroundResource", buttonShape(look.style))
             tint(views, it, "setBackgroundTintList", colors.button)
         }
@@ -251,17 +256,18 @@ internal object WidgetStyles {
         secondaryIds.forEach { views.setTextColor(it, colors.secondary) }
         primaryIds.forEach { views.setTextColor(it, colors.primary) }
         buttonIds.forEach { views.setTextColor(it, colors.buttonText) }
+        iconButtonIds.forEach { views.setInt(it, "setColorFilter", colors.buttonText) }
         val (background, button) = drawables(style, night)
         views.setInt(R.id.widget_root, "setBackgroundResource", background)
-        buttonIds.forEach { views.setInt(it, "setBackgroundResource", button) }
+        (buttonIds + iconButtonIds).forEach { views.setInt(it, "setBackgroundResource", button) }
         tileIds.forEach { views.setInt(it, "setBackgroundResource", button) }
         if (style == WidgetStyle.AccentTinted) {
             tint(views, R.id.widget_root, "setBackgroundTintList", colors.background)
-            buttonIds.forEach { tint(views, it, "setBackgroundTintList", colors.button) }
+            (buttonIds + iconButtonIds).forEach { tint(views, it, "setBackgroundTintList", colors.button) }
             tileIds.forEach { tint(views, it, "setBackgroundTintList", colors.tile) }
         } else {
             clearTint(views, R.id.widget_root, "setBackgroundTintList")
-            buttonIds.forEach { clearTint(views, it, "setBackgroundTintList") }
+            (buttonIds + iconButtonIds).forEach { clearTint(views, it, "setBackgroundTintList") }
             tileIds.forEach { clearTint(views, it, "setBackgroundTintList") }
         }
         progressIds.forEach {

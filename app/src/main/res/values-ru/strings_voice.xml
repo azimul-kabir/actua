@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">Голосом</string>
+    <string name="voice_say_it_description">Добавить транзакцию голосом</string>
+    <string name="voice_prompt">Скажите, что вы оплатили, например «250 за обед»</string>
+    <string name="voice_heard">Услышано: «%1$s»</string>
+    <string name="voice_heard_dismiss">Скрыть услышанное</string>
+    <string name="voice_unavailable">На этом телефоне нет распознавания речи. Добавьте транзакцию здесь</string>
+</resources>

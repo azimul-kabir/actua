@@ -12,11 +12,14 @@ import com.azimulkabir.actua.ui.lock.AppLock
 import com.azimulkabir.actua.data.security.AppLockPreferences
 import com.azimulkabir.actua.ui.lock.AppLockGate
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
+import com.azimulkabir.actua.data.voice.SpeechInput
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.ui.graphics.toArgb
@@ -62,10 +65,19 @@ data class AppLaunchRequest(val action: String, val target: String?, val nonce: 
 const val SHARED_IMPORT_ACTION = "com.azimulkabir.actua.IMPORT_SHARED_TEXT"
 const val SHARED_IMPORT_FILE_ACTION = "com.azimulkabir.actua.IMPORT_SHARED_FILE"
 const val SHARED_RECEIPT_IMAGE_ACTION = "com.azimulkabir.actua.SCAN_SHARED_IMAGE"
+/** What the user said after "Say it"; only this activity sends it, never an outside intent. */
+const val SPOKEN_TRANSACTION_ACTION = "com.azimulkabir.actua.SPOKEN_TRANSACTION"
 
 class MainActivity : AppCompatActivity() {
     private var foregroundGeneration by mutableIntStateOf(0)
     private var launchRequest by mutableStateOf<AppLaunchRequest?>(null)
+
+    // Kept by the activity rather than the screen, so what was said survives the app lock coming on in between.
+    private val speech = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        SpeechInput.heard(result.resultCode, result.data)?.let {
+            launchRequest = AppLaunchRequest(SPOKEN_TRANSACTION_ACTION, it)
+        }
+    }
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withDisplaySize())
 
@@ -121,6 +133,7 @@ class MainActivity : AppCompatActivity() {
                                 foregroundGeneration = foregroundGeneration,
                                 launchRequest = launchRequest,
                                 onLaunchRequestConsumed = { launchRequest = null },
+                                onSayIt = ::openSpeechInput,
                                 onAppearanceChange = { appearance = it },
                                 onUseDynamicColorChange = { useDynamicColor = it },
                             )
@@ -158,6 +171,21 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         launchRequest = intent.toLaunchRequest()
+    }
+
+    /** Opens the phone's speech screen; false when the phone has none. */
+    private fun openSpeechInput(): Boolean {
+        // A recreated activity reads its intent again, and must not start listening again.
+        setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN))
+        return try {
+            speech.launch(SpeechInput.intent(this))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            // Some phones keep a speech screen that other apps may not open.
+            false
+        }
     }
 
     override fun onStop() {

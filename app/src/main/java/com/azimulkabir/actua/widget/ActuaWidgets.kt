@@ -25,6 +25,8 @@ object WidgetActions {
     const val ADD_EXPENSE = "com.azimulkabir.actua.widget.ADD_EXPENSE"
     const val ADD_INCOME = "com.azimulkabir.actua.widget.ADD_INCOME"
     const val ADD_TRANSFER = "com.azimulkabir.actua.widget.ADD_TRANSFER"
+    /** Opens the phone's speech screen, then the add-transaction screen with what was said (#2470). */
+    const val SAY_IT = "com.azimulkabir.actua.widget.SAY_IT"
     const val SEARCH = "com.azimulkabir.actua.widget.SEARCH"
     const val SCHEDULES = "com.azimulkabir.actua.widget.SCHEDULES"
     const val REPORTS = "com.azimulkabir.actua.widget.REPORTS"

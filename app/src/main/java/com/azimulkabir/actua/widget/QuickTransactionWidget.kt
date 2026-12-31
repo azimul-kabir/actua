@@ -5,7 +5,7 @@ import android.content.Context
 import android.widget.RemoteViews
 import com.azimulkabir.actua.R
 
-/** The Quick transaction widget: buttons that open the add expense, income and transfer screens. */
+/** The Quick transaction widget: buttons that open the add expense, income and transfer screens, and one to say a transaction. */
 internal object QuickTransactionWidget {
     fun update(context: Context, manager: AppWidgetManager, widgetId: Int) {
         manager.updateAppWidget(
@@ -34,6 +34,8 @@ internal object QuickTransactionWidget {
         views.setOnClickPendingIntent(R.id.widget_expense, open(context, WidgetActions.ADD_EXPENSE, widgetId))
         views.setOnClickPendingIntent(R.id.widget_income, open(context, WidgetActions.ADD_INCOME, widgetId))
         views.setOnClickPendingIntent(R.id.widget_transfer, open(context, WidgetActions.ADD_TRANSFER, widgetId))
+        views.setContentDescription(R.id.widget_say_it, context.getString(R.string.voice_say_it_description))
+        views.setOnClickPendingIntent(R.id.widget_say_it, open(context, WidgetActions.SAY_IT, widgetId))
         WidgetStyles.apply(context, views, widgetId = widgetId)
         return views
     }

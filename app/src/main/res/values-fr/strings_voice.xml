@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">Dites-le</string>
+    <string name="voice_say_it_description">Ajouter une opération à la voix</string>
+    <string name="voice_prompt">Dites ce que vous avez payé, par exemple « 250 pour le déjeuner »</string>
+    <string name="voice_heard">Entendu : « %1$s »</string>
+    <string name="voice_heard_dismiss">Masquer ce qui a été entendu</string>
+    <string name="voice_unavailable">Ce téléphone n’a pas de reconnaissance vocale. Ajoutez l’opération ici</string>
+</resources>

@@ -94,6 +94,7 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.azimulkabir.actua.data.security.CredentialStore
+import com.azimulkabir.actua.data.ai.TransactionTextDraft
 import com.azimulkabir.actua.data.ai.resolveTransactionDraftChoice
 import com.azimulkabir.actua.data.ai.resolveTransactionDraftPayee
 import com.azimulkabir.actua.data.rules.DraftRuleFields
@@ -117,6 +118,8 @@ import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.data.receipts.ReceiptScanner
 import com.azimulkabir.actua.data.receipts.ReceiptSplits
 import com.azimulkabir.actua.data.receipts.ReceiptTextParser
+import com.azimulkabir.actua.data.voice.SpokenName
+import com.azimulkabir.actua.data.voice.SpokenTransactionReader
 import com.azimulkabir.actua.ui.components.CurrencyDisplay
 import com.azimulkabir.actua.ui.components.formatDate
 import com.azimulkabir.actua.ui.components.parseStoredDate
@@ -141,6 +144,8 @@ import com.azimulkabir.actua.ui.components.ActuaDatePickerDialog as DatePickerDi
 import java.time.Instant
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -182,6 +187,9 @@ fun AddTransactionScreen(
     /** Opens the receipt scan right away, for "Scan receipt" in the + menu. */
     scanRequested: Boolean = false,
     onScanRequestHandled: () -> Unit = {},
+    /** What the user said after tapping "Say it" outside the app; read into the form once, then [onSpokenTextRead] clears it. */
+    spokenText: String? = null,
+    onSpokenTextRead: () -> Unit = {},
     /** The receipt photo kept with the edited transaction on this device, if any. */
     receiptPhoto: ReceiptPhoto? = null,
     /** Name of the receipt photo folder the user chose, or null while photos are kept in private storage. */
@@ -227,7 +235,7 @@ fun AddTransactionScreen(
     var amountCents by remember(editing, prefill) { mutableStateOf(abs(editing?.amountCents ?: prefill?.amountCents ?: 0L)) }
     // A new transaction opens straight into the amount calculator, then walks the user through
     // the payee, category and account pickers; each step is skipped if it isn't shown.
-    var showCalculator by remember(editing, prefill) { mutableStateOf(editing == null && prefill == null) }
+    var showCalculator by remember(editing, prefill) { mutableStateOf(editing == null && prefill == null && spokenText == null) }
     var autoStep by remember(editing) { mutableStateOf<AddStep?>(null) }
     var amountExpression by remember(editing) { mutableStateOf<String?>(null) }
     var confirmDelete by remember(editing) { mutableStateOf(false) }
@@ -442,93 +450,127 @@ fun AddTransactionScreen(
     val aiCredentials = remember(context) { CredentialStore(context) }
     var showTextDraft by remember(editing, prefill) { mutableStateOf(false) }
     var transactionDescription by remember(editing, prefill) { mutableStateOf("") }
+    val applyDraft: suspend (TransactionTextDraft) -> Boolean = apply@{ draft ->
+        val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
+        val draftPayee = resolveTransactionDraftPayee(draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX)
+        // With no stated account, and not adding from a specific account, the payee's usual
+        // account beats the starting one; a rule can still set its own account afterwards.
+        val usualAccount = if (resolvedAccount == null && !accountFromContext && editing == null &&
+            draftPayee != null && transferTargetOf(draftPayee) == null
+        ) {
+            onFindUsualAccount(draftPayee)?.let { id ->
+                accountChoices.choiceById(id)?.label?.takeIf { it in accountOptions }
+            }
+        } else null
+        val sourceAccount = resolvedAccount ?: usualAccount ?: account
+        val resolvedPayee = draftPayee?.takeUnless { transferTargetOf(it) == sourceAccount }
+        val resolvedTransfer = resolvedPayee?.let(::transferTargetOf)
+        val sourceOffBudget = sourceAccount in offBudgetAccountOptions
+        val takesCategory = if (resolvedTransfer == null) !sourceOffBudget
+            else sourceOffBudget != (resolvedTransfer in offBudgetAccountOptions)
+        val resolvedCategory = if (takesCategory) {
+            resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
+        } else null
+        if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
+            resolvedPayee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
+        ) return@apply false
+        val draftIncoming = draft.incoming ?: incoming
+        val draftNotes = draft.notes ?: if (draft.amountCents != null) {
+            ForeignAmount.removeFromNotes(notes, foreignNoteSuffix)
+        } else notes
+        val form = transactionFromForm(
+            id = "",
+            date = storageDate(draft.date ?: date),
+            payee = resolvedPayee ?: payee,
+            category = if (takesCategory) resolvedCategory ?: category else "",
+            account = sourceAccount,
+            incoming = draftIncoming,
+            amountCents = draft.amountCents ?: amountCents,
+            cleared = cleared,
+            notes = draftNotes,
+            splits = emptyList(),
+            rulesApplied = rulesApplied && (resolvedPayee == null || resolvedPayee == payee),
+            categoryIsExplicit = takesCategory && (resolvedCategory != null || categoryIsExplicit),
+        ).resolveChoices(accountChoices, categoryChoices)
+        val preview = if (resolvedPayee != null && resolvedPayee in payeeOptions &&
+            (resolvedTransfer != null || !sourceOffBudget)
+        ) {
+            onPreviewDraftPayee(form, DraftRuleFields(
+                account = resolvedAccount != null,
+                amount = draft.amountCents != null,
+                date = draft.date != null,
+                direction = draft.incoming != null,
+                notes = draft.notes != null,
+            ))
+        } else form
+
+        val previewAmount = abs(preview.amountCents)
+        if (draft.amountCents != null) {
+            foreignActive = false
+            foreignNoteSuffix = null
+            amountCents = previewAmount
+            keypadCents = previewAmount
+        } else if (previewAmount != amountCents) {
+            amountCents = previewAmount
+            if (!foreignActive) keypadCents = previewAmount
+        }
+        if (resolvedPayee != null) payee = if (resolvedTransfer == null) preview.payee else resolvedPayee
+        account = if (resolvedTransfer == null) accountChoices.labelOf(preview.accountId, preview.account)
+            else sourceAccount
+        resolvedAccount?.let { pickedAccount = it }
+        category = categoryChoices.labelOf(preview.categoryId, preview.category)
+        categoryIsExplicit = preview.categoryIsExplicit
+        incoming = if (resolvedTransfer != null) draftIncoming else preview.type == Type.INCOME
+        parseStoredDate(preview.date)?.let { date = it }
+        notes = preview.notes
+        cleared = preview.cleared
+        rulesApplied = preview.rulesApplied
+        amountExpression = null
+        autoStep = null
+        showTextDraft = false
+        transactionDescription = ""
+        true
+    }
+    // What was said stays above the fields until dismissed, so the result can be checked against it.
+    var heardText by remember(editing) { mutableStateOf<String?>(null) }
+    val spokenLanguage = LocalConfiguration.current.locales[0].language
+    LaunchedEffect(spokenText, accountOptions.isNotEmpty()) {
+        val said = spokenText ?: return@LaunchedEffect
+        heardText = said
+        showCalculator = false
+        autoStep = null
+        // The budget's names are what the sentence is matched against.
+        if (accountOptions.isEmpty()) return@LaunchedEffect
+        val spoken = withContext(Dispatchers.Default) {
+            SpokenTransactionReader.read(
+                heard = said,
+                today = LocalDate.now(),
+                accounts = spokenNames(accountOptions, accountChoices),
+                categories = spokenNames(categoryOptions, categoryChoices),
+                payees = distinctPayeeOptions.filter { transferTargetOf(it) == null }.map { SpokenName(it) },
+                language = spokenLanguage,
+                decimalPlaces = CurrencyDisplay.decimalPlaces,
+            )
+        }
+        applyDraft(
+            TransactionTextDraft(
+                amountCents = spoken.amountCents, incoming = null, date = spoken.date, payee = spoken.payee,
+                account = spoken.account, category = spoken.category, notes = spoken.notes,
+            ),
+        )
+        if (spoken.accountUnclear) {
+            account = ""
+            pickedAccount = null
+        }
+        onSpokenTextRead()
+    }
     if (showTextDraft) {
         TransactionTextDraftDialog(
             credentials = aiCredentials,
             text = transactionDescription,
             onTextChange = { transactionDescription = it },
             currencyCode = CurrencyDisplay.code,
-            onDraft = apply@{ draft ->
-                val resolvedAccount = resolveTransactionDraftChoice(draft.account, accountChoices, accountOptions)
-                val draftPayee = resolveTransactionDraftPayee(draft.payee, payeeOptions, TRANSFER_PAYEE_PREFIX)
-                // With no stated account, and not adding from a specific account, the payee's usual
-                // account beats the starting one; a rule can still set its own account afterwards.
-                val usualAccount = if (resolvedAccount == null && !accountFromContext && editing == null &&
-                    draftPayee != null && transferTargetOf(draftPayee) == null
-                ) {
-                    onFindUsualAccount(draftPayee)?.let { id ->
-                        accountChoices.choiceById(id)?.label?.takeIf { it in accountOptions }
-                    }
-                } else null
-                val sourceAccount = resolvedAccount ?: usualAccount ?: account
-                val resolvedPayee = draftPayee?.takeUnless { transferTargetOf(it) == sourceAccount }
-                val resolvedTransfer = resolvedPayee?.let(::transferTargetOf)
-                val sourceOffBudget = sourceAccount in offBudgetAccountOptions
-                val takesCategory = if (resolvedTransfer == null) !sourceOffBudget
-                    else sourceOffBudget != (resolvedTransfer in offBudgetAccountOptions)
-                val resolvedCategory = if (takesCategory) {
-                    resolveTransactionDraftChoice(draft.category, categoryChoices, categoryOptions)
-                } else null
-                if (draft.amountCents == null && draft.incoming == null && draft.date == null &&
-                    resolvedPayee == null && draft.notes == null && resolvedAccount == null && resolvedCategory == null
-                ) return@apply false
-                val draftIncoming = draft.incoming ?: incoming
-                val draftNotes = draft.notes ?: if (draft.amountCents != null) {
-                    ForeignAmount.removeFromNotes(notes, foreignNoteSuffix)
-                } else notes
-                val form = transactionFromForm(
-                    id = "",
-                    date = storageDate(draft.date ?: date),
-                    payee = resolvedPayee ?: payee,
-                    category = if (takesCategory) resolvedCategory ?: category else "",
-                    account = sourceAccount,
-                    incoming = draftIncoming,
-                    amountCents = draft.amountCents ?: amountCents,
-                    cleared = cleared,
-                    notes = draftNotes,
-                    splits = emptyList(),
-                    rulesApplied = rulesApplied && (resolvedPayee == null || resolvedPayee == payee),
-                    categoryIsExplicit = takesCategory && (resolvedCategory != null || categoryIsExplicit),
-                ).resolveChoices(accountChoices, categoryChoices)
-                val preview = if (resolvedPayee != null && resolvedPayee in payeeOptions &&
-                    (resolvedTransfer != null || !sourceOffBudget)
-                ) {
-                    onPreviewDraftPayee(form, DraftRuleFields(
-                        account = resolvedAccount != null,
-                        amount = draft.amountCents != null,
-                        date = draft.date != null,
-                        direction = draft.incoming != null,
-                        notes = draft.notes != null,
-                    ))
-                } else form
-
-                val previewAmount = abs(preview.amountCents)
-                if (draft.amountCents != null) {
-                    foreignActive = false
-                    foreignNoteSuffix = null
-                    amountCents = previewAmount
-                    keypadCents = previewAmount
-                } else if (previewAmount != amountCents) {
-                    amountCents = previewAmount
-                    if (!foreignActive) keypadCents = previewAmount
-                }
-                if (resolvedPayee != null) payee = if (resolvedTransfer == null) preview.payee else resolvedPayee
-                account = if (resolvedTransfer == null) accountChoices.labelOf(preview.accountId, preview.account)
-                    else sourceAccount
-                resolvedAccount?.let { pickedAccount = it }
-                category = categoryChoices.labelOf(preview.categoryId, preview.category)
-                categoryIsExplicit = preview.categoryIsExplicit
-                incoming = if (resolvedTransfer != null) draftIncoming else preview.type == Type.INCOME
-                parseStoredDate(preview.date)?.let { date = it }
-                notes = preview.notes
-                cleared = preview.cleared
-                rulesApplied = preview.rulesApplied
-                amountExpression = null
-                autoStep = null
-                showTextDraft = false
-                transactionDescription = ""
-                true
-            },
+            onDraft = applyDraft,
             onDismiss = { showTextDraft = false },
         )
     }
@@ -710,6 +752,7 @@ fun AddTransactionScreen(
                     icon = Icons.Outlined.AutoAwesome,
                 )
             }
+            heardText?.let { text -> SpokenTextNotice(text) { heardText = null } }
             receiptAccountNotice?.let { notice -> ReceiptAccountNotice(notice) { receiptAccountNotice = null } }
             // While the keypad takes a foreign amount, the hero shows it in that currency with the conversion below.
             val showForeignInHero = showCalculator && foreignActive && foreignCurrency != null

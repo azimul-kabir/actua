@@ -23,6 +23,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- "Say it" opens the phone's own speech screen (#2470). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
     </queries>
 
     <application
@@ -239,6 +243,19 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_add_transaction"
             android:label="@string/tile_add_transaction"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="false" />
+        </service>
+
+        <!-- Quick Settings "Say it" tile (#2470). Only System UI can bind it. -->
+        <service
+            android:name=".tile.SayItTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_say_it"
+            android:label="@string/voice_say_it"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

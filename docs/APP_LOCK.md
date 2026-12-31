@@ -32,6 +32,7 @@ carried out after a successful unlock.
 | Entry point | Behavior while locked |
 | --- | --- |
 | Launcher, app shortcuts, Quick Settings **Add transaction** tile | Open `MainActivity`: lock screen first, then the screen asked for. From the device lock screen the tile also asks for the device unlock before Actua opens. |
+| **Say it** (tile, shortcut, Quick transaction widget) | Opens `MainActivity`: lock screen first, then the phone’s speech screen. If Actua locks while you speak, what was said waits until you unlock. |
 | Quick Settings **Hide balances** tile | Doesn't open Actua or show budget data, so the app lock doesn't ask. Hiding works from the device lock screen; showing asks for the device unlock first. Showing also brings amounts back on widgets unless **Hide widget amounts** is on. |
 | Widget taps (balances, categories, accounts, schedules, reports, **Add** buttons) | Open `MainActivity` with the widget's action: lock screen first, then the same category, account, report or add-transaction screen. |
 | Captured-transaction, schedule and card-reminder notification taps | Open `MainActivity`: lock screen first, then the review, schedule or account screen. |
