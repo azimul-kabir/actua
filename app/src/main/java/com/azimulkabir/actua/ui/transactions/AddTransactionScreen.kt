@@ -249,13 +249,14 @@ fun AddTransactionScreen(
     }
     var account by remember(editing, accountOptions, prefill) {
         mutableStateOf(
-            editingLabels?.account ?: defaultAccount?.let { accountChoices.labelOf(null, it) }
-                ?.takeIf { it in accountOptions && it != prefill?.transferAccount }
-                // A transfer can't start and end in the same account.
-                ?: accountOptions.firstOrNull { it != prefill?.transferAccount }.orEmpty(),
+            editingLabels?.account ?: startingAccount(
+                defaultAccount?.let { accountChoices.labelOf(null, it) }, accountOptions, prefill?.transferAccount,
+            ),
         )
     }
     var pickedAccount by remember(editing, accountOptions, prefill) { mutableStateOf<String?>(null) }
+    // The form before and after the rules ran without an account, so they can run again once one is picked.
+    var rulesWithoutAccount by remember(editing, prefill) { mutableStateOf<Pair<Transaction, Transaction>?>(null) }
     var date by remember(editing) { mutableStateOf(editing?.date?.let(::parseStoredDate) ?: newTransactionDate()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var notes by remember(editing) { mutableStateOf(editing?.notes ?: "") }
@@ -316,8 +317,8 @@ fun AddTransactionScreen(
     val isTransfer = transferTarget != null
     val isOffBudget = account in offBudgetAccountOptions
     // Actual's mobile editor: only the on-budget leg of an on/off-budget transfer takes a category,
-    // whichever direction the money moves.
-    val transferTakesCategory = isTransfer && isOffBudget != (transferTarget in offBudgetAccountOptions)
+    // whichever direction the money moves. Until the account is picked it isn't known.
+    val transferTakesCategory = isTransfer && account.isNotBlank() && isOffBudget != (transferTarget in offBudgetAccountOptions)
     LaunchedEffect(isOffBudget, isTransfer) {
         if (isOffBudget && !isTransfer) {
             category = ""
@@ -391,7 +392,9 @@ fun AddTransactionScreen(
             if (isOffBudget == (target in offBudgetAccountOptions)) category = ""
         }
         if (editing == null && !isSplit && (target != null || !isOffBudget)) {
-            val preview = onPreviewRules(formDraft(category))
+            val withoutAccount = account.isBlank()
+            val before = formDraft(category)
+            val preview = onPreviewRules(before)
             if (target == null) {
                 payee = preview.payee
                 // A picker choice survives a rule the payee edit triggers; the rule
@@ -407,7 +410,32 @@ fun AddTransactionScreen(
             parseStoredDate(preview.date)?.let { date = it }
             amountCents = abs(preview.amountCents)
             rulesApplied = preview.rulesApplied
+            rulesWithoutAccount = if (withoutAccount) before to formDraft("") else null
         }
+    }
+    val onAccountPicked: (String) -> Unit = { value ->
+        val first = editing == null && account.isBlank()
+        val earlier = rulesWithoutAccount
+        // Rules can depend on the account. They start over from the form as it was, so that nothing is added
+        // twice, but never over something typed since.
+        val runRulesAgain = first && earlier != null &&
+            formDraft("").copy(categoryIsExplicit = earlier.second.categoryIsExplicit) == earlier.second
+        val payeeBefore = earlier?.first?.payee?.ifBlank { payee } ?: payee
+        account = value
+        pickedAccount = value
+        rulesWithoutAccount = null
+        if (runRulesAgain && earlier != null) {
+            notes = earlier.first.notes
+            if (!categoryIsExplicit) category = categoryChoices.labelOf(earlier.first.categoryId, earlier.first.category)
+            onPayeeChange(payeeBefore)
+            account = value
+        }
+        if (value in offBudgetAccountOptions && !isTransfer) {
+            category = ""
+            splitLines = splitLines.map { line -> line.copy(category = "") }
+        }
+        // Only now is it known whether the transfer takes a category.
+        if (first && isTransfer) autoStep = AddStep.Category
     }
 
     val aiCredentials = remember(context) { CredentialStore(context) }
@@ -694,7 +722,7 @@ fun AddTransactionScreen(
                 currencySymbol = if (showForeignInHero) "${foreignCurrency.orEmpty()} " else currencySymbol,
                 kind = kind,
                 isZero = heroCents == 0L,
-                direction = transferTarget?.let { target ->
+                direction = transferTarget?.takeIf { account.isNotBlank() }?.let { target ->
                     if (shownIncoming) stringResource(R.string.transaction_transfer_direction, target, account)
                     else stringResource(R.string.transaction_transfer_direction, account, target)
                 },
@@ -778,14 +806,7 @@ fun AddTransactionScreen(
                     sections = accountSections,
                     supportingValues = accountBalanceLabels,
                     pickerEmojis = accountOptionEmojis,
-                    onValueChange = {
-                        account = it
-                        pickedAccount = it
-                        if (it in offBudgetAccountOptions && !isTransfer) {
-                            category = ""
-                            splitLines = splitLines.map { line -> line.copy(category = "") }
-                        }
-                    },
+                    onValueChange = onAccountPicked,
                     autoOpen = walkStep == AddStep.Account,
                     onAutoOpenHandled = { autoStep = null },
                     rowIcon = Icons.Outlined.AccountBalanceWallet,
@@ -1177,7 +1198,8 @@ fun AddTransactionScreen(
             incoming = incomingAfterEntry(keypadIncoming, signed)
         },
         onExpressionChange = { amountExpression = it },
-        onDone = { if (editing == null) autoStep = AddStep.Payee },
+        // A transfer's payee is its other account, which is already picked.
+        onDone = { if (editing == null) autoStep = if (isTransfer) AddStep.Category else AddStep.Payee },
         onToggleSign = {
             keypadIncoming = !keypadIncoming
             incoming = !incoming
@@ -1375,6 +1397,13 @@ data class TransactionPrefill(val transferAccount: String, val amountCents: Long
 /** The prefill for paying a statement's [remainingDueCents], or null when nothing is owed. */
 fun payStatementPrefill(cardAccountLabel: String, remainingDueCents: Long): TransactionPrefill? =
     remainingDueCents.takeIf { it > 0 }?.let { TransactionPrefill(cardAccountLabel, it) }
+
+/**
+ * The account a new transaction starts with: [default] while it can still be picked, else none, so the user
+ * chooses. [transferAccount] is the other side of a prefilled transfer, which can't start and end in one account.
+ */
+internal fun startingAccount(default: String?, options: List<String>, transferAccount: String?): String =
+    default?.takeIf { it in options && it != transferAccount }.orEmpty()
 
 /** The other account when [payee] is a `Transfer: <account>` picker entry, else null. */
 internal fun transferTargetOf(payee: String): String? = payee

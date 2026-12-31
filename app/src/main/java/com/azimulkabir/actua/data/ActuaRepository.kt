@@ -2740,8 +2740,10 @@ class ActuaRepository(context: Context) {
         val db = actualDatabase ?: return transaction
         if (transaction.splits.isNotEmpty()) return transaction
         val accounts = db.fetchAccounts().filterNot { it.closed }
-        val account = accounts.byIdOrName(transaction.accountId, transaction.account, { it.id }, { it.name })
-            ?: return transaction
+        // Blank until the user picks one; the engine reads that as an unknown account.
+        val accountId = if (transaction.accountId == null && transaction.account.isBlank()) "" else
+            accounts.byIdOrName(transaction.accountId, transaction.account, { it.id }, { it.name })?.id
+                ?: return transaction
         val categories = db.fetchCategoryGroups().filterNot { it.hidden }
             .flatMap { group -> group.categories.filterNot { it.hidden } }
         val payees = db.fetchPayees()
@@ -2756,7 +2758,7 @@ class ActuaRepository(context: Context) {
                 ?: return transaction
             com.azimulkabir.actua.data.budget.model.ActualTransaction(
                 id = "rule-preview",
-                accountId = account.id,
+                accountId = accountId,
                 date = parseDate(transaction.date),
                 amountCents = transaction.amountCents,
                 payeeId = transferPayee.id,
@@ -2790,7 +2792,7 @@ class ActuaRepository(context: Context) {
             }
             com.azimulkabir.actua.data.budget.model.ActualTransaction(
                 id = "rule-preview",
-                accountId = account.id,
+                accountId = accountId,
                 date = parseDate(transaction.date),
                 amountCents = signedAmount,
                 payeeId = payee?.id,
