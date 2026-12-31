@@ -65,7 +65,9 @@ class WidgetStyleCoverageTest {
         when (view.tag) {
             "ProgressBar" ->
                 if (value !in WidgetStyles.progressIds) "$where @+id/$id is not in WidgetStyles.progressIds" else null
-            "ImageView" -> "$where @+id/$id is an image: list it in intentionallyUnstyled with a reason, or color it in WidgetStyles"
+            "ImageView" ->
+                if (value in WidgetStyles.iconButtonIds) null
+                else "$where @+id/$id is an image: list it in intentionallyUnstyled with a reason, or color it in WidgetStyles"
             else -> if (value !in textIds) "$where @+id/$id is not in a text color list in WidgetStyles" else null
         }
     }
