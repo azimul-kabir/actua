@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
@@ -416,6 +417,76 @@ class AddTransactionScreenTest {
         ).assertIsOn()
     }
 
+    @Test fun aNewTransactionHasNoAccountUntilOneIsPickedAndThenRunsTheRulesAgain() {
+        var saved: Transaction? = null
+        val previewed = mutableListOf<Transaction>()
+        compose.setContent {
+            MaterialTheme {
+                AddTransactionScreen(
+                    editing = null, onBack = {}, onSave = { saved = it },
+                    accountOptions = listOf("Checking", "Savings"),
+                    categoryOptions = listOf("Dining", "Groceries"),
+                    payeeOptions = listOf("Cafe"),
+                    onPreviewRules = {
+                        previewed += it
+                        it.copy(
+                            category = if (it.account == "Savings") "Groceries" else "Dining",
+                            notes = it.notes + "rule", rulesApplied = true,
+                        )
+                    },
+                )
+            }
+        }
+        val save = compose.onNodeWithText(strings.getString(R.string.action_save))
+        val inPicker = hasAnyAncestor(isDialog())
+
+        pressBack()
+        compose.onNodeWithText(strings.getString(R.string.transaction_choose_account)).assertExists()
+        save.assertIsNotEnabled()
+
+        // The payee still fills in its category, and the walk goes on to the account.
+        compose.onNodeWithText(strings.getString(R.string.transaction_payee)).performScrollTo().performClick()
+        compose.onNode(hasText("Cafe") and inPicker).performClick()
+        compose.onNode(hasText("Savings") and inPicker).performClick()
+
+        assertEquals(listOf("", "Savings"), previewed.map { it.account })
+        save.performClick()
+        assertEquals("Savings", saved?.account)
+        assertEquals("Groceries", saved?.category)
+        assertEquals("rule", saved?.notes)
+    }
+
+    @Test fun aNewTransferAsksForItsAccountAndThenForTheCategoryItNeeds() {
+        var saved: Transaction? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    AddTransactionScreen(
+                        editing = null, onBack = {}, onSave = { saved = it },
+                        defaultType = Type.TRANSFER,
+                        accountOptions = listOf("Checking", "House"),
+                        offBudgetAccountOptions = setOf("House"),
+                        categoryOptions = listOf("Mortgage"),
+                        payeeOptions = listOf("Transfer: Checking", "Transfer: House"),
+                    )
+                }
+            }
+        }
+        val inPicker = hasAnyAncestor(isDialog())
+
+        compose.onNode(hasText("House") and inPicker).performClick()
+        compose.onNode(hasText("Checking") and inPicker).performClick()
+        compose.onNode(hasText("Mortgage") and inPicker).performClick()
+        // Finishing the amount doesn't ask for a payee: that is the other account.
+        compose.onNodeWithContentDescription("Done").performClick()
+        compose.onNode(isDialog()).assertDoesNotExist()
+
+        compose.onNodeWithText(strings.getString(R.string.action_save)).performClick()
+        assertEquals("Checking", saved?.account)
+        assertEquals("House", saved?.transferAccount)
+        assertEquals("Mortgage", saved?.category)
+    }
+
     @Test fun expressiveSaveMenuSavesAndAddsAnother() {
         var added: Transaction? = null
         compose.setContent {
@@ -424,6 +495,7 @@ class AddTransactionScreenTest {
                     AddTransactionScreen(
                         editing = null, onBack = {}, onSave = {}, onSaveAndAddAnother = { added = it },
                         accountOptions = listOf("Checking"),
+                        defaultAccount = "Checking",
                     )
                 }
             }
