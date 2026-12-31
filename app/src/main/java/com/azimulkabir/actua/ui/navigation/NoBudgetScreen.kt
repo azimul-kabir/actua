@@ -55,13 +55,13 @@ import com.azimulkabir.actua.data.budget.gdrive.GoogleDriveBackupManager
 import com.azimulkabir.actua.data.budget.gdrive.InvalidPassphraseException
 import com.azimulkabir.actua.data.budget.gdrive.PassphraseRequiredException
 import com.azimulkabir.actua.ui.settings.rememberWebDavRestore
+import com.azimulkabir.actua.ui.settings.remoteBackupSubtitle
 import com.azimulkabir.actua.ui.theme.isExpressive
 import com.azimulkabir.actua.util.suspendRunCatching
 import com.azimulkabir.actua.ui.components.ActuaAlertDialog as AlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 @Composable
 internal fun NoBudgetScreen(
@@ -189,7 +189,7 @@ internal fun NoBudgetScreen(
 
     // Browse and Select Remote Backup Dialog
     if (showBrowseDriveBackupsDialog) {
-        val encryptedSuffix = stringResource(R.string.navigation_encrypted_suffix)
+        val encryptedSuffix = stringResource(R.string.encrypted_suffix)
         AlertDialog(
             onDismissRequest = { if (!driveLoading) showBrowseDriveBackupsDialog = false },
             title = { Text(stringResource(R.string.navigation_restore_from_google_drive)) },
@@ -228,7 +228,7 @@ internal fun NoBudgetScreen(
                             ) {
                                 Text(backup.budgetName ?: backup.name, fontWeight = FontWeight.Medium)
                                 Text(
-                                    formatFileSize(backup.sizeBytes) + if (backup.isEncrypted) encryptedSuffix else "",
+                                    remoteBackupSubtitle(backup) + if (backup.isEncrypted) encryptedSuffix else "",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -395,13 +395,6 @@ internal fun NoBudgetScreen(
             )
         }
     }
-}
-
-private fun formatFileSize(bytes: Long): String = when {
-    bytes <= 0L -> "0 B"
-    bytes < 1024L -> "$bytes B"
-    bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
-    else -> String.format(Locale.US, "%.1f MB", bytes.toDouble() / (1024L * 1024L))
 }
 
 /** Asks for a name and creates an empty standalone budget on this device, then opens it. */

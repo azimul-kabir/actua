@@ -219,6 +219,34 @@ class EncryptedBackupPipelineTest {
         assertEquals(listOf("b", "c", "a"), pipeline().listBackups().map { it.id })
     }
 
+    @Test fun listingFollowsTheBackupDateNotTheUploadTime() {
+        transport.seed("late-upload", "2026-11-01_10-00-00.actuabkp", "budget-1", modified = "2026-11-09T10:00:00Z")
+        transport.seed("newest", "2026-11-03_10-00-00.actuabkp", "budget-1", modified = "2026-11-03T10:00:00Z")
+        transport.seed("undated", "copy.actuabkp", "budget-1", modified = null)
+        transport.seed("renamed", "copy of a backup.actuabkp", "budget-1", modified = "2026-11-02T10:00:00Z")
+
+        assertEquals(
+            listOf("newest", "renamed", "late-upload", "undated"),
+            pipeline().listBackups("budget-1").map { it.id },
+        )
+    }
+
+    @Test fun backupDateFallsBackToTheReportedTime() {
+        fun item(name: String, modified: String?) = RemoteBackupItem(
+            id = name, name = name, budgetId = null, budgetName = null, sizeBytes = 1,
+            modifiedTime = modified, isEncrypted = true,
+        )
+        val reported = "2026-11-02T10:00:00Z"
+
+        assertEquals(
+            EncryptedBackupPipeline.parseBackupDate("2026-11-01_10-00-00"),
+            EncryptedBackupPipeline.backupDate(item("2026-11-01_10-00-00.zip.actuabkp", reported)),
+        )
+        assertEquals(Instant.parse(reported), EncryptedBackupPipeline.backupDate(item("copy.actuabkp", reported)))
+        assertNull(EncryptedBackupPipeline.backupDate(item("copy.actuabkp", "yesterday")))
+        assertNull(EncryptedBackupPipeline.backupDate(item("copy.actuabkp", null)))
+    }
+
     private class FakeTransport : BackupTransport {
         val stored = linkedMapOf<String, ByteArray>()
         val items = linkedMapOf<String, RemoteBackupItem>()

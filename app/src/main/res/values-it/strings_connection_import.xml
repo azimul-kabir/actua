@@ -182,8 +182,7 @@
     <string name="connect_to_drive_description">Collega il tuo account Google Drive per vedere e ripristinare su questo dispositivo i budget di cui hai fatto il backup.</string>
     <string name="loading_backups">Caricamento dei backup…</string>
     <string name="no_drive_backups">Nessun backup di Actua trovato nel tuo Google Drive.</string>
-    <string name="drive_backup_meta">%1$s • %2$d KB</string>
-    <string name="encrypted_suffix"> • Cifrato</string>
+    <string name="encrypted_suffix">" • Cifrato"</string>
     <string name="enter_backup_password">Inserisci la password del backup</string>
     <string name="backup_protected_description">Questo backup è protetto con AES-256-GCM lato client. Inserisci la password del backup o la chiave di ripristino per ripristinarlo.</string>
     <string name="password_or_recovery_key">Password o chiave di ripristino</string>

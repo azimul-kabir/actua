@@ -1484,7 +1484,7 @@ fun ConnectionScreen(
                         ) {
                             Text(backup.budgetName ?: backup.name, fontWeight = FontWeight.Medium)
                             Text(
-                                stringResource(R.string.drive_backup_meta, backup.name, backup.sizeBytes / 1024) +
+                                remoteBackupSubtitle(backup) +
                                     if (backup.isEncrypted) stringResource(R.string.encrypted_suffix) else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

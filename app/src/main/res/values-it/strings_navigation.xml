@@ -176,7 +176,6 @@
     <string name="navigation_gdrive_restore_failed">Impossibile ripristinare il backup da Google Drive.</string>
     <string name="navigation_loading_backups">Caricamento dei backup…</string>
     <string name="navigation_no_gdrive_backups">Nessun backup di Actua trovato nel tuo Google Drive.</string>
-    <string name="navigation_encrypted_suffix"> • Cifrato</string>
     <string name="navigation_enter_backup_password">Inserisci la password del backup</string>
     <string name="navigation_backup_password_message">Questo backup è protetto con AES-256-GCM lato client. Inserisci la password del backup o la chiave di ripristino per ripristinarlo.</string>
     <string name="navigation_password_or_recovery_key">Password o chiave di ripristino</string>

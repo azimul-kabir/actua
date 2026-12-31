@@ -176,7 +176,6 @@
     <string name="navigation_gdrive_restore_failed">Не удалось восстановить резервную копию из Google Диска.</string>
     <string name="navigation_loading_backups">Загрузка резервных копий…</string>
     <string name="navigation_no_gdrive_backups">В вашем Google Диске не найдено резервных копий Actua.</string>
-    <string name="navigation_encrypted_suffix"> • Зашифровано</string>
     <string name="navigation_enter_backup_password">Введите пароль резервной копии</string>
     <string name="navigation_backup_password_message">Эта резервная копия защищена клиентским шифрованием AES-256-GCM. Введите пароль резервной копии или ключ восстановления, чтобы восстановить её.</string>
     <string name="navigation_password_or_recovery_key">Пароль или ключ восстановления</string>

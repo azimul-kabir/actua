@@ -182,8 +182,7 @@
     <string name="connect_to_drive_description">Connectez votre compte Google Drive pour afficher vos budgets sauvegardés et les restaurer sur cet appareil.</string>
     <string name="loading_backups">Chargement des sauvegardes…</string>
     <string name="no_drive_backups">Aucune sauvegarde Actua n’a été trouvée dans votre Google Drive.</string>
-    <string name="drive_backup_meta">%1$s • %2$d Ko</string>
-    <string name="encrypted_suffix"> • Chiffrée</string>
+    <string name="encrypted_suffix">" • Chiffrée"</string>
     <string name="enter_backup_password">Saisir le mot de passe de la sauvegarde</string>
     <string name="backup_protected_description">Cette sauvegarde est protégée par un chiffrement AES-256-GCM côté client. Saisissez le mot de passe de sauvegarde ou la clé de récupération pour la restaurer.</string>
     <string name="password_or_recovery_key">Mot de passe ou clé de récupération</string>

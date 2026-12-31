@@ -176,7 +176,6 @@
     <string name="navigation_gdrive_restore_failed">Não foi possível restaurar a cópia de segurança do Google Drive.</string>
     <string name="navigation_loading_backups">Carregando cópias de segurança…</string>
     <string name="navigation_no_gdrive_backups">Nenhuma cópia de segurança do Actua foi encontrada no seu Google Drive.</string>
-    <string name="navigation_encrypted_suffix"> • Criptografado</string>
     <string name="navigation_enter_backup_password">Digite a senha da cópia de segurança</string>
     <string name="navigation_backup_password_message">Esta cópia de segurança é protegida com AES-256-GCM no cliente. Digite a senha da cópia de segurança ou a chave de recuperação para restaurá-la.</string>
     <string name="navigation_password_or_recovery_key">Senha ou chave de recuperação</string>
