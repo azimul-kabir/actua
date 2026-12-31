@@ -37,6 +37,7 @@
     <string name="purchase_covering">Cobrindo a compra</string>
     <plurals name="purchase_bills_without_category">
         <item quantity="one">%1$d pagamento que vence este mês não tem categoria, por isso não é contado aqui.</item>
+        <item quantity="many">%1$d pagamentos que vencem este mês não têm categoria, por isso não são contados aqui.</item>
         <item quantity="other">%1$d pagamentos que vencem este mês não têm categoria, por isso não são contados aqui.</item>
     </plurals>
 </resources>
