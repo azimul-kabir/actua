@@ -111,6 +111,12 @@ class TransactionFormMappingTest {
         assertEquals(-2_431L, saved.amountCents)
     }
 
+    @Test
+    fun aPurchasePrefillStartsAnExpenseWithNoPayee() {
+        val prefill = TransactionPrefill(amountCents = 4_999L, category = "Clothes")
+        assertEquals(TransactionFormStart("", incoming = false), transactionFormStart(null, Type.EXPENSE, prefill))
+    }
+
     @Test fun aNegativeKeypadResultFlipsTheTypeTheFormStartedWith() {
         assertEquals(false, incomingAfterEntry(keypadIncoming = true, signedCents = -101))
         assertEquals(true, incomingAfterEntry(keypadIncoming = false, signedCents = -101))

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="purchase_menu">Can I buy this?</string>
+    <string name="purchase_title">Can I buy this?</string>
+    <string name="purchase_price">Price</string>
+    <string name="purchase_price_description">Price %1$s</string>
+    <string name="purchase_edit_price">Edit price</string>
+    <string name="purchase_price_hint">Tap to type a price</string>
+    <string name="purchase_take_photo">Take photo of the price</string>
+    <string name="purchase_choose_image">Choose image</string>
+    <string name="purchase_photo_privacy">Read on this device. The photo is not kept or sent.</string>
+    <string name="purchase_reading">Reading the price…</string>
+    <string name="purchase_no_price">No price found on that photo. Type it instead.</string>
+    <string name="purchase_photo_failed">That photo could not be read. Type the price instead.</string>
+    <string name="purchase_no_camera">No camera app is available.</string>
+    <string name="purchase_prices_found">Prices on the photo</string>
+    <string name="purchase_category">Category</string>
+    <string name="purchase_category_placeholder">Choose a category</string>
+    <string name="purchase_start">Add a price and a category to see what buying it would leave.</string>
+    <string name="purchase_fits">It fits</string>
+    <string name="purchase_short">It’s short by %1$s</string>
+    <string name="purchase_left">%1$s would be left in %2$s</string>
+    <string name="purchase_left_after_bills">%1$s would be left in %2$s after the payments still due this month</string>
+    <string name="purchase_has">%1$s has %2$s</string>
+    <string name="purchase_has_after_bills">%1$s has %2$s after the payments still due this month</string>
+    <string name="purchase_fits_on">It fits on %1$s, with what is already budgeted for next month.</string>
+    <string name="purchase_safe_to_spend">Safe to spend each day</string>
+    <string name="purchase_safe_change">%1$s now, %2$s after buying it</string>
+    <string name="purchase_bills">Still due this month</string>
+    <string name="purchase_bill_unnamed">Scheduled payment</string>
+    <string name="purchase_cover_from">Cover it from</string>
+    <string name="purchase_to_budget">To Budget</string>
+    <string name="purchase_to_spare">%1$s to spare</string>
+    <string name="purchase_no_cover">Nothing has enough to cover all of it. You can still move money between categories in Budget.</string>
+    <string name="purchase_add">Add as expense</string>
+    <string name="purchase_cover_and_add">Cover and add expense</string>
+    <string name="purchase_covering">Covering the purchase</string>
+    <plurals name="purchase_bills_without_category">
+        <item quantity="one">%1$d payment due this month has no category, so it is not counted here.</item>
+        <item quantity="other">%1$d payments due this month have no category, so they are not counted here.</item>
+    </plurals>
+</resources>

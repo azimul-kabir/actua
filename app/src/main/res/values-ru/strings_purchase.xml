@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_menu">Можно ли это купить?</string>
+    <string name="purchase_title">Можно ли это купить?</string>
+    <string name="purchase_price">Цена</string>
+    <string name="purchase_price_description">Цена: %1$s</string>
+    <string name="purchase_edit_price">Изменить цену</string>
+    <string name="purchase_price_hint">Нажмите, чтобы ввести цену</string>
+    <string name="purchase_take_photo">Сфотографировать ценник</string>
+    <string name="purchase_choose_image">Выбрать изображение</string>
+    <string name="purchase_photo_privacy">Распознаётся на этом устройстве. Фото не сохраняется и не отправляется.</string>
+    <string name="purchase_reading">Распознавание цены…</string>
+    <string name="purchase_no_price">Цена на фото не найдена. Введите её вручную.</string>
+    <string name="purchase_photo_failed">Не удалось распознать фото. Введите цену вручную.</string>
+    <string name="purchase_no_camera">Нет доступного приложения камеры.</string>
+    <string name="purchase_prices_found">Цены на фото</string>
+    <string name="purchase_category">Категория</string>
+    <string name="purchase_category_placeholder">Выберите категорию</string>
+    <string name="purchase_start">Укажите цену и категорию, чтобы увидеть, сколько останется после покупки.</string>
+    <string name="purchase_fits">Укладывается в бюджет</string>
+    <string name="purchase_short">Не хватает %1$s</string>
+    <string name="purchase_left">В категории «%2$s» останется %1$s</string>
+    <string name="purchase_left_after_bills">В категории «%2$s» останется %1$s после платежей, предстоящих в этом месяце</string>
+    <string name="purchase_has">В категории «%1$s» есть %2$s</string>
+    <string name="purchase_has_after_bills">В категории «%1$s» есть %2$s после платежей, предстоящих в этом месяце</string>
+    <string name="purchase_fits_on">Уложится %1$s за счёт того, что уже заложено в бюджет на следующий месяц.</string>
+    <string name="purchase_safe_to_spend">Можно тратить в день</string>
+    <string name="purchase_safe_change">%1$s сейчас, %2$s после покупки</string>
+    <string name="purchase_bills">Предстоит в этом месяце</string>
+    <string name="purchase_bill_unnamed">Запланированный платёж</string>
+    <string name="purchase_cover_from">Покрыть из</string>
+    <string name="purchase_to_budget">К распределению</string>
+    <string name="purchase_to_spare">Свободно %1$s</string>
+    <string name="purchase_no_cover">Ни в одной категории нет достаточной суммы. Вы можете переместить деньги между категориями в разделе «Бюджет».</string>
+    <string name="purchase_add">Добавить как расход</string>
+    <string name="purchase_cover_and_add">Покрыть и добавить расход</string>
+    <string name="purchase_covering">Покрытие покупки</string>
+    <plurals name="purchase_bills_without_category">
+        <item quantity="one">%1$d платёж в этом месяце не имеет категории и здесь не учитывается.</item>
+        <item quantity="few">%1$d платежа в этом месяце не имеют категории и здесь не учитываются.</item>
+        <item quantity="many">%1$d платежей в этом месяце не имеют категории и здесь не учитываются.</item>
+        <item quantity="other">%1$d платежа в этом месяце не имеют категории и здесь не учитываются.</item>
+    </plurals>
+</resources>

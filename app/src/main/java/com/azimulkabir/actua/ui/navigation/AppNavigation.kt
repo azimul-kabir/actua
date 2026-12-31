@@ -373,7 +373,7 @@ private val DetailsBehindTabBar = setOf(
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory, PurchaseCheck }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -1832,7 +1832,7 @@ fun AppNavigation(
     val backPreview = remember { BackPreview(coroutineScope) }
     ScreenBackHandler(backPreview, enabled = !inBudgetCategory && (detail != DetailDestination.Main || destination != backGestureHomeDestination)) {
         when {
-            detail == DetailDestination.EditTransaction -> leaveEditor()
+            detail == DetailDestination.EditTransaction || detail == DetailDestination.PurchaseCheck -> leaveEditor()
             detail == DetailDestination.CreditCards -> leaveCreditCards()
             detail == DetailDestination.Rules && scheduleRuleId != null -> returnFromScheduleRule()
             detail == DetailDestination.Rules && rulesPayeeFilter != null -> {
@@ -2028,7 +2028,8 @@ fun AppNavigation(
                         tabSwitchJob?.cancel()
                         tabSnapshots[destination] = TabSnapshot(
                             detail = detail.takeUnless {
-                                it == DetailDestination.Search || it == DetailDestination.EditTransaction
+                                it == DetailDestination.Search || it == DetailDestination.EditTransaction ||
+                                    it == DetailDestination.PurchaseCheck
                             } ?: DetailDestination.Main,
                             transactionAccount = transactionAccount,
                             transactionCategory = transactionCategory,
@@ -3305,6 +3306,26 @@ fun AppNavigation(
                 onCreateAndLink = { discovered, name, offBudget, source -> createAndLinkBankAccount(discovered, name, offBudget, source) },
                 onUnlink = ::unlinkBankAccount,
             ) }
+            DetailDestination.PurchaseCheck -> NavigationBranch {
+                PurchaseCheckDestination(
+                    repository = repository,
+                    dataVersion = dataVersion,
+                    categoryChoices = categoryChoices,
+                    hideDecimalPlaces = hideDecimalPlaces,
+                    conventionalAmountEntry = conventionalAmountEntry,
+                    scanner = receiptScanner,
+                    // Opened in the editor's place, so it goes back to where the editor would.
+                    onBack = leaveEditor,
+                    onMutate = { label, onChanged, action -> mutate(label, onChanged, action) },
+                    onAdd = { prefill ->
+                        transactionPrefill = prefill
+                        editingTransaction = null
+                        newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
+                        detail = DetailDestination.EditTransaction
+                    },
+                    modifier = contentModifier,
+                )
+            }
             DetailDestination.TransactionHistory -> NavigationBranch {
                 TransactionHistoryDestination(
                     repository = repository,
@@ -4215,6 +4236,12 @@ fun AppNavigation(
         onAdd = { type ->
             addTransactionHere()
             newTransactionType = type
+        },
+        onCheckPrice = {
+            // Sets where the editor returns to; "Add as expense" then opens it from here.
+            addTransactionHere()
+            tabStateHolder.removeState("${destination.name}:${DetailDestination.PurchaseCheck.name}")
+            detail = DetailDestination.PurchaseCheck
         },
     )
     if (budgetReplacementInProgress || repositoryLoading) BudgetSwitchDialog()

@@ -239,6 +239,7 @@ class InsightsEngineTest {
             ),
         ).monthOutlook()
         assertEquals(2, outlook.everydayCount)
+        assertEquals(setOf("food", "dine"), outlook.everydayCategoryIds)
         assertEquals(61_200L, outlook.everydayLeftCents)
         assertEquals(17, outlook.daysLeft) // the 15th through the 31st
         assertEquals(3_600L, outlook.safePerDayCents)

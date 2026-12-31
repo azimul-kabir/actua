@@ -209,6 +209,8 @@ data class MonthOutlook(
     val warnings: List<CategoryWarning>,
     /** Budgeted categories without a warning. */
     val onTrackCount: Int,
+    /** The categories counted in [everydayLeftCents]. */
+    val everydayCategoryIds: Set<String> = emptySet(),
 ) {
     /** The days still to come, today included. */
     val daysLeft: Int get() = daysInMonth - dayOfMonth + 1
@@ -451,6 +453,7 @@ class InsightsEngine(
             daysInMonth = budgetPeriod.days,
             warnings = warnings,
             onTrackCount = pace.size - warnings.size,
+            everydayCategoryIds = everyday.mapTo(mutableSetOf()) { it.categoryId },
         )
     }
 

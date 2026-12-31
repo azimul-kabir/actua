@@ -35,7 +35,7 @@ class AddMenuTest {
 
     private fun text(id: Int) = composeRule.activity.getString(id)
 
-    private fun open(canScan: Boolean = true, canAddAccount: Boolean = false) {
+    private fun open(canScan: Boolean = true, canAddAccount: Boolean = false, onCheckPrice: (() -> Unit)? = null) {
         composeRule.setContent {
             CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
                 MaterialTheme {
@@ -43,7 +43,7 @@ class AddMenuTest {
                         ExpressiveAddButton(
                             menu, onQuickAdd = {}, modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp),
                         )
-                        AddMenuOverlay(menu, canScan, canAddAccount, onAdd = { added += it })
+                        AddMenuOverlay(menu, canScan, canAddAccount, onAdd = { added += it }, onCheckPrice = onCheckPrice)
                     }
                 }
             }
@@ -70,6 +70,13 @@ class AddMenuTest {
         composeRule.onNodeWithTag("transactionFab").performClick()
         composeRule.onNodeWithText(text(R.string.scan_receipt)).performClick()
         composeRule.runOnIdle { assertTrue(menu.scanRequested); assertEquals(listOf(Type.EXPENSE), added) }
+    }
+
+    @Test fun canIBuyThisOpensItsPageWithoutTheEditor() {
+        var checks = 0
+        open(onCheckPrice = { checks++ })
+        composeRule.onNodeWithText(text(R.string.purchase_menu)).performClick()
+        composeRule.runOnIdle { assertEquals(1, checks); assertTrue(added.isEmpty()); assertFalse(menu.open) }
     }
 
     @Test fun backAndTappingOutsideCloseTheMenu() {

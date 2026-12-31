@@ -199,7 +199,7 @@ fun AddTransactionScreen(
     /** Map the account and category option labels to ids; see [PickerChoices]. */
     accountChoices: PickerChoices = PickerChoices.EMPTY,
     categoryChoices: PickerChoices = PickerChoices.EMPTY,
-    /** New-transaction prefill, e.g. paying a credit card statement: the receiving account's picker label and the amount in cents. */
+    /** New-transaction prefill: paying a credit card statement, or a purchase checked in "Can I buy this?". */
     prefill: TransactionPrefill? = null,
     /** An image another app shared with Actua, read as a receipt once the form opens; [onSharedReceiptImageRead] clears it. */
     sharedReceiptImage: android.net.Uri? = null,
@@ -239,11 +239,12 @@ fun AddTransactionScreen(
     // transaction's own account, so either side of a transfer is edited without swapping.
     var payee by remember(editing, prefill) { mutableStateOf(start.payee) }
     var incoming by remember(editing, defaultType) { mutableStateOf(start.incoming) }
-    var category by remember(editing, defaultCategory) {
+    var category by remember(editing, defaultCategory, prefill) {
         mutableStateOf(
             editingLabels?.category?.let { label ->
                 if (editing?.categoryId == null && label == "Uncategorized") "" else label
             }
+                ?: prefill?.category?.takeIf(categoryOptions::contains)
                 ?: defaultCategory?.let { categoryChoices.labelOf(null, it) }?.takeIf(categoryOptions::contains).orEmpty(),
         )
     }
@@ -1391,8 +1392,11 @@ internal fun signedAmountText(sign: String, amountText: String, currencySymbol: 
     return sign + withCurrencySymbol(amount, currencySymbol)
 }
 
-/** A new transfer's starting values: [transferAccount] receives [amountCents]; the sender is picked in the form. */
-data class TransactionPrefill(val transferAccount: String, val amountCents: Long)
+/**
+ * A new transaction's starting values. With a [transferAccount] it is a transfer that account receives, and the
+ * sender is picked in the form; without one it is an expense in the category labeled [category].
+ */
+data class TransactionPrefill(val transferAccount: String? = null, val amountCents: Long, val category: String? = null)
 
 /** The prefill for paying a statement's [remainingDueCents], or null when nothing is owed. */
 fun payStatementPrefill(cardAccountLabel: String, remainingDueCents: Long): TransactionPrefill? =
@@ -1427,7 +1431,8 @@ internal fun transactionFormStart(
     defaultType: Type,
     prefill: TransactionPrefill? = null,
 ): TransactionFormStart = when {
-    editing == null && prefill != null -> TransactionFormStart(payee = TRANSFER_PAYEE_PREFIX + prefill.transferAccount, incoming = false)
+    editing == null && prefill != null ->
+        TransactionFormStart(payee = prefill.transferAccount?.let { TRANSFER_PAYEE_PREFIX + it }.orEmpty(), incoming = false)
     editing == null -> TransactionFormStart(payee = "", incoming = defaultType == Type.INCOME)
     editing.type == Type.TRANSFER && editing.transferAccount != null -> TransactionFormStart(
         payee = TRANSFER_PAYEE_PREFIX + editing.transferAccount,

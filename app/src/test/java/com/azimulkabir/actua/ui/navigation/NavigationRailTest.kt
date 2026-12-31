@@ -42,6 +42,7 @@ class NavigationRailTest {
         assertTrue(opensBesideManage(DetailDestination.Schedules))
         assertTrue(opensBesideManage(DetailDestination.Rules))
         assertFalse(opensBesideManage(DetailDestination.EditTransaction))
+        assertFalse(opensBesideManage(DetailDestination.PurchaseCheck))
         assertFalse(opensBesideManage(DetailDestination.Search))
         assertFalse(opensBesideManage(DetailDestination.Main))
     }
