@@ -176,7 +176,6 @@
     <string name="navigation_gdrive_restore_failed">Impossible de restaurer la sauvegarde depuis Google Drive.</string>
     <string name="navigation_loading_backups">Chargement des sauvegardes…</string>
     <string name="navigation_no_gdrive_backups">Aucune sauvegarde Actua n’a été trouvée dans votre Google Drive.</string>
-    <string name="navigation_encrypted_suffix"> • Chiffrée</string>
     <string name="navigation_enter_backup_password">Saisir le mot de passe de la sauvegarde</string>
     <string name="navigation_backup_password_message">Cette sauvegarde est protégée par un chiffrement AES-256-GCM côté client. Saisissez le mot de passe de sauvegarde ou la clé de récupération pour la restaurer.</string>
     <string name="navigation_password_or_recovery_key">Mot de passe ou clé de récupération</string>

@@ -176,7 +176,6 @@
     <string name="navigation_gdrive_restore_failed">Googleドライブからバックアップを復元できませんでした。</string>
     <string name="navigation_loading_backups">バックアップを読み込み中…</string>
     <string name="navigation_no_gdrive_backups">Googleドライブ内にActuaのバックアップが見つかりませんでした。</string>
-    <string name="navigation_encrypted_suffix"> • 暗号化済み</string>
     <string name="navigation_enter_backup_password">バックアップのパスワードを入力</string>
     <string name="navigation_backup_password_message">このバックアップはクライアント側のAES-256-GCMで保護されています。復元するには、バックアップのパスワードまたはリカバリーキーを入力してください。</string>
     <string name="navigation_password_or_recovery_key">パスワードまたはリカバリーキー</string>

@@ -177,7 +177,6 @@
     <string name="navigation_gdrive_restore_failed">Could not restore backup from Google Drive.</string>
     <string name="navigation_loading_backups">Loading backups…</string>
     <string name="navigation_no_gdrive_backups">No Actua backups were found in your Google Drive.</string>
-    <string name="navigation_encrypted_suffix"> • Encrypted</string>
     <string name="navigation_enter_backup_password">Enter backup password</string>
     <string name="navigation_backup_password_message">This backup is protected with client-side AES-256-GCM. Enter your backup password or recovery key to restore it.</string>
     <string name="navigation_password_or_recovery_key">Password or recovery key</string>

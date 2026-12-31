@@ -176,7 +176,6 @@
     <string name="navigation_gdrive_restore_failed">无法从 Google 云端硬盘恢复备份。</string>
     <string name="navigation_loading_backups">正在加载备份…</string>
     <string name="navigation_no_gdrive_backups">在您的 Google 云端硬盘中未找到 Actua 备份。</string>
-    <string name="navigation_encrypted_suffix"> • 已加密</string>
     <string name="navigation_enter_backup_password">输入备份密码</string>
     <string name="navigation_backup_password_message">此备份受客户端 AES-256-GCM 保护。请输入您的备份密码或恢复密钥以恢复它。</string>
     <string name="navigation_password_or_recovery_key">密码或恢复密钥</string>

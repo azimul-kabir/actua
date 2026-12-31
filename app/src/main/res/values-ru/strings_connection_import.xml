@@ -182,8 +182,7 @@
     <string name="connect_to_drive_description">Подключите аккаунт Google Диска, чтобы просматривать резервные копии бюджетов и восстанавливать их на это устройство.</string>
     <string name="loading_backups">Загрузка резервных копий…</string>
     <string name="no_drive_backups">В вашем Google Диске не найдено резервных копий Actua.</string>
-    <string name="drive_backup_meta">%1$s • %2$d КБ</string>
-    <string name="encrypted_suffix"> • Зашифровано</string>
+    <string name="encrypted_suffix">" • Зашифровано"</string>
     <string name="enter_backup_password">Введите пароль резервной копии</string>
     <string name="backup_protected_description">Эта резервная копия защищена клиентским шифрованием AES-256-GCM. Введите пароль резервной копии или ключ восстановления, чтобы восстановить её.</string>
     <string name="password_or_recovery_key">Пароль или ключ восстановления</string>

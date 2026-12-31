@@ -182,8 +182,7 @@
     <string name="connect_to_drive_description">连接您的 Google 云端硬盘账户，即可查看已备份的预算并将其恢复到此设备。</string>
     <string name="loading_backups">正在加载备份…</string>
     <string name="no_drive_backups">在您的 Google 云端硬盘中未找到 Actua 备份。</string>
-    <string name="drive_backup_meta">%1$s • %2$d KB</string>
-    <string name="encrypted_suffix"> • 已加密</string>
+    <string name="encrypted_suffix">" • 已加密"</string>
     <string name="enter_backup_password">输入备份密码</string>
     <string name="backup_protected_description">此备份受客户端 AES-256-GCM 保护。请输入您的备份密码或恢复密钥以恢复它。</string>
     <string name="password_or_recovery_key">密码或恢复密钥</string>

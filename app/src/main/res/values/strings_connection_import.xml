@@ -182,8 +182,7 @@
     <string name="connect_to_drive_description">Connect your Google Drive account to view and restore your backed-up budgets onto this device.</string>
     <string name="loading_backups">Loading backups…</string>
     <string name="no_drive_backups">No Actua backups were found in your Google Drive.</string>
-    <string name="drive_backup_meta">%1$s • %2$d KB</string>
-    <string name="encrypted_suffix"> • Encrypted</string>
+    <string name="encrypted_suffix">" • Encrypted"</string>
     <string name="enter_backup_password">Enter backup password</string>
     <string name="backup_protected_description">This backup is protected with client-side AES-256-GCM. Enter your backup password or recovery key to restore it.</string>
     <string name="password_or_recovery_key">Password or recovery key</string>

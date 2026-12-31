@@ -79,9 +79,7 @@ class EncryptedBackupPipeline(
         }
 
         val datedBackups = remoteFiles.mapNotNull { file ->
-            val date = parseBackupDate(file.name) ?: file.modifiedTime?.let {
-                runCatching { Instant.parse(it) }.getOrNull()
-            } ?: return@mapNotNull null
+            val date = backupDate(file) ?: return@mapNotNull null
             BackupService.Companion.DatedBackup(file.id, date)
         }.sortedByDescending { it.date }
 
@@ -97,7 +95,7 @@ class EncryptedBackupPipeline(
     /** The remote backups of [budgetId], or of every budget when it is null, newest first. */
     fun listBackups(budgetId: String? = null): List<RemoteBackupItem> {
         val items = if (budgetId != null) transport.list(budgetId) else transport.listAll()
-        return items.sortedByDescending { it.modifiedTime ?: it.name }
+        return items.sortedWith(compareByDescending<RemoteBackupItem, Instant?>(nullsFirst()) { backupDate(it) })
     }
 
     /**
@@ -163,9 +161,14 @@ class EncryptedBackupPipeline(
     companion object {
         private val backupNameFormat = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
 
+        /** When [backup] was made: the date in its file name, or else the time its target reports for the file. */
+        fun backupDate(backup: RemoteBackupItem): Instant? = parseBackupDate(backup.name)
+            ?: backup.modifiedTime?.let { runCatching { Instant.parse(it) }.getOrNull() }
+
         fun parseBackupDate(name: String): Instant? = runCatching {
             val base = name.removeSuffix(".actuabkp").removeSuffix(".zip")
-            val date = backupNameFormat.parse(base) ?: return null
+            // Screens and the upload workers both read dates, and SimpleDateFormat is not thread safe.
+            val date = synchronized(backupNameFormat) { backupNameFormat.parse(base) } ?: return null
             date.toInstant()
         }.getOrNull()
     }

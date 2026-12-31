@@ -182,8 +182,7 @@
     <string name="connect_to_drive_description">Conecta tu cuenta de Google Drive para ver y restaurar en este dispositivo las copias de seguridad de tus presupuestos.</string>
     <string name="loading_backups">Cargando copias de seguridad…</string>
     <string name="no_drive_backups">No se encontraron copias de seguridad de Actua en tu Google Drive.</string>
-    <string name="drive_backup_meta">%1$s • %2$d KB</string>
-    <string name="encrypted_suffix"> • Cifrado</string>
+    <string name="encrypted_suffix">" • Cifrado"</string>
     <string name="enter_backup_password">Introduce la contraseña de la copia de seguridad</string>
     <string name="backup_protected_description">Esta copia de seguridad está protegida con cifrado AES-256-GCM en el dispositivo. Introduce la contraseña de la copia de seguridad o la clave de recuperación para restaurarla.</string>
     <string name="password_or_recovery_key">Contraseña o clave de recuperación</string>

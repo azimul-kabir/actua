@@ -497,7 +497,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] From Manage → Connection & Data, import an Actual Budget `.zip` archive as a standalone budget; confirm all transactions, accounts, categories, and history load correctly.
 - [ ] Connect to a server, switch between server budgets and standalone budgets, then Disconnect from the server; confirm server budgets are cleaned up while standalone budgets remain completely intact.
 - [ ] Backups → Google Drive backup: connect with Google Drive (Chrome Custom Tab / browser PKCE auth); verify least-privilege `drive.file` scope is requested; configure a custom OAuth client ID in preferences if needed.
-- [ ] Create an encrypted Google Drive backup, verify authenticated encryption with a user password, and restore it; confirm bad password immediately fails via canary verification.
+- [ ] Create an encrypted Google Drive backup, verify authenticated encryption with a user password, and restore it; confirm bad password immediately fails via canary verification. With several backups of one budget, Restore from Google Drive (in first-launch setup and in Connection & Data) shows each one's date and time, newest first.
 - [ ] Reports tab: use custom report builder to create a new custom report (name, graph type, balance type, interval, date range, conditions); verify it saves, appears on the dashboard, and can be edited or deleted.
 - [ ] Manage dashboard pages: add a new page, rename/reorder pages, add widgets, reorder cards, and delete pages via CRDT mutations.
 - [ ] Accounts tab: verify collapsible account groups expand and collapse smoothly; enter in-place edit mode to reorder accounts, rename/delete groups, or create a new group.

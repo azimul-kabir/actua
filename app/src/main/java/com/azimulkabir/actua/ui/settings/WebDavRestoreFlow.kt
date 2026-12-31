@@ -260,7 +260,7 @@ fun rememberWebDavRestore(
                                 ) {
                                     Text(backup.budgetId ?: backup.name, fontWeight = FontWeight.Medium)
                                     Text(
-                                        webDavRestoreSubtitle(backup) + if (backup.isEncrypted) encryptedSuffix else "",
+                                        remoteBackupSubtitle(backup) + if (backup.isEncrypted) encryptedSuffix else "",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -341,14 +341,14 @@ fun rememberWebDavRestore(
     }
 }
 
-/** The backup's date (from its file name) and size, or the file name when it has no date. */
-private fun webDavRestoreSubtitle(backup: RemoteBackupItem): String {
-    val date = EncryptedBackupPipeline.parseBackupDate(backup.name)
+/** The backup's date and size, or its file name and size when it has no date. For every "Restore from" list. */
+internal fun remoteBackupSubtitle(backup: RemoteBackupItem): String {
+    val date = EncryptedBackupPipeline.backupDate(backup)
         ?.let { DateFormat.getDateTimeInstance().format(Date.from(it)) }
-    return (date ?: backup.name) + " • " + webDavRestoreSize(backup.sizeBytes)
+    return (date ?: backup.name) + " • " + remoteBackupSize(backup.sizeBytes)
 }
 
-private fun webDavRestoreSize(bytes: Long): String = when {
+private fun remoteBackupSize(bytes: Long): String = when {
     bytes <= 0L -> "0 B"
     bytes < 1024L -> "$bytes B"
     bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
