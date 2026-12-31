@@ -292,6 +292,27 @@ class ActuaRepositoryBudgetActionsTest {
      * A blank budget with an expense group (Rent, Power, hidden Old) and an income group (Salary),
      * opened as the active budget.
      */
+    @Test
+    fun aPurchaseIsCheckedAgainstUnpaidBillsAndCoveredFromTheChosenCategory() = withRepository { repository, db ->
+        val today = java.time.LocalDate.now()
+        val month = today.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMM"))
+        db.exec("INSERT INTO zero_budgets (id, month, category, amount, carryover) VALUES ('$month-rent', $month, 'rent', 10000, 0), ('$month-power', $month, 'power', 3000, 0)")
+
+        val budget = repository.purchaseBudget(today)!!
+        assertEquals(setOf("rent", "power", "old"), budget.categories.map { it.id }.toSet())
+        assertTrue(budget.categories.single { it.id == "old" }.hidden)
+        assertEquals(10_000L, budget.categories.single { it.id == "rent" }.availableCents)
+        // Reading it writes nothing.
+        assertEquals(mapOf("power" to 3_000L, "rent" to 10_000L), db.budgets(month.toInt()))
+
+        // Never more than the source has, and never from a category into itself.
+        assertEquals(false, repository.coverPurchase("rent", "power", 10_001))
+        assertEquals(false, repository.coverPurchase("power", "power", 100))
+        assertEquals(false, repository.coverPurchase(null, "power", 100))
+        assertTrue(repository.coverPurchase("rent", "power", 1_500))
+        assertEquals(mapOf("power" to 4_500L, "rent" to 8_500L), db.budgets(month.toInt()))
+    }
+
     private fun withRepository(block: (ActuaRepository, Db) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val files = BudgetFileManager(context)

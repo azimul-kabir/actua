@@ -101,6 +101,7 @@ internal fun opensBesideManage(detail: DetailDestination): Boolean = when (detai
     DetailDestination.Reports,
     DetailDestination.Transactions,
     DetailDestination.EditTransaction,
+    DetailDestination.PurchaseCheck,
     DetailDestination.Search,
     DetailDestination.BudgetAutomation -> false
     else -> true

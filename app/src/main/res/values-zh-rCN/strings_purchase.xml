@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_menu">能买吗？</string>
+    <string name="purchase_title">能买吗？</string>
+    <string name="purchase_price">价格</string>
+    <string name="purchase_price_description">价格 %1$s</string>
+    <string name="purchase_edit_price">编辑价格</string>
+    <string name="purchase_price_hint">点按以输入价格</string>
+    <string name="purchase_take_photo">拍摄价签</string>
+    <string name="purchase_choose_image">选择图片</string>
+    <string name="purchase_photo_privacy">在此设备上识别。照片不会被保留或发送。</string>
+    <string name="purchase_reading">正在识别价格…</string>
+    <string name="purchase_no_price">照片中没有找到价格，请手动输入。</string>
+    <string name="purchase_photo_failed">无法识别这张照片，请手动输入价格。</string>
+    <string name="purchase_no_camera">没有可用的相机应用。</string>
+    <string name="purchase_prices_found">照片中的价格</string>
+    <string name="purchase_category">类别</string>
+    <string name="purchase_category_placeholder">选择类别</string>
+    <string name="purchase_start">填写价格和类别，查看购买后还剩多少。</string>
+    <string name="purchase_fits">在预算内</string>
+    <string name="purchase_short">还差 %1$s</string>
+    <string name="purchase_left">%2$s还会剩 %1$s</string>
+    <string name="purchase_left_after_bills">扣除本月尚未支付的款项后，%2$s还会剩 %1$s</string>
+    <string name="purchase_has">%1$s有 %2$s</string>
+    <string name="purchase_has_after_bills">扣除本月尚未支付的款项后，%1$s有 %2$s</string>
+    <string name="purchase_fits_on">用下个月已编入预算的金额，%1$s 就能买。</string>
+    <string name="purchase_safe_to_spend">每日可支出</string>
+    <string name="purchase_safe_change">现在 %1$s，购买后 %2$s</string>
+    <string name="purchase_bills">本月尚未支付</string>
+    <string name="purchase_bill_unnamed">计划付款</string>
+    <string name="purchase_cover_from">从以下来源补足</string>
+    <string name="purchase_to_budget">待预算</string>
+    <string name="purchase_to_spare">可用 %1$s</string>
+    <string name="purchase_no_cover">没有任何来源足以全额补足。您仍可在“预算”中在类别之间转移资金。</string>
+    <string name="purchase_add">添加为支出</string>
+    <string name="purchase_cover_and_add">补足并添加支出</string>
+    <string name="purchase_covering">正在补足购买金额</string>
+    <plurals name="purchase_bills_without_category">
+        <item quantity="other">本月有 %1$d 笔应付款项没有类别，因此未计入。</item>
+    </plurals>
+</resources>

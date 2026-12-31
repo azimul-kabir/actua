@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
@@ -131,7 +132,8 @@ internal fun ExpressiveAddButton(menu: AddMenuState, onQuickAdd: () -> Unit, mod
 
 /**
  * The open menu, drawn over the whole screen with everything behind it dimmed. Tapping outside or going back closes
- * it. [onAdd] opens the editor for a kind of transaction; [canScan] and [canAddAccount] add their own items.
+ * it. [onAdd] opens the editor for a kind of transaction; [canScan], [canAddAccount] and [onCheckPrice] add their own
+ * items.
  */
 @Composable
 internal fun AddMenuOverlay(
@@ -139,6 +141,7 @@ internal fun AddMenuOverlay(
     canScan: Boolean,
     canAddAccount: Boolean,
     onAdd: (Type) -> Unit,
+    onCheckPrice: (() -> Unit)? = null,
 ) {
     if (!menu.open) return
     var expanded by remember { mutableStateOf(false) }
@@ -198,6 +201,13 @@ internal fun AddMenuOverlay(
                     onClick = { close(); menu.newAccountRequested = true },
                     text = { Text(stringResource(R.string.add_menu_new_account)) },
                     icon = { AddMenuIcon(Icons.Outlined.CreditCard) },
+                )
+            }
+            if (onCheckPrice != null) {
+                FloatingActionButtonMenuItem(
+                    onClick = { menu.dismiss(); onCheckPrice() },
+                    text = { Text(stringResource(R.string.purchase_menu)) },
+                    icon = { AddMenuIcon(Icons.Outlined.Sell) },
                 )
             }
             if (canScan) {

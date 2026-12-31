@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_menu">これ買える？</string>
+    <string name="purchase_title">これ買える？</string>
+    <string name="purchase_price">価格</string>
+    <string name="purchase_price_description">価格 %1$s</string>
+    <string name="purchase_edit_price">価格を編集</string>
+    <string name="purchase_price_hint">タップして価格を入力</string>
+    <string name="purchase_take_photo">値札を撮影</string>
+    <string name="purchase_choose_image">画像を選択</string>
+    <string name="purchase_photo_privacy">このデバイス上で読み取ります。写真は保存も送信もされません。</string>
+    <string name="purchase_reading">価格を読み取り中…</string>
+    <string name="purchase_no_price">写真に価格が見つかりませんでした。手で入力してください。</string>
+    <string name="purchase_photo_failed">写真を読み取れませんでした。価格を手で入力してください。</string>
+    <string name="purchase_no_camera">利用できるカメラアプリがありません。</string>
+    <string name="purchase_prices_found">写真にある価格</string>
+    <string name="purchase_category">カテゴリ</string>
+    <string name="purchase_category_placeholder">カテゴリを選択</string>
+    <string name="purchase_start">価格とカテゴリを入力すると、買った後にいくら残るかが分かります。</string>
+    <string name="purchase_fits">予算内です</string>
+    <string name="purchase_short">%1$s足りません</string>
+    <string name="purchase_left">%2$sに%1$s残ります</string>
+    <string name="purchase_left_after_bills">今月これから支払う分を引いて、%2$sに%1$s残ります</string>
+    <string name="purchase_has">%1$sの残りは%2$sです</string>
+    <string name="purchase_has_after_bills">今月これから支払う分を引くと、%1$sの残りは%2$sです</string>
+    <string name="purchase_fits_on">来月分としてすでに割り当てた金額で、%1$sには買えます。</string>
+    <string name="purchase_safe_to_spend">1日に使える金額</string>
+    <string name="purchase_safe_change">現在 %1$s、購入後 %2$s</string>
+    <string name="purchase_bills">今月これから支払う分</string>
+    <string name="purchase_bill_unnamed">予定された支払い</string>
+    <string name="purchase_cover_from">補う元</string>
+    <string name="purchase_to_budget">未割り当て</string>
+    <string name="purchase_to_spare">%1$sの余裕あり</string>
+    <string name="purchase_no_cover">全額を補えるものがありません。予算画面でカテゴリ間のお金を移動できます。</string>
+    <string name="purchase_add">支出として追加</string>
+    <string name="purchase_cover_and_add">補って支出を追加</string>
+    <string name="purchase_covering">購入分の補填</string>
+    <plurals name="purchase_bills_without_category">
+        <item quantity="other">今月の支払い%1$d件はカテゴリがないため、ここでは計算に入れていません。</item>
+    </plurals>
+</resources>

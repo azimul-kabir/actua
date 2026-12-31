@@ -234,6 +234,9 @@ total:
 - The camera app (not Actua) takes the photo, so Actua does not ask for camera permission.
 - Latin, Chinese, Japanese, Korean and Devanagari scripts are read. Receipts in Cyrillic,
   Arabic, Hebrew, Thai, Greek or Bangla may be read badly or not at all.
+- **Can I buy this?** reads the price on a photo in the same way, on your phone only, and never
+  with AI. The photo you take is deleted as soon as it is read and is never kept with a
+  transaction. The category you last checked is remembered on this device only.
 - Receipt scanning is in the Google Play version and in the GitHub Releases APK
   (`Actua-v<version>.apk`).
 

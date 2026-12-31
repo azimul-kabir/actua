@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_menu">Posso comprarlo?</string>
+    <string name="purchase_title">Posso comprarlo?</string>
+    <string name="purchase_price">Prezzo</string>
+    <string name="purchase_price_description">Prezzo: %1$s</string>
+    <string name="purchase_edit_price">Modifica prezzo</string>
+    <string name="purchase_price_hint">Tocca per inserire un prezzo</string>
+    <string name="purchase_take_photo">Fotografa il prezzo</string>
+    <string name="purchase_choose_image">Scegli un’immagine</string>
+    <string name="purchase_photo_privacy">Letta su questo dispositivo. La foto non viene salvata né inviata.</string>
+    <string name="purchase_reading">Lettura del prezzo…</string>
+    <string name="purchase_no_price">Nessun prezzo trovato nella foto. Inseriscilo a mano.</string>
+    <string name="purchase_photo_failed">Impossibile leggere la foto. Inserisci il prezzo a mano.</string>
+    <string name="purchase_no_camera">Nessuna app della fotocamera disponibile.</string>
+    <string name="purchase_prices_found">Prezzi nella foto</string>
+    <string name="purchase_category">Categoria</string>
+    <string name="purchase_category_placeholder">Scegli una categoria</string>
+    <string name="purchase_start">Aggiungi un prezzo e una categoria per vedere quanto resterebbe dopo l’acquisto.</string>
+    <string name="purchase_fits">Rientra nel budget</string>
+    <string name="purchase_short">Mancano %1$s</string>
+    <string name="purchase_left">Resterebbero %1$s in %2$s</string>
+    <string name="purchase_left_after_bills">Resterebbero %1$s in %2$s dopo i pagamenti ancora dovuti questo mese</string>
+    <string name="purchase_has">%1$s ha %2$s</string>
+    <string name="purchase_has_after_bills">%1$s ha %2$s dopo i pagamenti ancora dovuti questo mese</string>
+    <string name="purchase_fits_on">Rientra il %1$s, con quanto già assegnato per il prossimo mese.</string>
+    <string name="purchase_safe_to_spend">Disponibile da spendere al giorno</string>
+    <string name="purchase_safe_change">%1$s ora, %2$s dopo l’acquisto</string>
+    <string name="purchase_bills">Ancora da pagare questo mese</string>
+    <string name="purchase_bill_unnamed">Pagamento pianificato</string>
+    <string name="purchase_cover_from">Copri da</string>
+    <string name="purchase_to_budget">Da assegnare</string>
+    <string name="purchase_to_spare">%1$s disponibili</string>
+    <string name="purchase_no_cover">Niente basta a coprire tutto. Puoi comunque spostare denaro tra le categorie in Budget.</string>
+    <string name="purchase_add">Aggiungi come spesa</string>
+    <string name="purchase_cover_and_add">Copri e aggiungi spesa</string>
+    <string name="purchase_covering">Copertura dell’acquisto</string>
+    <plurals name="purchase_bills_without_category">
+        <item quantity="one">%1$d pagamento in scadenza questo mese non ha una categoria, quindi non è conteggiato qui.</item>
+        <item quantity="many">%1$d pagamenti in scadenza questo mese non hanno una categoria, quindi non sono conteggiati qui.</item>
+        <item quantity="other">%1$d pagamenti in scadenza questo mese non hanno una categoria, quindi non sono conteggiati qui.</item>
+    </plurals>
+</resources>

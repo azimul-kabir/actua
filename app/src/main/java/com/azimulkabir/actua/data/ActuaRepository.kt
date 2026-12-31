@@ -27,12 +27,16 @@ import com.azimulkabir.actua.data.budget.BudgetAverages
 import com.azimulkabir.actua.data.budget.BudgetMovementNote
 import com.azimulkabir.actua.data.budget.PayeeSuggestions
 import com.azimulkabir.actua.data.budget.ActualBudgetWriter
+import com.azimulkabir.actua.data.insights.InsightsEngine
 import com.azimulkabir.actua.data.insights.SavedReport
 import com.azimulkabir.actua.data.insights.SavedReportList
 import com.azimulkabir.actua.data.insights.SavedReports
 import com.azimulkabir.actua.data.preferences.BudgetDisplayFormats
 import com.azimulkabir.actua.data.preferences.RatingPromptPreferences
 import com.azimulkabir.actua.data.preferences.SupportPromptPreferences
+import com.azimulkabir.actua.data.purchase.PurchaseBill
+import com.azimulkabir.actua.data.purchase.PurchaseBudget
+import com.azimulkabir.actua.data.purchase.PurchaseCategory
 import com.azimulkabir.actua.data.receipts.ReceiptKeepResult
 import com.azimulkabir.actua.data.receipts.ReceiptPhoto
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
@@ -3304,19 +3308,120 @@ class ActuaRepository(context: Context) {
             groups.firstOrNull { it.name == fromGroup }?.categories?.firstOrNull { it.name == fromCategory } ?: return false
         val to = if (toGroup == null || toCategory == null) null else
             groups.firstOrNull { it.name == toGroup }?.categories?.firstOrNull { it.name == toCategory } ?: return false
+        moveBudget(db, month, from?.let { it.id to it.name }, to?.let { it.id to it.name }, amountCents, kind)
+        return true
+    }
+
+    /** Moves [amountCents] between two categories given as (id, name); a null end is To Budget. */
+    private fun moveBudget(
+        db: ActualBudgetDatabase, month: String, from: Pair<String, String>?, to: Pair<String, String>?,
+        amountCents: Long, kind: BudgetMoveKind,
+    ) {
         val noteEnds: Pair<String, String>? = when (kind) {
             BudgetMoveKind.FROM_TO_BUDGET -> null
-            BudgetMoveKind.COVER_OVERBUDGETED -> from?.let { it.name to BudgetMovementNote.OVERBUDGETED }
+            BudgetMoveKind.COVER_OVERBUDGETED -> from?.let { it.second to BudgetMovementNote.OVERBUDGETED }
             BudgetMoveKind.TRANSFER -> when {
-                from != null -> from.name to (to?.name ?: BudgetMovementNote.TO_BUDGET)
-                to != null && targetIsOverspent(db, month, to.id) -> BudgetMovementNote.TO_BUDGET to to.name
+                from != null -> from.second to (to?.second ?: BudgetMovementNote.TO_BUDGET)
+                to != null && targetIsOverspent(db, month, to.first) -> BudgetMovementNote.TO_BUDGET to to.second
                 else -> null
             }
         }
         val noteLine = noteEnds?.let { (fromName, toName) ->
             BudgetMovementNote.line(amountCents, fromName, toName, db.defaultCurrencyCode(), java.time.LocalDate.now())
         }
-        actualBudgets!!.transfer(month, from?.id, to?.id, amountCents, noteLine)
+        actualBudgets!!.transfer(month, from?.first, to?.first, amountCents, noteLine)
+    }
+
+    /**
+     * What "Can I buy this?" checks a price against, for the budget month [today] is in. Blocking, and only reads.
+     * Null without an open budget.
+     */
+    fun purchaseBudget(today: java.time.LocalDate = java.time.LocalDate.now()): PurchaseBudget? {
+        val db = actualDatabase ?: return null
+        val months = db.budgetMonths()
+        val month = months.monthOf(today)
+        val nextMonth = month.plusMonths(1)
+        val monthStart = months.startOf(month)
+        val monthEnd = months.endOf(month)
+        val nextMonthEnd = months.endOf(nextMonth)
+        val budget = db.fetchBudgetMonth(month.toString())
+        val next = runCatching { db.fetchBudgetMonth(nextMonth.toString()) }.getOrNull()
+        val nextById = next?.let { it.categories + it.hiddenCategories }.orEmpty().associateBy { it.categoryId }
+
+        val open = db.fetchScheduleSummaries().filterNot { it.completed }
+        val paidIds = db.fetchPaidScheduleIds(open)
+        val paymentDates = db.fetchSchedulePaymentDates(open.map { it.id })
+        val payees = db.fetchPayees().associateBy { it.id }
+        val offBudgetAccounts = db.fetchAccounts().filter { it.offBudget }.mapTo(mutableSetOf()) { it.id }
+        val bills = open.flatMap { schedule ->
+            val outCents = -schedule.postAmount
+            // Money moving between accounts, or out of an off-budget one, is never spent from a category.
+            val counts = outCents > 0 && schedule.accountId !in offBudgetAccounts &&
+                (schedule.categoryId != null || payees[schedule.payeeId]?.transferAccountId == null)
+            if (!counts) return@flatMap emptyList<PurchaseBill>()
+            // Starts at the schedule's next date, which is in the past when a payment was missed.
+            val occurrences = when (val condition = schedule.dateCondition) {
+                is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Fixed -> listOf(condition.day)
+                is com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring -> schedule.nextDate?.let {
+                    ScheduleRecurrence.upcomingDates(condition.config, 70, it)
+                }.orEmpty()
+                else -> emptyList()
+            }.map { it.localDate }.filter { !it.isBefore(monthStart) && !it.isAfter(nextMonthEnd) }
+            com.azimulkabir.actua.data.insights.InsightSchedule.unpaidDates(
+                occurrences,
+                paymentDates = paymentDates[schedule.id].orEmpty().mapTo(mutableSetOf()) { it.localDate },
+                nextDate = schedule.nextDate?.localDate,
+                nextDatePaid = schedule.id in paidIds,
+            ).map { date ->
+                PurchaseBill(
+                    categoryId = schedule.categoryId,
+                    name = schedule.name?.takeIf(String::isNotBlank) ?: payees[schedule.payeeId]?.name.orEmpty(),
+                    date = date,
+                    cents = outCents,
+                )
+            }
+        }
+        return PurchaseBudget(
+            categories = (budget.categories + budget.hiddenCategories).map { line ->
+                val nextLine = nextById[line.categoryId]
+                PurchaseCategory(
+                    id = line.categoryId,
+                    name = line.categoryName,
+                    availableCents = line.availableCents,
+                    hidden = line.hidden || line.groupHidden,
+                    // Tracking budgets carry a balance over only with rollover on; envelope budgets always carry money left.
+                    carriesMoney = line.carryoverEnabled || !budget.isTracking,
+                    carriesOverspending = line.carryoverEnabled,
+                    nextBudgetedCents = nextLine?.budgetedCents ?: 0L,
+                    nextSpentCents = nextLine?.spentCents ?: 0L,
+                )
+            },
+            bills = bills,
+            toBudgetCents = budget.toBudgetCents,
+            outlook = InsightsEngine(insightsData(today)).monthOutlook(),
+            monthEnd = monthEnd,
+            nextMonthStart = months.startOf(nextMonth),
+        )
+    }
+
+    /**
+     * Moves [amountCents] into category [toCategoryId] from another category, or from To Budget when
+     * [fromCategoryId] is null. Checks the current balance first, so it never takes more than there is.
+     */
+    fun coverPurchase(fromCategoryId: String?, toCategoryId: String, amountCents: Long): Boolean {
+        val db = actualDatabase ?: return false
+        val month = currentMonth()
+        val budget = db.fetchBudgetMonth(month)
+        val lines = (budget.categories + budget.hiddenCategories).associateBy { it.categoryId }
+        val to = lines[toCategoryId] ?: return false
+        val from = fromCategoryId?.let { lines[it] ?: return false }
+        val available = (if (from != null) from.availableCents else budget.toBudgetCents) ?: return false
+        if (amountCents <= 0 || amountCents > available || from?.categoryId == toCategoryId) return false
+        // Only a cover of an overspent category is noted when it comes from To Budget, as in Actual.
+        moveBudget(
+            db, month, from?.let { it.categoryId to it.categoryName }, to.categoryId to to.categoryName,
+            amountCents, BudgetMoveKind.TRANSFER,
+        )
         return true
     }
 
