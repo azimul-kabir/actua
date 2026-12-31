@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">Belege mit Fristen</string>
+    <string name="receipt_dates_description">Rückgabefristen und Garantien</string>
+    <string name="receipt_dates_add">Rückgabe- oder Garantiedatum hinzufügen</string>
+    <string name="receipt_dates_sheet_title">Rückgabe und Garantie</string>
+    <string name="receipt_dates_return_by">Rückgabe bis %1$s</string>
+    <string name="receipt_dates_warranty_until">Garantie bis %1$s</string>
+    <string name="receipt_dates_return">Rückgabe bis</string>
+    <string name="receipt_dates_warranty">Garantie bis</string>
+    <string name="receipt_dates_not_set">Nicht festgelegt</string>
+    <string name="receipt_dates_choose">Datum wählen</string>
+    <string name="receipt_dates_remove">Entfernen</string>
+    <string name="receipt_dates_about">Actua erinnert dich 3 Tage vor dem Rückgabedatum und 3 Wochen vor dem Ende der Garantie. Diese Daten bleiben mit dem Foto auf diesem Handy und werden nicht synchronisiert.</string>
+    <string name="receipt_dates_reminders_off">Benachrichtigungen sind aus, daher kommen keine Erinnerungen</string>
+    <string name="receipt_dates_turn_on">Einschalten</string>
+    <string name="receipt_dates_upcoming">Demnächst</string>
+    <string name="receipt_dates_past">Abgelaufen</string>
+    <string name="receipt_dates_none">Keine Belege mit Fristen</string>
+    <string name="receipt_dates_none_hint">Öffne eine Transaktion mit Belegfoto, um ein Rückgabe- oder Garantiedatum hinzuzufügen.</string>
+    <string name="receipt_dates_channel">Erinnerungen an Rückgabe und Garantie</string>
+    <string name="receipt_dates_open_receipt">Tippen, um den Beleg zu sehen</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d Jahr</item>
+        <item quantity="other">%1$d Jahre</item>
+    </plurals>
+</resources>

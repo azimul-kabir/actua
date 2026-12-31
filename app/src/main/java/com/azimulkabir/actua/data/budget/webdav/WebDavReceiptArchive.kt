@@ -2,6 +2,7 @@ package com.azimulkabir.actua.data.budget.webdav
 
 import com.azimulkabir.actua.data.budget.BudgetArchivePolicy
 import com.azimulkabir.actua.data.budget.backup.BackupStorage
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -13,9 +14,14 @@ import java.util.zip.ZipOutputStream
 /** WebDAV extends the standard budget ZIP with receipt files, before ACTUABKP encryption. */
 internal object WebDavReceiptArchive {
     private const val PREFIX = "ReceiptPhotos/"
+
+    /** Outside [PREFIX], where versions without receipt dates accept only photos. They read past this entry. */
+    private const val DATES = "receipt-dates.json"
+    private const val MAX_DATES_BYTES = 16L * 1024 * 1024
     private val photoName = Regex("[A-Za-z0-9._-]{1,128}\\.jpg")
 
-    fun write(budget: File, photos: Map<String, () -> InputStream>, output: File) {
+    /** [dates] is [com.azimulkabir.actua.data.receipts.ReceiptDateStore]'s text, or null when no receipt has any. */
+    fun write(budget: File, photos: Map<String, () -> InputStream>, output: File, dates: String? = null) {
         var budgetBytes = 0L
         ZipOutputStream(BackupStorage.open(output).buffered()).use { zip ->
             ZipFile(budget).use { source ->
@@ -37,13 +43,22 @@ internal object WebDavReceiptArchive {
                 open().use { copy(it, zip) }
                 zip.closeEntry()
             }
+            if (dates != null) {
+                zip.putNextEntry(ZipEntry(DATES))
+                zip.write(dates.toByteArray())
+                zip.closeEntry()
+            }
         }
     }
 
-    /** Validates the entire ZIP and stages photos before the budget restore can change any live files. */
-    fun extract(archive: File, photos: File) {
+    /**
+     * Validates the entire ZIP and stages photos before the budget restore can change any live files. Returns the
+     * receipt dates' text, or null when the backup has none.
+     */
+    fun extract(archive: File, photos: File): String? {
         check(photos.mkdirs() || photos.isDirectory)
         var budgetBytes = 0L
+        var dates: String? = null
         val seen = mutableSetOf<String>()
         val budgetEntries = mutableSetOf<String>()
         ZipFile(archive).use { zip ->
@@ -62,6 +77,14 @@ internal object WebDavReceiptArchive {
                 if (receipt) require(!entry.isDirectory && validPhotoName(name)) { "Invalid receipt entry" }
                 require(entry.size >= 0) { "Missing backup entry size" }
                 if (receipt) BackupStorage.requireSpace(photos, entry.size)
+                if (entry.name == DATES) {
+                    val text = ByteArrayOutputStream()
+                    val datesCrc = CRC32()
+                    val count = zip.getInputStream(entry).use { copy(it, text, minOf(entry.size, MAX_DATES_BYTES), datesCrc) }
+                    require(count == entry.size && datesCrc.value == entry.crc) { "Corrupt backup entry" }
+                    dates = text.toString(Charsets.UTF_8.name())
+                    continue
+                }
                 val crc = CRC32()
                 zip.getInputStream(entry).use { input ->
                     val count = if (receipt) BackupStorage.open(File(photos, name)).use {
@@ -73,6 +96,7 @@ internal object WebDavReceiptArchive {
             }
         }
         require(budgetEntries == setOf("db.sqlite", "metadata.json")) { "Missing budget entries" }
+        return dates
     }
 
     private fun validPhotoName(name: String): Boolean =

@@ -57,6 +57,7 @@ class ReceiptPhotoStore(context: Context) {
     private val appContext = context.applicationContext
     private val root = File(context.applicationContext.filesDir, DIRECTORY)
     private val folder = ReceiptPhotoFolder(context)
+    private val dates = ReceiptDateStore(context)
 
     /** The kept photo of [transactionId] in [budgetId], from the chosen folder or private storage, or null. */
     fun photo(budgetId: String, transactionId: String): ReceiptPhoto? {
@@ -112,8 +113,12 @@ class ReceiptPhotoStore(context: Context) {
         }
     }
 
-    /** Deletes the photo of [transactionId] from private storage and the chosen folder; a no-op when there is none. */
+    /**
+     * Deletes the photo of [transactionId], and its return and warranty dates, from private storage and the chosen
+     * folder; a no-op when there is none.
+     */
     fun delete(budgetId: String, transactionId: String) {
+        dates.set(budgetId, transactionId, null)
         fileFor(budgetId, transactionId)?.delete()
         if (isSafeName(budgetId) && isSafeName(transactionId)) {
             folder.usableTree()?.let { folder.delete(it, budgetId, transactionId) }
@@ -123,7 +128,7 @@ class ReceiptPhotoStore(context: Context) {
     /**
      * Gives the photo of [fromId] to [toId], for when [fromId] is merged into [toId] and deleted. When [toId]
      * already has a photo it is kept and the photo of [fromId] is deleted, so no photo is left without its
-     * transaction. The moved photo goes where [keepPreferred] puts new photos. Returns true when [toId] gained
+     * transaction. The photo's dates go with it. The moved photo goes where [keepPreferred] puts new photos. Returns true when [toId] gained
      * a photo. Blocking: call it off the main thread.
      */
     fun move(budgetId: String, fromId: String, toId: String): Boolean {
@@ -147,7 +152,10 @@ class ReceiptPhotoStore(context: Context) {
         val moved = keepPreferred(budgetId, toId, pending) != ReceiptKeepResult.FAILED
         pending.delete()
         // The photo stays with the deleted id when it could not be moved, so a later attempt can still find it.
-        if (moved) delete(budgetId, fromId)
+        if (moved) {
+            dates.dates(budgetId, fromId)?.let { dates.set(budgetId, toId, it) }
+            delete(budgetId, fromId)
+        }
         return moved
     }
 
@@ -181,8 +189,11 @@ class ReceiptPhotoStore(context: Context) {
      * Installs validated photos in private storage by directory rename, rolling back if the budget restore
      * fails. Merge preserves photos missing from older backups. Private copies take precedence over SAF copies
      * so restore never needs to overwrite a user's external files or depend on a folder permission grant.
+     * [restoredDates] of the restored photos are installed and rolled back with them.
      */
-    fun <T> withRestoredPhotos(budgetId: String, photos: File, restoreBudget: () -> T): T {
+    fun <T> withRestoredPhotos(
+        budgetId: String, photos: File, restoredDates: Map<String, ReceiptDates> = emptyMap(), restoreBudget: () -> T,
+    ): T {
         val restoredPhotos = photos.listFiles() ?: error("Cannot read staged receipts")
         if (restoredPhotos.isEmpty()) return restoreBudget()
         val destination = directoryFor(budgetId) ?: error("Invalid receipt budget id")
@@ -203,6 +214,8 @@ class ReceiptPhotoStore(context: Context) {
                 require(photo.isFile && photo.extension == "jpg" && isSafeName(photo.nameWithoutExtension))
                 photo.copyTo(File(staged, photo.name), overwrite = true)
             }
+            val restoredIds = restoredPhotos.mapTo(mutableSetOf()) { it.nameWithoutExtension }
+            ReceiptDateStore.write(staged, ReceiptDateStore.read(staged) + restoredDates.filterKeys { it in restoredIds })
             if (destination.exists()) {
                 check(destination.renameTo(previous)) { "Cannot preserve receipt photos" }
                 movedPrevious = true

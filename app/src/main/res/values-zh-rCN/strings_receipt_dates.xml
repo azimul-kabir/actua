@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">有期限的收据</string>
+    <string name="receipt_dates_description">退货期限和保修期</string>
+    <string name="receipt_dates_add">添加退货或保修日期</string>
+    <string name="receipt_dates_sheet_title">退货与保修</string>
+    <string name="receipt_dates_return_by">退货截止 %1$s</string>
+    <string name="receipt_dates_warranty_until">保修至 %1$s</string>
+    <string name="receipt_dates_return">退货截止日期</string>
+    <string name="receipt_dates_warranty">保修截止日期</string>
+    <string name="receipt_dates_not_set">未设置</string>
+    <string name="receipt_dates_choose">选择日期</string>
+    <string name="receipt_dates_remove">移除</string>
+    <string name="receipt_dates_about">Actua 会在退货截止前 3 天和保修到期前 3 周提醒您。这些日期与照片一起保存在此手机上，不会同步。</string>
+    <string name="receipt_dates_reminders_off">通知已关闭，不会收到提醒</string>
+    <string name="receipt_dates_turn_on">开启</string>
+    <string name="receipt_dates_upcoming">即将到期</string>
+    <string name="receipt_dates_past">已过期</string>
+    <string name="receipt_dates_none">没有带期限的收据</string>
+    <string name="receipt_dates_none_hint">打开带有收据照片的交易，即可添加退货或保修日期。</string>
+    <string name="receipt_dates_channel">退货和保修提醒</string>
+    <string name="receipt_dates_open_receipt">点按查看收据</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="other">%1$d 年</item>
+    </plurals>
+</resources>

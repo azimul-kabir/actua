@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">Recibos con fechas</string>
+    <string name="receipt_dates_description">Plazos de devolución y garantías</string>
+    <string name="receipt_dates_add">Añadir fecha de devolución o garantía</string>
+    <string name="receipt_dates_sheet_title">Devolución y garantía</string>
+    <string name="receipt_dates_return_by">Devolver antes del %1$s</string>
+    <string name="receipt_dates_warranty_until">Garantía hasta el %1$s</string>
+    <string name="receipt_dates_return">Fecha límite de devolución</string>
+    <string name="receipt_dates_warranty">Fin de la garantía</string>
+    <string name="receipt_dates_not_set">Sin definir</string>
+    <string name="receipt_dates_choose">Elegir una fecha</string>
+    <string name="receipt_dates_remove">Quitar</string>
+    <string name="receipt_dates_about">Actua te avisa 3 días antes de la fecha de devolución y 3 semanas antes de que termine la garantía. Estas fechas se quedan en este teléfono con la foto y no se sincronizan.</string>
+    <string name="receipt_dates_reminders_off">Las notificaciones están desactivadas, así que no llegarán recordatorios</string>
+    <string name="receipt_dates_turn_on">Activar</string>
+    <string name="receipt_dates_upcoming">Próximas</string>
+    <string name="receipt_dates_past">Pasadas</string>
+    <string name="receipt_dates_none">No hay recibos con fechas</string>
+    <string name="receipt_dates_none_hint">Abre una transacción con foto del recibo para añadir una fecha de devolución o garantía.</string>
+    <string name="receipt_dates_channel">Recordatorios de devolución y garantía</string>
+    <string name="receipt_dates_open_receipt">Toca para ver el recibo</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d año</item>
+        <item quantity="many">%1$d años</item>
+        <item quantity="other">%1$d años</item>
+    </plurals>
+</resources>

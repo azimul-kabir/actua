@@ -267,6 +267,11 @@ it on after each scan:
   over copies in the selected external folder.
 - Deleting the transaction deletes its photo, and removing a budget from the device
   deletes that budget's photos.
+- A kept receipt can have a "Return by" and a "Warranty until" date, set from the transaction's
+  details. The dates are stored next to the private photos on this phone, follow the photo into
+  encrypted WebDAV backups and are deleted with it. They never enter Actual sync, standard exports,
+  or local and Google Drive backups. Reminders are planned on the phone; they name the payee and the
+  date, never an amount, and a lock screen that hides sensitive content shows neither.
 - The app lock protects the photo while it is inside Actua. Actua includes it in WebDAV backups when you configure that destination.
 
 ### Choosing a receipt photo folder

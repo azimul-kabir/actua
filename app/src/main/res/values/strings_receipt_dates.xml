@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="receipt_dates_title">Receipts with dates</string>
+    <string name="receipt_dates_description">Return windows and warranties</string>
+    <string name="receipt_dates_add">Add return or warranty date</string>
+    <string name="receipt_dates_sheet_title">Return and warranty</string>
+    <string name="receipt_dates_return_by">Return by %1$s</string>
+    <string name="receipt_dates_warranty_until">Warranty until %1$s</string>
+    <string name="receipt_dates_return">Return by</string>
+    <string name="receipt_dates_warranty">Warranty until</string>
+    <string name="receipt_dates_not_set">Not set</string>
+    <string name="receipt_dates_choose">Choose a date</string>
+    <string name="receipt_dates_remove">Remove</string>
+    <string name="receipt_dates_about">Actua reminds you 3 days before a return date and 3 weeks before a warranty ends. These dates stay on this phone with the photo and don’t sync.</string>
+    <string name="receipt_dates_reminders_off">Notifications are off, so no reminders will come</string>
+    <string name="receipt_dates_turn_on">Turn on</string>
+    <string name="receipt_dates_upcoming">Coming up</string>
+    <string name="receipt_dates_past">Past</string>
+    <string name="receipt_dates_none">No receipts with dates</string>
+    <string name="receipt_dates_none_hint">Open a transaction with a receipt photo to add a return or warranty date.</string>
+    <string name="receipt_dates_channel">Return and warranty reminders</string>
+    <string name="receipt_dates_open_receipt">Tap to see the receipt</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+</resources>

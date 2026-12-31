@@ -45,6 +45,7 @@ Actua is an independent community project and is not affiliated with or endorsed
 - On-device receipt scanning, plus optional AI you enable with your own key or local server, with consent before each request ([what is sent](PRIVACY.md#optional-ai-features))
 - Can I buy this?: photograph or type a price and see what is left in its category after the bills still due
 - Say it: tap a tile, shortcut or widget button and speak a purchase, read on your phone without AI
+- Return and warranty reminders for transactions with a kept receipt photo
 - Subscription watch: repeating charges with their yearly cost, price rises and new or missing charges
 - Scheduled transactions, a Bills calendar, credit cards, and loans with a payoff planner
 - Dashboards and custom reports, with a full-screen list of the transactions behind each chart

@@ -4,8 +4,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.azimulkabir.actua.data.budget.BackupService
 import com.azimulkabir.actua.data.budget.BudgetFileManager
 import com.azimulkabir.actua.data.budget.backup.BudgetRestoreSink
+import com.azimulkabir.actua.data.receipts.ReceiptDateStore
+import com.azimulkabir.actua.data.receipts.ReceiptDates
 import com.azimulkabir.actua.data.receipts.ReceiptPhotoStore
 import java.io.File
+import java.time.LocalDate
 import java.util.UUID
 import java.util.zip.ZipFile
 import org.junit.After
@@ -17,6 +20,7 @@ class WebDavReceiptRestoreTest {
     private val files = BudgetFileManager(context)
     private val service = BackupService(context, files)
     private val photos = ReceiptPhotoStore(context)
+    private val dates = ReceiptDateStore(context)
     private val sink = WebDavReceiptRestoreSink(context, files, BudgetRestoreSink(files, service))
     private val budgets = mutableListOf<String>()
     private val work = File(context.cacheDir, "receipt-test-${UUID.randomUUID()}").apply { mkdirs() }
@@ -35,7 +39,7 @@ class WebDavReceiptRestoreTest {
         return File(work, "${UUID.randomUUID()}.zip").also { target ->
             WebDavReceiptArchive.write(archive, photos.backupPhotos(id).mapValues { (_, photo) ->
                 { photo.open(context)!! }
-            }, target)
+            }, target, dates.all(id).takeIf { it.isNotEmpty() }?.let(ReceiptDateStore::encode))
         }
     }
 
@@ -63,6 +67,30 @@ class WebDavReceiptRestoreTest {
         files.backupsDirectory(id).listFiles()!!.filter { it.extension == "zip" }.forEach { backup ->
             ZipFile(backup).use { zip -> assertFalse(zip.entries().asSequence().any { it.name.startsWith("ReceiptPhotos/") }) }
         }
+    }
+
+    @Test fun datesComeBackWithTheirPhotosAndLeaveWithThem() {
+        val id = budget()
+        val backedUp = ReceiptDates(returnBy = LocalDate.of(2027, 1, 14), warrantyUntil = LocalDate.of(2028, 12, 31))
+        val local = ReceiptDates(returnBy = LocalDate.of(2027, 2, 1))
+        keep(id, "txn", "receipt")
+        assertTrue(dates.set(id, "txn", backedUp))
+        val archive = bundle(id)
+        photos.delete(id, "txn")
+        assertNull(dates.dates(id, "txn"))
+        keep(id, "other", "kept later")
+        assertTrue(dates.set(id, "other", local))
+
+        archive.inputStream().use { sink.restoreInto(id, it) }
+        assertEquals(mapOf("txn" to backedUp, "other" to local), dates.all(id))
+        val imported = archive.inputStream().use(sink::importAsNew).also { budgets += it.id }
+        assertEquals(mapOf("txn" to backedUp), dates.all(imported.id))
+        files.backupsDirectory(id).listFiles()!!.filter { it.extension == "zip" }.forEach { backup ->
+            ZipFile(backup).use { zip -> assertNull(zip.getEntry("receipt-dates.json")) }
+        }
+
+        assertTrue(photos.move(id, "txn", "merged"))
+        assertEquals(mapOf("merged" to backedUp, "other" to local), dates.all(id))
     }
 
     @Test fun failedBudgetValidationRollsBackPhotosAndLegacyRestorePreservesThem() {

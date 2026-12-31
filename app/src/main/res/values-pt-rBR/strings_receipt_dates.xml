@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_dates_title">Recibos com prazos</string>
+    <string name="receipt_dates_description">Prazos de devolução e garantias</string>
+    <string name="receipt_dates_add">Adicionar data de devolução ou garantia</string>
+    <string name="receipt_dates_sheet_title">Devolução e garantia</string>
+    <string name="receipt_dates_return_by">Devolver até %1$s</string>
+    <string name="receipt_dates_warranty_until">Garantia até %1$s</string>
+    <string name="receipt_dates_return">Prazo de devolução</string>
+    <string name="receipt_dates_warranty">Fim da garantia</string>
+    <string name="receipt_dates_not_set">Não definido</string>
+    <string name="receipt_dates_choose">Escolher uma data</string>
+    <string name="receipt_dates_remove">Remover</string>
+    <string name="receipt_dates_about">O Actua avisa 3 dias antes da data de devolução e 3 semanas antes do fim da garantia. Essas datas ficam neste telefone com a foto e não são sincronizadas.</string>
+    <string name="receipt_dates_reminders_off">As notificações estão desativadas, então nenhum lembrete chegará</string>
+    <string name="receipt_dates_turn_on">Ativar</string>
+    <string name="receipt_dates_upcoming">Próximos</string>
+    <string name="receipt_dates_past">Vencidos</string>
+    <string name="receipt_dates_none">Nenhum recibo com prazo</string>
+    <string name="receipt_dates_none_hint">Abra uma transação com foto do recibo para adicionar uma data de devolução ou garantia.</string>
+    <string name="receipt_dates_channel">Lembretes de devolução e garantia</string>
+    <string name="receipt_dates_open_receipt">Toque para ver o recibo</string>
+    <plurals name="receipt_dates_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="receipt_dates_years">
+        <item quantity="one">%1$d ano</item>
+        <item quantity="many">%1$d anos</item>
+        <item quantity="other">%1$d anos</item>
+    </plurals>
+</resources>

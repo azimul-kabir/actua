@@ -56,6 +56,22 @@ class WebDavReceiptArchiveTest {
         assertEquals("receipt", File(photos, "txn.jpg").readText())
     }
 
+    @Test fun receiptDatesTravelOutsideThePhotoFolder() {
+        val budget = archive("db.sqlite" to "database", "metadata.json" to "metadata")
+        val bundle = temporary.newFile()
+        WebDavReceiptArchive.write(budget, mapOf("txn-1" to { "jpeg".byteInputStream() }), bundle, dates = "{\"txn-1\":{}}")
+        val photos = temporary.newFolder()
+        assertEquals("{\"txn-1\":{}}", WebDavReceiptArchive.extract(bundle, photos))
+        assertEquals(listOf("txn-1.jpg"), photos.listFiles()!!.map { it.name })
+        // Older versions reject anything but photos in that folder, and read past entries outside it.
+        java.util.zip.ZipFile(bundle).use { zip ->
+            assertEquals(
+                listOf("ReceiptPhotos/txn-1.jpg"),
+                zip.entries().asSequence().map { it.name }.filter { it.startsWith("ReceiptPhotos/") }.toList(),
+            )
+        }
+    }
+
     @Test fun legacyBudgetArchiveHasNoPhotos() {
         val photos = temporary.newFolder()
         WebDavReceiptArchive.extract(archive("db.sqlite" to "db", "metadata.json" to "{}"), photos)
