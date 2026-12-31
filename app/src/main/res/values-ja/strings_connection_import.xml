@@ -414,6 +414,9 @@
     <string name="payee_locations_copy_hint">場所をタップすると座標をコピーできます。</string>
     <string name="payee_locations_copy_action">座標をコピー</string>
     <string name="payee_locations_copied">座標をコピーしました。</string>
+    <string name="edit_location">場所を編集</string>
+    <string name="payee_locations_coordinates">緯度, 経度</string>
+    <string name="payee_locations_coordinates_help">緯度（−90～90）、経度（−180～180）の順に入力します。小数点には「.」を使います。</string>
     <string name="clear_all">すべてクリア</string>
     <string name="delete_location">場所を削除</string>
     <string name="delete_one_payee_location">%1$sの保存済みの場所を削除しますか？</string>

@@ -54,6 +54,22 @@ class PayeeLocationDatabaseTest {
         assertEquals(2, writes)
     }
 
+    @Test fun updateMovesALocationWithTwoCrdtMessages() = withDatabase { database, file ->
+        var writes = 0
+        val writer = PayeeLocationWriter(database, "aaaaaaaaaaaaaaaa", sequenceIds(), { 1_751_760_000_000 }, { writes++ })
+        val recorded = writer.record("near", Coordinates(-33.85, 151.21))!!
+
+        assertTrue(writer.update(recorded.id, Coordinates(51.5, -0.12)))
+        assertEquals(recorded.copy(latitude = 51.5, longitude = -0.12), database.fetchPayeeLocations("near").single())
+        assertEquals(7, messageCount(file, recorded.id))
+        assertEquals(2, writes)
+
+        assertFalse(writer.update("missing", Coordinates(0.0, 0.0)))
+        assertTrue(writer.delete(recorded.id))
+        assertFalse(writer.update(recorded.id, Coordinates(0.0, 0.0)))
+        assertEquals(3, writes)
+    }
+
     @Test fun compatibilityGateAndBulkDeletionUseSynchronizedTombstones() = withDatabase { database, file ->
         assertTrue(database.payeeLocationWritesSupported())
         val writer = PayeeLocationWriter(

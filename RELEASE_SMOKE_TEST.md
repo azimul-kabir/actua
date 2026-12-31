@@ -185,6 +185,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] With recording enabled, save an ordinary transaction and verify its location appears under Manage → Privacy & Security → Payee Locations.
 - [ ] In Payee Locations, tap a saved location and paste it into a map app: it opens the right place, also with the app in a language that writes decimals with a comma.
 - [ ] Verify transfer and blank payees never record a location and same-payee samples within 500 metres are deduplicated.
+- [ ] Edit a saved location’s coordinates, sync, and verify that Actual and a second device suggest the payee near the new place and no longer near the old one.
 - [ ] Delete one saved location, then clear all for a payee, sync, and verify the tombstones are reflected in Actual.
 - [ ] Global search finds transactions, accounts, payees, categories, notes and transfers. With **Uncleared** chosen on the Transactions tab it still finds cleared ones.
 - [ ] In Global Search with **All** chosen, type an account’s name: the account comes first under **Top matches** and isn’t repeated below. A type chip shows only that type.

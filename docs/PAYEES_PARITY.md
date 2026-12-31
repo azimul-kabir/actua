@@ -174,6 +174,7 @@ Actua: `data/location/PayeeLocationWriter.kt`, `data/location/PayeeLocation.kt` 
 | Save trigger | user taps the save prompt | per-payee Save action, plus opt-in recording on new transactions | **Intentional** (opt-in Android behavior; same rows) |
 | Locations only for ordinary payees | not enforced on the server | writer `require`s an ordinary payee | **Intentional** (stricter; upstream UI never offers transfer payees) |
 | List: live rows, optional payee filter, `ORDER BY created_at DESC` | `getPayeeLocations` | same, also skipping incomplete synced rows and invalid coordinates | **Intentional** (defensive read; complete rows match) |
+| Edit: new `latitude` and `longitude` on an existing row | not offered | both cells in one CRDT batch; `payee_id` and `created_at` unchanged | **Intentional** (Android addition; upstream reads the cells as usual) |
 | Delete: tombstone one location | `delete_` | `tombstone = 1`; also bulk "clear for payee" in one batch | Match |
 | Nearby: haversine (R = 6371 km), `distance ≤ maxDistance` (500 m), closest location per payee, `ORDER BY distance`, `LIMIT 10`; live payees and locations only | SQL in `getNearbyPayees` | same formula (`atan2` form), same per-payee min, sort and limit, in Kotlin | Match |
 | Nearby includes transfer payees that have locations | yes (no filter) | excluded | **Intentional.** Actua never stores them; a location synced for one is ignored. |

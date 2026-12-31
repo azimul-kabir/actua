@@ -68,6 +68,7 @@
     <string name="navigation_creating_schedule">Creazione della pianificazione</string>
     <string name="navigation_saving_schedule">Salvataggio della pianificazione</string>
     <string name="navigation_deleting_payee_location">Eliminazione della posizione del beneficiario</string>
+    <string name="navigation_updating_payee_location">Aggiornamento della posizione del beneficiario</string>
     <string name="navigation_clearing_payee_locations">Cancellazione delle posizioni dei beneficiari</string>
     <string name="navigation_importing_transactions">Importazione delle transazioni</string>
     <string name="navigation_renaming_payee">Ridenominazione del beneficiario</string>

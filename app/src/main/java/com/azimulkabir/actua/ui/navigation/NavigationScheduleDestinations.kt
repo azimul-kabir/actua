@@ -163,6 +163,9 @@ internal fun NavigationScheduleScreens(
             onClearPayee = { payeeId ->
                 onMutate(R.string.navigation_clearing_payee_locations, {}) { repository.clearPayeeLocations(payeeId) > 0 }
             },
+            onEdit = { id, coordinates ->
+                onMutate(R.string.navigation_updating_payee_location, {}) { repository.updatePayeeLocation(id, coordinates) }
+            },
             onCopy = { coordinates -> copyPayeeCoordinates(context, coordinates) },
             modifier = contentModifier,
         )

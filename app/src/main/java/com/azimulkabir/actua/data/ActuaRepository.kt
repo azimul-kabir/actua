@@ -472,6 +472,9 @@ class ActuaRepository(context: Context) {
         return payeeLocationWriter?.record(payee.id, coordinates) != null
     }
 
+    fun updatePayeeLocation(locationId: String, coordinates: Coordinates): Boolean =
+        payeeLocationWriter?.update(locationId, coordinates) == true
+
     fun deletePayeeLocation(locationId: String): Boolean =
         payeeLocationWriter?.delete(locationId) == true
 

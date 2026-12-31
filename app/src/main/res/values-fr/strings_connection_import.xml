@@ -414,6 +414,9 @@
     <string name="payee_locations_copy_hint">Touchez un emplacement pour copier ses coordonnées.</string>
     <string name="payee_locations_copy_action">Copier les coordonnées</string>
     <string name="payee_locations_copied">Coordonnées copiées.</string>
+    <string name="edit_location">Modifier l’emplacement</string>
+    <string name="payee_locations_coordinates">Latitude, longitude</string>
+    <string name="payee_locations_coordinates_help">Latitude de −90 à 90, puis longitude de −180 à 180. Utilisez un point décimal.</string>
     <string name="clear_all">Tout effacer</string>
     <string name="delete_location">Supprimer l’emplacement</string>
     <string name="delete_one_payee_location">Supprimer cet emplacement enregistré pour %1$s ?</string>

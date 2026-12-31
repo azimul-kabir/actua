@@ -68,6 +68,7 @@
     <string name="navigation_creating_schedule">Création de l’échéancier</string>
     <string name="navigation_saving_schedule">Enregistrement de l’échéancier</string>
     <string name="navigation_deleting_payee_location">Suppression de la position du bénéficiaire</string>
+    <string name="navigation_updating_payee_location">Mise à jour de la position du bénéficiaire</string>
     <string name="navigation_clearing_payee_locations">Suppression des positions du bénéficiaire</string>
     <string name="navigation_importing_transactions">Importation des opérations</string>
     <string name="navigation_renaming_payee">Renommage du bénéficiaire</string>

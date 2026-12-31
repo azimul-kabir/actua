@@ -68,6 +68,7 @@
     <string name="navigation_creating_schedule">スケジュールを作成中</string>
     <string name="navigation_saving_schedule">スケジュールを保存中</string>
     <string name="navigation_deleting_payee_location">支払先の場所を削除中</string>
+    <string name="navigation_updating_payee_location">支払先の場所を更新中</string>
     <string name="navigation_clearing_payee_locations">支払先の場所をクリア中</string>
     <string name="navigation_importing_transactions">取引をインポート中</string>
     <string name="navigation_renaming_payee">支払先の名前を変更中</string>

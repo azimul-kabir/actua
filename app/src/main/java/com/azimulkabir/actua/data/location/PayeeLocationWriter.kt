@@ -37,6 +37,21 @@ class PayeeLocationWriter(
         return location
     }
 
+    /**
+     * Moves a saved location. Actual only creates and deletes them, but reads these columns like any other synchronized
+     * value. Both are always written together, so two devices' edits can't leave a mixed pair.
+     */
+    @Synchronized
+    fun update(locationId: String, coordinates: Coordinates): Boolean {
+        if (!database.payeeLocationWritesSupported()) return false
+        if (database.fetchPayeeLocations().none { it.id == locationId }) return false
+        persist(listOf(
+            message(locationId, "latitude", coordinates.latitude),
+            message(locationId, "longitude", coordinates.longitude),
+        ))
+        return true
+    }
+
     @Synchronized
     fun delete(locationId: String): Boolean {
         if (!database.payeeLocationWritesSupported()) return false

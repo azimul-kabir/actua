@@ -69,6 +69,7 @@
     <string name="navigation_creating_schedule">Creating schedule</string>
     <string name="navigation_saving_schedule">Saving schedule</string>
     <string name="navigation_deleting_payee_location">Deleting payee location</string>
+    <string name="navigation_updating_payee_location">Updating payee location</string>
     <string name="navigation_clearing_payee_locations">Clearing payee locations</string>
     <string name="navigation_importing_transactions">Importing transactions</string>
     <string name="navigation_renaming_payee">Renaming payee</string>

@@ -414,6 +414,9 @@
     <string name="payee_locations_copy_hint">Нажмите на место, чтобы скопировать его координаты.</string>
     <string name="payee_locations_copy_action">Скопировать координаты</string>
     <string name="payee_locations_copied">Координаты скопированы.</string>
+    <string name="edit_location">Изменить место</string>
+    <string name="payee_locations_coordinates">Широта, долгота</string>
+    <string name="payee_locations_coordinates_help">Широта от −90 до 90, затем долгота от −180 до 180. Дробную часть отделяйте точкой.</string>
     <string name="clear_all">Очистить всё</string>
     <string name="delete_location">Удалить место</string>
     <string name="delete_one_payee_location">Удалить это сохранённое место для «%1$s»?</string>
