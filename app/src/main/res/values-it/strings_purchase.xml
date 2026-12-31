@@ -37,6 +37,7 @@
     <string name="purchase_covering">Copertura dell’acquisto</string>
     <plurals name="purchase_bills_without_category">
         <item quantity="one">%1$d pagamento in scadenza questo mese non ha una categoria, quindi non è conteggiato qui.</item>
+        <item quantity="many">%1$d pagamenti in scadenza questo mese non hanno una categoria, quindi non sono conteggiati qui.</item>
         <item quantity="other">%1$d pagamenti in scadenza questo mese non hanno una categoria, quindi non sono conteggiati qui.</item>
     </plurals>
 </resources>
