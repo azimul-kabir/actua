@@ -189,7 +189,8 @@ fun HomeScreen(
     val offersYear = yearInMoney != null
     DisposableEffect(offersYear) {
         // The list would keep its first card in place, and leave an offer that comes later hidden above it.
-        if (offersYear && !listState.canScrollBackward) listState.requestScrollToItem(0)
+        val atTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        if (offersYear && atTop) listState.requestScrollToItem(0)
         onDispose { }
     }
     val monthLine: (@Composable (Modifier) -> Unit)? = monthLabel?.let { month ->
