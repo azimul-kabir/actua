@@ -15,12 +15,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Icon
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
+import com.azimulkabir.actua.ui.components.ActuaTextField as OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +36,7 @@ import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.PayeeLocationSummary
+import com.azimulkabir.actua.data.location.Coordinates
 import com.azimulkabir.actua.data.location.LocationUtils
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaListRow
@@ -57,9 +60,11 @@ fun PayeeLocationsScreen(
     onBack: () -> Unit,
     onDelete: (String) -> Unit,
     onClearPayee: (String) -> Unit,
+    onEdit: (String, Coordinates) -> Unit,
     onCopy: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var editing by remember { mutableStateOf<PayeeLocationSummary?>(null) }
     var pendingDeletion by remember { mutableStateOf<LocationDeletion?>(null) }
     Column(modifier.fillMaxSize()) {
         ActuaScreenHeader(title = stringResource(R.string.payee_locations_title), onBack = onBack)
@@ -125,6 +130,9 @@ fun PayeeLocationsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             },
                             trailing = {
+                                IconButton(onClick = { editing = location }, enabled = writesSupported) {
+                                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.edit_location))
+                                }
                                 IconButton(
                                     onClick = { pendingDeletion = LocationDeletion.One(location) },
                                     enabled = writesSupported,
@@ -140,6 +148,17 @@ fun PayeeLocationsScreen(
                 }
             }
         }
+    }
+
+    editing?.let { location ->
+        EditLocationDialog(
+            location = location,
+            onDismiss = { editing = null },
+            onSave = { coordinates ->
+                onEdit(location.id, coordinates)
+                editing = null
+            },
+        )
     }
 
     pendingDeletion?.let { deletion ->
@@ -167,6 +186,39 @@ fun PayeeLocationsScreen(
             },
         )
     }
+}
+
+@Composable
+private fun EditLocationDialog(
+    location: PayeeLocationSummary,
+    onDismiss: () -> Unit,
+    onSave: (Coordinates) -> Unit,
+) {
+    val saved = LocationUtils.clipboardText(location.latitude, location.longitude)
+    var text by remember(location.id) { mutableStateOf(saved) }
+    val coordinates = LocationUtils.parseCoordinates(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_location)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.payee_locations_coordinates)) },
+                supportingText = { Text(stringResource(R.string.payee_locations_coordinates_help)) },
+                isError = coordinates == null,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            // The field shows fewer decimals than are saved, so untouched text must not be written back.
+            TextButton(onClick = { coordinates?.let(onSave) }, enabled = coordinates != null && text.trim() != saved) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** Android 13 and newer confirm a copy themselves, so only older versions need a message. */

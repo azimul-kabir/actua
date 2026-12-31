@@ -414,6 +414,9 @@
     <string name="payee_locations_copy_hint">点按位置即可复制其坐标。</string>
     <string name="payee_locations_copy_action">复制坐标</string>
     <string name="payee_locations_copied">已复制坐标。</string>
+    <string name="edit_location">编辑位置</string>
+    <string name="payee_locations_coordinates">纬度, 经度</string>
+    <string name="payee_locations_coordinates_help">先输入纬度（−90 到 90），再输入经度（−180 到 180）。请使用小数点。</string>
     <string name="clear_all">全部清除</string>
     <string name="delete_location">删除位置</string>
     <string name="delete_one_payee_location">删除为 %1$s 保存的此位置？</string>

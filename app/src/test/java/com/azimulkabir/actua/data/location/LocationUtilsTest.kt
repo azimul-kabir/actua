@@ -44,4 +44,17 @@ class LocationUtilsTest {
             Locale.setDefault(previous)
         }
     }
+
+    @Test fun `reads coordinates typed or pasted from a map app`() {
+        val expected = Coordinates(51.5073509, -0.1277583)
+        listOf(
+            "51.5073509, -0.1277583", " 51.5073509,-0.1277583 ", "51.5073509 -0.1277583",
+            "(51.5073509, -0.1277583)", "51.5073509; \u22120.1277583",
+        ).forEach { assertEquals(it, expected, LocationUtils.parseCoordinates(it)) }
+    }
+
+    @Test fun `rejects text that is not a valid coordinate pair`() {
+        listOf("", "51.5", "51.5, ", "51,5, -0,12", "91, 0", "0, 181", "NaN, 0", "51.5, -0.12, 3", "here, there")
+            .forEach { assertEquals(it, null, LocationUtils.parseCoordinates(it)) }
+    }
 }

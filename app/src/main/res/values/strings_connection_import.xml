@@ -414,6 +414,9 @@
     <string name="payee_locations_copy_hint">Tap a location to copy its coordinates.</string>
     <string name="payee_locations_copy_action">Copy coordinates</string>
     <string name="payee_locations_copied">Coordinates copied.</string>
+    <string name="edit_location">Edit location</string>
+    <string name="payee_locations_coordinates">Latitude, longitude</string>
+    <string name="payee_locations_coordinates_help">Latitude from −90 to 90, then longitude from −180 to 180. Use a decimal point.</string>
     <string name="clear_all">Clear all</string>
     <string name="delete_location">Delete location</string>
     <string name="delete_one_payee_location">Delete this saved location for %1$s?</string>

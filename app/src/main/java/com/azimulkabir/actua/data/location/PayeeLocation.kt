@@ -30,6 +30,8 @@ data class NearbyPayee(
 object LocationUtils {
     const val DEFAULT_MAX_DISTANCE_METERS = 500.0
     private const val EARTH_RADIUS_METERS = 6_371_000.0
+    private val COORDINATE_PAIR =
+        Regex("""\(?\s*([+-]?\d+(?:\.\d+)?)\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)\s*\)?""")
 
     fun isValid(coordinates: Coordinates) = isValid(coordinates.latitude, coordinates.longitude)
 
@@ -52,6 +54,14 @@ object LocationUtils {
     /** "latitude, longitude" with a decimal point in every language, so map apps accept it when pasted. */
     fun clipboardText(latitude: Double, longitude: Double): String =
         "%.6f, %.6f".format(Locale.ROOT, latitude, longitude)
+
+    /** Reads "latitude, longitude" as typed or pasted from a map app. Null when it isn't a valid pair. */
+    fun parseCoordinates(text: String): Coordinates? {
+        val pair = COORDINATE_PAIR.matchEntire(text.trim().replace('\u2212', '-')) ?: return null
+        val latitude = pair.groupValues[1].toDouble()
+        val longitude = pair.groupValues[2].toDouble()
+        return if (isValid(latitude, longitude)) Coordinates(latitude, longitude) else null
+    }
 
     fun shouldRecord(
         coordinates: Coordinates,

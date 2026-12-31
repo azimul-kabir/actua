@@ -68,6 +68,7 @@
     <string name="navigation_creating_schedule">Criando agendamento</string>
     <string name="navigation_saving_schedule">Salvando agendamento</string>
     <string name="navigation_deleting_payee_location">Excluindo o local do beneficiário</string>
+    <string name="navigation_updating_payee_location">Atualizando o local do beneficiário</string>
     <string name="navigation_clearing_payee_locations">Limpando os locais dos beneficiários</string>
     <string name="navigation_importing_transactions">Importando transações</string>
     <string name="navigation_renaming_payee">Renomeando beneficiário</string>

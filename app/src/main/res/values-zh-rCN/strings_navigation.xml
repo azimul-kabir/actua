@@ -68,6 +68,7 @@
     <string name="navigation_creating_schedule">正在创建计划</string>
     <string name="navigation_saving_schedule">正在保存计划</string>
     <string name="navigation_deleting_payee_location">正在删除收款人位置</string>
+    <string name="navigation_updating_payee_location">正在更新收款人位置</string>
     <string name="navigation_clearing_payee_locations">正在清除收款人位置</string>
     <string name="navigation_importing_transactions">正在导入交易</string>
     <string name="navigation_renaming_payee">正在重命名收款人</string>

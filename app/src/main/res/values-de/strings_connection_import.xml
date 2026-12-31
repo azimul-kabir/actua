@@ -414,6 +414,9 @@
     <string name="payee_locations_copy_hint">Tippe auf einen Ort, um seine Koordinaten zu kopieren.</string>
     <string name="payee_locations_copy_action">Koordinaten kopieren</string>
     <string name="payee_locations_copied">Koordinaten kopiert.</string>
+    <string name="edit_location">Ort bearbeiten</string>
+    <string name="payee_locations_coordinates">Breitengrad, Längengrad</string>
+    <string name="payee_locations_coordinates_help">Breitengrad von −90 bis 90, dann Längengrad von −180 bis 180. Dezimalpunkt verwenden.</string>
     <string name="clear_all">Alle löschen</string>
     <string name="delete_location">Ort löschen</string>
     <string name="delete_one_payee_location">Diesen gespeicherten Ort für %1$s löschen?</string>
