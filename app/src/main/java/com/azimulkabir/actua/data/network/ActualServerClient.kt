@@ -1,5 +1,6 @@
 package com.azimulkabir.actua.data.network
 
+import com.azimulkabir.actua.data.network.InvalidServerAddressException.Reason as AddressProblem
 import com.azimulkabir.actua.data.sync.ServerKeyInfo
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import org.json.JSONObject
@@ -8,6 +9,7 @@ import java.net.HttpURLConnection
 import java.net.MalformedURLException
 import java.net.ProtocolException
 import java.net.URI
+import java.net.URISyntaxException
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
@@ -109,6 +111,18 @@ sealed class GoCardlessAccountsResult {
     data class Pending(val status: String) : GoCardlessAccountsResult()
     data class Error(val reason: String) : GoCardlessAccountsResult()
 }
+
+/** A typed server address that can't be used; [reason] says why, so that screens can explain it. */
+class InvalidServerAddressException(val reason: Reason) : IllegalArgumentException(reason.message) {
+    enum class Reason(val message: String) {
+        UNSUPPORTED_SCHEME("The server address must start with https:// or http://."),
+        MALFORMED("This isn't a valid server address."),
+        PUBLIC_HTTP("Unencrypted http:// is only allowed for a private or local server address."),
+    }
+}
+
+/** "https:host" or "https:/host": without both slashes it would otherwise be read as a host named "https". */
+private val SCHEME_WITHOUT_SLASHES = Regex("^https?:(?!//)", RegexOption.IGNORE_CASE)
 
 sealed class ActualServerException(message: String) : Exception(message) {
     data object Unauthorized : ActualServerException(
@@ -259,16 +273,24 @@ class ActualServerClient(private val transport: ActualHttpTransport = UrlConnect
     /** Sent with every request, e.g. Cloudflare Access service-token headers. Never overrides a protocol header. */
     var customHeaders: Map<String, String> = emptyMap()
 
+    /**
+     * The address to use for [value]: https unless it says otherwise, with the scheme in lower case (it isn't
+     * case sensitive) and no trailing slash. Throws [InvalidServerAddressException] when it can't be used.
+     */
     fun normalizeServerUrl(value: String): String {
         val trimmed = value.trim().trimEnd('/')
-        val withScheme = if ("://" in trimmed) trimmed else "https://$trimmed"
-        val uri = URI(withScheme)
-        require(uri.scheme == "https" || uri.scheme == "http") { "Use an http or https server URL." }
-        require(!uri.host.isNullOrBlank()) { "Enter a valid server URL." }
-        require(uri.scheme == "https" || isPrivateHost(uri.host)) {
-            "Cleartext HTTP is only allowed for a private or local server address."
+        if (SCHEME_WITHOUT_SLASHES.containsMatchIn(trimmed)) throw InvalidServerAddressException(AddressProblem.MALFORMED)
+        val scheme = if ("://" in trimmed) trimmed.substringBefore("://").lowercase() else "https"
+        if (scheme != "https" && scheme != "http") throw InvalidServerAddressException(AddressProblem.UNSUPPORTED_SCHEME)
+        val normalized = "$scheme://${trimmed.substringAfter("://")}"
+        val host = try {
+            URI(normalized).host
+        } catch (_: URISyntaxException) {
+            null
         }
-        return withScheme
+        if (host.isNullOrBlank()) throw InvalidServerAddressException(AddressProblem.MALFORMED)
+        if (scheme == "http" && !isPrivateHost(host)) throw InvalidServerAddressException(AddressProblem.PUBLIC_HTTP)
+        return normalized
     }
 
     /**

@@ -87,6 +87,7 @@ import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.diagnostics.DiagnosticsLog
 import com.azimulkabir.actua.data.network.ActualServerClient
 import com.azimulkabir.actua.data.network.ActualServerException
+import com.azimulkabir.actua.data.network.InvalidServerAddressException
 import com.azimulkabir.actua.data.network.LocalNetworkAccess
 import com.azimulkabir.actua.data.network.OidcCallbackPageText
 import com.azimulkabir.actua.data.network.OidcCallbackServer
@@ -241,6 +242,15 @@ internal fun connectionErrorMessage(error: Throwable, fallback: String, certific
     } else {
         error.message ?: fallback
     }
+}
+
+/** What is wrong with the typed server address, or null when [error] is about something else. */
+@androidx.annotation.StringRes
+internal fun serverAddressErrorRes(error: Throwable): Int? = when ((error as? InvalidServerAddressException)?.reason) {
+    InvalidServerAddressException.Reason.UNSUPPORTED_SCHEME -> R.string.server_address_unsupported_scheme
+    InvalidServerAddressException.Reason.MALFORMED -> R.string.server_address_malformed
+    InvalidServerAddressException.Reason.PUBLIC_HTTP -> R.string.server_address_public_http
+    null -> null
 }
 
 internal sealed interface CertificateInspectionFailure {
@@ -523,7 +533,7 @@ fun ConnectionScreen(
                 } else if (error is ActualServerException.LoginRejected && error.reason == "invalid-password") {
                     message = resources.getString(R.string.incorrect_server_password)
                 } else {
-                    message = connectionErrorMessage(
+                    message = serverAddressErrorRes(error)?.let { resources.getString(it) } ?: connectionErrorMessage(
                         error,
                         resources.getString(R.string.could_not_connect_server),
                         resources.getString(R.string.server_certificate_not_trusted_error),
@@ -633,7 +643,7 @@ fun ConnectionScreen(
                             requestCertificateTrust(error, CertificateRetryAction.OPEN_ID, attemptedUrl)
                             null
                         } else {
-                            connectionErrorMessage(
+                            serverAddressErrorRes(error)?.let { resources.getString(it) } ?: connectionErrorMessage(
                                 error,
                                 resources.getString(R.string.could_not_complete_openid),
                                 resources.getString(R.string.server_certificate_not_trusted_error),
@@ -1967,7 +1977,10 @@ fun ConnectionScreen(
                                     serverUrl = primary; fallbackServerUrl = fallback; activeServerUrl = primary
                                     editingConnection = false
                                     message = resources.getString(R.string.server_addresses_updated)
-                                }.onFailure { message = it.message ?: resources.getString(R.string.could_not_reach_primary_server) }
+                                }.onFailure { error ->
+                                    message = serverAddressErrorRes(error)?.let { resources.getString(it) }
+                                        ?: error.message ?: resources.getString(R.string.could_not_reach_primary_server)
+                                }
                                 loading = false
                             }
                         }, enabled = serverUrl.isNotBlank() && !loading)

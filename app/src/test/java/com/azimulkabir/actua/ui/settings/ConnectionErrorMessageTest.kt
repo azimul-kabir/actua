@@ -1,8 +1,10 @@
 package com.azimulkabir.actua.ui.settings
 
+import com.azimulkabir.actua.data.network.InvalidServerAddressException
 import java.security.cert.CertPathValidatorException
 import javax.net.ssl.SSLHandshakeException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ConnectionErrorMessageTest {
@@ -44,5 +46,12 @@ class ConnectionErrorMessageTest {
     fun certificateTrustMessageDefaultsToFallbackWhenNotProvided() {
         val error = CertPathValidatorException("Trust anchor for certification path not found")
         assertEquals("Could not connect to the server.", connectionErrorMessage(error, "Could not connect to the server."))
+    }
+
+    @Test
+    fun everyRefusedAddressHasItsOwnExplanation() {
+        val reasons = InvalidServerAddressException.Reason.entries
+        assertEquals(reasons.size, reasons.mapNotNull { serverAddressErrorRes(InvalidServerAddressException(it)) }.toSet().size)
+        assertNull(serverAddressErrorRes(IllegalStateException("Incorrect server password.")))
     }
 }

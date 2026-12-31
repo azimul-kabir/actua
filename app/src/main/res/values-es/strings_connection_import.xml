@@ -38,6 +38,9 @@
     <string name="no_budgets_found">No se encontraron presupuestos.</string>
     <string name="could_not_load_budgets">No se pudieron cargar los presupuestos.</string>
     <string name="could_not_connect_server">No se pudo conectar al servidor.</string>
+    <string name="server_address_unsupported_scheme">La dirección del servidor debe empezar por https:// o http://. Revisa si hay erratas al principio de la dirección.</string>
+    <string name="server_address_malformed">Esta dirección del servidor no es válida. Escríbela así: https://actual.example.com</string>
+    <string name="server_address_public_http">http:// solo funciona con un servidor de tu propia red, porque no está cifrado. Usa https:// para esta dirección.</string>
     <string name="incorrect_server_password">Contraseña del servidor incorrecta.</string>
     <string name="could_not_inspect_certificate">No se pudo inspeccionar el certificado del servidor.</string>
     <string name="server_certificate_expired_error">El certificado del servidor caducó el %1$s. Renuévalo en el servidor e inténtalo de nuevo.</string>

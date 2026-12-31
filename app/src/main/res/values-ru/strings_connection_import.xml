@@ -38,6 +38,9 @@
     <string name="no_budgets_found">Бюджеты не найдены.</string>
     <string name="could_not_load_budgets">Не удалось загрузить бюджеты.</string>
     <string name="could_not_connect_server">Не удалось подключиться к серверу.</string>
+    <string name="server_address_unsupported_scheme">Адрес сервера должен начинаться с https:// или http://. Проверьте начало адреса.</string>
+    <string name="server_address_malformed">Этот адрес сервера неверен. Введите его так: https://actual.example.com</string>
+    <string name="server_address_public_http">http:// работает только для сервера в вашей собственной сети, потому что соединение не шифруется. Для этого адреса используйте https://.</string>
     <string name="incorrect_server_password">Неверный пароль сервера.</string>
     <string name="could_not_inspect_certificate">Не удалось проверить сертификат сервера.</string>
     <string name="server_certificate_expired_error">Срок действия сертификата сервера истёк %1$s. Обновите его на сервере и повторите попытку.</string>

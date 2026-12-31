@@ -38,6 +38,9 @@
     <string name="no_budgets_found">Nessun budget trovato.</string>
     <string name="could_not_load_budgets">Impossibile caricare i budget.</string>
     <string name="could_not_connect_server">Impossibile connettersi al server.</string>
+    <string name="server_address_unsupported_scheme">L’indirizzo del server deve iniziare con https:// o http://. Controlla l’inizio dell’indirizzo.</string>
+    <string name="server_address_malformed">Questo indirizzo del server non è valido. Inseriscilo così: https://actual.example.com</string>
+    <string name="server_address_public_http">http:// funziona solo per un server nella tua rete, perché non è cifrato. Usa https:// per questo indirizzo.</string>
     <string name="incorrect_server_password">Password del server errata.</string>
     <string name="could_not_inspect_certificate">Impossibile ispezionare il certificato del server.</string>
     <string name="server_certificate_expired_error">Il certificato del server è scaduto il %1$s. Rinnovalo sul server, poi riprova.</string>

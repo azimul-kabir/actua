@@ -38,6 +38,9 @@
     <string name="no_budgets_found">No budgets found.</string>
     <string name="could_not_load_budgets">Could not load budgets.</string>
     <string name="could_not_connect_server">Could not connect to the server.</string>
+    <string name="server_address_unsupported_scheme">The server address has to start with https:// or http://. Check the start of the address for typos.</string>
+    <string name="server_address_malformed">This server address can’t be read. Enter it like https://actual.example.com.</string>
+    <string name="server_address_public_http">http:// only works for a server on your own network, because it isn’t encrypted. Use https:// for this address.</string>
     <string name="incorrect_server_password">Incorrect server password.</string>
     <string name="could_not_inspect_certificate">Could not inspect the server certificate.</string>
     <string name="server_certificate_expired_error">The server certificate expired on %1$s. Renew it on the server, then try again.</string>
