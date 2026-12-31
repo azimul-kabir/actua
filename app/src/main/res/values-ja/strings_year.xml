@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_title">お金で振り返る1年</string>
+    <string name="year_caption">%1$s年を数枚のカードで振り返る</string>
+    <string name="year_dismiss">閉じる</string>
+    <string name="year_close">閉じる</string>
+    <string name="year_previous">前のカード</string>
+    <string name="year_next">次のカード</string>
+    <string name="year_position">%1$d / %2$d</string>
+    <string name="year_unavailable">この年のデータはまだ十分ではありません</string>
+    <string name="year_glance">%1$s年のまとめ</string>
+    <string name="year_flow">入ったお金と出たお金</string>
+    <string name="year_income">収入</string>
+    <string name="year_spent">支出</string>
+    <string name="year_kept">収入の%1$sが手元に残りました</string>
+    <string name="year_more_out">出たお金のほうが多い年でした。そんな年もあります</string>
+    <string name="year_categories">使いみち</string>
+    <string name="year_changed">前年から最も変わったもの: %1$s、%2$s</string>
+    <string name="year_payee">いちばん通った場所</string>
+    <string name="year_payee_hidden">お気に入りの場所</string>
+    <string name="year_total_spent">%1$sを支出</string>
+    <string name="year_quiet">いちばん静かな月</string>
+    <string name="year_worth">純資産</string>
+    <string name="year_worth_start">年初</string>
+    <string name="year_worth_end">年末</string>
+    <string name="year_worth_now">現在</string>
+    <string name="year_wins">達成したこと</string>
+    <string name="year_share">共有</string>
+    <string name="year_share_title">このカードを共有</string>
+    <string name="year_share_preview">画像はこのとおりになります</string>
+    <string name="year_share_amounts">金額を表示</string>
+    <string name="year_share_amounts_hidden">残高が非表示のため、金額も非表示のままです</string>
+    <string name="year_share_payee">支払先の名前を表示</string>
+    <string name="year_share_protected">Actuaはスクリーンショットをブロックしていますが、共有した画像は保護の対象外になります</string>
+    <string name="year_share_failed">画像を作成できませんでした</string>
+    <plurals name="year_transactions">
+        <item quantity="other">%1$d件の取引を記録</item>
+    </plurals>
+    <plurals name="year_months_budgeted">
+        <item quantity="other">%1$dか月分の予算を作成</item>
+    </plurals>
+    <plurals name="year_visits">
+        <item quantity="other">%1$d回の支払い</item>
+    </plurals>
+    <plurals name="year_goals">
+        <item quantity="other">%1$d件の貯蓄目標を達成</item>
+    </plurals>
+    <plurals name="year_debts">
+        <item quantity="other">%1$d件の借入を完済</item>
+    </plurals>
+    <plurals name="year_within_budget">
+        <item quantity="other">使いすぎのない月が%1$dか月</item>
+    </plurals>
+</resources>

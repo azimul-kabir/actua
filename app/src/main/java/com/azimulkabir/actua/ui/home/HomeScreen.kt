@@ -124,6 +124,8 @@ import com.azimulkabir.actua.ui.components.categoryStatusDotsShown
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.year.YearInMoneyOffer
+import com.azimulkabir.actua.ui.year.YearInMoneyRow
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -168,6 +170,7 @@ fun HomeScreen(
     onCustomizeClick: () -> Unit = {},
     returnToRootRequest: Int = 0,
     hasFab: Boolean = true,
+    yearInMoney: YearInMoneyOffer? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val monthLabel = remember(projection.budgetMonth, locale) {
@@ -215,6 +218,9 @@ fun HomeScreen(
                     monthLine?.invoke(Modifier.padding(horizontal = Spacing.screenHorizontal))
                 }
             }
+        }
+        yearInMoney?.let { offer ->
+            item(key = "year-in-money") { DashboardSurface { YearInMoneyRow(offer) } }
         }
         sections.forEachIndexed { index, section ->
             // The card grows into the screen that it opens.

@@ -3675,6 +3675,7 @@ fun AppNavigation(
                         detail = DetailDestination.Reports
                     },
                     onCustomizeClick = { detail = DetailDestination.CustomizeHome },
+                    yearInMoney = rememberHomeYearOffer(repository, dataVersion, homeToday, homeMonthStart, hideDecimalPlaces),
                     returnToRootRequest = rootRequests[MainDestination.Home] ?: 0,
                     hasFab = hasFab,
                 )
@@ -4391,7 +4392,12 @@ private fun NavigationReportsScreen(
     if (showInsights) {
         val insights = rememberLoaded(repository, dataVersion, initial = null) { repository.insightsData() }
         val savedInsights = rememberLoaded(repository, dataVersion, initial = null) { repository.savedInsightsReports() }
+        var openYear by rememberSaveable { mutableStateOf<Int?>(null) }
+        openYear?.let { year ->
+            YearInMoneyHost(repository, dataVersion, year, monthStart, hideDecimalPlaces, onDismiss = { openYear = null })
+        }
         com.azimulkabir.actua.ui.reports.insights.InsightsScreen(
+            onOpenYear = { openYear = it },
             data = insights,
             hideDecimals = hideDecimalPlaces,
             onShowDashboards = {

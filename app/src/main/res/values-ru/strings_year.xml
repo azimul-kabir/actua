@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_title">Ваш год в деньгах</string>
+    <string name="year_caption">Вспомните %1$s год в нескольких карточках</string>
+    <string name="year_dismiss">Скрыть</string>
+    <string name="year_close">Закрыть</string>
+    <string name="year_previous">Предыдущая карточка</string>
+    <string name="year_next">Следующая карточка</string>
+    <string name="year_position">%1$d из %2$d</string>
+    <string name="year_unavailable">За этот год пока недостаточно данных</string>
+    <string name="year_glance">%1$s год вкратце</string>
+    <string name="year_flow">Доходы и расходы</string>
+    <string name="year_income">Доходы</string>
+    <string name="year_spent">Потрачено</string>
+    <string name="year_kept">Вы сохранили %1$s доходов</string>
+    <string name="year_more_out">Ушло больше, чем пришло, бывают и такие годы</string>
+    <string name="year_categories">На что ушло</string>
+    <string name="year_changed">Сильнее всего изменилось с прошлого года: %1$s, %2$s</string>
+    <string name="year_payee">Чаще всего</string>
+    <string name="year_payee_hidden">Любимое место</string>
+    <string name="year_total_spent">Потрачено %1$s</string>
+    <string name="year_quiet">Самый спокойный месяц</string>
+    <string name="year_worth">Чистая стоимость</string>
+    <string name="year_worth_start">Начало года</string>
+    <string name="year_worth_end">Конец года</string>
+    <string name="year_worth_now">Сейчас</string>
+    <string name="year_wins">Достижения</string>
+    <string name="year_share">Поделиться</string>
+    <string name="year_share_title">Поделиться карточкой</string>
+    <string name="year_share_preview">Изображение будет выглядеть именно так</string>
+    <string name="year_share_amounts">Показывать суммы</string>
+    <string name="year_share_amounts_hidden">Балансы скрыты, поэтому суммы тоже скрыты</string>
+    <string name="year_share_payee">Показывать имя получателя</string>
+    <string name="year_share_protected">Actua блокирует скриншоты, но отправленное изображение выходит из-под этой защиты</string>
+    <string name="year_share_failed">Не удалось создать изображение</string>
+    <plurals name="year_transactions">
+        <item quantity="one">Записана %1$d транзакция</item>
+        <item quantity="few">Записано %1$d транзакции</item>
+        <item quantity="many">Записано %1$d транзакций</item>
+        <item quantity="other">Записано %1$d транзакции</item>
+    </plurals>
+    <plurals name="year_months_budgeted">
+        <item quantity="one">Бюджет на %1$d месяц</item>
+        <item quantity="few">Бюджет на %1$d месяца</item>
+        <item quantity="many">Бюджет на %1$d месяцев</item>
+        <item quantity="other">Бюджет на %1$d месяца</item>
+    </plurals>
+    <plurals name="year_visits">
+        <item quantity="one">%1$d покупка</item>
+        <item quantity="few">%1$d покупки</item>
+        <item quantity="many">%1$d покупок</item>
+        <item quantity="other">%1$d покупки</item>
+    </plurals>
+    <plurals name="year_goals">
+        <item quantity="one">Достигнута %1$d цель накоплений</item>
+        <item quantity="few">Достигнуто %1$d цели накоплений</item>
+        <item quantity="many">Достигнуто %1$d целей накоплений</item>
+        <item quantity="other">Достигнуто %1$d цели накоплений</item>
+    </plurals>
+    <plurals name="year_debts">
+        <item quantity="one">Погашен %1$d долг</item>
+        <item quantity="few">Погашено %1$d долга</item>
+        <item quantity="many">Погашено %1$d долгов</item>
+        <item quantity="other">Погашено %1$d долга</item>
+    </plurals>
+    <plurals name="year_within_budget">
+        <item quantity="one">%1$d месяц без перерасхода</item>
+        <item quantity="few">%1$d месяца без перерасхода</item>
+        <item quantity="many">%1$d месяцев без перерасхода</item>
+        <item quantity="other">%1$d месяца без перерасхода</item>
+    </plurals>
+</resources>
