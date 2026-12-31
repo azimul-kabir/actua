@@ -121,4 +121,15 @@ class TransactionFormMappingTest {
         assertEquals(false, incomingAfterEntry(keypadIncoming = false, signedCents = 99))
         assertEquals(false, incomingAfterEntry(keypadIncoming = false, signedCents = 0))
     }
+
+    @Test fun aCalculationGoesInBracketsAfterItsSign() {
+        assertEquals("−(5.00 − 4.00)", signedAmountText("−", "5.00 − 4.00", ""))
+        assertEquals("+(5.00 +)", signedAmountText("+", "5.00 +", ""))
+        assertEquals("−(−5.00)", signedAmountText("−", "−5.00", ""))
+    }
+
+    @Test fun aPlainAmountOrATransferTakesNoBrackets() {
+        assertEquals("−5.00", signedAmountText("−", "5.00", ""))
+        assertEquals("5.00 − 4.00", signedAmountText("", "5.00 − 4.00", ""))
+    }
 }

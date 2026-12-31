@@ -80,7 +80,8 @@ fun CalculatorAmountSheet(
     /**
      * Signed arithmetic: a − before the first number makes it negative, and [onApply] receives a result
      * that can be negative, for a caller whose own sign control (an expense and income chip) combines
-     * with it. ± stays with [onToggleSign]. Without it the amount is a size and the keypad never goes
+     * with it. ± stays with [onToggleSign], which = also calls for a result below zero, so the keypad
+     * carries on from its size. Without it the amount is a size and the keypad never goes
      * negative.
      */
     signedEntry: Boolean = false,
@@ -156,6 +157,12 @@ fun CalculatorAmountSheet(
                         onDone = { onApply(calculator.finish()); onDismiss(); onDone() },
                         onToggleSign = onToggleSign,
                         toggleSignLabel = toggleSignLabel,
+                        onEquals = {
+                            if (calculator.finish() < 0 && onToggleSign != null) {
+                                calculator.toggleSign()
+                                onToggleSign()
+                            }
+                        },
                         onPaste = pasteAction { cents ->
                             undoSnapshot = null
                             calculator.setCents(cents)
@@ -291,6 +298,7 @@ fun CompactCalculatorPad(
     toggleSignLabel: String? = null,
     /** Adds a Paste key left of ✓, which then takes one key's width. */
     onPaste: (() -> Unit)? = null,
+    onEquals: () -> Unit = { calculator.finish() },
     onDone: () -> Unit,
 ) {
     var revision by remember { mutableIntStateOf(0) }
@@ -305,7 +313,7 @@ fun CompactCalculatorPad(
             "−" -> calculator.operator(CalculatorAmountState.Operator.SUBTRACT)
             "×" -> calculator.operator(CalculatorAmountState.Operator.MULTIPLY)
             "÷" -> calculator.operator(CalculatorAmountState.Operator.DIVIDE)
-            "=" -> calculator.finish()
+            "=" -> onEquals()
             PASTE_KEY -> { onPaste?.invoke(); return }
             "✓" -> if (canFinish(calculator.cents)) onDone()
             else -> calculator.digit(key.toInt())
