@@ -463,6 +463,20 @@ class AddTransactionScreenTest {
         ).assertIsOn()
     }
 
+    @Test fun theDecimalsNoteShowsOnlyWhileDecimalsAreHidden() {
+        var hidden by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme {
+                AddTransactionScreen(editing = null, onBack = {}, onSave = {}, hideDecimalPlaces = hidden)
+            }
+        }
+        val note = strings.getString(R.string.transaction_decimal_hidden)
+
+        compose.onNodeWithText(note).assertDoesNotExist()
+        hidden = true
+        compose.onNodeWithText(note).assertExists()
+    }
+
     @Test fun aNewTransactionHasNoAccountUntilOneIsPickedAndThenRunsTheRulesAgain() {
         var saved: Transaction? = null
         val previewed = mutableListOf<Transaction>()
