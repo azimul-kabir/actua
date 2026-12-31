@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">保存的坐标会留在您的 Actual 预算中并随之同步。Actua 绝不会在后台跟踪位置。</string>
     <string name="payee_locations_read_only">此预算无法安全地同步收款人位置的更改。现有位置为只读。</string>
     <string name="payee_locations_empty">没有已保存的收款人位置</string>
+    <string name="payee_locations_copy_hint">点按位置即可复制其坐标。</string>
+    <string name="payee_locations_copy_action">复制坐标</string>
+    <string name="payee_locations_copied">已复制坐标。</string>
     <string name="clear_all">全部清除</string>
     <string name="delete_location">删除位置</string>
     <string name="delete_one_payee_location">删除为 %1$s 保存的此位置？</string>

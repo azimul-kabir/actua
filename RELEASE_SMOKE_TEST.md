@@ -183,6 +183,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Indoors, Find nearby payees succeeds from a recent valid fix or an enabled network/fused source when GPS alone cannot obtain a fix.
 - [ ] Payee locations created in Actual Budget sync into Actua and appear within 500 metres without being recorded again in Actua.
 - [ ] With recording enabled, save an ordinary transaction and verify its location appears under Manage → Privacy & Security → Payee Locations.
+- [ ] In Payee Locations, tap a saved location and paste it into a map app: it opens the right place, also with the app in a language that writes decimals with a comma.
 - [ ] Verify transfer and blank payees never record a location and same-payee samples within 500 metres are deduplicated.
 - [ ] Delete one saved location, then clear all for a payee, sync, and verify the tombstones are reflected in Actual.
 - [ ] Global search finds transactions, accounts, payees, categories, notes and transfers. With **Uncleared** chosen on the Transactions tab it still finds cleared ones.

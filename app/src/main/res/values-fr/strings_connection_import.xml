@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">Les coordonnées enregistrées restent dans votre budget Actual et sont synchronisées avec lui. Actua ne suit jamais votre position en arrière-plan.</string>
     <string name="payee_locations_read_only">Ce budget ne peut pas synchroniser les modifications d’emplacement des tiers de manière sûre. Les emplacements existants sont en lecture seule.</string>
     <string name="payee_locations_empty">Aucun emplacement de tiers enregistré</string>
+    <string name="payee_locations_copy_hint">Touchez un emplacement pour copier ses coordonnées.</string>
+    <string name="payee_locations_copy_action">Copier les coordonnées</string>
+    <string name="payee_locations_copied">Coordonnées copiées.</string>
     <string name="clear_all">Tout effacer</string>
     <string name="delete_location">Supprimer l’emplacement</string>
     <string name="delete_one_payee_location">Supprimer cet emplacement enregistré pour %1$s ?</string>

@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">Las coordenadas guardadas permanecen en tu presupuesto de Actual y se sincronizan con él. Actua nunca rastrea tu ubicación en segundo plano.</string>
     <string name="payee_locations_read_only">Este presupuesto no puede sincronizar de forma segura los cambios de ubicación de los beneficiarios. Las ubicaciones existentes son de solo lectura.</string>
     <string name="payee_locations_empty">No hay ubicaciones de beneficiarios guardadas</string>
+    <string name="payee_locations_copy_hint">Toca una ubicación para copiar sus coordenadas.</string>
+    <string name="payee_locations_copy_action">Copiar coordenadas</string>
+    <string name="payee_locations_copied">Coordenadas copiadas.</string>
     <string name="clear_all">Borrar todo</string>
     <string name="delete_location">Eliminar ubicación</string>
     <string name="delete_one_payee_location">¿Eliminar esta ubicación guardada de %1$s?</string>

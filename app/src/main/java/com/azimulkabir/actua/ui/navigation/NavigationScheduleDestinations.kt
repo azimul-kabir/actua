@@ -27,6 +27,7 @@ import com.azimulkabir.actua.ui.settings.BillsCalendarScreen
 import com.azimulkabir.actua.ui.settings.ImportTransactionsScreen
 import com.azimulkabir.actua.ui.settings.ManagePayeesScreen
 import com.azimulkabir.actua.ui.settings.PayeeLocationsScreen
+import com.azimulkabir.actua.ui.settings.copyPayeeCoordinates
 import com.azimulkabir.actua.model.Account
 import com.azimulkabir.actua.data.ActuaRepository
 import com.azimulkabir.actua.data.schedules.ScheduleListItem
@@ -162,6 +163,7 @@ internal fun NavigationScheduleScreens(
             onClearPayee = { payeeId ->
                 onMutate(R.string.navigation_clearing_payee_locations, {}) { repository.clearPayeeLocations(payeeId) > 0 }
             },
+            onCopy = { coordinates -> copyPayeeCoordinates(context, coordinates) },
             modifier = contentModifier,
         )
         }

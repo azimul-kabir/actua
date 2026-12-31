@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.data.location
 
 import com.azimulkabir.actua.data.budget.model.ActualPayee
+import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -47,6 +48,10 @@ object LocationUtils {
 
     fun formatDistance(meters: Double): String =
         "${(meters * 3.28084).roundToInt()}ft | ${meters.roundToInt()}m"
+
+    /** "latitude, longitude" with a decimal point in every language, so map apps accept it when pasted. */
+    fun clipboardText(latitude: Double, longitude: Double): String =
+        "%.6f, %.6f".format(Locale.ROOT, latitude, longitude)
 
     fun shouldRecord(
         coordinates: Coordinates,

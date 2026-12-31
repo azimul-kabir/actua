@@ -1,5 +1,10 @@
 package com.azimulkabir.actua.ui.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +34,7 @@ import com.azimulkabir.actua.ui.components.listItemMotion
 import com.azimulkabir.actua.ui.navigation.floatingBarClearance
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.PayeeLocationSummary
+import com.azimulkabir.actua.data.location.LocationUtils
 import com.azimulkabir.actua.ui.components.ActuaGroupedItem
 import com.azimulkabir.actua.ui.components.ActuaListRow
 import com.azimulkabir.actua.ui.components.ActuaScreenHeader
@@ -51,6 +57,7 @@ fun PayeeLocationsScreen(
     onBack: () -> Unit,
     onDelete: (String) -> Unit,
     onClearPayee: (String) -> Unit,
+    onCopy: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var pendingDeletion by remember { mutableStateOf<LocationDeletion?>(null) }
@@ -78,6 +85,12 @@ fun PayeeLocationsScreen(
                 )
             }
         } else {
+            Text(
+                stringResource(R.string.payee_locations_copy_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
+            )
             LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = floatingBarClearance() + Spacing.xl)) {
                 locations.groupBy { it.payeeId to it.payeeName }.forEach { (payee, entries) ->
                     item(key = "heading-" + payee.first) {
@@ -119,6 +132,8 @@ fun PayeeLocationsScreen(
                                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.delete_location))
                                 }
                             },
+                            onClick = { onCopy(LocationUtils.clipboardText(location.latitude, location.longitude)) },
+                            onClickLabel = stringResource(R.string.payee_locations_copy_action),
                         )
                         }
                     }
@@ -151,5 +166,14 @@ fun PayeeLocationsScreen(
                 TextButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+/** Android 13 and newer confirm a copy themselves, so only older versions need a message. */
+internal fun copyPayeeCoordinates(context: Context, coordinates: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.payee_locations_title), coordinates))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.payee_locations_copied, Toast.LENGTH_SHORT).show()
     }
 }

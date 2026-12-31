@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class LocationUtilsTest {
     @Test fun `haversine matches known distances`() {
@@ -32,5 +33,15 @@ class LocationUtilsTest {
 
     @Test fun `formats distance like Actual`() {
         assertEquals("328ft | 100m", LocationUtils.formatDistance(100.0))
+    }
+
+    @Test fun `copied coordinates use a decimal point in every language`() {
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.GERMANY)
+            assertEquals("51.507351, -0.127758", LocationUtils.clipboardText(51.5073509, -0.1277583))
+        } finally {
+            Locale.setDefault(previous)
+        }
     }
 }

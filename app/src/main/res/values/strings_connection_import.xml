@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">Saved coordinates stay in your Actual budget and synchronize with it. Actua never tracks location in the background.</string>
     <string name="payee_locations_read_only">This budget cannot safely synchronize payee-location changes. Existing locations are read-only.</string>
     <string name="payee_locations_empty">No saved payee locations</string>
+    <string name="payee_locations_copy_hint">Tap a location to copy its coordinates.</string>
+    <string name="payee_locations_copy_action">Copy coordinates</string>
+    <string name="payee_locations_copied">Coordinates copied.</string>
     <string name="clear_all">Clear all</string>
     <string name="delete_location">Delete location</string>
     <string name="delete_one_payee_location">Delete this saved location for %1$s?</string>
