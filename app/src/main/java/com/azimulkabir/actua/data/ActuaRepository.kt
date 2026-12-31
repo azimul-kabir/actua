@@ -2226,6 +2226,27 @@ class ActuaRepository(context: Context) {
         )
     }
 
+    /** The story of [year] from the open budget, or null when there is too little data. Reads up to 13 budget months. */
+    fun yearInMoney(
+        year: Int, monthStart: com.azimulkabir.actua.data.home.MonthStartRule, today: java.time.LocalDate = java.time.LocalDate.now(),
+    ): com.azimulkabir.actua.data.insights.YearStory? {
+        val db = actualDatabase ?: return null
+        val data = insightsData(today)
+        val first = java.time.YearMonth.of(year - 1, 12)
+        val last = minOf(java.time.YearMonth.of(year, 12), db.budgetMonths().monthOf(today))
+        val budget = generateSequence(first) { it.plusMonths(1) }.takeWhile { it <= last }.mapNotNull { month ->
+            val categories = runCatching { db.fetchBudgetMonth(month.toString()) }.getOrNull()?.categories ?: return@mapNotNull null
+            com.azimulkabir.actua.data.insights.YearBudgetMonth(
+                month = month,
+                budgeted = categories.any { it.budgetedCents != 0L },
+                overspent = categories.any { it.availableCents < 0 },
+                goalsMet = categories.filter { it.longGoal && (it.goalCents ?: 0) > 0 && it.availableCents >= it.goalCents!! }
+                    .mapTo(mutableSetOf()) { it.categoryId },
+            )
+        }.toList()
+        return com.azimulkabir.actua.data.insights.YearInMoney.story(data, year, budget, monthStart)
+    }
+
     /** The budget's saved Insights reports in order, see [SavedReports]. */
     fun savedInsightsReports(): SavedReportList {
         val db = actualDatabase ?: return SavedReportList.EMPTY

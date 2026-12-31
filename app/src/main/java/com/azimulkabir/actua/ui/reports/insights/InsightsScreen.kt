@@ -83,6 +83,7 @@ import com.azimulkabir.actua.data.home.MonthStartRule
 import com.azimulkabir.actua.data.insights.InsightsGroupBy
 import com.azimulkabir.actua.data.insights.InsightsOverview
 import com.azimulkabir.actua.data.insights.InsightsPeriod
+import com.azimulkabir.actua.data.insights.YearInMoney
 import com.azimulkabir.actua.data.insights.InsightsWindow
 import com.azimulkabir.actua.data.insights.MonthFlow
 import com.azimulkabir.actua.data.insights.NetWorth
@@ -95,6 +96,7 @@ import com.azimulkabir.actua.model.ReportCategory
 import com.azimulkabir.actua.model.ReportPoint
 import com.azimulkabir.actua.model.Transaction
 import com.azimulkabir.actua.ui.components.ActuaLoading
+import com.azimulkabir.actua.ui.components.ActuaFormCard
 import com.azimulkabir.actua.ui.components.ActuaLoadingFade
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.navigation.RootRequestEffect
@@ -114,6 +116,8 @@ import com.azimulkabir.actua.ui.reports.charts.formatCompactMoney
 import com.azimulkabir.actua.ui.reports.charts.groupSmallCategories
 import com.azimulkabir.actua.ui.reports.charts.rememberChartPalette
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.year.YearInMoneyRow
+import com.azimulkabir.actua.ui.year.YearInMoneyOffer
 import com.azimulkabir.actua.ui.components.ActuaTextButton as TextButton
 import com.azimulkabir.actua.ui.components.ActuaDropdownMenu as DropdownMenu
 import com.azimulkabir.actua.ui.components.ActuaGroupedDropdownMenu
@@ -160,6 +164,8 @@ fun InsightsScreen(
     scrollToTopRequest: Int = 0,
     savedReports: SavedReportList? = null,
     savedReportActions: SavedReportActions = SavedReportActions(),
+    /** Opens Your year in money for a year with enough data; null leaves it out. */
+    onOpenYear: ((Int) -> Unit)? = null,
 ) {
     val listState = rememberLazyListState()
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
@@ -231,7 +237,13 @@ fun InsightsScreen(
                     }
                 }
             } else when (tab) {
-                InsightsTab.OVERVIEW -> overviewItems(engine, window, hideDecimals)
+                InsightsTab.OVERVIEW -> {
+                    // On top while looking at a year, and below a month's own figures.
+                    val yearly = window.period == InsightsPeriod.YEAR_TO_DATE
+                    if (yearly && onOpenYear != null) yearItem(data!!, monthStart, window.months(currentMonth).endInclusive.year, onOpenYear)
+                    overviewItems(engine, window, hideDecimals)
+                    if (!yearly && onOpenYear != null) yearItem(data!!, monthStart, window.months(currentMonth).endInclusive.year, onOpenYear)
+                }
                 InsightsTab.SPENDING -> spendingItems(
                     engine, window, showIncome, { showIncome = it }, groupBy, { groupBy = it }, hideDecimals,
                 ) { drill = it }
@@ -504,7 +516,7 @@ internal fun groupByLabel(groupBy: InsightsGroupBy): String = stringResource(
 
 /** The engine's fixed names for rows with no category, payee or tag, in the app's language. */
 @Composable
-private fun sliceName(key: String, name: String): String = when (key) {
+internal fun sliceName(key: String, name: String): String = when (key) {
     InsightsEngine.UNCATEGORIZED -> stringResource(R.string.insights_uncategorized)
     InsightsEngine.NO_PAYEE -> stringResource(R.string.insights_no_payee)
     InsightsEngine.UNTAGGED -> stringResource(R.string.insights_untagged)
@@ -534,6 +546,14 @@ private fun windowLabel(window: InsightsWindow, currentMonth: YearMonth): String
 private fun appLocale(): Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
 
 // ---------------------------------------------------------------- Overview
+
+private fun LazyListScope.yearItem(data: InsightsData, monthStart: MonthStartRule, year: Int, onOpen: (Int) -> Unit) {
+    item(key = "year") {
+        // Every budget account counts, whatever the account filter shows.
+        val enough = rememberComputed(data, monthStart, year) { YearInMoney.hasEnough(InsightsEngine(data, monthStart = monthStart), year) }
+        if (enough == true) ActuaFormCard { YearInMoneyRow(YearInMoneyOffer(year, onOpen = { onOpen(year) })) }
+    }
+}
 
 private fun LazyListScope.overviewItems(engine: InsightsEngine, window: InsightsWindow, hideDecimals: Boolean) {
     item(key = "overview") {

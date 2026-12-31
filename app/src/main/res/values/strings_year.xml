@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="year_title">Your year in money</string>
+    <string name="year_caption">Look back on %1$s in a few cards</string>
+    <string name="year_dismiss">Dismiss</string>
+    <string name="year_close">Close</string>
+    <string name="year_previous">Previous card</string>
+    <string name="year_next">Next card</string>
+    <string name="year_position">%1$d of %2$d</string>
+    <string name="year_unavailable">There isn’t enough data for this year yet</string>
+    <string name="year_glance">%1$s at a glance</string>
+    <string name="year_flow">Money in and out</string>
+    <string name="year_income">Income</string>
+    <string name="year_spent">Spent</string>
+    <string name="year_kept">%1$s of your income was kept</string>
+    <string name="year_more_out">More went out than came in, as some years go</string>
+    <string name="year_categories">Where it went</string>
+    <string name="year_changed">Changed most from last year: %1$s, %2$s</string>
+    <string name="year_payee">Most visited</string>
+    <string name="year_payee_hidden">A favorite place</string>
+    <string name="year_total_spent">%1$s spent</string>
+    <string name="year_quiet">Your quietest month</string>
+    <string name="year_worth">Net worth</string>
+    <string name="year_worth_start">Start of the year</string>
+    <string name="year_worth_end">End of the year</string>
+    <string name="year_worth_now">Now</string>
+    <string name="year_wins">Wins</string>
+    <string name="year_share">Share</string>
+    <string name="year_share_title">Share this card</string>
+    <string name="year_share_preview">The image will look exactly like this</string>
+    <string name="year_share_amounts">Show amounts</string>
+    <string name="year_share_amounts_hidden">Balances are hidden, so amounts stay hidden</string>
+    <string name="year_share_payee">Show the payee’s name</string>
+    <string name="year_share_protected">Actua blocks screenshots, but an image you share leaves that protection</string>
+    <string name="year_share_failed">The image couldn’t be made</string>
+    <plurals name="year_transactions">
+        <item quantity="one">%1$d transaction recorded</item>
+        <item quantity="other">%1$d transactions recorded</item>
+    </plurals>
+    <plurals name="year_months_budgeted">
+        <item quantity="one">%1$d month budgeted</item>
+        <item quantity="other">%1$d months budgeted</item>
+    </plurals>
+    <plurals name="year_visits">
+        <item quantity="one">%1$d purchase</item>
+        <item quantity="other">%1$d purchases</item>
+    </plurals>
+    <plurals name="year_goals">
+        <item quantity="one">%1$d savings goal reached</item>
+        <item quantity="other">%1$d savings goals reached</item>
+    </plurals>
+    <plurals name="year_debts">
+        <item quantity="one">%1$d debt paid off</item>
+        <item quantity="other">%1$d debts paid off</item>
+    </plurals>
+    <plurals name="year_within_budget">
+        <item quantity="one">%1$d month with nothing overspent</item>
+        <item quantity="other">%1$d months with nothing overspent</item>
+    </plurals>
+</resources>

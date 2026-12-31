@@ -70,6 +70,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -124,6 +125,8 @@ import com.azimulkabir.actua.ui.components.categoryStatusDotsShown
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.theme.Sizes
 import com.azimulkabir.actua.ui.theme.Spacing
+import com.azimulkabir.actua.ui.year.YearInMoneyOffer
+import com.azimulkabir.actua.ui.year.YearInMoneyRow
 import com.azimulkabir.actua.ui.theme.categoryStatusColor
 import com.azimulkabir.actua.ui.theme.chevronRotation
 import com.azimulkabir.actua.ui.theme.isExpressive
@@ -168,6 +171,7 @@ fun HomeScreen(
     onCustomizeClick: () -> Unit = {},
     returnToRootRequest: Int = 0,
     hasFab: Boolean = true,
+    yearInMoney: YearInMoneyOffer? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val monthLabel = remember(projection.budgetMonth, locale) {
@@ -181,6 +185,13 @@ fun HomeScreen(
     val opened = LocalOpenedElements.current
     RootRequestEffect(returnToRootRequest) {
         listState.animateScrollToItem(0)
+    }
+    val offersYear = yearInMoney != null
+    DisposableEffect(offersYear) {
+        // The list would keep its first card in place, and leave an offer that comes later hidden above it.
+        val atTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        if (offersYear && atTop) listState.requestScrollToItem(0)
+        onDispose { }
     }
     val monthLine: (@Composable (Modifier) -> Unit)? = monthLabel?.let { month ->
         { lineModifier ->
@@ -215,6 +226,9 @@ fun HomeScreen(
                     monthLine?.invoke(Modifier.padding(horizontal = Spacing.screenHorizontal))
                 }
             }
+        }
+        yearInMoney?.let { offer ->
+            item(key = "year-in-money") { DashboardSurface { YearInMoneyRow(offer) } }
         }
         sections.forEachIndexed { index, section ->
             // The card grows into the screen that it opens.

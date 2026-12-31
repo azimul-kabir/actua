@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_title">Dein Jahr in Zahlen</string>
+    <string name="year_caption">Blicke mit ein paar Karten auf %1$s zurück</string>
+    <string name="year_dismiss">Ausblenden</string>
+    <string name="year_close">Schließen</string>
+    <string name="year_previous">Vorherige Karte</string>
+    <string name="year_next">Nächste Karte</string>
+    <string name="year_position">%1$d von %2$d</string>
+    <string name="year_unavailable">Für dieses Jahr gibt es noch nicht genug Daten</string>
+    <string name="year_glance">%1$s auf einen Blick</string>
+    <string name="year_flow">Einnahmen und Ausgaben</string>
+    <string name="year_income">Einnahmen</string>
+    <string name="year_spent">Ausgegeben</string>
+    <string name="year_kept">%1$s deiner Einnahmen hast du behalten</string>
+    <string name="year_more_out">Es ging mehr raus als rein, solche Jahre gibt es</string>
+    <string name="year_categories">Wohin es ging</string>
+    <string name="year_changed">Größte Änderung zum Vorjahr: %1$s, %2$s</string>
+    <string name="year_payee">Am häufigsten besucht</string>
+    <string name="year_payee_hidden">Ein Lieblingsort</string>
+    <string name="year_total_spent">%1$s ausgegeben</string>
+    <string name="year_quiet">Dein ruhigster Monat</string>
+    <string name="year_worth">Nettovermögen</string>
+    <string name="year_worth_start">Jahresanfang</string>
+    <string name="year_worth_end">Jahresende</string>
+    <string name="year_worth_now">Jetzt</string>
+    <string name="year_wins">Erfolge</string>
+    <string name="year_share">Teilen</string>
+    <string name="year_share_title">Diese Karte teilen</string>
+    <string name="year_share_preview">Das Bild sieht genau so aus</string>
+    <string name="year_share_amounts">Beträge anzeigen</string>
+    <string name="year_share_amounts_hidden">Salden sind ausgeblendet, daher bleiben Beträge verborgen</string>
+    <string name="year_share_payee">Namen des Zahlungsempfängers anzeigen</string>
+    <string name="year_share_protected">Actua blockiert Screenshots, aber ein geteiltes Bild verlässt diesen Schutz</string>
+    <string name="year_share_failed">Das Bild konnte nicht erstellt werden</string>
+    <plurals name="year_transactions">
+        <item quantity="one">%1$d Transaktion erfasst</item>
+        <item quantity="other">%1$d Transaktionen erfasst</item>
+    </plurals>
+    <plurals name="year_months_budgeted">
+        <item quantity="one">%1$d Monat budgetiert</item>
+        <item quantity="other">%1$d Monate budgetiert</item>
+    </plurals>
+    <plurals name="year_visits">
+        <item quantity="one">%1$d Einkauf</item>
+        <item quantity="other">%1$d Einkäufe</item>
+    </plurals>
+    <plurals name="year_goals">
+        <item quantity="one">%1$d Sparziel erreicht</item>
+        <item quantity="other">%1$d Sparziele erreicht</item>
+    </plurals>
+    <plurals name="year_debts">
+        <item quantity="one">%1$d Schuld abbezahlt</item>
+        <item quantity="other">%1$d Schulden abbezahlt</item>
+    </plurals>
+    <plurals name="year_within_budget">
+        <item quantity="one">%1$d Monat ohne Überziehung</item>
+        <item quantity="other">%1$d Monate ohne Überziehung</item>
+    </plurals>
+</resources>

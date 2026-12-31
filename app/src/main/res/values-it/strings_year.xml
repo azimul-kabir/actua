@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_title">Il tuo anno in cifre</string>
+    <string name="year_caption">Ripercorri il %1$s in poche schede</string>
+    <string name="year_dismiss">Ignora</string>
+    <string name="year_close">Chiudi</string>
+    <string name="year_previous">Scheda precedente</string>
+    <string name="year_next">Scheda successiva</string>
+    <string name="year_position">%1$d di %2$d</string>
+    <string name="year_unavailable">Non ci sono ancora abbastanza dati per quest’anno</string>
+    <string name="year_glance">Il %1$s in breve</string>
+    <string name="year_flow">Entrate e uscite</string>
+    <string name="year_income">Entrate</string>
+    <string name="year_spent">Speso</string>
+    <string name="year_kept">Hai tenuto il %1$s delle tue entrate</string>
+    <string name="year_more_out">È uscito più di quanto è entrato, ci sono anni così</string>
+    <string name="year_categories">Dove è andato</string>
+    <string name="year_changed">Variazione maggiore rispetto all’anno prima: %1$s, %2$s</string>
+    <string name="year_payee">Il più visitato</string>
+    <string name="year_payee_hidden">Un posto preferito</string>
+    <string name="year_total_spent">%1$s spesi</string>
+    <string name="year_quiet">Il tuo mese più tranquillo</string>
+    <string name="year_worth">Patrimonio netto</string>
+    <string name="year_worth_start">Inizio dell’anno</string>
+    <string name="year_worth_end">Fine dell’anno</string>
+    <string name="year_worth_now">Adesso</string>
+    <string name="year_wins">Traguardi</string>
+    <string name="year_share">Condividi</string>
+    <string name="year_share_title">Condividi questa scheda</string>
+    <string name="year_share_preview">L’immagine sarà esattamente così</string>
+    <string name="year_share_amounts">Mostra importi</string>
+    <string name="year_share_amounts_hidden">I saldi sono nascosti, quindi anche gli importi</string>
+    <string name="year_share_payee">Mostra il nome del beneficiario</string>
+    <string name="year_share_protected">Actua blocca gli screenshot, ma un’immagine condivisa esce da questa protezione</string>
+    <string name="year_share_failed">Impossibile creare l’immagine</string>
+    <plurals name="year_transactions">
+        <item quantity="one">%1$d transazione registrata</item>
+        <item quantity="many">%1$d transazioni registrate</item>
+        <item quantity="other">%1$d transazioni registrate</item>
+    </plurals>
+    <plurals name="year_months_budgeted">
+        <item quantity="one">%1$d mese pianificato nel budget</item>
+        <item quantity="many">%1$d mesi pianificati nel budget</item>
+        <item quantity="other">%1$d mesi pianificati nel budget</item>
+    </plurals>
+    <plurals name="year_visits">
+        <item quantity="one">%1$d acquisto</item>
+        <item quantity="many">%1$d acquisti</item>
+        <item quantity="other">%1$d acquisti</item>
+    </plurals>
+    <plurals name="year_goals">
+        <item quantity="one">%1$d obiettivo di risparmio raggiunto</item>
+        <item quantity="many">%1$d obiettivi di risparmio raggiunti</item>
+        <item quantity="other">%1$d obiettivi di risparmio raggiunti</item>
+    </plurals>
+    <plurals name="year_debts">
+        <item quantity="one">%1$d debito estinto</item>
+        <item quantity="many">%1$d debiti estinti</item>
+        <item quantity="other">%1$d debiti estinti</item>
+    </plurals>
+    <plurals name="year_within_budget">
+        <item quantity="one">%1$d mese senza sforamenti</item>
+        <item quantity="many">%1$d mesi senza sforamenti</item>
+        <item quantity="other">%1$d mesi senza sforamenti</item>
+    </plurals>
+</resources>

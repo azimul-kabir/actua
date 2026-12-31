@@ -38,6 +38,16 @@ Amounts are integer cents. Transactions come from `fetchTransactionsForReports`,
 
 Saved reports are rows in the budget's synced `preferences` table, so they follow the budget to every device. The format is shared with Actuali: [SHARED_REPORTS_FORMAT.md](SHARED_REPORTS_FORMAT.md). Actuali doesn't read it yet. The period, account and grouping choices on the other tabs stay on the device and reset.
 
+## Your year in money
+
+A full-screen story of up to seven cards about one year: the year at a glance, money in and out, biggest categories, most visited payee, quietest month, net worth, and wins. It is worked out on the device and writes nothing.
+
+- **Opens from:** Overview, for the year being looked at when it has at least three months with income or spending. Home offers last year's from December 20 to January 31, until it is dismissed for that year (`year_in_money`, a device setting that isn't in backups).
+- **Figures:** `YearInMoney` in `data/insights/` asks `InsightsEngine` for the year's own period with every budget account, so they match Insights for that year without an account filter, including month start and transfer rules. A year that isn't over runs to today.
+- **Left out when there is too little data:** the change from last year needs three months in that year too, a payee needs three purchases, the quietest month needs three whole months with spending, and net worth needs something recorded before the year.
+- **Wins:** savings goals (a category's long-term goal) first reached this year, accounts that owed money when the year began and no longer did at its end, and finished budget months with no visible category below zero.
+- **Sharing:** makes a PNG of the card in the preview, in the cache, and hands it to the app the user picks. Amounts and the payee's name are hidden until turned on there. Category names and percentages are shown. Hide balances keeps amounts hidden in both.
+
 ## Not yet
 
 - The cards on the four ready-made tabs can't be customized.

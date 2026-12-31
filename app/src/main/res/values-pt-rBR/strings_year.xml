@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_title">Seu ano em dinheiro</string>
+    <string name="year_caption">Relembre %1$s em alguns cartões</string>
+    <string name="year_dismiss">Dispensar</string>
+    <string name="year_close">Fechar</string>
+    <string name="year_previous">Cartão anterior</string>
+    <string name="year_next">Próximo cartão</string>
+    <string name="year_position">%1$d de %2$d</string>
+    <string name="year_unavailable">Ainda não há dados suficientes para este ano</string>
+    <string name="year_glance">%1$s em resumo</string>
+    <string name="year_flow">Dinheiro que entrou e saiu</string>
+    <string name="year_income">Receitas</string>
+    <string name="year_spent">Gasto</string>
+    <string name="year_kept">Você guardou %1$s das suas receitas</string>
+    <string name="year_more_out">Saiu mais do que entrou, há anos assim</string>
+    <string name="year_categories">Para onde foi</string>
+    <string name="year_changed">Maior mudança em relação ao ano anterior: %1$s, %2$s</string>
+    <string name="year_payee">O mais visitado</string>
+    <string name="year_payee_hidden">Um lugar favorito</string>
+    <string name="year_total_spent">%1$s gastos</string>
+    <string name="year_quiet">Seu mês mais tranquilo</string>
+    <string name="year_worth">Patrimônio líquido</string>
+    <string name="year_worth_start">Início do ano</string>
+    <string name="year_worth_end">Fim do ano</string>
+    <string name="year_worth_now">Agora</string>
+    <string name="year_wins">Conquistas</string>
+    <string name="year_share">Compartilhar</string>
+    <string name="year_share_title">Compartilhar este cartão</string>
+    <string name="year_share_preview">A imagem ficará exatamente assim</string>
+    <string name="year_share_amounts">Mostrar valores</string>
+    <string name="year_share_amounts_hidden">Os saldos estão ocultos, então os valores também</string>
+    <string name="year_share_payee">Mostrar o nome do beneficiário</string>
+    <string name="year_share_protected">O Actua bloqueia capturas de tela, mas uma imagem compartilhada sai dessa proteção</string>
+    <string name="year_share_failed">Não foi possível criar a imagem</string>
+    <plurals name="year_transactions">
+        <item quantity="one">%1$d transação registrada</item>
+        <item quantity="many">%1$d transações registradas</item>
+        <item quantity="other">%1$d transações registradas</item>
+    </plurals>
+    <plurals name="year_months_budgeted">
+        <item quantity="one">%1$d mês orçado</item>
+        <item quantity="many">%1$d meses orçados</item>
+        <item quantity="other">%1$d meses orçados</item>
+    </plurals>
+    <plurals name="year_visits">
+        <item quantity="one">%1$d compra</item>
+        <item quantity="many">%1$d compras</item>
+        <item quantity="other">%1$d compras</item>
+    </plurals>
+    <plurals name="year_goals">
+        <item quantity="one">%1$d meta de economia alcançada</item>
+        <item quantity="many">%1$d metas de economia alcançadas</item>
+        <item quantity="other">%1$d metas de economia alcançadas</item>
+    </plurals>
+    <plurals name="year_debts">
+        <item quantity="one">%1$d dívida quitada</item>
+        <item quantity="many">%1$d dívidas quitadas</item>
+        <item quantity="other">%1$d dívidas quitadas</item>
+    </plurals>
+    <plurals name="year_within_budget">
+        <item quantity="one">%1$d mês sem estourar o orçamento</item>
+        <item quantity="many">%1$d meses sem estourar o orçamento</item>
+        <item quantity="other">%1$d meses sem estourar o orçamento</item>
+    </plurals>
+</resources>

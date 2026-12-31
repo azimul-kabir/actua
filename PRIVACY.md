@@ -57,6 +57,14 @@ temporary access Android grants and does not keep the originals. For PNG or JPEG
 images and PDFs Actua cannot read on the device, you can choose the optional AI
 fallback described below.
 
+## Your year in money
+
+The yearly look back is worked out on your phone from your budget and is not sent anywhere. **Share**
+makes an image of one card and gives it to the app you pick in Android's share sheet. Amounts and the
+payee's name are left out unless you turn them on in the preview, which shows exactly what the image
+contains. The last shared image stays in Actua's private cache until the next one replaces it or
+Android clears the cache. Once shared, the image is outside Actua's protection.
+
 ## Subscription watch
 
 Manage → Subscription watch finds repeating charges and price rises from the transactions already on

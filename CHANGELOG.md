@@ -44,6 +44,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added Say it, a tile, shortcut and widget button that fill in a transaction from what you say, without AI ([#2481](https://github.com/azimul-kabir/actua/pull/2481))
 - - Added Subscription watch: repeating charges, their yearly cost and price rises ([#2482](https://github.com/azimul-kabir/actua/pull/2482))
 - - Added return and warranty dates for kept receipts, with reminders ([#2483](https://github.com/azimul-kabir/actua/pull/2483))
+- - Added Your year in money, a yearly look back in a few cards with images to share ([#2484](https://github.com/azimul-kabir/actua/pull/2484))
 
 ### Changed
 
