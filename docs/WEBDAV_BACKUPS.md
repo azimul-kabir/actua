@@ -91,6 +91,9 @@ and app password, and offering the certificate trust prompt if the server is sel
 every budget in the folder, asks for the backup password and restores the chosen backup as a new budget. It never
 overwrites an existing budget.
 
+A budget backup does not hold your Actual server address or sign-in, so a restored budget is only on this phone and
+does not sync. If you use an Actual server, connect to it and download the budget from there instead.
+
 Connecting saves the address and app password, as setting up WebDAV in Backups does, and the backup password you
 typed is saved as the WebDAV backup password, so the next backup uploads without asking again. You can change or
 remove them in Backups.

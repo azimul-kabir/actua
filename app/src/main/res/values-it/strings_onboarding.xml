@@ -16,6 +16,9 @@
     <string name="onboarding_demo_note">Dati di esempio solo su questo dispositivo. Non si connette mai a un server e non tocca nessun budget reale.</string>
     <string name="onboarding_restore_title">Ripristina o importa un backup</string>
     <string name="onboarding_restore_message">Recupera un budget da un archivio Actual (.zip), Google Drive o WebDAV.</string>
+    <string name="onboarding_restore_server_note">Un backup contiene il tuo budget, ma non l’indirizzo del server né l’accesso. Se usi un server Actual, connettiti e scarica il budget da lì.</string>
+    <string name="onboarding_restored_title">Questo budget è solo su questo dispositivo</string>
+    <string name="onboarding_restored_message">Il backup non conteneva alcuna connessione a un server, quindi questo budget non si sincronizza. Se usi un server Actual, connettiti in %1$s &gt; %2$s.</string>
     <string name="onboarding_server_title">Il tuo server</string>
     <string name="onboarding_server_address_hint">L’indirizzo che usi per aprire Actual Budget in un browser.</string>
     <string name="onboarding_advanced">Avanzate</string>

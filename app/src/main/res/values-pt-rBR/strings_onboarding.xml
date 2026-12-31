@@ -16,6 +16,9 @@
     <string name="onboarding_demo_note">Dados de exemplo apenas neste dispositivo. Nunca se conecta a um servidor nem mexe em um orçamento real.</string>
     <string name="onboarding_restore_title">Restaurar ou importar um backup</string>
     <string name="onboarding_restore_message">Recupere um orçamento de um arquivo do Actual (.zip), Google Drive ou WebDAV.</string>
+    <string name="onboarding_restore_server_note">Um backup contém seu orçamento, mas não o endereço do servidor nem seu login. Se você usa um servidor Actual, conecte-se a ele e baixe seu orçamento de lá.</string>
+    <string name="onboarding_restored_title">Este orçamento está só neste dispositivo</string>
+    <string name="onboarding_restored_message">O backup não tinha nenhuma conexão com servidor, por isso este orçamento não é sincronizado. Se você usa um servidor Actual, conecte-se em %1$s &gt; %2$s.</string>
     <string name="onboarding_server_title">Seu servidor</string>
     <string name="onboarding_server_address_hint">O endereço que você usa para abrir o Actual Budget em um navegador.</string>
     <string name="onboarding_advanced">Avançado</string>

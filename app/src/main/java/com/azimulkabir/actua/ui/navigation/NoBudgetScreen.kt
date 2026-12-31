@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,12 +80,14 @@ internal fun NoBudgetScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var newBudgetName by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // The budget is in place; it opens once the user has read that it isn't connected to a server.
+    var restored by rememberSaveable { mutableStateOf(false) }
 
     // Restoring from a WebDAV server: connect, pick a backup, enter its password, open the new budget.
     val webDavRestore = rememberWebDavRestore(
         onRestored = { imported ->
             ActiveBudgetStore(context).budgetId = imported.id
-            onBudgetInstalled()
+            restored = true
         },
         onError = { errorMessage = it },
     )
@@ -125,7 +128,7 @@ internal fun NoBudgetScreen(
                 selectedRemoteBackup = null
                 passphraseInput = ""
                 driveLoading = false
-                onBudgetInstalled()
+                restored = true
             }.onFailure { error ->
                 driveLoading = false
                 if (error is InvalidPassphraseException || error is PassphraseRequiredException) {
@@ -155,7 +158,7 @@ internal fun NoBudgetScreen(
                     }
                 }.onSuccess { imported ->
                     ActiveBudgetStore(context).budgetId = imported.id
-                    onBudgetInstalled()
+                    restored = true
                 }.onFailure { error ->
                     errorMessage = error.message ?: importArchiveFailedMessage
                 }
@@ -164,6 +167,8 @@ internal fun NoBudgetScreen(
     }
 
     webDavRestore.dialogs()
+
+    if (restored) RestoredBudgetDialog(onContinue = { restored = false; onBudgetInstalled() })
 
     // Connect to Google Drive Dialog
     if (showConnectDriveDialog) {
@@ -312,7 +317,8 @@ internal fun NoBudgetScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp)
+            .padding(bottom = floatingBarClearance()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -394,6 +400,16 @@ internal fun NoBudgetScreen(
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
+        if (restoreOnly) {
+            Text(
+                stringResource(R.string.onboarding_restore_server_note),
+                modifier = Modifier.padding(top = 24.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            TextButton(onClick = onConnect) { Text(stringResource(R.string.onboarding_connect_server)) }
+        }
     }
 }
 
@@ -449,6 +465,27 @@ internal fun CreateLocalBudgetDialog(onDismiss: () -> Unit, onCreated: () -> Uni
         },
         dismissButton = {
             TextButton(enabled = !creating, onClick = onDismiss) { Text(stringResource(R.string.navigation_cancel)) }
+        },
+    )
+}
+
+/** Says that a restored or imported budget is only on this device, since a backup holds no server connection. */
+@Composable
+internal fun RestoredBudgetDialog(onContinue: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onContinue,
+        title = { Text(stringResource(R.string.onboarding_restored_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.onboarding_restored_message,
+                    stringResource(R.string.navigation_manage),
+                    stringResource(R.string.settings_connection_data),
+                ),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onContinue) { Text(stringResource(R.string.onboarding_continue)) }
         },
     )
 }

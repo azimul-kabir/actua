@@ -16,6 +16,9 @@
     <string name="onboarding_demo_note">Datos de ejemplo solo en este dispositivo. Nunca se conecta a un servidor ni toca un presupuesto real.</string>
     <string name="onboarding_restore_title">Restaurar o importar una copia</string>
     <string name="onboarding_restore_message">Recupera un presupuesto desde un archivo de Actual (.zip), Google Drive o WebDAV.</string>
+    <string name="onboarding_restore_server_note">Una copia contiene tu presupuesto, pero no la dirección del servidor ni tu inicio de sesión. Si usas un servidor de Actual, conéctate a él y descarga tu presupuesto desde allí.</string>
+    <string name="onboarding_restored_title">Este presupuesto solo está en este dispositivo</string>
+    <string name="onboarding_restored_message">La copia no incluía ninguna conexión a un servidor, así que este presupuesto no se sincroniza. Si usas un servidor de Actual, conéctate en %1$s &gt; %2$s.</string>
     <string name="onboarding_server_title">Tu servidor</string>
     <string name="onboarding_server_address_hint">La dirección que usas para abrir Actual Budget en un navegador.</string>
     <string name="onboarding_advanced">Avanzado</string>

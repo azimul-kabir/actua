@@ -16,6 +16,9 @@
     <string name="onboarding_demo_note">示例数据仅存在于此设备上，不会连接服务器，也不会接触真实预算。</string>
     <string name="onboarding_restore_title">恢复或导入备份</string>
     <string name="onboarding_restore_message">从 Actual 归档（.zip）、Google Drive 或 WebDAV 找回预算。</string>
+    <string name="onboarding_restore_server_note">备份只包含你的预算，不包含服务器地址或登录信息。如果你使用 Actual 服务器，请连接服务器并从那里下载预算。</string>
+    <string name="onboarding_restored_title">此预算仅在此设备上</string>
+    <string name="onboarding_restored_message">备份中没有服务器连接信息，因此此预算不会同步。如果你使用 Actual 服务器，请在“%1$s &gt; %2$s”中连接。</string>
     <string name="onboarding_server_title">你的服务器</string>
     <string name="onboarding_server_address_hint">你在浏览器中打开 Actual Budget 所用的地址。</string>
     <string name="onboarding_advanced">高级</string>
