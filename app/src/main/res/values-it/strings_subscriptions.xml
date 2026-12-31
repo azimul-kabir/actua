@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">Controllo abbonamenti</string>
+    <string name="subscription_description">Addebiti ricorrenti, aumenti di prezzo e costo annuo</string>
+    <string name="subscription_per_month">Al mese</string>
+    <string name="subscription_per_year">%1$s all’anno</string>
+    <string name="subscription_changes">Da controllare</string>
+    <string name="subscription_rise">Prima %1$s, ora %2$s, %3$s in più all’anno</string>
+    <string name="subscription_new">Nuovo addebito ricorrente</string>
+    <string name="subscription_likely">Addebitato due volte, probabilmente un nuovo abbonamento</string>
+    <string name="subscription_stopped">Previsto intorno al %1$s, non arrivato</string>
+    <string name="subscription_repeating">Addebiti ricorrenti</string>
+    <string name="subscription_about">Circa %1$s</string>
+    <string name="subscription_next">%1$s · prossimo %2$s</string>
+    <string name="subscription_weekly">Settimanale</string>
+    <string name="subscription_two_weeks">Ogni due settimane</string>
+    <string name="subscription_monthly">Mensile</string>
+    <string name="subscription_yearly">Annuale</string>
+    <string name="subscription_none">Nessun addebito ricorrente trovato</string>
+    <string name="subscription_none_hint">Compaiono quando un beneficiario ti ha addebitato regolarmente alcune volte.</string>
+    <string name="subscription_payments">Pagamenti</string>
+    <string name="subscription_create_schedule">Crea una pianificazione</string>
+    <string name="subscription_has_schedule">Ha una pianificazione</string>
+    <string name="subscription_hide">Non è un abbonamento</string>
+    <string name="subscription_hidden">Non sono abbonamenti</string>
+    <string name="subscription_show_again">Mostra di nuovo</string>
+    <string name="subscription_notify">Avvisami dei cambiamenti</string>
+    <string name="subscription_notify_caption">Aumenti di prezzo e nuovi addebiti ricorrenti, una volta ciascuno</string>
+    <string name="subscription_channel">Modifiche agli abbonamenti</string>
+    <string name="subscription_notification_rise">%1$s è aumentato di prezzo</string>
+    <string name="subscription_notification_new">Nuovo addebito ricorrente da %1$s</string>
+    <string name="subscription_notification_open">Apri Controllo abbonamenti per i dettagli</string>
+</resources>

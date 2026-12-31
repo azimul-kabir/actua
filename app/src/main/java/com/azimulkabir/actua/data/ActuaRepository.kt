@@ -149,6 +149,13 @@ import com.azimulkabir.actua.data.schedules.BillCalendarItem
 import com.azimulkabir.actua.data.schedules.BillsCalendarEngine
 import com.azimulkabir.actua.data.schedules.formatIsoMonth
 import com.azimulkabir.actua.data.schedules.sortedForDisplay
+import com.azimulkabir.actua.data.schedules.RecurConfig
+import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
+import com.azimulkabir.actua.data.schedules.ScheduledAmount
+import com.azimulkabir.actua.data.subscriptions.Cadence
+import com.azimulkabir.actua.data.subscriptions.ScheduledCharge
+import com.azimulkabir.actua.data.subscriptions.Subscription
+import com.azimulkabir.actua.data.subscriptions.SubscriptionWatch
 import com.azimulkabir.actua.model.BudgetScheduleFunding
 import com.azimulkabir.actua.widget.WidgetUpdater
 import kotlinx.coroutines.CancellationException
@@ -608,6 +615,44 @@ class ActuaRepository(context: Context) {
                 accountName = accounts[proposal.accountId] ?: "Unknown account",
             )
         }
+    }
+
+    /** The charges that repeat, for Subscription watch. Only reads the budget. */
+    fun subscriptions(today: java.time.LocalDate = java.time.LocalDate.now()): List<Subscription> {
+        val database = actualDatabase ?: return emptyList()
+        val since = today.minusMonths(SubscriptionWatch.HISTORY_MONTHS)
+        return SubscriptionWatch.find(
+            charges = database.fetchCharges(DayDate.from(since).yyyymmdd, excludedAccounts = database.fetchLoanConfigs().keys),
+            schedules = database.fetchScheduleSummaries().filter { it.isRecurring && !it.completed }.mapNotNull { schedule ->
+                val payeeId = schedule.payeeId ?: return@mapNotNull null
+                val cents = (schedule.amount as? ScheduledAmount.Fixed)?.cents?.takeIf { it < 0 }?.let { -it }
+                val tolerance = if (schedule.amountOp == ScheduleAmountOp.EXACT || cents == null) 0L
+                    else ScheduleDiscovery.approxThreshold(cents)
+                payeeId to ScheduledCharge(cents, tolerance)
+            }.toMap(),
+            latestByAccount = database.fetchAccounts().filterNot { it.closed }.mapNotNull { account ->
+                database.latestTransactionDate(account.id)?.let { account.id to it.localDate }
+            }.toMap(),
+            today = today,
+        )
+    }
+
+    /** Creates a schedule that expects the next payment of [subscription]. */
+    fun createSubscriptionSchedule(subscription: Subscription): Boolean {
+        val interval = if (subscription.cadence == Cadence.EVERY_TWO_WEEKS) 2 else 1
+        val frequency = when (subscription.cadence) {
+            Cadence.WEEKLY, Cadence.EVERY_TWO_WEEKS -> RecurConfig.Frequency.WEEKLY
+            Cadence.MONTHLY -> RecurConfig.Frequency.MONTHLY
+            Cadence.YEARLY -> RecurConfig.Frequency.YEARLY
+        }
+        return createDiscoveredSchedules(listOf(ScheduleDiscovery.Proposal(
+            accountId = subscription.accountId,
+            payeeId = subscription.payeeId,
+            amount = -subscription.usualCents,
+            config = RecurConfig(frequency, interval, DayDate.from(subscription.nextDate)),
+            exactDate = false,
+            exactAmount = !subscription.varies,
+        )))
     }
 
     fun billCalendarItems(

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">Controle de assinaturas</string>
+    <string name="subscription_description">Cobranças recorrentes, aumentos de preço e custo anual</string>
+    <string name="subscription_per_month">Por mês</string>
+    <string name="subscription_per_year">%1$s por ano</string>
+    <string name="subscription_changes">Vale conferir</string>
+    <string name="subscription_rise">Era %1$s, agora %2$s, %3$s a mais por ano</string>
+    <string name="subscription_new">Nova cobrança recorrente</string>
+    <string name="subscription_likely">Cobrado duas vezes, provavelmente uma assinatura nova</string>
+    <string name="subscription_stopped">Esperado por volta de %1$s, não veio</string>
+    <string name="subscription_repeating">Cobranças recorrentes</string>
+    <string name="subscription_about">Cerca de %1$s</string>
+    <string name="subscription_next">%1$s · próxima %2$s</string>
+    <string name="subscription_weekly">Semanal</string>
+    <string name="subscription_two_weeks">A cada duas semanas</string>
+    <string name="subscription_monthly">Mensal</string>
+    <string name="subscription_yearly">Anual</string>
+    <string name="subscription_none">Nenhuma cobrança recorrente encontrada</string>
+    <string name="subscription_none_hint">Elas aparecem quando um beneficiário cobra você algumas vezes com regularidade.</string>
+    <string name="subscription_payments">Pagamentos</string>
+    <string name="subscription_create_schedule">Criar um agendamento</string>
+    <string name="subscription_has_schedule">Tem um agendamento</string>
+    <string name="subscription_hide">Não é uma assinatura</string>
+    <string name="subscription_hidden">Não são assinaturas</string>
+    <string name="subscription_show_again">Mostrar de novo</string>
+    <string name="subscription_notify">Avisar sobre mudanças</string>
+    <string name="subscription_notify_caption">Aumentos de preço e novas cobranças recorrentes, uma vez cada</string>
+    <string name="subscription_channel">Mudanças em assinaturas</string>
+    <string name="subscription_notification_rise">%1$s ficou mais caro</string>
+    <string name="subscription_notification_new">Nova cobrança recorrente de %1$s</string>
+    <string name="subscription_notification_open">Abra o Controle de assinaturas para ver os detalhes</string>
+</resources>

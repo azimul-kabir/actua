@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">Abos im Blick</string>
+    <string name="subscription_description">Wiederkehrende Abbuchungen, Preiserhöhungen und Kosten pro Jahr</string>
+    <string name="subscription_per_month">Pro Monat</string>
+    <string name="subscription_per_year">%1$s pro Jahr</string>
+    <string name="subscription_changes">Einen Blick wert</string>
+    <string name="subscription_rise">Vorher %1$s, jetzt %2$s, %3$s mehr pro Jahr</string>
+    <string name="subscription_new">Neue wiederkehrende Abbuchung</string>
+    <string name="subscription_likely">Zweimal abgebucht, wahrscheinlich ein neues Abo</string>
+    <string name="subscription_stopped">Um den %1$s erwartet, nicht gekommen</string>
+    <string name="subscription_repeating">Wiederkehrende Abbuchungen</string>
+    <string name="subscription_about">Etwa %1$s</string>
+    <string name="subscription_next">%1$s · nächste %2$s</string>
+    <string name="subscription_weekly">Wöchentlich</string>
+    <string name="subscription_two_weeks">Alle zwei Wochen</string>
+    <string name="subscription_monthly">Monatlich</string>
+    <string name="subscription_yearly">Jährlich</string>
+    <string name="subscription_none">Keine wiederkehrenden Abbuchungen gefunden</string>
+    <string name="subscription_none_hint">Sie erscheinen, sobald ein Zahlungsempfänger ein paar Mal regelmäßig abgebucht hat.</string>
+    <string name="subscription_payments">Zahlungen</string>
+    <string name="subscription_create_schedule">Zeitplan erstellen</string>
+    <string name="subscription_has_schedule">Hat einen Zeitplan</string>
+    <string name="subscription_hide">Kein Abo</string>
+    <string name="subscription_hidden">Keine Abos</string>
+    <string name="subscription_show_again">Wieder anzeigen</string>
+    <string name="subscription_notify">Bei Änderungen benachrichtigen</string>
+    <string name="subscription_notify_caption">Preiserhöhungen und neue Abbuchungen, je einmal</string>
+    <string name="subscription_channel">Abo-Änderungen</string>
+    <string name="subscription_notification_rise">%1$s ist teurer geworden</string>
+    <string name="subscription_notification_new">Neue wiederkehrende Abbuchung von %1$s</string>
+    <string name="subscription_notification_open">Details findest du unter „Abos im Blick“</string>
+</resources>

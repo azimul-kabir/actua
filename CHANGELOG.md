@@ -42,6 +42,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Saved payee coordinates can be edited by hand under Manage > Privacy & Security > Payee Locations ([#2468](https://github.com/azimul-kabir/actua/pull/2468))
 - Can I buy this? in the new design’s + menu checks a price, typed or from a photo of its tag, against a category and the bills still due ([#2480](https://github.com/azimul-kabir/actua/pull/2480))
 - Added Say it, a tile, shortcut and widget button that fill in a transaction from what you say, without AI ([#2481](https://github.com/azimul-kabir/actua/pull/2481))
+- - Added Subscription watch: repeating charges, their yearly cost and price rises ([#2482](https://github.com/azimul-kabir/actua/pull/2482))
 
 ### Changed
 

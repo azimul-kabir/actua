@@ -78,6 +78,7 @@ internal enum class ManagePage(
     BankSync(R.string.settings_bank_sync, R.string.settings_bank_sync_description, DetailDestination.BankSync),
     CreditCardsLoans(R.string.settings_credit_cards_loans, R.string.settings_credit_cards_loans_description, settings = SettingsPage.CreditCardsLoans),
     BillsCalendar(R.string.settings_bills_calendar, R.string.settings_bills_calendar_description, DetailDestination.BillsCalendar),
+    Subscriptions(R.string.subscription_title, R.string.subscription_description, DetailDestination.SubscriptionWatch),
     Schedules(R.string.settings_scheduled_transactions, R.string.settings_scheduled_transactions_description, DetailDestination.Schedules),
     Rules(R.string.settings_rules, R.string.settings_rules_description, DetailDestination.Rules),
     Assistant(R.string.receipt_ai_title, R.string.receipt_ai_settings_description, settings = SettingsPage.ReceiptAi),

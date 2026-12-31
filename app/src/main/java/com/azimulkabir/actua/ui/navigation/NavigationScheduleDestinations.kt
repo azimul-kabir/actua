@@ -296,6 +296,14 @@ internal fun NavigationScheduleScreens(
                 modifier = contentModifier,
             )
         }
+        DetailDestination.SubscriptionWatch -> SubscriptionWatchDestination(
+            repository = repository,
+            dataVersion = dataVersion,
+            hideDecimalPlaces = hideDecimalPlaces,
+            onBack = { onDetailChange(DetailDestination.Main) },
+            onMutate = onMutate,
+            modifier = contentModifier,
+        )
         DetailDestination.NewSchedule -> {
             val leaveNewSchedule = {
                 onSchedulePrefillChange(null)

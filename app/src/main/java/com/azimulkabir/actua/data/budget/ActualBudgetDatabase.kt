@@ -45,6 +45,7 @@ import com.azimulkabir.actua.data.schedules.ScheduledAmount
 import com.azimulkabir.actua.data.schedules.ScheduleAmountOp
 import com.azimulkabir.actua.data.schedules.ScheduleStatusCalculator
 import com.azimulkabir.actua.data.schedules.ScheduleDiscovery
+import com.azimulkabir.actua.data.subscriptions.Charge
 import org.json.JSONArray
 import com.azimulkabir.actua.data.sync.MerkleTree
 import com.azimulkabir.actua.data.sync.MerkleJson
@@ -1229,6 +1230,33 @@ class ActualBudgetDatabase private constructor(
             val date = DayDate.fromYyyymmdd(cursor.getInt(1)) ?: continue
             result += ScheduleDiscovery.Candidate(cursor.getString(0), date, cursor.getLong(2),
                 cursor.getString(3), accountId)
+        } }
+        return result
+    }
+
+    /**
+     * Payments since [notBefore] for Subscription watch: money out to a payee, counted once for a split, without
+     * transfers and the [excludedAccounts]. Unlike discovery this includes payments linked to a schedule.
+     */
+    @Synchronized
+    internal fun fetchCharges(notBefore: Int, excludedAccounts: Set<String>): List<Charge> {
+        if (!hasTable("payee_mapping") || !hasTable("payees")) return emptyList()
+        val result = mutableListOf<Charge>()
+        database.rawQuery(
+            """SELECT t.id,t.date,t.amount,p.id,p.name,t.acct
+                FROM transactions t JOIN payee_mapping pm ON pm.id=t.description
+                JOIN payees p ON p.id=pm.targetId
+                WHERE t.date>=? AND t.amount<0
+                  AND (t.tombstone=0 OR t.tombstone IS NULL)
+                  AND (t.isChild=0 OR t.isChild IS NULL)
+                  AND t.transferred_id IS NULL AND p.transfer_acct IS NULL
+                ORDER BY t.date ASC""", arrayOf(notBefore.toString()),
+        ).use { cursor -> while (cursor.moveToNext()) {
+            val date = DayDate.fromYyyymmdd(cursor.getInt(1)) ?: continue
+            val accountId = cursor.stringOrNull(5) ?: continue
+            if (accountId in excludedAccounts) continue
+            result += Charge(cursor.getString(0), date.localDate, -cursor.getLong(2), cursor.getString(3),
+                cursor.stringOrNull(4).orEmpty(), accountId)
         } }
         return result
     }

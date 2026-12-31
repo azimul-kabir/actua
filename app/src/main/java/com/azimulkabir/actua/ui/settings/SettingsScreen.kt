@@ -48,6 +48,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
@@ -275,6 +276,7 @@ internal fun SettingsScreen(
     onLoansClick: () -> Unit = {},
     onBankSyncClick: () -> Unit = {},
     onBillsCalendarClick: () -> Unit = {},
+    onSubscriptionsClick: () -> Unit = {},
     onRulesClick: () -> Unit = {},
     onSchedulesClick: () -> Unit = {},
     onImportTransactionsClick: () -> Unit = {},
@@ -449,6 +451,7 @@ internal fun SettingsScreen(
             ManagePage.Connection -> onConnectionClick()
             ManagePage.BankSync -> onBankSyncClick()
             ManagePage.BillsCalendar -> onBillsCalendarClick()
+            ManagePage.Subscriptions -> onSubscriptionsClick()
             ManagePage.Schedules -> onSchedulesClick()
             ManagePage.Rules -> onRulesClick()
             ManagePage.Payees -> onManagePayeesClick()
@@ -632,6 +635,13 @@ internal fun SettingsScreen(
                         ) {
                             onBillsCalendarClick()
                         }
+                        ActuaCardDivider()
+                        SettingsRow(
+                            stringResource(R.string.subscription_title),
+                            stringResource(R.string.subscription_description),
+                            true,
+                            Icons.Outlined.Autorenew,
+                        ) { onSubscriptionsClick() }
                         ActuaCardDivider()
                         SettingsRow(
                             stringResource(R.string.settings_scheduled_transactions),

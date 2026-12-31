@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">Control de suscripciones</string>
+    <string name="subscription_description">Cargos repetidos, subidas de precio y su coste anual</string>
+    <string name="subscription_per_month">Al mes</string>
+    <string name="subscription_per_year">%1$s al año</string>
+    <string name="subscription_changes">Vale la pena revisar</string>
+    <string name="subscription_rise">Antes %1$s, ahora %2$s, %3$s más al año</string>
+    <string name="subscription_new">Nuevo cargo repetido</string>
+    <string name="subscription_likely">Cobrado dos veces, probablemente una suscripción nueva</string>
+    <string name="subscription_stopped">Se esperaba hacia el %1$s y no ha llegado</string>
+    <string name="subscription_repeating">Cargos repetidos</string>
+    <string name="subscription_about">Unos %1$s</string>
+    <string name="subscription_next">%1$s · próximo %2$s</string>
+    <string name="subscription_weekly">Semanal</string>
+    <string name="subscription_two_weeks">Cada dos semanas</string>
+    <string name="subscription_monthly">Mensual</string>
+    <string name="subscription_yearly">Anual</string>
+    <string name="subscription_none">No se han encontrado cargos repetidos</string>
+    <string name="subscription_none_hint">Aparecen cuando un beneficiario te ha cobrado varias veces con regularidad.</string>
+    <string name="subscription_payments">Pagos</string>
+    <string name="subscription_create_schedule">Crear una planificación</string>
+    <string name="subscription_has_schedule">Tiene una planificación</string>
+    <string name="subscription_hide">No es una suscripción</string>
+    <string name="subscription_hidden">No son suscripciones</string>
+    <string name="subscription_show_again">Mostrar de nuevo</string>
+    <string name="subscription_notify">Avisarme de los cambios</string>
+    <string name="subscription_notify_caption">Subidas de precio y cargos repetidos nuevos, una vez cada uno</string>
+    <string name="subscription_channel">Cambios en suscripciones</string>
+    <string name="subscription_notification_rise">%1$s ha subido de precio</string>
+    <string name="subscription_notification_new">Nuevo cargo repetido de %1$s</string>
+    <string name="subscription_notification_open">Abre Control de suscripciones para ver los detalles</string>
+</resources>
