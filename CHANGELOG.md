@@ -40,6 +40,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Added a "Hide the sign on amounts" switch under Manage > Transactions & accounts in the new design, off by default ([#2462](https://github.com/azimul-kabir/actua/pull/2462))
 - Tapping a saved location under Manage > Privacy & Security > Payee Locations copies its coordinates ([#2465](https://github.com/azimul-kabir/actua/pull/2465))
 - Saved payee coordinates can be edited by hand under Manage > Privacy & Security > Payee Locations ([#2468](https://github.com/azimul-kabir/actua/pull/2468))
+- Can I buy this? in the new design’s + menu checks a price, typed or from a photo of its tag, against a category and the bills still due ([#2480](https://github.com/azimul-kabir/actua/pull/2480))
 
 ### Changed
 
