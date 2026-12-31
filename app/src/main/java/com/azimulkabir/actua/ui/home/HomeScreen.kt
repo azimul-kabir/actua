@@ -70,6 +70,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -184,6 +185,12 @@ fun HomeScreen(
     val opened = LocalOpenedElements.current
     RootRequestEffect(returnToRootRequest) {
         listState.animateScrollToItem(0)
+    }
+    val offersYear = yearInMoney != null
+    DisposableEffect(offersYear) {
+        // The list would keep its first card in place, and leave an offer that comes later hidden above it.
+        if (offersYear && !listState.canScrollBackward) listState.requestScrollToItem(0)
+        onDispose { }
     }
     val monthLine: (@Composable (Modifier) -> Unit)? = monthLabel?.let { month ->
         { lineModifier ->

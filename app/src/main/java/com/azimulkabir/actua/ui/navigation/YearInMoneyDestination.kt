@@ -1,6 +1,7 @@
 package com.azimulkabir.actua.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +45,13 @@ internal fun rememberHomeYearOffer(
     var open by rememberSaveable { mutableStateOf(false) }
     val year = YearInMoney.homeYear(today)?.takeIf { it > dismissed }
     // Checked once for each budget, not after every edit: a whole year's figures don't come and go.
-    val enough = rememberLoaded(repository, initial = false, enabled = year != null, selectionKey = year) {
+    val checked = rememberLoaded<Boolean?>(repository, initial = null, enabled = year != null, selectionKey = year) {
         year != null && YearInMoney.hasEnough(InsightsEngine(repository.insightsData(today), monthStart = monthStart), year)
     }
-    if (year == null || !enough) return null
+    // The last answer stands in until then, so that Home's list has the same items when its scroll place is restored.
+    var lastEnough by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(checked) { checked?.let { lastEnough = it } }
+    if (year == null || !(checked ?: lastEnough)) return null
     if (open) YearInMoneyHost(repository, dataVersion, year, monthStart, hideDecimalPlaces, onDismiss = { open = false })
     return YearInMoneyOffer(
         year = year,

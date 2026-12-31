@@ -54,6 +54,7 @@ import com.azimulkabir.actua.ui.components.BalanceVisibility
 import com.azimulkabir.actua.ui.components.LocalCategoryEmojis
 import com.azimulkabir.actua.ui.components.formatMoneyCents
 import com.azimulkabir.actua.ui.components.formatDate
+import com.azimulkabir.actua.ui.year.YearInMoneyOffer
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -72,6 +73,16 @@ class HomeScreenTest {
 
     @After fun resetBalanceVisibility() {
         BalanceVisibility.hidden = false
+    }
+
+    @Test fun aYearOfferThatComesLaterIsShownAboveTheFirstCard() {
+        var offer by mutableStateOf<YearInMoneyOffer?>(null)
+        compose.setContent {
+            MaterialTheme { HomeScreen(projection = HomeDashboardProjection.empty(), sections = HomeSection.entries, yearInMoney = offer) }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { offer = YearInMoneyOffer(2026, onOpen = {}) }
+        compose.onNodeWithText(label(R.string.year_title)).assertIsDisplayed()
     }
 
     @Test fun budgetMonthAndOverviewUpdateTogetherWhileThePayPeriodKeepsItsOwnLabel() {
