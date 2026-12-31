@@ -23,7 +23,7 @@ displayed in the release UI must work.
 
 Features that still require substantial new financial semantics or external
 integrations remain outside the current version boundary, including full
-budget/cleanup automation authoring, bank-feed setup, general transaction
+budget/cleanup automation authoring, general transaction
 notifications/new-transaction detection, and background place monitoring.
 Apple-only integrations are not Android backlog items and will never be ported;
 where an Android equivalent exists, Actua uses the native Android integration.

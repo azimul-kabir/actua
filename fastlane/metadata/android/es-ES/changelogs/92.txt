@@ -1,0 +1,8 @@
+• Prueba el nuevo diseño en Apariencia
+• El Historial recupera lo eliminado
+• Busca reglas, informes y ajustes
+• Perspectivas de cualquier mes anterior
+• Meses del presupuesto desde tu día de pago
+• Mosaico para ocultar saldos
+• Nuevos temas, fuentes e icono Invierno
+• Muchos errores corregidos

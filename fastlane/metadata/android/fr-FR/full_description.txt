@@ -6,7 +6,7 @@ Personnalisez l’accueil pour voir d’un coup d’œil le montant à budgéter
 
 GARDEZ VOS OPÉRATIONS EN ORDRE
 
-▶ Filtrez, enregistrez vos filtres, balayez, annulez les suppressions.
+▶ Filtrez, enregistrez vos filtres, balayez, restaurez depuis l’historique.
 ▶ Scannez un reçu ou partagez une capture de paiement pour remplir une opération ; les photos restent sur le téléphone.
 ▶ Fractionnez des opérations à parts égales ou en %, saisissez des devises, faites des virements et rapprochez vos comptes.
 ▶ Catégorisez automatiquement les opérations avec les règles d’Actual Budget, ou ajoutez-les à la file depuis Tasker et d’autres applications d’automatisation.
@@ -28,7 +28,7 @@ IMPORTEZ, EXPORTEZ ET SYNCHRONISEZ
 
 CONÇUE POUR ANDROID
 
-Actua est une application Android native avec interface Material 3, navigation personnalisable et style cartes ou à plat. Widgets et raccourcis inclus. Disponible en 9 langues.
+Actua est une application Android native avec interface Material 3, navigation personnalisable et style cartes ou à plat. Nouveau design à essayer. Widgets et raccourcis inclus. Disponible en 9 langues.
 
 IA FACULTATIVE
 
@@ -42,9 +42,9 @@ Créez et restaurez des sauvegardes locales, ou enregistrez des sauvegardes chif
 
 GRATUIT ET OPEN SOURCE
 
-Le budget est gratuit. Des achats et abonnements facultatifs soutiennent le développement et débloquent des extras esthétiques comme des icônes d’application, des couleurs d’accentuation, des thèmes Catppuccin, des styles de widgets et un pack d’icônes Lucide.
+Le budget est gratuit. Des achats et abonnements facultatifs soutiennent le développement et débloquent des extras esthétiques comme des icônes d’application, des couleurs d’accentuation, des thèmes, des polices, des styles de widgets et un pack d’icônes Lucide.
 
-Consultez le code source, signalez des problèmes ou contribuez sur GitHub.
+Code source, problèmes et contributions sur GitHub :
 https://github.com/azimul-kabir/actua
 
 À PROPOS DE CE PROJET

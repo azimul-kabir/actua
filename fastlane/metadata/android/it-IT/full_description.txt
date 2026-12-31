@@ -6,7 +6,7 @@ Personalizza la Home per vedere a colpo d’occhio quanto resta da assegnare, le
 
 TIENI IN ORDINE LE TRANSAZIONI
 
-▶ Cerca e filtra le transazioni, salva i filtri, scorri e annulla le eliminazioni.
+▶ Cerca e filtra le transazioni, salva i filtri, scorri e ripristina le eliminazioni dalla Cronologia.
 ▶ Scansiona le ricevute o condividi uno screenshot di un pagamento per compilare la transazione, e conserva le foto sul tuo telefono.
 ▶ Suddividi le transazioni in parti uguali o in percentuale, inserisci importi in valuta estera, fai trasferimenti e riconcilia i conti.
 ▶ Categorizza le transazioni automaticamente con le regole di Actual Budget, oppure mettile in coda da Tasker e da altre app di automazione.
@@ -28,7 +28,7 @@ IMPORTA, ESPORTA E SINCRONIZZA
 
 PENSATA PER ANDROID
 
-Actua è un’app Android nativa con interfaccia Material 3, navigazione personalizzabile e layout a schede o piatto. Con widget e scorciatoie del launcher. Disponibile in 9 lingue.
+Actua è un’app Android nativa con interfaccia Material 3, navigazione personalizzabile e layout a schede o piatto. Nuovo design da provare. Con widget e scorciatoie del launcher. Disponibile in 9 lingue.
 
 IA FACOLTATIVA
 
@@ -42,7 +42,7 @@ Crea e ripristina backup locali, oppure salva backup cifrati sul tuo Google Driv
 
 GRATUITA E OPEN SOURCE
 
-Fare il budget è gratis. Acquisti e abbonamenti facoltativi su Google Play sostengono lo sviluppo e sbloccano extra estetici come icone dell’app, colori d’accento, temi Catppuccin, stili dei widget e un pacchetto di icone Lucide per categorie e conti.
+Fare il budget è gratis. Acquisti e abbonamenti facoltativi su Google Play sostengono lo sviluppo e sbloccano extra estetici come icone dell’app, colori d’accento, temi, font, stili dei widget e un pacchetto di icone Lucide per categorie e conti.
 
 Consulta il codice sorgente, segnala problemi o contribuisci su GitHub.
 https://github.com/azimul-kabir/actua

@@ -6,7 +6,7 @@ entry someone has.
 
 | Icon | Added in |
 | --- | --- |
-| Winter | The first release after 3.3.0 |
+| Winter | 3.4.0 |
 
 ## Adding the next one
 

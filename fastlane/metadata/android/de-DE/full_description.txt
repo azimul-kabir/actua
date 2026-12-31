@@ -6,7 +6,7 @@ Passe die Startseite an und sieh auf einen Blick, was zu budgetieren ist, deine 
 
 HALTE DEINE TRANSAKTIONEN IN ORDNUNG
 
-▶ Transaktionen suchen, Filter speichern, wischen und Gelöschtes zurückholen.
+▶ Transaktionen suchen, Filter speichern, wischen und Gelöschtes im Verlauf wiederherstellen.
 ▶ Belege scannen oder Zahlungs-Screenshots teilen, um Transaktionen auszufüllen; Fotos bleiben am Telefon.
 ▶ Transaktionen gleichmäßig oder prozentual aufteilen, Fremdwährungen eingeben, Überweisungen anlegen und Konten abgleichen.
 ▶ Transaktionen automatisch mit den Regeln von Actual Budget kategorisieren oder aus Tasker und anderen Automatisierungs-Apps in die Warteschlange stellen.
@@ -28,7 +28,7 @@ IMPORTIEREN, EXPORTIEREN UND SYNCHRONISIEREN
 
 FÜR ANDROID GEMACHT
 
-Actua ist eine native Android-App mit Material-3-Oberfläche, anpassbarer Navigation und Karten- oder Flach-Layout. Mit Widgets und Launcher-Verknüpfungen. Verfügbar in 9 Sprachen.
+Actua ist eine native Android-App mit Material-3-Oberfläche, anpassbarer Navigation und Karten- oder Flach-Layout. Neues Design zum Ausprobieren. Mit Widgets und Launcher-Verknüpfungen. Verfügbar in 9 Sprachen.
 
 OPTIONALE KI
 
@@ -38,13 +38,13 @@ DEINE DATEN, DEIN SERVER
 
 Actua verbindet sich direkt mit deinem Actual-Budget-Server und behält eine lokale Kopie für die Offline-Nutzung. Ein Actua-Konto ist nicht nötig. Zum Testen ohne Server öffne die Demo, lege ein Budget auf dem Gerät an oder importiere ein Actual-Budget-Archiv.
 
-Erstelle und stelle lokale Backups wieder her oder speichere verschlüsselte Backups in deinem eigenen Google Drive oder auf deinem WebDAV-Server. Sperre Actua mit Biometrie oder deiner Geräte-PIN und blende sie in der Android-Übersicht der zuletzt verwendeten Apps aus.
+Erstelle und stelle lokale Backups wieder her oder speichere verschlüsselte Backups in deinem eigenen Google Drive oder auf deinem WebDAV-Server. Sperre Actua mit Biometrie oder deiner Geräte-PIN und blende sie in den zuletzt verwendeten Apps aus.
 
 KOSTENLOS UND OPEN SOURCE
 
-Budgetieren ist kostenlos. Optionale Käufe und Abos über Google Play unterstützen die Entwicklung und schalten kosmetische Extras wie App-Symbole, Akzentfarben, Catppuccin-Themes, Widget-Stile und ein Lucide-Symbolpaket für Kategorien und Konten frei.
+Budgetieren ist kostenlos. Optionale Käufe und Abos über Google Play unterstützen die Entwicklung und schalten kosmetische Extras wie App-Symbole, Akzentfarben, Themes, Schriften, Widget-Stile und ein Lucide-Symbolpaket für Kategorien und Konten frei.
 
-Sieh dir den Quellcode an, melde Probleme oder trage auf GitHub bei.
+Quellcode, Fehlermeldungen und Beiträge auf GitHub:
 https://github.com/azimul-kabir/actua
 
 ÜBER DIESES PROJEKT
