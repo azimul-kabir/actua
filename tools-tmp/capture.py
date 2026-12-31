@@ -42,7 +42,7 @@ def tap(t, exact=True, last=False, tries=5, scroll=False):
 SIZE = [1080, 2400]
 def swipe(a=.72, b=.36): sh(f'input swipe {SIZE[0]//2} {int(SIZE[1]*a)} {SIZE[0]//2} {int(SIZE[1]*b)} 900'); time.sleep(1.2)
 def back(): sh('input keyevent 4'); time.sleep(1.2)
-def start(): sh(f'am start -W -n {PKG}/com.azimulkabir.actua.MainActivity'); time.sleep(5)
+def start(): sh(f'am force-stop {PKG}'); time.sleep(.7); sh(f'am start -W -n {PKG}/com.azimulkabir.actua.MainActivity'); time.sleep(5)
 def widget(a): sh(f'am start -W -n {PKG}/com.azimulkabir.actua.MainActivity -a com.azimulkabir.actua.widget.{a}'); time.sleep(4)
 
 def step(f):
@@ -79,7 +79,7 @@ def setup():
     sh('cmd overlay enable com.android.internal.systemui.navbar.gestural')
     screen(1080, 2400, 420)
     subprocess.run(['adb', 'root']); time.sleep(5); subprocess.run(['adb', 'wait-for-device'])
-    sh('settings put global auto_time 0'); sh('settings put system time_12_24 12'); print(sh('date 011410002027'), sh('date'))
+    sh('settings put global auto_time 0'); sh('settings put system time_12_24 12'); print(sh('date 012510002027'), sh('date'))
     print(subprocess.run(['adb', 'install', '-r', '-g', glob.glob('apk/**/*.apk', recursive=True)[0]], capture_output=True, text=True).stdout)
     sh('settings put global sysui_demo_allowed 1')
     for a in ['enter', 'clock -e hhmm 0941', 'battery -e level 100 -e plugged false', 'network -e wifi show -e level 4 -e fully true', 'network -e mobile hide', 'notifications -e visible false']:
@@ -196,7 +196,7 @@ def insights():
     prefs(reports_show_insights=True); tab('Reports'); time.sleep(3); shot('insights')
     tap('Spending', tries=2); time.sleep(2); shot('insights-spending')
     tap('Income', tries=2); time.sleep(2); shot('insights-income')
-    tap('Overview', tries=2); tap('Previous period', tries=2); time.sleep(2); shot('insights-earlier')
+    tap('Overview', tries=2); (tap('Previous month', tries=2) or tap('Previous period', tries=1)); time.sleep(2); shot('insights-earlier')
     tap('Choose period', exact=False, tries=2); time.sleep(2); shot('insights-picker')
     prefs(reports_show_insights=False); tab('Reports'); time.sleep(3); shot('reports')
 
@@ -205,7 +205,7 @@ def search():
     write_prefs('recent_global_searches', {'demo': json.dumps(['coffee december', 'fresh market', 'rent', 'display size'])}); start()
     widget('SEARCH'); time.sleep(1); shot('search-keyboard'); sh('input keyevent 4'); time.sleep(1); shot('search-recent')
     for q, n in (('groc', 'categories'), ('market 12', 'words'), ('display', 'settings'), ('credit', 'credit')):
-        start(); widget('SEARCH'); sh('input text ' + q.replace(' ', '%s')); time.sleep(3); sh('input keyevent 4'); shot('search-' + n)
+        start(); sh(f'am force-stop {PKG}'); widget('SEARCH'); sh('input text ' + q.replace(' ', '%s')); time.sleep(3); sh('input keyevent 4'); shot('search-' + n)
 
 def transactions():
     tabs('ADD', 'BILLS', 'HOME'); start(); tab('Transactions'); shot('transactions'); swipe(); shot('transactions-2')
@@ -221,9 +221,10 @@ def history():
         if not c: print('MISSING row', name); continue
         b = c[0][2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2
         sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(2); shot('selected-' + name.split()[0].lower())
-        if not tap('Delete', tries=1) and not tap('Delete transaction', tries=1): continue
+        tap('More actions', tries=2); shot('selection-menu')
+        if not tap('Delete', tries=1, exact=False): continue
         time.sleep(1.5); c = [n for n in nodes() if n[0] in ('Delete', 'Delete transaction')]
-        if c: tap_at(c[-1][2], 2)
+        if c: shot('delete-question'); tap_at(c[-1][2], 2)
     start(); tab('Manage')
     if tap('History', scroll=True, tries=7): time.sleep(3); shot('history')
 
@@ -239,7 +240,10 @@ def adding():
     if tap('Expense', tries=2): time.sleep(2); shot('add-transaction')
 
 setup(); step(onboarding)
-if PART == 'themes': supporter(True)
+if PART in ('themes', 'extras'): supporter(True)
 tabs('ADD', 'BILLS', 'TRANSACTIONS'); prefs()
-if PART == 'themes': step(themes); step(pages); step(launcher)
-else: [step(f) for f in (favorites, core, insights, search, adding, manage, transactions, history)]
+if PART == 'themes': step(themes)
+elif PART == 'extras': step(pages); step(launcher)
+elif PART == 'dark': [step(f) for f in (favorites, core, insights, search)]
+elif PART == 'main': [step(f) for f in (favorites, core, insights, search)]
+elif PART == 'more': [step(f) for f in (adding, manage, transactions, history)]

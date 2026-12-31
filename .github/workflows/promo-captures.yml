@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [main, dark, themes]
+        part: [main, more, dark, themes, extras]
     steps:
       - uses: actions/checkout@v7
         with:
