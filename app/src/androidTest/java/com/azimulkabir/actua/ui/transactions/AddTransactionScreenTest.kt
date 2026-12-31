@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
@@ -461,6 +462,43 @@ class AddTransactionScreenTest {
         compose.onNode(
             hasText(strings.getString(R.string.transaction_type_transfer)) and hasAnyAncestor(hasTestTag("amountKind")),
         ).assertIsOn()
+    }
+
+    @Test fun everyNewExpressiveTransferStartsWithTheOtherAccount() {
+        var openForm by mutableStateOf<Type?>(Type.TRANSFER)
+        compose.setContent {
+            // Keeps the state of a closed form, as the app's navigation does.
+            val states = rememberSaveableStateHolder()
+            CompositionLocalProvider(LocalDesignStyle provides DesignStyle.Expressive) {
+                MaterialTheme {
+                    openForm?.let { type ->
+                        states.SaveableStateProvider("editor") {
+                            AddTransactionScreen(
+                                editing = null, onBack = {}, onSave = {},
+                                defaultType = type,
+                                accountOptions = listOf("Checking", "Savings"),
+                                payeeOptions = listOf("Shop", "Transfer: Checking", "Transfer: Savings"),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        val inPicker = compose.onNode(hasText("Savings") and hasAnyAncestor(isDialog()))
+        fun open(type: Type) {
+            openForm = null
+            compose.waitForIdle()
+            openForm = type
+            compose.waitForIdle()
+        }
+
+        inPicker.performClick()
+        open(Type.TRANSFER)
+        inPicker.assertExists()
+        open(Type.EXPENSE)
+        inPicker.assertDoesNotExist()
+        open(Type.TRANSFER)
+        inPicker.assertExists()
     }
 
     @Test fun aNewTransactionHasNoAccountUntilOneIsPickedAndThenRunsTheRulesAgain() {

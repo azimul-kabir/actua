@@ -63,7 +63,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -658,7 +657,8 @@ fun AddTransactionScreen(
                     transferTargetOf(it) != null && it != TRANSFER_PAYEE_PREFIX + account
                 }
                 // A new transfer starts with the other account, as the payee is what makes it a transfer.
-                var pickingTransfer by rememberSaveable {
+                // Not saveable: the editor's saved state outlives a closed form and would reach the next one.
+                var pickingTransfer by remember(editing, prefill, defaultType) {
                     mutableStateOf(editing == null && prefill == null && defaultType == Type.TRANSFER)
                 }
                 AmountKindGroup(kind, canTransfer = transferOptions.isNotEmpty()) { picked ->
