@@ -6,7 +6,7 @@ Customize Home to see Ready to Budget, favorite categories, upcoming bills, spen
 
 KEEP TRANSACTIONS ORGANIZED
 
-▶ Add, edit, search, and filter transactions, save filters, and swipe to act, with Undo for deletes.
+▶ Add, edit, search, and filter transactions, save filters, and swipe to act, with a History that restores deletes.
 ▶ Scan receipts or share a payment screenshot to fill in transaction details, and keep the photos on your phone.
 ▶ Split transactions evenly or by percentage, enter foreign-currency amounts, make transfers, and reconcile accounts.
 ▶ Categorize transactions automatically with Actual Budget rules, or queue transactions from Tasker and other automation apps.
@@ -28,7 +28,7 @@ IMPORT, EXPORT, AND SYNC
 
 MADE FOR ANDROID
 
-Actua is a native Android app with a Material 3 interface, customizable navigation, and a Card or Flat layout. Add home-screen widgets for your budget, favorite categories, balances, bills, spending trends, and reports, or jump in with launcher shortcuts. Available in 9 languages.
+Actua is a native Android app with a Material 3 interface, customizable navigation, a Card or Flat layout, and an early look at a new design. Add home-screen widgets for your budget, favorite categories, balances, bills, spending trends, and reports, or jump in with launcher shortcuts. Available in 9 languages.
 
 OPTIONAL AI
 
@@ -42,7 +42,7 @@ Create and restore local backups, or save encrypted backups to your own Google D
 
 FREE AND OPEN SOURCE
 
-Budgeting is free. Optional Google Play purchases and subscriptions support development and unlock cosmetic extras such as app icons, accent colors, Catppuccin themes, widget styles, and a Lucide icon pack for categories and accounts.
+Budgeting is free. Optional Google Play purchases and subscriptions support development and unlock cosmetic extras such as app icons, accent colors, themes, fonts, widget styles, and a Lucide icon pack for categories and accounts.
 
 View the source, report issues, or contribute on GitHub.
 https://github.com/azimul-kabir/actua

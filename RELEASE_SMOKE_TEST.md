@@ -246,6 +246,9 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 3.3.0 In the move money and To Budget calculators, tap +, −, × and ÷: each shows in the expression and the result is exact.
 - [ ] 3.3.0 With two categories of the same name in different groups, each one's Recent Activity lists only its own transactions.
 - [ ] 3.3.0 On a narrow screen, select each Insights tab: the selected tab is fully visible.
+- [ ] 3.4.0 Update from 3.3.0 with a budget downloaded: it opens, balances match, the design, Budget display options, swipe actions you chose and the AI setup are unchanged, and the What’s new card shows once.
+- [ ] 3.4.0 In the release build (R8), the add transaction form shows the note about hidden decimals only while decimals are hidden.
+- [ ] 3.4.0 In the new design, + > Transfer opens the account picker every time: twice in a row, and after closing an Expense and an Income form. It stays open through a rotation.
 - [ ] On the main Transactions tab, filter by a search or status chip and tap **Save filter**; the named chip reapplies both, long-press renames or deletes it, and a different budget does not show it.
 - [ ] On the main Transactions tab, tap the **Payee**, **Category** and **Account** chips and pick one of each, searching the payee list; only matching rows show (a split matches its lines' payees and categories), **Any** or the clear icon removes the filter, and saving restores both. Rename the payee, category or account and the saved chip still works; delete one and its saved chip shows a warning, opens the rename/delete dialog explaining it is missing instead of applying, and can be deleted.
 - [ ] In Global Search, type a query, pick a type chip and tap **Save filter**; the chip restores both, long-press renames or deletes it, and a different budget does not show it.

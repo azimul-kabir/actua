@@ -1,0 +1,8 @@
+• Neues Design im Erscheinungsbild testen
+• Verlauf stellt gelöschte Buchungen her
+• Suche findet Regeln, Berichte und Optionen
+• Einblicke für jeden früheren Monat
+• Budgetmonate ab deinem Zahltag
+• Kachel zum Ausblenden der Salden
+• Neue Themes, Schriften, App-Symbol Winter
+• Viele Fehler behoben

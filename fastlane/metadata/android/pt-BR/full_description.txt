@@ -6,7 +6,7 @@ Personalize o Início para ver rapidamente o que falta orçar, suas categorias f
 
 MANTENHA AS TRANSAÇÕES ORGANIZADAS
 
-▶ Pesquise e filtre transações, salve filtros, deslize e desfaça exclusões.
+▶ Pesquise e filtre transações, salve filtros, deslize e restaure exclusões pelo Histórico.
 ▶ Escaneie recibos ou compartilhe uma captura de tela de um pagamento para preencher a transação, e guarde as fotos no seu telefone.
 ▶ Divida transações igualmente ou por porcentagem, informe valores em moeda estrangeira, faça transferências e concilie contas.
 ▶ Categorize transações automaticamente com as regras do Actual Budget ou coloque-as na fila a partir do Tasker e de outros aplicativos de automação.
@@ -28,7 +28,7 @@ IMPORTE, EXPORTE E SINCRONIZE
 
 FEITO PARA ANDROID
 
-O Actua é um aplicativo Android nativo com interface Material 3, navegação personalizável e layout em cartões ou plano. Adicione widgets à tela inicial para seu orçamento, categorias favoritas, saldos, contas, tendências de gastos e relatórios, ou entre direto pelos atalhos do launcher. Disponível em 9 idiomas.
+O Actua é um aplicativo Android nativo com interface Material 3, navegação personalizável e layout em cartões ou plano. Novo design para testar. Adicione widgets à tela inicial para seu orçamento, categorias favoritas, saldos, contas, tendências de gastos e relatórios, ou entre direto pelos atalhos do launcher. Disponível em 9 idiomas.
 
 IA OPCIONAL
 
@@ -36,15 +36,15 @@ A IA fica desligada até você adicionar sua chave de API ou um servidor local. 
 
 SEUS DADOS, SEU SERVIDOR
 
-O Actua se conecta diretamente ao seu servidor do Actual Budget e mantém uma cópia local para uso offline. Não é preciso ter conta no Actua. Para testar o Actua sem servidor, abra a demonstração integrada, crie um orçamento no dispositivo ou importe um arquivo do Actual Budget.
+O Actua se conecta diretamente ao seu servidor do Actual Budget e mantém uma cópia local para uso offline. Não é preciso ter conta no Actua. Para testar sem servidor, abra a demonstração, crie um orçamento no dispositivo ou importe um arquivo do Actual Budget.
 
 Crie e restaure backups locais ou salve backups criptografados no seu próprio Google Drive ou servidor WebDAV. Bloqueie o Actua com biometria ou o PIN do dispositivo e oculte-o dos apps recentes do Android.
 
 GRATUITO E DE CÓDIGO ABERTO
 
-Orçar é grátis. Compras e assinaturas opcionais no Google Play apoiam o desenvolvimento e liberam extras visuais, como ícones do app, cores de destaque, temas Catppuccin, estilos de widgets e um pacote de ícones Lucide para categorias e contas.
+Orçar é grátis. Compras e assinaturas opcionais no Google Play apoiam o desenvolvimento e liberam extras visuais, como ícones do app, cores de destaque, temas, fontes, estilos de widgets e um pacote de ícones Lucide para categorias e contas.
 
-Veja o código-fonte, relate problemas ou contribua no GitHub.
+Código, problemas e contribuições no GitHub:
 https://github.com/azimul-kabir/actua
 
 SOBRE ESTE PROJETO

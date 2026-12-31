@@ -6,7 +6,7 @@ Personaliza Inicio para ver de un vistazo lo que queda por presupuestar, tus cat
 
 MANTÉN ORDENADAS TUS TRANSACCIONES
 
-▶ Busca y filtra transacciones, guarda filtros, desliza y deshaz borrados.
+▶ Busca y filtra transacciones, guarda filtros, desliza y recupera borrados en Historial.
 ▶ Escanea recibos o comparte una captura de un pago para rellenar los datos de una transacción y guarda las fotos en tu teléfono.
 ▶ Divide transacciones a partes iguales o por porcentaje, introduce importes en moneda extranjera, haz transferencias y concilia cuentas.
 ▶ Categoriza transacciones automáticamente con las reglas de Actual Budget, o ponlas en cola desde Tasker y otras aplicaciones de automatización.
@@ -28,7 +28,7 @@ IMPORTA, EXPORTA Y SINCRONIZA
 
 HECHA PARA ANDROID
 
-Actua es una aplicación nativa de Android con interfaz Material 3, navegación personalizable y diseño de tarjetas o plano. Incluye widgets y accesos directos. Disponible en 9 idiomas.
+Actua es una aplicación nativa de Android con interfaz Material 3, navegación personalizable y diseño de tarjetas o plano. Prueba el nuevo diseño. Incluye widgets y accesos directos. Disponible en 9 idiomas.
 
 IA OPCIONAL
 
@@ -36,15 +36,15 @@ La IA está desactivada hasta que añadas tu clave de API o un servidor local. L
 
 TUS DATOS, TU SERVIDOR
 
-Actua se conecta directamente a tu servidor de Actual Budget y mantiene una copia local para usarla sin conexión. No hace falta cuenta de Actua. Para probarla sin servidor, abre la demostración integrada, crea un presupuesto en el dispositivo o importa un archivo de Actual Budget.
+Actua se conecta directamente a tu servidor de Actual Budget y mantiene una copia local para usarla sin conexión. No hace falta cuenta de Actua. Para probarla sin servidor, abre la demostración, crea un presupuesto en el dispositivo o importa un archivo de Actual Budget.
 
 Crea y restaura copias de seguridad locales, o guarda copias cifradas en tu propio Google Drive o servidor WebDAV. Bloquea Actua con biometría o el PIN del dispositivo y ocúltala en las aplicaciones recientes.
 
 GRATUITA Y DE CÓDIGO ABIERTO
 
-Presupuestar es gratis. Las compras y suscripciones opcionales de Google Play apoyan el desarrollo y desbloquean extras estéticos como iconos de aplicación, colores de acento, temas Catppuccin, estilos de widgets y un paquete de iconos Lucide para categorías y cuentas.
+Presupuestar es gratis. Las compras y suscripciones opcionales de Google Play apoyan el desarrollo y desbloquean extras estéticos como iconos de aplicación, colores de acento, temas, fuentes, estilos de widgets y un paquete de iconos Lucide para categorías y cuentas.
 
-Consulta el código fuente, informa de problemas o colabora en GitHub.
+Código, incidencias y colaboración en GitHub:
 https://github.com/azimul-kabir/actua
 
 SOBRE ESTE PROYECTO
