@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -62,7 +63,7 @@ class ScreenTransitionsTest {
                     preview = preview,
                 ) { shown ->
                     NavigationScreen(shown.name, holder, shown, opened) {
-                        var taps by remember { mutableIntStateOf(0) }
+                        var taps by rememberSaveable { mutableIntStateOf(0) }
                         Column(Modifier.fillMaxSize()) {
                             if (shown == DetailDestination.Main) {
                                 Text("Taps $taps", Modifier.clickable { taps++ })
