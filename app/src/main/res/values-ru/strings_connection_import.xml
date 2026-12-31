@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">Сохранённые координаты остаются в вашем бюджете Actual и синхронизируются вместе с ним. Actua никогда не отслеживает местоположение в фоне.</string>
     <string name="payee_locations_read_only">Этот бюджет не может безопасно синхронизировать изменения мест получателей. Существующие места доступны только для чтения.</string>
     <string name="payee_locations_empty">Нет сохранённых мест получателей</string>
+    <string name="payee_locations_copy_hint">Нажмите на место, чтобы скопировать его координаты.</string>
+    <string name="payee_locations_copy_action">Скопировать координаты</string>
+    <string name="payee_locations_copied">Координаты скопированы.</string>
     <string name="clear_all">Очистить всё</string>
     <string name="delete_location">Удалить место</string>
     <string name="delete_one_payee_location">Удалить это сохранённое место для «%1$s»?</string>

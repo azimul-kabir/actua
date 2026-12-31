@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">Le coordinate salvate restano nel tuo budget Actual e si sincronizzano con esso. Actua non traccia mai la posizione in background.</string>
     <string name="payee_locations_read_only">Questo budget non può sincronizzare in sicurezza le modifiche alle posizioni dei beneficiari. Le posizioni esistenti sono di sola lettura.</string>
     <string name="payee_locations_empty">Nessuna posizione di beneficiario salvata</string>
+    <string name="payee_locations_copy_hint">Tocca una posizione per copiarne le coordinate.</string>
+    <string name="payee_locations_copy_action">Copia le coordinate</string>
+    <string name="payee_locations_copied">Coordinate copiate.</string>
     <string name="clear_all">Cancella tutto</string>
     <string name="delete_location">Elimina posizione</string>
     <string name="delete_one_payee_location">Eliminare questa posizione salvata per %1$s?</string>

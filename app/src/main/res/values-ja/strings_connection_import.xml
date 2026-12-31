@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">保存された座標はActual予算内に残り、予算と同期されます。Actuaはバックグラウンドで位置情報を追跡しません。</string>
     <string name="payee_locations_read_only">この予算では支払先の場所の変更を安全に同期できません。既存の場所は読み取り専用です。</string>
     <string name="payee_locations_empty">保存された支払先の場所はありません</string>
+    <string name="payee_locations_copy_hint">場所をタップすると座標をコピーできます。</string>
+    <string name="payee_locations_copy_action">座標をコピー</string>
+    <string name="payee_locations_copied">座標をコピーしました。</string>
     <string name="clear_all">すべてクリア</string>
     <string name="delete_location">場所を削除</string>
     <string name="delete_one_payee_location">%1$sの保存済みの場所を削除しますか？</string>

@@ -44,7 +44,7 @@ foreground location permission, and does not run in the background. When
 enabled, any saved payee coordinates are stored as part of your budget data
 (local SQLite database and your Actual server, subject to the same sync
 described above) — not with any separate location or advertising service.
-You can inspect or delete saved payee locations at any time from Manage →
+You can inspect, copy or delete saved payee locations at any time from Manage →
 Privacy & Security → Payee Locations, or turn the feature off to stop recording new
 locations.
 

@@ -119,6 +119,7 @@ fun ActuaListRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
 ) {
     val clickable = onClick != null || onLongClick != null
     Row(
@@ -126,7 +127,9 @@ fun ActuaListRow(
             .fillMaxWidth()
             .let {
                 if (clickable) {
-                    it.combinedClickable(enabled = enabled, onClick = onClick ?: {}, onLongClick = onLongClick)
+                    it.combinedClickable(
+                        enabled = enabled, onClickLabel = onClickLabel, onClick = onClick ?: {}, onLongClick = onLongClick,
+                    )
                 } else it
             }
             .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.rowVertical),

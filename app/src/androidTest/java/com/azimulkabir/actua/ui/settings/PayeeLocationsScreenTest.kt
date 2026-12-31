@@ -27,7 +27,7 @@ class PayeeLocationsScreenTest {
         compose.setContent {
             MaterialTheme {
                 PayeeLocationsScreen(locations, writesSupported = true, onBack = {},
-                    onDelete = { deleted = it }, onClearPayee = {})
+                    onDelete = { deleted = it }, onClearPayee = {}, onCopy = {})
             }
         }
 
@@ -43,7 +43,7 @@ class PayeeLocationsScreenTest {
         compose.setContent {
             MaterialTheme {
                 PayeeLocationsScreen(locations, writesSupported = true, onBack = {},
-                    onDelete = {}, onClearPayee = { cleared = it })
+                    onDelete = {}, onClearPayee = { cleared = it }, onCopy = {})
             }
         }
 
@@ -51,5 +51,19 @@ class PayeeLocationsScreenTest {
         compose.onNodeWithText("Delete").performClick()
 
         assertEquals("payee-1", cleared)
+    }
+
+    @Test fun tappingALocationCopiesItsCoordinatesEvenWhenReadOnly() {
+        var copied: String? = null
+        compose.setContent {
+            MaterialTheme {
+                PayeeLocationsScreen(locations, writesSupported = false, onBack = {},
+                    onDelete = {}, onClearPayee = {}, onCopy = { copied = it })
+            }
+        }
+
+        compose.onNodeWithText("51.60000, -0.13000").performClick()
+
+        assertEquals("51.600000, -0.130000", copied)
     }
 }

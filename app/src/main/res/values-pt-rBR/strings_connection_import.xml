@@ -411,6 +411,9 @@
     <string name="payee_locations_privacy">As coordenadas salvas ficam no seu orçamento do Actual e sincronizam com ele. O Actua nunca rastreia localização em segundo plano.</string>
     <string name="payee_locations_read_only">Este orçamento não pode sincronizar com segurança alterações de localização de beneficiários. As localizações existentes são somente leitura.</string>
     <string name="payee_locations_empty">Nenhuma localização de beneficiário salva</string>
+    <string name="payee_locations_copy_hint">Toque em uma localização para copiar as coordenadas.</string>
+    <string name="payee_locations_copy_action">Copiar coordenadas</string>
+    <string name="payee_locations_copied">Coordenadas copiadas.</string>
     <string name="clear_all">Limpar todas</string>
     <string name="delete_location">Excluir localização</string>
     <string name="delete_one_payee_location">Excluir esta localização salva de %1$s?</string>
