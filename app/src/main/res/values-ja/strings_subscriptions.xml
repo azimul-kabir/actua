@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">サブスクの見守り</string>
+    <string name="subscription_description">定期的な支払い、値上げ、年間の費用</string>
+    <string name="subscription_per_month">1か月あたり</string>
+    <string name="subscription_per_year">年間%1$s</string>
+    <string name="subscription_changes">確認しておきたいこと</string>
+    <string name="subscription_rise">%1$sから%2$sになり、年間%3$s増えます</string>
+    <string name="subscription_new">新しい定期的な支払い</string>
+    <string name="subscription_likely">2回支払いがあり、新しいサブスクの可能性があります</string>
+    <string name="subscription_stopped">%1$s頃の予定でしたが、まだ支払いがありません</string>
+    <string name="subscription_repeating">定期的な支払い</string>
+    <string name="subscription_about">約%1$s</string>
+    <string name="subscription_next">%1$s・次回 %2$s</string>
+    <string name="subscription_weekly">毎週</string>
+    <string name="subscription_two_weeks">2週間ごと</string>
+    <string name="subscription_monthly">毎月</string>
+    <string name="subscription_yearly">毎年</string>
+    <string name="subscription_none">定期的な支払いは見つかりませんでした</string>
+    <string name="subscription_none_hint">同じ支払先から定期的に何度か支払いがあると表示されます。</string>
+    <string name="subscription_payments">支払い履歴</string>
+    <string name="subscription_create_schedule">スケジュールを作成</string>
+    <string name="subscription_has_schedule">スケジュールあり</string>
+    <string name="subscription_hide">サブスクではない</string>
+    <string name="subscription_hidden">サブスクではないもの</string>
+    <string name="subscription_show_again">再表示</string>
+    <string name="subscription_notify">変更を通知</string>
+    <string name="subscription_notify_caption">値上げと新しい定期的な支払いを1回ずつ</string>
+    <string name="subscription_channel">サブスクの変更</string>
+    <string name="subscription_notification_rise">%1$sが値上げされました</string>
+    <string name="subscription_notification_new">%1$sからの新しい定期的な支払い</string>
+    <string name="subscription_notification_open">詳しくは「サブスクの見守り」をご覧ください</string>
+</resources>

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CreditCard
@@ -117,6 +118,7 @@ private val ManagePage.icon: ImageVector
         ManagePage.BankSync -> Icons.Outlined.AccountBalance
         ManagePage.CreditCardsLoans -> Icons.Outlined.CreditCard
         ManagePage.BillsCalendar -> Icons.Outlined.CalendarMonth
+        ManagePage.Subscriptions -> Icons.Outlined.Autorenew
         ManagePage.Schedules -> Icons.Outlined.Repeat
         ManagePage.Rules -> Icons.Outlined.AutoAwesome
         ManagePage.Assistant -> Icons.Outlined.Psychology

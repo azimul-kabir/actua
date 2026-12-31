@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="subscription_title">Subscription watch</string>
+    <string name="subscription_description">Repeating charges, price rises and what they cost a year</string>
+    <string name="subscription_per_month">A month</string>
+    <string name="subscription_per_year">%1$s a year</string>
+    <string name="subscription_changes">Worth a look</string>
+    <string name="subscription_rise">Was %1$s, now %2$s, %3$s more a year</string>
+    <string name="subscription_new">New repeating charge</string>
+    <string name="subscription_likely">Charged twice, likely a new subscription</string>
+    <string name="subscription_stopped">Expected around %1$s, hasn’t come</string>
+    <string name="subscription_repeating">Repeating charges</string>
+    <string name="subscription_about">About %1$s</string>
+    <string name="subscription_next">%1$s · next %2$s</string>
+    <string name="subscription_weekly">Weekly</string>
+    <string name="subscription_two_weeks">Every two weeks</string>
+    <string name="subscription_monthly">Monthly</string>
+    <string name="subscription_yearly">Yearly</string>
+    <string name="subscription_none">No repeating charges found</string>
+    <string name="subscription_none_hint">They show up once a payee has charged you regularly a few times.</string>
+    <string name="subscription_payments">Payments</string>
+    <string name="subscription_create_schedule">Create a schedule</string>
+    <string name="subscription_has_schedule">Has a schedule</string>
+    <string name="subscription_hide">Not a subscription</string>
+    <string name="subscription_hidden">Not subscriptions</string>
+    <string name="subscription_show_again">Show again</string>
+    <string name="subscription_notify">Notify me about changes</string>
+    <string name="subscription_notify_caption">Price rises and new repeating charges, once each</string>
+    <string name="subscription_channel">Subscription changes</string>
+    <string name="subscription_notification_rise">%1$s went up in price</string>
+    <string name="subscription_notification_new">New repeating charge from %1$s</string>
+    <string name="subscription_notification_open">Open Subscription watch for details</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">Suivi des abonnements</string>
+    <string name="subscription_description">Paiements récurrents, hausses de prix et coût annuel</string>
+    <string name="subscription_per_month">Par mois</string>
+    <string name="subscription_per_year">%1$s par an</string>
+    <string name="subscription_changes">À vérifier</string>
+    <string name="subscription_rise">Avant %1$s, maintenant %2$s, soit %3$s de plus par an</string>
+    <string name="subscription_new">Nouveau paiement récurrent</string>
+    <string name="subscription_likely">Débité deux fois, probablement un nouvel abonnement</string>
+    <string name="subscription_stopped">Attendu vers le %1$s, pas encore passé</string>
+    <string name="subscription_repeating">Paiements récurrents</string>
+    <string name="subscription_about">Environ %1$s</string>
+    <string name="subscription_next">%1$s · prochain le %2$s</string>
+    <string name="subscription_weekly">Chaque semaine</string>
+    <string name="subscription_two_weeks">Toutes les deux semaines</string>
+    <string name="subscription_monthly">Chaque mois</string>
+    <string name="subscription_yearly">Chaque année</string>
+    <string name="subscription_none">Aucun paiement récurrent trouvé</string>
+    <string name="subscription_none_hint">Ils apparaissent quand un bénéficiaire vous a débité régulièrement plusieurs fois.</string>
+    <string name="subscription_payments">Paiements</string>
+    <string name="subscription_create_schedule">Créer un échéancier</string>
+    <string name="subscription_has_schedule">A un échéancier</string>
+    <string name="subscription_hide">Pas un abonnement</string>
+    <string name="subscription_hidden">Pas des abonnements</string>
+    <string name="subscription_show_again">Afficher à nouveau</string>
+    <string name="subscription_notify">Me prévenir des changements</string>
+    <string name="subscription_notify_caption">Hausses de prix et nouveaux paiements récurrents, une seule fois chacun</string>
+    <string name="subscription_channel">Changements d’abonnements</string>
+    <string name="subscription_notification_rise">%1$s a augmenté ses prix</string>
+    <string name="subscription_notification_new">Nouveau paiement récurrent : %1$s</string>
+    <string name="subscription_notification_open">Ouvrez le suivi des abonnements pour plus de détails</string>
+</resources>

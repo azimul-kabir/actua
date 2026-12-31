@@ -213,6 +213,10 @@ matches it closely:
   read-only proposal list the user accepts (bulk-create) or ignores, matching upstream's
   accept-as-detected model (there is no per-field editing of a proposal before creation, upstream
   or in Actua).
+- **Subscription watch** (`SubscriptionWatch.kt`, Actua only): lists repeating charges, price rises, and
+  new and missing charges from a payee's whole run of payments, including ones linked to a schedule and
+  yearly ones. It does not use or change `ScheduleDiscovery`, which keeps matching `find-schedules.ts`.
+  Opening it writes nothing; "Create a schedule" goes through the same writer as an accepted proposal.
 - **Budget-template interaction** (`BudgetScheduleFunding.kt`): schedules feed Budget Automation's
   "Cover schedule" goal type through a dedicated read projection (occurrences-this-month, or a
   sinking-fund spread across the months until the next occurrence when the schedule doesn't recur

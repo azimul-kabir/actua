@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">订阅监控</string>
+    <string name="subscription_description">定期扣款、涨价和每年的花费</string>
+    <string name="subscription_per_month">每月</string>
+    <string name="subscription_per_year">每年 %1$s</string>
+    <string name="subscription_changes">值得留意</string>
+    <string name="subscription_rise">原价 %1$s，现价 %2$s，每年多付 %3$s</string>
+    <string name="subscription_new">新的定期扣款</string>
+    <string name="subscription_likely">已扣款两次，可能是新的订阅</string>
+    <string name="subscription_stopped">预计在 %1$s 前后扣款，但尚未出现</string>
+    <string name="subscription_repeating">定期扣款</string>
+    <string name="subscription_about">约 %1$s</string>
+    <string name="subscription_next">%1$s · 下次 %2$s</string>
+    <string name="subscription_weekly">每周</string>
+    <string name="subscription_two_weeks">每两周</string>
+    <string name="subscription_monthly">每月</string>
+    <string name="subscription_yearly">每年</string>
+    <string name="subscription_none">未找到定期扣款</string>
+    <string name="subscription_none_hint">当某个收款人定期扣款几次后，就会显示在这里。</string>
+    <string name="subscription_payments">付款记录</string>
+    <string name="subscription_create_schedule">创建计划</string>
+    <string name="subscription_has_schedule">已有计划</string>
+    <string name="subscription_hide">不是订阅</string>
+    <string name="subscription_hidden">非订阅</string>
+    <string name="subscription_show_again">重新显示</string>
+    <string name="subscription_notify">有变化时通知我</string>
+    <string name="subscription_notify_caption">涨价和新的定期扣款，各通知一次</string>
+    <string name="subscription_channel">订阅变动</string>
+    <string name="subscription_notification_rise">%1$s 涨价了</string>
+    <string name="subscription_notification_new">来自 %1$s 的新定期扣款</string>
+    <string name="subscription_notification_open">打开订阅监控查看详情</string>
+</resources>

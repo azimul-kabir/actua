@@ -56,6 +56,7 @@ import com.azimulkabir.actua.data.notifications.CapturedTransactionNotifications
 import com.azimulkabir.actua.data.notifications.CreditCardDueLaunch
 import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationScheduler
 import com.azimulkabir.actua.data.notifications.ScheduleReminderLaunch
+import com.azimulkabir.actua.data.notifications.SubscriptionNotifications
 import com.azimulkabir.actua.widget.WidgetActions
 import com.azimulkabir.actua.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
@@ -217,7 +218,8 @@ class MainActivity : AppCompatActivity() {
             ?.let { AppLaunchRequest(ScheduleReminderLaunch.ACTION, getStringExtra(ScheduleReminderLaunch.EXTRA_SCHEDULE_ID)) }
         ?: action?.takeIf {
             it == CapturedTransactionNotifications.ACTION_REVIEW ||
-                it == CapturedTransactionNotifications.ACTION_VIEW_TRANSACTIONS
+                it == CapturedTransactionNotifications.ACTION_VIEW_TRANSACTIONS ||
+                it == SubscriptionNotifications.ACTION_OPEN
         }?.let { AppLaunchRequest(it, null) }
         ?: takeIf { action == Intent.ACTION_VIEW && BankAuthReturn.isReturnLink(data) }
             ?.let { AppLaunchRequest(BankAuthReturn.ACTION, null) }

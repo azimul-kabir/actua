@@ -57,6 +57,14 @@ temporary access Android grants and does not keep the originals. For PNG or JPEG
 images and PDFs Actua cannot read on the device, you can choose the optional AI
 fallback described below.
 
+## Subscription watch
+
+Manage → Subscription watch finds repeating charges and price rises from the transactions already on
+your phone. Nothing is sent anywhere, and no prices are looked up. Which payees you marked "Not a
+subscription", whether you turned its notifications on, and which changes you were already told about
+are kept on this device only and are not in backups. Notifications name no amounts while balances
+are hidden.
+
 ## Exports
 
 Actua can export transactions to a CSV file. The file is written only to the

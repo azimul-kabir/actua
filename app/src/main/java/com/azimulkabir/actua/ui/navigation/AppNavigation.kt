@@ -261,6 +261,7 @@ import com.azimulkabir.actua.data.notifications.CreditCardDueNotificationSchedul
 import com.azimulkabir.actua.data.notifications.CreditCardNotificationSettings
 import com.azimulkabir.actua.data.notifications.ScheduleReminderLaunch
 import com.azimulkabir.actua.data.notifications.ScheduleReminderScheduler
+import com.azimulkabir.actua.data.notifications.SubscriptionNotifications
 import com.azimulkabir.actua.data.notifications.ScheduleReminderSettings
 import com.azimulkabir.actua.ui.components.ActuaSnackbarHost
 import com.azimulkabir.actua.ui.settings.LookTrialNotice
@@ -368,13 +369,13 @@ private val DetailsBehindTabBar = setOf(
     DetailDestination.Rules, DetailDestination.Schedules, DetailDestination.ManagePayees,
     DetailDestination.PayeeLocations, DetailDestination.BankSync, DetailDestination.TransactionHistory,
     DetailDestination.ImportTransactions, DetailDestination.ReviewCaptured, DetailDestination.NewSchedule,
-    DetailDestination.EditSchedule, DetailDestination.FindSchedules,
+    DetailDestination.EditSchedule, DetailDestination.FindSchedules, DetailDestination.SubscriptionWatch,
     DetailDestination.ReorderAccounts, DetailDestination.BudgetAutomation, DetailDestination.CustomizeHome,
     DetailDestination.CustomizeTabBar, DetailDestination.BillsCalendar, DetailDestination.ReceiptAccountMappings,
 )
 
 // ManageCategories and ReorderGroups remain saved-state values for upgrades back to Budget.
-internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory, PurchaseCheck }
+internal enum class DetailDestination { Main, Reports, Transactions, EditTransaction, Search, Connection, CreditCards, CreditCardStatements, CreditCardStatementDetail, Loans, Rules, Schedules, ImportTransactions, ReviewCaptured, PayeeLocations, ManagePayees, BillsCalendar, FindSchedules, NewSchedule, EditSchedule, ManageCategories, ReorderGroups, ReorderAccounts, BudgetAutomation, CustomizeHome, CustomizeTabBar, BankSync, ReceiptAccountMappings, TransactionHistory, PurchaseCheck, SubscriptionWatch }
 
 private data class TabSnapshot(
     val detail: DetailDestination = DetailDestination.Main,
@@ -712,7 +713,10 @@ fun AppNavigation(
     // matched, edited and deleted occurrences stop notifying. Rapid successive writes replan once.
     LaunchedEffect(dataVersion, repositoryVersion, scheduleRemindersEnabled, scheduleReminderLeadDays, homeMonthStart.nonWorkingDays) {
         delay(1_000)
-        withContext(Dispatchers.IO) { ScheduleReminderScheduler.refresh(appContext) }
+        withContext(Dispatchers.IO) {
+            ScheduleReminderScheduler.refresh(appContext)
+            SubscriptionNotifications.refresh(appContext)
+        }
     }
     val greeting = rememberGreetingState(repository, dataVersion, budgetGroups, schedules, transactions, budgetData.months)
     val upcomingTransactions = loadedSchedules?.upcomingTransactions.orEmpty()
@@ -1712,6 +1716,10 @@ fun AppNavigation(
                 transactionMonth = null
                 transactionPayee = null
                 detail = if (accountName == null) DetailDestination.Main else DetailDestination.Transactions
+            }
+            SubscriptionNotifications.ACTION_OPEN -> {
+                destination = MainDestination.Manage
+                detail = DetailDestination.SubscriptionWatch
             }
             ScheduleReminderLaunch.ACTION -> {
                 // A schedule deleted (or in another budget) since the reminder opens the schedule list.
@@ -3483,6 +3491,7 @@ fun AppNavigation(
             DetailDestination.ReviewCaptured,
             DetailDestination.BillsCalendar,
             DetailDestination.FindSchedules,
+            DetailDestination.SubscriptionWatch,
             DetailDestination.NewSchedule,
             DetailDestination.EditSchedule,
             -> NavigationScheduleScreens(
@@ -4214,6 +4223,7 @@ fun AppNavigation(
                     showAccountsMonthlySummary = showAccountsMonthlySummary,
                     onShowAccountsMonthlySummaryChange = settingsShowAccountsMonthlySummaryChange,
                     onBillsCalendarClick = settingsBillsCalendarClick,
+                    onSubscriptionsClick = { detail = DetailDestination.SubscriptionWatch },
                     onCreditCardsClick = settingsCreditCardsClick,
                     onLoansClick = { detail = DetailDestination.Loans },
                     onBankSyncClick = settingsBankSyncClick,

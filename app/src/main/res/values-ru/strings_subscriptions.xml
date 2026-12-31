@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscription_title">Контроль подписок</string>
+    <string name="subscription_description">Повторяющиеся списания, рост цен и расходы за год</string>
+    <string name="subscription_per_month">В месяц</string>
+    <string name="subscription_per_year">%1$s в год</string>
+    <string name="subscription_changes">Стоит проверить</string>
+    <string name="subscription_rise">Было %1$s, стало %2$s, на %3$s больше в год</string>
+    <string name="subscription_new">Новое повторяющееся списание</string>
+    <string name="subscription_likely">Списано дважды, вероятно, это новая подписка</string>
+    <string name="subscription_stopped">Ожидалось около %1$s, но не пришло</string>
+    <string name="subscription_repeating">Повторяющиеся списания</string>
+    <string name="subscription_about">Около %1$s</string>
+    <string name="subscription_next">%1$s · следующее %2$s</string>
+    <string name="subscription_weekly">Еженедельно</string>
+    <string name="subscription_two_weeks">Раз в две недели</string>
+    <string name="subscription_monthly">Ежемесячно</string>
+    <string name="subscription_yearly">Ежегодно</string>
+    <string name="subscription_none">Повторяющихся списаний не найдено</string>
+    <string name="subscription_none_hint">Они появятся, когда получатель несколько раз регулярно спишет деньги.</string>
+    <string name="subscription_payments">Платежи</string>
+    <string name="subscription_create_schedule">Создать расписание</string>
+    <string name="subscription_has_schedule">Есть расписание</string>
+    <string name="subscription_hide">Это не подписка</string>
+    <string name="subscription_hidden">Не подписки</string>
+    <string name="subscription_show_again">Показать снова</string>
+    <string name="subscription_notify">Уведомлять об изменениях</string>
+    <string name="subscription_notify_caption">Рост цен и новые списания, по одному разу</string>
+    <string name="subscription_channel">Изменения подписок</string>
+    <string name="subscription_notification_rise">%1$s: цена выросла</string>
+    <string name="subscription_notification_new">Новое повторяющееся списание: %1$s</string>
+    <string name="subscription_notification_open">Подробности в разделе «Контроль подписок»</string>
+</resources>
