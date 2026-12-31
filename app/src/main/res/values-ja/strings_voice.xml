@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">音声入力</string>
+    <string name="voice_say_it_description">声で取引を追加</string>
+    <string name="voice_prompt">支払った内容を話してください（例：「ランチに250円」）</string>
+    <string name="voice_heard">聞き取った内容：「%1$s」</string>
+    <string name="voice_heard_dismiss">聞き取った内容を隠す</string>
+    <string name="voice_unavailable">この端末では音声認識を使えないため、ここで取引を追加してください</string>
+</resources>

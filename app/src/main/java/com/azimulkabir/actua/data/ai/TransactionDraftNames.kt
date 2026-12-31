@@ -59,7 +59,7 @@ private fun bestDraftNameMatches(hint: String, candidates: List<DraftName>): Lis
 private val latinAccents = Regex("(\\p{sc=Latin})\\p{M}+")
 private val wordSeparators = Regex("[^\\p{L}\\p{M}\\p{N}]+")
 
-private fun foldedDraftName(value: String): String {
+internal fun foldedDraftName(value: String): String {
     val decomposed = Normalizer.normalize(value.trim().lowercase(), Normalizer.Form.NFD)
     // Preserve marks that distinguish letters in other scripts, such as voiced Japanese kana.
     return Normalizer.normalize(latinAccents.replace(decomposed, "\$1"), Normalizer.Form.NFC)
@@ -68,7 +68,7 @@ private fun foldedDraftName(value: String): String {
 private fun draftNameWords(value: String): List<String> =
     foldedDraftName(value).split(wordSeparators).filter(String::isNotEmpty).map(::singularDraftWord)
 
-private fun singularDraftWord(word: String): String {
+internal fun singularDraftWord(word: String): String {
     if (!word.all { it in 'a'..'z' }) return word
     return when {
         word.length >= 5 && word.endsWith("ies") -> word.dropLast(3) + "y"

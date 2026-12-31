@@ -16,20 +16,52 @@
         android:paddingHorizontal="@dimen/widget_padding_compact"
         android:paddingVertical="6dp">
 
+        <!-- The three labels share what the microphone leaves, so they shrink to stay on one line. -->
         <TextView
             android:id="@+id/widget_expense"
             style="@style/WidgetAction"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingHorizontal="4dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeStepGranularity="1sp"
             android:text="@string/widget_expense" />
 
         <TextView
             android:id="@+id/widget_income"
             style="@style/WidgetAction"
             android:layout_marginHorizontal="6dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingHorizontal="4dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeStepGranularity="1sp"
             android:text="@string/widget_income" />
 
         <TextView
             android:id="@+id/widget_transfer"
             style="@style/WidgetAction"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingHorizontal="4dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeStepGranularity="1sp"
             android:text="@string/widget_transfer" />
+
+        <ImageView
+            android:id="@+id/widget_say_it"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/widget_button_background"
+            android:contentDescription="@string/voice_say_it_description"
+            android:scaleType="center"
+            android:src="@drawable/ic_widget_mic" />
     </LinearLayout>
 </FrameLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="voice_say_it">Say it</string>
+    <string name="voice_say_it_description">Add a transaction by voice</string>
+    <string name="voice_prompt">Say what you paid, such as “250 for lunch”</string>
+    <string name="voice_heard">Heard: “%1$s”</string>
+    <string name="voice_heard_dismiss">Hide what was heard</string>
+    <string name="voice_unavailable">This phone has no speech recognition, so add the transaction here</string>
+</resources>

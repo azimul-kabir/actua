@@ -83,6 +83,8 @@ internal class AddMenuState {
     var button by mutableStateOf(Rect.Zero)
     /** Set until the editor has opened its receipt scan. */
     var scanRequested by mutableStateOf(false)
+    /** What the user said after "Say it", until the editor has read it. */
+    var spokenText by mutableStateOf<String?>(null)
     /** Set until the Accounts screen has opened its New account form. */
     var newAccountRequested by mutableStateOf(false)
 

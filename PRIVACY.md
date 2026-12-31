@@ -282,6 +282,20 @@ off by default.
   storage instead and Actua tells you; transactions always open.
 - Photos enter encrypted WebDAV backups only, never Actual sync, local or Google Drive backups, or standard exports.
 
+## Say it
+
+**Say it** (a Quick Settings tile, a launcher shortcut and a button on the Quick transaction widget)
+opens your phone's own speech screen.
+
+- Your phone's speech service, not Actua, listens and turns what you say into text. Actua has no
+  microphone permission and never receives the audio.
+- Actua asks that service to work offline when it can, but some phones still send the audio to the
+  service's servers. That is covered by the privacy policy of the service, such as Google or Samsung.
+- Actua receives only the text and reads it on your phone, without AI or a network connection. The
+  text is shown above the form and is forgotten when you leave it.
+- Nothing is saved until you check the transaction and tap Save. Words that Actua does not
+  recognize are put in the notes, which you can edit first.
+
 ## Optional AI features
 
 Actua has no AI service of its own and includes no API key. These features stay

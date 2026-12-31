@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">语音输入</string>
+    <string name="voice_say_it_description">用语音添加交易</string>
+    <string name="voice_prompt">说出您付了什么，例如“午餐250元”</string>
+    <string name="voice_heard">听到的内容：“%1$s”</string>
+    <string name="voice_heard_dismiss">隐藏听到的内容</string>
+    <string name="voice_unavailable">此手机没有语音识别功能，请在这里添加交易</string>
+</resources>

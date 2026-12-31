@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_say_it">Sprechen</string>
+    <string name="voice_say_it_description">Transaktion per Sprache hinzufügen</string>
+    <string name="voice_prompt">Sag, was du bezahlt hast, z. B. „250 für Mittagessen“</string>
+    <string name="voice_heard">Gehört: „%1$s“</string>
+    <string name="voice_heard_dismiss">Gehörtes ausblenden</string>
+    <string name="voice_unavailable">Dieses Telefon hat keine Spracherkennung. Füge die Transaktion hier hinzu</string>
+</resources>

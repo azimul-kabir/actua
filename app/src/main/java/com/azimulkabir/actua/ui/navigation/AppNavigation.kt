@@ -279,6 +279,7 @@ import com.azimulkabir.actua.AppLaunchRequest
 import com.azimulkabir.actua.SHARED_IMPORT_ACTION
 import com.azimulkabir.actua.SHARED_IMPORT_FILE_ACTION
 import com.azimulkabir.actua.SHARED_RECEIPT_IMAGE_ACTION
+import com.azimulkabir.actua.SPOKEN_TRANSACTION_ACTION
 import com.azimulkabir.actua.data.receipts.MatchableAccount
 import com.azimulkabir.actua.data.receipts.ReceiptAccountMappings
 import com.azimulkabir.actua.data.search.SavedGlobalSearch
@@ -497,6 +498,8 @@ fun AppNavigation(
     foregroundGeneration: Int = 0,
     launchRequest: AppLaunchRequest? = null,
     onLaunchRequestConsumed: () -> Unit = {},
+    /** Opens the phone's speech screen, whose text comes back as a [SPOKEN_TRANSACTION_ACTION] request; false without one. */
+    onSayIt: () -> Boolean = { false },
     onAppearanceChange: (String) -> Unit = {},
     onUseDynamicColorChange: (Boolean) -> Unit = {},
 ) {
@@ -1587,6 +1590,20 @@ fun AppNavigation(
         }
     }
 
+    val addMenu = rememberAddMenuState()
+    val speechUnavailable = stringResource(R.string.voice_unavailable)
+    fun openSpokenTransaction(heard: String?) {
+        destination = MainDestination.Transactions
+        addOrigin = MainDestination.Transactions
+        editingTransaction = null
+        transactionPrefill = null
+        editorReturnsToTransactions = false
+        editorReturnsToCategory = false
+        newTransactionType = com.azimulkabir.actua.model.Type.EXPENSE
+        addMenu.spokenText = heard
+        detail = DetailDestination.EditTransaction
+    }
+
     fun openSharedReceipt(uri: Uri) {
         destination = MainDestination.Transactions
         addOrigin = MainDestination.Transactions
@@ -1733,6 +1750,11 @@ fun AppNavigation(
                     if (offerStatement) sharedImageChoice = uri else openSharedReceipt(uri)
                 }
             }
+            WidgetActions.SAY_IT -> if (!onSayIt()) {
+                openSpokenTransaction(null)
+                errorMessage = speechUnavailable
+            }
+            SPOKEN_TRANSACTION_ACTION -> openSpokenTransaction(request.target)
             WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER -> {
                 destination = MainDestination.Transactions
                 addOrigin = MainDestination.Transactions
@@ -1958,7 +1980,6 @@ fun AppNavigation(
         inAccount -> ::openAddTransactionForAccount
         else -> ::openAddTransaction
     }
-    val addMenu = rememberAddMenuState()
     val tabBarBackdrop = rememberTabBarBackdrop()
     // A setting (on by default): with the blur off nothing records the content for it, so it costs nothing per frame.
     val regularTabBar = tabBarScroll.useRegularBar || navigationRail
@@ -2934,6 +2955,8 @@ fun AppNavigation(
                 onSharedReceiptImageRead = { sharedReceiptImage = null },
                 scanRequested = addMenu.scanRequested,
                 onScanRequestHandled = { addMenu.scanRequested = false },
+                spokenText = addMenu.spokenText,
+                onSpokenTextRead = { addMenu.spokenText = null },
                 receiptAccountMappings = receiptAccountMappings,
                 defaultType = newTransactionType,
                 onBack = leaveEditor,
@@ -4457,7 +4480,9 @@ private fun NavigationReportsScreen(
  * content lambda captures a single object rather than one parameter per string.
  */
 /** Launch actions that open the add-transaction screen: the Quick Settings tile, widget buttons and shortcuts. */
-internal val AddTransactionActions = setOf(WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER)
+internal val AddTransactionActions = setOf(
+    WidgetActions.ADD_EXPENSE, WidgetActions.ADD_INCOME, WidgetActions.ADD_TRANSFER, WidgetActions.SAY_IT, SPOKEN_TRANSACTION_ACTION,
+)
 
 internal data class NavigationStrings(
     val mutationIncompleteFormat: String,
