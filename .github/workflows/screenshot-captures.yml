@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [a, a-dark, b, b-dark, c, c-dark]
+        part: [d, d-dark]
     steps:
       - uses: actions/checkout@v7
         with:

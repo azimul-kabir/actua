@@ -223,8 +223,39 @@ def appearance():
     prefs_base(accent='Violet', catppuccin_enabled=True, app_theme='Catppuccin'); start(); tab('Manage')
     if tap('Appearance', scroll=True, tries=7) and tap('Accent color', scroll=True, tries=9): time.sleep(2); swipe(); shot('catppuccin'); swipe(); shot('catppuccin-2')
 
+def second():
+    start(); tab('Budget'); add_and_menu()
+    if tap('Expense', tries=2):
+        time.sleep(2)
+        for k in '4590': tap(k, tries=2)
+        tap('Done'); time.sleep(1); tap('Split into multiple categories', scroll=True, tries=3); time.sleep(2); shot('split')
+        if tap('By percentage', scroll=True, tries=5):
+            time.sleep(1); x = dump(); e = re.findall(r'class="android.widget.EditText"[^>]*bounds="([^"]*)"', x)
+            for b, v in zip(e, ('70', '30')):
+                tap_at(list(map(int, re.findall(r'\d+', b))), 1); sh('input keyevent --longpress 67 67 67 67'); sh('input text ' + v)
+            sh('input keyevent 4') if 'mInputShown=true' in sh('dumpsys input_method') else None
+            time.sleep(1); shot('split-percent')
+    start(); tab('Manage')
+    if tap('Bills & Calendar', scroll=True, tries=7): time.sleep(2); tap('Next month', exact=False, tries=2); time.sleep(2); shot('bills-calendar')
+    prefs_base(color_budgeted_amounts=True); tab('Budget'); shot('budget-accent'); prefs_base(color_budgeted_amounts=False, show_category_icons=True)
+    for cat, e in (('Groceries', 'shopping-cart'), ('Utilities', 'lightbulb')):
+        start(); tab('Budget'); b = find(cat)
+        if not b: continue
+        x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(2)
+        sh('input swipe 540 2100 540 900 600'); time.sleep(1.5)
+        if tap('Category icon'): time.sleep(1.5); shot('category-icons'); tap('Lucide'); time.sleep(1); shot('category-icons-lucide'); break
+    prefs_base(show_category_icons=False); tab('Reports'); time.sleep(2)
+    for _ in range(8):
+        c = [n for n in nodes() if n[0] == 'Show breakdown' and n[2][3] < SIZE[1] * .85]
+        if c: tap_at(c[0][2], 2); break
+        swipe(.7, .45)
+    b = find('Spending by category')
+    if b: sh(f'input swipe 540 {b[1]} 540 560 1500'); time.sleep(1.5)
+    shot('reports')
+
 setup(); step(onboarding); tabs('ADD', 'BILLS', 'TRANSACTIONS'); prefs_base()
 P = PART.split('-')[0]
 if P == 'a': [step(f) for f in (favorites, tops, budget_extras)]
 if P == 'b': [step(f) for f in (reports, adding, splitting, search, manage, transactions, history)]
+if P == 'd': step(second)
 if P == 'c': step(appearance)
