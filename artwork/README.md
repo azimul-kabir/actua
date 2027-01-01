@@ -30,8 +30,8 @@ widget showcase) and `supporter-extras.png` (a drawn infographic) are not device
 `actua-promo-poster.png` is the README's video poster and links to `promo/release-3.4.0-video.mp4`.
 `actua-promo.mp4` is the earlier 3.0 promo video.
 
-The Google Play listing still shows the Classic design, which is what a new install opens with. It uses eight light screenshots from 3.2 (budget-table, accounts, category-icons,
-add-transaction, split-percent, reports, bills-calendar and supporter-extras), copied to
+The Google Play listing shows the same new design since 1 Jan 2027. It uses eight light screenshots at 1080 × 1920
+(home, budget-table, accounts, search, add-transaction, reports, bills-calendar and supporter-extras), in
 `fastlane/metadata/android/en-US/images/phoneScreenshots/`, and `featureGraphic.png` there, a
 1024 × 500 version of the light hero without its Google Play buttons (store graphics must not
 carry calls to action). Run the **Google Play Listing Images** workflow after changing them.
