@@ -43,11 +43,11 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.R
 import com.azimulkabir.actua.data.preferences.DisplayPreferences
-import com.azimulkabir.actua.data.preferences.DisplaySize
 import com.azimulkabir.actua.ui.components.ActuaIconButton as IconButton
 import com.azimulkabir.actua.ui.theme.MotionSpeed
 import com.azimulkabir.actua.ui.theme.actuaMotion
 import com.azimulkabir.actua.ui.theme.isExpressive
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Material's medium width: tablets, unfolded foldables and large windows. */
@@ -59,19 +59,22 @@ private val RailMinHeight = 600.dp
 internal fun fitsNavigationRail(width: Dp, height: Dp): Boolean = width >= RailMinWidth && height >= RailMinHeight
 
 /**
- * How much of [length], measured at [displaySize], counts when choosing a layout. A smaller display size makes the window
- * measure larger, which must not turn a phone's layout into a tablet's; a larger one leaves less room, and that counts.
+ * The length of [pixels] at the phone's own density, for choosing a layout. Actua's Display size is left out: it changes
+ * how large things are drawn, not whether the window gets a phone's or a tablet's layout.
  */
-internal fun layoutLength(length: Dp, displaySize: DisplaySize): Dp = minOf(length, length * (displaySize.percent / 100f))
+internal fun layoutLength(pixels: Int, phoneDensityDpi: Int): Dp = (pixels * 160f / phoneDensityDpi).dp
 
 @Composable
 private fun layoutWindowSize(): DpSize {
     val context = LocalContext.current
     val displaySize = remember(context) { DisplayPreferences(context).displaySize }
+    val phoneDensity = displaySize.phoneDensity(
+        drawnDensityDpi = (LocalDensity.current.density * 160).roundToInt(),
+        // Only activities are scaled, so the application still has the phone's density.
+        applicationDensityDpi = context.applicationContext.resources.configuration.densityDpi,
+    )
     val window = LocalWindowInfo.current.containerSize
-    return with(LocalDensity.current) {
-        DpSize(layoutLength(window.width.toDp(), displaySize), layoutLength(window.height.toDp(), displaySize))
-    }
+    return DpSize(layoutLength(window.width, phoneDensity), layoutLength(window.height, phoneDensity))
 }
 
 /** Whether the tabs are in a rail at the side instead of a bar at the bottom. Classic always has the bar. */

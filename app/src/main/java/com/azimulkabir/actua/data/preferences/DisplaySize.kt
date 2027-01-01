@@ -19,6 +19,14 @@ enum class DisplaySize(val percent: Int) {
     /** The density to draw with on a screen of [densityDpi]. */
     fun scaledDensity(densityDpi: Int): Int = (densityDpi * percent / 100f).roundToInt()
 
+    /**
+     * The phone's own density, given the [drawnDensityDpi] this size led to. Dividing by the percentage is slightly off
+     * because [scaledDensity] rounds, so [applicationDensityDpi] is used unless it belongs to another display.
+     */
+    fun phoneDensity(drawnDensityDpi: Int, applicationDensityDpi: Int): Int =
+        if (scaledDensity(applicationDensityDpi) == drawnDensityDpi) applicationDensityDpi
+        else (drawnDensityDpi * 100f / percent).roundToInt()
+
     companion object {
         /** The saved size; anything unknown or missing is [Default]. */
         fun fromStored(percent: Int): DisplaySize = entries.firstOrNull { it.percent == percent } ?: Default
