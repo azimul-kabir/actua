@@ -28,7 +28,8 @@ battery and Wi-Fi) and the date set to 25 Jan 2027, then framed at 720 × 1280. 
 widget showcase) and `supporter-extras.png` (a drawn infographic) are not device captures.
 
 `promo/release-3.4.0-video.mp4` is the source of the README video, which the README embeds as a GitHub attachment
-so it plays inline. `actua-promo-poster.png` is its poster frame.
+so it plays inline. The attached copy has `promo/release-3.4.0-16x9.jpg` as its first two frames, so the player shows it
+before playing. `actua-promo-poster.png` is a still with a drawn play button, not used by the README.
 `actua-promo.mp4` is the earlier 3.0 promo video.
 
 The Google Play listing shows the same new design since 1 Jan 2027. It uses eight light screenshots at 1080 × 1920

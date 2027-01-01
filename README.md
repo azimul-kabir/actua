@@ -56,7 +56,7 @@ See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_P
 
 ## Watch Actua
 
-https://github.com/user-attachments/assets/bfbfee05-e17c-4702-a375-d9df2e309552
+https://github.com/user-attachments/assets/145357b3-f6f5-4177-b33d-0efdeed402da
 
 A 30-second look at what's new in Actua 3.4, on a demo budget, without sound.
 
