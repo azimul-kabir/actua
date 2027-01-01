@@ -21,21 +21,16 @@ built-in demo budget (Manage → Connection & Data → Try demo budget), so they
 no real financial data. The receipt screens use a synthetic receipt image. Recapture them when
 the UI changes noticeably.
 
-They were last captured on 25 Nov 2026 on a 1080 × 2400 display with Android's demo status
-bar (9:41, full battery and Wi-Fi), then framed at 720 × 1280. For 3.0 on 1 Dec 2026,
-`budget-table`, `budget-accent`, `accounts` and `app-icon` were recaptured and
-`category-icons`, `split-percent` and `foreign-currency` added, the same way, with demo emoji
-icons on the categories and accounts; every framed image now carries the Cutout badge with a lowercase "actua" wordmark in Inter
-Black, as do the heroes and the feature graphic. Write the name as "Actua" in text.
-On 12 Dec 2026, for 3.2, `budget-table`, `accounts`, `category-icons`, `add-transaction`,
-`split-percent`, `reports` and `bills-calendar` were recaptured in both themes at 1080 × 2400;
-the other framed screenshots are from the earlier captures. `widgets.png` (a home-screen widget showcase) and `supporter-extras.png` (a drawn infographic)
-are not device captures.
+They were last captured on 1 Jan 2027 from the 3.4.0 release, with the Material 3 Expressive design
+("Try the new design") turned on, on a 1080 × 2400 emulator with Android's demo status bar (9:41, full
+battery and Wi-Fi) and the date set to 25 Jan 2027, then framed at 720 × 1280. The headline type is Inter.
+`receipt-split`, `receipt-dialog` and `split-percent` still show the Classic design from earlier versions. `widgets.png` (a home-screen
+widget showcase) and `supporter-extras.png` (a drawn infographic) are not device captures.
 
-`actua-promo.mp4` is the source of the README promo video, which the README embeds as a GitHub attachment so it plays inline. `actua-promo-poster.png` is its poster frame.
-The heroes, poster, feature graphic and video carry the Cutout icon since 3.0.
+`actua-promo-poster.png` is the README's video poster and links to `promo/release-3.4.0-video.mp4`.
+`actua-promo.mp4` is the earlier 3.0 promo video.
 
-The Google Play listing uses eight of the light screenshots (budget-table, accounts, category-icons,
+The Google Play listing still shows the Classic design, which is what a new install opens with. It uses eight light screenshots from 3.2 (budget-table, accounts, category-icons,
 add-transaction, split-percent, reports, bills-calendar and supporter-extras), copied to
 `fastlane/metadata/android/en-US/images/phoneScreenshots/`, and `featureGraphic.png` there, a
 1024 × 500 version of the light hero without its Google Play buttons (store graphics must not

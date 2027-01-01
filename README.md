@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="artwork/actua-hero-dark.png">
-    <img src="artwork/actua-hero.png" alt="Actua, a native Android client for Actual Budget: phones showing the budget plan view, accounts and spending reports" width="900">
+    <img src="artwork/actua-hero.png" alt="Actua, a native Android client for Actual Budget: phones showing Home with Safe to Spend, the budget table and accounts" width="900">
   </picture>
 </p>
 
@@ -56,19 +56,23 @@ See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_P
 
 ## Watch Actua
 
-https://github.com/user-attachments/assets/d783c204-220f-4046-aa99-a69c620302d2
+<p align="center">
+  <a href="artwork/promo/release-3.4.0-video.mp4"><img src="artwork/actua-promo-poster.png" width="720" alt="Play the 30-second Actua 3.4 video"></a>
+</p>
 
-A 30-second tour of the budget, accounts and loans, credit cards, reports and widgets, on a demo budget.
+A 30-second look at what's new in Actua 3.4, on a demo budget, without sound.
 
 ## Screenshots
+
+These show the new Material 3 Expressive design. It is off by default for now: turn on **Try the new design** under Manage → Appearance, and switch back any time.
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <a href="artwork/screenshots/light/budget.png">
+      <a href="artwork/screenshots/light/home.png">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/budget.png">
-          <img src="artwork/screenshots/light/budget.png" width="200" alt="Actua budget plan view with Ready to Budget, category targets and progress">
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/home.png">
+          <img src="artwork/screenshots/light/home.png" width="200" alt="Actua Home with Ready to Budget, the daily Safe to Spend amount and favorite categories">
         </picture>
       </a>
     </td>
@@ -81,10 +85,10 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       </a>
     </td>
     <td align="center" width="25%">
-      <a href="artwork/screenshots/light/home.png">
+      <a href="artwork/screenshots/light/budget.png">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/home.png">
-          <img src="artwork/screenshots/light/home.png" width="200" alt="Actua home dashboard with favorites and upcoming bills">
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/budget.png">
+          <img src="artwork/screenshots/light/budget.png" width="200" alt="Actua budget plan view with Ready to Budget, category targets and progress">
         </picture>
       </a>
     </td>
@@ -92,7 +96,7 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       <a href="artwork/screenshots/light/accounts.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/accounts.png">
-          <img src="artwork/screenshots/light/accounts.png" width="200" alt="Actua accounts overview with emoji account icons and group totals">
+          <img src="artwork/screenshots/light/accounts.png" width="200" alt="Actua accounts overview with the total, income and expenses, and group totals">
         </picture>
       </a>
     </td>
@@ -108,7 +112,7 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       <a href="artwork/screenshots/light/transactions.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/transactions.png">
-          <img src="artwork/screenshots/light/transactions.png" width="200" alt="Actua transaction list with splits, cleared and reconciled states">
+          <img src="artwork/screenshots/light/transactions.png" width="200" alt="Actua transaction list with upcoming transactions, transfers and categories">
         </picture>
       </a>
     </td>
@@ -129,10 +133,44 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       </a>
     </td>
     <td align="center" width="25%">
+      <a href="artwork/screenshots/light/insights.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/insights.png">
+          <img src="artwork/screenshots/light/insights.png" width="200" alt="Actua Insights with cash flow, savings rate, daily average and budget pace">
+        </picture>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/search.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/search.png">
+          <img src="artwork/screenshots/light/search.png" width="200" alt="Actua search for “credit” with matching categories, schedules, settings and transactions">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/history.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/history.png">
+          <img src="artwork/screenshots/light/history.png" width="200" alt="Actua History with deleted transactions and Restore buttons">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
       <a href="artwork/screenshots/light/net-worth.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/net-worth.png">
-          <img src="artwork/screenshots/light/net-worth.png" width="200" alt="Actua net worth and cash flow reports">
+          <img src="artwork/screenshots/light/net-worth.png" width="200" alt="Actua Insights net worth view with assets, debts and a balance forecast">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/bills-calendar.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/bills-calendar.png">
+          <img src="artwork/screenshots/light/bills-calendar.png" width="200" alt="Actua bills calendar with the recurring payments due in a month">
         </picture>
       </a>
     </td>
@@ -143,40 +181,6 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/credit-card.png">
           <img src="artwork/screenshots/light/credit-card.png" width="200" alt="Actua credit card with billing cycle and statement balance">
-        </picture>
-      </a>
-    </td>
-    <td align="center" width="25%">
-      <a href="artwork/screenshots/light/bills-calendar.png">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/bills-calendar.png">
-          <img src="artwork/screenshots/light/bills-calendar.png" width="200" alt="Actua bills calendar with upcoming scheduled transactions">
-        </picture>
-      </a>
-    </td>
-    <td align="center" width="25%">
-      <a href="artwork/screenshots/light/rules.png">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/rules.png">
-          <img src="artwork/screenshots/light/rules.png" width="200" alt="Actua rules for automatic categorization">
-        </picture>
-      </a>
-    </td>
-    <td align="center" width="25%">
-      <a href="artwork/screenshots/light/widgets.png">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/widgets.png">
-          <img src="artwork/screenshots/light/widgets.png" width="200" alt="Actua home-screen widgets: budget snapshot, favourite categories, account balances, upcoming schedules, spending charts and quick actions">
-        </picture>
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="25%">
-      <a href="artwork/screenshots/light/budget-accent.png">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/budget-accent.png">
-          <img src="artwork/screenshots/light/budget-accent.png" width="200" alt="Actua budget table in the accent color, with overspending still in red">
         </picture>
       </a>
     </td>
@@ -197,23 +201,15 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
       </a>
     </td>
     <td align="center" width="25%">
-      <a href="artwork/screenshots/light/receipt-split.png">
+      <a href="artwork/screenshots/light/rules.png">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/receipt-split.png">
-          <img src="artwork/screenshots/light/receipt-split.png" width="200" alt="Actua receipt scan that fills in the amount and splits tax and items">
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/rules.png">
+          <img src="artwork/screenshots/light/rules.png" width="200" alt="Actua rules for automatic categorization">
         </picture>
       </a>
     </td>
   </tr>
   <tr>
-    <td align="center" width="25%">
-      <a href="artwork/screenshots/light/category-icons.png">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/category-icons.png">
-          <img src="artwork/screenshots/light/category-icons.png" width="200" alt="Actua category icons with emoji and the Lucide icon picker">
-        </picture>
-      </a>
-    </td>
     <td align="center" width="25%">
       <a href="artwork/screenshots/light/split-percent.png">
         <picture>
@@ -230,12 +226,46 @@ A 30-second tour of the budget, accounts and loans, credit cards, reports and wi
         </picture>
       </a>
     </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/category-icons.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/category-icons.png">
+          <img src="artwork/screenshots/light/category-icons.png" width="200" alt="Actua category icon picker with emoji and Lucide icons">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/budget-accent.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/budget-accent.png">
+          <img src="artwork/screenshots/light/budget-accent.png" width="200" alt="Actua budget table in the accent color, with overspending still in red">
+        </picture>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/widgets.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/widgets.png">
+          <img src="artwork/screenshots/light/widgets.png" width="200" alt="Actua home-screen widgets: budget snapshot, favourite categories, account balances, upcoming schedules, spending charts and quick actions">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="25%">
+      <a href="artwork/screenshots/light/receipt-split.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/receipt-split.png">
+          <img src="artwork/screenshots/light/receipt-split.png" width="200" alt="Actua receipt scan that fills in the amount and splits tax and items">
+        </picture>
+      </a>
+    </td>
   </tr>
 </table>
 
 </details>
 
-Screenshots use a demo budget and follow your GitHub light or dark theme.
+Screenshots use a demo budget and follow your GitHub light or dark theme. The receipt, split by percentage and widget pictures are from earlier versions.
 
 ### Supporter extras
 
@@ -252,10 +282,10 @@ Optional and cosmetic, bought in the Google Play version. Under Manage → Appea
       </a>
     </td>
     <td align="center" width="25%">
-      <a href="artwork/screenshots/light/catppuccin.png">
+      <a href="artwork/screenshots/light/themes.png">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/catppuccin.png">
-          <img src="artwork/screenshots/light/catppuccin.png" width="200" alt="Actua Catppuccin theme picker with the Latte, Frappé, Macchiato and Mocha flavors and 14 accents">
+          <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/themes.png">
+          <img src="artwork/screenshots/light/themes.png" width="200" alt="Actua theme picker with Actua, Pure black, Catppuccin, Nord, Gruvbox, Solarized and Rosé Pine">
         </picture>
       </a>
     </td>
@@ -263,7 +293,7 @@ Optional and cosmetic, bought in the Google Play version. Under Manage → Appea
       <a href="artwork/screenshots/light/app-icon.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/app-icon.png">
-          <img src="artwork/screenshots/light/app-icon.png" width="200" alt="Actua app icon picker with the Actua 3.0 icon in Default, Dark, Mono, Light and more colors">
+          <img src="artwork/screenshots/light/app-icon.png" width="200" alt="Actua app icon picker with Default, Classic, the seasonal Winter icon and more colors">
         </picture>
       </a>
     </td>
@@ -271,7 +301,7 @@ Optional and cosmetic, bought in the Google Play version. Under Manage → Appea
       <a href="artwork/screenshots/light/widget-styles.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="artwork/screenshots/dark/widget-styles.png">
-          <img src="artwork/screenshots/light/widget-styles.png" width="200" alt="Actua widget style picker with all eight styles, including Gradient accent, Outline and Midnight">
+          <img src="artwork/screenshots/light/widget-styles.png" width="200" alt="Actua widget style picker with all nine styles, including Gradient accent, Outline, Midnight and Expressive">
         </picture>
       </a>
     </td>
