@@ -56,9 +56,7 @@ See the [full feature list](docs/FEATURES.md), and [BACKEND_PARITY.md](BACKEND_P
 
 ## Watch Actua
 
-<p align="center">
-  <a href="artwork/promo/release-3.4.0-video.mp4"><img src="artwork/actua-promo-poster.png" width="720" alt="Play the 30-second Actua 3.4 video"></a>
-</p>
+https://github.com/user-attachments/assets/bfbfee05-e17c-4702-a375-d9df2e309552
 
 A 30-second look at what's new in Actua 3.4, on a demo budget, without sound.
 

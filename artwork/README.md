@@ -27,7 +27,8 @@ battery and Wi-Fi) and the date set to 25 Jan 2027, then framed at 720 × 1280. 
 `receipt-split`, `receipt-dialog` and `split-percent` still show the Classic design from earlier versions. `widgets.png` (a home-screen
 widget showcase) and `supporter-extras.png` (a drawn infographic) are not device captures.
 
-`actua-promo-poster.png` is the README's video poster and links to `promo/release-3.4.0-video.mp4`.
+`promo/release-3.4.0-video.mp4` is the source of the README video, which the README embeds as a GitHub attachment
+so it plays inline. `actua-promo-poster.png` is its poster frame.
 `actua-promo.mp4` is the earlier 3.0 promo video.
 
 The Google Play listing shows the same new design since 1 Jan 2027. It uses eight light screenshots at 1080 × 1920
