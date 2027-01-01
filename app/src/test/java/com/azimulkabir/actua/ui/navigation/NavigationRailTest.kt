@@ -2,7 +2,6 @@ package com.azimulkabir.actua.ui.navigation
 
 import androidx.compose.ui.unit.dp
 import com.azimulkabir.actua.data.preferences.DisplaySize
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,15 +26,26 @@ class NavigationRailTest {
         assertFalse(fitsNavigationRail(599.dp, 960.dp))
     }
 
-    @Test fun aSmallerDisplaySizeDoesNotMakeAWindowCountAsLarger() {
-        // 540 dp wide at 100% measures 635 dp at 85%.
-        assertEquals(540f, layoutLength((540 / 0.85f).dp, DisplaySize.Smaller).value, 0.01f)
-        assertEquals(540f, layoutLength(540.dp, DisplaySize.Default).value, 0.01f)
+    @Test fun theDisplaySizeNeverChangesTheLayout() {
+        for (phoneDensity in 160..640) {
+            for (limit in listOf(600, 840)) {
+                val atLimit = (limit * phoneDensity + 159) / 160
+                for (size in DisplaySize.entries) {
+                    val density = size.phoneDensity(size.scaledDensity(phoneDensity), phoneDensity)
+                    val message = "$size at $phoneDensity dpi, $limit dp"
+                    assertTrue(message, layoutLength(atLimit, density) >= limit.dp)
+                    assertFalse(message, layoutLength(atLimit - 1, density) >= limit.dp)
+                }
+            }
+        }
     }
 
-    @Test fun aLargerDisplaySizeCountsTheRoomItTakes() {
-        // 620 dp wide at 100% measures 564 dp at 110%, too little for the rail.
-        assertEquals(620 / 1.1f, layoutLength((620 / 1.1f).dp, DisplaySize.Large).value, 0.01f)
+    @Test fun aWindowExactlyAtTheLimitKeepsTheRailAtEveryDisplaySize() {
+        // 1080 px at 288 dpi is 600 dp. At 85% the density is rounded from 244.8 to 245.
+        for (size in DisplaySize.entries) {
+            val width = layoutLength(1080, size.phoneDensity(size.scaledDensity(288), 288))
+            assertTrue("$size", fitsNavigationRail(width, 960.dp))
+        }
     }
 
     @Test fun managePagesOpenBesideManageButTheEditorFillsTheWindow() {
