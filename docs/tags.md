@@ -92,7 +92,7 @@ follows another `#` never starts a tag. All of the following come from the corpu
 | --- | --- | --- | --- |
 | Filter value → tags | `extractTagsForFilter`: words split on whitespace or `#`, deduplicated | `TagFilter.extract` (`data/rules/RulesEngine.kt:430`) | Match |
 | Rule runs: `hasTags` (all), `hasAnyTag` (any) | case-insensitive (`Condition.eval` lowercases both) | case-insensitive (`TagFilter.contains`) | Match |
-| Report and dashboard filters with `hasTags`/`hasAnyTag` | AQL `REGEXP`, case-sensitive | case-sensitive when not a rule run | Match ([#985](https://github.com/azimul-kabir/actua/issues/985)) |
+| Report and dashboard filters with `hasTags`/`hasAnyTag` | AQL `REGEXP`, case-sensitive; since 27.1.0 a split line also counts its parent's note | same, case-sensitive when not a rule run | Match ([#985](https://github.com/azimul-kabir/actua/issues/985)) |
 | `hasNoneOfTags` (Actual 27.1.0) | none of the tags; no tags match nothing; filters skip split parents and also read the parent's note | same (`RulesEngine.hasNoneOfTags`) | Match ([#2507](https://github.com/azimul-kabir/actua/issues/2507)) |
 | A tag's transactions | Manage Tags opens the register filtered by `notes hasTags #tag` (case-sensitive) | **View transactions**: exact token, parent and split notes, case-sensitive (`ui/transactions/TransactionTagFilter.kt`) | Match ([#985](https://github.com/azimul-kabir/actua/issues/985)) |
 | Find tags in notes (`tags-discover`) | creates a tag, with no color, for each unmanaged `#tag` in notes | **Find tags in notes** in the Manage Tags header: same matcher, case-sensitive, one `applyLocalMessages` batch (`ActualTagWriter.discover`) | Match ([#1363](https://github.com/azimul-kabir/actua/issues/1363)) |
