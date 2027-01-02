@@ -12,7 +12,32 @@ class ScheduleRecurrenceTest {
     @Test fun dailyWeeklyAndYearlyIntervals() {
         assertEquals("2026-03-15", next(RecurConfig(RecurConfig.Frequency.DAILY, 1, DayDate(2026,1,1)), "2026-03-15"))
         assertEquals("2026-01-15", next(RecurConfig(RecurConfig.Frequency.WEEKLY, 2, DayDate(2026,1,1)), "2026-01-14"))
-        assertEquals("2028-02-29", next(RecurConfig(RecurConfig.Frequency.YEARLY, 1, DayDate(2024,2,29)), "2025-01-01"))
+        assertEquals("2028-03-31", next(RecurConfig(RecurConfig.Frequency.YEARLY, 2, DayDate(2024,3,31)), "2027-01-01"))
+    }
+
+    // Actual 27.1.0 (actualbudget/actual#9225).
+    @Test fun aDayTheMonthDoesNotHaveFallsOnItsLastDay() {
+        val leapDay = RecurConfig(RecurConfig.Frequency.YEARLY, 1, DayDate(2024, 2, 29))
+        assertEquals("2025-02-28", next(leapDay, "2025-01-01"))
+        assertEquals("2028-02-29", next(leapDay, "2027-03-01"))
+        val monthly = RecurConfig(RecurConfig.Frequency.MONTHLY, 1, DayDate(2027, 1, 31))
+        assertEquals("2027-02-28", next(monthly, "2027-02-01"))
+        assertEquals("2027-03-31", next(monthly, "2027-03-01"))
+        assertEquals("2027-04-30", next(monthly, "2027-04-01"))
+    }
+
+    @Test fun anAfterNOccurrencesEndCountsEveryPatternTogether() {
+        // January has the 15th and Friday the 30th, so the third and last occurrence is February 15.
+        val config = RecurConfig(RecurConfig.Frequency.MONTHLY, 1, DayDate(2026, 1, 1),
+            listOf(RecurConfig.Pattern("day", 15), RecurConfig.Pattern("FR", -1)),
+            endMode = "after_n_occurrences", endOccurrences = 3)
+        assertEquals("2026-02-15", next(config, "2026-02-01"))
+        assertEquals("2026-02-15", next(config, "2026-06-01"))
+        // Both patterns match the last day of a short month; it counts once.
+        val overlapping = RecurConfig(RecurConfig.Frequency.MONTHLY, 1, DayDate(2026, 2, 1),
+            listOf(RecurConfig.Pattern("day", 30), RecurConfig.Pattern("day", 31)),
+            endMode = "after_n_occurrences", endOccurrences = 2)
+        assertEquals("2026-03-30", next(overlapping, "2026-06-01"))
     }
 
     private fun from(config: RecurConfig, day: String) =

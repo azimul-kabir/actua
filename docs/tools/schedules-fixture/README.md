@@ -3,16 +3,14 @@
 Evidence for [#670](https://github.com/azimul-kabir/actua/issues/670): Actual's own schedules code
 decides the expected result of every recurrence case, and Actua's engine has to reproduce it.
 
-- `generate.mjs` opens an offline budget in `@actual-app/api@26.9.0` with a fixed clock (noon UTC on
+- `generate.mjs` opens an offline budget in `@actual-app/api@27.1.0` with a fixed clock (noon UTC on
   each case's `today`). For every recurrence config it creates a schedule and records:
   - `nextDate`: the next date `schedule/create` stores, i.e. loot-core's `getNextDate`;
-  - `skips`: the next date after each of six `schedule/skip-next-date` calls. Each is a `getNextDate`
-    from the day after the current next date, the step the Balance Forecast's
-    `getFutureOccurrenceDates` walk also takes, except that a skip first moves a "before"-solved
-    Friday or weekend date to the following Monday;
+  - `skips`: the next date after each of six `schedule/skip-next-date` calls. Each is a
+    `getNextDateAfter`: the first weekend-adjusted occurrence after the current next date;
   - `upcoming`: the editor preview from `schedule/get-upcoming-dates` (8 dates).
 
-  It writes them to `app/src/test/resources/schedules-parity/upstream-26.9.0.json`.
+  It writes them to `app/src/test/resources/schedules-parity/upstream-27.1.0.json`.
 - `ScheduleRecurrenceParityFixtureTest` (JVM, runs with `./gradlew testInstrumentedUnitTest`) parses
   each config with `RecurConfig.parse` and replays it through `ScheduleRecurrence.nextOccurrence`, the
   skip-next-date search Actua's repository uses (repeated), and `ScheduleRecurrence.upcomingDates`.

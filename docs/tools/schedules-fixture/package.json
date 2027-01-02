@@ -7,6 +7,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@actual-app/api": "26.9.0"
+    "@actual-app/api": "27.1.0"
   }
 }

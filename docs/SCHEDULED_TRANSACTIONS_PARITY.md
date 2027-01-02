@@ -39,8 +39,8 @@ rows and displayed values; **Intentional** = an Android-only difference other cl
 
 ### Recurrence
 
-Evidence: `docs/tools/schedules-fixture/generate.mjs` runs 39 recurrence configs through
-`@actual-app/api@26.9.0` on a fixed "today" and records `getNextDate` (what `schedule/create`
+Evidence: `docs/tools/schedules-fixture/generate.mjs` runs 46 recurrence configs through
+`@actual-app/api@27.1.0` on a fixed "today" and records `getNextDate` (what `schedule/create`
 stores), six successive `schedule/skip-next-date` results, and the editor preview
 (`schedule/get-upcoming-dates`). `ScheduleRecurrenceParityFixtureTest` replays every case through
 `data/schedules/ScheduleRecurrence.kt`; the `schedules-parity` workflow fails if the committed
@@ -49,11 +49,11 @@ fixture is stale. See the [fixture README](tools/schedules-fixture/README.md).
 | Item | Actual | Actua | Status |
 | --- | --- | --- | --- |
 | `RecurConfig` fields (`frequency`, `interval`, `start`, `patterns`, `endMode`/`endOccurrences`/`endDate`, `skipWeekend`, `weekendSolveMode`) | `recurConfigToRSchedule` ([`LC/shared/schedules.ts#L201-L253`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/shared/schedules.ts#L201-L253)) | `RecurConfig.parse`/`toJson` | Match (round-trips the stored JSON) |
-| Next date: first occurrence on or after today, else the last occurrence of a bounded schedule, then weekend solving | `getNextDate` ([`#L283-L316`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/shared/schedules.ts#L283-L316)) | `ScheduleRecurrence.nextOccurrence` | Match (all 39 fixture cases) |
+| Next date: first occurrence on or after today, else the last occurrence of a bounded schedule, then weekend solving | `getNextDate` ([`#L283-L316`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/shared/schedules.ts#L283-L316)) | `ScheduleRecurrence.nextOccurrence` | Match (all 46 fixture cases) |
 | Create, edit and advance-from-today next date (v26.11): also consider an earlier occurrence that the weekend rule moves onto today or later | `getNextDateFrom` and `getNextDateAfter` (`packages/loot-core/src/server/schedules/app.ts` lines 212-227, `src/shared/schedules.ts` lines 320-338 at v26.11.0) | `ScheduleRecurrence.nextOccurrenceFrom` / `nextOccurrenceAfter`, used by `ScheduleConditions.nextDate` and `SchedulePoster.advancePaid`. `nextOccurrence` keeps the 26.9.0 fixture behavior. | Match (#1410). The display-only configurable non-working days still derive from the stored Saturday/Sunday result. | `ScheduleRecurrenceTest.anOccurrenceMovedAfterTheWeekendOntoTodayIsNotSkipped`, `nextDateFromKeepsOtherCasesUnchanged` |
-| Month ends (29th–31st, `day -1`/`-2`), leap days, nth-weekday and combined patterns, intervals > 1, end by count or date | RSchedule rules | `ScheduleRecurrence` sub-rules | Match (fixture: months without a 29th–31st skipped, Feb 29 every four years, fifth weekdays, intervals, inclusive end dates) |
+| Month ends (29th–31st, `day -1`/`-2`), leap days, nth-weekday and combined patterns, intervals > 1, end by count or date | RSchedule rules; since 27.1.0 ([#9225](https://github.com/actualbudget/actual/pull/9225)) a day the month doesn't have falls on its last day, and an end by count covers day and weekday patterns together | `ScheduleRecurrence.enumerate` | Match ([#2499](https://github.com/azimul-kabir/actua/issues/2499); fixture: 29th–31st in shorter months, Feb 29 on Feb 28 in other years, overlapping patterns, fifth weekdays, intervals, inclusive end dates) |
 | Weekend solving before/after, applied after the recurrence | `getDateWithSkippedWeekend` ([`#L318-L332`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/shared/schedules.ts#L318-L332)) | `solveWeekend` | Match (fixture, including a "before" solve that lands before today) |
-| Skip next date (a "before"-solved Friday or weekend date first moves to Monday) | `skipNextDate` → `setNextDate` ([`LC/server/schedules/app.ts#L211-L287`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L211-L287), [`#L484-L492`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L484-L492)) | `ActuaRepository.skipScheduleNextDate` with `ScheduleRecurrence.skipSearchStart` | Match (six successive skips per fixture case, ended schedules staying put) |
+| Skip next date (a "before"-solved Friday or weekend date first moves to Monday) | `skipNextDate` → `setNextDate` ([`LC/server/schedules/app.ts#L211-L287`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L211-L287), [`#L484-L492`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L484-L492)) | `ActuaRepository.skipScheduleNextDate` with `ScheduleRecurrence.skipSearchStart` | Match (six successive skips per fixture case, ended schedules staying put), except a daily schedule that moves weekends to Friday: Actual 27.1.0 skips from Friday to Monday, Actua to Tuesday ([#2500](https://github.com/azimul-kabir/actua/issues/2500)) |
 | Editor preview of upcoming dates | `schedule/get-upcoming-dates` ([`#L498-L517`](https://github.com/actualbudget/actual/blob/59fe126f637d858c061e1eeedbef5436c8f2225a/packages/loot-core/src/server/schedules/app.ts#L498-L517)): raw occurrences from today, each weekend-solved, no de-duplication | `EditScheduleScreen` → `ScheduleRecurrence.upcomingDates` | Match, except **Intentional**: for daily schedules with weekend solving, Actual repeats the solved date (a Saturday and Sunday both show Monday); Actua lists each date once, as Actual's forecast walk does (2 fixture cases) |
 
 ### Schedules and their rows
@@ -266,7 +266,9 @@ matches it closely:
 
 The recurrence fixture found no divergence: next dates, skips and month-end, leap-year, weekend
 and end-mode cases all match. Its only difference, the editor preview not repeating weekend-solved
-daily dates, is intentional (see [Recurrence](#recurrence)).
+daily dates, is intentional (see [Recurrence](#recurrence)). Since the move to Actual 27.1.0,
+skipping a daily schedule that moves weekends to Friday also differs
+([#2500](https://github.com/azimul-kabir/actua/issues/2500)).
 
 
 ## Result
