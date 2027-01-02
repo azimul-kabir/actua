@@ -104,6 +104,29 @@ class ActuaRepositoryScheduleWeekendPostTest {
         assertEquals(listOf<DayDate?>(DayDate(2030, 1, 25)), repository.scheduleTransactions(schedule.schedule.id).map { it.date })
     }
 
+    /** #2500: skipping uses Actual's `getNextDateAfter`, and an ended schedule stays on its last date. */
+    @Test
+    fun skippingGoesToTheNextWorkingDayAndStopsAtTheEnd() = withRepository { repository ->
+        assertTrue(repository.createAccount("Checking", offBudget = false, startingBalance = "0"))
+        val daily = salary(repository.accounts().single().id).copy(
+            name = "Daily",
+            date = ScheduleDateCondition.Recurring(
+                RecurConfig(
+                    RecurConfig.Frequency.DAILY, 1, DayDate(2030, 1, 25), skipWeekend = true, weekendSolveMode = "before",
+                    endMode = "on_date", endDate = DayDate(2030, 1, 28),
+                ),
+            ),
+        )
+        assertTrue(repository.createSchedule(daily, ""))
+        val id = repository.schedules().single().schedule.id
+
+        assertTrue(repository.skipScheduleNextDate(id))
+        assertEquals(DayDate(2030, 1, 28), repository.schedules().single().schedule.nextDate)
+
+        assertEquals(false, repository.skipScheduleNextDate(id))
+        assertEquals(DayDate(2030, 1, 28), repository.schedules().single().schedule.nextDate)
+    }
+
     private fun createSalary(repository: ActuaRepository): com.azimulkabir.actua.data.schedules.ScheduleListItem {
         assertTrue(repository.createAccount("Checking", offBudget = false, startingBalance = "0"))
         assertTrue(repository.createSchedule(salary(repository.accounts().single().id), ""))

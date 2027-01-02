@@ -51,8 +51,7 @@ class SchedulePoster(
             // run, once the schedule reads as paid.
             if (current == today) break
             val recurrence = (schedule.dateCondition as? ScheduleDateCondition.Recurring)?.config ?: break
-            val next = ScheduleRecurrence.nextOccurrence(recurrence, current.addingDays(1)) ?: break
-            if (next <= current) break
+            val next = ScheduleRecurrence.nextOccurrenceAfter(recurrence, current) ?: break
             schedules.advance(schedule.nextDateRowId, next, schedule.baseNextDateTimestamp)
             current = next
         }
