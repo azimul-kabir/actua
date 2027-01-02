@@ -1,0 +1,15 @@
+3.4.2
+• Regras com grupos de contas do Actual
+• Pagamentos em lote com o valor certo
+• Divisão de 100% sem sobrar centavo
+• Agendamentos diários voltam a vencer
+• Filtros de relatórios como no Actual
+3.4.1
+• Abre orçamentos com chaves do Actual 27.1
+• Notas mantêm suas automações
+• Datas de fim de mês como no Actual
+3.4.0
+• Experimente o novo design em Aparência
+• O Histórico restaura exclusões
+• Insights de qualquer mês anterior
+• Bloco para ocultar saldos, novos temas

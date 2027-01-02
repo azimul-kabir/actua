@@ -1,0 +1,15 @@
+3.4.2
+• Rules handle Actual's account groups
+• Batch bank files import right amounts
+• 100% split rules leave no cent over
+• Daily schedules show as due again
+• Report filters match Actual 27.1
+3.4.1
+• Opens budgets with Actual 27.1 keys
+• Category notes keep your automations
+• Month-end schedules match Actual
+3.4.0
+• Try the new design in Appearance
+• History restores deleted transactions
+• Insights for any past month or year
+• Hide balances tile, new themes
