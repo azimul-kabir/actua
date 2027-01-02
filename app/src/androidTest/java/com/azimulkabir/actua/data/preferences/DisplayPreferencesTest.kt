@@ -379,6 +379,27 @@ class DisplayPreferencesTest {
         }
     }
 
+    @Test fun insightsAccountsAreKeptPerBudget() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val budgets = ActiveBudgetStore(context)
+        val before = budgets.budgetId
+        try {
+            budgets.budgetId = "first"
+            assertEquals(null, DisplayPreferences(context).insightsAccounts)
+            DisplayPreferences(context).insightsAccounts = "all"
+
+            budgets.budgetId = "second"
+            assertEquals(null, DisplayPreferences(context).insightsAccounts)
+
+            budgets.budgetId = "first"
+            assertEquals("all", DisplayPreferences(context).insightsAccounts)
+            DisplayPreferences(context).insightsAccounts = null
+            assertEquals(null, DisplayPreferences(context).insightsAccounts)
+        } finally {
+            budgets.budgetId = before
+        }
+    }
+
     @Test fun syncedDisplaySwitchesAreKeptPerBudgetAndStartFromTheDeviceWideValue() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("display_preferences", Context.MODE_PRIVATE).edit()

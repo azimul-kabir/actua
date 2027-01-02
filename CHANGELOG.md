@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Changed
+
+- Insights remembers which accounts you chose ([#2528](https://github.com/azimul-kabir/actua/pull/2528))
+
 ## [3.4.2] - 2027-01-02
 
 ### Added

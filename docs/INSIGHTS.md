@@ -12,7 +12,7 @@ Code: `data/insights/Insights.kt` (the calculations, `InsightsEngine`) and `Save
 
 Amounts are integer cents. Transactions come from `fetchTransactionsForReports`, the same source as Actual's reports, so split parents and deleted rows are left out.
 
-- **Accounts in scope:** every budget (on-budget) account, or the accounts chosen in the account chip.
+- **Accounts in scope:** every budget (on-budget) account, or the accounts chosen in the account chip. The choice is remembered per budget on the device (`insights_accounts` in `display_preferences`) and isn't synced. If the chosen account is closed or deleted, Insights counts the budget accounts again.
 - **Spent:** money out in expense categories, net of refunds, for the accounts in scope.
 - **Income:** income categories, plus uncategorized money in.
 - **Transfers:** a transfer between two accounts in scope counts as neither. A transfer that leaves the scope counts only when it has a category, as a categorized payment into an off-budget loan does. Starting balances never count.
