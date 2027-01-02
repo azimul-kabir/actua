@@ -161,6 +161,9 @@ fun InsightsScreen(
     scrollToTopRequest: Int = 0,
     savedReports: SavedReportList? = null,
     savedReportActions: SavedReportActions = SavedReportActions(),
+    /** The accounts picked last time: an account ID, `all`, or null for the budget accounts. */
+    savedAccountChoice: String? = null,
+    onAccountChoiceChange: (String?) -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     RootRequestEffect(scrollToTopRequest) { listState.animateScrollToItem(0) }
@@ -169,7 +172,7 @@ fun InsightsScreen(
     // The last month of an earlier period, or null for the current one.
     var periodMonth by rememberSaveable { mutableStateOf<String?>(null) }
     var periodPickerOpen by rememberSaveable { mutableStateOf(false) }
-    var accountChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    var pickedAccounts by rememberSaveable(savedAccountChoice) { mutableStateOf(savedAccountChoice) }
     var groupBy by rememberSaveable { mutableStateOf(InsightsGroupBy.CATEGORY) }
     var showIncome by rememberSaveable { mutableStateOf(false) }
     var trendCategory by rememberSaveable { mutableStateOf<String?>(null) }
@@ -179,10 +182,12 @@ fun InsightsScreen(
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
 
     val accounts = data?.accounts.orEmpty().filterNot { it.closed }
+    // An account that was closed or deleted since it was picked falls back to the budget accounts.
+    val accountChoice = pickedAccounts?.takeIf { picked -> picked == ALL_ACCOUNTS || accounts.any { it.id == picked } }
     val accountIds: Set<String>? = when (accountChoice) {
         null -> null
         ALL_ACCOUNTS -> accounts.map { it.id }.toSet()
-        else -> setOf(accountChoice!!)
+        else -> setOf(accountChoice)
     }
     val engine = remember(data, accountIds, monthStart) { data?.let { InsightsEngine(it, accountIds, monthStart) } }
     val today = data?.today?.takeIf { it != LocalDate.MIN } ?: LocalDate.now()
@@ -222,7 +227,10 @@ fun InsightsScreen(
                     onWindow = show,
                     accountChoice = accountChoice,
                     accountNames = accounts.map { it.id to it.name },
-                    onAccountChoice = { accountChoice = it },
+                    onAccountChoice = {
+                        pickedAccounts = it
+                        onAccountChoiceChange(it)
+                    },
                 )
             }
             if (engine == null || (tab == InsightsTab.SAVED && savedReports == null)) {
