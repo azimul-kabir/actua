@@ -11,6 +11,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Fixed
 
 - Rules with an "account group is not" or "does not contain" condition from Actual no longer change every transaction ([#2508](https://github.com/azimul-kabir/actua/pull/2508))
+- Rule splits by percentage that add up to 100% no longer leave a cent unassigned ([#2518](https://github.com/azimul-kabir/actua/pull/2518))
 
 ## [3.4.1] - 2027-01-02
 
