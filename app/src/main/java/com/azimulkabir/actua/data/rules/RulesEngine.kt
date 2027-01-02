@@ -153,9 +153,11 @@ object RulesEngine {
             // a missing name (an uncategorized transaction, say) is "not containing" the value (#1526).
             // Rule runs never get here for id fields: evaluateIdText answers them first.
             "doesNotContain" -> target != null && (actual == null || !actual.contains(target, true))
-            // Filters count an account without a group as "not one of" the groups (AQL `$ne` keeps nulls).
-            "notOneOf" if (actual == null && condition.field == "account_group" && !bag.forRuleRun) ->
-                !condition.value.list.isNullOrEmpty()
+            // Filters count a missing payee, category, account group and so on as "not one of" the values
+            // (AQL `$ne` keeps nulls), and an empty list matches nothing.
+            "notOneOf" if (!bag.forRuleRun) -> condition.value.list.orEmpty().let { values ->
+                values.isNotEmpty() && (actual == null || values.none { it.text.equals(actual, true) })
+            }
             "oneOf", "notOneOf" -> actual != null && condition.value.list != null &&
                 condition.value.list!!.any { it.text.equals(actual, true) }.let { if (condition.op == "oneOf") it else !it }
             "matches" -> actual != null && target != null && runCatching { Regex(target.lowercase()).containsMatchIn(actual.lowercase()) }.getOrDefault(false)

@@ -11,6 +11,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Fixed
 
 - Rules with an "account group is not" or "does not contain" condition from Actual no longer change every transaction ([#2508](https://github.com/azimul-kabir/actua/pull/2508))
+- Report filters with "not one of" no longer leave out transactions without a payee or category ([#2522](https://github.com/azimul-kabir/actua/pull/2522))
 
 ## [3.4.1] - 2027-01-02
 
