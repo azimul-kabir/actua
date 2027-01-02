@@ -43,6 +43,7 @@ object SavedReportEngine {
         val monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
         /** The budget's tags, for reports grouped by tag. */
         val tags: List<com.azimulkabir.actua.data.budget.model.ActualTag> = emptyList(),
+        accountGroups: List<com.azimulkabir.actua.data.budget.model.ActualAccountGroup> = emptyList(),
     ) {
         val aggregator = ReportAggregator(accounts, groups)
         /** Upstream's `get-earliest-transaction`/`get-latest-transaction` dates, for live ranges. */
@@ -55,6 +56,8 @@ object SavedReportEngine {
         val context = RuleContext(
             offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
             accountNames = accounts.associate { it.id to it.name },
+            accountGroupIds = accounts.mapNotNull { account -> account.groupId?.let { account.id to it } }.toMap(),
+            accountGroupNames = accountGroups.associate { it.id to it.name },
             categoryNames = groups.flatMap { it.categories }.associate { it.id to it.name },
             categoryGroupIds = groups.flatMap { it.categories }.associate { it.id to it.groupId },
             categoryGroupNames = groups.associate { it.id to it.name },
@@ -70,8 +73,9 @@ object SavedReportEngine {
         firstDayOfWeek: Int = 0,
         monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
         tags: List<com.azimulkabir.actua.data.budget.model.ActualTag> = emptyList(),
+        accountGroups: List<com.azimulkabir.actua.data.budget.model.ActualAccountGroup> = emptyList(),
     ): List<ReportWidget> {
-        val shared = Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags)
+        val shared = Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags, accountGroups)
         return listOf(incomeExpense(transactions, view, shared = shared)) +
             rows.map { compute(it, transactions, accounts, groups, view = view, shared = shared, budgetMonth = budgetMonth) }
     }
@@ -739,8 +743,9 @@ object SavedReportEngine {
 
     /**
      * Upstream's `getLiveRange`: "All time" spans the earliest through the latest transaction, and
-     * the quarter, 30-day and year presets move their start up to the earliest transaction
-     * (`validateRange`); "Last N"/"This" week and month ranges are never clamped.
+     * the last month, quarter, 30-day and year presets move their start up to the earliest transaction
+     * when it falls inside the range (`validateRange`); "Last N"/"This" week and month ranges are never
+     * clamped.
      */
     internal fun dateRange(
         row: SavedReportRow, today: LocalDate, weekStart: Int = 0,
@@ -770,12 +775,17 @@ object SavedReportEngine {
         }
         val quarter = month.withMonth((month.monthValue - 1) / 3 * 3 + 1)
         fun validated(range: Pair<LocalDate, LocalDate>) =
-            if (earliest != null && range.first.isBefore(earliest)) earliest to range.second else range
+            if (earliest != null && range.first.isBefore(earliest) && !earliest.isAfter(range.second)) earliest to range.second
+            else range
         if (!row.dateStatic) when (row.dateRange) {
             "This week" -> return lastWeeks(0).first.let { it to it.plusDays(6) }
             "Last week" -> return lastWeeks(1)
             "This month" -> return if (custom) period.start to period.endInclusive else month.atDay(1) to month.atEndOfMonth()
-            "Last month" -> return lastMonths(1)
+            // Always the whole previous month: Actual 27.1.0 ignores `include_current` here.
+            "Last month" -> return validated(
+                if (custom) period.shiftedByMonths(monthStart, -1).let { it.start to it.endInclusive }
+                else month.minusMonths(1).let { it.atDay(1) to it.atEndOfMonth() },
+            )
             "Current quarter" -> return validated(quarter.atDay(1) to quarter.plusMonths(2).atEndOfMonth())
             "Previous quarter" -> return validated(quarter.minusMonths(3).let { it.atDay(1) to it.plusMonths(2).atEndOfMonth() })
             "Last 30 days" -> return validated(today.minusDays(29) to today)

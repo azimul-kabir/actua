@@ -460,7 +460,7 @@ internal fun ConditionEditor(index: Int, condition: Rule.Condition, data: RuleEd
             icon = Icons.AutoMirrored.Outlined.FormatListBulleted,
             label = stringResource(R.string.fs_field),
             value = ruleFieldLabel(condition.field),
-            choices = RuleSchema.conditionFields.map { ruleFieldLabel(it) to it },
+            choices = data.conditionFields(condition.field).map { ruleFieldLabel(it) to it },
         ) { field ->
             val op = RuleSchema.validOps(field).firstOrNull() ?: "is"
             onChange(condition.copy(field = field, op = op, value = defaultValue(field, op), options = emptyMap()))
@@ -649,7 +649,7 @@ private fun SplitAmountEditor(action: Rule.Action, onChange: (Rule.Action) -> Un
 internal fun RuleValueEditor(field: String, op: String, value: RuleValue, options: Map<String, RuleValue>,
     data: RuleEditorData, onChange: (RuleValue, Map<String, RuleValue>) -> Unit) {
     val choices = when (field) { "account" -> data.accounts; "payee" -> data.payees; "category" -> data.categories;
-        "category_group" -> data.categoryGroups; else -> emptyList() }
+        "category_group" -> data.categoryGroups; "account_group" -> data.accountGroups; else -> emptyList() }
     when (RuleSchema.type(field)) {
         RuleFieldType.ID -> {
             val emojis = when (field) {
@@ -806,6 +806,7 @@ internal fun ruleActionsText(rule: Rule, names: Map<String, String>): String =
 private val ruleFieldLabelRes = mapOf(
     "imported_payee" to R.string.fs_rule_field_imported_payee,
     "account" to R.string.fs_rule_field_account,
+    "account_group" to R.string.fs_rule_field_account_group,
     "category" to R.string.fs_rule_field_category,
     "category_group" to R.string.fs_rule_field_category_group,
     "date" to R.string.fs_rule_field_date,
@@ -828,6 +829,7 @@ private val ruleOpLabelRes = mapOf(
     "matches" to R.string.fs_rule_op_matches,
     "hasTags" to R.string.fs_rule_op_has_all_tags,
     "hasAnyTag" to R.string.fs_rule_op_has_any_tag,
+    "hasNoneOfTags" to R.string.fs_rule_op_has_none_of_tags,
     "onBudget" to R.string.fs_rule_op_on_budget,
     "offBudget" to R.string.fs_rule_op_off_budget,
     "gt" to R.string.fs_rule_op_greater,
