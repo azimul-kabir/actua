@@ -4,7 +4,7 @@ object RuleRanker {
     private val scores = mapOf("is" to 10, "isNot" to 10, "oneOf" to 9, "notOneOf" to 9,
         "isapprox" to 5, "isbetween" to 5, "gt" to 1, "gte" to 1, "lt" to 1, "lte" to 1,
         "contains" to 0, "doesNotContain" to 0, "matches" to 0, "hasTags" to 0,
-        "hasAnyTag" to 0, "onBudget" to 0, "offBudget" to 0)
+        "hasAnyTag" to 0, "hasNoneOfTags" to 0, "onBudget" to 0, "offBudget" to 0)
     private val doubled = setOf("is", "isNot", "isapprox", "oneOf", "notOneOf")
 
     fun score(rule: Rule): Int {
