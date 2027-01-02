@@ -17,6 +17,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Approximate schedules that repeat every 1 or 2 days no longer look paid because of the previous payment ([#2520](https://github.com/azimul-kabir/actua/pull/2520))
 - Custom reports for "Last month" no longer include this month ([#2523](https://github.com/azimul-kabir/actua/pull/2523))
 - Month-end cleanup gives leftover cents to the same categories as Actual 27.1.0, and adding a cleanup group on two devices no longer duplicates it ([#2524](https://github.com/azimul-kabir/actua/pull/2524))
+- Report filters with "not one of" no longer leave out transactions without a payee or category ([#2522](https://github.com/azimul-kabir/actua/pull/2522))
 
 ## [3.4.1] - 2027-01-02
 
