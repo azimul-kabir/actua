@@ -1045,6 +1045,33 @@ class ActualBudgetReadModelTest {
         }
     }
 
+    /** #2500: an occurrence moved back to Friday doesn't stop the schedule from moving on. */
+    @Test
+    fun schedulePosterMovesOnFromAnOccurrenceMovedToFriday() = withScheduleVariant(
+        // 2026-10-24 is a Saturday, so Actual stores Friday the 23rd.
+        """UPDATE rules SET conditions = REPLACE(conditions, '{"frequency":"monthly","start":"2026-09-05"}',
+            '{"frequency":"monthly","start":"2026-10-24","skipWeekend":true,"weekendSolveMode":"before"}')
+            WHERE id = 'rent-rule'""",
+        "UPDATE schedules_next_date SET local_next_date = 20261023, base_next_date = 20261023 WHERE id = 'rent-next'",
+    ) { database ->
+        var counter = 0
+        val nextId = { "weekend-posted-${counter++}" }
+        val poster = com.azimulkabir.actua.data.schedules.SchedulePoster(
+            InstrumentationRegistry.getInstrumentation().targetContext, database,
+            ActualTransactionWriter(database, "bfbfbfbfbfbfbfbf", idFactory = nextId),
+            com.azimulkabir.actua.data.schedules.ActualScheduleWriter(database, "fbfbfbfbfbfbfbfb"),
+            idFactory = nextId,
+        )
+        val budgetId = "poster-weekend-${UUID.randomUUID()}"
+
+        assertEquals(2, poster.runIfNeeded(budgetId, com.azimulkabir.actua.data.schedules.DayDate(2026, 11, 25)))
+        assertTrue(database.hasScheduleTransaction("rent-schedule", 20261023))
+        assertTrue(database.hasScheduleTransaction("rent-schedule", 20261124))
+        assertEquals(20261224, database.fetchSchedules().single().nextDate.yyyymmdd)
+
+        assertEquals(0, poster.runIfNeeded(budgetId, com.azimulkabir.actua.data.schedules.DayDate(2026, 11, 26)))
+    }
+
     /** #935: a paid recurring schedule that doesn't auto-post moves to its next occurrence. */
     @Test
     fun schedulePosterMovesAPaidManualScheduleToItsNextDate() = withScheduleVariant(

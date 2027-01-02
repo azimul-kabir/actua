@@ -812,10 +812,7 @@ class ActuaRepository(context: Context) {
         val current = schedule.nextDate ?: return false
         val recurring = schedule.dateCondition as? com.azimulkabir.actua.data.schedules.ScheduleDateCondition.Recurring
             ?: return false
-        val next = ScheduleRecurrence.nextOccurrence(
-            recurring.config, ScheduleRecurrence.skipSearchStart(current, recurring.config),
-        ) ?: return false
-        if (next == current) return false
+        val next = ScheduleRecurrence.nextOccurrenceAfter(recurring.config, current) ?: return false
         val plan = ScheduleWriteBuilder.nextDate(schedule, next, reset = false,
             now = System.currentTimeMillis()) ?: return false
         actualSchedules!!.apply(plan)

@@ -44,8 +44,7 @@ class ScheduleRecurrenceParityFixtureTest {
             val actuaSkips = skips.indices.map {
                 current = current?.let { date ->
                     // A skip that finds no later occurrence leaves the next date unchanged.
-                    ScheduleRecurrence.nextOccurrence(config, ScheduleRecurrence.skipSearchStart(date, config))
-                        ?.takeIf { it != date } ?: date
+                    ScheduleRecurrence.nextOccurrenceAfter(config, date) ?: date
                 }
                 current?.iso
             }
@@ -87,8 +86,6 @@ class ScheduleRecurrenceParityFixtureTest {
             // lists each date once, as Actual's Balance Forecast walk (`getFutureOccurrenceDates`) does.
             "daily, weekends after upcoming" to "Intentional: preview lists each date once",
             "daily, weekends before upcoming" to "Intentional: preview lists each date once",
-            // Actual now skips with `getNextDateAfter`, which goes from Friday to Monday.
-            "daily, weekends before skips" to "#2500",
         )
     }
 }

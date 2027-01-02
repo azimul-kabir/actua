@@ -209,11 +209,7 @@ object BillsCalendarEngine {
         // this prevents an older linked payment from satisfying every later occurrence.
         val recurring = schedule.dateCondition as? ScheduleDateCondition.Recurring ?: return false
         val persistedNext = schedule.nextDate ?: return false
-        if (ScheduleRecurrence.nextOccurrence(
-                recurring.config,
-                ScheduleRecurrence.skipSearchStart(date, recurring.config),
-            ) != persistedNext
-        ) return false
+        if (ScheduleRecurrence.nextOccurrenceAfter(recurring.config, date) != persistedNext) return false
         val previous = ScheduleRecurrence.previousOccurrence(recurring.config, date)
         return payments.any { payment ->
             (previous == null || payment > previous) && payment < persistedNext
