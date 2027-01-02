@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.azimulkabir.actua.ui.theme.accentSuccessColor
 import com.azimulkabir.actua.ui.theme.danger
@@ -109,6 +110,21 @@ fun calculateContrastRatio(foreground: Color, background: Color): Float {
 }
 
 /**
+ * [series] extended to a color for every slice a donut can draw. The themes come with six to fourteen; a second
+ * round repeats them lighter in dark themes and deeper in light ones, so no two slices share a color and each
+ * still stands out from the page.
+ */
+internal fun extendedSeries(series: List<Color>, isDark: Boolean): List<Color> {
+    if (series.isEmpty() || series.size >= MAX_DONUT_SLICES) return series
+    val away = if (isDark) Color.White else Color.Black
+    return List(MAX_DONUT_SLICES) { i ->
+        val round = i / series.size
+        val color = series[i % series.size]
+        if (round == 0) color else lerp(color, away, (round * 0.4f).coerceAtMost(0.8f))
+    }
+}
+
+/**
  * Resolves the chart palette appropriate for current theme and dynamic color preferences.
  */
 @Composable
@@ -130,7 +146,7 @@ fun rememberChartPalette(
                     income = dynamicSuccess, expense = dynamicDanger, overspending = dynamicWarning,
                     balance = colors.primary, forecast = colors.tertiary,
                 ),
-                series,
+                extendedSeries(series, isDark),
             )
         }
         val semantic = if (useDynamicColor) {

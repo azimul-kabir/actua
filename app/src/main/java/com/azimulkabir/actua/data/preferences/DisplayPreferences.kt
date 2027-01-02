@@ -621,6 +621,20 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(REPORTS_SHOW_INSIGHTS, false)
         set(value) { preferences.edit().putBoolean(REPORTS_SHOW_INSIGHTS, value).apply() }
 
+    /**
+     * The accounts Insights counts on this device: an account ID, `all`, or null for the budget accounts. Kept per
+     * budget, as account IDs are. Never synced.
+     */
+    var insightsAccounts: String?
+        get() = preferences.getString(insightsAccountsKey(), null)
+        set(value) {
+            preferences.edit().apply {
+                if (value == null) remove(insightsAccountsKey()) else putString(insightsAccountsKey(), value)
+            }.apply()
+        }
+
+    private fun insightsAccountsKey(): String = activeBudget.budgetId?.let { "$INSIGHTS_ACCOUNTS@$it" } ?: INSIGHTS_ACCOUNTS
+
     private companion object {
         // Legacy on/off keys, read only to migrate into the modes below.
         const val HIDE_DECIMAL_PLACES = "hide_decimal_places"
@@ -721,6 +735,7 @@ class DisplayPreferences(context: Context) {
         const val SHOW_REPORT_SUMMARY = "show_report_summary"
         const val INCOME_BREAKDOWN_LEAVES_OUT_TRANSFERS = "income_breakdown_leaves_out_transfers"
         const val REPORTS_SHOW_INSIGHTS = "reports_show_insights"
+        const val INSIGHTS_ACCOUNTS = "insights_accounts"
         const val HAPTICS_ENABLED = "haptics_enabled"
         const val KEYPAD_LAYOUT = "keypad_layout"
     }

@@ -3,6 +3,8 @@ package com.azimulkabir.actua.ui.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.azimulkabir.actua.ui.reports.charts.MAX_DONUT_SLICES
+import com.azimulkabir.actua.ui.reports.charts.extendedSeries
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -57,6 +59,16 @@ class FullThemeTest {
             assertTrue("$name $role on a card", contrastRatio(color, scheme.surfaceContainer) >= 3.0)
         }
         theme.chartSeries(dark)!!.forEach { assertTrue("$name chart series", contrastRatio(it, scheme.background) >= 3.0) }
+    }
+
+    @Test fun everyDonutSliceHasItsOwnReadableColor() = forEachMode(PaletteTheme.entries) { name, theme, dark ->
+        val series = theme.chartSeries(dark)!!
+        val extended = extendedSeries(series, dark)
+        assertEquals("$name keeps its own colors first", series, extended.take(series.size))
+        assertTrue("$name has ${extended.size} colors", extended.size >= MAX_DONUT_SLICES)
+        assertEquals("$name repeats a color", extended.size, extended.distinct().size)
+        val page = theme.colorScheme(dark).background
+        extended.forEach { assertTrue("$name slice color on the page", contrastRatio(it, page) >= 3.0) }
     }
 
     @Test fun paletteStatusColorsAreToldApartByLightnessAsWellAsHue() = forEachMode(PaletteTheme.entries) { name, theme, dark ->
