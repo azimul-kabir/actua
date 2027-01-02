@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Month-end cleanup gives leftover cents to the same categories as Actual 27.1.0, and adding a cleanup group on two devices no longer duplicates it ([#2524](https://github.com/azimul-kabir/actua/pull/2524))
+
 ## [3.4.1] - 2027-01-02
 
 ### Fixed

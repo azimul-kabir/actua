@@ -92,6 +92,7 @@ import com.azimulkabir.actua.model.BudgetNoteAutomationParser
 import com.azimulkabir.actua.model.BudgetTemplateChange
 import com.azimulkabir.actua.model.BudgetTemplatePreview
 import com.azimulkabir.actua.model.CleanupGroup
+import com.azimulkabir.actua.model.CleanupGroupIds
 import com.azimulkabir.actua.model.CleanupNoteParser
 import com.azimulkabir.actua.model.CleanupPreview
 import com.azimulkabir.actua.model.CleanupTarget
@@ -3246,16 +3247,18 @@ class ActuaRepository(context: Context) {
             val rows = CleanupNoteParser.parse(db.fetchNote(cat.id))
             if (rows.isEmpty()) null else cat.id to rows
         }.toMap()
-        val existingGroups = db.fetchCleanupGroups(includeTombstoned = true).associateBy { it.name.lowercase() }
+        val storedGroups = db.fetchCleanupGroups(includeTombstoned = true)
+        val existingGroupIds = storedGroups.mapTo(mutableSetOf()) { it.id }
+        val existingGroups = storedGroups.associateBy { it.name.lowercase() }
         val allNames = parsedByCategory.values.flatten().mapNotNull { it.groupName?.trim()?.ifBlank { null } }.distinct()
         val nameToId = mutableMapOf<String, String>()
         val groupUpserts = mutableMapOf<String, String>()
         allNames.forEach { name ->
             val key = name.lowercase()
             val existing = existingGroups[key]
-            val id = existing?.id ?: java.util.UUID.randomUUID().toString()
+            val id = existing?.id ?: nameToId[key] ?: CleanupGroupIds.newId(name, existingGroupIds)
             nameToId[key] = id
-            if (existing == null || existing.tombstone) groupUpserts[id] = name
+            if (existing == null || existing.tombstone) groupUpserts.putIfAbsent(id, name)
         }
         val cleanupDefs = categories.associate { cat ->
             val rows = parsedByCategory[cat.id]
