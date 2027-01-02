@@ -1,0 +1,14 @@
+3.4.1
+• Opens budgets with Actual 27.1 keys
+• Category notes keep your automations
+• Month-end schedules match Actual
+• Weekend schedules no longer get stuck
+• Side bar stays put at any display size
+3.4.0
+• Try the new design in Appearance
+• History restores deleted transactions
+• Search finds rules, reports, settings
+• Insights for any past month or year
+• Budget months from your payday
+• Hide balances tile, display size
+• New themes, fonts and Winter app icon

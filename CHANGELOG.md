@@ -4,6 +4,8 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+## [3.4.1] - 2027-01-02
+
 ### Fixed
 
 - Saving a category note no longer removes automations or month-end cleanup set up in Actual ([#2503](https://github.com/azimul-kabir/actua/pull/2503))

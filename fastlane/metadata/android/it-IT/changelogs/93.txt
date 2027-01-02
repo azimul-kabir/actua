@@ -1,0 +1,14 @@
+3.4.1
+• Apre budget con chiavi di Actual 27.1
+• Le note mantengono le automazioni
+• Scadenze di fine mese come in Actual
+• Scadenze nel weekend non più bloccate
+• Barra laterale stabile a ogni dimensione
+3.4.0
+• Prova il nuovo design in Aspetto
+• La Cronologia ripristina le eliminazioni
+• Cerca regole, report e impostazioni
+• Approfondimenti per ogni mese passato
+• Mesi del budget dal giorno di paga
+• Riquadro per nascondere i saldi
+• Nuovi temi, font e icona Inverno

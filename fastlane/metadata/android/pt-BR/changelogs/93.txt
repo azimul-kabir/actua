@@ -1,0 +1,14 @@
+3.4.1
+• Abre orçamentos com chaves do Actual 27.1
+• Notas mantêm suas automações
+• Datas de fim de mês como no Actual
+• Agendamentos de fim de semana destravados
+• Barra lateral estável em qualquer tamanho
+3.4.0
+• Experimente o novo design em Aparência
+• O Histórico restaura exclusões
+• Busca de regras, relatórios e ajustes
+• Insights de qualquer mês anterior
+• Meses do orçamento pelo dia do pagamento
+• Bloco para ocultar saldos
+• Novos temas, fontes e ícone Inverno

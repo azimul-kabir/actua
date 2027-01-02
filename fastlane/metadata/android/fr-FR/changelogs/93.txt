@@ -1,0 +1,14 @@
+3.4.1
+• Ouvre les budgets à clé Actual 27.1
+• Les notes gardent vos automatisations
+• Échéances de fin de mois comme Actual
+• Échéances du week-end débloquées
+• Barre latérale stable à toute taille
+3.4.0
+• Nouveau design à essayer
+• L’historique restaure les suppressions
+• Recherche : règles, rapports, réglages
+• Aperçus pour tout mois passé
+• Mois de budget dès votre jour de paie
+• Bouton rapide pour masquer les soldes
+• Nouveaux thèmes, polices et icône Hiver
