@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Bank sync no longer clears a transaction's saved bank ID when the bank sends none ([#2519](https://github.com/azimul-kabir/actua/pull/2519))
+
 ## [3.4.1] - 2027-01-02
 
 ### Fixed
