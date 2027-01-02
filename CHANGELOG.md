@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- Approximate schedules that repeat every 1 or 2 days no longer look paid because of the previous payment ([#2520](https://github.com/azimul-kabir/actua/pull/2520))
+
 ## [3.4.1] - 2027-01-02
 
 ### Fixed

@@ -42,8 +42,27 @@ object ScheduleStatusCalculator {
         return ScheduleStatus.SCHEDULED
     }
 
-    fun occurrenceMatchStartDate(nextDate: DayDate, dateOp: String?, postsTransaction: Boolean): DayDate =
-        if (dateOp == "is" || postsTransaction) nextDate else nextDate.addingDays(-2)
+    /**
+     * The first day on which a linked transaction pays the occurrence on [nextDate]. An approximate date
+     * accepts one up to 2 days early, but, as in Actual 27.1.0, only after the previous occurrence, so a
+     * payment for yesterday doesn't also pay today.
+     */
+    fun occurrenceMatchStartDate(
+        nextDate: DayDate,
+        dateOp: String?,
+        postsTransaction: Boolean,
+        dateCondition: ScheduleDateCondition?,
+    ): DayDate {
+        if (dateOp == "is" || postsTransaction) return nextDate
+        val config = (dateCondition as? ScheduleDateCondition.Recurring)?.config
+        val previous = config?.let {
+            (1..LOOKBACK_DAYS).map { days -> nextDate.addingDays(-days) }
+                .firstOrNull { day -> ScheduleRecurrence.nextOccurrenceAfter(config, day.addingDays(-1)) == day }
+        }
+        return previous?.addingDays(1) ?: nextDate.addingDays(-LOOKBACK_DAYS)
+    }
+
+    const val LOOKBACK_DAYS = 2
 
     /**
      * The date a posted occurrence gets: the [shown] due date (the user's weekend days), unless that
@@ -51,6 +70,13 @@ object ScheduleStatusCalculator {
      * or auto-posting schedule matches from the stored date itself), in which case the stored date
      * stays so the occurrence is still recognised as paid.
      */
-    fun postedDate(stored: DayDate, shown: DayDate?, dateOp: String?, postsTransaction: Boolean): DayDate =
-        shown?.takeIf { it >= occurrenceMatchStartDate(stored, dateOp, postsTransaction) } ?: stored
+    fun postedDate(
+        stored: DayDate,
+        shown: DayDate?,
+        dateOp: String?,
+        postsTransaction: Boolean,
+        dateCondition: ScheduleDateCondition?,
+    ): DayDate = shown?.takeIf {
+        it >= occurrenceMatchStartDate(stored, dateOp, postsTransaction, dateCondition)
+    } ?: stored
 }
