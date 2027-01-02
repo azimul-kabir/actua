@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Income Breakdown can leave out transfers to and from off-budget accounts ([#2530](https://github.com/azimul-kabir/actua/pull/2530))
+
 ### Changed
 
 - Insights remembers which accounts you chose ([#2528](https://github.com/azimul-kabir/actua/pull/2528))

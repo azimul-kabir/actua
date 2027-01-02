@@ -105,6 +105,11 @@ data class ReportWidget(
     val forecastBreakdown: ForecastBreakdown? = null,
     /** Largest category changes for a Spending card that compares two actual periods. */
     val spendingChanges: List<SpendingCategoryChange> = emptyList(),
+    /**
+     * Income Breakdown with transfers to and from off-budget accounts left out of spending; null for every other
+     * widget, and when the budget has no such transfer.
+     */
+    val withoutOffBudgetTransfers: ReportWidget? = null,
 )
 
 data class SpendingCategoryChange(

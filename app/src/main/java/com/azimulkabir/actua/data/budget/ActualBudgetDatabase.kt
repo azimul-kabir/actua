@@ -1907,6 +1907,15 @@ class ActualBudgetDatabase private constructor(
             whereClauses += "(p.transfer_acct IS NULL AND t.transferred_id IS NULL)"
         }
 
+        if (query.excludeOffBudgetTransfers) {
+            whereClauses += """NOT EXISTS (
+                SELECT 1 FROM accounts ta
+                WHERE ta.id = p.transfer_acct
+                  AND ta.offbudget = 1
+                  AND (ta.tombstone = 0 OR ta.tombstone IS NULL)
+            )"""
+        }
+
         if (query.onBudgetOnly) {
             whereClauses += """EXISTS (
                 SELECT 1 FROM accounts a

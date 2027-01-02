@@ -4315,12 +4315,18 @@ private fun NavigationReportsScreen(
         )
         return
     }
+    var leavesOutTransfers by remember { mutableStateOf(reportsPreferences.incomeBreakdownLeavesOutTransfers) }
     val savedReports = rememberLoaded(repository, dataVersion, initial = emptyList()) { repository.savedReports() }
     val reportEditorData = rememberLoaded(repository, dataVersion, initial = RuleEditorData()) { repository.ruleEditorData() }
     ReportsScreen(
         onShowInsights = {
             reportsPreferences.reportsShowInsights = true
             showInsights = true
+        },
+        incomeBreakdownLeavesOutTransfers = leavesOutTransfers,
+        onIncomeBreakdownLeavesOutTransfersChange = {
+            reportsPreferences.incomeBreakdownLeavesOutTransfers = it
+            leavesOutTransfers = it
         },
         snapshot = snapshot ?: ReportSnapshot(emptyList(), emptyList(), 0),
         hideDecimalPlaces = hideDecimalPlaces,

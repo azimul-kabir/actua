@@ -140,6 +140,15 @@ class DisplayPreferencesTest {
         assertEquals(true, DisplayPreferences(context).showReportSummary)
     }
 
+    @Test fun incomeBreakdownCountsTransfersByDefaultAndKeepsTheChoice() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals(false, DisplayPreferences(context).incomeBreakdownLeavesOutTransfers)
+
+        DisplayPreferences(context).incomeBreakdownLeavesOutTransfers = true
+
+        assertEquals(true, DisplayPreferences(context).incomeBreakdownLeavesOutTransfers)
+    }
+
     @Test fun budgetAndEntryDefaultsMatchAppDefaults() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val preferences = DisplayPreferences(context)

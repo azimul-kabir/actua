@@ -22,6 +22,8 @@ data class DrillDownQuery(
     val direction: DrillDownDirection = DrillDownDirection.ANY,
     val onBudgetOnly: Boolean = false,
     val excludeTransfers: Boolean = false,
+    /** Leaves out transfers to or from an off-budget account, and keeps every other transfer. */
+    val excludeOffBudgetTransfers: Boolean = false,
     val excludeIncomeCategories: Boolean = false,
     val includeHiddenCategories: Boolean = false,
     val accountName: String? = null,

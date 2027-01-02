@@ -8,6 +8,7 @@ import com.azimulkabir.actua.data.schedules.DayDate
 import com.azimulkabir.actua.model.ReportRange
 import com.azimulkabir.actua.model.ReportWidget
 import com.azimulkabir.actua.model.ReportWidgetKind
+import com.azimulkabir.actua.model.SankeyDiagram
 import com.azimulkabir.actua.model.SankeyLayer
 import com.azimulkabir.actua.model.SankeyNodeRole
 import java.time.LocalDate
@@ -28,6 +29,30 @@ internal object IncomeBreakdown {
         monthStart: MonthStartRule,
         range: ReportRange?,
     ): ReportWidget {
+        fun variant(leaveOut: Boolean) =
+            widget(id, name, transactions, context, incomeCategoryIds, today, monthStart, range, leaveOut)
+        val offersSwitch = transactions.any { isOffBudgetSpending(it, context, incomeCategoryIds) }
+        return variant(leaveOut = false).copy(withoutOffBudgetTransfers = if (offersSwitch) variant(leaveOut = true) else null)
+    }
+
+    /** A categorized transfer to or from an off-budget account that counts as spending. Income is left alone. */
+    private fun isOffBudgetSpending(
+        transaction: ActualTransaction, context: RuleContext, incomeCategoryIds: Set<String>,
+    ): Boolean = !transaction.tombstone && !transaction.isParent &&
+        transaction.transferAccountId in context.offBudgetAccountIds &&
+        transaction.categoryId.let { it in context.categoryGroupIds && it !in incomeCategoryIds }
+
+    private fun widget(
+        id: String,
+        name: String,
+        transactions: List<ActualTransaction>,
+        context: RuleContext,
+        incomeCategoryIds: Set<String>,
+        today: LocalDate,
+        monthStart: MonthStartRule,
+        range: ReportRange?,
+        leaveOutOffBudgetTransfers: Boolean,
+    ): ReportWidget {
         val current = HomeSummaryPeriod.containing(today, monthStart)
         val previousYear = today.minusYears(1)
         val (start, end) = when (range) {
@@ -45,6 +70,7 @@ internal object IncomeBreakdown {
         val expenseByCategory = linkedMapOf<String, Long>()
         for (transaction in transactions) {
             if (transaction.tombstone || transaction.isParent || transaction.date !in dates) continue
+            if (leaveOutOffBudgetTransfers && isOffBudgetSpending(transaction, context, incomeCategoryIds)) continue
             val category = transaction.categoryId?.takeIf(context.categoryNames::containsKey) ?: continue
             if (category in incomeCategoryIds) {
                 val payee = transaction.payeeId ?: continue
@@ -97,10 +123,17 @@ internal object IncomeBreakdown {
         val diagram = buildSankeyDiagram(
             graph, SankeyOptions(topN = Int.MAX_VALUE), SankeyBudgetOrder(),
             dates.first, dates.last, budgeted = false,
-        )
+        ).let { if (leaveOutOffBudgetTransfers) it.leavingOutTransfers(incomeCategoryIds) else it }
         return ReportWidget(
             id, ReportWidgetKind.SANKEY, name, valueCents = totalIncome, comparisonCents = totalExpense,
             subtitle = "$start - $end", sourceType = SOURCE_TYPE, sankey = diagram,
         )
     }
+
+    /** The spending nodes open only the transactions they count. */
+    private fun SankeyDiagram.leavingOutTransfers(incomeCategoryIds: Set<String>) = copy(nodes = nodes.map { node ->
+        val query = node.drillDownQuery
+        if (query == null || query.categoryIds.orEmpty().any { it in incomeCategoryIds }) node
+        else node.copy(drillDownQuery = query.copy(excludeOffBudgetTransfers = true))
+    })
 }

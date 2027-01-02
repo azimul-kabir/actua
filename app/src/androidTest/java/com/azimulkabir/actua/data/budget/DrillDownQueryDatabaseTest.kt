@@ -58,6 +58,13 @@ class DrillDownQueryDatabaseTest {
                     "VALUES ('tx-transfer-chk', 'chk', 20260612, -100000, 'payee-transfer', NULL, 'tx-transfer-sav', 0, 0, 0, 1, 0)")
                 db.execSQL("INSERT INTO transactions (id, acct, date, amount, description, category, transferred_id, tombstone, isParent, isChild, cleared, reconciled) " +
                     "VALUES ('tx-transfer-sav', 'sav', 20260612, 100000, NULL, NULL, 'tx-transfer-chk', 0, 0, 0, 1, 0)")
+                db.execSQL("INSERT INTO payees (id, name, transfer_acct, tombstone) VALUES ('payee-invest', '', 'inv', 0)")
+                db.execSQL("INSERT INTO transactions (id, acct, date, amount, description, category, transferred_id, tombstone, isParent, isChild, cleared, reconciled) " +
+                    "VALUES ('tx-invest', 'chk', 20260701, -70000, 'payee-invest', 'cat-rent', 'tx-inv-in', 0, 0, 0, 1, 0)")
+                db.execSQL("INSERT INTO transactions (id, acct, date, amount, description, category, transferred_id, tombstone, isParent, isChild, cleared, reconciled) " +
+                    "VALUES ('tx-save', 'chk', 20260702, -60000, 'payee-transfer', 'cat-rent', 'tx-sav-in', 0, 0, 0, 1, 0)")
+                db.execSQL("INSERT INTO transactions (id, acct, date, amount, description, category, tombstone, isParent, isChild, cleared, reconciled) " +
+                    "VALUES ('tx-july-rent', 'chk', 20260703, -120000, NULL, 'cat-rent', 0, 0, 0, 1, 0)")
                 // Split parent and children
                 db.execSQL("INSERT INTO transactions (id, acct, date, amount, description, category, tombstone, isParent, isChild, cleared, reconciled) " +
                     "VALUES ('tx-split-parent', 'chk', 20260615, -40000, 'payee-market', NULL, 0, 1, 0, 1, 0)")
@@ -127,6 +134,14 @@ class DrillDownQueryDatabaseTest {
         val ids = results.map { it.id }
         assertTrue("tx-transfer-chk should not be in $ids", "tx-transfer-chk" !in ids)
         assertTrue("tx-transfer-sav should not be in $ids", "tx-transfer-sav" !in ids)
+    }
+
+    @Test
+    fun excludeOffBudgetTransfersKeepsOtherTransfersAndRowsWithoutAPayee() = withDatabase { db ->
+        val july = DrillDownQuery(startDate = 20260701, endDate = 20260731, categoryIds = setOf("cat-rent"))
+        assertEquals(listOf("tx-july-rent", "tx-save", "tx-invest"), db.fetchTransactionsForDrillDown(july).map { it.id })
+        val results = db.fetchTransactionsForDrillDown(july.copy(excludeOffBudgetTransfers = true))
+        assertEquals(listOf("tx-july-rent", "tx-save"), results.map { it.id })
     }
 
     @Test

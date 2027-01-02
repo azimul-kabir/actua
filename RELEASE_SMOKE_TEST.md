@@ -382,6 +382,7 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] Reports: set the budget's first day of the week in Actual and verify weekly reports and the calendar start on it; verify a Markdown widget renders formatted text, a widget for a deleted custom report says so, and the Age of Money chart follows its daily/weekly/monthly setting.
 - [ ] With Balances set to Hide, no chart in Reports or Insights shows an amount beside its gridlines or on the chart, and the axis reads `••••`; the Age of Money axis still shows days. Set to Show, the amounts are back.
 - [ ] 3.1.0 Open an Actual Budget Tweaks dashboard with an Income Breakdown card, with and without custom pay periods, and compare its totals with Actual.
+- [ ] Expand an Income Breakdown card in a budget with a categorized transfer to an off-budget account and turn on Leave out transfers to and from off-budget accounts: spending drops by the transfer on the chart, the data table and the dashboard card, income stays the same, and tapping the category no longer lists the transfer. The choice holds for other date ranges and after a restart. Home, Accounts and the other reports are unchanged.
 - [ ] 3.1.0 Custom report stacked bars with both income and expenses in one interval stay inside the chart.
 
 ## Android integrations

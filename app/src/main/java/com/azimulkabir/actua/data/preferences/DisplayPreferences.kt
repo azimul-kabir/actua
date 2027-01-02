@@ -611,6 +611,11 @@ class DisplayPreferences(context: Context) {
         get() = preferences.getBoolean(SHOW_REPORT_SUMMARY, false)
         set(value) { preferences.edit().putBoolean(SHOW_REPORT_SUMMARY, value).apply() }
 
+    /** Leave transfers to and from off-budget accounts out of Income Breakdown's spending. Device-local, never synced. */
+    var incomeBreakdownLeavesOutTransfers: Boolean
+        get() = preferences.getBoolean(INCOME_BREAKDOWN_LEAVES_OUT_TRANSFERS, false)
+        set(value) { preferences.edit().putBoolean(INCOME_BREAKDOWN_LEAVES_OUT_TRANSFERS, value).apply() }
+
     /** What the Reports tab shows on this device: Insights, or Actual's synced dashboards. Never synced. */
     var reportsShowInsights: Boolean
         get() = preferences.getBoolean(REPORTS_SHOW_INSIGHTS, false)
@@ -728,6 +733,7 @@ class DisplayPreferences(context: Context) {
         const val HIDE_INCOME_GROUP_IN_BUDGET = "hide_income_group_in_budget"
         const val SHOW_UPCOMING_TRANSACTIONS = "show_upcoming_transactions"
         const val SHOW_REPORT_SUMMARY = "show_report_summary"
+        const val INCOME_BREAKDOWN_LEAVES_OUT_TRANSFERS = "income_breakdown_leaves_out_transfers"
         const val REPORTS_SHOW_INSIGHTS = "reports_show_insights"
         const val INSIGHTS_ACCOUNTS = "insights_accounts"
         const val HAPTICS_ENABLED = "haptics_enabled"
