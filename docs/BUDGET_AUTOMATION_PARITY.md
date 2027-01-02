@@ -164,7 +164,9 @@ Actual's validation rule.
 Notes-managed templates are parsed from category notes before their `goal_def` is refreshed.
 Supported note directives retain `template_settings.source = notes` and remain evaluable while
 the editor stays read-only. Malformed notes or notes containing any unsupported directive update
-only the note text and leave the prior definition untouched.
+only the note text and leave the prior definition untouched. Saving the note of a UI-managed category
+changes only the note, and writing note templates never rewrites `template_settings`, so Actual 27.1.0's
+`autoMigrate: false` survives ([#2497](https://github.com/azimul-kabir/actua/issues/2497)).
 
 ## Slice 9: cleanup source/sink groups
 
@@ -174,11 +176,12 @@ Faithful reference: Actual's
 [`cleanup-groups.ts`](https://github.com/actualbudget/actual/blob/2fc69915c21fd61071d7913ffb7382dcf38d5857/packages/loot-core/src/server/budget/cleanup-groups.ts),
 and the `cleanup-template.pegjs` grammar at the same commit.
 
-Cleanup is entirely notes-managed: `#cleanup source`, `#cleanup sink [weight]`, `#cleanup
+For notes-managed categories, `#cleanup source`, `#cleanup sink [weight]`, `#cleanup
 <group> source`, `#cleanup [<group>] sink [weight]`, and a bare `#cleanup <group>` (overspend)
-are parsed from every category's note into `cleanup_def` (a JSON array of `{role, groupId,
+are parsed from the category's note into `cleanup_def` (a JSON array of `{role, groupId,
 weight}` rows) and `cleanup_groups` (named pools), mirroring `storeNoteCleanups()` and
-`tombstoneOrphanCleanupGroups()`. There is no UI editor for cleanup rows, matching upstream.
+`tombstoneOrphanCleanupGroups()`. UI-managed categories keep the `cleanup_def` Actual stored for them, and
+the groups it names count as in use. Actua has no editor for cleanup rows.
 Group names resolve case-insensitively; a re-scan un-tombstones a matching existing group rather
 than duplicating it, and un-referenced groups are tombstoned, never deleted.
 

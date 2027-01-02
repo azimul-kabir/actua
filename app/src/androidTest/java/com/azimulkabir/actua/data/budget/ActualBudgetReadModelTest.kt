@@ -909,6 +909,39 @@ class ActualBudgetReadModelTest {
         assertTrue(messages.any { it.column == "template_settings" })
     }
 
+    /** #2497: `autoMigrate: false` is the user's choice in Actual 27.1.0 to keep templates in notes. */
+    @Test
+    fun noteTemplateWritesKeepTheStoredTemplateSettings() {
+        val settings = "{\"source\":\"notes\",\"autoMigrate\":false}"
+        val goalDef = "[{\"type\":\"simple\",\"directive\":\"template\",\"priority\":0,\"monthly\":20}]"
+        val file = createDatabaseFile()
+        try {
+            // Opening adds the template columns to this older schema.
+            ActualBudgetDatabase.open(file).use { }
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                it.execSQL("UPDATE categories SET template_settings = ?", arrayOf(settings))
+            }
+            ActualBudgetDatabase.open(file).use { database ->
+                val writer = ActualEntityWriter(database, "edededededededed")
+                writer.setCategoryNoteTarget("budgetcat", goalDef)
+                writer.refreshNoteTemplates(mapOf("grocery" to goalDef), emptySet())
+            }
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                db.rawQuery(
+                    "SELECT goal_def, template_settings FROM categories WHERE id IN ('budgetcat', 'grocery')", null,
+                ).use { cursor ->
+                    assertEquals(2, cursor.count)
+                    while (cursor.moveToNext()) {
+                        assertEquals(goalDef, cursor.getString(0))
+                        assertEquals(settings, cursor.getString(1))
+                    }
+                }
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test
     fun incomingTransactionRunsStoredRulesAndCreatesNamedPayee() = withDatabase { database ->
         val writer = ActualTransactionWriter(database, nodeId = "dddddddddddddddd", idFactory = { "rule-payee" })
