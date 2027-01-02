@@ -7,6 +7,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 ### Changed
 
 - Insights remembers which accounts you chose ([#2528](https://github.com/azimul-kabir/actua/pull/2528))
+- Insights shows your 10 largest categories before grouping the rest into Other, up from 5 ([#2529](https://github.com/azimul-kabir/actua/pull/2529))
 
 ## [3.4.2] - 2027-01-02
 
