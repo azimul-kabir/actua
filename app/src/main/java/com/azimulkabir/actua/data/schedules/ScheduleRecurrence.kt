@@ -70,7 +70,8 @@ object ScheduleRecurrence {
         unadjustedNext(config, onOrAfter)?.let { solveWeekend(config, it) }
 
     /**
-     * Upstream `getNextDateAfter`: the first weekend-adjusted occurrence strictly after [after]. It looks
+     * Upstream `getNextDateAfter`, used to skip or move on from an occurrence: the first weekend-adjusted
+     * occurrence strictly after [after], or null past a bounded recurrence's end. It looks
      * at raw occurrences from the day before [after], so one that the weekend rule moves later still
      * counts, and skips any whose adjusted date is not after [after].
      */
@@ -158,12 +159,6 @@ object ScheduleRecurrence {
     fun occursApprox(config: RecurConfig, date: DayDate, days: Int = 2): Boolean {
         val occurrence = nextOccurrence(config, date.addingDays(-days)) ?: return false
         return occurrence <= date.addingDays(days)
-    }
-
-    fun skipSearchStart(nextDate: DayDate, config: RecurConfig): DayDate {
-        var date = nextDate
-        if (config.skipWeekend && config.weekendSolveMode == "before" && (date.weekday == 6 || date.isWeekend)) date = nextMonday(date)
-        return date.addingDays(1)
     }
 
     private fun unadjustedNext(config: RecurConfig, onOrAfter: DayDate): DayDate? =

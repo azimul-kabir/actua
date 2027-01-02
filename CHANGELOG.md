@@ -8,6 +8,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 - In the new design, changing Display size no longer makes the side bar appear or disappear ([#2492](https://github.com/azimul-kabir/actua/pull/2492))
 - Schedules on the 29th, 30th or 31st now use the last day of shorter months, as Actual 27.1.0 does ([#2502](https://github.com/azimul-kabir/actua/pull/2502))
+- Auto-posting schedules that move weekends to Friday no longer get stuck after a weekend date, and skipping a daily one goes to Monday ([#2504](https://github.com/azimul-kabir/actua/pull/2504))
 
 ## [3.4.0] - 2026-12-31
 
