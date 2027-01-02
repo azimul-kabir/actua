@@ -4,6 +4,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Fixed
+
+- CAMT.053 files with batch payments that list no amount per item no longer import the full amount once per item ([#2517](https://github.com/azimul-kabir/actua/pull/2517))
+
 ## [3.4.1] - 2027-01-02
 
 ### Fixed
