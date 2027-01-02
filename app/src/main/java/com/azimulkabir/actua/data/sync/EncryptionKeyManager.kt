@@ -13,6 +13,8 @@ data class LoadedEncryptionKey(val keyId: String, val key: ByteArray) {
 sealed class EncryptionKeyException(message: String) : Exception(message) {
     data object InvalidPassword : EncryptionKeyException("Incorrect encryption password")
     data object UnsupportedLegacyKey : EncryptionKeyException("Unsupported legacy encryption key")
+    data object UnsupportedKeyDerivation :
+        EncryptionKeyException("This budget's encryption key needs a newer version of Actua")
     data object MalformedTestMessage : EncryptionKeyException("Unreadable encryption key test")
 }
 
@@ -26,11 +28,13 @@ object EncryptionKeyManager {
                 ciphertext = Base64.getDecoder().decode(json.getString("value")),
                 iv = Base64.getDecoder().decode(metadata.getString("iv")),
                 authTag = Base64.getDecoder().decode(metadata.getString("authTag")),
+                kdf = json.opt("kdf"),
             )
         } catch (error: Exception) {
             throw EncryptionKeyException.MalformedTestMessage
         }
-        val key = SyncEncryption.deriveKey(password, keyInfo.salt)
+        val iterations = KeyDerivation.iterations(test.kdf) ?: throw EncryptionKeyException.UnsupportedKeyDerivation
+        val key = SyncEncryption.deriveKey(password, keyInfo.salt, iterations)
         try {
             SyncEncryption.decrypt(test.ciphertext, test.iv, test.authTag, key)
         } catch (error: SyncEncryptionException) {
@@ -39,5 +43,5 @@ object EncryptionKeyManager {
         return LoadedEncryptionKey(keyInfo.id, key)
     }
 
-    private data class KeyTest(val ciphertext: ByteArray, val iv: ByteArray, val authTag: ByteArray)
+    private class KeyTest(val ciphertext: ByteArray, val iv: ByteArray, val authTag: ByteArray, val kdf: Any?)
 }

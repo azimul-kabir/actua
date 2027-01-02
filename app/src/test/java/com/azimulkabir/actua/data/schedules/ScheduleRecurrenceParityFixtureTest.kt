@@ -9,7 +9,7 @@ import org.junit.Test
 /**
  * Replays the #670 schedule recurrence fixture through Actua's [ScheduleRecurrence]. The fixture is
  * produced by docs/tools/schedules-fixture/generate.mjs from Actual's own schedules code
- * (@actual-app/api 26.9.0) on a fixed "today" per case, so every expected value is what Actual does:
+ * (@actual-app/api 27.1.0) on a fixed "today" per case, so every expected value is what Actual does:
  * - `nextDate`: the next date `schedule/create` stores (`getNextDate`), which Actua computes with
  *   [ScheduleRecurrence.nextOccurrence];
  * - `skips`: the next dates after six `schedule/skip-next-date` calls, which Actua computes the way
@@ -21,7 +21,7 @@ import org.junit.Test
  */
 class ScheduleRecurrenceParityFixtureTest {
     private val fixture = JSONObject(
-        requireNotNull(javaClass.getResource("/schedules-parity/upstream-26.9.0.json")) {
+        requireNotNull(javaClass.getResource("/schedules-parity/upstream-27.1.0.json")) {
             "Missing fixture: run docs/tools/schedules-fixture/generate.mjs"
         }.readText(),
     )
@@ -87,6 +87,8 @@ class ScheduleRecurrenceParityFixtureTest {
             // lists each date once, as Actual's Balance Forecast walk (`getFutureOccurrenceDates`) does.
             "daily, weekends after upcoming" to "Intentional: preview lists each date once",
             "daily, weekends before upcoming" to "Intentional: preview lists each date once",
+            // Actual now skips with `getNextDateAfter`, which goes from Friday to Monday.
+            "daily, weekends before skips" to "#2500",
         )
     }
 }

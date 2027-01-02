@@ -6,8 +6,10 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
-- In the new design, changing Display size no longer makes the side bar appear or disappear ([#2492](https://github.com/azimul-kabir/actua/pull/2492))
 - Saving a category note no longer removes automations or month-end cleanup set up in Actual ([#2503](https://github.com/azimul-kabir/actua/pull/2503))
+- Budgets with an encryption key created in Actual 27.1.0 now open with the right password ([#2501](https://github.com/azimul-kabir/actua/pull/2501))
+- In the new design, changing Display size no longer makes the side bar appear or disappear ([#2492](https://github.com/azimul-kabir/actua/pull/2492))
+- Schedules on the 29th, 30th or 31st now use the last day of shorter months, as Actual 27.1.0 does ([#2502](https://github.com/azimul-kabir/actua/pull/2502))
 
 ## [3.4.0] - 2026-12-31
 

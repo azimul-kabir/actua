@@ -63,8 +63,6 @@ data class RecurConfig(
 object ScheduleRecurrence {
     private const val PERIOD_CAP = 20_000
     private val weekdays = mapOf("SU" to 1, "MO" to 2, "TU" to 3, "WE" to 4, "TH" to 5, "FR" to 6, "SA" to 7)
-    private sealed interface Kind { data object Plain : Kind; data class Days(val values: List<Int>) : Kind; data class Weekdays(val values: List<Pair<Int, Int>>) : Kind }
-    private data class SubRule(val config: RecurConfig, val kind: Kind)
 
     private const val MAX_ADVANCE_ATTEMPTS = 7
 
@@ -169,8 +167,7 @@ object ScheduleRecurrence {
     }
 
     private fun unadjustedNext(config: RecurConfig, onOrAfter: DayDate): DayDate? =
-        subRules(config).mapNotNull { first(it) { date -> date >= onOrAfter } }.minOrNull()
-            ?: subRules(config).mapNotNull(::last).maxOrNull()
+        first(config) { date -> date >= onOrAfter } ?: last(config)
 
     private fun solveWeekend(config: RecurConfig, date: DayDate): DayDate = when {
         !config.skipWeekend || !date.isWeekend -> date
@@ -181,59 +178,63 @@ object ScheduleRecurrence {
     fun nextMonday(date: DayDate): DayDate { var result = date; while (result.weekday != 2) result = result.addingDays(1); return result }
     private fun previousFriday(date: DayDate): DayDate { var result = date; while (result.weekday != 6) result = result.addingDays(-1); return result }
 
-    private fun subRules(config: RecurConfig): List<SubRule> {
-        if (config.frequency != RecurConfig.Frequency.MONTHLY || config.patterns.isEmpty()) return listOf(SubRule(config, Kind.Plain))
-        val result = mutableListOf<SubRule>()
-        config.patterns.filter { it.type == "day" }.map { it.value }.takeIf(List<Int>::isNotEmpty)?.let { result += SubRule(config, Kind.Days(it)) }
-        config.patterns.filter { it.type != "day" }.map { requireNotNull(weekdays[it.type]) to it.value }
-            .takeIf(List<Pair<Int, Int>>::isNotEmpty)?.let { result += SubRule(config, Kind.Weekdays(it)) }
+    private fun first(config: RecurConfig, predicate: (DayDate) -> Boolean): DayDate? {
+        var result: DayDate? = null
+        enumerateBounded(config) { date -> if (predicate(date)) { result = date; false } else true }
         return result
     }
 
-    private fun first(rule: SubRule, predicate: (DayDate) -> Boolean): DayDate? {
-        var count = 0; var result: DayDate? = null
-        enumerate(rule) { date ->
+    private fun last(config: RecurConfig): DayDate? {
+        if (config.endMode !in setOf("after_n_occurrences", "on_date")) return null
+        var result: DayDate? = null
+        enumerateBounded(config) { date -> result = date; true }
+        return result
+    }
+
+    /** Raw occurrences up to the recurrence's end, until [body] returns false. */
+    private fun enumerateBounded(config: RecurConfig, body: (DayDate) -> Boolean) {
+        var count = 0
+        enumerate(config) { date ->
             count++
-            if (rule.config.endMode == "after_n_occurrences" && count > requireNotNull(rule.config.endOccurrences)) return@enumerate false
-            if (rule.config.endMode == "on_date" && date > requireNotNull(rule.config.endDate)) return@enumerate false
-            if (predicate(date)) { result = date; false } else true
+            when {
+                config.endMode == "after_n_occurrences" && count > requireNotNull(config.endOccurrences) -> false
+                config.endMode == "on_date" && date > requireNotNull(config.endDate) -> false
+                else -> body(date)
+            }
         }
-        return result
     }
 
-    private fun last(rule: SubRule): DayDate? {
-        if (rule.config.endMode !in setOf("after_n_occurrences", "on_date")) return null
-        var count = 0; var result: DayDate? = null
-        enumerate(rule) { date ->
-            if (rule.config.endMode == "on_date" && date > requireNotNull(rule.config.endDate)) return@enumerate false
-            count++
-            if (rule.config.endMode == "after_n_occurrences" && count > requireNotNull(rule.config.endOccurrences)) return@enumerate false
-            result = date; true
-        }
-        return result
-    }
-
-    private fun enumerate(rule: SubRule, body: (DayDate) -> Boolean) {
-        val config = rule.config
+    /**
+     * Every raw occurrence in order. As in Actual 27.1.0 (`recurConfigToRSchedule`), a day that a month
+     * doesn't have falls on that month's last day, and a monthly schedule's day and weekday patterns
+     * form one sequence, so a date both of them match counts once.
+     */
+    private fun enumerate(config: RecurConfig, body: (DayDate) -> Boolean) {
         when (config.frequency) {
             RecurConfig.Frequency.DAILY -> { var date = config.start; repeat(PERIOD_CAP) { if (!body(date)) return; date = date.addingDays(config.interval) } }
             RecurConfig.Frequency.WEEKLY -> { var date = config.start; repeat(PERIOD_CAP) { if (!body(date)) return; date = date.addingDays(7 * config.interval) } }
             RecurConfig.Frequency.YEARLY -> repeat(PERIOD_CAP) { index ->
-                val year = config.start.year + index * config.interval
-                if (config.start.day <= DayDate.lastDay(year, config.start.month) && !body(DayDate(year, config.start.month, config.start.day))) return
+                if (!body(dayInMonth(config.start.year + index * config.interval, config.start.month, config.start.day))) return
             }
             RecurConfig.Frequency.MONTHLY -> repeat(PERIOD_CAP) { index ->
                 val months = config.start.month - 1 + index * config.interval
-                val year = config.start.year + months / 12; val month = months % 12 + 1; val last = DayDate.lastDay(year, month)
-                val candidates = when (val kind = rule.kind) {
-                    Kind.Plain -> if (config.start.day <= last) listOf(DayDate(year, month, config.start.day)) else emptyList()
-                    is Kind.Days -> kind.values.map { if (it > 0) it else last + 1 + it }.filter { it in 1..last }.map { DayDate(year, month, it) }
-                    is Kind.Weekdays -> kind.values.mapNotNull { nthWeekday(year, month, it.first, it.second) }
+                val year = config.start.year + months / 12; val month = months % 12 + 1
+                val candidates = if (config.patterns.isEmpty()) listOf(dayInMonth(year, month, config.start.day))
+                else config.patterns.mapNotNull { pattern ->
+                    if (pattern.type == "day") patternDay(year, month, pattern.value)
+                    else nthWeekday(year, month, requireNotNull(weekdays[pattern.type]), pattern.value)
                 }
                 candidates.distinct().sorted().filter { it >= config.start }.forEach { if (!body(it)) return }
             }
         }
     }
+
+    private fun dayInMonth(year: Int, month: Int, day: Int) = DayDate(year, month, minOf(day, DayDate.lastDay(year, month)))
+
+    /** A negative [value] counts back from the end of the month; a month too short for it has no such day. */
+    private fun patternDay(year: Int, month: Int, value: Int): DayDate? =
+        if (value > 0) dayInMonth(year, month, value)
+        else (DayDate.lastDay(year, month) + 1 + value).takeIf { it >= 1 }?.let { DayDate(year, month, it) }
 
     private fun nthWeekday(year: Int, month: Int, weekday: Int, nth: Int): DayDate? {
         val last = DayDate.lastDay(year, month)

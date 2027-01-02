@@ -15,14 +15,17 @@ sealed class SyncEncryptionException(message: String) : Exception(message) {
 }
 
 object SyncEncryption {
-    private const val ITERATIONS = 10_000
     private const val KEY_BITS = 256
     private const val TAG_BITS = 128
     private const val IV_BYTES = 12
 
     /** The salt is the UTF-8 bytes of the base64-looking server string. */
-    fun deriveKey(password: String, salt: String): ByteArray {
-        val spec = PBEKeySpec(password.toCharArray(), salt.encodeToByteArray(), ITERATIONS, KEY_BITS)
+    fun deriveKey(
+        password: String,
+        salt: String,
+        iterations: Int = KeyDerivation.LEGACY_ITERATIONS,
+    ): ByteArray {
+        val spec = PBEKeySpec(password.toCharArray(), salt.encodeToByteArray(), iterations, KEY_BITS)
         return try {
             SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512").generateSecret(spec).encoded
         } finally {
