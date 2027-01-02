@@ -151,7 +151,9 @@ whitespace/newline). `link-schedule` sets the `schedule` field. `delete-transact
 `tombstone = 1`. `set-split-amount` (`options.method` of `fixed-amount`, `fixed-percent`,
 `remainder`, or `formula`) and any `set` action carrying a positive `options.splitIndex` operate on
 split actions: non-split actions run on the parent first, indexed actions run on child rows,
-fixed-percent splits use the remainder after fixed amounts, and remainder splits divide the remaining
+fixed-percent splits use the remainder after fixed amounts (when they cover 100% on distinct lines with
+no remainder line, the running total is rounded so that no cent is left over, as in Actual 27.1.0,
+[#9945](https://github.com/actualbudget/actual/pull/9945)), and remainder splits divide the remaining
 cents evenly with the last remainder absorbing rounding differences. The split parent clears its
 payee, as `splitTransaction` does, and the writer persists parent and children together through
 `createSplit`.

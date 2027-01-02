@@ -195,10 +195,25 @@ object RulesEngine {
         val remainder = amountActions.filter { it.options["method"]?.text == "remainder" }
         if (fixedPercent.isNotEmpty()) {
             val remainderAfterFixed = bag.remainingSplitAmount()
-            fixedPercent.forEach { action ->
+            // As in Actual 27.1.0, when the percentages cover everything (100% on distinct lines and no
+            // remainder line) the running total is rounded, so the lines always add up to the parent.
+            val percentsCoverAll = remainder.isEmpty() &&
+                fixedPercent.distinctBy { splitIndex(it).toInt() }.size == fixedPercent.size &&
+                abs(fixedPercent.sumOf { it.value.number ?: 0.0 } - 100.0) < 1e-9
+            var allocatedPercent = 0.0
+            var allocatedCents = 0L
+            fixedPercent.forEachIndexed { position, action ->
                 val index = splitIndex(action).toInt() - 1
                 val percent = action.value.number ?: 0.0
-                bag.setSplitChildAmount(index, jsRound(remainderAfterFixed * percent / 100.0))
+                if (percentsCoverAll) {
+                    allocatedPercent += percent
+                    val allocatedSoFar = if (position == fixedPercent.lastIndex) remainderAfterFixed
+                        else jsRound(remainderAfterFixed * allocatedPercent / 100.0)
+                    bag.setSplitChildAmount(index, allocatedSoFar - allocatedCents)
+                    allocatedCents = allocatedSoFar
+                } else {
+                    bag.setSplitChildAmount(index, jsRound(remainderAfterFixed * percent / 100.0))
+                }
             }
         }
         if (remainder.isNotEmpty()) {
