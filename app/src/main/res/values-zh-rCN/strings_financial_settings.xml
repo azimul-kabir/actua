@@ -51,6 +51,7 @@
     </plurals>
     <string name="fs_rule_field_imported_payee">导入的收款人</string>
     <string name="fs_rule_field_account">账户</string>
+    <string name="fs_rule_field_account_group">账户分组</string>
     <string name="fs_rule_field_category">类别</string>
     <string name="fs_rule_field_category_group">类别分组</string>
     <string name="fs_rule_field_date">日期</string>
@@ -71,6 +72,7 @@
     <string name="fs_rule_op_matches">匹配</string>
     <string name="fs_rule_op_has_all_tags">包含所有标签</string>
     <string name="fs_rule_op_has_any_tag">包含任一标签</string>
+    <string name="fs_rule_op_has_none_of_tags">不包含任何标签</string>
     <string name="fs_rule_op_on_budget">在预算内</string>
     <string name="fs_rule_op_off_budget">在预算外</string>
     <string name="fs_rule_op_greater">大于</string>

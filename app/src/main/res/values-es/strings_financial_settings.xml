@@ -46,6 +46,7 @@
     <plurals name="fs_values_selected"><item quantity="one">Se seleccionó %d</item><item quantity="many">Se seleccionaron %d</item><item quantity="other">Se seleccionaron %d</item></plurals>
     <string name="fs_rule_field_imported_payee">Beneficiario importado</string>
     <string name="fs_rule_field_account">Cuenta</string>
+    <string name="fs_rule_field_account_group">Grupo de cuentas</string>
     <string name="fs_rule_field_category">Categoría</string>
     <string name="fs_rule_field_category_group">Grupo de categorías</string>
     <string name="fs_rule_field_date">Fecha</string>
@@ -66,6 +67,7 @@
     <string name="fs_rule_op_matches">coincide con</string>
     <string name="fs_rule_op_has_all_tags">tiene todas las etiquetas</string>
     <string name="fs_rule_op_has_any_tag">tiene alguna etiqueta</string>
+    <string name="fs_rule_op_has_none_of_tags">no tiene ninguna de las etiquetas</string>
     <string name="fs_rule_op_on_budget">está dentro del presupuesto</string>
     <string name="fs_rule_op_off_budget">está fuera del presupuesto</string>
     <string name="fs_rule_op_greater">mayor que</string>
