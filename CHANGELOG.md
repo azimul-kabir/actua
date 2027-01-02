@@ -6,6 +6,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ### Fixed
 
+- Budgets with an encryption key created in Actual 27.1.0 now open with the right password ([#2501](https://github.com/azimul-kabir/actua/pull/2501))
 - In the new design, changing Display size no longer makes the side bar appear or disappear ([#2492](https://github.com/azimul-kabir/actua/pull/2492))
 
 ## [3.4.0] - 2026-12-31
