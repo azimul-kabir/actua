@@ -1162,6 +1162,8 @@ class ActualBudgetDatabase private constructor(
         return RuleContext(
             offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
             accountNames = accounts.associate { it.id to it.name },
+            accountGroupIds = accounts.mapNotNull { account -> account.groupId?.let { account.id to it } }.toMap(),
+            accountGroupNames = fetchAccountGroups().associate { it.id to it.name },
             categoryNames = groups.flatMap { it.categories }.associate { it.id to it.name },
             categoryGroupIds = groups.flatMap { group -> group.categories.map { it.id to group.id } }.toMap(),
             categoryGroupNames = groups.associate { it.id to it.name },
@@ -2563,6 +2565,7 @@ class ActualBudgetDatabase private constructor(
         financialId = string("financial_id"),
         pending = int("pending") == 1,
         rawSyncedData = string("raw_synced_data"),
+        parentNotes = string("parent_notes"),
     )
 
     private fun android.database.Cursor.string(name: String) = stringOrNull(getColumnIndexOrThrow(name))
@@ -3080,7 +3083,7 @@ class ActualBudgetDatabase private constructor(
                    COALESCE(pa.name, p.name, cpa.name, cp.name) AS payee_name,
                    c.name AS category_name, p.transfer_acct AS transfer_acct,
                    t.starting_balance_flag, c.is_income AS category_is_income,
-                   t.financial_id, t.pending, t.raw_synced_data
+                   t.financial_id, t.pending, t.raw_synced_data, NULL AS parent_notes
             FROM transactions t
             LEFT JOIN payee_mapping pm ON pm.id = t.description
             LEFT JOIN payees p ON p.id = COALESCE(pm.targetId, t.description)
@@ -3119,8 +3122,9 @@ class ActualBudgetDatabase private constructor(
                    t.tombstone, t.parent_id, COALESCE(pa.name, p.name) AS payee_name,
                    c.name AS category_name, p.transfer_acct AS transfer_acct,
                    t.starting_balance_flag, c.is_income AS category_is_income,
-                   t.financial_id, t.pending, t.raw_synced_data
+                   t.financial_id, t.pending, t.raw_synced_data, split_parent.notes AS parent_notes
             FROM transactions t
+            LEFT JOIN transactions split_parent ON split_parent.id = t.parent_id
             LEFT JOIN payee_mapping pm ON pm.id = t.description
             LEFT JOIN payees p ON p.id = COALESCE(pm.targetId, t.description)
                 AND (p.tombstone = 0 OR p.tombstone IS NULL)

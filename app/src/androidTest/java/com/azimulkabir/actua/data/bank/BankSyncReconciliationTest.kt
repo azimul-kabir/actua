@@ -82,6 +82,22 @@ class BankSyncReconciliationTest {
         assertEquals("new-bank-id", requireNotNull(database.fetchTransaction("imported-1")).financialId)
     }
 
+    // Issue #2511: a bank row without an id must not clear the id the matched transaction already has.
+    @Test fun aBankRowWithoutAnIdKeepsTheStoredId() = withDatabase { database, _ ->
+        val writer = writer(database)
+        writer.createTransaction(
+            manualTransaction("imported-1", date = 20260913, amount = -1_200).copy(financialId = "old-bank-id", cleared = true),
+            applyRules = false,
+        )
+        val withoutId = bankRow("unused", "2026-09-13", "-12.00").replace("\"transactionId\":\"unused\",", "")
+        assertTrue("transactionId" !in withoutId)
+
+        val result = service(database, writer, simpleFinResponse(withoutId)).sync("https://actual.test", "token")
+
+        assertEquals(1, result.matched)
+        assertEquals("old-bank-id", requireNotNull(database.fetchTransaction("imported-1")).financialId)
+    }
+
     @Test fun identicalPurchasesWithTheirOwnIdsAreStillImportedSeparately() = withDatabase { database, _ ->
         val writer = writer(database)
         val first = service(database, writer, simpleFinResponse(
