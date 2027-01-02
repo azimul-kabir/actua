@@ -54,6 +54,7 @@
     </plurals>
     <string name="fs_rule_field_imported_payee">Импортированный получатель</string>
     <string name="fs_rule_field_account">Счёт</string>
+    <string name="fs_rule_field_account_group">Группа счетов</string>
     <string name="fs_rule_field_category">Категория</string>
     <string name="fs_rule_field_category_group">Группа категорий</string>
     <string name="fs_rule_field_date">Дата</string>
@@ -74,6 +75,7 @@
     <string name="fs_rule_op_matches">соответствует</string>
     <string name="fs_rule_op_has_all_tags">имеет все теги</string>
     <string name="fs_rule_op_has_any_tag">имеет любой тег</string>
+    <string name="fs_rule_op_has_none_of_tags">не имеет ни одного из тегов</string>
     <string name="fs_rule_op_on_budget">в бюджете</string>
     <string name="fs_rule_op_off_budget">вне бюджета</string>
     <string name="fs_rule_op_greater">больше</string>

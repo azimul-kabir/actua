@@ -14,6 +14,9 @@ import com.azimulkabir.actua.data.budget.TagSyntax
 data class RuleContext(
     val offBudgetAccountIds: Set<String> = emptySet(),
     val accountNames: Map<String, String> = emptyMap(),
+    /** Account id to its group's id; accounts without a group are left out. */
+    val accountGroupIds: Map<String, String> = emptyMap(),
+    val accountGroupNames: Map<String, String> = emptyMap(),
     val categoryNames: Map<String, String> = emptyMap(),
     val categoryGroupIds: Map<String, String> = emptyMap(),
     val categoryGroupNames: Map<String, String> = emptyMap(),
@@ -89,7 +92,11 @@ object RulesEngine {
     private fun evaluate(condition: Rule.Condition, bag: Bag): Boolean {
         if (condition.op == "onBudget") return bag.onBudget == true
         if (condition.op == "offBudget") return bag.onBudget == false
-        return when (RuleSchema.type(condition.field)) {
+        val type = RuleSchema.type(condition.field)
+        // Actual rejects a condition on a field it doesn't know. Without this, "is not" and "does not
+        // contain" on a field from a newer Actual would match every transaction.
+        if (type == null && bag.forRuleRun) return false
+        return when (type) {
             RuleFieldType.DATE -> when (val value = condition.value) {
                 is RuleValue.Text -> RuleDateMatcher.matches(bag.number("date")?.toInt(), condition.op, value.value) == true
                 is RuleValue.ObjectValue ->
@@ -146,6 +153,9 @@ object RulesEngine {
             // a missing name (an uncategorized transaction, say) is "not containing" the value (#1526).
             // Rule runs never get here for id fields: evaluateIdText answers them first.
             "doesNotContain" -> target != null && (actual == null || !actual.contains(target, true))
+            // Filters count an account without a group as "not one of" the groups (AQL `$ne` keeps nulls).
+            "notOneOf" if (actual == null && condition.field == "account_group" && !bag.forRuleRun) ->
+                !condition.value.list.isNullOrEmpty()
             "oneOf", "notOneOf" -> actual != null && condition.value.list != null &&
                 condition.value.list!!.any { it.text.equals(actual, true) }.let { if (condition.op == "oneOf") it else !it }
             "matches" -> actual != null && target != null && runCatching { Regex(target.lowercase()).containsMatchIn(actual.lowercase()) }.getOrDefault(false)
@@ -153,8 +163,19 @@ object RulesEngine {
             "hasTags", "hasAnyTag" -> actual != null && target != null && TagFilter.extract(target)
                 .map { TagFilter.contains(actual, it, caseSensitive = !bag.forRuleRun) }
                 .let { if (condition.op == "hasTags") it.all { hit -> hit } else it.any { hit -> hit } }
+            "hasNoneOfTags" -> target != null && hasNoneOfTags(actual.orEmpty(), TagFilter.extract(target), bag)
             else -> false
         }
+    }
+
+    /**
+     * Actual 27.1.0's `hasNoneOfTags`. No tags match nothing. Report filters check a split's lines
+     * rather than its parent row, and a line also counts the tags in its parent's note.
+     */
+    private fun hasNoneOfTags(notes: String, tags: List<String>, bag: Bag): Boolean {
+        if (tags.isEmpty() || (!bag.forRuleRun && bag.isParent)) return false
+        val checked = if (bag.forRuleRun) listOf(notes) else listOf(notes, bag.parentNotes.orEmpty())
+        return tags.none { tag -> checked.any { TagFilter.contains(it, tag, caseSensitive = !bag.forRuleRun) } }
     }
 
     /**
@@ -195,10 +216,25 @@ object RulesEngine {
         val remainder = amountActions.filter { it.options["method"]?.text == "remainder" }
         if (fixedPercent.isNotEmpty()) {
             val remainderAfterFixed = bag.remainingSplitAmount()
-            fixedPercent.forEach { action ->
+            // As in Actual 27.1.0, when the percentages cover everything (100% on distinct lines and no
+            // remainder line) the running total is rounded, so the lines always add up to the parent.
+            val percentsCoverAll = remainder.isEmpty() &&
+                fixedPercent.distinctBy { splitIndex(it).toInt() }.size == fixedPercent.size &&
+                abs(fixedPercent.sumOf { it.value.number ?: 0.0 } - 100.0) < 1e-9
+            var allocatedPercent = 0.0
+            var allocatedCents = 0L
+            fixedPercent.forEachIndexed { position, action ->
                 val index = splitIndex(action).toInt() - 1
                 val percent = action.value.number ?: 0.0
-                bag.setSplitChildAmount(index, jsRound(remainderAfterFixed * percent / 100.0))
+                if (percentsCoverAll) {
+                    allocatedPercent += percent
+                    val allocatedSoFar = if (position == fixedPercent.lastIndex) remainderAfterFixed
+                        else jsRound(remainderAfterFixed * allocatedPercent / 100.0)
+                    bag.setSplitChildAmount(index, allocatedSoFar - allocatedCents)
+                    allocatedCents = allocatedSoFar
+                } else {
+                    bag.setSplitChildAmount(index, jsRound(remainderAfterFixed * percent / 100.0))
+                }
             }
         }
         if (remainder.isNotEmpty()) {
@@ -283,6 +319,7 @@ object RulesEngine {
         val onBudget = if (base.accountId.isBlank()) null else base.accountId !in context.offBudgetAccountIds
         val isTransfer get() = base.transferAccountId != null || base.transferId != null
         val isParent get() = flag("parent") == true
+        val parentNotes get() = base.parentNotes
         var pendingPayeeName: String? = null
         var deleted = false
         var typeSet: RuleTransactionType? = null
@@ -293,17 +330,21 @@ object RulesEngine {
         private val payeeId get() = strings["payee"] ?: pendingPayeeName?.trim()?.takeIf(String::isNotEmpty)
             ?.let { name -> context.payeeNames.entries.firstOrNull { it.value.trim().equals(name, true) }?.key }
         private val categoryGroupId get() = strings["category"]?.let(context.categoryGroupIds::get)
+        // Unlike the on/off-budget flag, the group follows an account an earlier rule set.
+        private val accountGroupId get() = strings["account"]?.let(context.accountGroupIds::get)
         fun text(field: String, op: String? = null): String? = if (op in setOf("contains", "doesNotContain", "matches")) {
             when (field) {
                 "category" -> strings["category"]?.let { if (it == base.categoryId) base.categoryName ?: context.categoryNames[it] else context.categoryNames[it] }
                 "category_group" -> categoryGroupId?.let(context.categoryGroupNames::get)
                 "account" -> strings["account"]?.let(context.accountNames::get)
+                "account_group" -> accountGroupId?.let(context.accountGroupNames::get)
                 "payee" -> if (strings["payee"] == base.payeeId && pendingPayeeName == null) base.payeeName else payeeId?.let(context.payeeNames::get)
                 else -> strings[field]
             }
         } else when (field) {
             "payee" -> payeeId
             "category_group" -> categoryGroupId
+            "account_group" -> accountGroupId
             else -> strings[field]
         }
         fun number(field: String) = if (field == "amount-inflow" || field == "amount-outflow") numbers["amount"] else numbers[field]
@@ -386,6 +427,7 @@ object RulesEngine {
                 "category" to category, "category_name" to category?.let(context.categoryNames::get).orEmpty(),
                 "_category_name" to category?.let(context.categoryNames::get).orEmpty(),
                 "category_group" to category?.let(context.categoryGroupIds::get),
+                "account_group" to account?.let(context.accountGroupIds::get),
                 "parent_id" to text("parent_id"),
                 "notes" to text("notes"), "imported_payee" to text("imported_payee"),
                 "schedule" to text("schedule"), "transfer_id" to text("transfer_id"),

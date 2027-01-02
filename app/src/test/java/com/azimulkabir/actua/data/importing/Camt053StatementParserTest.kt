@@ -128,4 +128,45 @@ class Camt053StatementParserTest {
         assertEquals(1, result.candidates.size)
         assertEquals("Grüße aus München", result.candidates.single().payee)
     }
+
+    private fun batch(vararg details: String) = Camt053StatementParser.parse(
+        """
+            <Document><BkToCstmrStmt><Stmt><Ntry>
+                <Amt Ccy="EUR">100.00</Amt>
+                <CdtDbtInd>DBIT</CdtDbtInd>
+                <BookgDt><Dt>2026-12-15</Dt></BookgDt>
+                <AcctSvcrRef>BATCH-1</AcctSvcrRef>
+                <AddtlNtryInf>Batch payment</AddtlNtryInf>
+                <NtryDtls>${details.joinToString("")}</NtryDtls>
+            </Ntry></Stmt></BkToCstmrStmt></Document>
+        """.trimIndent().toByteArray(),
+    )
+
+    private fun detail(payee: String, amount: String? = null) =
+        "<TxDtls>${amount?.let { "<Amt Ccy=\"EUR\">$it</Amt>" }.orEmpty()}" +
+            "<RltdPties><Cdtr><Nm>$payee</Nm></Cdtr></RltdPties></TxDtls>"
+
+    @Test
+    fun `a batch whose details all have amounts is imported per detail`() {
+        val result = batch(detail("Ann", "60.00"), detail("Ben", "40.00"))
+        assertEquals(0, result.problems.size)
+        assertEquals(listOf(-6_000L, -4_000L), result.candidates.map { it.amountCents })
+        assertEquals(listOf("Ann", "Ben"), result.candidates.map { it.payee })
+        assertEquals(listOf("BATCH-1-0", "BATCH-1-1"), result.candidates.map { it.financialId })
+    }
+
+    @Test
+    fun `a batch whose details lack amounts is imported once for the entry amount`() {
+        listOf(
+            batch(detail("Ann"), detail("Ben"), detail("Cem")),
+            batch(detail("Ann", "60.00"), detail("Ben")),
+        ).forEach { result ->
+            assertEquals(0, result.problems.size)
+            val entry = result.candidates.single()
+            assertEquals(-10_000L, entry.amountCents)
+            assertEquals("Batch payment", entry.payee)
+            assertEquals("", entry.notes)
+            assertEquals("BATCH-1", entry.financialId)
+        }
+    }
 }
