@@ -195,10 +195,10 @@ object BillsCalendarEngine {
         payments: Set<DayDate>,
     ): Boolean {
         val start = ScheduleStatusCalculator.occurrenceMatchStartDate(
-            date, schedule.dateOp, schedule.postsTransaction,
+            date, schedule.dateOp, schedule.postsTransaction, schedule.dateCondition,
         )
         val nextStart = nextDate?.let {
-            ScheduleStatusCalculator.occurrenceMatchStartDate(it, schedule.dateOp, schedule.postsTransaction)
+            ScheduleStatusCalculator.occurrenceMatchStartDate(it, schedule.dateOp, schedule.postsTransaction, schedule.dateCondition)
         }
         if (payments.any { it >= start && (nextStart == null || it < nextStart) }) return true
 

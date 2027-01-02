@@ -742,6 +742,7 @@ class ActuaRepository(context: Context) {
                 recurring?.let { ScheduleRecurrence.displayDate(it.config, stored, nonWorkingDays) },
                 schedule.dateOp,
                 schedule.postsTransaction,
+                schedule.dateCondition,
             )
         } ?: postDay
         actualWriter!!.createTransaction(
