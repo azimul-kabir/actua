@@ -925,9 +925,11 @@ object CoreReportEngine {
         // posted transaction (e.g. a bill paid earlier this cycle) must not also be projected as a
         // synthetic schedule delta, or the running balance double-counts it.
         fun isOccurrencePosted(schedule: ActualScheduleSummary, day: DayDate): Boolean {
-            val postedDates = postedDatesByScheduleId[schedule.id] ?: return false
+            val earliestYmd = day.addingDays(-ScheduleStatusCalculator.LOOKBACK_DAYS).yyyymmdd
+            val postedDates = postedDatesByScheduleId[schedule.id]
+                ?.filter { it in earliestYmd..day.yyyymmdd }?.ifEmpty { null } ?: return false
             val matchStartYmd = ScheduleStatusCalculator.occurrenceMatchStartDate(
-                day, schedule.dateOp, schedule.postsTransaction,
+                day, schedule.dateOp, schedule.postsTransaction, schedule.dateCondition,
             ).yyyymmdd
             return postedDates.any { it in matchStartYmd..day.yyyymmdd }
         }

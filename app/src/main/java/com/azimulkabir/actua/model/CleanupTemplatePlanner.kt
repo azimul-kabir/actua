@@ -205,22 +205,16 @@ object CleanupTemplatePlanner {
     }
 
     /**
-     * Deterministic integer-cent quotient/remainder split so a weighted distribution always
-     * sums to exactly [total], instead of drifting from independent per-sink rounding.
+     * Actual 27.1.0's `distributeByWeight`: every share is rounded down and the leftover cents go to the
+     * largest fractional remainders (the earliest sink wins ties), so the shares add up to exactly [total].
      */
     private fun allocateByWeight(total: Long, weights: List<Int>): List<Long> {
-        val totalWeight = weights.sumOf { it.toLong() }
+        val positive = weights.map { it.coerceAtLeast(0).toLong() }
+        val totalWeight = positive.sum()
         if (totalWeight <= 0L || total <= 0L) return weights.map { 0L }
-        val base = weights.map { total * it / totalWeight }
-        var remainder = total - base.sum()
-        val order = weights.indices.sortedWith(compareByDescending<Int> { weights[it] }.thenBy { it })
-        val result = base.toMutableList()
-        var cursor = 0
-        while (remainder > 0L) {
-            result[order[cursor % order.size]] += 1
-            remainder -= 1
-            cursor += 1
-        }
+        val result = positive.mapTo(mutableListOf()) { total * it / totalWeight }
+        val leftover = (total - result.sum()).toInt()
+        positive.indices.sortedByDescending { total * positive[it] % totalWeight }.take(leftover).forEach { result[it] += 1L }
         return result
     }
 }

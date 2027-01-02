@@ -1369,7 +1369,9 @@ class ActualBudgetDatabase private constructor(
     @Synchronized
     fun fetchPaidScheduleIds(schedules: List<ActualScheduleSummary>): Set<String> {
         val bounds = schedules.mapNotNull { schedule -> schedule.nextDate?.let {
-            schedule.id to ScheduleStatusCalculator.occurrenceMatchStartDate(it, schedule.dateOp, schedule.postsTransaction).yyyymmdd
+            schedule.id to ScheduleStatusCalculator.occurrenceMatchStartDate(
+                it, schedule.dateOp, schedule.postsTransaction, schedule.dateCondition,
+            ).yyyymmdd
         } }
         if (bounds.isEmpty()) return emptySet()
         val placeholders = List(bounds.size) { "?" }.joinToString()

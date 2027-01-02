@@ -204,13 +204,15 @@ recovery if a batch is retried. Categories whose `cleanup_def` fails to parse (o
 role is not one Actua recognizes) are disclosed by name and left completely untouched — never
 approximated as a supported row.
 
-**Deliberate deviation from upstream:** weighted sink and cleanup distribution uses deterministic
-integer-cent quotient/remainder allocation (`allocateByWeight`) so every distribution sums exactly
-to the pool being divided. Upstream instead rounds each sink independently with `Math.round()`,
-which can drift by a cent and relies on a final live-recompute clamp against Ready to Budget to
-correct it. Actua's simulation is sequential and in-memory (`assigned`/`balance`/`toBudget` deltas
+Weighted sinks use Actual 27.1.0's allocation ([#9889](https://github.com/actualbudget/actual/pull/9889),
+`allocateByWeight`): every share is rounded down and the leftover cents go to the largest fractional
+remainders, the earliest sink winning ties, so every distribution adds up to the pool. New cleanup groups
+get the id Actual 27.1.0 derives from their name (`CleanupGroupIds`), so the same group added on two
+devices is one row.
+
+**Deliberate deviation from upstream:** Actua's simulation is sequential and in-memory (`assigned`/`balance`/`toBudget` deltas
 against the read model) rather than upstream's per-write live SQL-sheet recomputation, which is an
-intentional, behavior-equivalent simplification for the same reason: this codebase never bypasses
+intentional, behavior-equivalent simplification: this codebase never bypasses
 Actual's CRDT writers, so there is no live SQL view to recompute against mid-batch. `cleanup_def`
 rows attached to unrecognized JSON shapes remain untouched by design; there is currently no
 `cleanup_def` variant Actua deliberately drops beyond malformed/unparseable notes and definitions.
