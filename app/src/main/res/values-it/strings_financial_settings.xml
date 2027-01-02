@@ -53,6 +53,7 @@
     </plurals>
     <string name="fs_rule_field_imported_payee">Beneficiario importato</string>
     <string name="fs_rule_field_account">Conto</string>
+    <string name="fs_rule_field_account_group">Gruppo di conti</string>
     <string name="fs_rule_field_category">Categoria</string>
     <string name="fs_rule_field_category_group">Gruppo di categorie</string>
     <string name="fs_rule_field_date">Data</string>
@@ -73,6 +74,7 @@
     <string name="fs_rule_op_matches">corrisponde a</string>
     <string name="fs_rule_op_has_all_tags">ha tutti i tag</string>
     <string name="fs_rule_op_has_any_tag">ha almeno un tag</string>
+    <string name="fs_rule_op_has_none_of_tags">non ha nessuno dei tag</string>
     <string name="fs_rule_op_on_budget">è nel budget</string>
     <string name="fs_rule_op_off_budget">è fuori budget</string>
     <string name="fs_rule_op_greater">maggiore di</string>
