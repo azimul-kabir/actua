@@ -144,7 +144,8 @@ count.
   transaction" is the occurrence date itself when the date condition operator is `is` or the
   schedule auto-posts (exact match, no lookback — a lookback would let yesterday's post falsely
   satisfy today's occurrence); otherwise a 2-day lookback (`isapprox`, manual posting) to tolerate
-  early manual payments. Forecast/preview dedup additionally applies an upper bound of the
+  early manual payments, which starts after the previous occurrence when that is closer, as in Actual
+  27.1.0 ([#9421](https://github.com/actualbudget/actual/pull/9421)). Forecast/preview dedup additionally applies an upper bound of the
   occurrence date itself (`isScheduleOccurrencePosted`).
 - Unlinking a transaction from a schedule (or deleting the schedule) never deletes or mutates the
   already-posted transaction rows.

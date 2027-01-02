@@ -51,6 +51,20 @@ class AccountGroupAndTagConditionsTest {
         assertEquals(listOf(false, true, true), ACCOUNTS.map { filters(group("notOneOf", "g-home"), transaction(it)) })
     }
 
+    /** #2514 */
+    @Test fun `not one of keeps transactions without a value in filters`() {
+        fun notOneOf(field: String, vararg values: String) =
+            Rule.Condition("notOneOf", field, RuleValue.ListValue(values.map { RuleValue.Text(it) }))
+        for (field in listOf("payee", "category")) {
+            fun with(id: String?) = transaction().copy(payeeId = id, categoryId = id)
+            assertTrue(field, filters(notOneOf(field, "a", "b"), with(null)))
+            assertTrue(field, filters(notOneOf(field, "a", "b"), with("c")))
+            assertFalse(field, filters(notOneOf(field, "a", "b"), with("b")))
+            assertFalse("$field, nothing picked", filters(notOneOf(field), with("c")))
+            assertFalse("$field in a rule run", fires(notOneOf(field, "a", "b"), with(null)))
+        }
+    }
+
     @Test fun `text operators use the group id in rules and its name in filters`() {
         assertEquals(listOf(true, false, false), ACCOUNTS.map { fires(group("contains", "home"), transaction(it)) })
         assertEquals(listOf(false, true, false), ACCOUNTS.map { fires(group("doesNotContain", "home"), transaction(it)) })

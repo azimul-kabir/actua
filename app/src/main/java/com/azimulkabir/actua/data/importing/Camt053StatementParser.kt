@@ -80,13 +80,15 @@ object Camt053StatementParser {
                 val addtlNtryInf = firstChildText(entry, "AddtlNtryInf")?.trim()
 
                 val txDtlsNodes = entry.getElementsByTagName("TxDtls")
-                if (txDtlsNodes.length > 1) {
-                    for (t in 0 until txDtlsNodes.length) {
-                        val txDtls = txDtlsNodes.item(t) as? Element ?: continue
-                        val subAmtStr = firstChildText(txDtls, "Amt")
-                            ?: firstChildText(entry, "Amt")
-                            ?: error("Missing amount in subtransaction")
-                        val subAmountCents = parseCamtAmount(subAmtStr, isDebit)
+                val details = (0 until txDtlsNodes.length).mapNotNull { txDtlsNodes.item(it) as? Element }
+                // As in Actual 27.1.0, a batch is imported per detail only when every detail has its own
+                // amount. Otherwise it is one transaction for the whole entry amount.
+                val detailAmounts = details.map { detail ->
+                    firstChildText(detail, "Amt")?.let { runCatching { parseCamtAmount(it, isDebit) }.getOrNull() }
+                }
+                if (details.size > 1 && detailAmounts.all { it != null }) {
+                    details.forEachIndexed { t, txDtls ->
+                        val subAmountCents = requireNotNull(detailAmounts[t])
                         val subPayee = getPayeeFromTxDtls(txDtls, isDebit) ?: addtlNtryInf ?: "Unknown"
                         val subNotes = getNotesFromTxDtls(txDtls)
                             ?: addtlNtryInf?.takeUnless { it == subPayee }
@@ -105,7 +107,8 @@ object Camt053StatementParser {
                     val amountCents = parseCamtAmount(amtStr, isDebit)
                     require(amountCents != 0L) { "Amount is zero" }
 
-                    val singleTxDtls = if (txDtlsNodes.length == 1) txDtlsNodes.item(0) as? Element else null
+                    // A batch's details belong to different parties, so none of them names the whole entry.
+                    val singleTxDtls = details.singleOrNull()
                     var payee = singleTxDtls?.let { getPayeeFromTxDtls(it, isDebit) }
                     if (payee.isNullOrBlank() && !addtlNtryInf.isNullOrBlank()) {
                         payee = addtlNtryInf

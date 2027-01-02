@@ -154,9 +154,11 @@ object RulesEngine {
             // a missing name (an uncategorized transaction, say) is "not containing" the value (#1526).
             // Rule runs never get here for id fields: evaluateIdText answers them first.
             "doesNotContain" -> target != null && (actual == null || !actual.contains(target, true))
-            // Filters count an account without a group as "not one of" the groups (AQL `$ne` keeps nulls).
-            "notOneOf" if (actual == null && condition.field == "account_group" && !bag.forRuleRun) ->
-                !condition.value.list.isNullOrEmpty()
+            // Filters count a missing payee, category, account group and so on as "not one of" the values
+            // (AQL `$ne` keeps nulls), and an empty list matches nothing.
+            "notOneOf" if (!bag.forRuleRun) -> condition.value.list.orEmpty().let { values ->
+                values.isNotEmpty() && (actual == null || values.none { it.text.equals(actual, true) })
+            }
             "oneOf", "notOneOf" -> actual != null && condition.value.list != null &&
                 condition.value.list!!.any { it.text.equals(actual, true) }.let { if (condition.op == "oneOf") it else !it }
             "matches" -> actual != null && target != null && runCatching { Regex(target.lowercase()).containsMatchIn(actual.lowercase()) }.getOrDefault(false)
@@ -239,10 +241,25 @@ object RulesEngine {
         val remainder = amountActions.filter { it.options["method"]?.text == "remainder" }
         if (fixedPercent.isNotEmpty()) {
             val remainderAfterFixed = bag.remainingSplitAmount()
-            fixedPercent.forEach { action ->
+            // As in Actual 27.1.0, when the percentages cover everything (100% on distinct lines and no
+            // remainder line) the running total is rounded, so the lines always add up to the parent.
+            val percentsCoverAll = remainder.isEmpty() &&
+                fixedPercent.distinctBy { splitIndex(it).toInt() }.size == fixedPercent.size &&
+                abs(fixedPercent.sumOf { it.value.number ?: 0.0 } - 100.0) < 1e-9
+            var allocatedPercent = 0.0
+            var allocatedCents = 0L
+            fixedPercent.forEachIndexed { position, action ->
                 val index = splitIndex(action).toInt() - 1
                 val percent = action.value.number ?: 0.0
-                bag.setSplitChildAmount(index, jsRound(remainderAfterFixed * percent / 100.0))
+                if (percentsCoverAll) {
+                    allocatedPercent += percent
+                    val allocatedSoFar = if (position == fixedPercent.lastIndex) remainderAfterFixed
+                        else jsRound(remainderAfterFixed * allocatedPercent / 100.0)
+                    bag.setSplitChildAmount(index, allocatedSoFar - allocatedCents)
+                    allocatedCents = allocatedSoFar
+                } else {
+                    bag.setSplitChildAmount(index, jsRound(remainderAfterFixed * percent / 100.0))
+                }
             }
         }
         if (remainder.isNotEmpty()) {

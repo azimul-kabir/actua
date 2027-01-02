@@ -59,6 +59,7 @@ not rule runs. The behaviors described further down as rule-run behaviors are fi
 | `imported_payee` (string) | is, isNot, contains, doesNotContain, oneOf, notOneOf, matches | case-insensitive; empty treated as `''`; `matches` lowercases the pattern; an invalid regex is false | `evaluateText` | Match | imported_payee … (10 cases) |
 | `notes` (string) | is, isNot (incl. empty), contains, doesNotContain, hasTags, hasAnyTag | tag boundary regex `(?<!#)tag([\s#]\|$)` | `evaluateText`, `TagFilter` | Match | notes … (8 cases) |
 | `payee`, `category`, `category_group`, `account` (id) | is, isNot, oneOf, notOneOf, is (none) | id comparison | `evaluateText` | Match | payee/category/category_group/account … |
+| same | notOneOf in report filters | `conditionsToAQL`: `$ne` keeps transactions with no value, and an empty list matches nothing (a rule run never matches a missing value) | `evaluateText` | Match | none |
 | same | contains, doesNotContain, matches | tested against the **id** (lowercased id, value as written; no id matches nothing) | `evaluateIdText` during rule runs; report filters keep name matching, as `conditionsToAQL` does | Match ([#864](https://github.com/azimul-kabir/actua/issues/864)) | … contains/matches a name fragment |
 | `category` | is (none) on a transfer | matches | matches during rule runs; report filters exclude transfers and split parents, as `conditionsToAQL` does | Match ([#865](https://github.com/azimul-kabir/actua/issues/865)) | category is empty on a transfer |
 | `account_group` (id, Actual 27.1.0, [#9766](https://github.com/actualbudget/actual/pull/9766)) | same as the other id fields | the group of the transaction's current account, so it follows an account set by an earlier rule; no group is null | `RuleContext.accountGroupIds` | Match (read from the 27.1.0 source; the fixture predates it) | none |
@@ -154,7 +155,9 @@ whitespace/newline). `link-schedule` sets the `schedule` field. `delete-transact
 `tombstone = 1`. `set-split-amount` (`options.method` of `fixed-amount`, `fixed-percent`,
 `remainder`, or `formula`) and any `set` action carrying a positive `options.splitIndex` operate on
 split actions: non-split actions run on the parent first, indexed actions run on child rows,
-fixed-percent splits use the remainder after fixed amounts, and remainder splits divide the remaining
+fixed-percent splits use the remainder after fixed amounts (when they cover 100% on distinct lines with
+no remainder line, the running total is rounded so that no cent is left over, as in Actual 27.1.0,
+[#9945](https://github.com/actualbudget/actual/pull/9945)), and remainder splits divide the remaining
 cents evenly with the last remainder absorbing rounding differences. The split parent clears its
 payee, as `splitTransaction` does, and the writer persists parent and children together through
 `createSplit`.

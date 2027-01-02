@@ -196,6 +196,25 @@ class CleanupTemplatePlannerTest {
         assertEquals(emptyList<CleanupChange>(), preview.changes)
     }
 
+    @Test fun leftoverCentsGoToTheLargestFractionsAndTheEarliestSinkWinsTies() {
+        fun shares(pool: Long, vararg weights: Int): List<Long> {
+            val sinks = weights.mapIndexed { index, weight ->
+                category(
+                    "Sink $index", "sink$index", assignedCents = 0, balanceCents = 0,
+                    targets = listOf(CleanupTarget(CleanupTarget.Role.SINK, groupId = null, weight = weight)),
+                )
+            }
+            val changes = CleanupTemplatePlanner.preview(listOf(BudgetGroup("Plan", sinks)), emptyMap(), "2026-09", pool)
+                .changes.associate { it.categoryId to it.proposedCents }
+            return weights.indices.map { changes["sink$it"] ?: 0L }
+        }
+        assertEquals(listOf(1L, 1L, 0L), shares(2, 1, 1, 1))
+        // Exact shares are 7.5, 1.25 and 1.25, so the first sink has the largest fraction.
+        assertEquals(listOf(8L, 1L, 1L), shares(10, 6, 1, 1))
+        // Exact shares are 3.33 and 1.67: the smaller weight has the larger fraction.
+        assertEquals(listOf(3L, 2L), shares(5, 2, 1))
+    }
+
     @Test fun reapplyingAnUpToDatePreviewIsANoOp() {
         val source = category(
             "Paycheck", "src", assignedCents = -10_000, balanceCents = 0,

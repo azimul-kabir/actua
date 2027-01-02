@@ -72,12 +72,25 @@ class SavedReportEngineTest {
         val included = row("Last 6 months").copy(includeCurrent = true)
         assertEquals(LocalDate.of(2026, 3, 1) to LocalDate.of(2026, 8, 31), SavedReportEngine.dateRange(row("Last 6 months"), today))
         assertEquals(LocalDate.of(2026, 3, 1) to LocalDate.of(2026, 9, 30), SavedReportEngine.dateRange(included, today))
-        assertEquals(LocalDate.of(2026, 8, 1) to LocalDate.of(2026, 9, 30),
-            SavedReportEngine.dateRange(row("Last month").copy(includeCurrent = true), today))
         // Sunday-start weeks: today is Sunday 2026-09-27.
         assertEquals(LocalDate.of(2026, 9, 20) to LocalDate.of(2026, 9, 26), SavedReportEngine.dateRange(row("Last week"), today))
         assertEquals(LocalDate.of(2026, 9, 20) to LocalDate.of(2026, 10, 3),
             SavedReportEngine.dateRange(row("Last week").copy(includeCurrent = true), today))
+    }
+
+    @Test fun `last month is only the previous month even with include_current`() {
+        // Actual 27.1.0 (#9648) gives "Last month" its own range instead of "last 1 month plus the current one".
+        val today = LocalDate.of(2026, 9, 27)
+        val included = row("Last month").copy(includeCurrent = true)
+        val august = LocalDate.of(2026, 8, 1) to LocalDate.of(2026, 8, 31)
+        assertEquals(august, SavedReportEngine.dateRange(row("Last month"), today))
+        assertEquals(august, SavedReportEngine.dateRange(included, today))
+        assertEquals(LocalDate.of(2026, 7, 25) to LocalDate.of(2026, 8, 24),
+            SavedReportEngine.dateRange(included, LocalDate.of(2026, 9, 22), monthStart = MonthStartRule(25)))
+        assertEquals(LocalDate.of(2026, 8, 10) to LocalDate.of(2026, 8, 31),
+            SavedReportEngine.dateRange(included, today, earliest = LocalDate.of(2026, 8, 10)))
+        // A budget that starts after the range keeps the range instead of ending before it starts.
+        assertEquals(august, SavedReportEngine.dateRange(included, today, earliest = LocalDate.of(2026, 9, 10)))
     }
 
     @Test fun `week, quarter and 30-day presets resolve live instead of falling back to stored dates`() {
