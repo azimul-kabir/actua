@@ -11,7 +11,12 @@ data class RuleEditorData(
     val categoryGroups: List<RuleChoice> = emptyList(),
     val names: Map<String, String> = emptyMap(),
     val transferPayees: List<RuleChoice> = emptyList(),
-)
+    val accountGroups: List<RuleChoice> = emptyList(),
+) {
+    /** Account groups are optional in Actual, so that field is offered only with a group to pick, or when [current] uses it. */
+    fun conditionFields(current: String): List<String> = RuleSchema.conditionFields
+        .filter { it != "account_group" || accountGroups.isNotEmpty() || current == it }
+}
 
 sealed interface RuleValue {
     data class Text(val value: String) : RuleValue
@@ -169,7 +174,7 @@ object RuleSchema {
         "notes" to RuleFieldType.STRING, "amount" to RuleFieldType.NUMBER,
         "amount-inflow" to RuleFieldType.NUMBER, "amount-outflow" to RuleFieldType.NUMBER,
         "category" to RuleFieldType.ID, "category_group" to RuleFieldType.ID,
-        "account" to RuleFieldType.ID, "cleared" to RuleFieldType.BOOLEAN,
+        "account" to RuleFieldType.ID, "account_group" to RuleFieldType.ID, "cleared" to RuleFieldType.BOOLEAN,
         "reconciled" to RuleFieldType.BOOLEAN, "transfer" to RuleFieldType.BOOLEAN,
         "parent" to RuleFieldType.BOOLEAN,
     )
@@ -182,7 +187,7 @@ object RuleSchema {
     fun type(field: String) = fieldTypes[field]
     fun publicField(field: String) = internalToPublic[field] ?: field
     fun internalField(field: String) = publicToInternal[field] ?: field
-    val conditionFields = listOf("imported_payee", "account", "category", "category_group", "date", "payee", "notes", "amount")
+    val conditionFields = listOf("imported_payee", "account", "account_group", "category", "category_group", "date", "payee", "notes", "amount")
     val actionFields = listOf("category", "payee", "payee_name", "notes", "cleared", "account", "date", "amount")
     fun validOps(field: String): List<String> = when (type(field)) {
         RuleFieldType.DATE -> listOf("is", "isapprox", "isbetween", "gt", "gte", "lt", "lte")
@@ -191,18 +196,18 @@ object RuleSchema {
         RuleFieldType.ID -> listOf("is", "isNot", "oneOf", "notOneOf", "contains", "doesNotContain", "matches") +
             if (field == "account") listOf("onBudget", "offBudget") else emptyList()
         else -> if (field == "notes") {
-            listOf("is", "isNot", "contains", "doesNotContain", "matches", "hasTags", "hasAnyTag")
+            listOf("is", "isNot", "contains", "doesNotContain", "matches", "hasTags", "hasAnyTag", "hasNoneOfTags")
         } else {
             listOf("is", "isNot", "oneOf", "notOneOf", "contains", "doesNotContain", "matches")
         }
     }
     fun fieldLabel(field: String) = when (field) {
         "imported_payee" -> "Imported payee"; "payee_name" -> "Payee (name)"
-        "category_group" -> "Category group"; else -> field.replace('_', ' ').replaceFirstChar(Char::uppercase)
+        "category_group" -> "Category group"; "account_group" -> "Account group"; else -> field.replace('_', ' ').replaceFirstChar(Char::uppercase)
     }
     fun opLabel(op: String) = mapOf("isNot" to "is not", "oneOf" to "one of", "notOneOf" to "not one of",
         "isapprox" to "is approx", "isbetween" to "is between", "doesNotContain" to "does not contain",
-        "hasTags" to "has all tags", "hasAnyTag" to "has any tag", "onBudget" to "is on budget",
+        "hasTags" to "has all tags", "hasAnyTag" to "has any tag", "hasNoneOfTags" to "has none of tags", "onBudget" to "is on budget",
         "offBudget" to "is off budget", "gt" to "greater than", "gte" to "greater than or equal",
         "lt" to "less than", "lte" to "less than or equal")[op] ?: op.replace('-', ' ')
 }

@@ -118,6 +118,30 @@ class ActualBudgetReadModelTest {
                 val accounts = database.fetchAccounts()
                 assertEquals("personal", accounts.first { it.id == "checking" }.groupId)
                 assertEquals("business", accounts.first { it.id == "savings" }.groupId)
+
+                val context = database.ruleContext()
+                assertEquals("personal", context.accountGroupIds["checking"])
+                assertEquals("Personal", context.accountGroupNames["personal"])
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    /** Report filters on notes tags also read the parent's note of a split line (Actual 27.1.0). */
+    @Test
+    fun splitLinesCarryTheirParentsNoteInReportRows() {
+        val file = createDatabaseFile()
+        try {
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL("UPDATE transactions SET notes = 'weekly #food' WHERE id = 'split-parent'")
+            }
+            ActualBudgetDatabase.open(file).use { database ->
+                val rows = database.fetchTransactionsForReports()
+                val lines = rows.filter { it.parentId == "split-parent" }
+                assertTrue(lines.isNotEmpty())
+                assertTrue(lines.all { it.parentNotes == "weekly #food" })
+                assertTrue(rows.filter { it.parentId == null }.all { it.parentNotes == null })
             }
         } finally {
             file.delete()
