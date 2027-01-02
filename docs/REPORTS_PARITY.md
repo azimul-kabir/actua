@@ -337,6 +337,10 @@ month ranges using Actua's pay periods and year-based presets using calendar bou
 visibility, grouping, and custom date options are outside the native view. The original Text widget
 and its metadata are preserved.
 
+Categorized transfers to off-budget accounts count as spending, as in the extension. The expanded report
+has an Actua-only switch that leaves transfers to and from off-budget accounts out of spending, shown when
+the budget has one. It is off by default, stays on the device and changes no other report.
+
 [breakdown-marker]: https://github.com/aelxxs/actual-budget-tweaks/blob/12ffe437b255c3419801ed510ba53fb7e0f1b56c/src/features/workflows/income-breakdown/dashboard.ts
 [breakdown-data]: https://github.com/aelxxs/actual-budget-tweaks/blob/12ffe437b255c3419801ed510ba53fb7e0f1b56c/src/features/workflows/income-breakdown/data.ts
 

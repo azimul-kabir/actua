@@ -51,6 +51,7 @@
     <string name="reports_previous_period">Previous period</string>
     <string name="reports_next_period">Next period</string>
     <string name="reports_back_to_current">Back to current period</string>
+    <string name="reports_leave_out_off_budget_transfers">Leave out transfers to and from off-budget accounts</string>
     <string name="insights_trend_caption_to">12 months to %1$s · average %2$s</string>
     <string name="insights_choose_category">Choose a category</string>
     <string name="insights_all_spending">All spending</string>

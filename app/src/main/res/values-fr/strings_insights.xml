@@ -51,6 +51,7 @@
     <string name="reports_previous_period">Période précédente</string>
     <string name="reports_next_period">Période suivante</string>
     <string name="reports_back_to_current">Revenir à la période actuelle</string>
+    <string name="reports_leave_out_off_budget_transfers">Exclure les virements avec les comptes hors budget</string>
     <string name="insights_trend_caption_to">12 mois jusqu’à %1$s · moyenne %2$s</string>
     <string name="insights_choose_category">Choisir une catégorie</string>
     <string name="insights_all_spending">Toutes les dépenses</string>

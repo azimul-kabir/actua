@@ -51,6 +51,7 @@
     <string name="reports_previous_period">Período anterior</string>
     <string name="reports_next_period">Período siguiente</string>
     <string name="reports_back_to_current">Volver al período actual</string>
+    <string name="reports_leave_out_off_budget_transfers">Omitir transferencias con cuentas fuera del presupuesto</string>
     <string name="insights_trend_caption_to">12 meses hasta %1$s · media %2$s</string>
     <string name="insights_choose_category">Elegir una categoría</string>
     <string name="insights_all_spending">Todos los gastos</string>

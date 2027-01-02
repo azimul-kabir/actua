@@ -245,6 +245,8 @@ fun ReportsScreen(
     onExportDashboard: ((String, android.net.Uri) -> Unit)? = null,
     onImportDashboard: ((android.net.Uri) -> Unit)? = null,
     onShowInsights: (() -> Unit)? = null,
+    incomeBreakdownLeavesOutTransfers: Boolean = false,
+    onIncomeBreakdownLeavesOutTransfersChange: (Boolean) -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     var exportPageId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -569,7 +571,7 @@ fun ReportsScreen(
             items(visible, key = { it.id }) { widget ->
                 if (widget.id == expandedWidgetId) expandedWidget = widget
                 WidgetCard(
-                    widget = widget,
+                    widget = widget.withTransferChoice(incomeBreakdownLeavesOutTransfers),
                     hideDecimals = hideDecimalPlaces,
                     showSummary = showReportSummary,
                     onShowSummaryChange = onShowReportSummaryChange,
@@ -603,8 +605,11 @@ fun ReportsScreen(
                     loading = false
                 }
             }
+            val full = ranged ?: base
             SidePane(twoPanes, paneShare) { FullScreenWidget(
-                widget = ranged ?: base,
+                widget = full.withTransferChoice(incomeBreakdownLeavesOutTransfers),
+                leavesOutTransfers = incomeBreakdownLeavesOutTransfers.takeIf { full.withoutOffBudgetTransfers != null },
+                onLeavesOutTransfersChange = onIncomeBreakdownLeavesOutTransfersChange,
                 hideDecimals = hideDecimalPlaces,
                 showSummary = showReportSummary,
                 onShowSummaryChange = onShowReportSummaryChange,
@@ -2637,10 +2642,17 @@ private fun MonteCarlo(points: List<ReportPoint>, hideDecimals: Boolean) {
     )
 }
 
+/** The Income Breakdown the person chose to see; every other widget as it is. */
+private fun ReportWidget.withTransferChoice(leaveOut: Boolean): ReportWidget =
+    if (leaveOut) withoutOffBudgetTransfers ?: this else this
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FullScreenWidget(
     widget: ReportWidget,
+    /** Whether off-budget transfers are left out, or null when this report has no such choice. */
+    leavesOutTransfers: Boolean?,
+    onLeavesOutTransfersChange: (Boolean) -> Unit,
     hideDecimals: Boolean,
     showSummary: Boolean,
     onShowSummaryChange: (Boolean) -> Unit,
@@ -2704,6 +2716,18 @@ private fun FullScreenWidget(
                             selected = range == option, onClick = { onRangeChange(option) }, label = { Text(option.label) },
                         )
                     }
+                }
+            }
+            if (leavesOutTransfers != null) {
+                ActuaFormCard(Modifier.padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm)) {
+                    ActuaFormRow(
+                        icon = Icons.Outlined.SwapVert,
+                        label = stringResource(R.string.reports_leave_out_off_budget_transfers),
+                        value = null,
+                        checked = leavesOutTransfers,
+                        onClick = { onLeavesOutTransfersChange(!leavesOutTransfers) },
+                        modifier = Modifier.testTag("leaveOutOffBudgetTransfers"),
+                    )
                 }
             }
             if (isExpressive()) ActuaChoiceGroup(
