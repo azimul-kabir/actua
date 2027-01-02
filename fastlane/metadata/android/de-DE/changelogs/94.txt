@@ -1,0 +1,15 @@
+3.4.2
+• Regeln verstehen Kontogruppen von Actual
+• Sammelbuchungen mit richtigem Betrag
+• Aufteilung zu 100 % ohne Restcent
+• Tägliche Termine wieder als fällig
+• Berichtsfilter wie in Actual 27.1
+3.4.1
+• Öffnet Budgets mit Actual-27.1-Schlüssel
+• Kategorienotizen behalten Automatisierungen
+• Monatsende-Termine wie in Actual
+3.4.0
+• Neues Design im Erscheinungsbild testen
+• Verlauf stellt gelöschte Buchungen her
+• Einblicke für jeden früheren Monat
+• Kachel für Salden, neue Themes

@@ -250,6 +250,11 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 3.4.0 Update from 3.3.0 with a budget downloaded: it opens, balances match, the design, Budget display options, swipe actions you chose and the AI setup are unchanged, and the What’s new card shows once.
 - [ ] 3.4.0 In the release build (R8), the add transaction form shows the note about hidden decimals only while decimals are hidden.
 - [ ] 3.4.0 In the new design, + > Transfer opens the account picker every time: twice in a row, and after closing an Expense and an Income form. It stays open through a rotation.
+- [ ] 3.4.2 Update from 3.4.1 with a budget downloaded: it opens, balances match and it syncs.
+- [ ] 3.4.2 Import a CAMT.053 file with a batch payment whose items have no amounts: it arrives as one transaction for the whole amount.
+- [ ] 3.4.2 Run a rule that splits an odd amount 50% and 50%: the lines add up to the transaction.
+- [ ] 3.4.2 Link a payment to a daily schedule with an approximate date that doesn't post automatically: after the schedule moves on, the next day shows as due, not paid.
+- [ ] 3.4.2 Open a custom report for "Last month" with "include current" on: only last month is counted, as in Actual 27.1.0.
 - [ ] 3.4.1 Update from 3.4.0 with a budget downloaded: it opens, balances match, and an encrypted budget keeps syncing without asking for its password again.
 - [ ] 3.4.1 In Actual 27.1.0, create an encryption key for a test budget, then open that budget in Actua: the right password works and a wrong one is refused.
 - [ ] 3.4.1 Add a monthly schedule on the 31st: the preview shows the last day of shorter months, and the next date matches Actual 27.1.0 after a sync.

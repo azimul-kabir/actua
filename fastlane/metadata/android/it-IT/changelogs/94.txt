@@ -1,0 +1,15 @@
+3.4.2
+• Regole con i gruppi di conti di Actual
+• Pagamenti multipli con importo giusto
+• Divisioni al 100% senza centesimi persi
+• Scadenze giornaliere di nuovo dovute
+• Filtri dei report come in Actual
+3.4.1
+• Apre budget con chiavi di Actual 27.1
+• Le note mantengono le automazioni
+• Scadenze di fine mese come in Actual
+3.4.0
+• Prova il nuovo design in Aspetto
+• La Cronologia ripristina le eliminazioni
+• Approfondimenti per ogni mese passato
+• Riquadro per i saldi, nuovi temi

@@ -1,0 +1,15 @@
+3.4.2
+• Reglas con grupos de cuentas de Actual
+• Pagos agrupados con importe correcto
+• Reparto al 100 % sin céntimos sueltos
+• Lo programado a diario vuelve a vencer
+• Filtros de informes como en Actual
+3.4.1
+• Abre presupuestos con claves de Actual 27.1
+• Las notas conservan tus automatizaciones
+• Fechas de fin de mes como en Actual
+3.4.0
+• Prueba el nuevo diseño en Apariencia
+• El Historial recupera lo eliminado
+• Perspectivas de meses anteriores
+• Mosaico para ocultar saldos, más temas

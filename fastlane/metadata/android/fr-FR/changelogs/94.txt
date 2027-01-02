@@ -1,0 +1,15 @@
+3.4.2
+• Règles : groupes de comptes d’Actual
+• Paiements groupés au bon montant
+• Partage à 100 % sans centime perdu
+• Échéances quotidiennes de nouveau dues
+• Filtres de rapports comme Actual 27.1
+3.4.1
+• Ouvre les budgets à clé Actual 27.1
+• Les notes gardent vos automatisations
+• Échéances de fin de mois comme Actual
+3.4.0
+• Nouveau design à essayer
+• L’historique restaure les suppressions
+• Aperçus pour tout mois passé
+• Masquage des soldes, nouveaux thèmes
