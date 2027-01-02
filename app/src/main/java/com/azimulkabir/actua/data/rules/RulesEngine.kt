@@ -135,6 +135,7 @@ object RulesEngine {
     }
 
     private fun evaluateText(condition: Rule.Condition, bag: Bag): Boolean {
+        if (!bag.forRuleRun && condition.field == "notes") evaluateNoteFilter(condition, bag)?.let { return it }
         if (bag.forRuleRun && RuleSchema.type(condition.field) == RuleFieldType.ID) {
             evaluateIdText(condition, bag)?.let { return it }
         }
@@ -167,6 +168,28 @@ object RulesEngine {
                 .let { if (condition.op == "hasTags") it.all { hit -> hit } else it.any { hit -> hit } }
             "hasNoneOfTags" -> target != null && hasNoneOfTags(actual.orEmpty(), TagFilter.extract(target), bag)
             else -> false
+        }
+    }
+
+    /**
+     * Actual 27.1.0's note conditions in report filters: a split line also counts its parent's note, so
+     * it matches what the parent's note matches, and "does not contain" needs both notes to pass. Null
+     * for the operators and empty values that only look at the line's own note.
+     */
+    private fun evaluateNoteFilter(condition: Rule.Condition, bag: Bag): Boolean? {
+        val target = condition.value.text?.takeIf(String::isNotEmpty) ?: return null
+        val notes = listOfNotNull(bag.text("notes").orEmpty(), bag.parentNotes)
+        fun tags() = TagFilter.extract(target)
+        fun hasTag(tag: String) = notes.any { TagFilter.contains(it, tag, caseSensitive = true) }
+        return when (condition.op) {
+            "is" -> notes.any { it.equals(target, true) }
+            "contains" -> notes.any { it.contains(target, true) }
+            "doesNotContain" -> notes.none { it.contains(target, true) }
+            "matches" -> runCatching { Regex(target.lowercase()) }.getOrNull()
+                ?.let { regex -> notes.any { regex.containsMatchIn(it.lowercase()) } } ?: false
+            "hasTags" -> tags().let { tags -> tags.isNotEmpty() && tags.all(::hasTag) }
+            "hasAnyTag" -> tags().any(::hasTag)
+            else -> null
         }
     }
 

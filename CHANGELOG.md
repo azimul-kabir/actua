@@ -18,6 +18,7 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 - Custom reports for "Last month" no longer include this month ([#2523](https://github.com/azimul-kabir/actua/pull/2523))
 - Month-end cleanup gives leftover cents to the same categories as Actual 27.1.0, and adding a cleanup group on two devices no longer duplicates it ([#2524](https://github.com/azimul-kabir/actua/pull/2524))
 - Report filters with "not one of" no longer leave out transactions without a payee or category ([#2522](https://github.com/azimul-kabir/actua/pull/2522))
+- Report filters on notes and tags also check the main transaction's note for split lines, as Actual 27.1.0 does ([#2521](https://github.com/azimul-kabir/actua/pull/2521))
 
 ## [3.4.1] - 2027-01-02
 
