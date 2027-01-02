@@ -1,0 +1,5 @@
+• Abre presupuestos con claves de Actual 27.1
+• Las notas conservan tus automatizaciones
+• Fechas de fin de mes como en Actual
+• Lo programado en fin de semana ya avanza
+• Barra lateral estable a cualquier tamaño

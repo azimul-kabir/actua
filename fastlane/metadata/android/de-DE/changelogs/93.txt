@@ -1,0 +1,5 @@
+• Öffnet Budgets mit Actual-27.1-Schlüssel
+• Kategorienotizen behalten Automatisierungen
+• Monatsende-Termine wie in Actual
+• Wochenend-Termine bleiben nicht hängen
+• Seitenleiste bei jeder Anzeigegröße

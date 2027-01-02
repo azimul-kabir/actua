@@ -1,0 +1,5 @@
+• Apre budget con chiavi di Actual 27.1
+• Le note mantengono le automazioni
+• Scadenze di fine mese come in Actual
+• Scadenze nel weekend non più bloccate
+• Barra laterale stabile a ogni dimensione

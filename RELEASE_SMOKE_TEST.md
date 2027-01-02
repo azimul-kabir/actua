@@ -250,6 +250,10 @@ Use this checklist for release candidates before promoting a beta or stable buil
 - [ ] 3.4.0 Update from 3.3.0 with a budget downloaded: it opens, balances match, the design, Budget display options, swipe actions you chose and the AI setup are unchanged, and the What’s new card shows once.
 - [ ] 3.4.0 In the release build (R8), the add transaction form shows the note about hidden decimals only while decimals are hidden.
 - [ ] 3.4.0 In the new design, + > Transfer opens the account picker every time: twice in a row, and after closing an Expense and an Income form. It stays open through a rotation.
+- [ ] 3.4.1 Update from 3.4.0 with a budget downloaded: it opens, balances match, and an encrypted budget keeps syncing without asking for its password again.
+- [ ] 3.4.1 In Actual 27.1.0, create an encryption key for a test budget, then open that budget in Actua: the right password works and a wrong one is refused.
+- [ ] 3.4.1 Add a monthly schedule on the 31st: the preview shows the last day of shorter months, and the next date matches Actual 27.1.0 after a sync.
+- [ ] 3.4.1 Skip a daily schedule that moves weekends to Friday from a Friday: the next date is Monday.
 - [ ] On the main Transactions tab, filter by a search or status chip and tap **Save filter**; the named chip reapplies both, long-press renames or deletes it, and a different budget does not show it.
 - [ ] On the main Transactions tab, tap the **Payee**, **Category** and **Account** chips and pick one of each, searching the payee list; only matching rows show (a split matches its lines' payees and categories), **Any** or the clear icon removes the filter, and saving restores both. Rename the payee, category or account and the saved chip still works; delete one and its saved chip shows a warning, opens the rename/delete dialog explaining it is missing instead of applying, and can be deleted.
 - [ ] In Global Search, type a query, pick a type chip and tap **Save filter**; the chip restores both, long-press renames or deletes it, and a different budget does not show it.

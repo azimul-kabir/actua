@@ -1,0 +1,5 @@
+• Opens budgets with Actual 27.1 keys
+• Category notes keep your automations
+• Month-end schedules match Actual
+• Weekend schedules no longer get stuck
+• Side bar stays put at any display size

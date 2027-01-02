@@ -1,0 +1,5 @@
+• Abre orçamentos com chaves do Actual 27.1
+• Notas mantêm suas automações
+• Datas de fim de mês como no Actual
+• Agendamentos de fim de semana destravados
+• Barra lateral estável em qualquer tamanho
