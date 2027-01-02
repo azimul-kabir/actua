@@ -1,8 +1,8 @@
 // Generates the #670 schedule recurrence fixture: synthetic recurrence configs run through Actual's own
-// schedules code from @actual-app/api 26.9.0, offline, on a fixed "today" per case. For each case it
+// schedules code from @actual-app/api 27.1.0, offline, on a fixed "today" per case. For each case it
 // records the next date `schedule/create` stores (loot-core's `getNextDate`), the next dates after
-// repeated `schedule/skip-next-date` (each a `getNextDate` from the day after, the step the Balance
-// Forecast's `getFutureOccurrenceDates` also takes, bar skip's "before"-mode Monday adjustment), and
+// repeated `schedule/skip-next-date` (each a `getNextDateAfter`, close to the step the Balance
+// Forecast's `getFutureOccurrenceDates` also takes, bar skip's weekend handling in `getNextDateAfter`), and
 // the editor preview `schedule/get-upcoming-dates` returns. The JVM test
 // ScheduleRecurrenceParityFixtureTest replays every case through Actua's ScheduleRecurrence. The
 // workflow regenerates the file and fails if it changed.
@@ -50,12 +50,15 @@ const weekday = (type, value) => ({ type, value });
 /** Each case: a name, the day it runs on, and a recurrence config. Ordered by `today`. */
 const CASES = [
   // Month ends and leap years.
-  ['monthly on the 31st skips shorter months', '2026-01-15', recur('2026-01-31', 'monthly')],
+  ['monthly on the 31st through shorter months', '2026-01-15', recur('2026-01-31', 'monthly')],
   ['monthly on the 30th through February', '2026-01-15', recur('2026-01-30', 'monthly')],
   ['monthly on the 29th through February', '2026-01-15', recur('2025-12-29', 'monthly')],
   ['last day of the month (day -1)', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(-1)] })],
   ['second-to-last day (day -2)', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(-2)] })],
   ['days 15 and 31 combined', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(15), day(31)] })],
+  ['day 31 pattern', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(31)] })],
+  ['days 30 and 31 combined', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(30), day(31)] })],
+  ['days 30 and -1 combined', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(30), day(-1)] })],
   ['yearly on Feb 29 from a leap year', '2026-01-15', recur('2024-02-29', 'yearly')],
   ['yearly on Feb 28', '2026-01-15', recur('2024-02-28', 'yearly')],
   ['yearly every 2 years on Mar 31', '2026-01-15', recur('2025-03-31', 'yearly', { interval: 2 })],
@@ -82,6 +85,9 @@ const CASES = [
   ['3 occurrences, some still ahead', '2026-01-15', recur('2025-12-10', 'monthly', { endMode: 'after_n_occurrences', endOccurrences: 3 })],
   ['3 occurrences, all past', '2026-01-15', recur('2025-06-01', 'monthly', { endMode: 'after_n_occurrences', endOccurrences: 3 })],
   ['1 occurrence in the future', '2026-01-15', recur('2026-02-20', 'monthly', { endMode: 'after_n_occurrences', endOccurrences: 1 })],
+  ['5 occurrences on the 31st', '2026-01-15', recur('2026-01-31', 'monthly', { endMode: 'after_n_occurrences', endOccurrences: 5 })],
+  ['4 occurrences of day 15 and the last Friday together', '2026-01-15', recur('2026-01-01', 'monthly', { patterns: [day(15), weekday('FR', -1)], endMode: 'after_n_occurrences', endOccurrences: 4 })],
+  ['3 occurrences yearly on Feb 29', '2026-01-15', recur('2024-02-29', 'yearly', { endMode: 'after_n_occurrences', endOccurrences: 3 })],
   ['ends on a date', '2026-01-15', recur('2026-01-20', 'monthly', { endMode: 'on_date', endDate: '2026-04-19' })],
   ['ends on an occurrence date', '2026-01-15', recur('2026-01-20', 'weekly', { endMode: 'on_date', endDate: '2026-02-03' })],
   ['ended before today', '2026-01-15', recur('2025-01-05', 'weekly', { endMode: 'on_date', endDate: '2025-02-01' })],
@@ -94,11 +100,12 @@ const CASES = [
   ['today Saturday, occurrence Sunday, weekends after', '2026-01-17', recur('2025-10-18', 'monthly', { skipWeekend: true, weekendSolveMode: 'after' })],
   ['today Friday before a weekend occurrence, weekends before', '2026-02-27', recur('2025-12-28', 'monthly', { skipWeekend: true, weekendSolveMode: 'before' })],
   // Leap day as today.
+  ['days 29 and 31 through a leap February', '2028-01-20', recur('2028-01-01', 'monthly', { patterns: [day(29), day(31)] })],
   ['today Feb 29 on a monthly 29th', '2028-02-29', recur('2027-12-29', 'monthly')],
   ['today Feb 29, yearly on Feb 29', '2028-02-29', recur('2024-02-29', 'yearly')],
 ];
 
-const OUT = resolve(process.argv[2] ?? '../../../app/src/test/resources/schedules-parity/upstream-26.9.0.json');
+const OUT = resolve(process.argv[2] ?? '../../../app/src/test/resources/schedules-parity/upstream-27.1.0.json');
 const DATA_DIR = resolve('work/data');
 rmSync(DATA_DIR, { recursive: true, force: true });
 mkdirSync(DATA_DIR, { recursive: true });
@@ -146,7 +153,7 @@ try {
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({
   generator: 'docs/tools/schedules-fixture/generate.mjs',
-  actual: '@actual-app/api 26.9.0',
+  actual: '@actual-app/api 27.1.0',
   cases: results,
 }, null, 2) + '\n');
 console.log(`Wrote ${results.length} cases to ${OUT}`);
