@@ -206,8 +206,8 @@ class BankSyncService(
             fun nextSortOrder() = (now - addedCount++ * ActualTransactionWriter.TRANSACTION_SORT_INCREMENT).toDouble()
 
             /**
-             * Actual's update path for a matched row (`reconcileTransactions`): the bank's id and
-             * imported payee replace the stored ones, an empty payee, category or notes is filled
+             * Actual's update path for a matched row (`reconcileTransactions`): the bank's id (when it
+             * sent one) and imported payee replace the stored ones, an empty payee, category or notes is filled
              * from the rule-processed bank row, `raw_synced_data` is kept if already set, and
              * `cleared` is OR'd and copied to a split's children. Returns whether anything changed.
              */
@@ -218,7 +218,7 @@ class BankSyncService(
                 val date = if (settings.updateDates) bank.date else original.date
                 val linked = original.copy(
                     date = date,
-                    financialId = row.importedId,
+                    financialId = row.importedId ?: original.financialId,
                     payeeId = original.payeeId ?: payeeId(prepared),
                     categoryId = original.categoryId ?: bank.categoryId,
                     notes = mergedNotes(original.notes, bank.notes, settings.appendNotes),

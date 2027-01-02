@@ -98,6 +98,26 @@ class RulesEngineTest {
         assertEquals(-1001L, result.splitChildren.sumOf { it.transaction.amountCents })
     }
 
+    @Test fun percentSplitsThatCoverEverythingAddUpToTheParent() {
+        fun amounts(amount: Long, vararg percents: Double): List<Long> {
+            val rule = Rule("percent", Rule.Stage.DEFAULT, Rule.ConditionsOp.AND,
+                listOf(Rule.Condition("is", "account", RuleValue.Text("a"))),
+                percents.mapIndexed { index, percent ->
+                    Rule.Action("set-split-amount", null, RuleValue.Number(percent), mapOf(
+                        "splitIndex" to RuleValue.Number(index + 1.0), "method" to RuleValue.Text("fixed-percent"),
+                    ))
+                })
+            return RulesEngine.apply(transaction(amount = amount), listOf(rule)).splitChildren.map { it.transaction.amountCents }
+        }
+        // Rounded one by one these would add up to 1000 and 99.
+        assertEquals(listOf(333L, 334L, 334L), amounts(1001, 33.3, 33.3, 33.4))
+        assertEquals(listOf(33L, 34L, 33L), amounts(100, 33.33, 33.33, 33.34))
+        assertEquals(listOf(51L, 50L), amounts(101, 50.0, 50.0))
+        assertEquals(listOf(-50L, -51L), amounts(-101, 50.0, 50.0))
+        // Percentages below 100% keep rounding each line.
+        assertEquals(listOf(51L, 25L), amounts(101, 50.0, 25.0))
+    }
+
     @Test fun paycheckSplitsFixedAmountsAndLeavesRemainderInLastLine() {
         fun fixed(index: Double, cents: Double) = Rule.Action("set-split-amount", null, RuleValue.Number(cents), mapOf(
             "splitIndex" to RuleValue.Number(index), "method" to RuleValue.Text("fixed-amount"),

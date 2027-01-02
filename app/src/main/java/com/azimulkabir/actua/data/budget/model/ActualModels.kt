@@ -112,6 +112,8 @@ data class ActualTransaction(
     val financialId: String? = null,
     val pending: Boolean = false,
     val rawSyncedData: String? = null,
+    /** A split line's parent note, read only by the queries that return split lines. */
+    val parentNotes: String? = null,
 ) {
     data class SplitPortion(
         val id: String,

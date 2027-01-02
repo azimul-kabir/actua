@@ -51,6 +51,7 @@
     </plurals>
     <string name="fs_rule_field_imported_payee">インポートされた支払先</string>
     <string name="fs_rule_field_account">口座</string>
+    <string name="fs_rule_field_account_group">口座グループ</string>
     <string name="fs_rule_field_category">カテゴリ</string>
     <string name="fs_rule_field_category_group">カテゴリグループ</string>
     <string name="fs_rule_field_date">日付</string>
@@ -71,6 +72,7 @@
     <string name="fs_rule_op_matches">が次に一致</string>
     <string name="fs_rule_op_has_all_tags">がすべてのタグを持つ</string>
     <string name="fs_rule_op_has_any_tag">がいずれかのタグを持つ</string>
+    <string name="fs_rule_op_has_none_of_tags">がどのタグも持たない</string>
     <string name="fs_rule_op_on_budget">が予算内</string>
     <string name="fs_rule_op_off_budget">が予算外</string>
     <string name="fs_rule_op_greater">が次より大きい</string>

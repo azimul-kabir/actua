@@ -742,6 +742,7 @@ class ActuaRepository(context: Context) {
                 recurring?.let { ScheduleRecurrence.displayDate(it.config, stored, nonWorkingDays) },
                 schedule.dateOp,
                 schedule.postsTransaction,
+                schedule.dateCondition,
             )
         } ?: postDay
         actualWriter!!.createTransaction(
@@ -823,6 +824,7 @@ class ActuaRepository(context: Context) {
         val db = actualDatabase ?: return RuleEditorData()
         val groups = db.fetchCategoryGroups()
         val allAccounts = db.fetchAccounts()
+        val accountGroups = db.fetchAccountGroups()
         val allPayees = db.fetchPayees()
         val allCategories = groups.flatMap { it.categories }
         val accountNames = allAccounts.associate { it.id to it.name }
@@ -832,7 +834,8 @@ class ActuaRepository(context: Context) {
                 ?: "Unknown payee"
             payee.id to name
         } +
-            allCategories.map { it.id to it.name } + groups.map { it.id to it.name }).toMap()
+            allCategories.map { it.id to it.name } + groups.map { it.id to it.name } +
+            accountGroups.map { it.id to it.name }).toMap()
         return RuleEditorData(
             accounts = allAccounts.filterNot { it.closed }.map { RuleChoice(it.id, it.name) },
             payees = allPayees.filter { it.transferAccountId == null && it.name.isNotBlank() && it.name != "Unknown" }
@@ -840,6 +843,7 @@ class ActuaRepository(context: Context) {
             categories = groups.filterNot { it.hidden }.flatMap { it.categories }.filterNot { it.hidden }
                 .map { RuleChoice(it.id, it.name) },
             categoryGroups = groups.filterNot { it.hidden }.map { RuleChoice(it.id, it.name) },
+            accountGroups = accountGroups.map { RuleChoice(it.id, it.name) },
             names = allNames,
             transferPayees = allPayees.mapNotNull { payee ->
                 val account = allAccounts.firstOrNull { it.id == payee.transferAccountId && !it.closed }
@@ -2258,6 +2262,7 @@ class ActuaRepository(context: Context) {
             firstDayOfWeek = db.firstDayOfWeekPreference(),
             monthStart = reportMonthStart,
             tags = db.fetchTags(),
+            accountGroups = db.fetchAccountGroups(),
         )
     }
 
@@ -2304,6 +2309,7 @@ class ActuaRepository(context: Context) {
             },
             monthStart = reportMonthStart,
             tags = db.fetchTags(),
+            accountGroups = db.fetchAccountGroups(),
             widgetFilter = widgetFilter,
             range = range,
             periodEnd = periodEnd,
@@ -2390,6 +2396,7 @@ class ActuaRepository(context: Context) {
             firstDayOfWeek = firstDayOfWeek,
             monthStart = reportMonthStart,
             tags = db.fetchTags(),
+            accountGroups = db.fetchAccountGroups(),
         )
         val pages = dashboards + com.azimulkabir.actua.model.ReportDashboardPage(SAVED_REPORTS_PAGE_ID, "Overview", savedWidgets)
         return ReportSnapshot(
@@ -2521,6 +2528,7 @@ class ActuaRepository(context: Context) {
             firstDayOfWeek = firstDayOfWeek,
             monthStart = reportMonthStart,
             tags = db.fetchTags(),
+            accountGroups = db.fetchAccountGroups(),
         )
         return runCatching {
             com.azimulkabir.actua.data.reports.SavedReportEngine.compute(

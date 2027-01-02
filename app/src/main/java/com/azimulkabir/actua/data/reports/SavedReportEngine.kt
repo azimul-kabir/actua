@@ -43,6 +43,7 @@ object SavedReportEngine {
         val monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
         /** The budget's tags, for reports grouped by tag. */
         val tags: List<com.azimulkabir.actua.data.budget.model.ActualTag> = emptyList(),
+        accountGroups: List<com.azimulkabir.actua.data.budget.model.ActualAccountGroup> = emptyList(),
     ) {
         val aggregator = ReportAggregator(accounts, groups)
         /** Upstream's `get-earliest-transaction`/`get-latest-transaction` dates, for live ranges. */
@@ -55,6 +56,8 @@ object SavedReportEngine {
         val context = RuleContext(
             offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
             accountNames = accounts.associate { it.id to it.name },
+            accountGroupIds = accounts.mapNotNull { account -> account.groupId?.let { account.id to it } }.toMap(),
+            accountGroupNames = accountGroups.associate { it.id to it.name },
             categoryNames = groups.flatMap { it.categories }.associate { it.id to it.name },
             categoryGroupIds = groups.flatMap { it.categories }.associate { it.id to it.groupId },
             categoryGroupNames = groups.associate { it.id to it.name },
@@ -70,8 +73,9 @@ object SavedReportEngine {
         firstDayOfWeek: Int = 0,
         monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
         tags: List<com.azimulkabir.actua.data.budget.model.ActualTag> = emptyList(),
+        accountGroups: List<com.azimulkabir.actua.data.budget.model.ActualAccountGroup> = emptyList(),
     ): List<ReportWidget> {
-        val shared = Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags)
+        val shared = Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags, accountGroups)
         return listOf(incomeExpense(transactions, view, shared = shared)) +
             rows.map { compute(it, transactions, accounts, groups, view = view, shared = shared, budgetMonth = budgetMonth) }
     }

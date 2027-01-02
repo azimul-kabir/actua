@@ -61,6 +61,7 @@ object CoreReportEngine {
         firstDayOfWeek: Int = 0,
         monthStart: MonthStartRule = MonthStartRule.CALENDAR_MONTH,
         tags: List<com.azimulkabir.actua.data.budget.model.ActualTag> = emptyList(),
+        accountGroups: List<com.azimulkabir.actua.data.budget.model.ActualAccountGroup> = emptyList(),
         /** With [range], only widgets passing this filter are computed, over the viewer's range. */
         widgetFilter: (DashboardWidgetRow) -> Boolean = { true },
         range: ReportRange? = null,
@@ -76,6 +77,8 @@ object CoreReportEngine {
         val context = RuleContext(
             offBudgetAccountIds = accounts.filter { it.offBudget }.mapTo(mutableSetOf()) { it.id },
             accountNames = accounts.associate { it.id to it.name },
+            accountGroupIds = accounts.mapNotNull { account -> account.groupId?.let { account.id to it } }.toMap(),
+            accountGroupNames = accountGroups.associate { it.id to it.name },
             categoryNames = groups.flatMap { it.categories }.associate { it.id to it.name },
             categoryGroupIds = groups.flatMap { it.categories }.associate { it.id to it.groupId },
             categoryGroupNames = groups.associate { it.id to it.name },
@@ -93,7 +96,7 @@ object CoreReportEngine {
             transactions.filter { it.date <= limit }
         }
         val savedShared = if (savedReports.isEmpty()) null else
-            SavedReportEngine.Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags)
+            SavedReportEngine.Shared(transactions, accounts, groups, payees, firstDayOfWeek, monthStart, tags, accountGroups)
         return resolvedPages.map { page ->
             ReportDashboardPage(
                 page.id,
@@ -922,9 +925,11 @@ object CoreReportEngine {
         // posted transaction (e.g. a bill paid earlier this cycle) must not also be projected as a
         // synthetic schedule delta, or the running balance double-counts it.
         fun isOccurrencePosted(schedule: ActualScheduleSummary, day: DayDate): Boolean {
-            val postedDates = postedDatesByScheduleId[schedule.id] ?: return false
+            val earliestYmd = day.addingDays(-ScheduleStatusCalculator.LOOKBACK_DAYS).yyyymmdd
+            val postedDates = postedDatesByScheduleId[schedule.id]
+                ?.filter { it in earliestYmd..day.yyyymmdd }?.ifEmpty { null } ?: return false
             val matchStartYmd = ScheduleStatusCalculator.occurrenceMatchStartDate(
-                day, schedule.dateOp, schedule.postsTransaction,
+                day, schedule.dateOp, schedule.postsTransaction, schedule.dateCondition,
             ).yyyymmdd
             return postedDates.any { it in matchStartYmd..day.yyyymmdd }
         }

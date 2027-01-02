@@ -4,8 +4,17 @@ All notable user-facing changes to Actua are recorded here. This project uses [S
 
 ## Unreleased
 
+### Added
+
+- Rules and report filters support Actual 27.1.0's "account group" and "has none of tags" conditions ([#2508](https://github.com/azimul-kabir/actua/pull/2508))
+
 ### Fixed
 
+- Rules with an "account group is not" or "does not contain" condition from Actual no longer change every transaction ([#2508](https://github.com/azimul-kabir/actua/pull/2508))
+- Rule splits by percentage that add up to 100% no longer leave a cent unassigned ([#2518](https://github.com/azimul-kabir/actua/pull/2518))
+- Bank sync no longer clears a transaction's saved bank ID when the bank sends none ([#2519](https://github.com/azimul-kabir/actua/pull/2519))
+- CAMT.053 files with batch payments that list no amount per item no longer import the full amount once per item ([#2517](https://github.com/azimul-kabir/actua/pull/2517))
+- Approximate schedules that repeat every 1 or 2 days no longer look paid because of the previous payment ([#2520](https://github.com/azimul-kabir/actua/pull/2520))
 - Custom reports for "Last month" no longer include this month ([#2523](https://github.com/azimul-kabir/actua/pull/2523))
 
 ## [3.4.1] - 2027-01-02

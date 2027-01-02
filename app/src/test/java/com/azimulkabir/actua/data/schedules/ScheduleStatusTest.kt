@@ -47,9 +47,27 @@ class ScheduleStatusTest {
     }
 
     @Test fun occurrenceLookbackMatchesIos() {
-        assertEquals(today, ScheduleStatusCalculator.occurrenceMatchStartDate(today, "is", false))
-        assertEquals(today, ScheduleStatusCalculator.occurrenceMatchStartDate(today, "isapprox", true))
-        assertEquals(today.addingDays(-2), ScheduleStatusCalculator.occurrenceMatchStartDate(today, "isapprox", false))
+        assertEquals(today, ScheduleStatusCalculator.occurrenceMatchStartDate(today, "is", false, null))
+        assertEquals(today, ScheduleStatusCalculator.occurrenceMatchStartDate(today, "isapprox", true, null))
+        assertEquals(today.addingDays(-2), ScheduleStatusCalculator.occurrenceMatchStartDate(today, "isapprox", false, null))
+    }
+
+    @Test fun occurrenceLookbackStopsAfterThePreviousOccurrence() {
+        fun start(date: DayDate, config: RecurConfig) = ScheduleStatusCalculator.occurrenceMatchStartDate(
+            date, "isapprox", false, ScheduleDateCondition.Recurring(config),
+        )
+        val daily = RecurConfig(RecurConfig.Frequency.DAILY, 1, DayDate(2026, 9, 1))
+        assertEquals(DayDate(2026, 9, 10), start(DayDate(2026, 9, 10), daily))
+        assertEquals(DayDate(2026, 9, 10), start(DayDate(2026, 9, 11), daily.copy(interval = 2)))
+        assertEquals(DayDate(2026, 9, 8), start(DayDate(2026, 9, 10), daily.copy(interval = 3)))
+        // The first occurrence has none before it.
+        assertEquals(DayDate(2026, 8, 30), start(DayDate(2026, 9, 1), daily))
+        // Saturday and Sunday move to Monday the 7th, so Tuesday the 8th only accepts its own day.
+        assertEquals(DayDate(2026, 9, 8), start(DayDate(2026, 9, 8), daily.copy(skipWeekend = true)))
+        // On Monday, the previous occurrence is Friday, outside the two days.
+        assertEquals(DayDate(2026, 9, 5), start(DayDate(2026, 9, 7), daily.copy(skipWeekend = true)))
+        val weekly = RecurConfig(RecurConfig.Frequency.WEEKLY, 1, DayDate(2026, 9, 3))
+        assertEquals(DayDate(2026, 9, 8), start(DayDate(2026, 9, 10), weekly))
     }
 
     @Test fun scheduleDisplayOrderUsesManualOrderThenDateThenStableTitle() {
@@ -76,24 +94,24 @@ class ScheduleStatusTest {
         val stored = DayDate(2030, 1, 25)
         val shown = DayDate(2030, 1, 24)
         // An approximate date matches from two days before the stored date, so Thursday is still paid.
-        assertEquals(shown, ScheduleStatusCalculator.postedDate(stored, shown, "isapprox", false))
-        assertEquals(shown, ScheduleStatusCalculator.postedDate(stored, shown, null, false))
-        assertEquals(DayDate(2030, 1, 23), ScheduleStatusCalculator.postedDate(stored, DayDate(2030, 1, 23), "isapprox", false))
+        assertEquals(shown, ScheduleStatusCalculator.postedDate(stored, shown, "isapprox", false, null))
+        assertEquals(shown, ScheduleStatusCalculator.postedDate(stored, shown, null, false, null))
+        assertEquals(DayDate(2030, 1, 23), ScheduleStatusCalculator.postedDate(stored, DayDate(2030, 1, 23), "isapprox", false, null))
         // Three days early is outside the window, so the stored date is kept.
-        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, DayDate(2030, 1, 22), "isapprox", false))
+        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, DayDate(2030, 1, 22), "isapprox", false, null))
     }
 
     @Test fun postedDateKeepsTheStoredDateForExactAndAutoPostingSchedules() {
         val stored = DayDate(2030, 1, 25)
         val shown = DayDate(2030, 1, 24)
-        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, shown, "is", false))
-        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, shown, "isapprox", true))
+        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, shown, "is", false, null))
+        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, shown, "isapprox", true, null))
         // A shown date on or after the stored date is inside the window for them too.
-        assertEquals(DayDate(2030, 1, 26), ScheduleStatusCalculator.postedDate(stored, DayDate(2030, 1, 26), "is", false))
+        assertEquals(DayDate(2030, 1, 26), ScheduleStatusCalculator.postedDate(stored, DayDate(2030, 1, 26), "is", false, null))
     }
 
     @Test fun postedDateWithoutAShownDateIsTheStoredDate() {
         val stored = DayDate(2030, 1, 25)
-        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, null, "isapprox", false))
+        assertEquals(stored, ScheduleStatusCalculator.postedDate(stored, null, "isapprox", false, null))
     }
 }

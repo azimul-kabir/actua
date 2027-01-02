@@ -52,6 +52,7 @@
     </plurals>
     <string name="fs_rule_field_imported_payee">Importierter Zahlungsempfänger</string>
     <string name="fs_rule_field_account">Konto</string>
+    <string name="fs_rule_field_account_group">Kontogruppe</string>
     <string name="fs_rule_field_category">Kategorie</string>
     <string name="fs_rule_field_category_group">Kategoriegruppe</string>
     <string name="fs_rule_field_date">Datum</string>
@@ -72,6 +73,7 @@
     <string name="fs_rule_op_matches">entspricht</string>
     <string name="fs_rule_op_has_all_tags">hat alle Tags</string>
     <string name="fs_rule_op_has_any_tag">hat irgendein Tag</string>
+    <string name="fs_rule_op_has_none_of_tags">hat keines der Tags</string>
     <string name="fs_rule_op_on_budget">ist im Budget</string>
     <string name="fs_rule_op_off_budget">ist außerhalb des Budgets</string>
     <string name="fs_rule_op_greater">größer als</string>
