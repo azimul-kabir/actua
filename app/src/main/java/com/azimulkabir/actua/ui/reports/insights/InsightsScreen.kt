@@ -140,7 +140,8 @@ private enum class InsightsTab(val label: Int) {
 }
 
 private const val ALL_ACCOUNTS = "all"
-private const val PIE_SLICES = 6
+/** The ten largest and Other. */
+internal const val PIE_SLICES = 11
 
 /**
  * Insights: the Reports tab's on-device mode. Four fixed views worked out from transactions, budgets,
