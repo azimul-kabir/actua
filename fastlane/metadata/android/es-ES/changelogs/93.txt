@@ -1,5 +1,14 @@
+3.4.1
 • Abre presupuestos con claves de Actual 27.1
 • Las notas conservan tus automatizaciones
 • Fechas de fin de mes como en Actual
 • Lo programado en fin de semana ya avanza
 • Barra lateral estable a cualquier tamaño
+3.4.0
+• Prueba el nuevo diseño en Apariencia
+• El Historial recupera lo eliminado
+• Busca reglas, informes y ajustes
+• Perspectivas de cualquier mes anterior
+• Meses del presupuesto desde tu día de pago
+• Mosaico para ocultar saldos
+• Nuevos temas, fuentes e icono Invierno
