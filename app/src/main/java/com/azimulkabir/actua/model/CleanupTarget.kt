@@ -44,6 +44,15 @@ data class CleanupTarget(
             return CleanupDefinition(targets)
         }
 
+        /** Every group a stored `cleanup_def` names, including rows [decode] would reject as invalid. */
+        fun groupIds(raw: String?): Set<String> {
+            val array = raw?.let { runCatching { JSONArray(it) }.getOrNull() } ?: return emptySet()
+            return (0 until array.length()).mapNotNull(array::optJSONObject)
+                .filterNot { it.isNull("groupId") }
+                .map { it.optString("groupId") }
+                .filter(String::isNotBlank).toSet()
+        }
+
         fun encode(targets: List<CleanupTarget>): String? {
             if (targets.isEmpty()) return null
             val array = JSONArray()

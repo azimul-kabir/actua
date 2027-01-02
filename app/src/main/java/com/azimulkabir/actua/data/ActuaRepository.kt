@@ -3116,9 +3116,15 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    /**
+     * Saves a category note and, for a notes-managed category, the templates it holds. A UI-managed
+     * category's automations aren't in its note, so only the note changes (#2497).
+     */
     fun setCategoryNote(categoryId: String, note: String): Boolean {
+        val db = actualDatabase ?: return false
         val normalized = normalizeNote(note)
         actualEntities?.setNote(categoryId, normalized) ?: return false
+        if (categoryId in uiManagedCategoryIds(db)) return true
         val parsed = BudgetNoteAutomationParser.parse(normalized)
         if (parsed.valid) {
             actualEntities.setCategoryNoteTarget(categoryId, BudgetAutomationDocument.encode(parsed.targets))
@@ -3220,16 +3226,22 @@ class ActuaRepository(context: Context) {
         return true
     }
 
+    /** Categories whose automations were set in the budget UI rather than in their notes. */
+    private fun uiManagedCategoryIds(db: ActualBudgetDatabase): Set<String> =
+        db.fetchCategoryTemplateDefinitions().filter { (_, _, source) -> source == "ui" }.map { it.first }.toSet()
+
     /**
-     * Re-scans every category note for `#cleanup` directives and rewrites `cleanup_def` plus
-     * `cleanup_groups` in one atomic batch, mirroring Actual's `storeNoteCleanups()`. Group
+     * Re-scans notes-managed categories for `#cleanup` directives and rewrites `cleanup_def` plus
+     * `cleanup_groups` in one atomic batch, mirroring Actual's `storeNoteCleanups()`. UI-managed
+     * categories keep their `cleanup_def`, and the groups it names stay in use (#2497). Group
      * names are resolved case-insensitively; groups no longer referenced by any category are
      * tombstoned rather than deleted, matching upstream's `tombstoneOrphanCleanupGroups()`.
      */
     fun refreshCleanupDefinitions(): Boolean {
         val db = actualDatabase ?: return false
         val writer = actualEntities ?: return false
-        val categories = db.fetchCategoryGroups().flatMap { it.categories }
+        val uiManagedIds = uiManagedCategoryIds(db)
+        val (uiManaged, categories) = db.fetchCategoryGroups().flatMap { it.categories }.partition { it.id in uiManagedIds }
         val parsedByCategory = categories.mapNotNull { cat ->
             val rows = CleanupNoteParser.parse(db.fetchNote(cat.id))
             if (rows.isEmpty()) null else cat.id to rows
@@ -3254,7 +3266,7 @@ class ActuaRepository(context: Context) {
             }.orEmpty()
             cat.id to CleanupTarget.encode(targets)
         }
-        val referencedGroupIds = cleanupDefs.values.flatMap { raw -> CleanupTarget.decode(raw).targets.mapNotNull(CleanupTarget::groupId) }.toSet()
+        val referencedGroupIds = (cleanupDefs.values + uiManaged.map { it.cleanupDef }).flatMap(CleanupTarget::groupIds).toSet()
         val orphanGroupIds = existingGroups.values.filterNot { it.tombstone }.map { it.id }.toSet() - referencedGroupIds
         val changedDefs = cleanupDefs.filter { (id, raw) -> raw != categories.first { it.id == id }.cleanupDef }
         if (changedDefs.isEmpty() && groupUpserts.isEmpty() && orphanGroupIds.isEmpty()) return true

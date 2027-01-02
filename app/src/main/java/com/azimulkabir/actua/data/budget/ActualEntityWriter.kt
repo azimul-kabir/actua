@@ -177,16 +177,18 @@ class ActualEntityWriter(
         "goal_def" to goalDef, "template_settings" to "{\"source\":\"ui\"}",
     ))
 
-    fun setCategoryNoteTarget(id: String, goalDef: String?) = update("categories", id, mapOf(
-        "goal_def" to goalDef, "template_settings" to "{\"source\":\"notes\"}",
-    ))
+    /**
+     * Stores the templates read from a notes-managed category's note. `template_settings` is left
+     * alone, as in Actual 27.1.0: it can hold `autoMigrate: false`, the user's choice to stay on notes.
+     */
+    fun setCategoryNoteTarget(id: String, goalDef: String?) = update("categories", id, mapOf("goal_def" to goalDef))
 
     /** Writes a note-template refresh (#855) in one batch: refreshed definitions and cleared ones. */
     @Synchronized
     fun refreshNoteTemplates(goalDefs: Map<String, String?>, resets: Set<String>) {
         val messages = mutableListOf<CrdtMessage>()
         goalDefs.forEach { (id, goalDef) ->
-            messages += fields("categories", id, mapOf("goal_def" to goalDef, "template_settings" to "{\"source\":\"notes\"}"))
+            messages += fields("categories", id, mapOf("goal_def" to goalDef))
         }
         resets.forEach { id -> messages += fields("categories", id, mapOf("goal_def" to null)) }
         persist(messages)
